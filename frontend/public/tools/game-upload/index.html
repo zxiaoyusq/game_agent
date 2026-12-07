@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>游戏工厂 · MCP 文件上传</title>
+  <link rel="stylesheet" href="upload.css">
+  <script src="upload.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>MCP 文件上传</h1>
+    <p>使用浏览器的网络连接上传文件。成功后，把下方的回执交给调用游戏工厂的 Agent。</p>
+    <form id="uploader" autocomplete="off">
+      <fieldset id="fields">
+        <label for="kind">文件用途</label>
+        <select id="kind">
+          <option value="projects">已有游戏工程（ZIP，最多 500 MB）</option>
+          <option value="references">项目参考资料（ZIP、图片或文本）</option>
+        </select>
+        <label for="source">本机文件</label><input id="source" type="file" accept=".zip" required>
+        <label for="token">游戏工厂 MCP Token</label>
+        <input id="token" type="password" required spellcheck="false" autocomplete="off" aria-describedby="token-note">
+        <small id="token-note">使用 Agent 已配置的连接令牌。页面只在本次上传请求中使用它。</small>
+        <label for="request-id">上传标识</label>
+        <input id="request-id" type="text" required maxlength="128" spellcheck="false" aria-describedby="retry-note">
+        <small id="retry-note">重试同一文件时，填入上次的上传标识。首次上传可使用自动生成的标识。</small>
+        <div class="actions">
+          <button type="submit">上传文件</button>
+          <button type="button" id="check">只检查连接</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <pre id="receipt" hidden tabindex="0" aria-label="上传回执"></pre>
+    <small>自动任务使用 curl 时，可<a href="factory_curl.py" download>下载命令行连接与上传工具</a>，在原任务终端运行。</small>
+  </main>
+</body>
+</html>

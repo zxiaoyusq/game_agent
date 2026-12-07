@@ -1,0 +1,136 @@
+{
+  "scope": "文档/离线HTML静态与新审阅ZIP，不是游戏运行验收",
+  "status": "PASS",
+  "checks": {
+    "html_inline_script_syntax": "PASS",
+    "html_no_external_resources": "PASS",
+    "counts": "PASS",
+    "white_list_package": "PASS",
+    "review_zip_crc_and_bytes": "PASS"
+  },
+  "archive": {
+    "path": "releases/Harvest_Simulator_G0_review.zip",
+    "bytes": 641935,
+    "sha256": "cd4a4299b8116bf6226841356d3366c25b397afc1e34c88252fbbf3aebe0c19b"
+  },
+  "files": [
+    {
+      "path": "docs/README.md",
+      "bytes": 1312,
+      "sha256": "7392cd4278479e635cd7a12675bc5921292034bc59259c4bf596506cf92196d2"
+    },
+    {
+      "path": "docs/G0-原版基线与可开发性门禁.md",
+      "bytes": 22395,
+      "sha256": "5d90ec0ccfe5d4a931080c3338623bc76178db0dc389f5c017876693ff8c2cb0"
+    },
+    {
+      "path": "docs/UNKNOWNS.md",
+      "bytes": 8763,
+      "sha256": "cb1202eef96235c4516a003f7c3c2696e0ca6399cf6d3f4699a01297fd0c4ae0"
+    },
+    {
+      "path": "docs/_EVIDENCE_INDEX.md",
+      "bytes": 1875,
+      "sha256": "1ba00013566372d209f96c26449e73a53107e22c93bf0c96cb804df1821e65be"
+    },
+    {
+      "path": "docs/Harvest_Simulator_解析全书.html",
+      "bytes": 25988,
+      "sha256": "c1c4603fe811ec3bbfda79b7d6395abeeb4f8d252c34d4dc6f36ff8ac3d3ff70"
+    },
+    {
+      "path": "workflow/prototype.md",
+      "bytes": 9994,
+      "sha256": "babaa2de8ceaf0a5076e6e33fa5b4bd0660e8209db6fe879f64afde94c851387"
+    },
+    {
+      "path": "scripts/g0-static-audit.mjs",
+      "bytes": 7080,
+      "sha256": "4d8a5b9e2a4dbc888915f8b4bfabada1021384cf6c77c6d3b2ef4a27d10d7a83"
+    },
+    {
+      "path": "scripts/g0-owner-probe.mjs",
+      "bytes": 755,
+      "sha256": "4dcd4363af81aa1d064b7ec251a4452251d837bd496646318ed24c3b8ef5515a"
+    },
+    {
+      "path": "evidence/g0-validation-record.json",
+      "bytes": 1660,
+      "sha256": "1c423d452d4109908adfb4fbb68002f1e1a7cc04623ab761c6b6422e58776fe0"
+    },
+    {
+      "path": "docs/evidence/asset_consumers.csv",
+      "bytes": 85913,
+      "sha256": "2aed428fef43eb11667551d66d0d710274bf64c8d788757e175e4f9db9e89e01"
+    },
+    {
+      "path": "docs/evidence/assets.csv",
+      "bytes": 78315,
+      "sha256": "b6e8e5ce8c2a8aad8f648761e246a01e6dd49eebc583af5f5f368e01ef7394f4"
+    },
+    {
+      "path": "docs/evidence/g0-archive.json",
+      "bytes": 3726,
+      "sha256": "8f24b6d465067924005caa710772d82f95e512f0a94105e299d6079185ea3968"
+    },
+    {
+      "path": "docs/evidence/g0-environment.json",
+      "bytes": 330,
+      "sha256": "bfa31c91380c3c1795755cc564080d51bd6ccdb5de45869f4a5e84de9dcb2074"
+    },
+    {
+      "path": "docs/evidence/g0-static-summary.json",
+      "bytes": 7222,
+      "sha256": "24db286000c1f0656b9b88404df88bcfb66dd6882b0319bf6b1319417863991b"
+    },
+    {
+      "path": "docs/evidence/methods.csv",
+      "bytes": 4895,
+      "sha256": "0cacbc5ef201baf095d1b7f46c62d44c19c18f3e1dbc1396291350c80f9733e4"
+    },
+    {
+      "path": "docs/evidence/model-contracts.json",
+      "bytes": 225022,
+      "sha256": "ad1e2466f994eee98df3cbb74bc807eac9f7f0170be44e3f4e346d1d63191be8"
+    },
+    {
+      "path": "docs/evidence/nodes.csv",
+      "bytes": 90792,
+      "sha256": "c3e8759002be88331a411c3b6e8480bc20cd6b1927dde8ac92ff5a7353f33524"
+    },
+    {
+      "path": "docs/evidence/redaction-log.json",
+      "bytes": 1627,
+      "sha256": "e31542002fb77a470a920c0477cf2c02b580d73a5d04e5c7a3859e42d3cb9bcb"
+    },
+    {
+      "path": "docs/evidence/registrations.csv",
+      "bytes": 1205,
+      "sha256": "294a5ee7f32200e2ddc95fe7d2ad1c1f7707ed5bdb0b7573484192deec1a418d"
+    },
+    {
+      "path": "docs/evidence/script-bindings.json",
+      "bytes": 50857,
+      "sha256": "eaca33131d601761dd394d6adafb3c31bf6726f7293bdc5be0c7382f17cf980f"
+    },
+    {
+      "path": "docs/evidence/scripts_index.csv",
+      "bytes": 4770,
+      "sha256": "703ccc75bf5bfe6d6782900e2b285990069b56a0bdec8d8d91b68ae803bdb873"
+    },
+    {
+      "path": "docs/evidence/zip_entries.csv",
+      "bytes": 4467,
+      "sha256": "af056675a855d3e9e5ed49b64eea716945ef35191ebfdcdf9e2c705067174db9"
+    }
+  ],
+  "limits": [
+    "无浏览器点击/截图",
+    "无原游戏构建",
+    "无正式导入",
+    "无GLB解析",
+    "无真机性能"
+  ],
+  "reference_inputs_excluded": true
+}

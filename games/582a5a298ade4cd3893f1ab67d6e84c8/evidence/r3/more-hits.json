@@ -1,0 +1,266 @@
+[
+  {
+    "source": "D",
+    "term": "progressMis",
+    "char": 1015041,
+    "snippet": "&&this.game.stats.time>10&&(t=0),this.data[e]+=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}setStat(t,e){\"mission-score\"===e&&this.processScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.her"
+  },
+  {
+    "source": "D",
+    "term": "progressMis",
+    "char": 1015183,
+    "snippet": "-score\"===e&&this.processScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&"
+  },
+  {
+    "source": "D",
+    "term": "progressMis",
+    "char": 1015204,
+    "snippet": "cessScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&(this.data[\"mission-p"
+  },
+  {
+    "source": "D",
+    "term": "progressMis",
+    "char": 1015550,
+    "snippet": "ch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&(this.data[\"mission-pickup-coins-magnet\"]+=1),t.pogo.isOn()&&(this.data[\"mission-pickup-coins-pogo\"]+=1),this.data[\"mission-pickup-coins-onerun\"]+=1}processPowerups(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-jetpacks\"]+=1,this.data[\"mission-pickup-jetpacks-onerun\"]+=1),t.magnet.isOn()&&(this.data[\"mission-pickup-magnets\"]+=1,this.data[\"mi"
+  },
+  {
+    "source": "D",
+    "term": "onCoinsSpe",
+    "char": 1014323,
+    "snippet": "et.bind(this)});for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTracking(){const t=o.a.data.getCurrentMissions();this.completedMissions=0,this.missionsToTrack=t,this.missionsToTrack.forEach(t=>{this.data[t.id]=t.progress,this.completedMissions+=Number(t.completed)})}reset(){this.data=l(l({},this.data),p),this.initMissionTracking()}addStat(t,e){\"mission-pickup-coins\"===e&&this.processCoinsPickup(),\"mission-pickup-powerups\"===e&&this.processPowerups(),\"mission-roll\"===e&&this.processRoll(),\"mission-jump\"===e&&this.processJump(),\"mission-get-caught\"===e&&this.game.stats.time>10&&(t=0),this.data[e]+=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}setStat(t,e"
+  },
+  {
+    "source": "D",
+    "term": "appendDict",
+    "char": 503553,
+    "snippet": ");class I18n{constructor(){this.onUpdate=new n.Signal,this.dictionaries={en:{}},this._language=\"en\"}appendDictionary(t,e){if(!e)throw new Error(\"[I18n] Invalid data\");for(const i in e)this.setEntry(i,e[i],t);this.onUpdate.emit(this)}changeLanguage(t){if(!this.dictionaries[t])throw new Error(\"[I18n] Language not available: \"+t);this._language=t,this.onUpdate.emit(this)}get language(){return this._language}set language(t){this.changeLanguage(t)}getLanguages(){return Object.keys(this.dictionaries)}getEntry(t,e){e||(e=this._language);const i=this.dictionaries[e];if(!i)throw new Error(\"[I18n] No content for language: \"+e);const n=i[t];if(!n)throw new Error(\"[I18n] Entry \"+t+\" not available on \"+e);return n}setEntry(t,e,i){i||(i=this._language),this.dictionaries[i]||(this.dictionaries[i]={});const n=this.dictionaries[i];n[t]||(n[t]=Object.assig"
+  },
+  {
+    "source": "D",
+    "term": "appendDict",
+    "char": 1487491,
+    "snippet": "ons.fileNameFormat.replace(\"*\",\"(.+)\"),n=e.match(new RegExp(i));if(n){const i=t.cache[e],o=n[1];r.b.appendDictionary(o,i)}}}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return VisibilityPlugin}));i(9);var n=i(38),r=i(298);class VisibilityPlugin extends r.a{constructor(){super(...arguments),this.onVisibilityChange=new n.Signal}_handleVisibilityChange(){document.hidden?this.onVisibilityChange.emit(!1):this.onVisibilityChange.emit(!0)}prepare(){document.addEventListener(\"visibilitychange\",()=>{this._handleVisibilityChange()})}start(){this._handleVisibilityChange()}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Scene3D_Scene3D}));var n=i(89);const r=[];class GroupSystem_GroupSystem{constructor(t,e){this.groups={},(null==e?void 0:e.groups)&&this.initGroups(e.groups)}entityAddedToScene(t){for(let e=0;e<t.groups.length;e++"
+  },
+  {
+    "source": "D",
+    "term": "getEntry",
+    "char": 503953,
+    "snippet": "anguage}set language(t){this.changeLanguage(t)}getLanguages(){return Object.keys(this.dictionaries)}getEntry(t,e){e||(e=this._language);const i=this.dictionaries[e];if(!i)throw new Error(\"[I18n] No content for language: \"+e);const n=i[t];if(!n)throw new Error(\"[I18n] Entry \"+t+\" not available on \"+e);return n}setEntry(t,e,i){i||(i=this._language),this.dictionaries[i]||(this.dictionaries[i]={});const n=this.dictionaries[i];n[t]||(n[t]=Object.assign({},I18n.defaultEntry));const r=n[t];return\"string\"==typeof e&&(e={text:e}),Object.assign(r,e),r.text=String(r.text),r.type=String(r.type),r.fontName=String(r.fontName),r.scale=Number(r.scale),r.offsetX=Number(r.offsetX),r.offsetY=Number(r.offsetY),r}translate(t,e={}){const i=this.getEntry(t);return this.format(i.text,e)}format(t,e={}){const i=t.match(/{{(.*?)}}/gm)||{};for(const n in i){const r="
+  },
+  {
+    "source": "D",
+    "term": "getEntry",
+    "char": 504586,
+    "snippet": "r(r.scale),r.offsetX=Number(r.offsetX),r.offsetY=Number(r.offsetY),r}translate(t,e={}){const i=this.getEntry(t);return this.format(i.text,e)}format(t,e={}){const i=t.match(/{{(.*?)}}/gm)||{};for(const n in i){const r=i[n],o=r.replace(\"{{\",\"\").replace(\"}}\",\"\");if(void 0===e[o])throw new Error(\"[I18n] Missing param \"+o+\" for text: \"+t);t=t.replace(new RegExp(r,\"gm\"),String(e[o]))}return t}}I18n.defaultEntry={type:\"text\",text:\"\",fontName:\"\",scale:1,offsetX:0,offsetY:0};const r=new I18n},,function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return n}));var n=function(){function t(t){this.items=[],this._name=t,this._aliasCount=0}return t.prototype.emit=function(t,e,i,n,r,o,a,s){if(arguments.length>8)throw new Error(\"max arguments reached\");var h=this,u=h.name,l=h.items;this._aliasCount++;for(var c=0,d=l.length;c<d;c++)l[c][u](t,e,i,n,r,o,a,s);re"
+  },
+  {
+    "source": "D",
+    "term": "getEntry",
+    "char": 721874,
+    "snippet": "ate),null===(t=this.display)||void 0===t||t.destroy(),super.destroy()}refresh(){var t,e;const i=r.b.getEntry(this.id);switch(i.type){case\"image\":this.updateImage(i);break;default:this.updateText(i)}this.display.x=i.offsetX,this.display.y=i.offsetY,this.display.anchor.x=null!==(t=this.options.anchorX)&&void 0!==t?t:this.display.anchor.x,this.display.anchor.y=null!==(e=this.options.anchorY)&&void 0!==e?e:this.display.anchor.y,this.display.scale.set(i.scale)}updateText(t){if(\"text\"!==t.type)return;const e=this.ensureDisplay(n.Text);e.text=r.b.format(t.text,this.options.params),Object.assign(e.style,this.options),t.fontName&&(e.style.fontFamily=t.fontName)}updateImage(t){if(\"image\"!==t.type)return;const e=this.ensureDisplay(n.Sprite),i=r.b.format(t.text,this.options.params),o=n.Texture.from(i);if(!o)throw new Error(\"[I18nLabel] Missing textur"
+  },
+  {
+    "source": "D",
+    "term": "item(t)",
+    "char": 1009067,
+    "snippet": "is.sequence=this.game.route.getSequence());const t=this.sequence.shift(),e=\"string\"==typeof t?t:s.a.item(t);return u.a.chunk(e)}queueChunk(t){const e=t?u.a.chunk(t):this.nextInSequence();this.queued.push(e.__name),this.postUpdateCount=0}queueTutorial(){this.sequence=this.game.route.getSequence();const t=this.nextInSequence();this.queued.push(t.__name)}placeNextChunk(t){const e=t?u.a.chunk(t):this.nextInSequence();if(!this.game.environment.canSpawn(e))return null;const i=this.chunkPool.get();if(!e)throw new Error(\"Chunk not found\");return i.init(this.game,this.nextPosition,e,this.chunks.length),this.chunks.push(i),this.nextPosition+=i.length,i}removeObsoleteEntities(){if(this.isTutorial())return;let t=this.entities.length;for(;t--;){const e=this.entities[t],i=e.body?e.body.front:e.z,n=this.game.stats.z-a.a.visibleMinDistance;(!e.active||i>"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 197867,
+    "snippet": "operty(i)&&(t[i]=e[i])})(t,e)};var Di=function(t){function e(e,i){void 0===e&&(e=.5),void 0===i&&(i=Math.random());var n=t.call(this,O.N,\"precision highp float;\\n\\nvarying vec2 vTextureCoord;\\nvarying vec4 vColor;\\n\\nuniform float uNoise;\\nuniform float uSeed;\\nuniform sampler2D uSampler;\\n\\nfloat rand(vec2 co)\\n{\\n    return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);\\n}\\n\\nvoid main()\\n{\\n    vec4 color = texture2D(uSampler, vTextureCoord);\\n    float randomValue = rand(gl_FragCoord.xy * uSeed);\\n    float diff = (randomValue - 0.5) * uNoise;\\n\\n    // Un-premultiply alpha before applying the color matrix. See issue #3539.\\n    if (color.a > 0.0) {\\n        color.rgb /= color.a;\\n    }\\n\\n    color.r += diff;\\n    color.g += diff;\\n    color.b += diff;\\n\\n    // Premultiply alpha again.\\n    color.rgb *= color.a;\\n\\n    "
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 267279,
+    "snippet": "):t?[t]:[]:re.call((e||u).querySelectorAll(t),0)},he=function(t){return t.sort((function(){return.5-Math.random()}))},ue=function(t){if(H(t))return t;var e=X(t)?t:{each:t},i=Ne(e.ease),n=e.from||0,r=parseFloat(e.base)||0,o={},a=n>0&&n<1,s=isNaN(n)||a,h=e.axis,u=n,l=n;return U(n)?u=l={center:.5,edges:.5,end:1}[n]||0:!a&&s&&(u=n[0],l=n[1]),function(t,a,c){var d,p,f,m,g,y,v,b,_,w=(c||e).length,x=o[w];if(!x){if(!(_=\"auto\"===e.grid?0:(e.grid||[1,L])[1])){for(v=-L;v<(v=c[_++].getBoundingClientRect().left)&&_<w;);_--}for(x=o[w]=[],d=s?Math.min(_,w)*u-.5:n%_,p=s?w*l/_-.5:n/_|0,v=0,b=L,y=0;y<w;y++)f=y%_-d,m=p-(y/_|0),x[y]=g=h?Math.abs(\"y\"===h?m:f):z(f*f+m*m),g>v&&(v=g),g<b&&(b=g);\"random\"===n&&he(x),x.max=v-b,x.min=b,x.v=w=(parseFloat(e.amount)||parseFloat(e.each)*(_>w?w-1:h?\"y\"===h?w/_:_:Math.max(_,w/_))||0)*(\"edges\"===n?-1:1),x.b=w<0?r-w:r,x.u=n"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 268769,
+    "snippet": "e(e)}:le(t))},de=function(t,e,i,n){return ee(Z(t)?!e:!0===i?!!(i=0):!n,(function(){return Z(t)?t[~~(Math.random()*t.length)]:(i=i||1e-5)&&(n=i<1?Math.pow(10,(i+\"\").length-2):1)&&Math.floor(Math.round((t-i/2+Math.random()*(e-t+.99*i))/i)*i*n)/n}))},pe=function(t,e,i){return ee(i,(function(i){return t[~~e(i)]}))},fe=function(t){for(var e,i,n,r,o=0,a=\"\";~(e=t.indexOf(\"random(\",o));)n=t.indexOf(\")\",e),r=\"[\"===t.charAt(e+7),i=t.substr(e+7,n-e-7).match(r?nt:Q),a+=t.substr(o,e-o)+de(r?i:+i[0],r?0:+i[1],+i[2]||1e-5),o=n+1;return a+t.substr(o,t.length-o)},me=function(t,e,i,n,r){var o=e-t,a=n-i;return ee(r,(function(e){return i+((e-t)/o*a||0)}))},ge=function(t,e,i){var n,r,o,a=t.labels,s=L;for(n in a)(r=a[n]-e)<0==!!i&&r&&s>(r=Math.abs(r))&&(o=n,s=r);return o},ye=function(t,e,i){var n,r,o=t.vars,a=o[e];if(a)return n=o[e+\"Params\"],r=o.callbackScope|"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 268876,
+    "snippet": "ndom()*t.length)]:(i=i||1e-5)&&(n=i<1?Math.pow(10,(i+\"\").length-2):1)&&Math.floor(Math.round((t-i/2+Math.random()*(e-t+.99*i))/i)*i*n)/n}))},pe=function(t,e,i){return ee(i,(function(i){return t[~~e(i)]}))},fe=function(t){for(var e,i,n,r,o=0,a=\"\";~(e=t.indexOf(\"random(\",o));)n=t.indexOf(\")\",e),r=\"[\"===t.charAt(e+7),i=t.substr(e+7,n-e-7).match(r?nt:Q),a+=t.substr(o,e-o)+de(r?i:+i[0],r?0:+i[1],+i[2]||1e-5),o=n+1;return a+t.substr(o,t.length-o)},me=function(t,e,i,n,r){var o=e-t,a=n-i;return ee(r,(function(e){return i+((e-t)/o*a||0)}))},ge=function(t,e,i){var n,r,o,a=t.labels,s=L;for(n in a)(r=a[n]-e)<0==!!i&&r&&s>(r=Math.abs(r))&&(o=n,s=r);return o},ye=function(t,e,i){var n,r,o=t.vars,a=o[e];if(a)return n=o[e+\"Params\"],r=o.callbackScope||t,i&&pt.length&&At(),n?a.apply(r,n):a.call(r)},ve=function(t){return Bt(t),t.scrollTrigger&&t.scrollTrigge"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 507540,
+    "snippet": "en.length)return null;var e;switch(this.selectionMode){case n.LINEAR:e=0;break;default:e=Math.floor(Math.random()*this.matchingChildren.length)}var i=this.matchingChildren.splice(e,1)[0];return this.usedChildren.push(i),i},Object.defineProperty(t.prototype,\"playedAll\",{get:function(){return 0===this.matchingChildren.length&&this.resetUsedChildren(),0===this.matchingChildren.length||0===this.children.length},enumerable:!0,configurable:!0}),Object.defineProperty(t.prototype,\"hasChildren\",{get:function(){return this.numChildren>0},enumerable:!0,configurable:!0}),Object.defineProperty(t.prototype,\"numChildren\",{get:function(){return this.children.length},enumerable:!0,configurable:!0}),Object.defineProperty(t.prototype,\"singleMode\",{get:function(){return this.sequenceMode===r.SINGLE},enumerable:!0,configurable:!0}),Object.defineProperty(t.pro"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 602206,
+    "snippet": "lipName,{sudden:!0,loop:this.currentAnimationLoop}))}play(t,e={}){Array.isArray(t)&&(t=t[Math.floor(Math.random()*t.length)]);const i=this.getAnimationName(t),n=this.animations[i];if(!n)throw new Error(\"[Anim] Animation not available: '\"+i+\"'\");if(this.currentAnimationName===i)return;this.currentAnimationName=i;const o=c(c({},p),e);n!==this.currentScene&&(this.nextScene=n);const a=n.getComponent(r.a),s=a._animations[i];s.loop=o.loop,a.play(i,o.restart),this.speed=o.speed,this.currentAnimation=s,this.currentController=a,o.sudden?(a._mixRatio=1,a.lastAnimation=null,a._mixing=!1,this.swapScene(n),a.updateAnimation(.1),a.render()):(a.allowMixing=!0,a.mixAmount=o.mixRatio),this.currentAnimationClipName=t,this.currentAnimationLoop=o.loop}swapScene(t,e=null){this.currentScene!==t&&(e||(e=this.currentScene),this.currentScene=t,this.nextScene=null"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 606183,
+    "snippet": ".d(n,\"forEach\",(function(){return tt}));var r=\"undefined\"!=typeof Float32Array?Float32Array:Array,o=Math.random;Math.PI;function a(){var t=new r(3);return r!=Float32Array&&(t[0]=0,t[1]=0,t[2]=0),t}function s(t){var e=new r(3);return e[0]=t[0],e[1]=t[1],e[2]=t[2],e}function h(t){var e=t[0],i=t[1],n=t[2];return Math.hypot(e,i,n)}function u(t,e,i){var n=new r(3);return n[0]=t,n[1]=e,n[2]=i,n}function l(t,e){return t[0]=e[0],t[1]=e[1],t[2]=e[2],t}function c(t,e,i,n){return t[0]=e,t[1]=i,t[2]=n,t}function d(t,e,i){return t[0]=e[0]+i[0],t[1]=e[1]+i[1],t[2]=e[2]+i[2],t}function p(t,e,i){return t[0]=e[0]-i[0],t[1]=e[1]-i[1],t[2]=e[2]-i[2],t}function f(t,e,i){return t[0]=e[0]*i[0],t[1]=e[1]*i[1],t[2]=e[2]*i[2],t}function m(t,e,i){return t[0]=e[0]/i[0],t[1]=e[1]/i[1],t[2]=e[2]/i[2],t}function g(t,e){return t[0]=Math.ceil(e[0]),t[1]=Math.ceil(e[1]),"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 703617,
+    "snippet": "perty(n,t,{value:e,configurable:!0,writable:!0})}catch(i){n[t]=e}return e}},function(t,e){var i=0,n=Math.random();t.exports=function(t){return\"Symbol(\"+String(void 0===t?\"\":t)+\")_\"+(++i+n).toString(36)}},function(t,e,i){var n=i(318),r=i(129);t.exports=function(t){var e=n(t,\"string\");return r(e)?e:String(e)}},function(t,e,i){var n=i(92),r=Math.max,o=Math.min;t.exports=function(t,e){var i=n(t);return i<0?r(i+e,0):o(i,e)}},function(t,e){t.exports={}},function(t,e){t.exports=[\"constructor\",\"hasOwnProperty\",\"isPrototypeOf\",\"propertyIsEnumerable\",\"toLocaleString\",\"toString\",\"valueOf\"]},function(t,e,i){var n=i(158),r=i(162),o=n(\"keys\");t.exports=function(t){return o[t]||(o[t]=r(t))}},function(t,e,i){var n=i(71),r=i(325),o=i(130),a=i(125),s=i(163),h=i(59),u=i(197),l=Object.getOwnPropertyDescriptor;e.f=n?l:function(t,e){if(t=a(t),e=s(e),u)try{retu"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 721366,
+    "snippet": ".d(e,\"a\",(function(){return n}))},function(t,e,i){\"use strict\";function n(t,e,i=!1){const n=t+(e-t)*Math.random();return i?Math.floor(n):n}i.d(e,\"a\",(function(){return n}))},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return I18nLabel}));var n=i(0),r=i(51);class I18nLabel extends n.Container{constructor(t,e){super(),this.onLanguageUpdate=()=>this.refresh(),this.id=t,this.options=e,r.b.onUpdate.connect(this.onLanguageUpdate),this.refresh()}destroy(){var t;r.b.onUpdate.disconnect(this.onLanguageUpdate),null===(t=this.display)||void 0===t||t.destroy(),super.destroy()}refresh(){var t,e;const i=r.b.getEntry(this.id);switch(i.type){case\"image\":this.updateImage(i);break;default:this.updateText(i)}this.display.x=i.offsetX,this.display.y=i.offsetY,this.display.anchor.x=null!==(t=this.options.anchorX)&&void 0!==t?t:this.display.anchor.x,this"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 971378,
+    "snippet": " x(t)},l.prototype.blueimp_md5=function(){return new C};var x=function(t){void 0===t&&(t=Math.floor(Math.random()*Math.pow(10,13))),this.N=624,this.M=397,this.MATRIX_A=2567483615,this.UPPER_MASK=2147483648,this.LOWER_MASK=2147483647,this.mt=new Array(this.N),this.mti=this.N+1,this.init_genrand(t)};x.prototype.init_genrand=function(t){for(this.mt[0]=t>>>0,this.mti=1;this.mti<this.N;this.mti++)t=this.mt[this.mti-1]^this.mt[this.mti-1]>>>30,this.mt[this.mti]=(1812433253*((4294901760&t)>>>16)<<16)+1812433253*(65535&t)+this.mti,this.mt[this.mti]>>>=0},x.prototype.init_by_array=function(t,e){var i,n,r=1,o=0;for(this.init_genrand(19650218),i=this.N>e?this.N:e;i;i--)n=this.mt[r-1]^this.mt[r-1]>>>30,this.mt[r]=(this.mt[r]^(1664525*((4294901760&n)>>>16)<<16)+1664525*(65535&n))+t[o]+o,this.mt[r]>>>=0,o++,++r>=this.N&&(this.mt[0]=this.mt[this.N-1],r="
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1119288,
+    "snippet": ".viewPos.x,this.view.y=this.viewPos.y,this.view.z=this.viewPos.z,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}function W(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class PopPickup_PopPickup extends u.a{constructor(t,e={}){super(t,e),W(this,\"view\",void 0),W(this,\"duration\",13),W(this,\"count\",0),this.reset()}reset(){this.view&&(this.view.parent&&this.entity.removeChild(this.view),this.view.active=!1,this.view.scale.set(0),this.count=0)}update(t){const e=t.frameTime;if(!this.count||!this.view)return;this.count-=e;const i=1+20*(1-this.count/this.duration);this.view.scale.set(i),this.count<=0&&this.reset()}play(){if(!this.view){if(!r.a.library.hasGeometry(\"pow\"))return;this."
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1120197,
+    "snippet": ":.95,blendMode:1}),this.view.rotation.y=Math.PI}this.duration=13,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}var X=i(76);function Y(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class ReviveHalo_ReviveHalo extends u.a{constructor(t,e={}){super(t,e),Y(this,\"view\",void 0),Y(this,\"duration\",13),Y(this,\"time\",0),Y(this,\"scale\",2),Y(this,\"view3d\",void 0),this.entity=t}build(){this.view||r.a.library.hasGeometry(\"powRevive\")&&(this.view=r.a.library.getEntity(\"powRevive\",{map:\"effects-tex\",opacity:.7,blendMode:3}),this.view3d=this.view.getComponent(X.a),this.view3d.state.depthTest=!1,this.view.rotation.y=Math.PI,this.view.rotation.x=-.3,this.entity.addChild(this.view),this.scale="
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1201942,
+    "snippet": "ull,r.removeChild(e),e=null},r.appendChild(e)}):n=function(t){setTimeout(f,0,t)}:(a=\"setImmediate$\"+Math.random()+\"$\",s=function(e){e.source===t&&\"string\"==typeof e.data&&0===e.data.indexOf(a)&&f(+e.data.slice(a.length))},t.addEventListener?t.addEventListener(\"message\",s,!1):t.attachEvent(\"onmessage\",s),n=function(e){t.postMessage(a+e,\"*\")}),d.setImmediate=function(t){\"function\"!=typeof t&&(t=new Function(\"\"+t));for(var e=new Array(arguments.length-1),i=0;i<e.length;i++)e[i]=arguments[i+1];var r={callback:t,args:e};return u[h]=r,n(h),h++},d.clearImmediate=p}function p(t){delete u[t]}function f(t){if(l)setTimeout(f,0,t);else{var e=u[t];if(e){l=!0;try{!function(t){var e=t.callback,i=t.args;switch(i.length){case 0:e();break;case 1:e(i[0]);break;case 2:e(i[0],i[1]);break;case 3:e(i[0],i[1],i[2]);break;default:e.apply(void 0,i)}}(e)}finally{p("
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1219370,
+    "snippet": "r.handleResponse(r,o)}),(function(){i.onClosed_()}),i.urlFn);var t={start:\"t\"};t.ser=Math.floor(1e8*Math.random()),i.scriptTagHolder.uniqueCallbackIdentifier&&(t.cb=i.scriptTagHolder.uniqueCallbackIdentifier),t.v=\"5\",i.transportSessionId&&(t.s=i.transportSessionId),i.lastSessionId&&(t.ls=i.lastSessionId),i.applicationId&&(t.p=i.applicationId),i.appCheckToken&&(t.ac=i.appCheckToken),\"undefined\"!=typeof location&&location.hostname&&W.test(location.hostname)&&(t.r=\"f\");var e=i.urlFn(t);i.log_(\"Connecting via long-poll to \"+e),i.scriptTagHolder.addTag(e,(function(){}))}}))},t.prototype.start=function(){this.scriptTagHolder.startLongPoll(this.id,this.password),this.addDisconnectPingFrame(this.id,this.password)},t.forceAllow=function(){t.forceAllow_=!0},t.forceDisallow=function(){t.forceDisallow_=!0},t.isAvailable=function(){return!Object(o.t)("
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1221921,
+    "snippet": "this.urlFn=r,this.outstandingRequests=new Set,this.pendingSegs=[],this.currentSerial=Math.floor(1e8*Math.random()),this.sendNewPolls=!0,Object(o.t)())this.commandCB=e,this.onMessageCB=i;else{this.uniqueCallbackIdentifier=y(),window[\"pLPCommand\"+this.uniqueCallbackIdentifier]=e,window[\"pRTLPCB\"+this.uniqueCallbackIdentifier]=i,this.myIFrame=t.createIFrame_();var a=\"\";if(this.myIFrame.src&&\"javascript:\"===this.myIFrame.src.substr(0,\"javascript:\".length))a='<script>document.domain=\"'+document.domain+'\";<\\/script>';var s=\"<html><body>\"+a+\"</body></html>\";try{this.myIFrame.doc.open(),this.myIFrame.doc.write(s),this.myIFrame.doc.close()}catch(t){C(\"frame writing exception\"),t.stack&&C(t.stack),C(t)}}}return t.createIFrame_=function(){var t=document.createElement(\"iframe\");if(t.style.display=\"none\",!document.body)throw\"Document body has not init"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1252745,
+    "snippet": ");var t=(new Date).getTime()-this.lastConnectionAttemptTime_,e=Math.max(0,this.reconnectDelay_-t);e=Math.random()*e,this.log_(\"Trying to reconnect in \"+e+\"ms\"),this.scheduleConnect_(e),this.reconnectDelay_=Math.min(this.maxReconnectDelay_,1.3*this.reconnectDelay_)}this.onConnectStatus_(!1)},e.prototype.establishConnection_=function(){return Object(a.b)(this,void 0,void 0,(function(){var t,i,n,r,s,h,u,l,c,d,p,f,m,g,y=this;return Object(a.d)(this,(function(v){switch(v.label){case 0:if(!this.shouldReconnect_())return[3,4];this.log_(\"Making a connection attempt\"),this.lastConnectionAttemptTime_=(new Date).getTime(),this.lastConnectionEstablishedTime_=null,t=this.onDataMessage_.bind(this),i=this.onReady_.bind(this),n=this.onRealtimeDisconnect_.bind(this),r=this.id+\":\"+e.nextConnectionId_++,s=this.lastSessionId,h=!1,u=null,l=function(){u?u.clos"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1280096,
+    "snippet": "n(\"\");if(i){for(e=11;e>=0&&63===ne[e];e--)ne[e]=0;ne[e]++}else for(e=0;e<12;e++)ne[e]=Math.floor(64*Math.random());for(e=0;e<12;e++)r+=ae.charAt(ne[e]);return Object(o.d)(20===r.length,\"nextPushId: Length should be 20.\"),r}),he=function(t){if(\"2147483647\"===t)return\"-\";var e=z(t);if(null!=e)return\"\"+(e+1);for(var i=new Array(t.length),n=0;n<i.length;n++)i[n]=t.charAt(n);if(i.length<786)return i.push(\"-\"),i.join(\"\");for(var r=i.length-1;r>=0&&\"z\"===i[r];)r--;if(-1===r)return I;var o=i[r],a=ae.charAt(ae.indexOf(o)+1);return i[r]=a,i.slice(0,r+1).join(\"\")},ue=function(t){if(\"-2147483648\"===t)return M;var e=z(t);if(null!=e)return\"\"+(e-1);for(var i=new Array(t.length),n=0;n<i.length;n++)i[n]=t.charAt(n);return\"-\"===i[i.length-1]?1===i.length?\"2147483647\":(delete i[i.length-1],i.join(\"\")):(i[i.length-1]=ae.charAt(ae.indexOf(i[i.length-1])-1),i."
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1293396,
+    "snippet": "){function t(t,e){this.server_=e,this.statsToReport_={},this.statsListener_=new Me(t);var i=1e4+2e4*Math.random();G(this.reportStats_.bind(this),Math.floor(i))}return t.prototype.reportStats_=function(){var t=this,e=this.statsListener_.get(),i={},n=!1;N(e,(function(e,r){r>0&&Object(o.h)(t.statsToReport_,e)&&(i[e]=r,n=!0)})),n&&this.server_.reportStats(i),G(this.reportStats_.bind(this),Math.floor(2*Math.random()*3e5))},t}();function ke(t){return{fromUser:!1,fromServer:!0,queryId:t,tagged:!0}}!function(t){t[t.OVERWRITE=0]=\"OVERWRITE\",t[t.MERGE=1]=\"MERGE\",t[t.ACK_USER_WRITE=2]=\"ACK_USER_WRITE\",t[t.LISTEN_COMPLETE=3]=\"LISTEN_COMPLETE\"}(Pe||(Pe={}));var Oe,Re=function(){function t(t,e,i){this.path=t,this.affectedTree=e,this.revert=i,this.type=Pe.ACK_USER_WRITE,this.source={fromUser:!0,fromServer:!1,queryId:null,tagged:!1}}return t.prototype.op"
+  },
+  {
+    "source": "D",
+    "term": "Math.random",
+    "char": 1293697,
+    "snippet": "rt_,e)&&(i[e]=r,n=!0)})),n&&this.server_.reportStats(i),G(this.reportStats_.bind(this),Math.floor(2*Math.random()*3e5))},t}();function ke(t){return{fromUser:!1,fromServer:!0,queryId:t,tagged:!0}}!function(t){t[t.OVERWRITE=0]=\"OVERWRITE\",t[t.MERGE=1]=\"MERGE\",t[t.ACK_USER_WRITE=2]=\"ACK_USER_WRITE\",t[t.LISTEN_COMPLETE=3]=\"LISTEN_COMPLETE\"}(Pe||(Pe={}));var Oe,Re=function(){function t(t,e,i){this.path=t,this.affectedTree=e,this.revert=i,this.type=Pe.ACK_USER_WRITE,this.source={fromUser:!0,fromServer:!1,queryId:null,tagged:!1}}return t.prototype.operationForChild=function(e){if(yt(this.path)){if(null!=this.affectedTree.value)return Object(o.d)(this.affectedTree.children.isEmpty(),\"affectedTree should not have overlapping affected paths.\"),this;var i=this.affectedTree.subtree(new ht(e));return new t(ut(),i,this.revert)}return Object(o.d)(lt(thi"
+  },
+  {
+    "source": "S",
+    "term": "onCoinsSpe",
+    "char": 20272,
+    "snippet": "stom','b\\x22},\\x22asset','cy-tex-2@0','erty','bubbly','-idle/friz','route_sect','ISKUBy.app','-Oj','onCoinsSpe','ettings','_1\\x22,\\x22route',',\\x22chance\\x22:','9]},\\x22Lowri','-tex-1.web','LQWBOQCBFC','/ninja-tex','_fallback\\x22','tcut\\x22:\\x22boa','isOn','weighted','tle\\x22:{\\x22fra','sets/board','trains-tex','i-tex@0.5x','/lucy-tex-','ed\\x22:false}','h@0.5x.png','5x.png\\x22}}}','ng\\x20vec2\\x20vU',':\\x22hero-sne','reatwhite-','3\\x22:\\x22assets','s-idle/bro',';\\x0a\\x09gl_Posi','_component','\\x22misc\\x22:{\\x22.','oat\\x20uFogDi','orldPositi','iconBase','e/trains-t','rs-idle/lu','scrollTo','ges/icon-1','off2\\x22:\\x22ass','rtcut\\x22:\\x22bo','aZGBJVEmes',',\\x22index-sc','\\x22Surfboard','_basic_b-s',':\\x22assets/a','mission-se','Hash','snake','innerWidth','Message','80,\\x22colors','-tex-2\\x22,\\x22f','clock-base',';\\x0a\\x20\\x20\\x20\\x20\\x20\\x20\\"
+  },
+  {
+    "source": "S",
+    "term": "onCoinsSpe",
+    "char": 440842,
+    "snippet": "oardSetti\"+\"ngs\",new _0x292565()),_0x50b228(this,'shopSettin'+'gs',new _0x1edc3b()),_0x50b228(this,\"onCoinsSpe\"+'nt',new _0x54543b[(\"Signal\")]()),_0x132a77['a'][\"reset\"]&&(this[\"gameSettin\"+'gs'][\"storage\"]['clear'](),this[\"characterS\"+\"ettings\"]['storage']['clear'](),this[\"shopSettin\"+'gs'][\"storage\"][\"clear\"](),this['gameSettin'+'gs']=new _0x9cb8dd(),this[\"characterS\"+\"ettings\"]=new _0xa6ffd0(),this['shopSettin'+'gs']=new _0x1edc3b()),(_0x132a77['a'][\"modCoins\"]||_0x132a77['a'][\"gdAwardKey\"+'s'])&&(this[\"coins\"]+=Math[\"round\"](Number(_0x132a77['a'][\"modCoins\"])),this[\"keys\"]+=Math['round'](Number(_0x132a77['a'][\"gdAwardKey\"+'s'])),this['coins']<0x0&&(this[\"coins\"]=0x0),this['keys']<0x0&&(this['keys']=0x0),this[\"save\"]());}[\"save\"](){const _0x1c4993=_0x9410d8;this[\"gameSettin\"+'gs'][\"save\"](),this[\"shopSettin\"+'gs'][\"save\"](),this[\"chara"
+  },
+  {
+    "source": "S",
+    "term": "onCoinsSpe",
+    "char": 444021,
+    "snippet": "2=_0x9410d8,_0x474517=this['gameSettin'+'gs'][\"currencies\"][\"coins\"]-_0x2dc917;_0x474517>0x0&&this[\"onCoinsSpe\"+'nt'][\"dispatch\"](_0x474517),this[\"gameSettin\"+'gs'][\"currencies\"][\"coins\"]=_0x2dc917;}get[\"keys\"](){const _0x503255=_0x9410d8;return this[\"gameSettin\"+'gs'][\"currencies\"][\"keys\"];}set[\"keys\"](_0x526555){const _0x201ee0=_0x9410d8;this[\"gameSettin\"+'gs'][\"currencies\"][\"keys\"]=_0x526555;}get['boosts'](){const _0x4646ba=_0x9410d8;return this[\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"];}set[\"currentLet\"+\"ter\"](_0x417486){const _0x36f89c=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['currentLet'+'ter']=_0x417486;}get['currentLet'+\"ter\"](){const _0xf5901c=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"][\"currentLet\"+\"ter\"];}set[\"completedH\"+\"unts\"](_0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 51736,
+    "snippet": "20\\x20\\x20\\x20\\x20}\\x0a','ers-idle/y','btnReviveK','n-06-frizz','neWidth\\x20&&','ex.png\\x22,\\x22l','paidReviva','ody-tex@0.','append','toTitleScr','sic/jetpac','11-tricky@','HRAIINWPDB','ncer\\x22,\\x22fea','onSelectOu','lookAtTarg','l-lane\\x22,\\x22p','skinning','ts/boards/','ouncer-tex','_isDown','\\x22:\\x22board-b','ximity.ogg','allenges\\x22,','hortcut\\x22:\\x22','_tracks_b-','player','[\\x22board_mo','GameSettin','art1\\x22,\\x22sta','ce.QWcom;B','get-free-s','c/jetpack-','\\x22cost\\x22:650','subway','textureCub',']},\\x22run_Hi','ap_after\\x22:','=\\x20mix(refl','-fresh@2x.',':[1010,102','rt\\x22:[],\\x22mi','blendMode','2_tracks_s','_4_units_3','stopAllFx','ader\\x22,\\x22Fbx','ullfire_sp','/hero-deat','le/','/atlanta-s','bot-tex-1@','Year','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20','amount\\x22:50','mes\\x22:[3230','element','es\\x22:[1700,','ult_Materi','17"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 367999,
+    "snippet": "viveK\"+'eys']['key']='k',this[\"btnReviveK\"+\"eys\"][\"setup\"]({'labelParams':{'num':_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()}}),this[\"currencies\"][\"keys\"]=_0x1fffb9[\"user\"][\"keys\"],this[\"baseShort\"][\"visible\"]=!_0x1de8a8,this['baseTall'][\"visible\"]=_0x1de8a8,_0x1de8a8?(this[\"btnReviveW\"+'atch'][\"visible\"]=!0x0,this[\"btnReviveW\"+\"atch\"]['y']=-0x14,this[\"btnReviveK\"+\"eys\"]['y']=0x6e):(this['btnReviveW'+\"atch\"][\"visible\"]=!0x1,this[\"btnReviveK\"+\"eys\"]['y']=0x28),this[\"title\"]['y']=-_0x39a8a0/0x2+0x3c,this['clock']['y']=-_0x39a8a0/0x2+0x14,this[\"currencies\"]['y']=-_0x39a8a0/0x2+0x23;const _0x469aa6=_0x1fffb9[\"game\"][\"stats\"][\"getPrizes\"]();this[\"onExitCall\"+\"back\"]=_0x469aa6['length']?()=>_0x1fffb9['prizeScree'+'n'][\"open\"]({'prizes':_0x469aa6,'onExitCallback':()=>_0x1fffb9[\"nav\"][\"toGameover\"]()}):()=>_0x1fffb9[\"nav\"][\"toGameover\"]();}[\"onClos"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 369836,
+    "snippet": "'+'Keys'](){const _0x19b20d=_0x9410d8;this[\"close\"](),_0x1fffb9[\"user\"][\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]());}}function _0x23e516(_0x2e7831,_0x517f82,_0x2b4264){const _0x36b043=_0x9410d8;return _0x517f82 in _0x2e7831?Object[\"defineProp\"+'erty'](_0x2e7831,_0x517f82,{'value':_0x2b4264,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2e7831[_0x517f82]=_0x2b4264,_0x2e7831;}class _0x1bae52{constructor(){const _0xefd32e=_0x9410d8;_0x23e516(this,'w',0x0),_0x23e516(this,'h',0x0),_0x23e516(this,\"app\",void 0x0),_0x23e516(this,\"blocker\",void 0x0),this[\"app\"]=_0x1fffb9,_0x1fffb9[\"resize\"][\"onResize\"]"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 369988,
+    "snippet": "0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]());}}function _0x23e516(_0x2e7831,_0x517f82,_0x2b4264){const _0x36b043=_0x9410d8;return _0x517f82 in _0x2e7831?Object[\"defineProp\"+'erty'](_0x2e7831,_0x517f82,{'value':_0x2b4264,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2e7831[_0x517f82]=_0x2b4264,_0x2e7831;}class _0x1bae52{constructor(){const _0xefd32e=_0x9410d8;_0x23e516(this,'w',0x0),_0x23e516(this,'h',0x0),_0x23e516(this,\"app\",void 0x0),_0x23e516(this,\"blocker\",void 0x0),this[\"app\"]=_0x1fffb9,_0x1fffb9[\"resize\"][\"onResize\"][\"connect\"](this[\"resize\"][\"bind\"](this)),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt']['add'](()=>{const _0x38a922=_0xefd32e;this[\"blocker\"]['interactiv'+'e"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 498827,
+    "snippet": "x1e367d(this,\"playingThe\"+'me',void 0x0),_0x1e367d(this,\"freeReviva\"+'ls',void 0x0),_0x1e367d(this,\"paidReviva\"+'ls',void 0x0),_0x1e367d(this,'onReset',void 0x0),_0x1e367d(this,\"onIdle\",void 0x0),_0x1e367d(this,\"onRun\",void 0x0),_0x1e367d(this,\"onPause\",void 0x0),_0x1e367d(this,\"onResume\",void 0x0),_0x1e367d(this,'onGameover',void 0x0),_0x1e367d(this,'onRevive',void 0x0),_0x1e367d(this,\"onEnterTun\"+'nel',void 0x0),_0x1e367d(this,\"onExitTunn\"+'el',void 0x0),_0x1e367d(this,\"hero\",void 0x0),_0x1e367d(this,'guard',void 0x0),_0x1e367d(this,\"camera\",void 0x0),_0x1e367d(this,\"pool\",void 0x0),_0x1e367d(this,\"physics\",void 0x0),_0x1e367d(this,\"level\",void 0x0),_0x1e367d(this,\"hud\",void 0x0),_0x1e367d(this,'stats',void 0x0),_0x1e367d(this,\"missions\",void 0x0),_0x1e367d(this,\"controller\",void 0x0),_0x1e367d(this,'environmen'+'t',void 0x0),_0x1e367d("
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 500423,
+    "snippet": "time\"]=new _0x5a0f44({'smooth':_0x17f00f['a'][\"smoothDelt\"+'a']}),this['freeReviva'+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"timeScale\"]=0x1,this[\"playingThe\"+'me']=!0x1,this[\"app\"]=_0x2df4da,this['w']=0x200,this['h']=0x200,this['s']=0x1,this[\"state\"]=-0x1,_0x51ee84['a'][\"init\"](_0x2df4da[\"resources\"][\"cache\"]),this[\"bendX\"]=0x0,this['bendY']=0x0,this['aspectRati'+'o']=0x1,this[\"blurred\"]=!0x1,this['sfx']=_0x19a1ab,this[\"onReset\"]=new _0x5b01b7['a']('reset'),this['onIdle']=new _0x5b01b7['a']('idle'),this[\"onRun\"]=new _0x5b01b7['a'](\"run\"),this[\"onPause\"]=new _0x5b01b7['a'](\"pause\"),this[\"onResume\"]=new _0x5b01b7['a'](\"resume\"),this[\"onGameover\"]=new _0x5b01b7['a'](\"gameover\"),this[\"onRevive\"]=new _0x5b01b7['a'](\"revive\"),this[\"onEnterTun\"+\"nel\"]=new _0x5b01b7['a']('enterTunne'+'l'),this[\"onExitTunn\"+'el']=new _0x5b01b7['a'](\"exitTunnel"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 503882,
+    "snippet": "]=_0x17f00f['a'][\"timeScale\"],this[\"bendX\"]=0x0,this[\"bendY\"]=0x0,this[\"freeReviva\"+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"hero\"][\"reset\"](),this[\"guard\"]&&this['guard'][\"reset\"](),this[\"onReset\"]['run']()));}[\"updateWorl\"+\"dBend\"](){const _0x26da27=_0xabd17f;_0x17f00f['a']['bend']&&(this[\"bendX\"]=_0x17f00f['a'][\"bendX\"]*this['aspectRati'+'o'],this[\"bendY\"]=_0x17f00f['a']['bendY'],_0x15401c['a'][\"group\"][\"uBend\"][0x0]=this[\"bendX\"],_0x15401c['a'][\"group\"][\"uBend\"][0x1]=this[\"bendY\"]);}['idle'](){const _0xc848de=_0xabd17f;var _0x6cb0f7;this[\"state\"]!==_0x3c3093[\"IDLE\"]&&(this[\"state\"]===_0x3c3093[\"RUNNING\"]&&_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"tutorial\"][\"enabled\"]=!this[\"app\"][\"user\"][\"tutorial\"]||_0x17f00f['a'][\"tutorial\"],this[\"reset\"](),this['state']=_0x3c3093[\"IDLE\"],this[\"hero\"][\"player\"]['reset'](0x0,1.2),null===(_"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 507521,
+    "snippet": "ro\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero'][\"body\"]['lane']),this[\"hero\"][\"active\"]=!0x1,this[\"guard\"]&&this[\"guard\"]['reset'](),_0xdc5f7f?this[\"hud\"][\"runCountdo\"+'wn'](_0xdc5f7f,()=>this[\"revive\"](0x0,_0x4aaae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviva\"+\"lCost\"](),this[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"re"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 507599,
+    "snippet": "e\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero'][\"body\"]['lane']),this[\"hero\"][\"active\"]=!0x1,this[\"guard\"]&&this[\"guard\"]['reset'](),_0xdc5f7f?this[\"hud\"][\"runCountdo\"+'wn'](_0xdc5f7f,()=>this[\"revive\"](0x0,_0x4aaae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviva\"+\"lCost\"](),this[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"removeObst\"+\"acles\"](),this[\"hero\"][\"active\"]=!0x0,this[\"hero\"][\"revive\"](),this"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 508040,
+    "snippet": "\"+'wn'](_0xdc5f7f,()=>this[\"revive\"](0x0,_0x4aaae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviva\"+\"lCost\"](),this[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"removeObst\"+\"acles\"](),this[\"hero\"][\"active\"]=!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+\"art\"]()));}['playTheme'](){const _0x3108f4=_0xabd17f;this['playingThe'+'me']||(this[\"playingThe\"+'me']=!0x0,this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]),this[\"sfx\"][\"playMusic\"](\"theme\",{'loops':!0x0}));}[\"enterTunne\"+'l'](){const _0x2da3f0=_0xabd17f;this[\"onEnterTun\"+\"nel\"][\"r"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 508166,
+    "snippet": "s[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"removeObst\"+\"acles\"](),this[\"hero\"][\"active\"]=!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+\"art\"]()));}['playTheme'](){const _0x3108f4=_0xabd17f;this['playingThe'+'me']||(this[\"playingThe\"+'me']=!0x0,this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]),this[\"sfx\"][\"playMusic\"](\"theme\",{'loops':!0x0}));}[\"enterTunne\"+'l'](){const _0x2da3f0=_0xabd17f;this[\"onEnterTun\"+\"nel\"][\"run\"]();}['exitTunnel'](){this['onExitTunn'+'el']['run']();}get[\"profile\"](){const _0x3ce49d=_0xabd17f;return{'deltaStep':this["
+  }
+]

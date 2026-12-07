@@ -16,7 +16,8 @@ OWNED = {"running", "awaiting_input", "failed", "interrupted"}
 
 def validate_plan(value: dict) -> dict:
     """提交时发现失效 Skill，避免执行到美术阶段才发现配置无法使用。"""
-    plan = ProductionPlan.model_validate(value).model_dump()
+    # 省略自动选型的字段，保留旧模板及相同 request_id 的原始提交摘要。
+    plan = ProductionPlan.model_validate(value).model_dump(exclude_none=True)
     available = {item["path"] for item in engine.list_skills()}
     for stage in plan["stages"].values():
         missing = set(stage["skill_paths"]) - available
@@ -58,6 +59,8 @@ def start_pipeline(project_id: str) -> dict:
             raise ValueError("项目未保存全流程计划，请使用模板创建新项目")
         if pipeline["status"] != "draft":
             return engine.get_project(project_id)
+        from app.services.workflow.project_engines import restrict_stage
+        restrict_stage(project.get("source_import"), "prototype", standalone=False)
         validate_plan(project["production_plan"])
         engine.ensure_workspace_available(project)
         update_pipeline(project_id, status="running", approved_at=engine.now(), error=None, retries={})
@@ -190,20 +193,22 @@ def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None =
             return previous
         project = engine.load("projects", run["project_id"])
         stage = next(item for item in project["stages"] if item["id"] == run["stage"])
-        if run["status"] != "awaiting_input" or stage["run_id"] != run_id:
+        standalone = run.get("execution_mode") == "standalone"
+        if run["status"] != "awaiting_input" or (not standalone and stage["run_id"] != run_id):
             raise ValueError("该运行当前没有待回答的问题，或已被新运行取代")
         if run.get("pipeline_id") and project.get("pipeline", {}).get("status") != "awaiting_input":
             raise ValueError("全流程正在同步中断状态，请稍后提交回答")
         questions = run.get("interrupts", [])
         if not questions or set(answers) != {item["id"] for item in questions}:
             raise ValueError("请回答当前全部问题；问题已变化时先刷新页面")
-        engine.verify_confirmed_dependencies(project, run["stage"])
-        engine.ensure_workspace_available(project, exclude_run=run_id)
-        # 同一回答留在项目上下文中，后续阶段也能看到用户的决定。
-        project.setdefault("human_answers", []).extend(
-            {"run_id": run_id, "id": item["id"], "question": item["value"], "answer": answers[item["id"]]}
-            for item in questions)
-        engine.save("projects", project)
+        if not standalone:
+            engine.verify_confirmed_dependencies(project, run["stage"])
+            engine.ensure_workspace_available(project, exclude_run=run_id)
+            # 正式阶段共享用户回答，独立任务的回答仅保存在自己的检查点和事件中。
+            project.setdefault("human_answers", []).extend(
+                {"run_id": run_id, "id": item["id"], "question": item["value"], "answer": answers[item["id"]]}
+                for item in questions)
+            engine.save("projects", project)
         # 去重摘要与排队状态写入同一运行记录；重试不以客户端连接是否仍存在为依据。
         submissions = run.get("answer_submissions", []) + ([submission] if submission else [])
         engine.set_status(run_id, "queued", pending_answers=answers, error=None, answer_submissions=submissions)
@@ -225,7 +230,7 @@ async def cancel_pipeline(project_id: str) -> dict:
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
     for run in engine.project_runs(project_id):
-        if run["status"] in engine.ACTIVE | {"awaiting_input"}:
+        if run.get("execution_mode") != "standalone" and run["status"] in engine.ACTIVE | {"awaiting_input"}:
             await engine.cancel_run(run["id"])
     return engine.get_project(project_id)
 

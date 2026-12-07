@@ -1,0 +1,31 @@
+/* The tutorial has a separate HUD; ordinary matches keep the old layout. */
+#opening{--pad:clamp(74px,23vw,96px);--core:calc(var(--pad)*.57);--lift:calc(24px + var(--bottom));background:#147fda}
+#opening[data-calibration]{width:100%;--pad:20.74074vh;--core:11.85185vh}
+#opening[data-calibration] .controls{inset:0;display:block}
+#opening[data-calibration] .pad{position:absolute;top:73.5185%;translate:-50% -50%}
+#opening[data-calibration] #move{left:13.125%}
+#opening[data-calibration] #aim{left:85.72917%}
+#opening .pad{border:2px solid #c4e9ff91;background:#116ce067;box-shadow:inset 0 0 0 4px #163fba30,0 2px 5px #10298638}
+#opening #aim{background:#a6283f28;border-color:#ffc8ce63}
+#opening[data-stage='move'] #aim{opacity:1}
+#opening[data-stage='move'] #move,#opening:is([data-stage='practice'],[data-stage='spray']) #aim{outline:none;border:2px solid #cfeeffa0}
+#opening #move i,#opening #aim i{width:var(--core);height:var(--core);color:white;border:2px solid #c9e9ff;box-shadow:inset 0 -4px 0 #173da56b,0 4px 0 #15326760;background:#2990ff}
+#opening #move i::after{width:38%;height:38%}
+#opening #aim i{background:#ec2447;border-color:#ffc3ca;box-shadow:inset 0 -4px 0 #9220457d,0 4px 0 #551d5460}
+#opening #aim i::after{width:50%;height:50%;border:0;box-shadow:none;background:currentColor;rotate:0;clip-path:polygon(43% 0,57% 0,57% 27%,43% 27%,43% 0,0 0,0 43%,27% 43%,27% 57%,0 57%,0 100%,43% 100%,43% 73%,57% 73%,57% 100%,100% 100%,100% 57%,73% 57%,73% 43%,100% 43%,100% 0)}
+#opening #cue{background:none;border:0;box-shadow:none;font-size:clamp(17px,4.5vw,21px);font-weight:1000;font-style:italic;line-height:1.08;transform:rotate(-5deg);paint-order:stroke fill;-webkit-text-stroke:3px #151a32;text-shadow:0 2px #151a32;padding:0}
+#opening #cue::after{border:0;width:30px;height:37px;top:100%;margin-top:3px;background:#fff;clip-path:polygon(31% 0,69% 0,69% 58%,100% 58%,50% 100%,0 58%,31% 58%);transform:rotate(5deg);left:calc(var(--pad)/2 - 15px)}
+#opening:is([data-stage='spray'],[data-stage='practice']) #cue::after{left:auto;right:calc(var(--pad)/2 - 15px)}
+#opening[data-calibration] #cue{bottom:auto;top:39%;left:13.125%;right:auto;width:240px;text-align:center;translate:-50% 0;font-size:clamp(22px,5.5vh,34px)}
+#opening[data-calibration] #cue::after{top:41px}
+#opening[data-calibration]:is([data-stage='spray'],[data-stage='practice']) #cue::after{top:53px}
+#opening[data-calibration] #cue::after{height:12.8vh;width:7.4vh;left:50%;right:auto;translate:-50% 0}
+#opening[data-calibration]:is([data-stage='spray'],[data-stage='practice']) #cue{left:85.72917%}
+#opening[data-calibration]:is([data-stage='dive'],[data-stage='beacon']) #cue{left:50%;top:62%;font-size:24px}
+#opening #dive{width:54px;height:54px;min-width:0;min-height:0;padding:10px;display:grid;place-items:center;left:60%;bottom:calc(var(--lift) - 4px);border:2px solid #e4f4ff;background:#327bfa;box-shadow:0 3px 0 #153e8c75;color:#fff}
+#opening[data-calibration] #dive{width:11.11111vh;height:11.11111vh;left:70.9375%;top:83.51852%;bottom:auto;translate:-50% -50%}
+#opening #dive svg{width:100%;max-height:100%}
+#opening #dive[aria-disabled='true']{pointer-events:none}
+#opening #dive[data-active]{background:#f0faff;color:#2166ce}
+#opening .world-plate{position:absolute;width:56px;height:auto;border:0;background:none;border-radius:0;overflow:visible;translate:-50% -100%;pointer-events:none;text-align:center;color:white;font:900 12px system-ui;text-shadow:0 1px 2px #111,1px 0 #111,-1px 0 #111}
+.world-plate b{display:block;margin-bottom:2px}.world-plate strong{height:13px;border:2px solid #20273b;border-radius:3px;display:block;position:relative;background:#20273b;overflow:hidden}.world-plate span{position:absolute;inset:-2px 0 0;font-size:10px}.world-plate i{display:block;height:100%;background:#1c92fc}#opening #target[data-hit]{outline:0}#target[data-hit] strong{box-shadow:0 0 0 2px #fff}

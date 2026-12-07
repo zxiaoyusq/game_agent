@@ -75,6 +75,29 @@ class ProducedGamesTests(unittest.TestCase):
         (self.projects / "valid.json").write_text(json.dumps({"workspace": "games/sample", "production_profile": []}))
         self.assertEqual(games.list_games()["items"][0]["name"], "测试游戏")
 
+    def test_gallery_links_only_to_intentionally_published_archives(self):
+        # 私有构建和工程根目录里的压缩包不能变成免登录附件。
+        workspace, public = self.make_game("sample", published=True)
+        private, _ = self.make_game("draft")
+        (private / "releases").mkdir()
+        (private / "releases/draft-web.zip").write_bytes(b"private")
+        downloads = public / "downloads"
+        downloads.mkdir()
+        (downloads / "sample-web.zip").write_bytes(b"web")
+        (downloads / "unrelated.zip").write_bytes(b"unrelated")
+        (workspace / "private.zip").write_bytes(b"art")
+        art = downloads / "sample-art-source.zip"
+        art.symlink_to(workspace / "private.zip")
+        catalog = {item["id"]: item for item in self.client.get("/api/produced-games").json()["items"]}
+        self.assertIsNone(catalog["draft"]["public_play_url"])
+        self.assertEqual(catalog["draft"]["downloads"], [])
+        self.assertEqual(catalog["sample"]["public_play_url"], "/games/sample/index.html")
+        self.assertEqual(catalog["sample"]["downloads"], [{"label": "试玩 ZIP", "url": "/games/sample/downloads/sample-web.zip"}])
+        art.unlink()
+        art.write_bytes(b"published art")
+        game = next(item for item in games.list_games()["items"] if item["id"] == "sample")
+        self.assertEqual(game["downloads"][1], {"label": "美术源包", "url": "/games/sample/downloads/sample-art-source.zip"})
+
     def test_explicit_sort_order_pins_imported_game_and_keeps_legacy_order(self):
         self.make_game("alpha")
         self.make_game("beta", published=True)

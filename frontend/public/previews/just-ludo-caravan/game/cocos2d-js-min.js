@@ -1,0 +1,1 @@
+../../oasis-ludo/game/cocos2d-js-min.js

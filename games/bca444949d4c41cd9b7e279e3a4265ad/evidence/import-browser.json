@@ -1,0 +1,36 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [
+        "Cannot read properties of undefined (reading 'init')"
+      ],
+      "failedScripts": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ]
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [
+        "Cannot read properties of undefined (reading 'init')"
+      ],
+      "failedScripts": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ]
+    }
+  ],
+  "passed": false
+}

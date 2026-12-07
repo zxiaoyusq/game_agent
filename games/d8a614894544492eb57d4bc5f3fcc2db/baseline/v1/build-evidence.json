@@ -1,0 +1,27 @@
+{
+  "command": "npm run build",
+  "node": "v22.23.3",
+  "entry": "dist/index.html",
+  "provenance": {
+    "version": "0.170.0",
+    "license": "MIT",
+    "npm": "https://registry.npmjs.org/three/-/three-0.170.0.tgz",
+    "files": {
+      "three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+      "LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    }
+  },
+  "fingerprints": {
+    "src/bot.js": "e9101f46d1c937173b81d3e55169950ee1daf04d7361f642a7af7f4f9dc2be87",
+    "src/index.html": "8b92663dc9652d6dc9f28d272f11ada2527f3f75e333e56b3cfedeeb7fe1126e",
+    "src/input.js": "d2a747b4946fb2cdf70c41e7fcd428e37fd2927fd6848f4c69479b5408790fd9",
+    "src/main.js": "2760e1f3e6a8180aeabf3799d5af4fab498b44b5c34936861c653a2bd55de39b",
+    "src/rules.js": "6fe9aa91bb5861feb09e32f727f81ccb700337d0304ac60d1913977f2c7fa2d6",
+    "src/style.css": "4ef0e6988782155f282faacb8ef3f4a855af0138c31553a85d76e956a280fd53",
+    "src/view.js": "7ec1f2ab15b6eac0b86f5498261b39b0f3c9e1f5dc6aa0ee71d378d8dd25acdc",
+    "package-lock.json": "f5e5ece7c057a2bc78b4b59efcab73ee25ffcdc5bc37845c4dd89db1330dc91b",
+    "workflow/prototype.md": "022d2c73c1403f3be4092f6eeb80decba2befebddd3d9b43f0c9a8a6cfddd283",
+    "vendor/three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+    "vendor/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+  }
+}

@@ -1,0 +1,7 @@
+D char[1109000,1110400)
+et(this.rewindEndPoint.z),this.run())),this.running&&!this.dead){if(!this.entity.jetpack.isOn()){const t=this.entity.game.stats.speed,i=C.a.lerp(this.entity.body.velocity.z,-t,.1*e);
+this.entity.body.velocity.z=i}const t=this.entity.body.ground,i=this.entity.body.bottom;
+t>=this.cameraTargetY&&this.entity.body.landed?this.cameraTargetY=t:i<this.cameraTargetY&&(this.cameraTargetY=i)}else this.entity.body.velocity.z=0;
+this.cameraY=C.a.lerp(this.cameraY,this.cameraTargetY,.2*e),this.cameraY>this.entity.body.bottom+3&&(this.cameraY=this.entity.body.bottom+3),this.dizzy&&(this.dizzy-=e,this.dizzy<=0&&this.dizzyEnd()),this.bumpCount&&(this.bumpCount-=e,this.bumpCount<=0&&(this.bumpCount=0))}getMode(){return this.entity.hoverboard.isOn()?"hoverboard":this.entity.sneakers.isOn()?"sneakers":"normal"}dizzyStart(){this.dizzy=60*f.a.dizzyDuration,this.entity.dizzy.turnOn(),this.entity.game.sfx.play("hero-stumble")}dizzyEnd(){this.dizzy=0,this.entity.dizzy.turnOff()}lockHoverboard(t){this.hoverboardLocked=t}goBackToLastCheckPoint(){this.entity.anim.play("run3",{loop:!0}),this.rewindDuration=600,this.rewindStartPoint.copy(this.entity.body.center);
+const t=this.entity.game.level.currentChunk,e=null==t?void 0:t.getLastCheckpointByPosition(this.entity.body.z);
+e&&(this.rewindEndPoint=e.body.center)}stumble(t,e="lower",i=!1){this.bumpCount&&i||(this.entity.game.camera.shake(3),this.processBumpMissio

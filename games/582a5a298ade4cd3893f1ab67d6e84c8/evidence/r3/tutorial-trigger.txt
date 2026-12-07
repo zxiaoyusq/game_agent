@@ -1,0 +1,6 @@
+D char[984250,985200)
+r(){super(),this.modelName="train_sub",this.build()}}const l=[TrainStandard,TrainCargo,TrainSub]},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return Trigger}));
+var n=i(17),r=i(19),o=i(14);
+function a(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class Trigger extends o.a{constructor(){super(),a(this,"tutorialTrigger",!0),a(this,"type",""),this.tutorialTrigger=!0,this.add(r.a),this.body.width=60,this.body.height=30,this.body.depth=1,this.body.trigger=!0,this.view=n.a.box(this.body.box)}awake(t,e){this.type=e.name.split("_").pop()||""}static match(t){return!!t.name.match(/Trigger_/)}}a(Trigger,"factory",(t,e,i)=>{const n=t.game.pool.get(Trigger),r=e.components.Transform.position.x,o=e.components.Transform.position.z;
+n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip&&(n.body.x*=-1),n.awake(t,e),t.game.addChild(n)})},,,,,,,,,,,,,,function(t,e

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Merge Town</title><style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0c3b3e}
+canvas{width:100%;height:100%}
+#webgl-loading{position:fixed;inset:0;z-index:1;display:grid;place-items:center;
+  background:#0c3b3e url('merge-town-background.webp') center/cover no-repeat;
+  color:#f9e9c4;font:600 15px/1.4 system-ui,sans-serif}
+.loading-stack{width:min(74vw,330px,66vh);text-align:center;transform:translateY(-3vh)}
+.loading-logo{display:block;width:100%;height:auto}
+.loading-meter{display:grid;width:82%;margin:clamp(14px,4vh,26px) auto 0;gap:7px}
+#loading-percent{font-variant-numeric:tabular-nums;letter-spacing:.05em;text-shadow:0 1px 2px #062e2c}
+#progress{appearance:none;width:100%;height:13px;margin:0;border:1px solid #b8884c;
+  border-radius:99px;overflow:hidden;background:#0b2f32;color:#e4b771}
+#progress::-webkit-progress-bar{background:#0b2f32;border-radius:99px}
+#progress::-webkit-progress-value{background:linear-gradient(#f4d69a,#c98d4e);border-radius:99px}
+#progress::-moz-progress-bar{background:linear-gradient(#f4d69a,#c98d4e);border-radius:99px}
+#loading-error{margin:14px auto 0;font-size:13px;max-width:100%}
+</style><link rel="preload" as="fetch" crossorigin href="Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb"><link rel="preload" as="fetch" crossorigin href="Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb"><link rel="preload" as="fetch" crossorigin href="Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb"></head><body><canvas id="canvas"></canvas>
+<div id="webgl-loading">
+  <div class="loading-stack">
+    <img class="loading-logo" src="merge-town-logo.webp" width="720" height="473" alt="Merge Town" fetchpriority="high">
+    <div class="loading-meter">
+      <output id="loading-percent" aria-hidden="true">0%</output>
+      <progress id="progress" max="1" value="0" aria-label="Loading Merge Town"></progress>
+    </div>
+    <p id="loading-error" role="alert" hidden>Unable to load. Please refresh.</p>
+  </div>
+</div>
+<script src="Build/f8f4e9da8063554255720a2a0552f32c.loader.js"></script><script>
+
+function renderMergeTownProgress(value, ready = false) {
+    const progress = document.getElementById('progress');
+    if (ready) {
+        progress.value = 1;
+    } else if (Number.isFinite(value)) {
+        progress.value = Math.max(progress.value, Math.min(0.99, value));
+    }
+    document.getElementById('loading-percent').value =
+        Math.floor(progress.value * 100) + '%';
+}
+performance.mark('merge-adventure-shell-visible');createUnityInstance(document.getElementById('canvas'),{dataUrl:'Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb',frameworkUrl:'Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb',codeUrl:'Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Watermelon Games',productName:'Merge Adventure',productVersion:'1.0'},function(p){renderMergeTownProgress(p)}).then(function(instance){renderMergeTownProgress(1,true);window.unityInstance=instance;performance.mark('merge-adventure-unity-initialized');}).catch(function(e){document.getElementById('loading-error').hidden=false;console.error(e);});</script></body></html>

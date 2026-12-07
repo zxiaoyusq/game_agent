@@ -1,0 +1,335 @@
+{
+  "stage": "G0 静态基线，不是运行验收",
+  "inputs": {
+    "config.json": {
+      "bytes": 223236,
+      "sha256": "522adf48657586e55a39708dccdd090c4ce91599676bf3e98793ba46c8fdd7b3"
+    },
+    "2277227.json": {
+      "bytes": 256854,
+      "sha256": "dedd89d92ab5651b0922f3144b6eb2ef97f8914674eb0db88cfd3bd72d1bb7df"
+    },
+    "__game-scripts.js": {
+      "bytes": 74084,
+      "sha256": "6ef8a80f1eba6868a0993db012be752c18847fdeffa3472023b33cd47e4ede2e"
+    }
+  },
+  "counts": {
+    "archive_files": 30,
+    "archive_uncompressed_bytes": 5259444,
+    "config_assets": 149,
+    "asset_types": {
+      "template": 20,
+      "render": 38,
+      "sprite": 38,
+      "textureatlas": 1,
+      "script": 38,
+      "audio": 6,
+      "wasm": 1,
+      "material": 2,
+      "font": 1,
+      "texture": 2,
+      "cubemap": 1,
+      "container": 1
+    },
+    "loader_scripts": 36,
+    "config_script_entries": 38,
+    "registered_scripts": 34,
+    "scene_entities": 252,
+    "template_entities": 143
+  },
+  "registered_names": [
+    "gameManager",
+    "barCont",
+    "harvest",
+    "carMovement",
+    "cameraMovement",
+    "adsManager",
+    "harvestCircle",
+    "controls",
+    "fovAspectRatio",
+    "radialBar",
+    "trunk",
+    "cutter",
+    "barn",
+    "changeCamera",
+    "upgradeScreen",
+    "upgradeArea",
+    "soundManager",
+    "muteButton",
+    "avixRotate",
+    "avixSine",
+    "arrow",
+    "completeMessage",
+    "fade",
+    "addEntryButton",
+    "scrollController",
+    "scrollVerticalAreaFitter",
+    "entry",
+    "plotField",
+    "plantScreen",
+    "plantSeedEntry",
+    "shopScreen",
+    "buySeedEntry",
+    "buySeedArea",
+    "growScreen"
+  ],
+  "non_loader_scripts": [
+    {
+      "id": "239846345",
+      "name": "ammo.js"
+    },
+    {
+      "id": "239846397",
+      "name": "ammo.wasm.js"
+    }
+  ],
+  "missing_config_files": [
+    {
+      "id": "239846345",
+      "name": "ammo.js",
+      "type": "script",
+      "preload": false,
+      "url": "files/assets/239846345/1/ammo.js",
+      "declared_bytes": 1202416,
+      "archive_bytes": "",
+      "file_status": "missing",
+      "consumers": "asset:239846349/data/fallbackScriptId",
+      "render_index": "",
+      "container_id": ""
+    },
+    {
+      "id": "239846427",
+      "name": "harvest_models_fbx",
+      "type": "template",
+      "preload": false,
+      "url": "files/assets/239846427/1/harvest_models_fbx.json",
+      "declared_bytes": 25287,
+      "archive_bytes": "",
+      "file_status": "missing",
+      "consumers": "",
+      "render_index": "",
+      "container_id": ""
+    }
+  ],
+  "application_properties": {
+    "i18nAssets": [],
+    "useTouch": true,
+    "layerOrder": [
+      {
+        "layer": 0,
+        "enabled": true,
+        "transparent": false
+      },
+      {
+        "layer": 1,
+        "enabled": true,
+        "transparent": false
+      },
+      {
+        "layer": 2,
+        "enabled": true,
+        "transparent": false
+      },
+      {
+        "layer": 0,
+        "enabled": true,
+        "transparent": true
+      },
+      {
+        "layer": 3,
+        "enabled": true,
+        "transparent": false
+      },
+      {
+        "layer": 3,
+        "enabled": true,
+        "transparent": true
+      },
+      {
+        "layer": 4,
+        "enabled": true,
+        "transparent": true
+      }
+    ],
+    "externalScripts": [
+      "https://game-cdn.poki.com/scripts/v2/poki-sdk.js"
+    ],
+    "height": 720,
+    "vr": false,
+    "useModelV2": false,
+    "antiAlias": false,
+    "layers": {
+      "0": {
+        "transparentSortMode": 3,
+        "opaqueSortMode": 2,
+        "name": "World"
+      },
+      "1": {
+        "transparentSortMode": 3,
+        "opaqueSortMode": 2,
+        "name": "Depth"
+      },
+      "2": {
+        "transparentSortMode": 3,
+        "opaqueSortMode": 0,
+        "name": "Skybox"
+      },
+      "3": {
+        "transparentSortMode": 3,
+        "opaqueSortMode": 0,
+        "name": "Immediate"
+      },
+      "4": {
+        "transparentSortMode": 1,
+        "opaqueSortMode": 1,
+        "name": "UI"
+      }
+    },
+    "width": 1280,
+    "useDevicePixelRatio": false,
+    "useKeyboard": true,
+    "maxAssetRetries": 5,
+    "powerPreference": "default",
+    "batchGroups": [
+      {
+        "id": 100000,
+        "name": "props",
+        "maxAabbSize": 100,
+        "dynamic": true
+      }
+    ],
+    "preserveDrawingBuffer": false,
+    "useLegacyScripts": false,
+    "fillMode": "FILL_WINDOW",
+    "scripts": [
+      239846322,
+      239846335,
+      239846317,
+      239846367,
+      239846385,
+      239846318,
+      239846392,
+      239846393,
+      239846321,
+      239846333,
+      239846334,
+      239846395,
+      239846448,
+      239846347,
+      239846348,
+      239846340,
+      239846374,
+      239846428,
+      239846384,
+      239846355,
+      239846356,
+      239846357,
+      239846402,
+      239846363,
+      239846364,
+      239848380,
+      239848384,
+      239848385,
+      239848388,
+      239859369,
+      239859383,
+      239859400,
+      239869959,
+      239869999,
+      239870072,
+      240172571
+    ],
+    "useMouse": true,
+    "use3dPhysics": false,
+    "transparentCanvas": false,
+    "resolutionMode": "AUTO",
+    "loadingScreenScript": "239846318",
+    "useGamepads": false,
+    "enableSharedArrayBuffer": false,
+    "libraries": []
+  },
+  "scene_render_settings": {
+    "fog_end": 600,
+    "fog_start": 300,
+    "global_ambient": [
+      0.8745098039215686,
+      0.8745098039215686,
+      0.8745098039215686
+    ],
+    "fog_color": [
+      0.615686274509804,
+      0.7803921568627451,
+      0.9254901960784314
+    ],
+    "fog": "linear",
+    "fog_density": 0.01,
+    "gamma_correction": 1,
+    "tonemapping": 0,
+    "exposure": 1,
+    "skybox": 239846399,
+    "skyboxIntensity": 1,
+    "skyboxRotation": [
+      0,
+      0,
+      0
+    ],
+    "skyboxMip": 0,
+    "lightmapSizeMultiplier": 16,
+    "lightmapMaxResolution": 2048,
+    "lightmapMode": 1,
+    "lightmapFilterEnabled": false,
+    "lightmapFilterRange": 10,
+    "lightmapFilterSmoothness": 0.2,
+    "ambientBake": false,
+    "ambientBakeNumSamples": 1,
+    "ambientBakeSpherePart": 0.4,
+    "ambientBakeOcclusionBrightness": 0,
+    "ambientBakeOcclusionContrast": 0,
+    "skyType": "infinite",
+    "skyMeshPosition": [
+      0,
+      0,
+      0
+    ],
+    "skyMeshRotation": [
+      0,
+      0,
+      0
+    ],
+    "skyMeshScale": [
+      100,
+      100,
+      100
+    ],
+    "skyCenter": [
+      0,
+      0.1,
+      0
+    ],
+    "clusteredLightingEnabled": true,
+    "lightingCells": [
+      10,
+      3,
+      10
+    ],
+    "lightingMaxLightsPerCell": 255,
+    "lightingCookieAtlasResolution": 2048,
+    "lightingShadowAtlasResolution": 2048,
+    "lightingShadowType": 0,
+    "lightingCookiesEnabled": false,
+    "lightingAreaLightsEnabled": false,
+    "lightingShadowsEnabled": false
+  },
+  "static_checks": {
+    "input_hashes": "PASS",
+    "json_parse": "PASS",
+    "archive_inventory_count_and_sum": "PASS",
+    "reference_code_executed": false
+  },
+  "limits": {
+    "browser": "BLOCKED：原型阶段未安装浏览器；本机证据未落盘",
+    "glb": "BLOCKED：平台拒绝提取 .glb，未解析内部网格",
+    "import": "BLOCKED：source_import=null；无正式导入工具"
+  }
+}

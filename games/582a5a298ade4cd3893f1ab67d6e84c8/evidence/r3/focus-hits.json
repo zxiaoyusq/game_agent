@@ -1,0 +1,968 @@
+[
+  {
+    "source": "D",
+    "term": "progressMission",
+    "char": 1015041,
+    "snippet": "is.processRoll(),\"mission-jump\"===e&&this.processJump(),\"mission-get-caught\"===e&&this.game.stats.time>10&&(t=0),this.data[e]+=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}setStat(t,e){\"mission-score\"===e&&this.processScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.mi"
+  },
+  {
+    "source": "D",
+    "term": "progressMission",
+    "char": 1015183,
+    "snippet": "ToTrack.forEach(t=>{t.completed||this.progressMission(t)})}setStat(t,e){\"mission-score\"===e&&this.processScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b"
+  },
+  {
+    "source": "D",
+    "term": "progressMission",
+    "char": 1015204,
+    "snippet": ".completed||this.progressMission(t)})}setStat(t,e){\"mission-score\"===e&&this.processScore(t),this.data[e]=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}progressMission(t){const e=t.params.amount,i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-c"
+  },
+  {
+    "source": "D",
+    "term": "progressMission",
+    "char": 1015550,
+    "snippet": "ions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&(this.data[\"mission-pickup-coins-magnet\"]+=1),t.pogo.isOn()&&(this."
+  },
+  {
+    "source": "D",
+    "term": "onCoinsSpent",
+    "char": 1014323,
+    "snippet": "ToTrack\",[]),c(this,\"completedMissions\",0),this.game.onReset.add({reset:this.reset.bind(this)});for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTracking(){const t=o.a.data.getCurrentMissions();this.completedMissions=0,this.missionsToTrack=t,this.missionsToTrack.forEach(t=>{this.data[t.id]=t.progress,this.completedMissions+=Number(t.completed)})}reset(){this.data=l(l({},this.data),p),this.initMissionTracking()}addStat(t,e){\"mission-pickup-coins\"===e&&this.processCo"
+  },
+  {
+    "source": "D",
+    "term": "onCompleteMission",
+    "char": 1014094,
+    "snippet": "Booster\":0,\"mission-spend-coins\":0,\"mission-coins-mystery\":0},p={};class MissionSystem extends h.a{constructor(t){super(t),c(this,\"_profile\",void 0),c(this,\"data\",l({},d)),c(this,\"onCompleteMission\",new r.Signal),c(this,\"missionsToTrack\",[]),c(this,\"completedMissions\",0),this.game.onReset.add({reset:this.reset.bind(this)});for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTracking(){const t=o.a.data.getCurrentMissions();this.completedMissions=0,this.missionsToTrack="
+  },
+  {
+    "source": "D",
+    "term": "onCompleteMission",
+    "char": 1015426,
+    "snippet": ",i=t.id,n=Math.min(this.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(th"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 159228,
+    "snippet": "ength+1,C=1;for(m=0;m<d.length;m++){var S=void 0;S=\"number\"==typeof p[m]?p[m]:C/x,a.addColorStop(S,d[m]),C++}}return a}function Je(t,e,i,n,r,o,a){var s=i.text,h=i.fontProperties;e.translate(n,r),e.scale(o,o);var u=a.strokeThickness/2,l=-a.strokeThickness/2;e.font=a.toFontString(),e.lineWidth=a.strokeThickness,e.textBaseline=a.textBaseline,e.lineJoin=a.lineJoin,e.miterLimit=a.miterLimit,e.fillStyle=Ke(t,e,a,o,[s],i),e.strokeStyle=a.stroke,e.font=a.toFontString(),e.lineWidth=a.strokeThickness,e.textBaseline=a.textBaseline,e.lineJoin=a.lineJoin,e.miterLimit=a.miterLimit,e.fillStyle=Ke(t,e,a,o,[s],i),e.strokeStyle=a.stroke;var"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 201559,
+    "snippet": "t}),u=\"cacheAsBitmap_\"+Object(c.uid)();this._cacheData.textureCacheId=u,O.e.addToCache(h.baseTexture,u),O.G.addToCache(h,u);var l=this.transform.localTransform.copyTo(Li).invert().translate(-i.x,-i.y);this.render=this._cacheData.originalRender,t.render(this,h,!0,l,!1),t.projection.transform=s,t.renderTexture.bind(r,o,a),this.render=this._renderCached,this.updateTransform=this.displayObjectUpdateTransform,this.calculateBounds=this._calculateCachedBounds,this.getLocalBounds=this._getCachedLocalBounds,this._mask=null,this.filterArea=null;var p=new Qt(h);p.transform.worldTransform=this.transform.worldTransform,p.anchor.x=-i.x/"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 230335,
+    "snippet": "nSpaceMatrix method is removed, use `(vTextureCoord * inputSize.xy) + outputFrame.xy` instead\");var e=t.identity(),i=this.activeState,n=i.sourceFrame,r=i.destinationFrame;return e.translate(n.x/r.width,n.y/r.height),e.scale(r.width,r.height),e},calculateNormalizedScreenSpaceMatrix:function(t){Object(c.deprecation)(Ji,\"PIXI.systems.FilterManager.calculateNormalizedScreenSpaceMatrix method is removed, use `((vTextureCoord * inputSize.xy) + outputFrame.xy) / outputFrame.zw` instead.\");var e=this.activeState,i=e.sourceFrame,n=e.destinationFrame,r=t.identity();r.translate(i.x/n.width,i.y/n.height);var o=n.width/i.width,a=n.heig"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 230719,
+    "snippet": "method is removed, use `((vTextureCoord * inputSize.xy) + outputFrame.xy) / outputFrame.zw` instead.\");var e=this.activeState,i=e.sourceFrame,n=e.destinationFrame,r=t.identity();r.translate(i.x/n.width,i.y/n.height);var o=n.width/i.width,a=n.height/i.height;return r.scale(o,a),r}}),Object.defineProperties(t.RenderTexture.prototype,{sourceFrame:{get:function(){return Object(c.deprecation)(Ji,\"PIXI.RenderTexture.sourceFrame property has been removed\"),this.filterFrame}},size:{get:function(){return Object(c.deprecation)(Ji,\"PIXI.RenderTexture.size property has been removed\"),this._frame}}});var r=function(t){function e(e,i,n,"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 349124,
+    "snippet": ".destinationFrame,o=e._texture.orig,a=t.set(r.width,0,0,r.height,n.x,n.y),s=e.worldTransform.copyTo(h.d.TEMP_MATRIX);return s.invert(),a.prepend(s),a.scale(1/o.width,1/o.height),a.translate(e.anchor.x,e.anchor.y),a},e.prototype.destroy=function(){this.texturePool.clear(!1)},e.prototype.getOptimalFilterTexture=function(t,e,i){return void 0===i&&(i=1),this.texturePool.getOptimalTexture(t,e,i)},e.prototype.getFilterTexture=function(t,e){if(\"number\"==typeof t){var i=t;t=e,e=i}t=t||this.activeState.renderTexture;var n=this.texturePool.getOptimalTexture(t.width,t.height,e||t.resolution);return n.filterFrame=t.filterFrame,n},e.pr"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 427324,
+    "snippet": "this.d+this.c*-this.b),n=t.x,r=t.y;return e.x=this.d*i*n+-this.c*i*r+(this.ty*this.c-this.tx*this.d)*i,e.y=this.a*i*r+-this.b*i*n+(-this.ty*this.a+this.tx*this.b)*i,e},t.prototype.translate=function(t,e){return this.tx+=t,this.ty+=e,this},t.prototype.scale=function(t,e){return this.a*=t,this.d*=e,this.c*=t,this.b*=e,this.tx*=t,this.ty*=e,this},t.prototype.rotate=function(t){var e=Math.cos(t),i=Math.sin(t),n=this.a,r=this.c,o=this.tx;return this.a=n*e-this.b*i,this.b=n*i+this.b*e,this.c=r*e-this.d*i,this.d=r*i+this.d*e,this.tx=o*e-this.ty*i,this.ty=o*i+this.ty*e,this},t.prototype.append=function(t){var e=this.a,i=this.b,n=t"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 460321,
+    "snippet": "t(u)*p,S=Math.sin(C),T=Math.cos(C);C=parseFloat(l)*p,x=Math.cos(C),o=ot(v,o,S*x*-b),a=ot(v,a,-Math.sin(C)*-b),s=ot(v,s,T*x*-b+b)}\"0px\"!==g&&(_+=\"perspective(\"+g+\") \"),(n||r)&&(_+=\"translate(\"+n+\"%, \"+r+\"%) \"),(w||\"0px\"!==o||\"0px\"!==a||\"0px\"!==s)&&(_+=\"0px\"!==s||w?\"translate3d(\"+o+\", \"+a+\", \"+s+\") \":\"translate(\"+o+\", \"+a+\") \"),\"0deg\"!==h&&(_+=\"rotate(\"+h+\") \"),\"0deg\"!==u&&(_+=\"rotateY(\"+u+\") \"),\"0deg\"!==l&&(_+=\"rotateX(\"+l+\") \"),\"0deg\"===c&&\"0deg\"===d||(_+=\"skew(\"+c+\", \"+d+\") \"),1===f&&1===m||(_+=\"scale(\"+f+\", \"+m+\") \"),v.style[k]=_||\"translate(0, 0)\"},ht=function(t,e){var i,n,r,o,a,s=e||this,h=s.xPercent,u=s.yPercent,c=s.x"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 460406,
+    "snippet": "=ot(v,a,-Math.sin(C)*-b),s=ot(v,s,T*x*-b+b)}\"0px\"!==g&&(_+=\"perspective(\"+g+\") \"),(n||r)&&(_+=\"translate(\"+n+\"%, \"+r+\"%) \"),(w||\"0px\"!==o||\"0px\"!==a||\"0px\"!==s)&&(_+=\"0px\"!==s||w?\"translate3d(\"+o+\", \"+a+\", \"+s+\") \":\"translate(\"+o+\", \"+a+\") \"),\"0deg\"!==h&&(_+=\"rotate(\"+h+\") \"),\"0deg\"!==u&&(_+=\"rotateY(\"+u+\") \"),\"0deg\"!==l&&(_+=\"rotateX(\"+l+\") \"),\"0deg\"===c&&\"0deg\"===d||(_+=\"skew(\"+c+\", \"+d+\") \"),1===f&&1===m||(_+=\"scale(\"+f+\", \"+m+\") \"),v.style[k]=_||\"translate(0, 0)\"},ht=function(t,e){var i,n,r,o,a,s=e||this,h=s.xPercent,u=s.yPercent,c=s.x,d=s.y,f=s.rotation,m=s.skewX,g=s.skewY,y=s.scaleX,v=s.scaleY,b=s.target,_=s.xOrigin,"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 460442,
+    "snippet": "x*-b+b)}\"0px\"!==g&&(_+=\"perspective(\"+g+\") \"),(n||r)&&(_+=\"translate(\"+n+\"%, \"+r+\"%) \"),(w||\"0px\"!==o||\"0px\"!==a||\"0px\"!==s)&&(_+=\"0px\"!==s||w?\"translate3d(\"+o+\", \"+a+\", \"+s+\") \":\"translate(\"+o+\", \"+a+\") \"),\"0deg\"!==h&&(_+=\"rotate(\"+h+\") \"),\"0deg\"!==u&&(_+=\"rotateY(\"+u+\") \"),\"0deg\"!==l&&(_+=\"rotateX(\"+l+\") \"),\"0deg\"===c&&\"0deg\"===d||(_+=\"skew(\"+c+\", \"+d+\") \"),1===f&&1===m||(_+=\"scale(\"+f+\", \"+m+\") \"),v.style[k]=_||\"translate(0, 0)\"},ht=function(t,e){var i,n,r,o,a,s=e||this,h=s.xPercent,u=s.yPercent,c=s.x,d=s.y,f=s.rotation,m=s.skewX,g=s.skewY,y=s.scaleX,v=s.scaleY,b=s.target,_=s.xOrigin,w=s.yOrigin,x=s.xOffset,C=s.yOffset,"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 460681,
+    "snippet": "),\"0deg\"!==u&&(_+=\"rotateY(\"+u+\") \"),\"0deg\"!==l&&(_+=\"rotateX(\"+l+\") \"),\"0deg\"===c&&\"0deg\"===d||(_+=\"skew(\"+c+\", \"+d+\") \"),1===f&&1===m||(_+=\"scale(\"+f+\", \"+m+\") \"),v.style[k]=_||\"translate(0, 0)\"},ht=function(t,e){var i,n,r,o,a,s=e||this,h=s.xPercent,u=s.yPercent,c=s.x,d=s.y,f=s.rotation,m=s.skewX,g=s.skewY,y=s.scaleX,v=s.scaleY,b=s.target,_=s.xOrigin,w=s.yOrigin,x=s.xOffset,C=s.yOffset,S=s.forceCSS,T=parseFloat(c),A=parseFloat(d);f=parseFloat(f),m=parseFloat(m),(g=parseFloat(g))&&(m+=g=parseFloat(g),f+=g),f||m?(f*=p,m*=p,i=Math.cos(f)*y,n=Math.sin(f)*y,r=Math.sin(f-m)*-v,o=Math.cos(f-m)*v,m&&(g*=p,a=Math.tan(m-g),r*=a=Ma"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 466156,
+    "snippet": "in,transformPerspective\",(function(t){c[t]=1})),Object(l.l)(dt,(function(t){l.k.units[t]=\"deg\",Q[t]=1})),v[pt[13]]=\"x,y,z,scale,scaleX,scaleY,xPercent,yPercent,\"+dt,Object(l.l)(\"0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY\",(function(t){var e=t.split(\":\");v[e[1]]=pt[e[0]]})),Object(l.l)(\"x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective\",(function(t){l.k.units[t]=\"px\"})),l.D.registerPlugin(ft);var mt=l.D.registerPlugin(ft)||l.D,gt=mt.core.Tween},,,function(t,e,i){var n;!function(r){function o(t,e,i,n,r){this._listener=e,this._isOnce=i,this.context=n,t"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 466169,
+    "snippet": "erspective\",(function(t){c[t]=1})),Object(l.l)(dt,(function(t){l.k.units[t]=\"deg\",Q[t]=1})),v[pt[13]]=\"x,y,z,scale,scaleX,scaleY,xPercent,yPercent,\"+dt,Object(l.l)(\"0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY\",(function(t){var e=t.split(\":\");v[e[1]]=pt[e[0]]})),Object(l.l)(\"x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective\",(function(t){l.k.units[t]=\"px\"})),l.D.registerPlugin(ft);var mt=l.D.registerPlugin(ft)||l.D,gt=mt.core.Tween},,,function(t,e,i){var n;!function(r){function o(t,e,i,n,r){this._listener=e,this._isOnce=i,this.context=n,this._signal=t"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 466182,
+    "snippet": "function(t){c[t]=1})),Object(l.l)(dt,(function(t){l.k.units[t]=\"deg\",Q[t]=1})),v[pt[13]]=\"x,y,z,scale,scaleX,scaleY,xPercent,yPercent,\"+dt,Object(l.l)(\"0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY\",(function(t){var e=t.split(\":\");v[e[1]]=pt[e[0]]})),Object(l.l)(\"x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective\",(function(t){l.k.units[t]=\"px\"})),l.D.registerPlugin(ft);var mt=l.D.registerPlugin(ft)||l.D,gt=mt.core.Tween},,,function(t,e,i){var n;!function(r){function o(t,e,i,n,r){this._listener=e,this._isOnce=i,this.context=n,this._signal=t,this._priori"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 504555,
+    "snippet": ":e}),Object.assign(r,e),r.text=String(r.text),r.type=String(r.type),r.fontName=String(r.fontName),r.scale=Number(r.scale),r.offsetX=Number(r.offsetX),r.offsetY=Number(r.offsetY),r}translate(t,e={}){const i=this.getEntry(t);return this.format(i.text,e)}format(t,e={}){const i=t.match(/{{(.*?)}}/gm)||{};for(const n in i){const r=i[n],o=r.replace(\"{{\",\"\").replace(\"}}\",\"\");if(void 0===e[o])throw new Error(\"[I18n] Missing param \"+o+\" for text: \"+t);t=t.replace(new RegExp(r,\"gm\"),String(e[o]))}return t}}I18n.defaultEntry={type:\"text\",text:\"\",fontName:\"\",scale:1,offsetX:0,offsetY:0};const r=new I18n},,function(t,e,i){\"use strict\";"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 539565,
+    "snippet": "s.constant)}applyMatrix4(t,e){const i=e||s.getNormalMatrix(t),n=this.coplanarPoint(o).applyMatrix4(t),r=this.normal.applyMatrix3(i).normalize();return this.constant=-n.dot(r),this}translate(t){return this.constant-=t.dot(this.normal),this}equals(t){return t.normal.equals(this.normal)&&t.constant===this.constant}}const o=new r.a,a=new r.a,s=new n.a},,function(t,e,i){var n=i(48);t.exports=!n((function(){return 7!=Object.defineProperty({},1,{get:function(){return 7}})[1]}))},function(t,e,i){var n=i(71),r=i(197),o=i(80),a=i(163),s=Object.defineProperty;e.f=n?s:function(t,e,i){if(o(t),e=a(e),o(i),r)try{return s(t,e,i)}catch(t){"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 567635,
+    "snippet": "min.y,this.max.z).applyMatrix4(t),o[6].set(this.max.x,this.max.y,this.min.z).applyMatrix4(t),o[7].set(this.max.x,this.max.y,this.max.z).applyMatrix4(t),this.setFromPoints(o)),this}translate(t){return this.min.add(t),this.max.add(t),this}equals(t){return t.min.equals(this.min)&&t.max.equals(this.max)}}const r=new n.a,o=[new n.a,new n.a,new n.a,new n.a,new n.a,new n.a,new n.a,new n.a]},,,function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Group}));var n=i(38);class Group{constructor(t=[]){this.onAdded=new n.Signal,this.onRemoved=new n.Signal,this.children=t}add(t){-1===this.children.indexOf(t)&&(this.children.push(t),t"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 664664,
+    "snippet": " e=Math.cos(t),i=Math.sin(t),n=this.elements,r=n[0],o=n[3],a=n[6],s=n[1],h=n[4],u=n[7];return n[0]=e*r+i*s,n[3]=e*o+i*h,n[6]=e*a+i*u,n[1]=-i*r+e*s,n[4]=-i*o+e*h,n[7]=-i*a+e*u,this}translate(t,e){const i=this.elements;return i[0]+=t*i[2],i[3]+=t*i[5],i[6]+=t*i[8],i[1]+=e*i[2],i[4]+=e*i[5],i[7]+=e*i[8],this}equals(t){const e=this.elements,i=t.elements;for(let t=0;t<9;t++)if(e[t]!==i[t])return!1;return!0}fromArray(t,e){void 0===e&&(e=0);for(let i=0;i<9;i++)this.elements[i]=t[i+e];return this}toArray(t,e){void 0===t&&(t=[0,0,0,0,0,0,0,0,0]),void 0===e&&(e=0);const i=this.elements;return t[e]=i[0],t[e+1]=i[1],t[e+2]=i[2],t[e+3]"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 713479,
+    "snippet": "gBox(t){return t.set(this.center,this.center),t.expandByScalar(this.radius),t}applyMatrix4(t){return this.center.applyMatrix4(t),this.radius=this.radius*t.getMaxScaleOnAxis(),this}translate(t){return this.center.add(t),this}equals(t){return t.center.equals(this.center)&&t.radius===this.radius}}const o=new r.a},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return SceneUtilsComponent}));var n=i(103);class SceneUtilsComponent extends n.a{constructor(t,e){super(t),this.map=e.map}find(t){let e=null;return this.entity.container.traverse(i=>{i.name===t&&(e=i)}),e}logNames(t){this.entity.container.traverse(t=>{t.view3d})}atta"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 1011912,
+    "snippet": ".a.plane(2,2,.99,this.scoreText.texture),this.score.rx=.25,this.scoreContainer.addChild(this.score)}updateScore(){const t=a.a.user.gameSettings.highscore;this.scoreText.text=t?n.b.translate(\"score\")+\"\\n\"+t:\" \",this.scoreText.updateText(!0),this.score.scale.x=.01*this.scoreText.width,this.score.scale.y=.01*-this.scoreText.height}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return MissionSystem}));var n=i(51),r=i(24),o=i(1),a=i(39),s=i(145),h=i(32);function u(t,e){var i=Object.keys(t);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(t);e&&(n=n.filter((function(e){return Object.getOwnPropertyDescri"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 1015634,
+    "snippet": ".id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&(this.data[\"mission-pickup-coins-magnet\"]+=1),t.pogo.isOn()&&(this.data[\"mission-pickup-coins-pogo\"]+=1),this.data[\"mission-pickup-coins-onerun\"]+=1}pr"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 1015673,
+    "snippet": "ionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.game.hero;t.jetpack.isOn()&&(this.data[\"mission-pickup-coins-jetpack\"]+=1),t.body.landed||(this.data[\"mission-pickup-coins-air\"]+=1),t.magnet.isOn()&&(this.data[\"mission-pickup-coins-magnet\"]+=1),t.pogo.isOn()&&(this.data[\"mission-pickup-coins-pogo\"]+=1),this.data[\"mission-pickup-coins-onerun\"]+=1}processPowerups(){const t=this.game.hero;"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 1032488,
+    "snippet": "p\",void 0),d(this,\"time\",0),d(this,\"duration\",60),d(this,\"showing\",!1),this.app=t,this.visible=!1,this.time=0,this.duration=60}show(t,e){const i=s.a.mobile?\"\":\"_desktop\";let n=r.b.translate(\"tutorial_\"+t+i);n||(n=r.b.translate(\"tutorial_\"+t)),n&&(this.text=n,this.visible=!0,this.time=0,this.duration=20+2*n.length,this.scale.y=0,o.g.to(this.scale,.01,{y:1}),this.y=e?300:0,this.showing=!0)}hide(){this.showing=!1,o.g.to(this.scale,.1,{y:0,onComplete:()=>{this.visible=!1}})}update(t){this.visible&&this.showing&&(this.time+=t,this.time>this.duration&&this.hide())}}class TutorialSystem extends c.a{constructor(t){super(t),d(this,"
+  },
+  {
+    "source": "D",
+    "term": "translate",
+    "char": 1032525,
+    "snippet": "uration\",60),d(this,\"showing\",!1),this.app=t,this.visible=!1,this.time=0,this.duration=60}show(t,e){const i=s.a.mobile?\"\":\"_desktop\";let n=r.b.translate(\"tutorial_\"+t+i);n||(n=r.b.translate(\"tutorial_\"+t)),n&&(this.text=n,this.visible=!0,this.time=0,this.duration=20+2*n.length,this.scale.y=0,o.g.to(this.scale,.01,{y:1}),this.y=e?300:0,this.showing=!0)}hide(){this.showing=!1,o.g.to(this.scale,.1,{y:0,onComplete:()=>{this.visible=!1}})}update(t){this.visible&&this.showing&&(this.time+=t,this.time>this.duration&&this.hide())}}class TutorialSystem extends c.a{constructor(t){super(t),d(this,\"view\",void 0),d(this,\"_enabled\",!1),"
+  },
+  {
+    "source": "D",
+    "term": "weighted",
+    "char": 776993,
+    "snippet": ",o=Number(t.length),a=(i=o,Array.apply(null,Array(i)).map((function(t,e){return e}))),s=o-1,h=0;h<o;h++)r=a[e=this.natural({max:s})],n[h]=t[r],a[e]=a[s],s-=1;return n},l.prototype.weighted=function(t,e,i){if(t.length!==e.length)throw new RangeError(\"Chance: Length of array and weights must match\");for(var n,r=0,o=0;o<e.length;++o){if(n=e[o],isNaN(n))throw new RangeError(\"Chance: All weights must be numbers\");n>0&&(r+=n)}if(0===r)throw new RangeError(\"Chance: No valid entries in array weights\");var a,s=this.random()*r,h=0,u=-1;for(o=0;o<e.length;++o){if(h+=n=e[o],n>0){if(s<=h){a=o;break}u=o}o===e.length-1&&(a=u)}var l=t[a];"
+  },
+  {
+    "source": "D",
+    "term": "weighted",
+    "char": 789067,
+    "snippet": ".prototype.semver=function(t){t=c(t,{include_prerelease:!0});var e=this.pickone([\"^\",\"~\",\"<\",\">\",\"<=\",\">=\",\"=\"]);t.range&&(e=t.range);var i=\"\";return t.include_prerelease&&(i=this.weighted([\"\",\"-dev\",\"-beta\",\"-alpha\"],[50,10,5,1])),e+this.rpg(\"3d10\").join(\".\")+i},l.prototype.tlds=function(){return[\"com\",\"org\",\"edu\",\"gov\",\"co.uk\",\"net\",\"io\",\"ac\",\"ad\",\"ae\",\"af\",\"ag\",\"ai\",\"al\",\"am\",\"ao\",\"aq\",\"ar\",\"as\",\"at\",\"au\",\"aw\",\"ax\",\"az\",\"ba\",\"bb\",\"bd\",\"be\",\"bf\",\"bg\",\"bh\",\"bi\",\"bj\",\"bm\",\"bn\",\"bo\",\"br\",\"bs\",\"bt\",\"bv\",\"bw\",\"by\",\"bz\",\"ca\",\"cc\",\"cd\",\"cf\",\"cg\",\"ch\",\"ci\",\"ck\",\"cl\",\"cm\",\"cn\",\"co\",\"cr\",\"cu\",\"cv\",\"cw\",\"cx\",\"cy\",\"cz\",\"de\",\"dj\",\"dk"
+  },
+  {
+    "source": "D",
+    "term": "checkpoint",
+    "char": 766615,
+    "snippet": "on r(){return n}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Checkpoint}));var n=i(19),r=i(14);class Checkpoint extends r.a{constructor(){var t,e,i;super(),i=!0,(e=\"checkpoint\")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.checkpoint=!0,this.add(n.a),this.body.width=2,this.body.height=20,this.body.depth=2,this.body.deco=!0}static match(t){return!!t.name.match(/checkpoint_/)}static factory(t,e,i){const n=t.game.pool.get(Checkpoint),r=e.components.Transform.position.x,o=e.components.Transform.position.z;return n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.o"
+  },
+  {
+    "source": "D",
+    "term": "checkpoint",
+    "char": 766729,
+    "snippet": "s Checkpoint extends r.a{constructor(){var t,e,i;super(),i=!0,(e=\"checkpoint\")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.checkpoint=!0,this.add(n.a),this.body.width=2,this.body.height=20,this.body.depth=2,this.body.deco=!0}static match(t){return!!t.name.match(/checkpoint_/)}static factory(t,e,i){const n=t.game.pool.get(Checkpoint),r=e.components.Transform.position.x,o=e.components.Transform.position.z;return n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip&&(n.body.x*=-1),n.init(),t.game.addChild(n),n}}},function(t,e,i){\"use strict\";"
+  },
+  {
+    "source": "D",
+    "term": "checkpoint",
+    "char": 766869,
+    "snippet": "nfigurable:!0,writable:!0}):t[e]=i,this.checkpoint=!0,this.add(n.a),this.body.width=2,this.body.height=20,this.body.depth=2,this.body.deco=!0}static match(t){return!!t.name.match(/checkpoint_/)}static factory(t,e,i){const n=t.game.pool.get(Checkpoint),r=e.components.Transform.position.x,o=e.components.Transform.position.z;return n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip&&(n.body.x*=-1),n.init(),t.game.addChild(n),n}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return LightSignal}));var n=i(1),r=i(19),o=i(14);class LightSignal extends o.a{constructor(){var t,e,i;super(),i=void "
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 7990,
+    "snippet": "rollMax','lice','sition\\x20=\\x20\\x20','---\\x0a\\x0a#if\\x20d','news','at\\x20z_sqr\\x20=','dle\\x22:{\\x22ima','andard\\x22:{\\x22','Apr','tapArea','onPause','dgeRight\\x22:','BLEND_MODE','award-coll','jake.png\\x22,','\\x20vTime;\\x0a\\x0av','x-icon.png','ckup-power','prizeScree','rd_bigKahu','onComplete','mount\\x22:3,\\x22','ames\\x22:[199',',\\x22assets/c','aUv\\x20*\\x20uMap','_trx','mp3\\x22,\\x22ogg\\x22','os.w\\x20*\\x20pos','et\\x22:0,\\x22cli','labelMessa','showNotifi','\\x22pogostick','tart.wav\\x22,','$z=','=\\x20gammaCor','\\x22:[\\x22board_','exture\\x22:\\x22j','g\\x22,\\x22low\\x22:\\x22','.34},{\\x22typ','ata/chunks','scrollMask','me.fbx\\x22,\\"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 15712,
+    "snippet": "0\\x20\\x20#HOOK_V','beach','ard_M_360_','c/hero-stu','ns\\x22,\\x22power','webpackJso','onBreakCom','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20//','cky-tex.pn','rt.png\\x22:{\\x22','headstart.','award-comp','white','iform\\x20vec3','thstep(\\x20uF','le/yutani-','-splash.pn','E0C\\x22],\\x22ava','un\\x22:{\\x22fram','UOWWX.coEm','duration','diagonal.p','cameraRotZ','odel\\x22:{},\\x22','_ramp_1\\x22,\\x22','marginTop','ts-tex.png','utfit2_sha','renderScal','apply','main','roundEnd','icon.png','-s-b\\x22,\\x22def','osition;\\x0au','d\\x20to\\x20load\\x20','blend','basic/wate','e\\x22],\\x22mid\\x22:','freeze','leCharacte','me-basic/m','purchased\\x22','\\x20\\x"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 115704,
+    "snippet": "D'];}[\"showNotifi\"+'cation'](){const _0x4d5301=_0x9410d8;_0x1fffb9[\"notificati\"+'on']['append']({'text':_0x162211['b'][\"translate\"](this['id'])+'\\x0a'+_0x162211['b'][\"translate\"](\"award-comp\"+\"lete\"),'icon':\"spraycan-b\"+'ig-'+_0x464bfb[this['getCurrent'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1fffb9['game']['state']===_0x5727f4['a']['GAMEOVER']&&_0x1fffb9"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124649,
+    "snippet": "is['initialise'+'d'])return;this[\"initialise\"+'d']=!0x0,this[\"handlers\"]=[],this[\"store\"]['load']();const _0x5eb0e2=this['app'][\"resources\"][\"cache\"][\"awards.jso\"+'n'],_0x1fb14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124685,
+    "snippet": "itialise\"+'d']=!0x0,this[\"handlers\"]=[],this[\"store\"]['load']();const _0x5eb0e2=this['app'][\"resources\"][\"cache\"][\"awards.jso\"+'n'],_0x1fb14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb1"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124728,
+    "snippet": "s[\"store\"]['load']();const _0x5eb0e2=this['app'][\"resources\"][\"cache\"][\"awards.jso\"+'n'],_0x1fb14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124761,
+    "snippet": "0e2=this['app'][\"resources\"][\"cache\"][\"awards.jso\"+'n'],_0x1fb14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124790,
+    "snippet": "\"cache\"][\"awards.jso\"+'n'],_0x1fb14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}t"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124823,
+    "snippet": "14d={'award-complete-missions':_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](("
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124853,
+    "snippet": ":_0x2fa0eb,'award-collect-coins-single-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\""
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124886,
+    "snippet": "ingle-run':_0x1c5914,'award-own-characters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\"]());}[\"hasPrizeTo\"+\"Collect\"](){"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124924,
+    "snippet": "ters':_0x23d6c3,'award-own-boards':_0x3143f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\"]());}[\"hasPrizeTo\"+\"Collect\"](){const _0x475baf=_0x9410d8;for(const _0"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 124965,
+    "snippet": "3f4,'award-pickup-powerups':_0x212a8,'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\"]());}[\"hasPrizeTo\"+\"Collect\"](){const _0x475baf=_0x9410d8;for(const _0xe4aa95 of this[\"handlers\"])if(_0xe4aa95["
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 125002,
+    "snippet": "'award-own-outfits':_0x561e5a,'award-score-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\"]());}[\"hasPrizeTo\"+\"Collect\"](){const _0x475baf=_0x9410d8;for(const _0xe4aa95 of this[\"handlers\"])if(_0xe4aa95[\"isReadyToC\"+\"ollect\"]())return!0x0;r"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 125042,
+    "snippet": "re-no-coins':_0xf72488,'award-missions-in-one-run':_0xe8ca1e,'award-super-sneakers-minutes':_0x425990,'award-open-mystery-boxes':_0x1a211b,'award-score-no-change-lanes':_0x173ca2,'award-score-no-jump':_0x3e736c};for(const _0x5d071c in _0x1fb14d){const _0x47ac69=new _0x1fb14d[_0x5d071c](_0x5d071c,_0x5eb0e2[_0x5d071c]);this[\"handlers\"][\"push\"](_0x47ac69),_0x47ac69[\"setup\"]();}this[\"store\"][\"onChange\"][\"add\"](()=>this[\"onUpdate\"][\"dispatch\"]());}[\"hasPrizeTo\"+\"Collect\"](){const _0x475baf=_0x9410d8;for(const _0xe4aa95 of this[\"handlers\"])if(_0xe4aa95[\"isReadyToC\"+\"ollect\"]())return!0x0;return!0x1;}['awardPlaye'+'r'](_0x17d070)"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 256676,
+    "snippet": "),this[\"addChild\"](this[\"keys\"]),this[\"progressBa\"+'r']=new _0x5c6097(_0xbfea1f-0x64,0x22),this[\"addChild\"](this['progressBa'+'r']),this[\"btnCollect\"]=new _0x4a889c['a']({'label':\"award-coll\"+\"ect\",'base':_0x3bcca3['a'][\"rectComp\"]({'w':0x16e,'h':0x4c,'image':\"box-border\"+\"-grey.png\",'x':0x5,'y':0x6},{'w':0x156,'h':0x32,'color':0x41972a,'round':0xc}),'labelSize':0x1e,'labelFont':\"Lilita One\",'onTap':()=>{const _0x111d47=_0x7c0b0a;this[\"award\"][\"collect\"](),this['refresh']();}}),this['addChild'](this[\"btnCollect\"]),this[\"resize\"](_0x4e401a,_0x3b325e),this[\"refresh\"]();}['resize'](_0x356b26,_0x3a948e){const _0x10112f=_0x9410"
+  },
+  {
+    "source": "S",
+    "term": "award-",
+    "char": 258188,
+    "snippet": "0x9410d8;if(this[\"award\"][\"allTiersCo\"+\"mpleted\"]())this[\"btnCollect\"][\"visible\"]=!0x1,this[\"progressBa\"+'r'][\"visible\"]=!0x1,this[\"keys\"][\"visible\"]=!0x1,this[\"labelDesc\"]['id']='award-comp'+\"leted\",this[\"labelDesc\"]['refresh'](),this['trophies']['hideBadge']();else{const _0x50c166=this[\"award\"]['getProgres'+'sRatio']();this[\"keys\"][\"visible\"]=!0x0,this['btnCollect']['visible']=0x1===_0x50c166,this[\"progressBa\"+'r'][\"visible\"]=!this['btnCollect'][\"visible\"],this[\"progressBa\"+'r'][\"ratio\"]=_0x50c166,this['keys'][\"amount\"]=this[\"award\"]['getCurrent'+\"Reward\"](),this[\"labelDesc\"]['id']=this[\"award\"]['id']+\"-desc\",this[\"label"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 2156,
+    "snippet": "e\\x22:\\x22co','reen.png','road','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20f','mBtns','4]},\\x22roll\\x22','mid','_score','hunk_epic_','push','yBox\\x22,\\x22sub','tani-tex-2','dle/trains','purchaseRe','ance\\x22:24.2','purchased','ors\\x22:[\\x22#3b',']},{\\x22name\\x22','doubleUpBu','UKZLUAHOGM','flFactor\\x20<','ro-death.o','toMePanel','3-ninja.we',',\\x22low\\x22:\\x22as','missionSet','\\x20-\\x20','\\x20\\x20\\x20float\\x20d','endif\\x0a\\x0a//\\x20','on\\x20=\\x20bend(','rames\\x22:[10','466a\\x22,\\x22#af','registerPl','acCeG.DHcC','ut\\x22:\\x22yutan','e/fresh-te','onBuy','loading.js',',255]},\\x22To','ed-up\\x22,\\x22co','acles','ingConsent','ackflip_"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 2185,
+    "snippet": "d','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20f','mBtns','4]},\\x22roll\\x22','mid','_score','hunk_epic_','push','yBox\\x22,\\x22sub','tani-tex-2','dle/trains','purchaseRe','ance\\x22:24.2','purchased','ors\\x22:[\\x22#3b',']},{\\x22name\\x22','doubleUpBu','UKZLUAHOGM','flFactor\\x20<','ro-death.o','toMePanel','3-ninja.we',',\\x22low\\x22:\\x22as','missionSet','\\x20-\\x20','\\x20\\x20\\x20float\\x20d','endif\\x0a\\x0a//\\x20','on\\x20=\\x20bend(','rames\\x22:[10','466a\\x22,\\x22#af','registerPl','acCeG.DHcC','ut\\x22:\\x22yutan','e/fresh-te','onBuy','loading.js',',255]},\\x22To','ed-up\\x22,\\x22co','acles','ingConsent','ackflip_gr','ic/ocean.p','diffuse','t"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 16140,
+    "snippet": "rScal','apply','main','roundEnd','icon.png','-s-b\\x22,\\x22def','osition;\\x0au','d\\x20to\\x20load\\x20','blend','basic/wate','e\\x22],\\x22mid\\x22:','freeze','leCharacte','me-basic/m','purchased\\x22','\\x20\\x20\\x20\\x20\\x20vec3\\x20','idle/ninja','th\\x20=\\x20lengt','act','default_fa','#EAE4DD\\x22],','ard_sunset','bc\\x22,\\x22#1036','ghts\\x22,\\x22par','SDK','preventDef','cation.ogg','agbot-tex-','btnSelect','ertySymbol',':{},\\x22audio','/effects-t','absolute','ready','asic/spray','4.0\\x20+\\x20lane','.wav\\x22,\\x22mp3','showLoadin','p\\x22,\\x22low\\x22:\\x22','\\x22,\\x22css\\x22:\\x22f','acter','god','idle/trick','-game.fbx','ard.fbx\\x22:{'"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 40142,
+    "snippet": "uildBotto','-tex.webp\\x22','xture2DSRG','ctInput(fl','lips\\x22:{\\x22Gu','\\x20\\x20//\\x20FORCI','oat\\x20color)','\\x22tricky_sh','\\x20<\\x20-2.5)\\x20{','up-powerup','s/board-wi',',\\x22purchase','vec2\\x20aUv;\\x0a','exports','camera','horse','ike-tex.pn','0\\x0a\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20','rite','Ticker','d_sunset_s','}}]','[CjyCzQACP','oard_bounc','\\x22fix\\x22:true','\\x22features\\x22','\\x22:\\x22model-d','/board-lum','es\\x22:[\\x22eye_','od_Grind1_','hadow@0.5x','ower\\x22:{\\x22fr',':\\x22tasha-te','on_default','99%','rency\\x22:\\x22ke','se},{\\x22id\\x22:',',805]},\\x22Ho','rfall@0.5x','\\x22low\\x22:\\x22ass','ery-box.pn','rames\\x2"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 50495,
+    "snippet": "abe','alse,\\x22cost','rups\\x22:[{\\x22i',']},\\x22Hoverb','26/','tani-tex.w','updateScor','ying\\x20float','le-jump\\x22,\\x22','/audio-ful','zzy-tex.we','\\x20<\\x201.2)\\x20re','tween','purchase','SUABUVSKVT','ked','gth','reFill','bigkahuna-','character','on\\x22:{},\\x22at','-coins','AIzaSyAK7C','physicsMax',':{\\x22frames\\x22','\\x22#45376D\\x22,','t_base\\x22],\\x22','r_base\\x22],\\x22','0.67},{\\x22ty','\\x22:\\x22tagbot-','ighScore_T','f\\x22],\\x22featu','ard_skullf','btnBoards','ure\\x22:\\x22friz','\\x22:[{\\x22id\\x22:\\x22','rrency\\x22:\\x22c','roke.png','VEOOQPPKGC','ricky-tex-','precision\\x20','Characters','on-05-king','entitiesMa','\\x2"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 52517,
+    "snippet": ",'le/','/atlanta-s','bot-tex-1@','Year','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20','amount\\x22:50','mes\\x22:[3230','element','es\\x22:[1700,','ult_Materi','1758,1770]','1@2x.webp\\x22','\\x22purchased','rd-superhe','ges/jake@2','\\x0avarying\\x20f','subtract','ake-idle.f','\\x20Right\\x20lan','34\\x22],\\x22feat','jake','en.png','urrency','JXLMDzmCNV','\\x20\\x20\\x20out\\x20vec','onGameover','e-outfit-2','-01-tagbot','get','agbot-tex.',':\\x22icon-10-','res-ingame','numBoards','HEADSTART',':\\x22fresh-te','wPosition\\x20','fJuJn.Vnet','2163]},\\x22Lo','cacheBust','fillerSlot','[115,128]}','ncilia\\x22,\\x22w','mage\\x22:{},\\x22','Set\\x20text','eflCo"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 118108,
+    "snippet": "ate\"]()),this[\"update\"]();}['afterColle'+'ct'](){const _0x247d34=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x7da33e=_0x9410d8,_0x35d221=_0x1fffb9['user']['shopSettin'+'gs']['purchased'][\"boards\"]['length']-0x1;this['setProgres'+'Value'](_0x35d221);}}class _0x23d6c3 extends _0xf604db{['setup'](){const _0x4f7990=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'gs']['onChange']['add'](()=>this['update']()),this[\"update\"]();}[\"afterColle\"+'ct'](){const _0x27c25a=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x2fa9cd=_0x9410d8,_0x12859c=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"characters\"][\"length\"]-0x1;this[\"setProg"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 118505,
+    "snippet": "ate']()),this[\"update\"]();}[\"afterColle\"+'ct'](){const _0x27c25a=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x2fa9cd=_0x9410d8,_0x12859c=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"characters\"][\"length\"]-0x1;this[\"setProgres\"+\"Value\"](_0x12859c);}}class _0x561e5a extends _0xf604db{[\"setup\"](){const _0x1b2929=_0x9410d8;_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"update\"]()),this[\"update\"]();}[\"afterColle\"+'ct'](){const _0x18dfb3=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x1119ff=_0x9410d8,_0x4ad3c7=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"outfits\"][\"length\"]-0x1;this['setPro"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 118906,
+    "snippet": "ate\"]()),this[\"update\"]();}[\"afterColle\"+'ct'](){const _0x18dfb3=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x1119ff=_0x9410d8,_0x4ad3c7=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"outfits\"][\"length\"]-0x1;this['setProgres'+\"Value\"](_0x4ad3c7);}}class _0x212a8 extends _0xf604db{[\"setup\"](){const _0x12440e=_0x9410d8;_0x1fffb9['game'][\"onPickupPo\"+'werup'][\"add\"](()=>this[\"update\"]());}[\"update\"](){const _0x158af0=_0x9410d8;this['addProgres'+\"Value\"](0x1);}}class _0x173ca2 extends _0xf604db{constructor(..._0x826f80){const _0x3d31c1=_0x9410d8;var _0x5e340e,_0x3912ff,_0x22ea44;super(..._0x826f80),_0x22ea44=void 0x0,"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 137694,
+    "snippet": "unctions',void 0x0);const _0x26829a=_0x16cd97=>{const _0x542d33=_0x33c5d7;var _0x2a498d;const _0xd2f876=_0x16cd97,_0x496409=_0xd2f876[\"type\"];_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][_0x496409]['push'](_0xd2f876['id']),_0xd2f876['purchased']=!0x0,null===(_0x2a498d=_0xd2f876[\"outfits\"])||void 0x0===_0x2a498d||_0x2a498d[\"forEach\"](_0x1e099e=>{const _0x4598b1=_0x542d33;_0x1e099e[\"locked\"]=!0x1;});};this[\"onPurchase\"+\"Functions\"]={'characters':_0x26829a,'outfits':_0x26829a,'boosts':_0x208b0b=>{const _0x3356ff=_0x33c5d7,_0x223447=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"],_0x5e0c64=_0x208b0b[\"subType\"]"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 137753,
+    "snippet": "2d33=_0x33c5d7;var _0x2a498d;const _0xd2f876=_0x16cd97,_0x496409=_0xd2f876[\"type\"];_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][_0x496409]['push'](_0xd2f876['id']),_0xd2f876['purchased']=!0x0,null===(_0x2a498d=_0xd2f876[\"outfits\"])||void 0x0===_0x2a498d||_0x2a498d[\"forEach\"](_0x1e099e=>{const _0x4598b1=_0x542d33;_0x1e099e[\"locked\"]=!0x1;});};this[\"onPurchase\"+\"Functions\"]={'characters':_0x26829a,'outfits':_0x26829a,'boosts':_0x208b0b=>{const _0x3356ff=_0x33c5d7,_0x223447=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"],_0x5e0c64=_0x208b0b[\"subType\"];if(_0x208b0b['upgradeCou'+'nter']++,\"consumable\"+'s'===_0x"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 138092,
+    "snippet": "!0x1;});};this[\"onPurchase\"+\"Functions\"]={'characters':_0x26829a,'outfits':_0x26829a,'boosts':_0x208b0b=>{const _0x3356ff=_0x33c5d7,_0x223447=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"],_0x5e0c64=_0x208b0b[\"subType\"];if(_0x208b0b['upgradeCou'+'nter']++,\"consumable\"+'s'===_0x5e0c64){const _0x435f67=_0x208b0b;\"mysteryBox\"===_0x435f67['id']?(_0x1fffb9['game'][\"missions\"]['addStat'](0x1,\"mission-bu\"+\"y-mystery\"),_0x1fffb9['nav'][\"toPrizeScr\"+\"een\"]()):_0x223447[\"consumable\"+'s'][_0x435f67['id']]++;}else{var _0x458db6;const _0x347eba=_0x208b0b;_0x347eba[\"cost\"]=(null===(_0x458db6=_0x347eba[\"levels\"][_0x208b0b[\"u"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 138780,
+    "snippet": "db6[\"cost\"])||-0x1,_0x223447[\"permanents\"][_0x347eba['id']]++;}},'boards':_0x1d4e87=>{const _0x25b735=_0x33c5d7;var _0x547d65;const _0x380ef0=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"boards\"];_0x1d4e87[\"purchased\"]=!0x0,null===(_0x547d65=_0x1d4e87[\"powerups\"])||void 0x0===_0x547d65||_0x547d65['forEach'](_0x4e65ff=>{const _0x3ba02d=_0x25b735;_0x4e65ff[\"locked\"]=!0x1;});const _0x3891b0=_0x1d4e87['boardId']?_0x1d4e87[\"boardId\"]+'~'+_0x1d4e87['id']:_0x1d4e87['id'];_0x380ef0[\"push\"](_0x3891b0);}};}['init'](){const _0x59c42d=_0x9410d8;this['setupChara'+\"cterData\"](),this[\"setupBoard\"+'Data'](),this[\"setupBoost\"+\"Data\"]"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 138813,
+    "snippet": "manents\"][_0x347eba['id']]++;}},'boards':_0x1d4e87=>{const _0x25b735=_0x33c5d7;var _0x547d65;const _0x380ef0=_0x1fffb9[\"user\"][\"shopSettin\"+'gs'][\"purchased\"][\"boards\"];_0x1d4e87[\"purchased\"]=!0x0,null===(_0x547d65=_0x1d4e87[\"powerups\"])||void 0x0===_0x547d65||_0x547d65['forEach'](_0x4e65ff=>{const _0x3ba02d=_0x25b735;_0x4e65ff[\"locked\"]=!0x1;});const _0x3891b0=_0x1d4e87['boardId']?_0x1d4e87[\"boardId\"]+'~'+_0x1d4e87['id']:_0x1d4e87['id'];_0x380ef0[\"push\"](_0x3891b0);}};}['init'](){const _0x59c42d=_0x9410d8;this['setupChara'+\"cterData\"](),this[\"setupBoard\"+'Data'](),this[\"setupBoost\"+\"Data\"]();}[\"setupChara\"+\"cterData\"](){c"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 139429,
+    "snippet": "cterData\"](){const _0x54f6b4=_0x9410d8,_0x4647c9=_0x1fffb9[\"data\"]['getAvailab'+\"leCharacte\"+'rs'](),{characters:_0x545c42,outfits:_0x38582d}=_0x1fffb9['user'][\"shopSettin\"+'gs'][\"purchased\"];_0x4647c9['forEach'](_0x29b576=>{const _0x1d51de=_0x54f6b4,_0x49e89c=this['extractCha'+\"racterData\"](_0x29b576,\"characters\");_0x49e89c[\"outfits\"]=[];const _0x4c825f=_0x545c42[\"indexOf\"](_0x49e89c['id'])>=0x0;_0x49e89c['purchased']=_0x4c825f;for(let _0x52081a=0x0;_0x52081a<_0x29b576[\"outfits\"][\"length\"];_0x52081a++){const _0x268801=_0x29b576[\"outfits\"][_0x52081a],_0x2f26e1=this[\"extractCha\"+'racterData'](_0x268801,\"outfits\");if(!_0x268"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 139660,
+    "snippet": "_0x1d51de=_0x54f6b4,_0x49e89c=this['extractCha'+\"racterData\"](_0x29b576,\"characters\");_0x49e89c[\"outfits\"]=[];const _0x4c825f=_0x545c42[\"indexOf\"](_0x49e89c['id'])>=0x0;_0x49e89c['purchased']=_0x4c825f;for(let _0x52081a=0x0;_0x52081a<_0x29b576[\"outfits\"][\"length\"];_0x52081a++){const _0x268801=_0x29b576[\"outfits\"][_0x52081a],_0x2f26e1=this[\"extractCha\"+'racterData'](_0x268801,\"outfits\");if(!_0x268801[\"available\"])continue;_0x2f26e1[\"locked\"]=!_0x4c825f;const _0x237f05=_0x2f26e1;_0x237f05['purchased']=_0x38582d['indexOf'](_0x237f05['id'])>=0x0,_0x49e89c[\"outfits\"][\"push\"](_0x237f05);}this['characters']['push'](_0x49e89c);});"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 139973,
+    "snippet": "][_0x52081a],_0x2f26e1=this[\"extractCha\"+'racterData'](_0x268801,\"outfits\");if(!_0x268801[\"available\"])continue;_0x2f26e1[\"locked\"]=!_0x4c825f;const _0x237f05=_0x2f26e1;_0x237f05['purchased']=_0x38582d['indexOf'](_0x237f05['id'])>=0x0,_0x49e89c[\"outfits\"][\"push\"](_0x237f05);}this['characters']['push'](_0x49e89c);});}[\"setupBoard\"+\"Data\"](){const _0x30c723=_0x9410d8,_0x24eadf=_0x1fffb9[\"data\"][\"getAvailab\"+'leBoards'](),_0x44af7c=_0x1fffb9[\"user\"][\"shopSettin\"+'gs']['purchased'][\"boards\"];_0x24eadf[\"forEach\"](_0x3f12ba=>{const _0x2e0bd1=_0x30c723,_0x18ae63=_0x44af7c[\"indexOf\"](_0x3f12ba['id'])>=0x0;_0x3f12ba[\"purchased\"]=_0"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 140264,
+    "snippet": "s']['push'](_0x49e89c);});}[\"setupBoard\"+\"Data\"](){const _0x30c723=_0x9410d8,_0x24eadf=_0x1fffb9[\"data\"][\"getAvailab\"+'leBoards'](),_0x44af7c=_0x1fffb9[\"user\"][\"shopSettin\"+'gs']['purchased'][\"boards\"];_0x24eadf[\"forEach\"](_0x3f12ba=>{const _0x2e0bd1=_0x30c723,_0x18ae63=_0x44af7c[\"indexOf\"](_0x3f12ba['id'])>=0x0;_0x3f12ba[\"purchased\"]=_0x18ae63,_0x3f12ba[\"type\"]=\"boards\";for(let _0x2d4e00=0x0;_0x2d4e00<_0x3f12ba['powerups'][\"length\"];_0x2d4e00++){const _0x303261=_0x3f12ba[\"powerups\"][_0x2d4e00];_0x303261[\"available\"]&&(_0x303261[\"locked\"]=!_0x18ae63,_0x303261[\"boardId\"]=_0x3f12ba['id'],_0x303261[\"purchased\"]=_0x44af7c[\"ind"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 140409,
+    "snippet": "1fffb9[\"user\"][\"shopSettin\"+'gs']['purchased'][\"boards\"];_0x24eadf[\"forEach\"](_0x3f12ba=>{const _0x2e0bd1=_0x30c723,_0x18ae63=_0x44af7c[\"indexOf\"](_0x3f12ba['id'])>=0x0;_0x3f12ba[\"purchased\"]=_0x18ae63,_0x3f12ba[\"type\"]=\"boards\";for(let _0x2d4e00=0x0;_0x2d4e00<_0x3f12ba['powerups'][\"length\"];_0x2d4e00++){const _0x303261=_0x3f12ba[\"powerups\"][_0x2d4e00];_0x303261[\"available\"]&&(_0x303261[\"locked\"]=!_0x18ae63,_0x303261[\"boardId\"]=_0x3f12ba['id'],_0x303261[\"purchased\"]=_0x44af7c[\"indexOf\"](_0x3f12ba['id']+'~'+_0x303261['id'])>=0x0,_0x303261[\"type\"]=\"boards\");}this[\"boards\"]['push'](_0x3f12ba);});}[\"extractCha\"+\"racterData\"]({"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 140688,
+    "snippet": "s'][\"length\"];_0x2d4e00++){const _0x303261=_0x3f12ba[\"powerups\"][_0x2d4e00];_0x303261[\"available\"]&&(_0x303261[\"locked\"]=!_0x18ae63,_0x303261[\"boardId\"]=_0x3f12ba['id'],_0x303261[\"purchased\"]=_0x44af7c[\"indexOf\"](_0x3f12ba['id']+'~'+_0x303261['id'])>=0x0,_0x303261[\"type\"]=\"boards\");}this[\"boards\"]['push'](_0x3f12ba);});}[\"extractCha\"+\"racterData\"]({id:_0xe58525,cost:_0x2b1b4e,currency:_0x28be76,purchased:_0x5aab7b},_0x2d0548){return{'id':_0xe58525,'currency':_0x28be76,'cost':_0x2b1b4e,'type':_0x2d0548,'purchased':_0x5aab7b};}[\"setupBoost\"+\"Data\"](){const _0x5c4702=_0x9410d8,_0x215beb=_0x1fffb9[\"data\"][\"getAvailab\"+\"leBoost"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 140906,
+    "snippet": "12ba['id']+'~'+_0x303261['id'])>=0x0,_0x303261[\"type\"]=\"boards\");}this[\"boards\"]['push'](_0x3f12ba);});}[\"extractCha\"+\"racterData\"]({id:_0xe58525,cost:_0x2b1b4e,currency:_0x28be76,purchased:_0x5aab7b},_0x2d0548){return{'id':_0xe58525,'currency':_0x28be76,'cost':_0x2b1b4e,'type':_0x2d0548,'purchased':_0x5aab7b};}[\"setupBoost\"+\"Data\"](){const _0x5c4702=_0x9410d8,_0x215beb=_0x1fffb9[\"data\"][\"getAvailab\"+\"leBoostsDa\"+'ta'](),_0xd948d2=_0x215beb[\"permanents\"],_0x540b94=_0x215beb[\"consumable\"+'s'];this[\"boosts\"]={'consumables':_0x540b94[\"map\"](_0x27a821=>(_0x27a821[\"upgradeCou\"+\"nter\"]=_0x1fffb9['user'][\"boosts\"]['consumable'+'s"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 141016,
+    "snippet": "actCha\"+\"racterData\"]({id:_0xe58525,cost:_0x2b1b4e,currency:_0x28be76,purchased:_0x5aab7b},_0x2d0548){return{'id':_0xe58525,'currency':_0x28be76,'cost':_0x2b1b4e,'type':_0x2d0548,'purchased':_0x5aab7b};}[\"setupBoost\"+\"Data\"](){const _0x5c4702=_0x9410d8,_0x215beb=_0x1fffb9[\"data\"][\"getAvailab\"+\"leBoostsDa\"+'ta'](),_0xd948d2=_0x215beb[\"permanents\"],_0x540b94=_0x215beb[\"consumable\"+'s'];this[\"boosts\"]={'consumables':_0x540b94[\"map\"](_0x27a821=>(_0x27a821[\"upgradeCou\"+\"nter\"]=_0x1fffb9['user'][\"boosts\"]['consumable'+'s'][_0x27a821['id']],_0x27a821[\"maxUpgrade\"]=0x3e7,_0x27a821['type']='boosts',_0x27a821[\"subType\"]='consumable'"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 142112,
+    "snippet": "\"]=_0x3dbd32[\"levels\"][\"length\"],_0x3dbd32[\"type\"]=\"boosts\",_0x3dbd32[\"subType\"]='permanents',_0x3dbd32[\"descriptio\"+'n']=_0x3dbd32['id']+('-descripti'+'on'),_0x3dbd32;})};}async[\"purchase\"](_0x393006){const _0x1752fa=_0x9410d8,_0x1f9237=this['canBuy'](_0x393006);if(_0x1f9237){var _0x280dc7,_0x4e9867;const _0x5c69aa=_0x393006[\"type\"];_0x1fffb9[\"user\"][_0x393006[\"currency\"]]-=_0x393006[\"cost\"],null===(_0x280dc7=(_0x4e9867=this['onPurchase'+\"Functions\"])[_0x5c69aa])||void 0x0===_0x280dc7||_0x280dc7[\"call\"](_0x4e9867,_0x393006),_0x1fffb9[\"user\"]['save']();}return _0x1f9237;}[\"canBuy\"](_0x101b8c){const _0x13503c=_0x9410d8;let "
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 189271,
+    "snippet": ">{_0x297242!==this&&_0x297242['close']();}),this[\"toggle\"](),this[\"onUserTap\"]['dispatch']();}),_0x3dbf6a(this,\"onBuy\",async()=>{const _0x2e5f29=_0x574b57;await _0x1fffb9[\"shop\"]['purchase'](this[\"data\"])&&this['refresh']();}),_0x54f201[\"allModules\"]||(_0x54f201[\"allModules\"]=[]),_0x54f201[\"allModules\"][\"push\"](this),this[\"tappableAr\"+'ea']=this[\"addChild\"](new _0x406496[(\"Container\")]()),this[\"data\"]=_0x56e80b,this[\"type\"]=_0x56e80b['subType'];const _0x163103=_0x406496[\"Sprite\"][\"from\"]('upgrade-pa'+'nel-top.pn'+'g'),_0x1a1c41=_0x406496[\"Sprite\"][\"from\"]('upgrade-pa'+\"nel-middle\"+'.png'),_0x54ae9d=_0x406496[\"Sprite\"][\"fro"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 273763,
+    "snippet": "x0&&_0x3b187c[\"setIcon\"]('icon-'+_0x40178f['id']+'.png'),_0x3b187c[\"locked\"]=_0x40178f[\"locked\"],_0x3b187c[\"selectIcon\"]['visible']=_0x59177c>0x0&&!_0x40178f[\"locked\"]&&_0x40178f[\"purchased\"],_0x3b187c['tintBase'](_0x40178f[\"colors\"][0x0]?_0x406496[\"utils\"]['string2hex'](_0x40178f['colors'][0x0]):0x3b8abc),_0x3b187c[\"tintIcon\"](_0x40178f[\"colors\"][0x1]?_0x406496[\"utils\"][\"string2hex\"](_0x40178f[\"colors\"][0x1]):0x10364f),_0x59177c>0x0&&(_0x3b187c[\"locked\"]=_0x1cccaf[\"powerups\"][_0x59177c-0x1]['locked']));}}[\"removeBoar\"+'d'](){const _0x5c0bd4=_0x9410d8;this[\"data\"]&&_0x519754[\"scene\"][\"removeBoar\"+'d'](this['data']['id']);}"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 275878,
+    "snippet": "his[\"selectedPo\"+'wers'][\"indexOf\"](_0x4633a8)>=0x0,_0x2c41c8[\"selectIcon\"][\"visible\"]=!(null===(_0x5bc23c=_0x3941f3['powerups'][_0x4633a8-0x1])||void 0x0===_0x5bc23c||!_0x5bc23c['purchased']));});}set[\"cost\"](_0x138b79){const _0x3ceb26=_0x9410d8;this[\"costLabel\"][\"text\"]=''+_0x138b79,this[\"btnSelect\"]['update']({'label':\"cost\",'labelParams':{'value':_0x138b79}});}}function _0x1021af(_0x5a0c00,_0x5497be,_0x5af075){const _0x6be204=_0x9410d8;return _0x5497be in _0x5a0c00?Object[\"defineProp\"+\"erty\"](_0x5a0c00,_0x5497be,{'value':_0x5af075,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x5a0c00[_0x5497be]=_0x5af075,_0"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 286283,
+    "snippet": "41bbe5=this[\"boardsScro\"+'ller'][\"addChild\"](_0x406496[\"Sprite\"]['from'](\"icon-owned\"+\".png\"));_0x41bbe5['x']=_0x2d4fa3['x'],_0x41bbe5['y']=-0x3c,_0x41bbe5[\"visible\"]=!!_0x4b36e7['purchased'],this[\"boardSelec\"+\"tionMap\"][_0x2d4fa3['thumbId']]=_0x41bbe5,_0x30fdc9['push'](_0x2d4fa3),_0x2d4fa3[\"onSelect\"]=_0x489fe1=>{const _0x144764=_0x5b4d72,_0x4b2a6a=this['profile'][\"boardPower\"+'s'],_0x1e0971=_0x4b2a6a[\"indexOf\"](0x0);_0x1e0971>=0x0&&_0x4b2a6a['splice'](_0x1e0971,0x1),_0x4b2a6a[\"push\"](0x0),this['focusBoard'](_0x489fe1);};}),this['boardsList']=_0x30fdc9;}['focusBoard'](_0x2fc850){const _0x218a39=_0x9410d8;var _0x32967e,_0x"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 288819,
+    "snippet": "eshSel\"+\"ected\"]();}[\"refresh\"](){const _0x4d6009=_0x9410d8,_0x4bcf52=this['boardsMap'][this[\"selectedBo\"+\"ard\"]][\"shopData\"];this['profile'][\"setBoardDa\"+'ta'](_0x4bcf52);}async[\"purchaseRe\"+\"quest\"](_0x331266){const _0x2f6e56=_0x9410d8,_0x585732=await _0x1fffb9[\"shop\"]['purchase'](_0x331266);return _0x585732?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x331266[\"cost\"],()=>null,_0x331266[\"currency\"]),_0x1fffb9['notEnoughC'+\"urrency\"][\"open\"]()),_0x585732;}[\"refreshSel\"+\"ected\"](_0x4843c1=!0x0){const _0x371e93=_0x9410d8;_0x4843c1||(this[\"profile\"][\"selectedPo\"+\"wers\"]=[],this[\"profile\"][\"boar"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 288912,
+    "snippet": "\"selectedBo\"+\"ard\"]][\"shopData\"];this['profile'][\"setBoardDa\"+'ta'](_0x4bcf52);}async[\"purchaseRe\"+\"quest\"](_0x331266){const _0x2f6e56=_0x9410d8,_0x585732=await _0x1fffb9[\"shop\"]['purchase'](_0x331266);return _0x585732?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x331266[\"cost\"],()=>null,_0x331266[\"currency\"]),_0x1fffb9['notEnoughC'+\"urrency\"][\"open\"]()),_0x585732;}[\"refreshSel\"+\"ected\"](_0x4843c1=!0x0){const _0x371e93=_0x9410d8;_0x4843c1||(this[\"profile\"][\"selectedPo\"+\"wers\"]=[],this[\"profile\"][\"boardPower\"+'s']=[0x0]);const _0x4da747=this[\"profile\"][\"btnSelect\"],_0x39d736=this[\"boardsMap\"]["
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 289624,
+    "snippet": "]['boardPower'+'s'];_0x39d736[\"setBoard\"](),_0x39d736['animateIn'](),this['profile'][\"cost\"]='';const _0x28f82=_0x2c39cd[_0x2c39cd[\"length\"]-0x1]-0x1;if(-0x1===_0x28f82)_0x2e2cc9[\"purchased\"]?this[\"selectedBo\"+\"ard\"]===_0x1fffb9[\"user\"][\"board\"]?(this[\"profile\"][\"selectedPo\"+\"wers\"]=[..._0x1fffb9[\"user\"][\"boardPower\"+'s']],this[\"profile\"][\"boardPower\"+'s']=[..._0x1fffb9[\"user\"]['boardPower'+'s']],_0x4da747[\"update\"]({'label':\"selected\"}),_0x4da747[\"onTap\"]=null,_0x4da747['alpha']=0.5):(_0x4da747[\"update\"]({'label':\"select\"}),_0x4da747[\"onTap\"]=()=>this[\"confirmSel\"+'ection'](),_0x4da747[\"alpha\"]=0x1):(this[\"profile\"]['cost"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 290275,
+    "snippet": "_0x4da747[\"update\"]({'label':\"cost\",'labelParams':{'value':_0x2e2cc9[\"cost\"],'currency':_0x2e2cc9[\"currency\"]}}),_0x4da747['onTap']=async()=>{const _0x2a8ea3=_0x371e93;await this[\"purchaseRe\"+\"quest\"](_0x2e2cc9)&&this['profile']['setBoardDa'+'ta'](_0x2e2cc9);},_0x4da747['alpha']=0x1);else{const _0x574e8c=_0x2e2cc9[\"powerups\"][_0x28f82];if(!_0x574e8c)return;const _0x50ef49=_0x28f82+0x1;_0x574e8c[\"locked\"]?(_0x4da747[\"update\"]({'label':\"locked\"}),_0x4da747[\"onTap\"]=null,_0x4da747[\"alpha\"]=0.5):_0x574e8c['purchased']?-0x1===this[\"profile\"]['selectedPo'+\"wers\"][\"indexOf\"](_0x50ef49)?(_0x4da747['update']({'label':\"turn-on\"}),_0"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 290603,
+    "snippet": "_0x28f82];if(!_0x574e8c)return;const _0x50ef49=_0x28f82+0x1;_0x574e8c[\"locked\"]?(_0x4da747[\"update\"]({'label':\"locked\"}),_0x4da747[\"onTap\"]=null,_0x4da747[\"alpha\"]=0.5):_0x574e8c['purchased']?-0x1===this[\"profile\"]['selectedPo'+\"wers\"][\"indexOf\"](_0x50ef49)?(_0x4da747['update']({'label':\"turn-on\"}),_0x4da747[\"onTap\"]=()=>this[\"confirmSel\"+\"ection\"](),_0x4da747[\"alpha\"]=0x1):(_0x4da747[\"update\"]({'label':\"turn-off\"}),_0x4da747[\"onTap\"]=()=>{const _0x5237e0=_0x371e93,_0x5dfbff=this[\"profile\"]['selectedPo'+\"wers\"][\"indexOf\"](_0x50ef49);this[\"profile\"][\"selectedPo\"+\"wers\"][\"splice\"](_0x5dfbff,0x1),_0x1fffb9['user'][\"boardPower"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 291370,
+    "snippet": "['profile'][\"cost\"]=_0x574e8c[\"cost\"],_0x4da747['update']({'label':\"cost\",'labelParams':{'value':_0x574e8c['cost'],'currency':_0x574e8c[\"currency\"]}}),_0x4da747[\"onTap\"]=()=>this[\"purchaseRe\"+\"quest\"](_0x574e8c),_0x4da747[\"alpha\"]=0x1);}this['profile'][\"refresh\"](_0x2e2cc9);}async[\"open\"](){const _0x1f1645=_0x9410d8;_0x1fffb9['showLoadin'+\"gMessage\"](),await _0x1fffb9[\"loader\"][\"loadSelect\"+\"edFullChar\"+\"acter\"](),_0x1fffb9[\"hideLoadin\"+\"gMessage\"]();const _0x3c5dd5=_0x1fffb9[\"user\"][\"character\"],_0x36bb23=_0x1fffb9[\"shop\"][\"characters\"][\"find\"](_0x152c15=>_0x152c15['id']===_0x3c5dd5),[_0x242047,_0x38a47f]=_0x2f2564['a'][\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 296855,
+    "snippet": "7b9=this[\"characterS\"+'croller'][\"addChild\"](_0x406496[\"Sprite\"][\"from\"]('icon-owned'+\".png\"));_0x5717b9['x']=_0xbc0896['x'],_0x5717b9['y']=-0x3c,_0x5717b9[\"visible\"]=!!_0x26bb74[\"purchased\"],this['charSelect'+\"ionMap\"][_0xbc0896[\"thumbId\"]]=_0x5717b9,this[\"characters\"+\"Map\"][_0xbc0896[\"thumbId\"]]=_0xbc0896,_0x395153['push'](_0xbc0896);const _0x17a9e8=_0x395153['length'];_0xbc0896[\"onSelect\"]=_0x510e8e=>{const _0x4ce8e0=_0x9847dc;this['focusChara'+\"cter\"](_0x510e8e);const _0x511034=Math['max'](0x3,_0x17a9e8)-0x3;this[\"characterS\"+\"croller\"][\"easeToSlot\"](_0x511034);};}),this['characters'+\"List\"]=_0x395153;}[\"focusChara\"+\"c"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 299142,
+    "snippet": "+'ected']();const _0x3569b4=this[\"characters\"+\"Map\"][this[\"selectedCh\"+\"aracter\"]][\"shopData\"],_0x4ee414=this[\"profile\"][\"btnSelect\"];if(0x0===this[\"profile\"][\"outfit\"])_0x3569b4[\"purchased\"]||(this[\"profile\"]['cost']=_0x3569b4[\"cost\"],_0x4ee414[\"update\"]({'label':\"cost\",'labelParams':{'value':_0x3569b4[\"cost\"],'currency':_0x3569b4[\"currency\"]}}),_0x4ee414[\"onTap\"]=async()=>{const _0x1155cd=_0x54b72c;await this[\"purchaseRe\"+'quest'](_0x3569b4)&&this[\"profile\"][\"setCharDat\"+'a'](_0x3569b4,_0x3569b4['id']);},_0x4ee414['alpha']=0x1);else{const _0x53dd21=_0x3569b4[\"outfits\"][this['profile'][\"outfit\"]-0x1];_0x53dd21[\"locked\"]?("
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 299378,
+    "snippet": "_0x4ee414[\"update\"]({'label':\"cost\",'labelParams':{'value':_0x3569b4[\"cost\"],'currency':_0x3569b4[\"currency\"]}}),_0x4ee414[\"onTap\"]=async()=>{const _0x1155cd=_0x54b72c;await this[\"purchaseRe\"+'quest'](_0x3569b4)&&this[\"profile\"][\"setCharDat\"+'a'](_0x3569b4,_0x3569b4['id']);},_0x4ee414['alpha']=0x1);else{const _0x53dd21=_0x3569b4[\"outfits\"][this['profile'][\"outfit\"]-0x1];_0x53dd21[\"locked\"]?(_0x4ee414['update']({'label':'locked'}),_0x4ee414[\"onTap\"]=null,_0x4ee414[\"alpha\"]=0.5):_0x53dd21[\"purchased\"]||(this[\"profile\"][\"cost\"]=_0x53dd21[\"cost\"],_0x4ee414['update']({'label':\"cost\",'labelParams':{'value':_0x53dd21[\"cost\"],'cur"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 299691,
+    "snippet": "x53dd21=_0x3569b4[\"outfits\"][this['profile'][\"outfit\"]-0x1];_0x53dd21[\"locked\"]?(_0x4ee414['update']({'label':'locked'}),_0x4ee414[\"onTap\"]=null,_0x4ee414[\"alpha\"]=0.5):_0x53dd21[\"purchased\"]||(this[\"profile\"][\"cost\"]=_0x53dd21[\"cost\"],_0x4ee414['update']({'label':\"cost\",'labelParams':{'value':_0x53dd21[\"cost\"],'currency':_0x53dd21['currency']}}),_0x4ee414[\"onTap\"]=()=>this[\"purchaseRe\"+\"quest\"](_0x53dd21),_0x4ee414[\"alpha\"]=0x1);}}async[\"purchaseRe\"+\"quest\"](_0x222df3){const _0x5c6eb1=_0x9410d8,_0xfccb1b=await _0x1fffb9[\"shop\"][\"purchase\"](_0x222df3);return _0xfccb1b?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 299889,
+    "snippet": "[\"profile\"][\"cost\"]=_0x53dd21[\"cost\"],_0x4ee414['update']({'label':\"cost\",'labelParams':{'value':_0x53dd21[\"cost\"],'currency':_0x53dd21['currency']}}),_0x4ee414[\"onTap\"]=()=>this[\"purchaseRe\"+\"quest\"](_0x53dd21),_0x4ee414[\"alpha\"]=0x1);}}async[\"purchaseRe\"+\"quest\"](_0x222df3){const _0x5c6eb1=_0x9410d8,_0xfccb1b=await _0x1fffb9[\"shop\"][\"purchase\"](_0x222df3);return _0xfccb1b?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x222df3['cost'],()=>null,_0x222df3[\"currency\"]),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]()),_0xfccb1b;}['refreshSel'+'ected'](){const _0x1016b3=_0x9410d8,_0x120b52=_0x1fffb9['u"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 299954,
+    "snippet": "':\"cost\",'labelParams':{'value':_0x53dd21[\"cost\"],'currency':_0x53dd21['currency']}}),_0x4ee414[\"onTap\"]=()=>this[\"purchaseRe\"+\"quest\"](_0x53dd21),_0x4ee414[\"alpha\"]=0x1);}}async[\"purchaseRe\"+\"quest\"](_0x222df3){const _0x5c6eb1=_0x9410d8,_0xfccb1b=await _0x1fffb9[\"shop\"][\"purchase\"](_0x222df3);return _0xfccb1b?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x222df3['cost'],()=>null,_0x222df3[\"currency\"]),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]()),_0xfccb1b;}['refreshSel'+'ected'](){const _0x1016b3=_0x9410d8,_0x120b52=_0x1fffb9['user']['character']===this[\"selectedCh\"+\"aracter\"],_0x38b2f9=_0x1f"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 300047,
+    "snippet": "14[\"onTap\"]=()=>this[\"purchaseRe\"+\"quest\"](_0x53dd21),_0x4ee414[\"alpha\"]=0x1);}}async[\"purchaseRe\"+\"quest\"](_0x222df3){const _0x5c6eb1=_0x9410d8,_0xfccb1b=await _0x1fffb9[\"shop\"][\"purchase\"](_0x222df3);return _0xfccb1b?this[\"confirmSel\"+\"ection\"]():(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x222df3['cost'],()=>null,_0x222df3[\"currency\"]),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]()),_0xfccb1b;}['refreshSel'+'ected'](){const _0x1016b3=_0x9410d8,_0x120b52=_0x1fffb9['user']['character']===this[\"selectedCh\"+\"aracter\"],_0x38b2f9=_0x1fffb9[\"user\"][\"outfit\"]===this[\"profile\"]['outfit'],_0x55eabc=this[\"profile\"][\"btnSelect\"];thi"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 439994,
+    "snippet": "osts':{'consumables':{'hoverboard':0x3,'mysteryBox':0x0,'scoreBooster':0x0,'headstart':0x0},'permanents':{'jetpack':0x0,'sneakers':0x0,'magnet':0x0,'multiplier':0x0}}},(_0x8b8e17='purchased')in(_0x71f446=this)?Object[\"defineProp\"+\"erty\"](_0x71f446,_0x8b8e17,{'value':_0x1e8236,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x71f446[_0x8b8e17]=_0x1e8236,this[\"load\"]();}}function _0x50b228(_0x476b24,_0x3d3cef,_0x1ec641){const _0x4bc2de=_0x9410d8;return _0x3d3cef in _0x476b24?Object[\"defineProp\"+\"erty\"](_0x476b24,_0x3d3cef,{'value':_0x1ec641,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x476b24[_0x3d3cef]"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 444394,
+    "snippet": "set[\"keys\"](_0x526555){const _0x201ee0=_0x9410d8;this[\"gameSettin\"+'gs'][\"currencies\"][\"keys\"]=_0x526555;}get['boosts'](){const _0x4646ba=_0x9410d8;return this[\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"];}set[\"currentLet\"+\"ter\"](_0x417486){const _0x36f89c=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['currentLet'+'ter']=_0x417486;}get['currentLet'+\"ter\"](){const _0xf5901c=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"][\"currentLet\"+\"ter\"];}set[\"completedH\"+\"unts\"](_0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]=_0x44a892;}get[\"completedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return t"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 445780,
+    "snippet": "push\"]({'id':_0x53e6b1,'progress':_0x3da0ca}),this[\"save\"]();}['openMyster'+\"yBox\"]({type:_0x3d8c4c,amount:_0x711c06}){const _0x286a2e=_0x9410d8,_0x559e38=this[\"shopSettin\"+'gs']['purchased'][\"boosts\"][\"consumable\"+'s'];if(\"coins\"===_0x3d8c4c)this[\"coins\"]+=_0x711c06;else{if(\"keys\"===_0x3d8c4c)this[\"keys\"]+=_0x711c06;else{if(\"hoverboard\"===_0x3d8c4c)_0x559e38[\"hoverboard\"]+=_0x711c06;else{if(\"headstart\"===_0x3d8c4c)_0x559e38[\"headstart\"]+=_0x711c06;else{if(\"scoreBoost\"+'er'!==_0x3d8c4c)throw new Error(\"Invalid pr\"+\"ize type: \"+_0x3d8c4c);_0x559e38[\"scoreBoost\"+'er']+=_0x711c06;}}}}this[\"save\"]();}}function _0x410172(_0x33d"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 612793,
+    "snippet": "\"cos\"+\"t\\\":90,\\\"col\"+'ors\\x22:[\\x22#36'+\"89be\\\",\\\"#0e\"+'3650\\x22],\\x22fe'+\"atures\\\":[\\\"\"+\"board_star\"+\"_doubleJum\"+\"p\\\"],\\\"curre\"+'ncy\\x22:\\x22keys'+\"\\\",\\\"availab\"+\"le\\\":true,\\\"\"+'purchased\\x22'+\":false}]},\"+\"{\\\"id\\\":\\\"lum\"+\"berjack\\\",\\\"\"+\"colors\\\":[\\\"\"+'#3689be\\x22,\\x22'+'#0e3650\\x22],'+\"\\\"texture\\\":\"+\"\\\"board-lum\"+\"berjack-te\"+'x\\x22,\\x22root\\x22:'+'\\x22board_lum'+\"berJack\\\",\\\"\"+'features\\x22:'+'[\\x22board_lu'+'mberJack\\x22]'+',\\x22availabl'+'e\\x22:true,\\x22p'+\"urchased\\\":\"+\"false,\\\"cos\"+\"t\\\":1500,\\\"c\"+\"urrency\\\":\\\"\"+\"coins\\\",\\\"po\"+'werups\\x22:[{'+'\\x22id\\x22:\\x22doub'+\"le-jump\\\",\\\"\"+'cost\\x22:90,\\x22'+\"colors\\\":[\\\"\"+'#8"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 613631,
+    "snippet": ",\\\"cost\\\"\"+':130,\\x22colo'+\"rs\\\":[\\\"#368\"+\"9be\\\",\\\"#0e3\"+'650\\x22],\\x22fea'+\"tures\\\":[\\\"b\"+'oard_lumbe'+\"rJack_stay\"+\"Low\\\"],\\\"cur\"+\"rency\\\":\\\"ke\"+\"ys\\\",\\\"avail\"+\"able\\\":true\"+\",\\\"purchase\"+\"d\\\":false}]\"+\"},{\\\"id\\\":\\\"s\"+\"uperhero\\\",\"+\"\\\"colors\\\":[\"+'\\x22#3689be\\x22,'+'\\x22#0e3650\\x22]'+\",\\\"texture\\\"\"+':\\x22board-su'+'perhero-te'+\"x\\\",\\\"root\\\":\"+'\\x22board_sup'+'erhero\\x22,\\x22f'+'eatures\\x22:['+'\\x22board_sup'+\"erhero_bas\"+\"e\\\"],\\\"avail\"+\"able\\\":true\"+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"cost\\\":1500\"+\",\\\"currency\"+\"\\\":\\\"coins\\\",\"+\"\\\"powerups\\\"\"+\":[{\\\"id\\\":\\\"z\"+'ap-sideway'+\"s\\\",\\\"cost\\\":\"+\"80,\\\"colors\"+\"\\\":[\\\"#005d7\"+\"2\\\",\\\"#26ed"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 613911,
+    "snippet": "\\x22]'+\",\\\"texture\\\"\"+':\\x22board-su'+'perhero-te'+\"x\\\",\\\"root\\\":\"+'\\x22board_sup'+'erhero\\x22,\\x22f'+'eatures\\x22:['+'\\x22board_sup'+\"erhero_bas\"+\"e\\\"],\\\"avail\"+\"able\\\":true\"+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"cost\\\":1500\"+\",\\\"currency\"+\"\\\":\\\"coins\\\",\"+\"\\\"powerups\\\"\"+\":[{\\\"id\\\":\\\"z\"+'ap-sideway'+\"s\\\",\\\"cost\\\":\"+\"80,\\\"colors\"+\"\\\":[\\\"#005d7\"+\"2\\\",\\\"#26edf\"+\"f\\\"],\\\"featu\"+\"res\\\":[\\\"boa\"+'rd_superhe'+\"ro_zapSide\"+\"ways\\\"],\\\"cu\"+\"rrency\\\":\\\"k\"+\"eys\\\",\\\"avai\"+\"lable\\\":tru\"+\"e,\\\"purchas\"+\"ed\\\":false}\"+\",{\\\"id\\\":\\\"su\"+\"per-jump\\\",\"+\"\\\"cost\\\":110\"+\",\\\"colors\\\":\"+\"[\\\"#3689be\\\"\"+\",\\\"#0e3650\\\"\"+\"],\\\"feature\"+\"s\\\":[\\\"board\"+\"_superhero\"+\"_"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 614979,
+    "snippet": "il\\\",\\\"cos\"+\"t\\\":60,\\\"col\"+\"ors\\\":[\\\"#e8\"+'4a95\\x22,\\x22#ff'+\"b9d9\\\"],\\\"fe\"+\"atures\\\":[\\\"\"+\"board_suns\"+'et_pinkTra'+\"il\\\"],\\\"curr\"+\"ency\\\":\\\"key\"+\"s\\\",\\\"availa\"+\"ble\\\":false\"+\",\\\"purchase\"+\"d\\\":false},\"+'{\\x22id\\x22:\\x22smo'+\"oth-drift\\\"\"+\",\\\"cost\\\":15\"+\"0,\\\"colors\\\"\"+':[\\x22#197b49'+\"\\\",\\\"#00ff8a\"+\"\\\"],\\\"featur\"+'es\\x22:[\\x22boar'+\"d_sunset_s\"+'moothDrift'+\"\\\",\\\"board_s\"+'unset_smoo'+'thDrift\\x22,\\x22'+\"board_suns\"+\"et_smoothD\"+\"rift_Front\"+\"Wing_L\\\",\\\"b\"+\"oard_sunse\"+\"t_smoothDr\"+\"ift_FrontW\"+'ing_R\\x22,\\x22bo'+\"ard_sunset\"+'_smoothDri'+\"ft_wing_L\\\"\"+\",\\\"board_su\"+'nset_smoot'+'hDrift_win'+'g_R\\x22],\\x22cur'+\"rency\\\":\\\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 615468,
+    "snippet": "ift_FrontW\"+'ing_R\\x22,\\x22bo'+\"ard_sunset\"+'_smoothDri'+\"ft_wing_L\\\"\"+\",\\\"board_su\"+'nset_smoot'+'hDrift_win'+'g_R\\x22],\\x22cur'+\"rency\\\":\\\"ke\"+\"ys\\\",\\\"avail\"+\"able\\\":true\"+',\\x22purchase'+\"d\\\":false}]\"+'},{\\x22id\\x22:\\x22g'+\"reatwhite\\\"\"+',\\x22colors\\x22:'+\"[\\\"#3689be\\\"\"+\",\\\"#0e3650\\\"\"+'],\\x22texture'+\"\\\":\\\"board-g\"+\"reatwhite-\"+\"tex\\\",\\\"root\"+\"\\\":\\\"board_g\"+\"reatWhite\\\"\"+\",\\\"features\"+'\\x22:[\\x22board_'+\"greatWhite\"+\"_base\\\",\\\"bo\"+'ard_greatW'+'hite_base_'+\"wings\\\"],\\\"a\"+'vailable\\x22:'+\"true,\\\"purc\"+\"hased\\\":fal\"+'se,\\x22cost\\x22:'+\"17000,\\\"cur\"+\"rency\\\":\\\"co\"+\"ins\\\",\\\"powe\"+'rups\\x22:[{\\x22i'+\"d\\\":\\\"speed-\"+\"up\\\",\\\"co"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 617024,
+    "snippet": "\\x22cost'+\"\\\":100,\\\"col\"+'ors\\x22:[\\x22#b1'+\"1b1b\\\",\\\"#ff\"+\"ef39\\\"],\\\"fe\"+'atures\\x22:[\\x22'+\"board_mons\"+\"ter_speedU\"+\"p\\\"],\\\"curre\"+\"ncy\\\":\\\"keys\"+\"\\\",\\\"availab\"+\"le\\\":true,\\\"\"+\"purchased\\\"\"+\":false},{\\\"\"+\"id\\\":\\\"super\"+'-jump\\x22,\\x22co'+\"st\\\":110,\\\"c\"+\"olors\\\":[\\\"#\"+'3689be\\x22,\\x22#'+\"0e3650\\\"],\\\"\"+\"features\\\":\"+\"[\\\"board_mo\"+\"nster_supe\"+\"rJump\\\"],\\\"c\"+'urrency\\x22:\\x22'+\"keys\\\",\\\"ava\"+\"ilable\\\":tr\"+'ue,\\x22purcha'+\"sed\\\":false\"+\"}]},{\\\"id\\\":\"+\"\\\"scoot\\\",\\\"c\"+\"olors\\\":[\\\"#\"+\"3689be\\\",\\\"#\"+'0e3650\\x22],\\x22'+\"texture\\\":\\\"\"+\"board-scoo\"+\"t-tex\\\",\\\"ro\"+\"ot\\\":\\\"board\"+\"_scoot\\\",\\\"f\"+\"eatures\\\":[\"+\"\\\"board_sco\"+\"ot_base\\\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 619530,
+    "snippet": "\\\"],\\\"feat\"+\"ures\\\":[\\\"bo\"+\"ard_skullf\"+\"ire_double\"+'Jump\\x22,\\x22boa'+\"rd_skullfi\"+'re_doubleJ'+\"ump_thrust\"+'ers\\x22],\\x22cur'+\"rency\\\":\\\"ke\"+\"ys\\\",\\\"avail\"+\"able\\\":true\"+',\\x22purchase'+'d\\x22:false},'+\"{\\\"id\\\":\\\"spe\"+\"ed-up\\\",\\\"co\"+'st\\x22:100,\\x22c'+\"olors\\\":[\\\"#\"+'b11b1b\\x22,\\x22#'+'ffef39\\x22],\\x22'+\"features\\\":\"+\"[\\\"board_sk\"+\"ullfire_sp\"+\"eedUp\\\",\\\"bo\"+'ard_skullf'+\"ire_speedU\"+\"p_thruster\"+\"s\\\"],\\\"curre\"+\"ncy\\\":\\\"keys\"+\"\\\",\\\"availab\"+\"le\\\":true,\\\"\"+\"purchased\\\"\"+\":false}]},\"+\"{\\\"id\\\":\\\"dar\"+\"edevil\\\",\\\"c\"+'olors\\x22:[\\x22#'+'3689be\\x22,\\x22#'+\"0e3650\\\"],\\\"\"+\"texture\\\":\\\"\"+'board-dare'+\"devil-tex\\\"\"+',\\x22root\\x2"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 619815,
+    "snippet": "22#'+'ffef39\\x22],\\x22'+\"features\\\":\"+\"[\\\"board_sk\"+\"ullfire_sp\"+\"eedUp\\\",\\\"bo\"+'ard_skullf'+\"ire_speedU\"+\"p_thruster\"+\"s\\\"],\\\"curre\"+\"ncy\\\":\\\"keys\"+\"\\\",\\\"availab\"+\"le\\\":true,\\\"\"+\"purchased\\\"\"+\":false}]},\"+\"{\\\"id\\\":\\\"dar\"+\"edevil\\\",\\\"c\"+'olors\\x22:[\\x22#'+'3689be\\x22,\\x22#'+\"0e3650\\\"],\\\"\"+\"texture\\\":\\\"\"+'board-dare'+\"devil-tex\\\"\"+',\\x22root\\x22:\\x22b'+'oard_dared'+\"evil\\\",\\\"fea\"+\"tures\\\":[\\\"b\"+'oard_dared'+'evil_base\\x22'+\",\\\"board_da\"+\"redevil_th\"+\"ruster\\\"],\\\"\"+\"available\\\"\"+\":true,\\\"pur\"+\"chased\\\":fa\"+'lse,\\x22cost\\x22'+\":75000,\\\"cu\"+\"rrency\\\":\\\"c\"+\"oins\\\",\\\"pow\"+'erup\\x22:\\x22spe'+\"ed-up\\\",\\\"po\"+'werups\\x22:[]'+\"},{\\\"i"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 621657,
+    "snippet": "x22'+\"],\\\"texture\"+\"\\\":\\\"board-l\"+\"owrider-te\"+'x\\x22,\\x22root\\x22:'+\"\\\"board_low\"+\"rider\\\",\\\"fe\"+'atures\\x22:[\\x22'+'board_lowr'+'ider_base\\x22'+\"],\\\"availab\"+'le\\x22:true,\\x22'+\"purchased\\\"\"+\":false,\\\"co\"+'st\\x22:270000'+\",\\\"currency\"+'\\x22:\\x22coins\\x22,'+\"\\\"powerup\\\":\"+\"\\\"stay-low\\\"\"+',\\x22powerups'+\"\\\":[]},{\\\"id\"+\"\\\":\\\"windgli\"+'der\\x22,\\x22colo'+\"rs\\\":[\\\"#368\"+\"9be\\\",\\\"#0e3\"+\"650\\\"],\\\"tex\"+'ture\\x22:\\x22boa'+\"rd-windgli\"+\"der-tex\\\",\\\"\"+\"root\\\":\\\"boa\"+\"rd_windGli\"+\"der\\\",\\\"feat\"+'ures\\x22:[\\x22bo'+\"ard_windGl\"+\"ider_base\\\"\"+\",\\\"board_wi\"+\"ndGlider_w\"+\"ing_L\\\",\\\"bo\"+'ard_windGl'+\"ider_wing_\"+\"R\\\"],\\\"avail\"+'able\\x22:tr"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 622115,
+    "snippet": "a\"+\"rd_windGli\"+\"der\\\",\\\"feat\"+'ures\\x22:[\\x22bo'+\"ard_windGl\"+\"ider_base\\\"\"+\",\\\"board_wi\"+\"ndGlider_w\"+\"ing_L\\\",\\\"bo\"+'ard_windGl'+\"ider_wing_\"+\"R\\\"],\\\"avail\"+'able\\x22:true'+\",\\\"purchase\"+\"d\\\":false,\\\"\"+'cost\\x22:3000'+\"00,\\\"curren\"+'cy\\x22:\\x22coins'+\"\\\",\\\"powerup\"+\"\\\":\\\"smooth-\"+\"drift\\\",\\\"po\"+\"werups\\\":[]\"+'}]'));},,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,function(_0x2e17d9){const _0x5d7ac1=a0_0x4ca5;_0x2e17d9[\"exports\"]=JSON[\"parse\"](\"[{\\\"type\\\":\\\"\"+\"hoverboard\"+\"\\\",\\\"amount\\\"\"+\":1,\\\"chance\"+\"\\\":10.67},{\"+\"\\\"type\\\":\\\"ho\"+'verboard\\x22,'+'\\x22amount\\x22:2'+\",\\\"chance\\\":\"+'9.33},{\\x22ty'+\"pe\\\":\\\"hover\"+\"board\\\",\\\"am\"+"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 681651,
+    "snippet": "i\"+\"t1_shader\\\"\"+'],\\x22cost\\x22:2'+\",\\\"currency\"+'\\x22:\\x22keys\\x22},'+\"{\\\"id\\\":\\\"jak\"+'e-outfit-2'+\"\\\",\\\"colors\\\"\"+\":[\\\"#D91B16\"+\"\\\",\\\"#F4CD2E\"+\"\\\"],\\\"availa\"+\"ble\\\":true,\"+'\\x22purchased'+\"\\\":false,\\\"t\"+\"exture\\\":\\\"j\"+\"ake-tex-2\\\"\"+\",\\\"features\"+\"\\\":[\\\"Defaul\"+\"t_Material\"+\"\\\",\\\"eye_sha\"+\"der\\\",\\\"jake\"+\"_outfit2_s\"+\"hader\\\"],\\\"c\"+\"ost\\\":30,\\\"c\"+\"urrency\\\":\\\"\"+\"keys\\\"}]},{\"+\"\\\"id\\\":\\\"tric\"+\"ky\\\",\\\"color\"+'s\\x22:[\\x22#3b8a'+\"bc\\\",\\\"#1036\"+\"4f\\\"],\\\"text\"+\"ure\\\":\\\"tric\"+\"ky-tex\\\",\\\"f\"+\"eatures\\\":[\"+\"\\\"tricky_sh\"+\"ader\\\",\\\"Fbx\"+\" Default M\"+'aterial\\x206\\x22'+\"],\\\"availab\"+\"le\\\":true,\\\"\"+'purchased\\x22'+':false,\\x22co'+\"st\\\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 682065,
+    "snippet": "22:[\\x22#3b8a'+\"bc\\\",\\\"#1036\"+\"4f\\\"],\\\"text\"+\"ure\\\":\\\"tric\"+\"ky-tex\\\",\\\"f\"+\"eatures\\\":[\"+\"\\\"tricky_sh\"+\"ader\\\",\\\"Fbx\"+\" Default M\"+'aterial\\x206\\x22'+\"],\\\"availab\"+\"le\\\":true,\\\"\"+'purchased\\x22'+':false,\\x22co'+\"st\\\":3,\\\"cur\"+\"rency\\\":\\\"co\"+\"ins\\\",\\\"outf\"+'its\\x22:[{\\x22id'+\"\\\":\\\"tricky-\"+\"outfit-1\\\",\"+\"\\\"colors\\\":[\"+\"\\\"#DCC089\\\",\"+'\\x22#91901C\\x22]'+\",\\\"availabl\"+'e\\x22:true,\\x22p'+'urchased\\x22:'+\"false,\\\"tex\"+\"ture\\\":\\\"tri\"+\"cky-tex-1\\\"\"+',\\x22features'+\"\\\":[\\\"tricky\"+\"_outfit1_s\"+\"hader\\\"],\\\"c\"+\"ost\\\":2,\\\"cu\"+\"rrency\\\":\\\"k\"+\"eys\\\"},{\\\"id\"+\"\\\":\\\"tricky-\"+\"outfit-2\\\",\"+('\\x22colors\\x22:['+'\\x22#9741B8\\x22,'+\"\\\"#F43862\\\"]"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 682900,
+    "snippet": "fres\"+\"h\\\",\\\"colors\"+'\\x22:[\\x22#3b8ab'+'c\\x22,\\x22#10364'+\"f\\\"],\\\"textu\"+\"re\\\":\\\"fresh\"+\"-tex\\\",\\\"fea\"+\"tures\\\":[\\\"e\"+\"ye_shader\\\"\"+\",\\\"lambert2\"+\"\\\"],\\\"availa\"+\"ble\\\":false\"+\",\\\"purchase\"+\"d\\\":false,\\\"\"+'cost\\x22:50,\\x22'+'currency\\x22:'+\"\\\"coins\\\",\\\"o\"+\"utfits\\\":[{\"+'\\x22id\\x22:\\x22fres'+\"h-outfit-1\"+\"\\\",\\\"colors\\\"\"+\":[\\\"#87DB2A\"+\"\\\",\\\"#BB23A3\"+\"\\\"],\\\"availa\"+'ble\\x22:false'+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"texture\\\":\\\"\"+\"fresh-tex-\"+\"1\\\",\\\"featur\"+'es\\x22:[\\x22eye_'+'shader\\x22,\\x22l'+\"ambert2\\\",\\\"\"+\"fresh_outf\"+\"it1_shader\"+\"\\\",\\\"fresh_o\"+\"utfit2_sha\"+\"der\\\"],\\\"cos\"+'t\\x22:2,\\x22curr'+\"ency\\\":\\\"key\"+'s\\x22},{\\x22id\\x22:'"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 683105,
+    "snippet": "'cost\\x22:50,\\x22'+'currency\\x22:'+\"\\\"coins\\\",\\\"o\"+\"utfits\\\":[{\"+'\\x22id\\x22:\\x22fres'+\"h-outfit-1\"+\"\\\",\\\"colors\\\"\"+\":[\\\"#87DB2A\"+\"\\\",\\\"#BB23A3\"+\"\\\"],\\\"availa\"+'ble\\x22:false'+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"texture\\\":\\\"\"+\"fresh-tex-\"+\"1\\\",\\\"featur\"+'es\\x22:[\\x22eye_'+'shader\\x22,\\x22l'+\"ambert2\\\",\\\"\"+\"fresh_outf\"+\"it1_shader\"+\"\\\",\\\"fresh_o\"+\"utfit2_sha\"+\"der\\\"],\\\"cos\"+'t\\x22:2,\\x22curr'+\"ency\\\":\\\"key\"+'s\\x22},{\\x22id\\x22:'+\"\\\"fresh-out\"+'fit-2\\x22,\\x22co'+\"lors\\\":[\\\"#7\"+\"11612\\\",\\\"#E\"+\"BD4BB\\\"],\\\"a\"+'vailable\\x22:'+\"false,\\\"pur\"+\"chased\\\":fa\"+\"lse,\\\"textu\"+\"re\\\":\\\"fresh\"+\"-tex-2\\\",\\\"f\"+\"eatures\\\":[\"+\"\\\"eye_shade\"+\"r\\\",\\\"lam"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 684506,
+    "snippet": "t'+\"2_shader\\\"]\"+',\\x22cost\\x22:2,'+\"\\\"currency\\\"\"+\":\\\"keys\\\"},{\"+\"\\\"id\\\":\\\"spik\"+\"e-outfit-2\"+'\\x22,\\x22colors\\x22'+':[\\x22#141010'+\"\\\",\\\"#B3231C\"+\"\\\"],\\\"availa\"+\"ble\\\":true,\"+\"\\\"purchased\"+\"\\\":false,\\\"t\"+\"exture\\\":\\\"s\"+\"pike-tex-2\"+\"\\\",\\\"feature\"+\"s\\\":[\\\"eye_s\"+\"hader\\\",\\\"De\"+\"fault_Mate\"+\"rial\\\",\\\"spi\"+\"ke_outfit2\"+\"_shader\\\"],\"+\"\\\"cost\\\":30,\"+\"\\\"currency\\\"\"+\":\\\"keys\\\"}]}\"+\",{\\\"id\\\":\\\"yu\"+\"tani\\\",\\\"col\"+\"ors\\\":[\\\"#3b\"+\"8abc\\\",\\\"#10\"+\"364f\\\"],\\\"te\"+\"xture\\\":\\\"yu\"+\"tani-tex\\\",\"+\"\\\"features\\\"\"+\":[\\\"eye_sha\"+'der\\x22,\\x22lamb'+\"ert3\\\"],\\\"av\"+'ailable\\x22:t'+\"rue,\\\"purch\"+\"ased\\\":fals\"+\"e,\\\"cost\\\":5\"+\"00,\\\"curren\"+\"cy\\\":\\\"co"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 688021,
+    "snippet": "\"+\"lse,\\\"cost\\\"\"+\":30000,\\\"cu\"+\"rrency\\\":\\\"c\"+\"oins\\\",\\\"out\"+\"fits\\\":[{\\\"i\"+\"d\\\":\\\"tasha-\"+\"outfit-1\\\",\"+\"\\\"colors\\\":[\"+\"\\\"#45376D\\\",\"+\"\\\"#D951DC\\\"]\"+\",\\\"availabl\"+\"e\\\":false,\\\"\"+'purchased\\x22'+\":false,\\\"te\"+\"xture\\\":\\\"ta\"+\"sha-tex-1\\\"\"+\",\\\"features\"+\"\\\":[\\\"eye_sh\"+\"ader\\\",\\\"lam\"+\"bert3\\\",\\\"ta\"+\"sha_outfit\"+\"1_shader\\\"]\"+\",\\\"cost\\\":2,\"+'\\x22currency\\x22'+':\\x22keys\\x22},{'+\"\\\"id\\\":\\\"tash\"+\"a-outfit-2\"+\"\\\",\\\"colors\\\"\"+\":[\\\"#39384E\"+\"\\\",\\\"#E54F4E\"+\"\\\"],\\\"availa\"+'ble\\x22:false'+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"texture\\\":\\\"\"+\"tasha-tex-\"+\"2\\\",\\\"featur\"+\"es\\\":[\\\"eye_\"+\"shader\\\",\\\"l\"+\"ambert3\\\",\\\"\"+\"tasha_outf\"+\"it2_shader\"+'\\x22"
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 688327,
+    "snippet": "it\"+\"1_shader\\\"]\"+\",\\\"cost\\\":2,\"+'\\x22currency\\x22'+':\\x22keys\\x22},{'+\"\\\"id\\\":\\\"tash\"+\"a-outfit-2\"+\"\\\",\\\"colors\\\"\"+\":[\\\"#39384E\"+\"\\\",\\\"#E54F4E\"+\"\\\"],\\\"availa\"+'ble\\x22:false'+\",\\\"purchase\"+\"d\\\":false,\\\"\"+\"texture\\\":\\\"\"+\"tasha-tex-\"+\"2\\\",\\\"featur\"+\"es\\\":[\\\"eye_\"+\"shader\\\",\\\"l\"+\"ambert3\\\",\\\"\"+\"tasha_outf\"+\"it2_shader\"+'\\x22],\\x22cost\\x22:'+\"30,\\\"curren\"+\"cy\\\":\\\"keys\\\"\"+\"}]},{\\\"id\\\":\"+\"\\\"king\\\",\\\"co\"+\"lors\\\":[\\\"#3\"+'b8abc\\x22,\\x22#1'+\"0364f\\\"],\\\"t\"+'exture\\x22:\\x22k')+('ing-tex\\x22,\\x22'+\"features\\\":\"+'[\\x22eye_shad'+\"er\\\",\\\"lambe\"+\"rt3\\\"],\\\"ava\"+\"ilable\\\":tr\"+\"ue,\\\"purcha\"+'sed\\x22:false'+\",\\\"cost\\\":80\"+\"000,\\\"curre\"+\"ncy\\\""
+  },
+  {
+    "source": "S",
+    "term": "purchase",
+    "char": 690189,
+    "snippet": "y_outfit'+\"1_shader\\\"]\"+\",\\\"cost\\\":2,\"+\"\\\"currency\\\"\"+\":\\\"keys\\\"},{\"+\"\\\"id\\\":\\\"friz\"+\"zy-outfit-\"+\"2\\\",\\\"colors\"+\"\\\":[\\\"#67382\"+\"E\\\",\\\"#F0B93\"+\"0\\\"],\\\"avail\")+(\"able\\\":true\"+',\\x22purchase'+\"d\\\":false,\\\"\"+\"texture\\\":\\\"\"+\"frizzy-tex\"+\"-2\\\",\\\"featu\"+\"res\\\":[\\\"eye\"+\"_shader\\\",\\\"\"+\"lambert2\\\",\"+\"\\\"frizzy_ou\"+\"tfit1_shad\"+'er\\x22],\\x22cost'+\"\\\":30,\\\"curr\"+'ency\\x22:\\x22key'+\"s\\\"}]},{\\\"id\"+'\\x22:\\x22brody\\x22,'+\"\\\"colors\\\":[\"+\"\\\"#3b8abc\\\",\"+\"\\\"#10364f\\\"]\"+\",\\\"texture\\\"\"+':\\x22brody-te'+'x\\x22,\\x22featur'+'es\\x22:[\\x22brod'+'y_head1\\x22,\\x22'+\"brody_defa\"+'ult\\x22],\\x22ava'+\"ilable\\\":tr\"+\"ue,\\\"purcha\"+'sed\\x22:false'+',\\x22cost\\x"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 79870,
+    "snippet": "-07-yut','keyDownBin','\\x22:\\x22board-t','@0.5x.png\\x22','ootkick\\x22:{','selectIcon','sweet','se,\\x22cost\\x22:','toPrizeScr','apFrame.xy','ers-basic/','-b-s-b\\x22,\\x22d','clear','translate','z_sqr\\x20*\\x20dx','n;\\x0avarying','\\x22h_jump10_','xSpeed','x;\\x0auniform','buyButton','currency\\x22:','ectOutput(','l\\x22},\\x22index','p3\\x22:\\x22asset','ity;\\x0avaryi','\\x20uMapFrame','stand','cky-tex-1\\x22','s\\x22:[660,67','sha_outfit','ic/spray-s','boards/boa','name','OYDzRzTURM','full/props','either','-frag','onLoadComp','envTube','yearScroll','stringify','verboard-c','ameplay','flags','ted.png','short_1_tr','-1@0.5x.pn','-large."
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 115644,
+    "snippet": "n this['getProgres'+\"sData\"]()[\"tier\"]===_0x2dc611['COMPLETED'];}[\"showNotifi\"+'cation'](){const _0x4d5301=_0x9410d8;_0x1fffb9[\"notificati\"+'on']['append']({'text':_0x162211['b'][\"translate\"](this['id'])+'\\x0a'+_0x162211['b'][\"translate\"](\"award-comp\"+\"lete\"),'icon':\"spraycan-b\"+'ig-'+_0x464bfb[this['getCurrent'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1ff"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 115691,
+    "snippet": "611['COMPLETED'];}[\"showNotifi\"+'cation'](){const _0x4d5301=_0x9410d8;_0x1fffb9[\"notificati\"+'on']['append']({'text':_0x162211['b'][\"translate\"](this['id'])+'\\x0a'+_0x162211['b'][\"translate\"](\"award-comp\"+\"lete\"),'icon':\"spraycan-b\"+'ig-'+_0x464bfb[this['getCurrent'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1fffb9['game']['state']===_0x5727f4['a']['GAMEOVER"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 200438,
+    "snippet": ":'left','fill':0xeecc32,'fontSize':0x2a,'fontFamily':\"Lilita One\",'dropShadow':!0x0,'dropShadowDistance':0x2},_0x153191=_0x122911[\"addChild\"](new _0x406496['Text'](_0x162211['b']['translate'](_0x178a49),_0x1201b2));_0x153191['x']=_0x3f9788['x']+_0x3f9788[\"width\"]/0x2+0xa,_0x153191['y']=0xf,_0x1201b2[\"fill\"]=0xffffff,_0x1201b2['fontSize']=0x19;const _0x527432=_0x122911['addChild'](new _0x406496['Text'](_0x59e5c0[\"amount\"]+'\\x20'+_0x162211['b'][\"translate\"](_0x178a49),_0x1201b2));_0x527432['x']=_0x153191['x'],_0x527432['y']=_0x153191[\"height\"]+0xf,_0x122911['x']=-_0x170c72/0x2,_0x122911['y']=_0x22ddef+_0x41c71a/0x2,_0x22ddef"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 200706,
+    "snippet": "0xa,_0x153191['y']=0xf,_0x1201b2[\"fill\"]=0xffffff,_0x1201b2['fontSize']=0x19;const _0x527432=_0x122911['addChild'](new _0x406496['Text'](_0x59e5c0[\"amount\"]+'\\x20'+_0x162211['b'][\"translate\"](_0x178a49),_0x1201b2));_0x527432['x']=_0x153191['x'],_0x527432['y']=_0x153191[\"height\"]+0xf,_0x122911['x']=-_0x170c72/0x2,_0x122911['y']=_0x22ddef+_0x41c71a/0x2,_0x22ddef=_0x122911['y']+_0x41c71a/0x2+0xa;}}}function _0x557ec1(_0x3b109b,_0x2506b5){const _0x470022=_0x9410d8;var _0x569cbe=Object[\"keys\"](_0x3b109b);if(Object[\"getOwnProp\"+\"ertySymbol\"+'s']){var _0x5bf91c=Object['getOwnProp'+\"ertySymbol\"+'s'](_0x3b109b);_0x2506b5&&(_0x5bf91"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 213963,
+    "snippet": "ce5fe,'fontSize':0x14,'fontFamily':'Lilita\\x20One','dropShadow':!0x0,'dropShadowDistance':0x1,'dropShadowAlpha':0.5,'anchorX':0.5,'anchorY':0.5,'params':{'command':_0x162211['b']['translate'](\"hoverboard\"+\"_command\"+(_0x132a77['a']['mobile']?'':\"_desktop\"))}}),this[\"labelHelp2\"]['x']=this['labelHelp1']['x'],this[\"labelHelp2\"]['y']=this[\"labelHelp1\"]['y']+0x14,this[\"content\"][\"addChild\"](this[\"labelHelp2\"]),_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"refresh\"]()));}[\"onOpen\"](){const _0x528009=_0x9410d8;this[\"refresh\"]();}[\"onResize\"](){const _0x16929f=_0x9410d8,_0x2248c9=this[\"viewportWi\"+\"dth\"],_0x54"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 243470,
+    "snippet": ",this[\"character\"][\"view\"]['x']=0x190,this[\"character\"][\"view\"]['y']=0x32,this[\"score\"][\"text\"]=String(_0x1fffb9['game']['stats']['score']),this[\"message\"][\"text\"]=_0x162211['b'][\"translate\"](\"prize-scre\"+'en-continu'+'e'+(_0x132a77['a']['mobile']?'-mobile':'')),this[\"message\"]['alpha']=-0x5,_0x1fffb9['sound'][\"stopAllFx\"](),_0x1fffb9[\"sound\"][\"musicFadeO\"+'ut'](),_0x1fffb9[\"sound\"][\"play\"]('unlock');}[\"onClose\"](){const _0x36eab9=_0x9410d8;_0x1fffb9['sound'][\"musicFadeI\"+'n'](),this['bg'][\"interactiv\"+'e']=!0x1,this['bg'][\"off\"](\"pointertap\",this[\"onPointerT\"+'ap']),window[\"removeEven\"+\"tListener\"](\"keydown\",this[\"onKeyDo"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 268373,
+    "snippet": "(new _0x406496[(\"Text\")]('',{'fill':0xcc5407,'fontSize':0x1c,'fontFamily':'Lilita\\x20One'})),this[\"h1Label\"][\"position\"]['set'](0x5a,-0x23),this[\"h1Label\"][\"text\"]=_0x162211['b']['translate'](\"special-po\"+\"wer\"),this[\"h2Label\"]=this[\"addChild\"](new _0x406496['Text']('',{'fill':0xcc5407,'fontSize':0x1c,'fontFamily':'Lilita\\x20One'})),this[\"h2Label\"]['x']=0x5a;}['setPowerup'](_0xcbb132){const _0x181a21=_0x9410d8;this[\"h2Label\"][\"text\"]=_0x162211['b']['translate'](_0xcbb132);}}function _0x1ca1a0(_0x3afb4b,_0x3fa98a,_0x1f0093){const _0x2e2673=_0x9410d8;return _0x3fa98a in _0x3afb4b?Object[\"defineProp\"+\"erty\"](_0x3afb4b,_0x3fa9"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 268647,
+    "snippet": "ll':0xcc5407,'fontSize':0x1c,'fontFamily':'Lilita\\x20One'})),this[\"h2Label\"]['x']=0x5a;}['setPowerup'](_0xcbb132){const _0x181a21=_0x9410d8;this[\"h2Label\"][\"text\"]=_0x162211['b']['translate'](_0xcbb132);}}function _0x1ca1a0(_0x3afb4b,_0x3fa98a,_0x1f0093){const _0x2e2673=_0x9410d8;return _0x3fa98a in _0x3afb4b?Object[\"defineProp\"+\"erty\"](_0x3afb4b,_0x3fa98a,{'value':_0x1f0093,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x3afb4b[_0x3fa98a]=_0x1f0093,_0x3afb4b;}class _0x45cac1 extends _0x406496[\"Container\"]{constructor(_0x26d84b,_0x43506d){const _0x3fc886=_0x9410d8;super(),_0x1ca1a0(this,\"thumb\",void 0x0),_0x1ca1"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 271407,
+    "snippet": "u'][\"addButton\"](_0x6f7360);}['setCharDat'+'a'](_0xc4de25,_0x387db6,_0x97d4c6=_0x387db6){const _0x59ace3=_0x9410d8;this[\"data\"]=_0xc4de25,this[\"labelName\"]['text']=_0x162211['b']['translate'](_0xc4de25['id']),this[\"thumb\"][\"stop\"](),this[\"thumb\"][\"setChar\"](_0x387db6,_0x97d4c6,this[\"outfit\"]),this[\"thumb\"][\"play\"](\"uiIdle\"),this['powerupTag'][\"visible\"]=!0x1;const _0x2af67e=_0x1fffb9[\"data\"][\"getCharDat\"+'a'](_0xc4de25['id']);if(!_0x2af67e)throw new Error(\"No charact\"+\"er data fo\"+'und\\x20for\\x20id'+':\\x20'+_0xc4de25['id']);const _0x14bead=[_0x2af67e,..._0x2af67e[\"outfits\"]];this[\"featsMenu\"]['visible']=_0x14bead[\"length\"]"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 272542,
+    "snippet": "7078>0x0&&(_0x2fbb23[\"locked\"]=_0xc4de25[\"outfits\"][_0x217078-0x1][\"locked\"]));}}['setBoardDa'+'ta'](_0xb29dcd){const _0x3d9a38=_0x9410d8;this[\"labelName\"][\"text\"]=_0x162211['b'][\"translate\"](_0xb29dcd['id']),this[\"thumb\"][\"stop\"](),this['thumb'][\"setBoard\"](_0xb29dcd,this[\"boardPower\"+'s']),this[\"thumb\"][\"play\"](\"uiBoardIdl\"+'e'),this[\"labelName\"][\"visible\"]=!0x0,this[\"labelOutfi\"+'t'][\"visible\"]=!0x1,this['powerupTag']['y']=0x4b+this[\"powerupTag\"][\"height\"]/0x2,_0xb29dcd[\"powerup\"]?(this[\"powerupTag\"][\"setPowerup\"](_0xb29dcd[\"powerup\"]),this['powerupTag'][\"visible\"]=!0x0,this[\"featsMenu\"][\"visible\"]=!0x1):(this[\"powerupT"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 274537,
+    "snippet": "=null===(_0x5ceb13=this['data'])||void 0x0===_0x5ceb13?void 0x0:_0x5ceb13['outfits'][_0x3d9bf6-0x1];this[\"labelOutfi\"+'t']['text']=null!=_0x4678d3&&_0x4678d3['id']?_0x162211['b']['translate'](_0x4678d3['id']):'';}this['cost']='',this[\"outfit\"]=_0x3d9bf6,this[\"data\"]&&this[\"thumb\"]['setChar'](this[\"data\"]['id'][\"toLowerCas\"+'e'](),this[\"data\"]['id'][\"toLowerCas\"+'e'](),this[\"outfit\"]),this[\"onSelectOu\"+\"tfit\"]['dispatch']();}[\"focusPower\"+'up'](_0x97c1b6,_0x485813){const _0x1d8aa1=_0x9410d8,_0x44efb6=0x0===_0x97c1b6;this[\"labelName\"]['visible']=_0x44efb6,this[\"powerupTag\"][\"visible\"]=!_0x44efb6;const _0x517cf2=_0x485813[_0x"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 356957,
+    "snippet": "umb\"]['setup'](_0x737ff1?'mysteryBox'+\"_default\":\"mysteryBox\"+\"_super\"),this['prizeThumb']['setup'](_0x58e8f4[_0x3318ff],_0x314184[_0x3318ff]),this[\"hint\"][\"text\"]=_0x162211['b'][\"translate\"](\"prize-scre\"+\"en-open\"),this[\"hint\"][\"alpha\"]=0x1,_0x29e796['a']['to'](this[\"hint\"],1.3,{'alpha':0.1})['yoyo'](!0x0)[\"repeat\"](-0x1),this['bg']['on'](\"pointertap\",this['onPointerT'+'ap']),window['addEventLi'+\"stener\"]('keydown',this['onKeyDown']),this[\"mysteryBox\"+\"Thumb\"][\"tween\"](0x1),this[\"rays\"][\"alpha\"]=0x0,this[\"rays\"][\"mask\"][\"scale\"][\"set\"](0x0),this[\"rays\"]['rotation']=0x0,this[\"mysteryBox\"+\"Thumb\"][\"visible\"]=!!_0x298522,thi"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 358770,
+    "snippet": "I'],'onComplete':()=>{const _0x1e3927=_0x5f91d2;_0x29e796['a']['to'](this[\"rays\"],0x1,{'alpha':0x0,'onComplete':()=>{const _0x5210f2=_0x1e3927;this[\"hint\"][\"text\"]=_0x162211['b'][\"translate\"]('prize-scre'+\"en-continu\"+'e'+(_0x132a77['a'][\"mobile\"]?'-mobile':'')),this['hint'][\"alpha\"]=0.1,_0x29e796['a']['to'](this[\"hint\"],1.3,{'alpha':0x1})[\"yoyo\"](!0x0)[\"repeat\"](-0x1),this[\"prizes\"][\"length\"]?this[\"state\"]=_0xdd67d9['REPEATING']:this[\"state\"]=_0xdd67d9[\"CLOSING\"];}});}}),_0x29e796['a']['to'](this[\"prizeText\"],0.5,{'alpha':0x1})[\"delay\"](2.5),this[\"onOpenPriz\"+'e']['dispatch'](this[\"boxType\"]),this[\"currentPri\"+'ze']=void "
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 375330,
+    "snippet": "21e7b9,_0x354ff8;this['opened']||(this[\"opened\"]=!0x0,document[\"addEventLi\"+\"stener\"](\"keyup\",this[\"_onKeyDown\"+\"Bind\"]),this[\"title\"]&&(this[\"title\"][\"innerText\"]=_0x162211['b'][\"translate\"](this[\"titleId\"])),this['input']&&(this['input'][\"value\"]=_0x1fffb9[\"user\"][\"name\"]),this[\"element\"]&&document['body'][\"appendChil\"+'d'](this[\"element\"]),null===(_0x21e7b9=this[\"input\"])||void 0x0===_0x21e7b9||_0x21e7b9[\"select\"](),null===(_0x354ff8=this[\"input\"])||void 0x0===_0x354ff8||_0x354ff8[\"focus\"]());}[\"hide\"](){const _0x468709=_0x9410d8;this[\"opened\"]&&(_0x1fffb9['sound'][\"play\"](\"gui-tap\"),this['opened']=!0x1,document['remove"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 378603,
+    "snippet": "itan One\"}),this[\"addChild\"](this[\"title\"]),this['title']['x']=this['btn']['x']+0x50,this['title']['y']=\"empty\"===_0x434efb['subtitle']?-0x14:-0x1e;const _0xf853c4=_0x162211['b'][\"translate\"](_0x434efb[\"subtitle\"]);this[\"subtitle\"]=new _0xb0e207['a'](_0xf853c4,{'align':\"left\",'fill':0x3a8bbf,'fontSize':0x1e,'fontFamily':\"Titan One\",'anchor':0x0}),this[\"addChild\"](this[\"subtitle\"]),this[\"subtitle\"]['x']=this['title']['x'],this[\"subtitle\"]['y']=this['title']['y']+0x37;}[\"enable\"](){}[\"disable\"](){}}class _0x131b13 extends _0x24eff3{constructor(){const _0x4b389c=_0x9410d8;super({'icon':\"icon-user.\"+'png','title':\"nickname\",'s"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 380160,
+    "snippet": "9['sound'][\"toggleMute\"+'d']();}),_0x39087a(this,\"refresh\",()=>{const _0x37c968=_0x3a05e7,_0x353991=_0x1fffb9[\"sound\"]['muted']?\"off\":'on';this[\"subtitle\"]['text']=_0x162211['b'][\"translate\"](_0x353991),this[\"diagonal\"][\"visible\"]=_0x1fffb9[\"sound\"]['muted'];}),this[\"diagonal\"]=_0x406496[\"Sprite\"][\"from\"]('diagonal.p'+'ng'),this[\"diagonal\"][\"anchor\"][\"set\"](0.5),this['btn'][\"addChild\"](this[\"diagonal\"]);}[\"enable\"](){const _0x1f3a63=_0x9410d8;this[\"signalNode\"]||(this[\"signalNode\"]=_0x1fffb9[\"sound\"][\"onMutedCha\"+\"nge\"][\"add\"](this['refresh'],this),this[\"refresh\"]());}[\"disable\"](){const _0x2c4c12=_0x9410d8;this[\"signalNod"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 380959,
+    "snippet": "7c=_0x9410d8;super({'icon':\"icon-info.\"+'png','title':\"privacy_po\"+\"licy\",'subtitle':\"empty\"}),_0x39087a(this,\"onTap\",()=>{const _0x304948=_0x160b7c;window[\"open\"](_0x162211['b'][\"translate\"](\"privacy_po\"+\"licy_link\"),\"_blank\");});}}function _0x134c41(_0x2fe811,_0x5500d8,_0x38934e){const _0x52506e=_0x9410d8;return _0x5500d8 in _0x2fe811?Object[\"defineProp\"+\"erty\"](_0x2fe811,_0x5500d8,{'value':_0x38934e,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2fe811[_0x5500d8]=_0x38934e,_0x2fe811;}class _0x91183b extends _0x2827b['a']{constructor(..._0xbf5950){const _0x1c6d91=_0x9410d8;super(..._0xbf5950),_0x134c41(this,\""
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 660027,
+    "snippet": "',void 0x0),_0x30a147(this,\"timeline\",new _0x416712['e']()),_0x30a147(this,'show',(_0x29729c,_0x2a750b)=>{const _0x169e12=_0x2a0e48;this[\"missionLab\"+'el'][\"text\"]=_0x23a046['b'][\"translate\"](_0x29729c,{'amount':_0x2a750b}),this[\"missionLab\"+'el']['y']=-this[\"base\"]['height']/0x4+0xa,this[\"timeline\"][\"restart\"](!0x0);}),this['base']=this['addChild'](_0x303cb6['a'][\"roundRectB\"+\"order\"]({'w':0x12c,'h':0x82,'round':0xf,'color':0x3a8bba})),this['y']=-this[\"height\"]/0x2,this[\"missionLab\"+'el']=this[\"base\"][\"addChild\"](new _0x8cc4a2[(\"Text\")]('',{'align':'center','fontFamily':\"Lilita One\",'fontSize':0x1a,'fill':0xffffff,'dropSh"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 661192,
+    "snippet": ":\"center\",'fontFamily':\"Lilita One\",'fontSize':0x1a,'fill':0xffffff,'dropShadow':!0x0,'dropShadowDistance':0x2}));_0x4f0cc9[\"anchor\"][\"set\"](0.5),_0x4f0cc9[\"text\"]=_0x23a046['b'][\"translate\"](\"mission-co\"+\"mplete\"),_0x4f0cc9['x']=_0x4f0cc9['width']/0x2,this['timeline'][\"pause\"](),this['timeline'][\"add\"](_0x416712['g']['to'](this,0.3,{'y':this['height']/0x2+0x14,'ease':_0x416712['c'][\"easeInOut\"]})),this['timeline'][\"delay\"](0.5),this[\"timeline\"][\"add\"](_0x416712['g']['to'](this,0.3,{'y':-this[\"height\"]/0x2,'ease':_0x416712['c'][\"easeInOut\"]}),0x2);}}},function(_0x54132b,_0x2cd3c1,_0x50280c){'use strict';const _0x4e869f=a0_"
+  },
+  {
+    "source": "S",
+    "term": "translate",
+    "char": 671075,
+    "snippet": "enter','fontFamily':\"Titan One\",'fontSize':0x1e,'fill':0xffffff,'dropShadow':!0x0,'dropShadowDistance':0x2}));_0x47b939['anchor'][\"set\"](0.2,0.5),_0x47b939[\"text\"]=_0xb2b33c['b'][\"translate\"](\"word-hunt-\"+\"complete\"),this[\"addChild\"](this[\"onComplete\"+\"Panel\"]),this[\"onComplete\"+\"Panel\"][\"visible\"]=!0x1,this[\"timeline\"]['pause'](),this[\"timeline\"]['add'](_0xfbd6da['g']['to'](this,0.3,{'y':this['height']/0x2+0x14,'ease':_0xfbd6da['c'][\"easeInOut\"]})),this[\"timeline\"][\"call\"](this[\"progress\"]),this[\"timeline\"][\"delay\"](0.5),this[\"timeline\"]['add'](_0xfbd6da['g']['to'](this,0.3,{'y':-this[\"height\"]/0x2,'ease':_0xfbd6da['c'][\""
+  },
+  {
+    "source": "S",
+    "term": "weighted",
+    "char": 20430,
+    "snippet": "','ISKUBy.app','-Oj','onCoinsSpe','ettings','_1\\x22,\\x22route',',\\x22chance\\x22:','9]},\\x22Lowri','-tex-1.web','LQWBOQCBFC','/ninja-tex','_fallback\\x22','tcut\\x22:\\x22boa','isOn','weighted','tle\\x22:{\\x22fra','sets/board','trains-tex','i-tex@0.5x','/lucy-tex-','ed\\x22:false}','h@0.5x.png','5x.png\\x22}}}','ng\\x20vec2\\x20vU',':\\x22hero-sne','reatwhite-','3\\x22:\\x22assets','s-idle/bro',';\\x0a\\x09gl_Posi','_component','\\x22misc\\x22:{\\x22.','oat\\x20uFogDi','orldPositi','iconBase','e/trains-t','rs-idle/lu','scrollTo','ges/icon-1','off2\\x22:\\x22ass','rtcut\\x22:\\x22bo','aZGBJVEmes',',\\x22index-sc','\\x22Surfboard','_basic_b-s',':\\x"
+  },
+  {
+    "source": "S",
+    "term": "weighted",
+    "char": 578827,
+    "snippet": "'chance']);function _0x5111cb(_0x16b46b=\"mystery-bo\"+'x'){const _0x37f774=_0x2c4361;let _0x5ce43c=function(){const _0x24acb0=a0_0x4ca5,{type:_0xcf253c,amount:_0x248b71}=_0x1ece75[\"weighted\"](_0x2b1a50,_0x5ce69b);return{'type':_0xcf253c,'amount':\"number\"==typeof _0x248b71?_0x248b71:Object(_0x272690['a'])(_0x248b71[0x0],_0x248b71[0x1]+0x1,!0x0),'boxType':\"mystery-bo\"+'x'};}();return \"mini-myste\"+'ry-box'===_0x16b46b?_0x5ce43c=function(){const _0x903b67=_0x37f774,{type:_0x188d7f,amount:_0x4cf69a}=_0x1ece75['weighted'](_0x1582f4,_0x2cc07f);return{'type':_0x188d7f,'amount':\"number\"==typeof _0x4cf69a?_0x4cf69a:Object(_0x272690['"
+  },
+  {
+    "source": "S",
+    "term": "weighted",
+    "char": 579157,
+    "snippet": "0x1]+0x1,!0x0),'boxType':\"mystery-bo\"+'x'};}();return \"mini-myste\"+'ry-box'===_0x16b46b?_0x5ce43c=function(){const _0x903b67=_0x37f774,{type:_0x188d7f,amount:_0x4cf69a}=_0x1ece75['weighted'](_0x1582f4,_0x2cc07f);return{'type':_0x188d7f,'amount':\"number\"==typeof _0x4cf69a?_0x4cf69a:Object(_0x272690['a'])(_0x4cf69a[0x0],_0x4cf69a[0x1]+0x1,!0x0),'boxType':\"mini-myste\"+\"ry-box\"};}():\"super-myst\"+\"ery-box\"===_0x16b46b&&(_0x5ce43c=function(){const _0x52cb89=_0x37f774,{type:_0x3f7758,amount:_0x2bf99e}=_0x1ece75['weighted'](_0x109f7b,_0x32bc19);return{'type':_0x3f7758,'amount':\"number\"==typeof _0x2bf99e?_0x2bf99e:Object(_0x272690["
+  },
+  {
+    "source": "S",
+    "term": "weighted",
+    "char": 579488,
+    "snippet": "x1]+0x1,!0x0),'boxType':\"mini-myste\"+\"ry-box\"};}():\"super-myst\"+\"ery-box\"===_0x16b46b&&(_0x5ce43c=function(){const _0x52cb89=_0x37f774,{type:_0x3f7758,amount:_0x2bf99e}=_0x1ece75['weighted'](_0x109f7b,_0x32bc19);return{'type':_0x3f7758,'amount':\"number\"==typeof _0x2bf99e?_0x2bf99e:Object(_0x272690['a'])(_0x2bf99e[0x0],_0x2bf99e[0x1]+0x1,!0x0),'boxType':\"super-myst\"+\"ery-box\"};}()),\"coins\"===_0x5ce43c[\"type\"]&&_0x37deba['a'][\"game\"][\"missions\"][\"addStat\"](_0x5ce43c[\"amount\"],\"mission-co\"+\"ins-myster\"+'y'),_0x5ce43c;}},,function(_0x57a3c1,_0x4111f2,_0x156035){'use strict';_0x156035['d'](_0x4111f2,'a',function(){return _0x530"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 43578,
+    "snippet": "privacy_po','l\\x22,\\x22defaul','confirmSel','-10-jake@2','shuffle',':25000,\\x22cu','LGJINOCMKU','-pickup-co','hader\\x22,\\x22sp','ze.wav\\x22:{\\x22','erhero.fbx','Left\\x20lane\\x0a','checkpoint','t1_shader\\x22','5\\x20-\\x20laneWi','\\x22tagbot-te','completedB','Lowrider_G','headstart','ow@2x.png\\x22','ned\\x22],\\x22end','e-tex@2x.p','GSBWOSPDOH','geometry','le\\x22:true,\\x22','uViewMatri','easeToSlot','-coin.mp3\\x22','applyMater','dropShadow','extra','o\\x22:{},\\x22mod','_Jump1_jum','mes\\x22:[2380','getEntityC','board_star','ard-lowrid','leHeight','float\\x20vFog','doubleUp','\\x22,\\x22ogg\\x22:\\x22a','rash.wav\\x22:','playAnimat','Sc"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 469808,
+    "snippet": "1fee4c(this,'shine',void 0x0),_0x1fee4c(this,\"sneakers\",void 0x0),_0x1fee4c(this,\"state\",void 0x0),_0x1fee4c(this,\"parts\",void 0x0),_0x1fee4c(this,\"ramp\",void 0x0),_0x1fee4c(this,'checkpoint',void 0x0),_0x1fee4c(this,\"lowCamera\",void 0x0),_0x1fee4c(this,\"tutorialTr\"+\"igger\",void 0x0),_0x1fee4c(this,\"animationC\"+\"ontroller\",void 0x0),_0x1fee4c(this,\"namedCompo\"+\"nents\",{}),_0x1fee4c(this,\"triggerEnt\"+'er',void 0x0),this[\"levelEntit\"+'y']=!0x0;}get[\"game\"](){const _0x5c4749=_0x384ecf;return this[\"scene\"];}[\"init\"](){const _0x481b17=_0x384ecf;this[\"active\"]=!0x0;}['reset'](){this['active']=!0x1;}[\"awake\"](..._0x39fb07){}['sen"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 673408,
+    "snippet": "),_0x448494(this,'envGates',!0x1),_0x448494(this,\"envEmpty\",!0x1),_0x448494(this,\"envPillars\",!0x1),_0x448494(this,\"hasGround\",!0x1),_0x448494(this,\"lastTube\",0x0),_0x448494(this,\"checkpoint\"+'s',[]),_0x448494(this,'fillerSlot'+'s',void 0x0),_0x448494(this,\"floorSlots\",void 0x0),_0x448494(this,'fillerList',void 0x0),this[\"reset\"]();}[\"reset\"](){const _0x48b6f1=_0x34e8b4;this[\"node\"]=null,this[\"section\"]=null,this[\"name\"]='',this['entities']=[],this['blocks']=0x0,this['length']=0x0,this['z']=0x0,this[\"start\"]=0x0,this[\"middle\"]=0x0,this[\"end\"]=0x0,this[\"offset\"]=0x0,this[\"index\"]=-0x1,this[\"envNode\"]=null,this[\"environmen\"+"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 674052,
+    "snippet": "[\"envTube\"]=!0x1,this[\"envStation\"]=!0x1,this[\"envEpic\"]=!0x1,this[\"envGates\"]=!0x1,this[\"envEmpty\"]=!0x1,this[\"envPillars\"]=!0x1,this['hasGround']=!0x1,this[\"lastTube\"]=0x0,this['checkpoint'+'s']=[],this[\"fillerSlot\"+'s']={},this[\"floorSlots\"]={},this['fillerList']=[];}[\"init\"](_0x3facc0,_0x49f8ad,_0x347d37,_0x25d8f8){const _0x29b6ee=_0x34e8b4;var _0x573479,_0x3563ef;this[\"game\"]=_0x3facc0,this[\"node\"]=_0x347d37,this[\"name\"]=this['node']['name'],this['entities']=[],this[\"blocks\"]=(null===(_0x573479=_0x347d37[\"components\"])||void 0x0===_0x573479||null===(_0x3563ef=_0x573479['RouteChunk'])||void 0x0===_0x3563ef?void 0x0:_0x"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 676803,
+    "snippet": "this,_0x5e2144,_0x337f7c):(_0x5da4c4=this[\"game\"][\"pool\"][\"get\"](_0x281ee8),_0x5da4c4['awake'](this,_0x5e2144,_0x337f7c),this[\"game\"][\"addChild\"](_0x5da4c4)),_0x5da4c4&&_0x5da4c4[\"checkpoint\"]&&(this['checkpoint'+'s']||(this[\"checkpoint\"+'s']=[]),this[\"checkpoint\"+'s'][\"push\"](_0x5da4c4)),_0x5da4c4&&_0x198390['a']['comp'](_0x5e2144,\"Environmen\"+'t')){const _0x3a9f46=-_0x5da4c4['body']['back']-this[\"start\"],_0x2e51ce=-_0x5da4c4[\"body\"][\"front\"]-this[\"start\"],_0x31a71b=0x2*_0x31f955['a'][\"blockSize\"],_0x4e5bf9=Math[\"round\"](_0x3a9f46/_0x31a71b),_0x56e79d=Math[\"round\"](_0x2e51ce/_0x31a71b);for(let _0x26dec4=_0x4e5bf9;_0x26dec"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 676824,
+    "snippet": "f7c):(_0x5da4c4=this[\"game\"][\"pool\"][\"get\"](_0x281ee8),_0x5da4c4['awake'](this,_0x5e2144,_0x337f7c),this[\"game\"][\"addChild\"](_0x5da4c4)),_0x5da4c4&&_0x5da4c4[\"checkpoint\"]&&(this['checkpoint'+'s']||(this[\"checkpoint\"+'s']=[]),this[\"checkpoint\"+'s'][\"push\"](_0x5da4c4)),_0x5da4c4&&_0x198390['a']['comp'](_0x5e2144,\"Environmen\"+'t')){const _0x3a9f46=-_0x5da4c4['body']['back']-this[\"start\"],_0x2e51ce=-_0x5da4c4[\"body\"][\"front\"]-this[\"start\"],_0x31a71b=0x2*_0x31f955['a'][\"blockSize\"],_0x4e5bf9=Math[\"round\"](_0x3a9f46/_0x31a71b),_0x56e79d=Math[\"round\"](_0x2e51ce/_0x31a71b);for(let _0x26dec4=_0x4e5bf9;_0x26dec4<_0x56e79d;_0x26dec4"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 676849,
+    "snippet": "e\"][\"pool\"][\"get\"](_0x281ee8),_0x5da4c4['awake'](this,_0x5e2144,_0x337f7c),this[\"game\"][\"addChild\"](_0x5da4c4)),_0x5da4c4&&_0x5da4c4[\"checkpoint\"]&&(this['checkpoint'+'s']||(this[\"checkpoint\"+'s']=[]),this[\"checkpoint\"+'s'][\"push\"](_0x5da4c4)),_0x5da4c4&&_0x198390['a']['comp'](_0x5e2144,\"Environmen\"+'t')){const _0x3a9f46=-_0x5da4c4['body']['back']-this[\"start\"],_0x2e51ce=-_0x5da4c4[\"body\"][\"front\"]-this[\"start\"],_0x31a71b=0x2*_0x31f955['a'][\"blockSize\"],_0x4e5bf9=Math[\"round\"](_0x3a9f46/_0x31a71b),_0x56e79d=Math[\"round\"](_0x2e51ce/_0x31a71b);for(let _0x26dec4=_0x4e5bf9;_0x26dec4<_0x56e79d;_0x26dec4++)this['fillerSlot'+'s']"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 676876,
+    "snippet": "8),_0x5da4c4['awake'](this,_0x5e2144,_0x337f7c),this[\"game\"][\"addChild\"](_0x5da4c4)),_0x5da4c4&&_0x5da4c4[\"checkpoint\"]&&(this['checkpoint'+'s']||(this[\"checkpoint\"+'s']=[]),this[\"checkpoint\"+'s'][\"push\"](_0x5da4c4)),_0x5da4c4&&_0x198390['a']['comp'](_0x5e2144,\"Environmen\"+'t')){const _0x3a9f46=-_0x5da4c4['body']['back']-this[\"start\"],_0x2e51ce=-_0x5da4c4[\"body\"][\"front\"]-this[\"start\"],_0x31a71b=0x2*_0x31f955['a'][\"blockSize\"],_0x4e5bf9=Math[\"round\"](_0x3a9f46/_0x31a71b),_0x56e79d=Math[\"round\"](_0x2e51ce/_0x31a71b);for(let _0x26dec4=_0x4e5bf9;_0x26dec4<_0x56e79d;_0x26dec4++)this['fillerSlot'+'s'][_0x26dec4]=!0x0;for(let _0"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 678937,
+    "snippet": "31f955['a'][\"blockSize\"],_0x163883[\"body\"][\"drawView\"](),this[\"game\"][\"addChild\"](_0x163883);}}[\"getLastChe\"+\"ckpointByP\"+'osition'](_0x1e4d8f){const _0x1ccd4b=_0x34e8b4;if(!this['checkpoint'+'s'])return null;let _0x49c4a8=null,_0x3856b9=this[\"checkpoint\"+'s'][\"length\"];for(;_0x3856b9--;){const _0x1b6807=this[\"checkpoint\"+'s'][_0x3856b9];_0x1b6807[\"body\"]['z']>_0x1e4d8f&&(_0x49c4a8=_0x1b6807);}return _0x49c4a8||this[\"checkpoint\"+'s'][0x0];}}},,,,,,,,,,,function(_0x7909bd){const _0x50526a=a0_0x4ca5;_0x7909bd[\"exports\"]=JSON['parse'](\"[{\\\"id\\\":\\\"ho\"+\"verboard\\\",\"+\"\\\"subId\\\":\\\"y\"+\"ou-have\\\",\\\"\"+\"available\\\"\"+':true,\\x22cos'+'"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 679001,
+    "snippet": "ame\"][\"addChild\"](_0x163883);}}[\"getLastChe\"+\"ckpointByP\"+'osition'](_0x1e4d8f){const _0x1ccd4b=_0x34e8b4;if(!this['checkpoint'+'s'])return null;let _0x49c4a8=null,_0x3856b9=this[\"checkpoint\"+'s'][\"length\"];for(;_0x3856b9--;){const _0x1b6807=this[\"checkpoint\"+'s'][_0x3856b9];_0x1b6807[\"body\"]['z']>_0x1e4d8f&&(_0x49c4a8=_0x1b6807);}return _0x49c4a8||this[\"checkpoint\"+'s'][0x0];}}},,,,,,,,,,,function(_0x7909bd){const _0x50526a=a0_0x4ca5;_0x7909bd[\"exports\"]=JSON['parse'](\"[{\\\"id\\\":\\\"ho\"+\"verboard\\\",\"+\"\\\"subId\\\":\\\"y\"+\"ou-have\\\",\\\"\"+\"available\\\"\"+':true,\\x22cos'+'t\\x22:300,\\x22cu'+\"rrency\\\":\\\"c\"+\"oins\\\"},{\\\"i\"+'d\\x22:\\x22myste"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 679069,
+    "snippet": "(_0x1e4d8f){const _0x1ccd4b=_0x34e8b4;if(!this['checkpoint'+'s'])return null;let _0x49c4a8=null,_0x3856b9=this[\"checkpoint\"+'s'][\"length\"];for(;_0x3856b9--;){const _0x1b6807=this[\"checkpoint\"+'s'][_0x3856b9];_0x1b6807[\"body\"]['z']>_0x1e4d8f&&(_0x49c4a8=_0x1b6807);}return _0x49c4a8||this[\"checkpoint\"+'s'][0x0];}}},,,,,,,,,,,function(_0x7909bd){const _0x50526a=a0_0x4ca5;_0x7909bd[\"exports\"]=JSON['parse'](\"[{\\\"id\\\":\\\"ho\"+\"verboard\\\",\"+\"\\\"subId\\\":\\\"y\"+\"ou-have\\\",\\\"\"+\"available\\\"\"+':true,\\x22cos'+'t\\x22:300,\\x22cu'+\"rrency\\\":\\\"c\"+\"oins\\\"},{\\\"i\"+'d\\x22:\\x22myster'+\"yBox\\\",\\\"sub\"+\"Id\\\":\\\"open-\"+'immediatel'+\"y\\\",\\\"availa\"+'ble\\x2"
+  },
+  {
+    "source": "S",
+    "term": "checkpoint",
+    "char": 679178,
+    "snippet": "s[\"checkpoint\"+'s'][\"length\"];for(;_0x3856b9--;){const _0x1b6807=this[\"checkpoint\"+'s'][_0x3856b9];_0x1b6807[\"body\"]['z']>_0x1e4d8f&&(_0x49c4a8=_0x1b6807);}return _0x49c4a8||this[\"checkpoint\"+'s'][0x0];}}},,,,,,,,,,,function(_0x7909bd){const _0x50526a=a0_0x4ca5;_0x7909bd[\"exports\"]=JSON['parse'](\"[{\\\"id\\\":\\\"ho\"+\"verboard\\\",\"+\"\\\"subId\\\":\\\"y\"+\"ou-have\\\",\\\"\"+\"available\\\"\"+':true,\\x22cos'+'t\\x22:300,\\x22cu'+\"rrency\\\":\\\"c\"+\"oins\\\"},{\\\"i\"+'d\\x22:\\x22myster'+\"yBox\\\",\\\"sub\"+\"Id\\\":\\\"open-\"+'immediatel'+\"y\\\",\\\"availa\"+'ble\\x22:true,'+\"\\\"cost\\\":500\"+\",\\\"currency\"+'\\x22:\\x22coins\\x22}'+\",{\\\"id\\\":\\\"sc\"+'oreBooster'+\"\\\",\\\"subId\\\":\"+'\\x2"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 51736,
+    "snippet": "0\\x20','string2hex','st\\x22:1500},','.5x.png\\x22}}','elementHei','\\x20\\x20\\x20\\x20\\x20\\x20\\x20\\x20}\\x0a','ers-idle/y','btnReviveK','n-06-frizz','neWidth\\x20&&','ex.png\\x22,\\x22l','paidReviva','ody-tex@0.','append','toTitleScr','sic/jetpac','11-tricky@','HRAIINWPDB','ncer\\x22,\\x22fea','onSelectOu','lookAtTarg','l-lane\\x22,\\x22p','skinning','ts/boards/','ouncer-tex','_isDown','\\x22:\\x22board-b','ximity.ogg','allenges\\x22,','hortcut\\x22:\\x22','_tracks_b-','player','[\\x22board_mo','GameSettin','art1\\x22,\\x22sta','ce.QWcom;B','get-free-s','c/jetpack-','\\x22cost\\x22:650','subway','textureCub',']},\\x22run_Hi','ap_after\\x22:','=\\x"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 367999,
+    "snippet": "n\"](0x6,()=>this[\"exit\"]()),this[\"btnReviveW\"+'atch']['key']=\"Space\",this[\"btnReviveK\"+'eys']['key']='k',this[\"btnReviveK\"+\"eys\"][\"setup\"]({'labelParams':{'num':_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()}}),this[\"currencies\"][\"keys\"]=_0x1fffb9[\"user\"][\"keys\"],this[\"baseShort\"][\"visible\"]=!_0x1de8a8,this['baseTall'][\"visible\"]=_0x1de8a8,_0x1de8a8?(this[\"btnReviveW\"+'atch'][\"visible\"]=!0x0,this[\"btnReviveW\"+\"atch\"]['y']=-0x14,this[\"btnReviveK\"+\"eys\"]['y']=0x6e):(this['btnReviveW'+\"atch\"][\"visible\"]=!0x1,this[\"btnReviveK\"+\"eys\"]['y']=0x28),this[\"title\"]['y']=-_0x39a8a0/0x2+0x3c,this['clock']['y']=-_0x39a8a0/0x2+0x14,this[\"curr"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 369836,
+    "snippet": "is[\"btnReviveK\"+'eys'][\"key\"]='k',this['onExitCall'+\"back\"]());}));}['reviveWith'+'Keys'](){const _0x19b20d=_0x9410d8;this[\"close\"](),_0x1fffb9[\"user\"][\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]());}}function _0x23e516(_0x2e7831,_0x517f82,_0x2b4264){const _0x36b043=_0x9410d8;return _0x517f82 in _0x2e7831?Object[\"defineProp\"+'erty'](_0x2e7831,_0x517f82,{'value':_0x2b4264,'enumerable':!0x0,'co"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 369988,
+    "snippet": "\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"open\"]());}}function _0x23e516(_0x2e7831,_0x517f82,_0x2b4264){const _0x36b043=_0x9410d8;return _0x517f82 in _0x2e7831?Object[\"defineProp\"+'erty'](_0x2e7831,_0x517f82,{'value':_0x2b4264,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2e7831[_0x517f82]=_0x2b4264,_0x2e7831;}class _0x1bae52{constructor(){const _0xefd32e=_0x9410d8;_0x23e516(this,'w',"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 498827,
+    "snippet": "ed',void 0x0),_0x1e367d(this,\"sfx\",void 0x0),_0x1e367d(this,\"state\",void 0x0),_0x1e367d(this,\"playingThe\"+'me',void 0x0),_0x1e367d(this,\"freeReviva\"+'ls',void 0x0),_0x1e367d(this,\"paidReviva\"+'ls',void 0x0),_0x1e367d(this,'onReset',void 0x0),_0x1e367d(this,\"onIdle\",void 0x0),_0x1e367d(this,\"onRun\",void 0x0),_0x1e367d(this,\"onPause\",void 0x0),_0x1e367d(this,\"onResume\",void 0x0),_0x1e367d(this,'onGameover',void 0x0),_0x1e367d(this,'onRevive',void 0x0),_0x1e367d(this,\"onEnterTun\"+'nel',void 0x0),_0x1e367d(this,\"onExitTunn\"+'el',void 0x0),_0x1e367d(this,\"hero\",void 0x0),_0x1e367d(this,'guard',void 0x0),_0x1e367d(this,\"camera\","
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 500423,
+    "snippet": "d3b);}),_0x3bc802['a'][\"SDK\"]['setSkipVid'+'eo'](_0x17f00f['a'][\"debug\"]),this[\"time\"]=new _0x5a0f44({'smooth':_0x17f00f['a'][\"smoothDelt\"+'a']}),this['freeReviva'+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"timeScale\"]=0x1,this[\"playingThe\"+'me']=!0x1,this[\"app\"]=_0x2df4da,this['w']=0x200,this['h']=0x200,this['s']=0x1,this[\"state\"]=-0x1,_0x51ee84['a'][\"init\"](_0x2df4da[\"resources\"][\"cache\"]),this[\"bendX\"]=0x0,this['bendY']=0x0,this['aspectRati'+'o']=0x1,this[\"blurred\"]=!0x1,this['sfx']=_0x19a1ab,this[\"onReset\"]=new _0x5b01b7['a']('reset'),this['onIdle']=new _0x5b01b7['a']('idle'),this[\"onRun\"]=new _0x5b01b7['a'](\"run\"),th"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 503882,
+    "snippet": "_0xabd17f;this[\"reseted\"]||(this[\"reseted\"]=!0x0,this['hero']&&(this['timeScale']=_0x17f00f['a'][\"timeScale\"],this[\"bendX\"]=0x0,this[\"bendY\"]=0x0,this[\"freeReviva\"+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"hero\"][\"reset\"](),this[\"guard\"]&&this['guard'][\"reset\"](),this[\"onReset\"]['run']()));}[\"updateWorl\"+\"dBend\"](){const _0x26da27=_0xabd17f;_0x17f00f['a']['bend']&&(this[\"bendX\"]=_0x17f00f['a'][\"bendX\"]*this['aspectRati'+'o'],this[\"bendY\"]=_0x17f00f['a']['bendY'],_0x15401c['a'][\"group\"][\"uBend\"][0x0]=this[\"bendX\"],_0x15401c['a'][\"group\"][\"uBend\"][0x1]=this[\"bendY\"]);}['idle'](){const _0xc848de=_0xabd17f;var _0x6cb0f7;this"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 507521,
+    "snippet": "AMEOVER\"],this[\"hero\"]['player'][\"stop\"](),this['guard']&&this[\"guard\"][\"catchHero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero'][\"body\"]['lane']),this[\"hero\"][\"active\"]=!0x1,this[\"guard\"]&&this[\"guard\"]['reset'](),_0xdc5f7f?this[\"hud\"][\"runCountdo\"+'wn'](_0xdc5f7f,()=>this[\"rev"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 507599,
+    "snippet": "Hero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero'][\"body\"]['lane']),this[\"hero\"][\"active\"]=!0x1,this[\"guard\"]&&this[\"guard\"]['reset'](),_0xdc5f7f?this[\"hud\"][\"runCountdo\"+'wn'](_0xdc5f7f,()=>this[\"revive\"](0x0,_0x4aaae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviv"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 508040,
+    "snippet": "]=!0x1,this[\"guard\"]&&this[\"guard\"]['reset'](),_0xdc5f7f?this[\"hud\"][\"runCountdo\"+'wn'](_0xdc5f7f,()=>this[\"revive\"](0x0,_0x4aaae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviva\"+\"lCost\"](),this[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"removeObst\"+\"acles\"](),this[\"hero\"][\"active\"]=!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"S"
+  },
+  {
+    "source": "S",
+    "term": "paidReviva",
+    "char": 508166,
+    "snippet": "aae7)):(_0x4aaae7?(this[\"app\"][\"user\"][\"keys\"]-=this[\"paidReviva\"+\"lCost\"](),this[\"app\"][\"user\"]['keys']<0x0&&(this[\"app\"][\"user\"][\"keys\"]=0x0),this[\"app\"][\"user\"][\"save\"](),this[\"paidReviva\"+'ls']+=0x1):this[\"freeReviva\"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level'][\"removeObst\"+\"acles\"](),this[\"hero\"][\"active\"]=!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+\"art\"]()));}['playTheme'](){const _0x3108f4=_0xabd17f;this['playingThe'+'me']||(this[\"playingThe\"+'me']=!0x0"
+  }
+]

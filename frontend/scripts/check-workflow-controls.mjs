@@ -6,7 +6,7 @@ import path from 'node:path'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const output = path.resolve(process.env.OUTPUT_DIR || 'logs/workflow-controls')
 await fs.mkdir(output, { recursive: true })
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.setDefaultTimeout(10000)
 const errors = [], requests = [], unexpectedWrites = []

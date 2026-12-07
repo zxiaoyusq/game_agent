@@ -1,0 +1,63 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "gameSurface": false,
+      "screenshots": [
+        "evidence/gameplay/abb201372f194e20a8f8eeb696616cdd/step-1.png",
+        "evidence/gameplay/abb201372f194e20a8f8eeb696616cdd/step-2.png",
+        "evidence/gameplay/abb201372f194e20a8f8eeb696616cdd/step-3.png",
+        "evidence/gameplay/abb201372f194e20a8f8eeb696616cdd/step-4.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2200
+    },
+    {
+      "action": "swipe",
+      "x": 0.84,
+      "y": 0.887,
+      "end_x": 0.86,
+      "end_y": 0.9,
+      "key": "Space",
+      "wait_ms": 300
+    },
+    {
+      "action": "swipe",
+      "x": 0.84,
+      "y": 0.887,
+      "end_x": 0.86,
+      "end_y": 0.9,
+      "key": "Space",
+      "wait_ms": 300
+    },
+    {
+      "action": "tap",
+      "x": 0.132,
+      "y": 0.072,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 550
+    }
+  ],
+  "entry": "game/index.html"
+}

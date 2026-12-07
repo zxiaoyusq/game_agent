@@ -1,0 +1,31 @@
+S char[109500,112100)
+306ac={}){const _0x139b8e=_0x9410d8;
+for(const _0x241ad6 in _0x2efd13){const _0x1e5492=_0x2efd13[_0x241ad6],_0x4c42dd=_0x49058f?_0x49058f+'.'+_0x241ad6:_0x241ad6,_0xa1363f=null!==_0x1e5492&&"object"==typeof _0x1e5492;
+Array['isArray'](_0x1e5492)||!_0xa1363f?_0x5306ac[_0x4c42dd]=_0x1e5492:_0x54cbcb(_0x1e5492,_0x4c42dd,_0x5306ac);
+}return _0x5306ac;
+}function _0x250b4f(_0x4a3c18){const _0x12edb2=_0x9410d8;
+return 0x0===Object["keys"](_0x4a3c18)["length"];
+}function _0x3ae522(_0x3958ee,_0x13fb96,_0x5577af){const _0x3334cf=_0x9410d8;
+return _0x13fb96 in _0x3958ee?Object['defineProp'+"erty"](_0x3958ee,_0x13fb96,{'value':_0x5577af,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x3958ee[_0x13fb96]=_0x5577af,_0x3958ee;
+}class _0x343460 extends class _0x2404de{constructor(_0x3099ae){const _0x32ca36=_0x9410d8;
+if(_0x3ae522(this,"saved",{}),_0x3ae522(this,'onChange',new _0x54543b[("Signal")]()),_0x3ae522(this,'storage',void 0x0),_0x3ae522(this,"key",void 0x0),this["key"]=_0x3099ae,"Store"===this["constructo"+'r']["name"])throw new Error('This\x20class'+" is made t"+"o be exten"+'ded,\x20shoul'+'d\x20work\x20onl'+"y as subcl"+"ass.");
+_0x5a1038['a']['isLocalSto'+"rageAllowe"+'d']?this["storage"]=window['localStora'+'ge']:_0x5a1038['a']["isSessionS"+"torageAllo"+"wed"]?this['storage']=window["sessionSto"+"rage"]:this["storage"]=new _0x149d0f(this["key"],0x1e),Object["defineProp"+'erty'](this,'key',{'enumerable':!0x1}),Object["defineProp"+"erty"](this,"onChange",{'enumerable':!0x1}),Object['defineProp'+"erty"](this,"saved",{'enumerable':!0x1}),Object["defineProp"+"erty"](this,"storage",{'enumerable':!0x1});
+}['save'](){const _0x44126e=_0x9410d8;
+if(!this["key"])throw new Error("[Store] Sa"+"ve failed:"+" invalid k"+'ey');
+const _0x1adb72=this["getData"]();
+if(_0x250b4f(_0x31ba6e(this['saved'],_0x1adb72)))return;
+const _0x4ac254=JSON['stringify'](_0x1adb72);
+this["storage"]["setItem"](this["key"],_0x4ac254),this['saved']=_0x1adb72,this["onChange"]["dispatch"]();
+}["load"](){const _0x19467d=_0x9410d8;
+if(!this['key'])throw new Error("[Store] Lo"+"ad failed:"+'\x20invalid\x20k'+'ey');
+const _0xb47c33=this["storage"]["getItem"](this['key']);
+let _0x3dead5={};
+try{_0x3dead5=_0xb47c33?JSON["parse"](_0xb47c33):{};
+}catch(_0x1be9c4){}const _0x5c7407=Object['keys'](this);
+for(const _0x5543f9 in _0x3dead5)_0x5c7407["indexOf"](_0x5543f9)<0x0&&delete _0x3dead5[_0x5543f9];
+Object['assign'](this,_0x3dead5),this['saved']=_0x3dead5;
+}["getData"](){const _0x2fb754=_0x9410d8;
+return JSON["parse"](JSON["stringify"](this));
+}}{constructor(){const _0x23570a=_0x9410d8;
+var _0x27eddf,_0x54f274,_0x593c38;
+supe

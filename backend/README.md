@@ -18,11 +18,13 @@ conda activate base
 
 # 安装依赖（首次）
 cd backend
-pip install -r requirements.txt
+python app/direct_network.py python -m pip install -r requirements.txt
 
 # 启动开发服务器（默认 8003 端口）
 uvicorn app.main:app --reload --port 8003
 ```
+
+Linux 下请使用已修复并发锁问题的 SQLite。3.51.0 和 3.51.1 在并发打开数据库和关闭 WAL 连接时可能使登录一直等待，[3.51.2 的发行说明](https://sqlite.org/releaselog/3_51_2.html)记录了修复。共用 Conda 环境时，可将与当前平台匹配的已修复 Conda 包中的 `libsqlite3.so.0` 实际库文件复制到 `backend/.runtime/libsqlite3.so.0`。后端启动日志打印 Python 实际使用的 SQLite 版本。
 
 启动后访问：
 - `http://localhost:8003/` — 根路径，返回服务信息
@@ -61,6 +63,7 @@ backend/
 - `/api/workflow/reference-games/*` 公司游戏参考
 - `/api/knowledge/*`            知识库
 - `/api/produced-games/*`       产出游戏目录、试玩与删除
+- `/api/game-reports`          数据看板；`/games` 录入游戏 ID，`/refresh` 重查日报
 
 网站写请求携带 `X-Requested-With: GameAgent`，登录成功后由浏览器自动携带 HttpOnly 会话 Cookie。
 账号与会话存放在 `data/auth/users.sqlite`，不进入版本控制。旧版独立 Agent 路由及 Demo
@@ -119,7 +122,7 @@ python -m unittest tests.test_skill_library -v
 ```bash
 conda activate base
 cd backend
-pip install -r requirements.txt
+python app/direct_network.py python -m pip install -r requirements.txt
 # API模式先在 backend/.env 配置 LLM_API_KEY 和 LLM_GATEWAY_URL_OPENAI。
 uvicorn app.main:app --host 127.0.0.1 --port 8003
 ```
@@ -203,6 +206,7 @@ H5 换皮从原型方向选择进入；已有 H5 的还原与包体、加载优�
 保持旧读取协议，不把历史记录说成已冻结。Skill 发布只影响后续新运行。
 
 当前四阶段工具支持文件操作、本地参考与 ZIP 素材提取、品类/技术/技能读取、资源清点和项目验证。
+OpenAI 兼容图片网关通过 `IMAGE_MODEL` 设置首选型号，`IMAGE_AVAILABLE_MODELS` 以逗号分隔列出同一密钥可用的备选图片模型。例如 HiModels 可配置 `IMAGE_MODEL=gpt-image-2` 和 `IMAGE_AVAILABLE_MODELS=gpt-image-2.5-flare`。Azure 使用当前的 `AZURE_IMAGE_DEPLOYMENT`。图片模型列表供网页美术配置与 MCP 能力发现共用。
 美术阶段的 `generate_art_image` 已绑定工程图片 API，可生成图片，或传入最多 4 张工作区真实参考图
 进行编辑；参考图按真实 PNG/JPEG/WebP 编码校验，并据此设置上传文件名和 MIME，兼容以 `.png`
 命名的 WebP 原素材。`process_art_image` 支持明确矩形裁切，以及等比居中到指定尺寸的透明画布，

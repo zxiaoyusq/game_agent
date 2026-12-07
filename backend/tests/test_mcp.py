@@ -24,7 +24,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from app import main
 from app.mcp.auth import MCPSettings, load_settings
 from app.mcp.configure import add_client
-from app.services import knowledge, production_library
+from app.services import art_image, knowledge, production_library
 from app.services.workflow import engine, model_runtime
 from app.services.workflow.codex_model import CodexChatModel
 from app.services.workflow.tools import create_workflow_tools
@@ -63,7 +63,9 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             ],
         }), encoding="utf-8")
         self.stack.enter_context(patch.dict(os.environ, {"GAME_MCP_CONFIG": str(self.config)}))
-        self.app = main.create_app()
+        # 运维记录独立于被比较的游戏工作区，测试结束后一并清理。
+        monitor_dir = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        self.app = main.create_app(mcp_activity_path=monitor_dir / "activity.sqlite3")
         await self.stack.enter_async_context(run_asgi_lifespan(self.app))
         self.real_execute = engine.execute_run
         self.stack.enter_context(patch.object(engine, "execute_run", self.hold_execution))
@@ -226,6 +228,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         uploaded = first.json()
         async with self.client() as client:
             info = await self.call(client, "get_reference_upload_info")
+            self.assertEqual(info["max_client_bytes"], 10 * 1024**3)
             self.assertEqual(info["url"], "http://127.0.0.1:8003/mcp/references/upload")
             references = await self.call(client, "list_references", query="美术需求")
             self.assertEqual(references["items"][0]["reference_path"], uploaded["reference_path"])
@@ -429,6 +432,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         gateway = "https://private-gateway.example/v1"
         with patch.object(model_runtime.config, "LLM_API_KEY", secret), \
              patch.object(model_runtime.config, "get_llm_base_url", return_value=gateway), \
+             patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://api.himodels.ai/v1",
+                            IMAGE_API_KEY=secret, IMAGE_MODEL="gpt-image-2", IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare",)), \
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client() as client:
                 capabilities = await self.call(client, "get_capabilities")
@@ -438,7 +443,19 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(runtime["configured"])
                 self.assertFalse(runtime["connection_checked"])
                 self.assertTrue(runtime["capabilities"]["reference_archives"])
-                self.assertIn("gpt-6.1-sol", {item["id"] for item in runtime["models"]})
+                self.assertEqual(runtime["capabilities"]["image_service"], {
+                    "gateway": "HiModels", "configured": True, "default_model": "gpt-image-2",
+                    "models": ["gpt-image-2", "gpt-image-2.5-flare"],
+                })
+                self.assertNotIn("gpt-image-2.5-flare", [item["id"] for item in runtime["models"]])
+                self.assertIn("保留用户原话", capabilities["instructions"])
+                self.assertTrue({"gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra"} <= {item["id"] for item in runtime["models"]})
+                for model_id in ("gpt-6.2-sol", "gpt-6.2-astra"):
+                    with self.subTest(model_id=model_id):
+                        selected = (await self.call(client, "get_capabilities", model_provider="api-key", model_id=model_id))["model_runtime"]
+                        self.assertEqual(selected["upstream_model"], model_id)
+                        self.assertTrue(selected["configured"])
+                        self.assertFalse(selected["connection_checked"])
                 self.assertEqual(capabilities["default_model_selection"], {
                     "model_provider": "api-key", "model_id": "gpt-6.1-sol",
                 })

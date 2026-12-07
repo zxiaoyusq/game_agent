@@ -1,0 +1,49 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/f2e4c64d290d4c64b1ddb6aca595e690/step-1.png",
+        "evidence/gameplay/f2e4c64d290d4c64b1ddb6aca595e690/step-2.png",
+        "evidence/gameplay/f2e4c64d290d4c64b1ddb6aca595e690/step-3.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2000
+    },
+    {
+      "action": "tap",
+      "x": 0.11,
+      "y": 0.23,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 500
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.86,
+      "end_x": 0.85,
+      "end_y": 0.86,
+      "key": "Space",
+      "wait_ms": 500
+    }
+  ],
+  "entry": "scripts/qa-inner.html"
+}

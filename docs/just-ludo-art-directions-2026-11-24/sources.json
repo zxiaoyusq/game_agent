@@ -1,0 +1,199 @@
+{
+  "topic": "Just Ludo 美术与 UI 换皮方案",
+  "research_date": "2026-11-24",
+  "scope": "原包 Cocos Web 竖屏。以印度、阿联酋、尼日利亚的 Android 免费桌游分榜各取一个 Ludo 样本，观察英文商店画面，输出三套原包换皮提案。",
+  "products": [
+    {
+      "id": "just",
+      "name": "Just Ludo",
+      "publisher": null,
+      "platform": "Cocos Web",
+      "package_or_app_id": "82251",
+      "store_url": null
+    },
+    {
+      "id": "king",
+      "name": "Ludo King",
+      "publisher": "Gametion",
+      "platform": "Android",
+      "package_or_app_id": "com.ludo.king",
+      "store_url": "https://play.google.com/store/apps/details?id=com.ludo.king&hl=en&gl=IN"
+    },
+    {
+      "id": "yalla",
+      "name": "Yalla Ludo",
+      "publisher": "Aviva Sun",
+      "platform": "Android",
+      "package_or_app_id": "com.yalla.yallagames",
+      "store_url": "https://play.google.com/store/apps/details?id=com.yalla.yallagames&hl=en&gl=AE"
+    },
+    {
+      "id": "naija",
+      "name": "Naija Ludo",
+      "publisher": "Tonielrosoft",
+      "platform": "Android",
+      "package_or_app_id": "com.tonielrosoft.classicludofree",
+      "store_url": "https://play.google.com/store/apps/details?id=com.tonielrosoft.classicludofree&hl=en&gl=NG"
+    }
+  ],
+  "sources": [
+    {
+      "id": "just-archive",
+      "product_id": "just",
+      "title": "Just Ludo 原始 Web 发布包",
+      "url": null,
+      "accessed_at": "2026-11-24",
+      "published_at": null,
+      "kind": "用户工程内的发布包",
+      "access_status": "已读取并本地运行",
+      "supports": [
+        "大厅横滑入口和 Local 四人局真实画面",
+        "场景、预制体、图集与骰子动画回调"
+      ],
+      "limitations": [
+        "无独立可编辑的 .ts 或 .fire 源文件",
+        "本次取样使用本地浏览器"
+      ],
+      "local_path": "../../ref/公司skill整合/AHAgames/82251_Just_Ludo/Just_Ludo.zip",
+      "sha256": "190f2525f6b18b7104b5ee5fe28eb91d52996b2d73c9a4b2e8f73311be72de55"
+    },
+    {
+      "id": "king-store",
+      "product_id": "king",
+      "title": "Ludo King 开发者 Google Play 商店页",
+      "url": "https://play.google.com/store/apps/details?id=com.ludo.king&hl=en&gl=IN",
+      "accessed_at": "2026-11-24",
+      "published_at": null,
+      "kind": "官方商店",
+      "access_status": "已读取，已核对图片",
+      "supports": [
+        "开发者与产品身份",
+        "该产品的两张展示图"
+      ],
+      "limitations": [
+        "开发者挑选的画面，含活动或推广美术"
+      ],
+      "local_path": null
+    },
+    {
+      "id": "king-chart",
+      "product_id": "king",
+      "title": "印度 Google Play 免费桌游日榜",
+      "url": "https://appsxray.com/charts?category=GAME_BOARD&country=IN",
+      "accessed_at": "2026-11-24",
+      "published_at": "2026-11-23",
+      "kind": "AppsXray 榜单记录",
+      "access_status": "已核实日期和排名",
+      "supports": [
+        "在该地区的当日同类产品代表性"
+      ],
+      "limitations": [
+        "链接指向滚动榜单，打开后可能显示更新日期",
+        "名次不能解释地区用户对画风的偏好"
+      ],
+      "local_path": null,
+      "metrics": [
+        {
+          "value": 1,
+          "unit": "名",
+          "period": "2026-11-23",
+          "region": "IN",
+          "method": "Android Google Play 免费榜 / Board 分类，AppsXray 记录",
+          "source_id": "king-chart"
+        }
+      ]
+    },
+    {
+      "id": "yalla-store",
+      "product_id": "yalla",
+      "title": "Yalla Ludo 开发者 Google Play 商店页",
+      "url": "https://play.google.com/store/apps/details?id=com.yalla.yallagames&hl=en&gl=AE",
+      "accessed_at": "2026-11-24",
+      "published_at": null,
+      "kind": "官方商店",
+      "access_status": "已读取，已核对图片",
+      "supports": [
+        "开发者与产品身份",
+        "该产品的两张展示图"
+      ],
+      "limitations": [
+        "开发者挑选的画面，含活动或推广美术"
+      ],
+      "local_path": null
+    },
+    {
+      "id": "yalla-chart",
+      "product_id": "yalla",
+      "title": "阿联酋 Google Play 免费桌游日榜",
+      "url": "https://appsxray.com/charts?category=GAME_BOARD&country=AE",
+      "accessed_at": "2026-11-24",
+      "published_at": "2026-11-19",
+      "kind": "AppsXray 榜单记录",
+      "access_status": "已核实日期和排名",
+      "supports": [
+        "在该地区的当日同类产品代表性"
+      ],
+      "limitations": [
+        "链接指向滚动榜单，打开后可能显示更新日期",
+        "名次不能解释地区用户对画风的偏好"
+      ],
+      "local_path": null,
+      "metrics": [
+        {
+          "value": 2,
+          "unit": "名",
+          "period": "2026-11-19",
+          "region": "AE",
+          "method": "Android Google Play 免费榜 / Board 分类，AppsXray 记录",
+          "source_id": "yalla-chart"
+        }
+      ]
+    },
+    {
+      "id": "naija-store",
+      "product_id": "naija",
+      "title": "Naija Ludo 开发者 Google Play 商店页",
+      "url": "https://play.google.com/store/apps/details?id=com.tonielrosoft.classicludofree&hl=en&gl=NG",
+      "accessed_at": "2026-11-24",
+      "published_at": null,
+      "kind": "官方商店",
+      "access_status": "已读取，已核对图片",
+      "supports": [
+        "开发者与产品身份",
+        "该产品的两张展示图"
+      ],
+      "limitations": [
+        "开发者挑选的画面，含活动或推广美术"
+      ],
+      "local_path": null
+    },
+    {
+      "id": "naija-chart",
+      "product_id": "naija",
+      "title": "尼日利亚 Google Play 免费桌游日榜",
+      "url": "https://appsxray.com/charts?category=GAME_BOARD&country=NG",
+      "accessed_at": "2026-11-24",
+      "published_at": "2026-11-23",
+      "kind": "AppsXray 榜单记录",
+      "access_status": "已核实日期和排名",
+      "supports": [
+        "在该地区的当日同类产品代表性"
+      ],
+      "limitations": [
+        "链接指向滚动榜单，打开后可能显示更新日期",
+        "名次不能解释地区用户对画风的偏好"
+      ],
+      "local_path": null,
+      "metrics": [
+        {
+          "value": 2,
+          "unit": "名",
+          "period": "2026-11-23",
+          "region": "NG",
+          "method": "Android Google Play 免费榜 / Board 分类，AppsXray 记录",
+          "source_id": "naija-chart"
+        }
+      ]
+    }
+  ]
+}

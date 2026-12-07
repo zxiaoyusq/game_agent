@@ -1,0 +1,17 @@
+S UTF16 char[645500,646750) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+f(!this["enabled"]||_0x254753["repeat"])return;
+const _0x2d8090=_0x254753['key'],_0x121afd=this["keyDownBin"+"dings"]["bindingsBy"+"Key"](_0x2d8090);
+for(const _0x582bd8 of _0x121afd)_0x582bd8["action"](_0x254753);
+}),_0x3bca77(this,"onKeyUp",_0x24d899=>{const _0x11d1f2=_0x1692cb;
+if(!this["enabled"]||_0x24d899["repeat"])return;
+const _0x3e542c=_0x24d899["key"],_0x146486=this["keyUpBindi"+"ngs"]["bindingsBy"+"Key"](_0x3e542c);
+for(const _0x9aecea of _0x146486)_0x9aecea["action"](_0x24d899);
+}),this['keyDownBin'+"dings"]=new _0x436ff0(),this["keyUpBindi"+"ngs"]=new _0x436ff0(),window['addEventLi'+'stener']("keydown",this['onKeyDown']),window["addEventLi"+"stener"]('keyup',this['onKeyUp']),_0x5d1a08['a']['SDK']["onBreakSta"+'rt']["add"](()=>{const _0x22d95a=_0x1692cb;
+this["enabled"]=!0x1;
+}),_0x5d1a08['a']["SDK"]["onBreakCom"+'plete']['add'](()=>{const _0x5a91d1=_0x1692cb;
+this["enabled"]=!0x0;
+});
+}['dispose'](){const _0x22be36=_0x34a370;
+this["keyDownBin"+"dings"]["map"]={},this['keyUpBindi'+"ngs"]["map"]={},window["removeEven"+"tListener"]('keydown',this['onKeyDown']),window["removeEven"+'tListener']('keyup',this["onKeyUp"]);
+}['bindKeyDow'+'n'](_0x393289,_0x1ab85e){const _0x5013e8=_0x34a370,_0x1c759e={'key':_0x393289,'action':_0x1ab85e};
+retu

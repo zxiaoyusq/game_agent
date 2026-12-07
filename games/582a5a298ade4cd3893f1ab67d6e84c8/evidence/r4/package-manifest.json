@@ -1,0 +1,235 @@
+{
+  "scope": "独立R4分析；不分发原图片/GB/完整游戏源码，原输入需用户既有ZIP；此清单不自包含",
+  "files": [
+    {
+      "path": "R4_unknowns-ledger.md",
+      "size": 5566,
+      "sha256": "9c9a7dde2eb7e3f031ee6f9c472f7d0766e45308ed4024ff26fab3706df6606d"
+    },
+    {
+      "path": "README_R4_ANALYSIS.md",
+      "size": 3912,
+      "sha256": "a7b343128bfdba806352cd343b1b0d1a5edba635c0bf6adcf2cdd4a84013d2f8"
+    },
+    {
+      "path": "art_asset_bill_of_materials.csv",
+      "size": 1976270,
+      "sha256": "504e0238787556b041ebaf04aecc994d75219e8b023f0f7cf477e183127111cc"
+    },
+    {
+      "path": "art_asset_bill_of_materials.json",
+      "size": 2838286,
+      "sha256": "dd2f2210263d95f8386c911586b0674b8010340ea30e91ceee40932d575381d9"
+    },
+    {
+      "path": "art_replacement_plan.md",
+      "size": 13533,
+      "sha256": "1edc017dd649742753cb786a90ca6c5ebbdd1cc42c16b0893abe928faab381b2"
+    },
+    {
+      "path": "art_source_options.md",
+      "size": 5538,
+      "sha256": "a9feb9cdef0848bd130a799c352df46d9f9cfe18fb74430da486a4cc127e37ab"
+    },
+    {
+      "path": "asset_workbench.html",
+      "size": 2132469,
+      "sha256": "59f37d2472fe31e10843243a4a4cc5f84dec93d54ebd6e5d1bde7a2e00ff6456"
+    },
+    {
+      "path": "evidence/r4/analysis-validation.json",
+      "size": 1708,
+      "sha256": "e676f8cbc850dae71fa9029a2678edaf7d1926e2d9a984d7f22fe917715ceae6"
+    },
+    {
+      "path": "evidence/r4/baseline.json",
+      "size": 27160,
+      "sha256": "22593cbfd5a4eaacbfab0b17cdfbbceb461cb05df466a52edac845a0d99f8cb0"
+    },
+    {
+      "path": "evidence/r4/character.txt",
+      "size": 12111,
+      "sha256": "1efe971f4e342e808b9b39dd9a9a11d0db80730d6bbde2819f00bb19d777b3bf"
+    },
+    {
+      "path": "evidence/r4/code-asset-references.json",
+      "size": 100276,
+      "sha256": "5f423fd246da71258f5e8807adfeb5025f5319ed316288c210f83b4ff4a22537"
+    },
+    {
+      "path": "evidence/r4/contract-hits.json",
+      "size": 238816,
+      "sha256": "77c98d5892330fa6dce15e85a700ef240812bddd2b44fd21934b67571752cd46"
+    },
+    {
+      "path": "evidence/r4/dynamic-resource.txt",
+      "size": 8129,
+      "sha256": "567566fe6751ab01718dfd0c0cd1b0113d0501ee4141c95913161f895dd51f1d"
+    },
+    {
+      "path": "evidence/r4/embedded-manifest.json",
+      "size": 62007,
+      "sha256": "c560d607390c3dcd5e7c04e07c2bd519d7b90e6257c88e4f1b48b7a8297bc75f"
+    },
+    {
+      "path": "evidence/r4/gb-loader.txt",
+      "size": 2077,
+      "sha256": "36b9ac1d8e3d8757b51d4111190dbaf793fc962821a3db1a20c00d1af5bb40c2"
+    },
+    {
+      "path": "evidence/r4/gltf-parser.txt",
+      "size": 18365,
+      "sha256": "9b20fccc2866058269ed07b52e3b18f24ab98be55ea8a7c80877dd9bce0eb0a8"
+    },
+    {
+      "path": "evidence/r4/guard-dog.txt",
+      "size": 5898,
+      "sha256": "d8d762ab5009549a33a7b0b5a903cc45c2c3cfecc9b965a5b7aa54d97f4fdd95"
+    },
+    {
+      "path": "evidence/r4/image-headers.json",
+      "size": 876,
+      "sha256": "4cd7788a6769963bb578cd6184d5d3d947389d03faa85238a129f1f1367c563b"
+    },
+    {
+      "path": "evidence/r4/manifest-reference-audit.json",
+      "size": 537670,
+      "sha256": "7d3e3eed103c11dec6ed28da8fc19fcce152269d6dae4825692d56f2e64e82fa"
+    },
+    {
+      "path": "evidence/r4/model-map.txt",
+      "size": 5612,
+      "sha256": "fc9f32c32600d1bf00817e541dec82364e9fa5c556e68b57dac2b85571ff37c9"
+    },
+    {
+      "path": "evidence/r4/model-parser.txt",
+      "size": 5230,
+      "sha256": "256fd285dcad06664ef5ed43256daee38bd5609446afa91015a1b468acdd0ee0"
+    },
+    {
+      "path": "evidence/r4/probe.json",
+      "size": 175333,
+      "sha256": "39e4446495a0b0695d205b982cedb54ac9303d439b645e92243f4289c9ecab96"
+    },
+    {
+      "path": "evidence/r4/source-locations.json",
+      "size": 116741,
+      "sha256": "8be3d0a3f87167f91b4b30560876993da99e75eae9fa84d0a0f51a4385474d29"
+    },
+    {
+      "path": "evidence/r4/ui-helper.txt",
+      "size": 4092,
+      "sha256": "4bb378c8b4582031ea600941572c76fce90b0e5696eb0a7d47b882ef27687c94"
+    },
+    {
+      "path": "evidence/r4/workflow-before-R4.md",
+      "size": 9062,
+      "sha256": "a3235082c82acea0935a0afb6daf805c61569c3932907decdf638df899b4c0bc"
+    },
+    {
+      "path": "evidence/runtime-memory/embedded-configs.json",
+      "size": 160785,
+      "sha256": "48f279f7736acce8bb02718753d7698c90fdbb6da660078c5f7f577284655262"
+    },
+    {
+      "path": "file_manifest.csv",
+      "size": 35215,
+      "sha256": "d359bfb3bd339396e0faffbb23f45134aa22ea9de2c771cc0c9f169ea396110e"
+    },
+    {
+      "path": "file_manifest.json",
+      "size": 73225,
+      "sha256": "1b7735a4612182e48f2d0a8b405009efa7d5482a7952d899aebb8c5b7a4a470c"
+    },
+    {
+      "path": "memory_budget_summary.json",
+      "size": 7687,
+      "sha256": "1227869cbc94f676a5475eb0314c2f9a4cf328e24872964b962b2e18658f745c"
+    },
+    {
+      "path": "reference-inputs/data/bali-manifest.json",
+      "size": 3914,
+      "sha256": "ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0"
+    },
+    {
+      "path": "reference-inputs/data/chunks-basic.json",
+      "size": 35004,
+      "sha256": "b82fe8479f10763013ceaa52a38c00135f468b0dac0177446f93d0a7fb7aace0"
+    },
+    {
+      "path": "reference-inputs/data/chunks-full.json",
+      "size": 1289575,
+      "sha256": "c41d3e0138a51308e5c3ba4e3bbaa1b49c30869428dacb1dbd815190397b59d1"
+    },
+    {
+      "path": "reference-inputs/data/chunks-idle.json",
+      "size": 1296,
+      "sha256": "f6c77ffeed4967654f066e2e8e33eb7e97679e443d5a9256ecafe5ec910358d7"
+    },
+    {
+      "path": "reference-inputs/data/ui.webp.json",
+      "size": 27945,
+      "sha256": "0f1830dfd9765229216cba464fdc6e06937a3b3e77dfced3a805f2b47ccdb2ef"
+    },
+    {
+      "path": "replacement_validation_matrix.md",
+      "size": 5463,
+      "sha256": "8a6c47870a0c7cdd326e319058dbcac5f0112fad920ed1c38eb49f956485b6e9"
+    },
+    {
+      "path": "resource_budget.json",
+      "size": 7860,
+      "sha256": "5fd861c7d64d88f168ae42348688c22a6bb344f99428bfe64c4eae8a1c4abaa6"
+    },
+    {
+      "path": "scripts/r4-build-bom.mjs",
+      "size": 12987,
+      "sha256": "1b38b57e103fa8c8c0690429b7fab0ae4d1706163980279cac318abc9605b46e"
+    },
+    {
+      "path": "scripts/r4-code-assets.mjs",
+      "size": 2702,
+      "sha256": "df44e045eac27a3c6c3eff578b9adc7944cc6fd6d31138b788865a90b8ae67a0"
+    },
+    {
+      "path": "scripts/r4-contracts.mjs",
+      "size": 2887,
+      "sha256": "89ee590e9093613dcb474525489f126be9119df4db26521fac4f4a581870673a"
+    },
+    {
+      "path": "scripts/r4-detail.mjs",
+      "size": 1061,
+      "sha256": "1060af011552859990702334c1c285c63daee957b1aff257bdf8796cd2c8781a"
+    },
+    {
+      "path": "scripts/r4-portable-check.mjs",
+      "size": 2038,
+      "sha256": "7c49c0030efc905e48719f2e9b6a478db4b8001130d5b86bbce437cdf24593e3"
+    },
+    {
+      "path": "scripts/r4-probe.mjs",
+      "size": 2147,
+      "sha256": "1a430531bcd913bee71c09fa66bcb5e6129329b58055ddf5cbe61ab1966ed059"
+    },
+    {
+      "path": "scripts/r4-source-locations.mjs",
+      "size": 2168,
+      "sha256": "6e1acda79de0056d10a16876cded7f725890d77d337d0fc277c312d5067cde04"
+    },
+    {
+      "path": "scripts/r4-workbench.mjs",
+      "size": 4278,
+      "sha256": "c3d481b7966b4a7b54a5ec8a77d976e4dc8836abdf51d8fe21c5dc6e4899e54c"
+    },
+    {
+      "path": "scripts/validate-r4-analysis.mjs",
+      "size": 13301,
+      "sha256": "b42bfb32dd4dd230014fff01509f457e6243c3f58bbccf52cae863726b71eece"
+    },
+    {
+      "path": "workflow/prototype.md",
+      "size": 12736,
+      "sha256": "1c0cbf59a66f849e27f0a911f97b6e5125a500e99ce77e175c64bd6e0a83b052"
+    }
+  ]
+}

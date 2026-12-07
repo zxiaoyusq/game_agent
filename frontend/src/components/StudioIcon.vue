@@ -5,6 +5,7 @@ defineProps({
   size: { type: [Number, String], default: 20 },
 })
 const paths = {
+  activity: 'M2 12h5l3-8 4 16 3-8h5',
   spark: 'm12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z',
   plus: 'M12 5v14M5 12h14',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',

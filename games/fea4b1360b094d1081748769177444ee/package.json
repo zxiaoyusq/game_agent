@@ -1,0 +1,13 @@
+{
+  "name": "tideglass-courtyard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/rules.test.cjs && node scripts/check-art.cjs",
+    "check": "node scripts/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "round": "R6",
+  "attempt": 1,
+  "reference_path": "mcp-inputs/mac-codex/2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2/Subway_Surfers_Bali.zip",
+  "archive_sha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+  "entries": 185,
+  "uncompressed_bytes": 38223750,
+  "tool_evidence": "本attempt实际list_reference_archive两页offset=0/100，结束185；实际read_reference_archive读取boot.js及Bali manifest全文",
+  "source": "归档工具实际返回，不是Node原ZIP字节重算",
+  "archive_size_bytes_user_reported": 25858646,
+  "md5_user_reported": "b33954542af328fcd66a9c2276a99488",
+  "size_md5_status": "NEEDS_CONTEXT",
+  "selected_members": [
+    {"path":"www.volcanoh5game.com/Subway_Surfers_Bali/js/boot.js","size":2623,"sha256":"3b4f7afca494cd2cabe4a608055e3a1e814e23b20c95b641cabf5c309f9d9b3e"},
+    {"path":"www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/manifest.json","size":3914,"sha256":"ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0"},
+    {"path":"www.volcanoh5game.com/Subway_Surfers_Bali/js/index.js","size":932222,"sha256":"2be56b23e5f6e7736658380220b010f822570782d6a413acc82d8e32e301ed35"},
+    {"path":"www.volcanoh5game.com/Subway_Surfers_Bali/js/index.js-bak","size":932237,"sha256":"531ecba9b6af95ed105446a96ad20b205c6245b4278e2f29f682c79cdbefe550"},
+    {"path":"www.volcanoh5game.com/Subway_Surfers_Bali/js/dependencies.bundle.js","size":1572524,"sha256":"4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4"}
+  ],
+  "browser_status": "BLOCKED",
+  "gb_status": "BLOCKED",
+  "note": "不重试被拒绝工具、不请求安装、不读取原GB二进制，不将元数据认定为实际解码"
+}

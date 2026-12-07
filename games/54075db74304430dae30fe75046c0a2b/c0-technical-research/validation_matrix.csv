@@ -1,0 +1,23 @@
+id,category,item,evidence_source,evidence_sha256,verified_by,status,next_action,blocker
+V-001,format,GB container format: Float32 magic header + UTF-16LE JSON manifest + typed ArrayBuffer pools,gb-sample-probe.cjs execution receipts,see probe receipt log,automated probe script,PROVEN,None — format fully decoded,
+V-002,structure,Jake game glTF export: 51 nodes / 48 joints / 76 tracks / skeletal hierarchy,skeletal-probe receipt (jake-game),see skeletal-probe receipt log,automated probe script,PROVEN-STRUCTURE,Cocos Creator glTF import test,Cocos Creator environment
+V-003,structure,Board BigKahuna glTF export: static mesh / no skeleton / no animation tracks,sample-probe receipt (BigKahuna),see sample-probe receipt log,automated probe script,PROVEN-STRUCTURE,Cocos Creator glTF import test,Cocos Creator environment
+V-004,coverage,Full 22 animation asset coverage: 1586 clip instances / 5836379 source keyframes,clip-index-coverage receipt,see coverage receipt log,automated coverage script,PROVEN,None — all 22 assets indexed,
+V-005,compression,Exact array sharing: 524 unique arrays from 2336 references across 22 assets,clip-index-coverage receipt,see coverage receipt log,automated coverage script,PROVEN,Integrate into build pipeline,
+V-006,compression,Shared pool ZIP size: 7566364 bytes,pool receipt + zip-verification,see pool receipt + zip-verify log,automated pool builder + zip verify,PROVEN,Superseded by predicted compression (V-007),
+V-007,compression,Predicted compression ZIP size: 6107214 bytes,predictor receipt,see predictor receipt log,automated predictor script,PROVEN,Integrate into Cocos asset pipeline,
+V-008,anomaly,Dog_Bite_After: fps=25 / offset=50 / frames=[220 228] → start=10.8s > source duration 10.458s → negative duration / empty clip,clip-index-coverage-review,see coverage-review log,manual review + automated check,PROVEN-ANOMALY,Determine if Dog_Bite_After is reachable in original game logic,Needs original game code analysis
+V-009,conflict,introRun exists in both idle and game files; module 288 registers idle first then game; load-order dependent,clip-index-review,see clip-index-review log,manual review,NEEDS_CONTEXT,Trace original runtime to confirm which version is used,Needs original game runtime analysis
+V-010,cocos,Cocos Creator glTF import (mesh + skeleton + animation),n/a,,unverified,UNVERIFIED,Set up Cocos Creator project and import jake-game.glb,Cocos Creator environment not available
+V-011,cocos,Cocos skeletal animation playback (bind skeleton + play clip + verify visual),n/a,,unverified,UNVERIFIED,After V-010: play converted AnimationClip on skeleton,Blocked by V-010
+V-012,cocos,Cocos Web-mobile build output (bundle size + format),n/a,,unverified,UNVERIFIED,After V-011: run cocos build --platform web-mobile,Blocked by V-010 / V-011
+V-013,budget,10MB total offline package (all assets + engine + code in single ZIP),n/a,,unverified,UNVERIFIED,Complete Cocos build + measure ZIP; resolve remaining budget gap (~20.6M over),Needs V-012 + mesh compression strategy
+V-014,performance,7-second cold start on target devices,n/a,,unverified,UNVERIFIED,After V-012: profile on real devices,Needs real device (1-2GB RAM Android)
+V-015,performance,1-2GB RAM runtime stability,n/a,,unverified,UNVERIFIED,After V-012: memory profiling on low-end device,Needs real device (1-2GB RAM Android)
+V-016,platform,AHA offline runtime integration,n/a,,unverified,UNVERIFIED,Obtain AHA SDK and test offline packaging,AHA SDK not available
+V-017,conversion,Character idle textures (27 WebP) → Cocos Texture2D / SpriteFrame,n/a,,unverified,UNVERIFIED,Import WebP textures into Cocos Creator and verify rendering,Cocos Creator environment
+V-018,conversion,Audio files (29 OGG) → Cocos AudioClip,n/a,,unverified,UNVERIFIED,Import OGG into Cocos Creator and test playback,Cocos Creator environment
+V-019,conversion,Fonts (3 WOFF2) → Cocos Font asset,n/a,,unverified,UNVERIFIED,Import WOFF2 into Cocos Creator; may need TTF conversion,Cocos Creator environment
+V-020,visual,Full character / board / chaser visual fidelity vs. original,n/a,,unverified,UNVERIFIED,Side-by-side comparison after Cocos import,Blocked by V-010 / V-011
+V-021,conversion,Environment / train GB files → Cocos mesh + material,n/a,,unverified,UNVERIFIED,Run GB→glTF probe on environment assets; import into Cocos,Cocos Creator environment
+V-022,conversion,UI atlas (2 WebP + JSON) → Cocos SpriteAtlas rebuild,n/a,,unverified,UNVERIFIED,Parse original atlas JSON and rebuild as cc.SpriteAtlas,Cocos Creator environment

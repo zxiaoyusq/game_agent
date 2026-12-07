@@ -1,0 +1,113 @@
+{
+  "scope": "本轮新读取配置；非全包完整配置清单",
+  "items": [
+    {
+      "path": "reference-inputs/data/awards.json",
+      "size": 1890,
+      "sha256": "fd42ea4e7100c3268ce57673b608268d208e020b6229feaa7f11c5e8f141f904",
+      "keys": [
+        "award-collect-coins-single-run",
+        "award-complete-missions",
+        "award-missions-in-one-run",
+        "award-open-mystery-boxes",
+        "award-own-boards",
+        "award-own-characters",
+        "award-own-outfits",
+        "award-pickup-powerups",
+        "award-score-no-change-lanes",
+        "award-score-no-coins",
+        "award-score-no-jump",
+        "award-super-sneakers-minutes"
+      ],
+      "root_type": "object"
+    },
+    {
+      "path": "reference-inputs/data/bali-manifest.json",
+      "size": 3914,
+      "sha256": "ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0",
+      "keys": [
+        "default",
+        "audio-basic",
+        "game-basic",
+        "game-full",
+        "game-idle"
+      ],
+      "root_type": "object"
+    },
+    {
+      "path": "reference-inputs/data/chunks-basic.json",
+      "size": 35004,
+      "sha256": "b82fe8479f10763013ceaa52a38c00135f468b0dac0177446f93d0a7fb7aace0",
+      "keys": [
+        "route-chunk-basic-b-s-b",
+        "route-chunk-default-fallback",
+        "route-chunk-default-tutorial"
+      ],
+      "root_type": "object"
+    },
+    {
+      "path": "reference-inputs/data/chunks-full.json",
+      "size": 1289575,
+      "sha256": "c41d3e0138a51308e5c3ba4e3bbaa1b49c30869428dacb1dbd815190397b59d1",
+      "keys": [
+        "route-chunk-default-b-s-b",
+        "route-chunk-default-choice",
+        "route-chunk-default-s-b-s-b",
+        "route-chunk-default-s-s-s-s",
+        "route-chunk-default-s-s",
+        "route-chunk-default-train-tops-1",
+        "route-chunk-default-train-tops-2",
+        "route-chunk-default-tunnel-notrain",
+        "route-chunk-default-ramp-2",
+        "route-chunk-default-short-1-track",
+        "route-chunk-default-short-train-tops-moving-combined",
+        "route-chunk-default-short-train-tops-moving-multiple",
+        "route-chunk-default-short-train-tops-moving",
+        "short2-tracks",
+        "route-chunk-default-4-units-3-tracks-b-s-b",
+        "route-chunk-default-4-units-3-tracks-choice",
+        "route-chunk-default-4-units-3-tracks-s-b-s-b",
+        "route-chunk-default-4-units-3-tracks-s-s-s-s",
+        "route-chunk-default-4-units-3-tracks-s-s",
+        "route-chunk-default-epic-various",
+        "route-chunk-default-jetpack-landing",
+        "route-chunk-default-no-gameplay-1",
+        "route-chunk-default-no-gameplay-2",
+        "route-chunk-default-no-gameplay-epic",
+        "route-chunk-default-start1",
+        "route-chunk-default-start2",
+        "default1-track",
+        "default2-tracks",
+        "route-chunk-default-epic",
+        "route-chunk-default-ramp-1",
+        "route-chunk-default-train-tops-moving-combined",
+        "route-chunk-default-train-tops-moving-multiple",
+        "route-chunk-default-train-tops-moving",
+        "route-chunk-default-tunnel",
+        "route-chunk-default-bonus-long",
+        "route-chunk-default-bonus-short",
+        "route-chunk-default-pogostick-start"
+      ],
+      "root_type": "object"
+    },
+    {
+      "path": "reference-inputs/data/chunks-idle.json",
+      "size": 1296,
+      "sha256": "f6c77ffeed4967654f066e2e8e33eb7e97679e443d5a9256ecafe5ec910358d7",
+      "keys": [
+        "intro"
+      ],
+      "root_type": "object"
+    },
+    {
+      "path": "reference-inputs/data/ui.webp.json",
+      "size": 27945,
+      "sha256": "0f1830dfd9765229216cba464fdc6e06937a3b3e77dfced3a805f2b47ccdb2ef",
+      "keys": [
+        "frames",
+        "meta"
+      ],
+      "root_type": "object"
+    }
+  ]
+}

@@ -1,16 +1,18 @@
 """四阶段研发 REST 接口；状态、证据和产物均来自实际执行记录。"""
 
 from typing import Literal
+import asyncio
 import logging
 import sqlite3
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.services.workflow import engine
 from app.services.workflow.model_runtime import inspect_runtime
-from app.services.workflow import pipeline
+from app.services.workflow import pipeline, project_imports
+from app.services.workflow.project_imports import ProjectImport
 from app.services.workflow.templates import ProductionPlan, WorkflowTemplate, list_templates
 
 router = APIRouter(prefix="/workflow", tags=["四阶段研发"])
@@ -30,10 +32,12 @@ class ProjectRequest(BaseModel):
     request_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.:-]{1,128}$")
     production_plan: ProductionPlan | None = None
     start_immediately: bool = False
+    source_import: ProjectImport | None = None
 
 
 class RunRequest(BaseModel):
     stage: str
+    execution_mode: Literal["workflow", "standalone"] = "workflow"
     prompt: str = ""
     skill_paths: list[str] = Field(default_factory=list, max_length=50)
     skill_mode: Literal["auto", "manual"] = "auto"
@@ -138,17 +142,48 @@ async def publish_skill(body: SkillRevisionRequest):
     return revision
 
 
+@router.post("/project-imports/upload")
+async def upload_project(request: Request, filename: str, request_id: str):
+    """网页登录身份与MCP身份使用不同命名空间，不能跨身份引用上传。"""
+    try:
+        if int(request.headers.get("content-length", "0")) > project_imports.MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "工程ZIP超过500MB限制")
+        return await project_imports.upload_project(engine.ROOT, "web:" + str(request.state.user["username"]),
+                                                    filename, request_id, request.stream())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@router.get("/project-imports/{upload_id}")
+async def inspect_project_import(upload_id: str, request: Request, project_root: str | None = None):
+    try:
+        return await asyncio.to_thread(project_imports.inspect_project, engine.ROOT,
+                                       "web:" + str(request.state.user["username"]), upload_id, project_root)
+    except PermissionError as error:
+        raise HTTPException(403, str(error)) from error
+    except (ValueError, FileNotFoundError) as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@router.post("/project-imports/intent")
+async def project_import_intent(body: dict):
+    """网页只显示服务端判定，创建时再校验同一条需求。"""
+    return {"explicit": project_imports.explicit_import_intent(body.get("brief", ""))}
+
+
 @router.get("/projects")
 async def projects():
     return engine.list_projects()
 
 
 @router.post("/projects", status_code=201)
-async def create_project(body: ProjectRequest):
+async def create_project(body: ProjectRequest, request: Request):
     payload = body.model_dump(exclude={"start_immediately"})
     if body.start_immediately and body.production_plan is None:
         raise HTTPException(409, "立即执行需要完整的全流程计划")
-    project = invoke(engine.create_project, **payload)
+    if body.source_import:
+        payload["request_scope"] = "web:" + str(request.state.user["username"])
+    project = await asyncio.to_thread(invoke, engine.create_project, **payload)
     # 同一请求内完成保存与启动，用户提交后关闭页面不会留下尚未启动的半步操作。
     return invoke(pipeline.start_pipeline, project["id"]) if body.start_immediately else project
 
@@ -210,7 +245,8 @@ async def cancel_pipeline(project_id: str):
 async def start_run(project_id: str, body: RunRequest):
     return invoke(engine.start_run, project_id, body.stage, body.prompt, body.skill_paths,
                   skill_mode=body.skill_mode, excluded_skill_paths=body.excluded_skill_paths,
-                  request_id=body.request_id, model_provider=body.model_provider, model_id=body.model_id)
+                  request_id=body.request_id, model_provider=body.model_provider, model_id=body.model_id,
+                  execution_mode=body.execution_mode)
 
 
 @router.post("/projects/{project_id}/publish")
@@ -275,9 +311,11 @@ async def artifact(run_id: str, artifact_id: str):
 
 @router.get("/projects/{project_id}/preview/{file_path:path}")
 async def preview(project_id: str, file_path: str):
+    from app.services import unity_web
     from app.services.workflow.preview import preview_file
     project = invoke(engine.load, "projects", project_id)
     base, _ = invoke(engine.preview_location, project)
     path = invoke(preview_file, base, file_path)
     # 开发构建允许随时变化，子资源也必须重新读取，避免只刷新 HTML 却沿用旧贴图。
-    return FileResponse(path, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+    return FileResponse(path, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                       **unity_web.response_headers(path)})

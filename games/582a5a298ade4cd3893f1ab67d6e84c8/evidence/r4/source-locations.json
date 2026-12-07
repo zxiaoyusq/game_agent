@@ -1,0 +1,4670 @@
+{
+  "method": "S逐字重建；原文分号换行逐行回原UTF16与UTF8字节；替换内部回lookup起点，非AST",
+  "items": [
+    {
+      "path": "evidence/r4/character.txt",
+      "source": "D",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "sha256": "1efe971f4e342e808b9b39dd9a9a11d0db80730d6bbde2819f00bb19d777b3bf",
+      "start": 1135000,
+      "end": 1147000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 1135000,
+          "raw_char": 1135000,
+          "raw_utf8_byte": 1135435,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 1135067,
+          "raw_char": 1135067,
+          "raw_utf8_byte": 1135502,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 1135515,
+          "raw_char": 1135515,
+          "raw_utf8_byte": 1135950,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 1135833,
+          "raw_char": 1135833,
+          "raw_utf8_byte": 1136268,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 1137405,
+          "raw_char": 1137405,
+          "raw_utf8_byte": 1137840,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 1137455,
+          "raw_char": 1137455,
+          "raw_utf8_byte": 1137890,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 1137549,
+          "raw_char": 1137549,
+          "raw_utf8_byte": 1137984,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 1137642,
+          "raw_char": 1137642,
+          "raw_utf8_byte": 1138077,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 1137847,
+          "raw_char": 1137847,
+          "raw_utf8_byte": 1138282,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 1137930,
+          "raw_char": 1137930,
+          "raw_utf8_byte": 1138365,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 1137959,
+          "raw_char": 1137959,
+          "raw_utf8_byte": 1138394,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 1138042,
+          "raw_char": 1138042,
+          "raw_utf8_byte": 1138477,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 1138079,
+          "raw_char": 1138079,
+          "raw_utf8_byte": 1138514,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 1138255,
+          "raw_char": 1138255,
+          "raw_utf8_byte": 1138690,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 1138478,
+          "raw_char": 1138478,
+          "raw_utf8_byte": 1138913,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 1138544,
+          "raw_char": 1138544,
+          "raw_utf8_byte": 1138979,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 1138629,
+          "raw_char": 1138629,
+          "raw_utf8_byte": 1139064,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 1139923,
+          "raw_char": 1139923,
+          "raw_utf8_byte": 1140358,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 1142996,
+          "raw_char": 1142996,
+          "raw_utf8_byte": 1143431,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 1143022,
+          "raw_char": 1143022,
+          "raw_utf8_byte": 1143457,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 1144314,
+          "raw_char": 1144314,
+          "raw_utf8_byte": 1144749,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 1144348,
+          "raw_char": 1144348,
+          "raw_utf8_byte": 1144783,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 1144384,
+          "raw_char": 1144384,
+          "raw_utf8_byte": 1144819,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 1144559,
+          "raw_char": 1144559,
+          "raw_utf8_byte": 1144994,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 1145614,
+          "raw_char": 1145614,
+          "raw_utf8_byte": 1146049,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 1145762,
+          "raw_char": 1145762,
+          "raw_utf8_byte": 1146197,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 1145896,
+          "raw_char": 1145896,
+          "raw_utf8_byte": 1146331,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 1145906,
+          "raw_char": 1145906,
+          "raw_utf8_byte": 1146341,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 1145935,
+          "raw_char": 1145935,
+          "raw_utf8_byte": 1146370,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 1145961,
+          "raw_char": 1145961,
+          "raw_utf8_byte": 1146396,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 1145966,
+          "raw_char": 1145966,
+          "raw_utf8_byte": 1146401,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 1146009,
+          "raw_char": 1146009,
+          "raw_utf8_byte": 1146444,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 1146018,
+          "raw_char": 1146018,
+          "raw_utf8_byte": 1146453,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 1146028,
+          "raw_char": 1146028,
+          "raw_utf8_byte": 1146463,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 1146033,
+          "raw_char": 1146033,
+          "raw_utf8_byte": 1146468,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 1146072,
+          "raw_char": 1146072,
+          "raw_utf8_byte": 1146507,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 1146077,
+          "raw_char": 1146077,
+          "raw_utf8_byte": 1146512,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 1146105,
+          "raw_char": 1146105,
+          "raw_utf8_byte": 1146540,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 1146125,
+          "raw_char": 1146125,
+          "raw_utf8_byte": 1146560,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 1146130,
+          "raw_char": 1146130,
+          "raw_utf8_byte": 1146565,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 1146134,
+          "raw_char": 1146134,
+          "raw_utf8_byte": 1146569,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 1146167,
+          "raw_char": 1146167,
+          "raw_utf8_byte": 1146602,
+          "inside_replacement": false
+        },
+        {
+          "line": 44,
+          "char": 1146172,
+          "raw_char": 1146172,
+          "raw_utf8_byte": 1146607,
+          "inside_replacement": false
+        },
+        {
+          "line": 45,
+          "char": 1146176,
+          "raw_char": 1146176,
+          "raw_utf8_byte": 1146611,
+          "inside_replacement": false
+        },
+        {
+          "line": 46,
+          "char": 1146215,
+          "raw_char": 1146215,
+          "raw_utf8_byte": 1146650,
+          "inside_replacement": false
+        },
+        {
+          "line": 47,
+          "char": 1146219,
+          "raw_char": 1146219,
+          "raw_utf8_byte": 1146654,
+          "inside_replacement": false
+        },
+        {
+          "line": 48,
+          "char": 1146278,
+          "raw_char": 1146278,
+          "raw_utf8_byte": 1146713,
+          "inside_replacement": false
+        },
+        {
+          "line": 49,
+          "char": 1146530,
+          "raw_char": 1146530,
+          "raw_utf8_byte": 1146965,
+          "inside_replacement": false
+        },
+        {
+          "line": 50,
+          "char": 1146561,
+          "raw_char": 1146561,
+          "raw_utf8_byte": 1146996,
+          "inside_replacement": false
+        },
+        {
+          "line": 51,
+          "char": 1146776,
+          "raw_char": 1146776,
+          "raw_utf8_byte": 1147211,
+          "inside_replacement": false
+        },
+        {
+          "line": 52,
+          "char": 1146802,
+          "raw_char": 1146802,
+          "raw_utf8_byte": 1147237,
+          "inside_replacement": false
+        },
+        {
+          "line": 53,
+          "char": 1146820,
+          "raw_char": 1146820,
+          "raw_utf8_byte": 1147255,
+          "inside_replacement": false
+        },
+        {
+          "line": 54,
+          "char": 1146891,
+          "raw_char": 1146891,
+          "raw_utf8_byte": 1147326,
+          "inside_replacement": false
+        },
+        {
+          "line": 55,
+          "char": 1146902,
+          "raw_char": 1146902,
+          "raw_utf8_byte": 1147337,
+          "inside_replacement": false
+        },
+        {
+          "line": 56,
+          "char": 1146920,
+          "raw_char": 1146920,
+          "raw_utf8_byte": 1147355,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/dynamic-resource.txt",
+      "source": "S",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "sha256": "567566fe6751ab01718dfd0c0cd1b0113d0501ee4141c95913161f895dd51f1d",
+      "start": 432000,
+      "end": 440000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 432000,
+          "raw_char": 499934,
+          "raw_utf8_byte": 499934,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 432086,
+          "raw_char": 500037,
+          "raw_utf8_byte": 500037,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 432129,
+          "raw_char": 500086,
+          "raw_utf8_byte": 500086,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 432201,
+          "raw_char": 500175,
+          "raw_utf8_byte": 500175,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 432243,
+          "raw_char": 500226,
+          "raw_utf8_byte": 500226,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 432275,
+          "raw_char": 500267,
+          "raw_utf8_byte": 500267,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 432326,
+          "raw_char": 500327,
+          "raw_utf8_byte": 500327,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 432532,
+          "raw_char": 500635,
+          "raw_utf8_byte": 500635,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 432580,
+          "raw_char": 500687,
+          "raw_utf8_byte": 500687,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 432609,
+          "raw_char": 500734,
+          "raw_utf8_byte": 500734,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 432652,
+          "raw_char": 500777,
+          "raw_utf8_byte": 500777,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 432691,
+          "raw_char": 500832,
+          "raw_utf8_byte": 500832,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 432754,
+          "raw_char": 500895,
+          "raw_utf8_byte": 500895,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 432913,
+          "raw_char": 501062,
+          "raw_utf8_byte": 501062,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 432961,
+          "raw_char": 501110,
+          "raw_utf8_byte": 501110,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 433014,
+          "raw_char": 501171,
+          "raw_utf8_byte": 501171,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 433092,
+          "raw_char": 501249,
+          "raw_utf8_byte": 501249,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 433286,
+          "raw_char": 501448,
+          "raw_utf8_byte": 501448,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 433352,
+          "raw_char": 501514,
+          "raw_utf8_byte": 501514,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 433678,
+          "raw_char": 501897,
+          "raw_utf8_byte": 501897,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 434157,
+          "raw_char": 502511,
+          "raw_utf8_byte": 502511,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 434195,
+          "raw_char": 502560,
+          "raw_utf8_byte": 502560,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 434278,
+          "raw_char": 502663,
+          "raw_utf8_byte": 502663,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 434312,
+          "raw_char": 502704,
+          "raw_utf8_byte": 502704,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 434368,
+          "raw_char": 502769,
+          "raw_utf8_byte": 502769,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 434413,
+          "raw_char": 502820,
+          "raw_utf8_byte": 502820,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 434518,
+          "raw_char": 502958,
+          "raw_utf8_byte": 502958,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 434556,
+          "raw_char": 503007,
+          "raw_utf8_byte": 503007,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 434636,
+          "raw_char": 503106,
+          "raw_utf8_byte": 503106,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 434692,
+          "raw_char": 503180,
+          "raw_utf8_byte": 503180,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 434709,
+          "raw_char": 503197,
+          "raw_utf8_byte": 503197,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 434761,
+          "raw_char": 503249,
+          "raw_utf8_byte": 503249,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 434884,
+          "raw_char": 503395,
+          "raw_utf8_byte": 503395,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 435001,
+          "raw_char": 503526,
+          "raw_utf8_byte": 503526,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 435084,
+          "raw_char": 503619,
+          "raw_utf8_byte": 503619,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 435103,
+          "raw_char": 503638,
+          "raw_utf8_byte": 503638,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 435262,
+          "raw_char": 503797,
+          "raw_utf8_byte": 503797,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 435510,
+          "raw_char": 504086,
+          "raw_utf8_byte": 504086,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 435516,
+          "raw_char": 504092,
+          "raw_utf8_byte": 504092,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 435635,
+          "raw_char": 504221,
+          "raw_utf8_byte": 504221,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 435675,
+          "raw_char": 504261,
+          "raw_utf8_byte": 504261,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 435729,
+          "raw_char": 504315,
+          "raw_utf8_byte": 504315,
+          "inside_replacement": false
+        },
+        {
+          "line": 44,
+          "char": 435805,
+          "raw_char": 504391,
+          "raw_utf8_byte": 504391,
+          "inside_replacement": false
+        },
+        {
+          "line": 45,
+          "char": 435860,
+          "raw_char": 504446,
+          "raw_utf8_byte": 504446,
+          "inside_replacement": false
+        },
+        {
+          "line": 46,
+          "char": 435927,
+          "raw_char": 504513,
+          "raw_utf8_byte": 504513,
+          "inside_replacement": false
+        },
+        {
+          "line": 47,
+          "char": 436001,
+          "raw_char": 504597,
+          "raw_utf8_byte": 504597,
+          "inside_replacement": false
+        },
+        {
+          "line": 48,
+          "char": 436025,
+          "raw_char": 504621,
+          "raw_utf8_byte": 504621,
+          "inside_replacement": false
+        },
+        {
+          "line": 49,
+          "char": 436047,
+          "raw_char": 504643,
+          "raw_utf8_byte": 504643,
+          "inside_replacement": false
+        },
+        {
+          "line": 50,
+          "char": 436077,
+          "raw_char": 504682,
+          "raw_utf8_byte": 504682,
+          "inside_replacement": false
+        },
+        {
+          "line": 51,
+          "char": 436142,
+          "raw_char": 504756,
+          "raw_utf8_byte": 504756,
+          "inside_replacement": false
+        },
+        {
+          "line": 52,
+          "char": 436283,
+          "raw_char": 504897,
+          "raw_utf8_byte": 504897,
+          "inside_replacement": false
+        },
+        {
+          "line": 53,
+          "char": 436302,
+          "raw_char": 504916,
+          "raw_utf8_byte": 504916,
+          "inside_replacement": false
+        },
+        {
+          "line": 54,
+          "char": 436315,
+          "raw_char": 504929,
+          "raw_utf8_byte": 504929,
+          "inside_replacement": false
+        },
+        {
+          "line": 55,
+          "char": 436356,
+          "raw_char": 504977,
+          "raw_utf8_byte": 504977,
+          "inside_replacement": false
+        },
+        {
+          "line": 56,
+          "char": 436402,
+          "raw_char": 505038,
+          "raw_utf8_byte": 505038,
+          "inside_replacement": false
+        },
+        {
+          "line": 57,
+          "char": 436480,
+          "raw_char": 505116,
+          "raw_utf8_byte": 505116,
+          "inside_replacement": false
+        },
+        {
+          "line": 58,
+          "char": 436674,
+          "raw_char": 505320,
+          "raw_utf8_byte": 505320,
+          "inside_replacement": false
+        },
+        {
+          "line": 59,
+          "char": 436749,
+          "raw_char": 505395,
+          "raw_utf8_byte": 505395,
+          "inside_replacement": false
+        },
+        {
+          "line": 60,
+          "char": 436859,
+          "raw_char": 505542,
+          "raw_utf8_byte": 505542,
+          "inside_replacement": false
+        },
+        {
+          "line": 61,
+          "char": 436937,
+          "raw_char": 505620,
+          "raw_utf8_byte": 505620,
+          "inside_replacement": false
+        },
+        {
+          "line": 62,
+          "char": 437131,
+          "raw_char": 505829,
+          "raw_utf8_byte": 505829,
+          "inside_replacement": false
+        },
+        {
+          "line": 63,
+          "char": 437206,
+          "raw_char": 505904,
+          "raw_utf8_byte": 505904,
+          "inside_replacement": false
+        },
+        {
+          "line": 64,
+          "char": 437310,
+          "raw_char": 506040,
+          "raw_utf8_byte": 506040,
+          "inside_replacement": false
+        },
+        {
+          "line": 65,
+          "char": 438514,
+          "raw_char": 508148,
+          "raw_utf8_byte": 508149,
+          "inside_replacement": false
+        },
+        {
+          "line": 66,
+          "char": 438758,
+          "raw_char": 508392,
+          "raw_utf8_byte": 508393,
+          "inside_replacement": false
+        },
+        {
+          "line": 67,
+          "char": 438833,
+          "raw_char": 508467,
+          "raw_utf8_byte": 508468,
+          "inside_replacement": false
+        },
+        {
+          "line": 68,
+          "char": 438950,
+          "raw_char": 508592,
+          "raw_utf8_byte": 508593,
+          "inside_replacement": false
+        },
+        {
+          "line": 69,
+          "char": 439023,
+          "raw_char": 508673,
+          "raw_utf8_byte": 508674,
+          "inside_replacement": false
+        },
+        {
+          "line": 70,
+          "char": 439085,
+          "raw_char": 508739,
+          "raw_utf8_byte": 508740,
+          "inside_replacement": false
+        },
+        {
+          "line": 71,
+          "char": 439225,
+          "raw_char": 508927,
+          "raw_utf8_byte": 508928,
+          "inside_replacement": false
+        },
+        {
+          "line": 72,
+          "char": 439239,
+          "raw_char": 508941,
+          "raw_utf8_byte": 508942,
+          "inside_replacement": false
+        },
+        {
+          "line": 73,
+          "char": 439606,
+          "raw_char": 509355,
+          "raw_utf8_byte": 509356,
+          "inside_replacement": false
+        },
+        {
+          "line": 74,
+          "char": 439682,
+          "raw_char": 509431,
+          "raw_utf8_byte": 509432,
+          "inside_replacement": false
+        },
+        {
+          "line": 75,
+          "char": 439716,
+          "raw_char": 509465,
+          "raw_utf8_byte": 509466,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/gb-loader.txt",
+      "source": "D",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "sha256": "36b9ac1d8e3d8757b51d4111190dbaf793fc962821a3db1a20c00d1af5bb40c2",
+      "start": 696800,
+      "end": 698800,
+      "lines": [
+        {
+          "line": 2,
+          "char": 696800,
+          "raw_char": 696800,
+          "raw_utf8_byte": 696812,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 697147,
+          "raw_char": 697147,
+          "raw_utf8_byte": 697159,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 697181,
+          "raw_char": 697181,
+          "raw_utf8_byte": 697193,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 697186,
+          "raw_char": 697186,
+          "raw_utf8_byte": 697198,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 697383,
+          "raw_char": 697383,
+          "raw_utf8_byte": 697395,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 697502,
+          "raw_char": 697502,
+          "raw_utf8_byte": 697514,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 697681,
+          "raw_char": 697681,
+          "raw_utf8_byte": 697693,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 697800,
+          "raw_char": 697800,
+          "raw_utf8_byte": 697812,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 697914,
+          "raw_char": 697914,
+          "raw_utf8_byte": 697926,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 698009,
+          "raw_char": 698009,
+          "raw_utf8_byte": 698021,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 698090,
+          "raw_char": 698090,
+          "raw_utf8_byte": 698102,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 698147,
+          "raw_char": 698147,
+          "raw_utf8_byte": 698159,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 698155,
+          "raw_char": 698155,
+          "raw_utf8_byte": 698167,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 698196,
+          "raw_char": 698196,
+          "raw_utf8_byte": 698208,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 698298,
+          "raw_char": 698298,
+          "raw_utf8_byte": 698310,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 698310,
+          "raw_char": 698310,
+          "raw_utf8_byte": 698322,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 698314,
+          "raw_char": 698314,
+          "raw_utf8_byte": 698326,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 698348,
+          "raw_char": 698348,
+          "raw_utf8_byte": 698360,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 698396,
+          "raw_char": 698396,
+          "raw_utf8_byte": 698408,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 698471,
+          "raw_char": 698471,
+          "raw_utf8_byte": 698483,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 698475,
+          "raw_char": 698475,
+          "raw_utf8_byte": 698487,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 698625,
+          "raw_char": 698625,
+          "raw_utf8_byte": 698637,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 698785,
+          "raw_char": 698785,
+          "raw_utf8_byte": 698797,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/gltf-parser.txt",
+      "source": "D",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "sha256": "9b20fccc2866058269ed07b52e3b18f24ab98be55ea8a7c80877dd9bce0eb0a8",
+      "start": 1448000,
+      "end": 1466000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 1448000,
+          "raw_char": 1448000,
+          "raw_utf8_byte": 1448445,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 1448076,
+          "raw_char": 1448076,
+          "raw_utf8_byte": 1448521,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 1448083,
+          "raw_char": 1448083,
+          "raw_utf8_byte": 1448528,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 1448084,
+          "raw_char": 1448084,
+          "raw_utf8_byte": 1448529,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 1448132,
+          "raw_char": 1448132,
+          "raw_utf8_byte": 1448577,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 1448143,
+          "raw_char": 1448143,
+          "raw_utf8_byte": 1448588,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 1448148,
+          "raw_char": 1448148,
+          "raw_utf8_byte": 1448593,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 1448167,
+          "raw_char": 1448167,
+          "raw_utf8_byte": 1448612,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 1448291,
+          "raw_char": 1448291,
+          "raw_utf8_byte": 1448736,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 1448415,
+          "raw_char": 1448415,
+          "raw_utf8_byte": 1448860,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 1448480,
+          "raw_char": 1448480,
+          "raw_utf8_byte": 1448925,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 1448534,
+          "raw_char": 1448534,
+          "raw_utf8_byte": 1448979,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 1448591,
+          "raw_char": 1448591,
+          "raw_utf8_byte": 1449036,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 1448654,
+          "raw_char": 1448654,
+          "raw_utf8_byte": 1449099,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 1448660,
+          "raw_char": 1448660,
+          "raw_utf8_byte": 1449105,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 1448672,
+          "raw_char": 1448672,
+          "raw_utf8_byte": 1449117,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 1448677,
+          "raw_char": 1448677,
+          "raw_utf8_byte": 1449122,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 1448696,
+          "raw_char": 1448696,
+          "raw_utf8_byte": 1449141,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 1448794,
+          "raw_char": 1448794,
+          "raw_utf8_byte": 1449239,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 1448861,
+          "raw_char": 1448861,
+          "raw_utf8_byte": 1449306,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 1448979,
+          "raw_char": 1448979,
+          "raw_utf8_byte": 1449424,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 1448991,
+          "raw_char": 1448991,
+          "raw_utf8_byte": 1449436,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 1448996,
+          "raw_char": 1448996,
+          "raw_utf8_byte": 1449441,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 1449015,
+          "raw_char": 1449015,
+          "raw_utf8_byte": 1449460,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 1449176,
+          "raw_char": 1449176,
+          "raw_utf8_byte": 1449621,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 1449188,
+          "raw_char": 1449188,
+          "raw_utf8_byte": 1449633,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 1449193,
+          "raw_char": 1449193,
+          "raw_utf8_byte": 1449638,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 1449212,
+          "raw_char": 1449212,
+          "raw_utf8_byte": 1449657,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 1449362,
+          "raw_char": 1449362,
+          "raw_utf8_byte": 1449807,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 1449391,
+          "raw_char": 1449391,
+          "raw_utf8_byte": 1449836,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 1449396,
+          "raw_char": 1449396,
+          "raw_utf8_byte": 1449841,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 1449415,
+          "raw_char": 1449415,
+          "raw_utf8_byte": 1449860,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 1449584,
+          "raw_char": 1449584,
+          "raw_utf8_byte": 1450029,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 1449593,
+          "raw_char": 1449593,
+          "raw_utf8_byte": 1450038,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 1449853,
+          "raw_char": 1449853,
+          "raw_utf8_byte": 1450298,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 1449873,
+          "raw_char": 1449873,
+          "raw_utf8_byte": 1450318,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 1449914,
+          "raw_char": 1449914,
+          "raw_utf8_byte": 1450359,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 1449918,
+          "raw_char": 1449918,
+          "raw_utf8_byte": 1450363,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 1450011,
+          "raw_char": 1450011,
+          "raw_utf8_byte": 1450456,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 1450106,
+          "raw_char": 1450106,
+          "raw_utf8_byte": 1450551,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 1450126,
+          "raw_char": 1450126,
+          "raw_utf8_byte": 1450571,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 1450167,
+          "raw_char": 1450167,
+          "raw_utf8_byte": 1450612,
+          "inside_replacement": false
+        },
+        {
+          "line": 44,
+          "char": 1450171,
+          "raw_char": 1450171,
+          "raw_utf8_byte": 1450616,
+          "inside_replacement": false
+        },
+        {
+          "line": 45,
+          "char": 1450267,
+          "raw_char": 1450267,
+          "raw_utf8_byte": 1450712,
+          "inside_replacement": false
+        },
+        {
+          "line": 46,
+          "char": 1450365,
+          "raw_char": 1450365,
+          "raw_utf8_byte": 1450810,
+          "inside_replacement": false
+        },
+        {
+          "line": 47,
+          "char": 1450374,
+          "raw_char": 1450374,
+          "raw_utf8_byte": 1450819,
+          "inside_replacement": false
+        },
+        {
+          "line": 48,
+          "char": 1450402,
+          "raw_char": 1450402,
+          "raw_utf8_byte": 1450847,
+          "inside_replacement": false
+        },
+        {
+          "line": 49,
+          "char": 1450407,
+          "raw_char": 1450407,
+          "raw_utf8_byte": 1450852,
+          "inside_replacement": false
+        },
+        {
+          "line": 50,
+          "char": 1450426,
+          "raw_char": 1450426,
+          "raw_utf8_byte": 1450871,
+          "inside_replacement": false
+        },
+        {
+          "line": 51,
+          "char": 1450510,
+          "raw_char": 1450510,
+          "raw_utf8_byte": 1450955,
+          "inside_replacement": false
+        },
+        {
+          "line": 52,
+          "char": 1450602,
+          "raw_char": 1450602,
+          "raw_utf8_byte": 1451047,
+          "inside_replacement": false
+        },
+        {
+          "line": 53,
+          "char": 1450608,
+          "raw_char": 1450608,
+          "raw_utf8_byte": 1451053,
+          "inside_replacement": false
+        },
+        {
+          "line": 54,
+          "char": 1450621,
+          "raw_char": 1450621,
+          "raw_utf8_byte": 1451066,
+          "inside_replacement": false
+        },
+        {
+          "line": 55,
+          "char": 1450626,
+          "raw_char": 1450626,
+          "raw_utf8_byte": 1451071,
+          "inside_replacement": false
+        },
+        {
+          "line": 56,
+          "char": 1450645,
+          "raw_char": 1450645,
+          "raw_utf8_byte": 1451090,
+          "inside_replacement": false
+        },
+        {
+          "line": 57,
+          "char": 1450706,
+          "raw_char": 1450706,
+          "raw_utf8_byte": 1451151,
+          "inside_replacement": false
+        },
+        {
+          "line": 58,
+          "char": 1450811,
+          "raw_char": 1450811,
+          "raw_utf8_byte": 1451256,
+          "inside_replacement": false
+        },
+        {
+          "line": 59,
+          "char": 1450839,
+          "raw_char": 1450839,
+          "raw_utf8_byte": 1451284,
+          "inside_replacement": false
+        },
+        {
+          "line": 60,
+          "char": 1450871,
+          "raw_char": 1450871,
+          "raw_utf8_byte": 1451316,
+          "inside_replacement": false
+        },
+        {
+          "line": 61,
+          "char": 1450916,
+          "raw_char": 1450916,
+          "raw_utf8_byte": 1451361,
+          "inside_replacement": false
+        },
+        {
+          "line": 62,
+          "char": 1450927,
+          "raw_char": 1450927,
+          "raw_utf8_byte": 1451372,
+          "inside_replacement": false
+        },
+        {
+          "line": 63,
+          "char": 1450931,
+          "raw_char": 1450931,
+          "raw_utf8_byte": 1451376,
+          "inside_replacement": false
+        },
+        {
+          "line": 64,
+          "char": 1450950,
+          "raw_char": 1450950,
+          "raw_utf8_byte": 1451395,
+          "inside_replacement": false
+        },
+        {
+          "line": 65,
+          "char": 1451024,
+          "raw_char": 1451024,
+          "raw_utf8_byte": 1451469,
+          "inside_replacement": false
+        },
+        {
+          "line": 66,
+          "char": 1451030,
+          "raw_char": 1451030,
+          "raw_utf8_byte": 1451475,
+          "inside_replacement": false
+        },
+        {
+          "line": 67,
+          "char": 1451074,
+          "raw_char": 1451074,
+          "raw_utf8_byte": 1451519,
+          "inside_replacement": false
+        },
+        {
+          "line": 68,
+          "char": 1451088,
+          "raw_char": 1451088,
+          "raw_utf8_byte": 1451533,
+          "inside_replacement": false
+        },
+        {
+          "line": 69,
+          "char": 1451105,
+          "raw_char": 1451105,
+          "raw_utf8_byte": 1451550,
+          "inside_replacement": false
+        },
+        {
+          "line": 70,
+          "char": 1451111,
+          "raw_char": 1451111,
+          "raw_utf8_byte": 1451556,
+          "inside_replacement": false
+        },
+        {
+          "line": 71,
+          "char": 1451167,
+          "raw_char": 1451167,
+          "raw_utf8_byte": 1451612,
+          "inside_replacement": false
+        },
+        {
+          "line": 72,
+          "char": 1451173,
+          "raw_char": 1451173,
+          "raw_utf8_byte": 1451618,
+          "inside_replacement": false
+        },
+        {
+          "line": 73,
+          "char": 1451201,
+          "raw_char": 1451201,
+          "raw_utf8_byte": 1451646,
+          "inside_replacement": false
+        },
+        {
+          "line": 74,
+          "char": 1451206,
+          "raw_char": 1451206,
+          "raw_utf8_byte": 1451651,
+          "inside_replacement": false
+        },
+        {
+          "line": 75,
+          "char": 1451225,
+          "raw_char": 1451225,
+          "raw_utf8_byte": 1451670,
+          "inside_replacement": false
+        },
+        {
+          "line": 76,
+          "char": 1451324,
+          "raw_char": 1451324,
+          "raw_utf8_byte": 1451769,
+          "inside_replacement": false
+        },
+        {
+          "line": 77,
+          "char": 1451382,
+          "raw_char": 1451382,
+          "raw_utf8_byte": 1451827,
+          "inside_replacement": false
+        },
+        {
+          "line": 78,
+          "char": 1451400,
+          "raw_char": 1451400,
+          "raw_utf8_byte": 1451845,
+          "inside_replacement": false
+        },
+        {
+          "line": 79,
+          "char": 1451462,
+          "raw_char": 1451462,
+          "raw_utf8_byte": 1451907,
+          "inside_replacement": false
+        },
+        {
+          "line": 80,
+          "char": 1451516,
+          "raw_char": 1451516,
+          "raw_utf8_byte": 1451961,
+          "inside_replacement": false
+        },
+        {
+          "line": 81,
+          "char": 1451532,
+          "raw_char": 1451532,
+          "raw_utf8_byte": 1451977,
+          "inside_replacement": false
+        },
+        {
+          "line": 82,
+          "char": 1451538,
+          "raw_char": 1451538,
+          "raw_utf8_byte": 1451983,
+          "inside_replacement": false
+        },
+        {
+          "line": 83,
+          "char": 1451551,
+          "raw_char": 1451551,
+          "raw_utf8_byte": 1451996,
+          "inside_replacement": false
+        },
+        {
+          "line": 84,
+          "char": 1451556,
+          "raw_char": 1451556,
+          "raw_utf8_byte": 1452001,
+          "inside_replacement": false
+        },
+        {
+          "line": 85,
+          "char": 1451575,
+          "raw_char": 1451575,
+          "raw_utf8_byte": 1452020,
+          "inside_replacement": false
+        },
+        {
+          "line": 86,
+          "char": 1451766,
+          "raw_char": 1451766,
+          "raw_utf8_byte": 1452211,
+          "inside_replacement": false
+        },
+        {
+          "line": 87,
+          "char": 1451791,
+          "raw_char": 1451791,
+          "raw_utf8_byte": 1452236,
+          "inside_replacement": false
+        },
+        {
+          "line": 88,
+          "char": 1451804,
+          "raw_char": 1451804,
+          "raw_utf8_byte": 1452249,
+          "inside_replacement": false
+        },
+        {
+          "line": 89,
+          "char": 1451819,
+          "raw_char": 1451819,
+          "raw_utf8_byte": 1452264,
+          "inside_replacement": false
+        },
+        {
+          "line": 90,
+          "char": 1451826,
+          "raw_char": 1451826,
+          "raw_utf8_byte": 1452271,
+          "inside_replacement": false
+        },
+        {
+          "line": 91,
+          "char": 1451830,
+          "raw_char": 1451830,
+          "raw_utf8_byte": 1452275,
+          "inside_replacement": false
+        },
+        {
+          "line": 92,
+          "char": 1451849,
+          "raw_char": 1451849,
+          "raw_utf8_byte": 1452294,
+          "inside_replacement": false
+        },
+        {
+          "line": 93,
+          "char": 1451912,
+          "raw_char": 1451912,
+          "raw_utf8_byte": 1452357,
+          "inside_replacement": false
+        },
+        {
+          "line": 94,
+          "char": 1451922,
+          "raw_char": 1451922,
+          "raw_utf8_byte": 1452367,
+          "inside_replacement": false
+        },
+        {
+          "line": 95,
+          "char": 1451945,
+          "raw_char": 1451945,
+          "raw_utf8_byte": 1452390,
+          "inside_replacement": false
+        },
+        {
+          "line": 96,
+          "char": 1452101,
+          "raw_char": 1452101,
+          "raw_utf8_byte": 1452546,
+          "inside_replacement": false
+        },
+        {
+          "line": 97,
+          "char": 1452126,
+          "raw_char": 1452126,
+          "raw_utf8_byte": 1452571,
+          "inside_replacement": false
+        },
+        {
+          "line": 98,
+          "char": 1452139,
+          "raw_char": 1452139,
+          "raw_utf8_byte": 1452584,
+          "inside_replacement": false
+        },
+        {
+          "line": 99,
+          "char": 1452161,
+          "raw_char": 1452161,
+          "raw_utf8_byte": 1452606,
+          "inside_replacement": false
+        },
+        {
+          "line": 100,
+          "char": 1452168,
+          "raw_char": 1452168,
+          "raw_utf8_byte": 1452613,
+          "inside_replacement": false
+        },
+        {
+          "line": 101,
+          "char": 1452240,
+          "raw_char": 1452240,
+          "raw_utf8_byte": 1452685,
+          "inside_replacement": false
+        },
+        {
+          "line": 102,
+          "char": 1452259,
+          "raw_char": 1452259,
+          "raw_utf8_byte": 1452704,
+          "inside_replacement": false
+        },
+        {
+          "line": 103,
+          "char": 1452320,
+          "raw_char": 1452320,
+          "raw_utf8_byte": 1452765,
+          "inside_replacement": false
+        },
+        {
+          "line": 104,
+          "char": 1452346,
+          "raw_char": 1452346,
+          "raw_utf8_byte": 1452791,
+          "inside_replacement": false
+        },
+        {
+          "line": 105,
+          "char": 1452350,
+          "raw_char": 1452350,
+          "raw_utf8_byte": 1452795,
+          "inside_replacement": false
+        },
+        {
+          "line": 106,
+          "char": 1452369,
+          "raw_char": 1452369,
+          "raw_utf8_byte": 1452814,
+          "inside_replacement": false
+        },
+        {
+          "line": 107,
+          "char": 1452462,
+          "raw_char": 1452462,
+          "raw_utf8_byte": 1452907,
+          "inside_replacement": false
+        },
+        {
+          "line": 108,
+          "char": 1452535,
+          "raw_char": 1452535,
+          "raw_utf8_byte": 1452980,
+          "inside_replacement": false
+        },
+        {
+          "line": 109,
+          "char": 1452539,
+          "raw_char": 1452539,
+          "raw_utf8_byte": 1452984,
+          "inside_replacement": false
+        },
+        {
+          "line": 110,
+          "char": 1452558,
+          "raw_char": 1452558,
+          "raw_utf8_byte": 1453003,
+          "inside_replacement": false
+        },
+        {
+          "line": 111,
+          "char": 1452633,
+          "raw_char": 1452633,
+          "raw_utf8_byte": 1453078,
+          "inside_replacement": false
+        },
+        {
+          "line": 112,
+          "char": 1452637,
+          "raw_char": 1452637,
+          "raw_utf8_byte": 1453082,
+          "inside_replacement": false
+        },
+        {
+          "line": 113,
+          "char": 1452656,
+          "raw_char": 1452656,
+          "raw_utf8_byte": 1453101,
+          "inside_replacement": false
+        },
+        {
+          "line": 114,
+          "char": 1452791,
+          "raw_char": 1452791,
+          "raw_utf8_byte": 1453236,
+          "inside_replacement": false
+        },
+        {
+          "line": 115,
+          "char": 1452802,
+          "raw_char": 1452802,
+          "raw_utf8_byte": 1453247,
+          "inside_replacement": false
+        },
+        {
+          "line": 116,
+          "char": 1452806,
+          "raw_char": 1452806,
+          "raw_utf8_byte": 1453251,
+          "inside_replacement": false
+        },
+        {
+          "line": 117,
+          "char": 1452848,
+          "raw_char": 1452848,
+          "raw_utf8_byte": 1453293,
+          "inside_replacement": false
+        },
+        {
+          "line": 118,
+          "char": 1452923,
+          "raw_char": 1452923,
+          "raw_utf8_byte": 1453368,
+          "inside_replacement": false
+        },
+        {
+          "line": 119,
+          "char": 1453073,
+          "raw_char": 1453073,
+          "raw_utf8_byte": 1453518,
+          "inside_replacement": false
+        },
+        {
+          "line": 120,
+          "char": 1453248,
+          "raw_char": 1453248,
+          "raw_utf8_byte": 1453693,
+          "inside_replacement": false
+        },
+        {
+          "line": 121,
+          "char": 1453281,
+          "raw_char": 1453281,
+          "raw_utf8_byte": 1453726,
+          "inside_replacement": false
+        },
+        {
+          "line": 122,
+          "char": 1453299,
+          "raw_char": 1453299,
+          "raw_utf8_byte": 1453744,
+          "inside_replacement": false
+        },
+        {
+          "line": 123,
+          "char": 1453517,
+          "raw_char": 1453517,
+          "raw_utf8_byte": 1453962,
+          "inside_replacement": false
+        },
+        {
+          "line": 124,
+          "char": 1453536,
+          "raw_char": 1453536,
+          "raw_utf8_byte": 1453981,
+          "inside_replacement": false
+        },
+        {
+          "line": 125,
+          "char": 1453608,
+          "raw_char": 1453608,
+          "raw_utf8_byte": 1454053,
+          "inside_replacement": false
+        },
+        {
+          "line": 126,
+          "char": 1453627,
+          "raw_char": 1453627,
+          "raw_utf8_byte": 1454072,
+          "inside_replacement": false
+        },
+        {
+          "line": 127,
+          "char": 1453683,
+          "raw_char": 1453683,
+          "raw_utf8_byte": 1454128,
+          "inside_replacement": false
+        },
+        {
+          "line": 128,
+          "char": 1453760,
+          "raw_char": 1453760,
+          "raw_utf8_byte": 1454205,
+          "inside_replacement": false
+        },
+        {
+          "line": 129,
+          "char": 1453779,
+          "raw_char": 1453779,
+          "raw_utf8_byte": 1454224,
+          "inside_replacement": false
+        },
+        {
+          "line": 130,
+          "char": 1453876,
+          "raw_char": 1453876,
+          "raw_utf8_byte": 1454321,
+          "inside_replacement": false
+        },
+        {
+          "line": 131,
+          "char": 1453911,
+          "raw_char": 1453911,
+          "raw_utf8_byte": 1454356,
+          "inside_replacement": false
+        },
+        {
+          "line": 132,
+          "char": 1453972,
+          "raw_char": 1453972,
+          "raw_utf8_byte": 1454417,
+          "inside_replacement": false
+        },
+        {
+          "line": 133,
+          "char": 1454001,
+          "raw_char": 1454001,
+          "raw_utf8_byte": 1454446,
+          "inside_replacement": false
+        },
+        {
+          "line": 134,
+          "char": 1454035,
+          "raw_char": 1454035,
+          "raw_utf8_byte": 1454480,
+          "inside_replacement": false
+        },
+        {
+          "line": 135,
+          "char": 1454039,
+          "raw_char": 1454039,
+          "raw_utf8_byte": 1454484,
+          "inside_replacement": false
+        },
+        {
+          "line": 136,
+          "char": 1454058,
+          "raw_char": 1454058,
+          "raw_utf8_byte": 1454503,
+          "inside_replacement": false
+        },
+        {
+          "line": 137,
+          "char": 1454172,
+          "raw_char": 1454172,
+          "raw_utf8_byte": 1454617,
+          "inside_replacement": false
+        },
+        {
+          "line": 138,
+          "char": 1454185,
+          "raw_char": 1454185,
+          "raw_utf8_byte": 1454630,
+          "inside_replacement": false
+        },
+        {
+          "line": 139,
+          "char": 1454259,
+          "raw_char": 1454259,
+          "raw_utf8_byte": 1454704,
+          "inside_replacement": false
+        },
+        {
+          "line": 140,
+          "char": 1454278,
+          "raw_char": 1454278,
+          "raw_utf8_byte": 1454723,
+          "inside_replacement": false
+        },
+        {
+          "line": 141,
+          "char": 1454331,
+          "raw_char": 1454331,
+          "raw_utf8_byte": 1454776,
+          "inside_replacement": false
+        },
+        {
+          "line": 142,
+          "char": 1454409,
+          "raw_char": 1454409,
+          "raw_utf8_byte": 1454854,
+          "inside_replacement": false
+        },
+        {
+          "line": 143,
+          "char": 1454428,
+          "raw_char": 1454428,
+          "raw_utf8_byte": 1454873,
+          "inside_replacement": false
+        },
+        {
+          "line": 144,
+          "char": 1454543,
+          "raw_char": 1454543,
+          "raw_utf8_byte": 1454988,
+          "inside_replacement": false
+        },
+        {
+          "line": 145,
+          "char": 1454583,
+          "raw_char": 1454583,
+          "raw_utf8_byte": 1455028,
+          "inside_replacement": false
+        },
+        {
+          "line": 146,
+          "char": 1454617,
+          "raw_char": 1454617,
+          "raw_utf8_byte": 1455062,
+          "inside_replacement": false
+        },
+        {
+          "line": 147,
+          "char": 1454621,
+          "raw_char": 1454621,
+          "raw_utf8_byte": 1455066,
+          "inside_replacement": false
+        },
+        {
+          "line": 148,
+          "char": 1454640,
+          "raw_char": 1454640,
+          "raw_utf8_byte": 1455085,
+          "inside_replacement": false
+        },
+        {
+          "line": 149,
+          "char": 1454797,
+          "raw_char": 1454797,
+          "raw_utf8_byte": 1455242,
+          "inside_replacement": false
+        },
+        {
+          "line": 150,
+          "char": 1454813,
+          "raw_char": 1454813,
+          "raw_utf8_byte": 1455258,
+          "inside_replacement": false
+        },
+        {
+          "line": 151,
+          "char": 1454838,
+          "raw_char": 1454838,
+          "raw_utf8_byte": 1455283,
+          "inside_replacement": false
+        },
+        {
+          "line": 152,
+          "char": 1454942,
+          "raw_char": 1454942,
+          "raw_utf8_byte": 1455387,
+          "inside_replacement": false
+        },
+        {
+          "line": 153,
+          "char": 1455064,
+          "raw_char": 1455064,
+          "raw_utf8_byte": 1455509,
+          "inside_replacement": false
+        },
+        {
+          "line": 154,
+          "char": 1455092,
+          "raw_char": 1455092,
+          "raw_utf8_byte": 1455537,
+          "inside_replacement": false
+        },
+        {
+          "line": 155,
+          "char": 1455120,
+          "raw_char": 1455120,
+          "raw_utf8_byte": 1455565,
+          "inside_replacement": false
+        },
+        {
+          "line": 156,
+          "char": 1455146,
+          "raw_char": 1455146,
+          "raw_utf8_byte": 1455591,
+          "inside_replacement": false
+        },
+        {
+          "line": 157,
+          "char": 1455152,
+          "raw_char": 1455152,
+          "raw_utf8_byte": 1455597,
+          "inside_replacement": false
+        },
+        {
+          "line": 158,
+          "char": 1455177,
+          "raw_char": 1455177,
+          "raw_utf8_byte": 1455622,
+          "inside_replacement": false
+        },
+        {
+          "line": 159,
+          "char": 1455207,
+          "raw_char": 1455207,
+          "raw_utf8_byte": 1455652,
+          "inside_replacement": false
+        },
+        {
+          "line": 160,
+          "char": 1455213,
+          "raw_char": 1455213,
+          "raw_utf8_byte": 1455658,
+          "inside_replacement": false
+        },
+        {
+          "line": 161,
+          "char": 1455237,
+          "raw_char": 1455237,
+          "raw_utf8_byte": 1455682,
+          "inside_replacement": false
+        },
+        {
+          "line": 162,
+          "char": 1455242,
+          "raw_char": 1455242,
+          "raw_utf8_byte": 1455687,
+          "inside_replacement": false
+        },
+        {
+          "line": 163,
+          "char": 1455261,
+          "raw_char": 1455261,
+          "raw_utf8_byte": 1455706,
+          "inside_replacement": false
+        },
+        {
+          "line": 164,
+          "char": 1455455,
+          "raw_char": 1455455,
+          "raw_utf8_byte": 1455900,
+          "inside_replacement": false
+        },
+        {
+          "line": 165,
+          "char": 1455479,
+          "raw_char": 1455479,
+          "raw_utf8_byte": 1455924,
+          "inside_replacement": false
+        },
+        {
+          "line": 166,
+          "char": 1455512,
+          "raw_char": 1455512,
+          "raw_utf8_byte": 1455957,
+          "inside_replacement": false
+        },
+        {
+          "line": 167,
+          "char": 1455517,
+          "raw_char": 1455517,
+          "raw_utf8_byte": 1455962,
+          "inside_replacement": false
+        },
+        {
+          "line": 168,
+          "char": 1455536,
+          "raw_char": 1455536,
+          "raw_utf8_byte": 1455981,
+          "inside_replacement": false
+        },
+        {
+          "line": 169,
+          "char": 1455628,
+          "raw_char": 1455628,
+          "raw_utf8_byte": 1456073,
+          "inside_replacement": false
+        },
+        {
+          "line": 170,
+          "char": 1455652,
+          "raw_char": 1455652,
+          "raw_utf8_byte": 1456097,
+          "inside_replacement": false
+        },
+        {
+          "line": 171,
+          "char": 1455664,
+          "raw_char": 1455664,
+          "raw_utf8_byte": 1456109,
+          "inside_replacement": false
+        },
+        {
+          "line": 172,
+          "char": 1455672,
+          "raw_char": 1455672,
+          "raw_utf8_byte": 1456117,
+          "inside_replacement": false
+        },
+        {
+          "line": 173,
+          "char": 1455685,
+          "raw_char": 1455685,
+          "raw_utf8_byte": 1456130,
+          "inside_replacement": false
+        },
+        {
+          "line": 174,
+          "char": 1455693,
+          "raw_char": 1455693,
+          "raw_utf8_byte": 1456138,
+          "inside_replacement": false
+        },
+        {
+          "line": 175,
+          "char": 1455710,
+          "raw_char": 1455710,
+          "raw_utf8_byte": 1456155,
+          "inside_replacement": false
+        },
+        {
+          "line": 176,
+          "char": 1456265,
+          "raw_char": 1456265,
+          "raw_utf8_byte": 1456710,
+          "inside_replacement": false
+        },
+        {
+          "line": 177,
+          "char": 1456279,
+          "raw_char": 1456279,
+          "raw_utf8_byte": 1456724,
+          "inside_replacement": false
+        },
+        {
+          "line": 178,
+          "char": 1456367,
+          "raw_char": 1456367,
+          "raw_utf8_byte": 1456812,
+          "inside_replacement": false
+        },
+        {
+          "line": 179,
+          "char": 1456493,
+          "raw_char": 1456493,
+          "raw_utf8_byte": 1456938,
+          "inside_replacement": false
+        },
+        {
+          "line": 180,
+          "char": 1456713,
+          "raw_char": 1456713,
+          "raw_utf8_byte": 1457158,
+          "inside_replacement": false
+        },
+        {
+          "line": 181,
+          "char": 1456791,
+          "raw_char": 1456791,
+          "raw_utf8_byte": 1457236,
+          "inside_replacement": false
+        },
+        {
+          "line": 182,
+          "char": 1457040,
+          "raw_char": 1457040,
+          "raw_utf8_byte": 1457485,
+          "inside_replacement": false
+        },
+        {
+          "line": 183,
+          "char": 1457098,
+          "raw_char": 1457098,
+          "raw_utf8_byte": 1457543,
+          "inside_replacement": false
+        },
+        {
+          "line": 184,
+          "char": 1457105,
+          "raw_char": 1457105,
+          "raw_utf8_byte": 1457550,
+          "inside_replacement": false
+        },
+        {
+          "line": 185,
+          "char": 1457106,
+          "raw_char": 1457106,
+          "raw_utf8_byte": 1457551,
+          "inside_replacement": false
+        },
+        {
+          "line": 186,
+          "char": 1457164,
+          "raw_char": 1457164,
+          "raw_utf8_byte": 1457609,
+          "inside_replacement": false
+        },
+        {
+          "line": 187,
+          "char": 1457223,
+          "raw_char": 1457223,
+          "raw_utf8_byte": 1457668,
+          "inside_replacement": false
+        },
+        {
+          "line": 188,
+          "char": 1457253,
+          "raw_char": 1457253,
+          "raw_utf8_byte": 1457698,
+          "inside_replacement": false
+        },
+        {
+          "line": 189,
+          "char": 1457307,
+          "raw_char": 1457307,
+          "raw_utf8_byte": 1457752,
+          "inside_replacement": false
+        },
+        {
+          "line": 190,
+          "char": 1457440,
+          "raw_char": 1457440,
+          "raw_utf8_byte": 1457885,
+          "inside_replacement": false
+        },
+        {
+          "line": 191,
+          "char": 1457447,
+          "raw_char": 1457447,
+          "raw_utf8_byte": 1457892,
+          "inside_replacement": false
+        },
+        {
+          "line": 192,
+          "char": 1457448,
+          "raw_char": 1457448,
+          "raw_utf8_byte": 1457893,
+          "inside_replacement": false
+        },
+        {
+          "line": 193,
+          "char": 1457536,
+          "raw_char": 1457536,
+          "raw_utf8_byte": 1457981,
+          "inside_replacement": false
+        },
+        {
+          "line": 194,
+          "char": 1457587,
+          "raw_char": 1457587,
+          "raw_utf8_byte": 1458032,
+          "inside_replacement": false
+        },
+        {
+          "line": 195,
+          "char": 1457731,
+          "raw_char": 1457731,
+          "raw_utf8_byte": 1458176,
+          "inside_replacement": false
+        },
+        {
+          "line": 196,
+          "char": 1457835,
+          "raw_char": 1457835,
+          "raw_utf8_byte": 1458280,
+          "inside_replacement": false
+        },
+        {
+          "line": 197,
+          "char": 1457881,
+          "raw_char": 1457881,
+          "raw_utf8_byte": 1458326,
+          "inside_replacement": false
+        },
+        {
+          "line": 198,
+          "char": 1457909,
+          "raw_char": 1457909,
+          "raw_utf8_byte": 1458354,
+          "inside_replacement": false
+        },
+        {
+          "line": 199,
+          "char": 1457960,
+          "raw_char": 1457960,
+          "raw_utf8_byte": 1458405,
+          "inside_replacement": false
+        },
+        {
+          "line": 200,
+          "char": 1457988,
+          "raw_char": 1457988,
+          "raw_utf8_byte": 1458433,
+          "inside_replacement": false
+        },
+        {
+          "line": 201,
+          "char": 1458007,
+          "raw_char": 1458007,
+          "raw_utf8_byte": 1458452,
+          "inside_replacement": false
+        },
+        {
+          "line": 202,
+          "char": 1458035,
+          "raw_char": 1458035,
+          "raw_utf8_byte": 1458480,
+          "inside_replacement": false
+        },
+        {
+          "line": 203,
+          "char": 1458072,
+          "raw_char": 1458072,
+          "raw_utf8_byte": 1458517,
+          "inside_replacement": false
+        },
+        {
+          "line": 204,
+          "char": 1458100,
+          "raw_char": 1458100,
+          "raw_utf8_byte": 1458545,
+          "inside_replacement": false
+        },
+        {
+          "line": 205,
+          "char": 1458115,
+          "raw_char": 1458115,
+          "raw_utf8_byte": 1458560,
+          "inside_replacement": false
+        },
+        {
+          "line": 206,
+          "char": 1458119,
+          "raw_char": 1458119,
+          "raw_utf8_byte": 1458564,
+          "inside_replacement": false
+        },
+        {
+          "line": 207,
+          "char": 1458167,
+          "raw_char": 1458167,
+          "raw_utf8_byte": 1458612,
+          "inside_replacement": false
+        },
+        {
+          "line": 208,
+          "char": 1458218,
+          "raw_char": 1458218,
+          "raw_utf8_byte": 1458663,
+          "inside_replacement": false
+        },
+        {
+          "line": 209,
+          "char": 1458279,
+          "raw_char": 1458279,
+          "raw_utf8_byte": 1458724,
+          "inside_replacement": false
+        },
+        {
+          "line": 210,
+          "char": 1458349,
+          "raw_char": 1458349,
+          "raw_utf8_byte": 1458794,
+          "inside_replacement": false
+        },
+        {
+          "line": 211,
+          "char": 1458516,
+          "raw_char": 1458516,
+          "raw_utf8_byte": 1458961,
+          "inside_replacement": false
+        },
+        {
+          "line": 212,
+          "char": 1458939,
+          "raw_char": 1458939,
+          "raw_utf8_byte": 1459384,
+          "inside_replacement": false
+        },
+        {
+          "line": 213,
+          "char": 1459104,
+          "raw_char": 1459104,
+          "raw_utf8_byte": 1459549,
+          "inside_replacement": false
+        },
+        {
+          "line": 214,
+          "char": 1459112,
+          "raw_char": 1459112,
+          "raw_utf8_byte": 1459557,
+          "inside_replacement": false
+        },
+        {
+          "line": 215,
+          "char": 1459118,
+          "raw_char": 1459118,
+          "raw_utf8_byte": 1459563,
+          "inside_replacement": false
+        },
+        {
+          "line": 216,
+          "char": 1459129,
+          "raw_char": 1459129,
+          "raw_utf8_byte": 1459574,
+          "inside_replacement": false
+        },
+        {
+          "line": 217,
+          "char": 1459137,
+          "raw_char": 1459137,
+          "raw_utf8_byte": 1459582,
+          "inside_replacement": false
+        },
+        {
+          "line": 218,
+          "char": 1459141,
+          "raw_char": 1459141,
+          "raw_utf8_byte": 1459586,
+          "inside_replacement": false
+        },
+        {
+          "line": 219,
+          "char": 1459157,
+          "raw_char": 1459157,
+          "raw_utf8_byte": 1459602,
+          "inside_replacement": false
+        },
+        {
+          "line": 220,
+          "char": 1459170,
+          "raw_char": 1459170,
+          "raw_utf8_byte": 1459615,
+          "inside_replacement": false
+        },
+        {
+          "line": 221,
+          "char": 1459185,
+          "raw_char": 1459185,
+          "raw_utf8_byte": 1459630,
+          "inside_replacement": false
+        },
+        {
+          "line": 222,
+          "char": 1459190,
+          "raw_char": 1459190,
+          "raw_utf8_byte": 1459635,
+          "inside_replacement": false
+        },
+        {
+          "line": 223,
+          "char": 1459260,
+          "raw_char": 1459260,
+          "raw_utf8_byte": 1459705,
+          "inside_replacement": false
+        },
+        {
+          "line": 224,
+          "char": 1459268,
+          "raw_char": 1459268,
+          "raw_utf8_byte": 1459713,
+          "inside_replacement": false
+        },
+        {
+          "line": 225,
+          "char": 1459282,
+          "raw_char": 1459282,
+          "raw_utf8_byte": 1459727,
+          "inside_replacement": false
+        },
+        {
+          "line": 226,
+          "char": 1459287,
+          "raw_char": 1459287,
+          "raw_utf8_byte": 1459732,
+          "inside_replacement": false
+        },
+        {
+          "line": 227,
+          "char": 1459310,
+          "raw_char": 1459310,
+          "raw_utf8_byte": 1459755,
+          "inside_replacement": false
+        },
+        {
+          "line": 228,
+          "char": 1459316,
+          "raw_char": 1459316,
+          "raw_utf8_byte": 1459761,
+          "inside_replacement": false
+        },
+        {
+          "line": 229,
+          "char": 1459350,
+          "raw_char": 1459350,
+          "raw_utf8_byte": 1459795,
+          "inside_replacement": false
+        },
+        {
+          "line": 230,
+          "char": 1459382,
+          "raw_char": 1459382,
+          "raw_utf8_byte": 1459827,
+          "inside_replacement": false
+        },
+        {
+          "line": 231,
+          "char": 1459397,
+          "raw_char": 1459397,
+          "raw_utf8_byte": 1459842,
+          "inside_replacement": false
+        },
+        {
+          "line": 232,
+          "char": 1459402,
+          "raw_char": 1459402,
+          "raw_utf8_byte": 1459847,
+          "inside_replacement": false
+        },
+        {
+          "line": 233,
+          "char": 1459423,
+          "raw_char": 1459423,
+          "raw_utf8_byte": 1459868,
+          "inside_replacement": false
+        },
+        {
+          "line": 234,
+          "char": 1459431,
+          "raw_char": 1459431,
+          "raw_utf8_byte": 1459876,
+          "inside_replacement": false
+        },
+        {
+          "line": 235,
+          "char": 1459435,
+          "raw_char": 1459435,
+          "raw_utf8_byte": 1459880,
+          "inside_replacement": false
+        },
+        {
+          "line": 236,
+          "char": 1459470,
+          "raw_char": 1459470,
+          "raw_utf8_byte": 1459915,
+          "inside_replacement": false
+        },
+        {
+          "line": 237,
+          "char": 1459621,
+          "raw_char": 1459621,
+          "raw_utf8_byte": 1460066,
+          "inside_replacement": false
+        },
+        {
+          "line": 238,
+          "char": 1459626,
+          "raw_char": 1459626,
+          "raw_utf8_byte": 1460071,
+          "inside_replacement": false
+        },
+        {
+          "line": 239,
+          "char": 1459627,
+          "raw_char": 1459627,
+          "raw_utf8_byte": 1460072,
+          "inside_replacement": false
+        },
+        {
+          "line": 240,
+          "char": 1459717,
+          "raw_char": 1459717,
+          "raw_utf8_byte": 1460162,
+          "inside_replacement": false
+        },
+        {
+          "line": 241,
+          "char": 1459768,
+          "raw_char": 1459768,
+          "raw_utf8_byte": 1460213,
+          "inside_replacement": false
+        },
+        {
+          "line": 242,
+          "char": 1459781,
+          "raw_char": 1459781,
+          "raw_utf8_byte": 1460226,
+          "inside_replacement": false
+        },
+        {
+          "line": 243,
+          "char": 1459785,
+          "raw_char": 1459785,
+          "raw_utf8_byte": 1460230,
+          "inside_replacement": false
+        },
+        {
+          "line": 244,
+          "char": 1459792,
+          "raw_char": 1459792,
+          "raw_utf8_byte": 1460237,
+          "inside_replacement": false
+        },
+        {
+          "line": 245,
+          "char": 1459849,
+          "raw_char": 1459849,
+          "raw_utf8_byte": 1460294,
+          "inside_replacement": false
+        },
+        {
+          "line": 246,
+          "char": 1459915,
+          "raw_char": 1459915,
+          "raw_utf8_byte": 1460360,
+          "inside_replacement": false
+        },
+        {
+          "line": 247,
+          "char": 1459940,
+          "raw_char": 1459940,
+          "raw_utf8_byte": 1460385,
+          "inside_replacement": false
+        },
+        {
+          "line": 248,
+          "char": 1459951,
+          "raw_char": 1459951,
+          "raw_utf8_byte": 1460396,
+          "inside_replacement": false
+        },
+        {
+          "line": 249,
+          "char": 1459998,
+          "raw_char": 1459998,
+          "raw_utf8_byte": 1460443,
+          "inside_replacement": false
+        },
+        {
+          "line": 250,
+          "char": 1460108,
+          "raw_char": 1460108,
+          "raw_utf8_byte": 1460553,
+          "inside_replacement": false
+        },
+        {
+          "line": 251,
+          "char": 1460295,
+          "raw_char": 1460295,
+          "raw_utf8_byte": 1460740,
+          "inside_replacement": false
+        },
+        {
+          "line": 252,
+          "char": 1460329,
+          "raw_char": 1460329,
+          "raw_utf8_byte": 1460774,
+          "inside_replacement": false
+        },
+        {
+          "line": 253,
+          "char": 1460369,
+          "raw_char": 1460369,
+          "raw_utf8_byte": 1460814,
+          "inside_replacement": false
+        },
+        {
+          "line": 254,
+          "char": 1460381,
+          "raw_char": 1460381,
+          "raw_utf8_byte": 1460826,
+          "inside_replacement": false
+        },
+        {
+          "line": 255,
+          "char": 1460392,
+          "raw_char": 1460392,
+          "raw_utf8_byte": 1460837,
+          "inside_replacement": false
+        },
+        {
+          "line": 256,
+          "char": 1460420,
+          "raw_char": 1460420,
+          "raw_utf8_byte": 1460865,
+          "inside_replacement": false
+        },
+        {
+          "line": 257,
+          "char": 1460499,
+          "raw_char": 1460499,
+          "raw_utf8_byte": 1460944,
+          "inside_replacement": false
+        },
+        {
+          "line": 258,
+          "char": 1460508,
+          "raw_char": 1460508,
+          "raw_utf8_byte": 1460953,
+          "inside_replacement": false
+        },
+        {
+          "line": 259,
+          "char": 1460520,
+          "raw_char": 1460520,
+          "raw_utf8_byte": 1460965,
+          "inside_replacement": false
+        },
+        {
+          "line": 260,
+          "char": 1460542,
+          "raw_char": 1460542,
+          "raw_utf8_byte": 1460987,
+          "inside_replacement": false
+        },
+        {
+          "line": 261,
+          "char": 1460589,
+          "raw_char": 1460589,
+          "raw_utf8_byte": 1461034,
+          "inside_replacement": false
+        },
+        {
+          "line": 262,
+          "char": 1460630,
+          "raw_char": 1460630,
+          "raw_utf8_byte": 1461075,
+          "inside_replacement": false
+        },
+        {
+          "line": 263,
+          "char": 1460809,
+          "raw_char": 1460809,
+          "raw_utf8_byte": 1461254,
+          "inside_replacement": false
+        },
+        {
+          "line": 264,
+          "char": 1460821,
+          "raw_char": 1460821,
+          "raw_utf8_byte": 1461266,
+          "inside_replacement": false
+        },
+        {
+          "line": 265,
+          "char": 1460832,
+          "raw_char": 1460832,
+          "raw_utf8_byte": 1461277,
+          "inside_replacement": false
+        },
+        {
+          "line": 266,
+          "char": 1460850,
+          "raw_char": 1460850,
+          "raw_utf8_byte": 1461295,
+          "inside_replacement": false
+        },
+        {
+          "line": 267,
+          "char": 1460875,
+          "raw_char": 1460875,
+          "raw_utf8_byte": 1461320,
+          "inside_replacement": false
+        },
+        {
+          "line": 268,
+          "char": 1460889,
+          "raw_char": 1460889,
+          "raw_utf8_byte": 1461334,
+          "inside_replacement": false
+        },
+        {
+          "line": 269,
+          "char": 1460900,
+          "raw_char": 1460900,
+          "raw_utf8_byte": 1461345,
+          "inside_replacement": false
+        },
+        {
+          "line": 270,
+          "char": 1460949,
+          "raw_char": 1460949,
+          "raw_utf8_byte": 1461394,
+          "inside_replacement": false
+        },
+        {
+          "line": 271,
+          "char": 1461023,
+          "raw_char": 1461023,
+          "raw_utf8_byte": 1461468,
+          "inside_replacement": false
+        },
+        {
+          "line": 272,
+          "char": 1461164,
+          "raw_char": 1461164,
+          "raw_utf8_byte": 1461609,
+          "inside_replacement": false
+        },
+        {
+          "line": 273,
+          "char": 1461235,
+          "raw_char": 1461235,
+          "raw_utf8_byte": 1461680,
+          "inside_replacement": false
+        },
+        {
+          "line": 274,
+          "char": 1461268,
+          "raw_char": 1461268,
+          "raw_utf8_byte": 1461713,
+          "inside_replacement": false
+        },
+        {
+          "line": 275,
+          "char": 1461323,
+          "raw_char": 1461323,
+          "raw_utf8_byte": 1461768,
+          "inside_replacement": false
+        },
+        {
+          "line": 276,
+          "char": 1461354,
+          "raw_char": 1461354,
+          "raw_utf8_byte": 1461799,
+          "inside_replacement": false
+        },
+        {
+          "line": 277,
+          "char": 1461451,
+          "raw_char": 1461451,
+          "raw_utf8_byte": 1461896,
+          "inside_replacement": false
+        },
+        {
+          "line": 278,
+          "char": 1461554,
+          "raw_char": 1461554,
+          "raw_utf8_byte": 1461999,
+          "inside_replacement": false
+        },
+        {
+          "line": 279,
+          "char": 1461566,
+          "raw_char": 1461566,
+          "raw_utf8_byte": 1462011,
+          "inside_replacement": false
+        },
+        {
+          "line": 280,
+          "char": 1461586,
+          "raw_char": 1461586,
+          "raw_utf8_byte": 1462031,
+          "inside_replacement": false
+        },
+        {
+          "line": 281,
+          "char": 1461698,
+          "raw_char": 1461698,
+          "raw_utf8_byte": 1462143,
+          "inside_replacement": false
+        },
+        {
+          "line": 282,
+          "char": 1461791,
+          "raw_char": 1461791,
+          "raw_utf8_byte": 1462236,
+          "inside_replacement": false
+        },
+        {
+          "line": 283,
+          "char": 1461886,
+          "raw_char": 1461886,
+          "raw_utf8_byte": 1462331,
+          "inside_replacement": false
+        },
+        {
+          "line": 284,
+          "char": 1462046,
+          "raw_char": 1462046,
+          "raw_utf8_byte": 1462491,
+          "inside_replacement": false
+        },
+        {
+          "line": 285,
+          "char": 1462119,
+          "raw_char": 1462119,
+          "raw_utf8_byte": 1462564,
+          "inside_replacement": false
+        },
+        {
+          "line": 286,
+          "char": 1462197,
+          "raw_char": 1462197,
+          "raw_utf8_byte": 1462642,
+          "inside_replacement": false
+        },
+        {
+          "line": 287,
+          "char": 1462239,
+          "raw_char": 1462239,
+          "raw_utf8_byte": 1462684,
+          "inside_replacement": false
+        },
+        {
+          "line": 288,
+          "char": 1462469,
+          "raw_char": 1462469,
+          "raw_utf8_byte": 1462914,
+          "inside_replacement": false
+        },
+        {
+          "line": 289,
+          "char": 1462545,
+          "raw_char": 1462545,
+          "raw_utf8_byte": 1462990,
+          "inside_replacement": false
+        },
+        {
+          "line": 290,
+          "char": 1462615,
+          "raw_char": 1462615,
+          "raw_utf8_byte": 1463060,
+          "inside_replacement": false
+        },
+        {
+          "line": 291,
+          "char": 1462730,
+          "raw_char": 1462730,
+          "raw_utf8_byte": 1463175,
+          "inside_replacement": false
+        },
+        {
+          "line": 292,
+          "char": 1462841,
+          "raw_char": 1462841,
+          "raw_utf8_byte": 1463286,
+          "inside_replacement": false
+        },
+        {
+          "line": 293,
+          "char": 1462864,
+          "raw_char": 1462864,
+          "raw_utf8_byte": 1463309,
+          "inside_replacement": false
+        },
+        {
+          "line": 294,
+          "char": 1463357,
+          "raw_char": 1463357,
+          "raw_utf8_byte": 1463802,
+          "inside_replacement": false
+        },
+        {
+          "line": 295,
+          "char": 1463548,
+          "raw_char": 1463548,
+          "raw_utf8_byte": 1463993,
+          "inside_replacement": false
+        },
+        {
+          "line": 296,
+          "char": 1463734,
+          "raw_char": 1463734,
+          "raw_utf8_byte": 1464179,
+          "inside_replacement": false
+        },
+        {
+          "line": 297,
+          "char": 1463806,
+          "raw_char": 1463806,
+          "raw_utf8_byte": 1464251,
+          "inside_replacement": false
+        },
+        {
+          "line": 298,
+          "char": 1463854,
+          "raw_char": 1463854,
+          "raw_utf8_byte": 1464299,
+          "inside_replacement": false
+        },
+        {
+          "line": 299,
+          "char": 1464141,
+          "raw_char": 1464141,
+          "raw_utf8_byte": 1464586,
+          "inside_replacement": false
+        },
+        {
+          "line": 300,
+          "char": 1464308,
+          "raw_char": 1464308,
+          "raw_utf8_byte": 1464753,
+          "inside_replacement": false
+        },
+        {
+          "line": 301,
+          "char": 1464411,
+          "raw_char": 1464411,
+          "raw_utf8_byte": 1464856,
+          "inside_replacement": false
+        },
+        {
+          "line": 302,
+          "char": 1464429,
+          "raw_char": 1464429,
+          "raw_utf8_byte": 1464874,
+          "inside_replacement": false
+        },
+        {
+          "line": 303,
+          "char": 1464508,
+          "raw_char": 1464508,
+          "raw_utf8_byte": 1464953,
+          "inside_replacement": false
+        },
+        {
+          "line": 304,
+          "char": 1464579,
+          "raw_char": 1464579,
+          "raw_utf8_byte": 1465024,
+          "inside_replacement": false
+        },
+        {
+          "line": 305,
+          "char": 1464611,
+          "raw_char": 1464611,
+          "raw_utf8_byte": 1465056,
+          "inside_replacement": false
+        },
+        {
+          "line": 306,
+          "char": 1464677,
+          "raw_char": 1464677,
+          "raw_utf8_byte": 1465122,
+          "inside_replacement": false
+        },
+        {
+          "line": 307,
+          "char": 1465383,
+          "raw_char": 1465383,
+          "raw_utf8_byte": 1465828,
+          "inside_replacement": false
+        },
+        {
+          "line": 308,
+          "char": 1465580,
+          "raw_char": 1465580,
+          "raw_utf8_byte": 1466025,
+          "inside_replacement": false
+        },
+        {
+          "line": 309,
+          "char": 1465652,
+          "raw_char": 1465652,
+          "raw_utf8_byte": 1466097,
+          "inside_replacement": false
+        },
+        {
+          "line": 310,
+          "char": 1465851,
+          "raw_char": 1465851,
+          "raw_utf8_byte": 1466296,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/guard-dog.txt",
+      "source": "D",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "sha256": "d8d762ab5009549a33a7b0b5a903cc45c2c3cfecc9b965a5b7aa54d97f4fdd95",
+      "start": 1173200,
+      "end": 1179000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 1173200,
+          "raw_char": 1173200,
+          "raw_utf8_byte": 1173635,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 1173283,
+          "raw_char": 1173283,
+          "raw_utf8_byte": 1173718,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 1173694,
+          "raw_char": 1173694,
+          "raw_utf8_byte": 1174129,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 1175982,
+          "raw_char": 1175982,
+          "raw_utf8_byte": 1176417,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 1176038,
+          "raw_char": 1176038,
+          "raw_utf8_byte": 1176473,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 1176101,
+          "raw_char": 1176101,
+          "raw_utf8_byte": 1176536,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 1176138,
+          "raw_char": 1176138,
+          "raw_utf8_byte": 1176573,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 1176209,
+          "raw_char": 1176209,
+          "raw_utf8_byte": 1176644,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 1176349,
+          "raw_char": 1176349,
+          "raw_utf8_byte": 1176784,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 1176368,
+          "raw_char": 1176368,
+          "raw_utf8_byte": 1176803,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 1176414,
+          "raw_char": 1176414,
+          "raw_utf8_byte": 1176849,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 1176853,
+          "raw_char": 1176853,
+          "raw_utf8_byte": 1177288,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 1177497,
+          "raw_char": 1177497,
+          "raw_utf8_byte": 1177932,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 1177503,
+          "raw_char": 1177503,
+          "raw_utf8_byte": 1177938,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 1177525,
+          "raw_char": 1177525,
+          "raw_utf8_byte": 1177960,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 1177531,
+          "raw_char": 1177531,
+          "raw_utf8_byte": 1177966,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 1177554,
+          "raw_char": 1177554,
+          "raw_utf8_byte": 1177989,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 1177560,
+          "raw_char": 1177560,
+          "raw_utf8_byte": 1177995,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 1177582,
+          "raw_char": 1177582,
+          "raw_utf8_byte": 1178017,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 1177588,
+          "raw_char": 1177588,
+          "raw_utf8_byte": 1178023,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 1177611,
+          "raw_char": 1177611,
+          "raw_utf8_byte": 1178046,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 1177617,
+          "raw_char": 1177617,
+          "raw_utf8_byte": 1178052,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 1177639,
+          "raw_char": 1177639,
+          "raw_utf8_byte": 1178074,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 1177645,
+          "raw_char": 1177645,
+          "raw_utf8_byte": 1178080,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 1177755,
+          "raw_char": 1177755,
+          "raw_utf8_byte": 1178190,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 1177761,
+          "raw_char": 1177761,
+          "raw_utf8_byte": 1178196,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 1177802,
+          "raw_char": 1177802,
+          "raw_utf8_byte": 1178237,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 1177808,
+          "raw_char": 1177808,
+          "raw_utf8_byte": 1178243,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 1177850,
+          "raw_char": 1177850,
+          "raw_utf8_byte": 1178285,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 1177856,
+          "raw_char": 1177856,
+          "raw_utf8_byte": 1178291,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 1177897,
+          "raw_char": 1177897,
+          "raw_utf8_byte": 1178332,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 1177903,
+          "raw_char": 1177903,
+          "raw_utf8_byte": 1178338,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 1177945,
+          "raw_char": 1177945,
+          "raw_utf8_byte": 1178380,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 1177951,
+          "raw_char": 1177951,
+          "raw_utf8_byte": 1178386,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 1177992,
+          "raw_char": 1177992,
+          "raw_utf8_byte": 1178427,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 1177998,
+          "raw_char": 1177998,
+          "raw_utf8_byte": 1178433,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 1178240,
+          "raw_char": 1178240,
+          "raw_utf8_byte": 1178675,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 1178329,
+          "raw_char": 1178329,
+          "raw_utf8_byte": 1178764,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 1178367,
+          "raw_char": 1178367,
+          "raw_utf8_byte": 1178802,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 1178626,
+          "raw_char": 1178626,
+          "raw_utf8_byte": 1179061,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 1178859,
+          "raw_char": 1178859,
+          "raw_utf8_byte": 1179294,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 1178897,
+          "raw_char": 1178897,
+          "raw_utf8_byte": 1179332,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/model-map.txt",
+      "source": "S",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "sha256": "fc9f32c32600d1bf00817e541dec82364e9fa5c556e68b57dac2b85571ff37c9",
+      "start": 416500,
+      "end": 422000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 416500,
+          "raw_char": 481406,
+          "raw_utf8_byte": 481406,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 416658,
+          "raw_char": 481596,
+          "raw_utf8_byte": 481596,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 416718,
+          "raw_char": 481671,
+          "raw_utf8_byte": 481671,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 416812,
+          "raw_char": 481787,
+          "raw_utf8_byte": 481787,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 416863,
+          "raw_char": 481853,
+          "raw_utf8_byte": 481853,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 416903,
+          "raw_char": 481900,
+          "raw_utf8_byte": 481900,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 416921,
+          "raw_char": 481918,
+          "raw_utf8_byte": 481918,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 417004,
+          "raw_char": 482001,
+          "raw_utf8_byte": 482001,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 417080,
+          "raw_char": 482077,
+          "raw_utf8_byte": 482077,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 417274,
+          "raw_char": 482286,
+          "raw_utf8_byte": 482286,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 417672,
+          "raw_char": 482755,
+          "raw_utf8_byte": 482755,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 417737,
+          "raw_char": 482820,
+          "raw_utf8_byte": 482820,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 418225,
+          "raw_char": 483425,
+          "raw_utf8_byte": 483425,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 418243,
+          "raw_char": 483450,
+          "raw_utf8_byte": 483450,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 418246,
+          "raw_char": 483453,
+          "raw_utf8_byte": 483453,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 418284,
+          "raw_char": 483501,
+          "raw_utf8_byte": 483501,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 418302,
+          "raw_char": 483526,
+          "raw_utf8_byte": 483526,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 418419,
+          "raw_char": 483672,
+          "raw_utf8_byte": 483672,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 418514,
+          "raw_char": 483783,
+          "raw_utf8_byte": 483783,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 418536,
+          "raw_char": 483805,
+          "raw_utf8_byte": 483805,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 418566,
+          "raw_char": 483844,
+          "raw_utf8_byte": 483844,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 418621,
+          "raw_char": 483899,
+          "raw_utf8_byte": 483899,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 418713,
+          "raw_char": 484023,
+          "raw_utf8_byte": 484023,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 418757,
+          "raw_char": 484077,
+          "raw_utf8_byte": 484077,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 418798,
+          "raw_char": 484140,
+          "raw_utf8_byte": 484140,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 418839,
+          "raw_char": 484188,
+          "raw_utf8_byte": 484188,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 418869,
+          "raw_char": 484226,
+          "raw_utf8_byte": 484226,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 418969,
+          "raw_char": 484355,
+          "raw_utf8_byte": 484355,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 419157,
+          "raw_char": 484593,
+          "raw_utf8_byte": 484593,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 419195,
+          "raw_char": 484638,
+          "raw_utf8_byte": 484638,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 419326,
+          "raw_char": 484784,
+          "raw_utf8_byte": 484784,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 419787,
+          "raw_char": 485356,
+          "raw_utf8_byte": 485356,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 419839,
+          "raw_char": 485425,
+          "raw_utf8_byte": 485425,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 419974,
+          "raw_char": 485600,
+          "raw_utf8_byte": 485600,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 420095,
+          "raw_char": 485757,
+          "raw_utf8_byte": 485757,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 420144,
+          "raw_char": 485816,
+          "raw_utf8_byte": 485816,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 420160,
+          "raw_char": 485832,
+          "raw_utf8_byte": 485832,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 420220,
+          "raw_char": 485892,
+          "raw_utf8_byte": 485892,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 420325,
+          "raw_char": 486002,
+          "raw_utf8_byte": 486002,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 420337,
+          "raw_char": 486014,
+          "raw_utf8_byte": 486014,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 420388,
+          "raw_char": 486065,
+          "raw_utf8_byte": 486065,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 420422,
+          "raw_char": 486106,
+          "raw_utf8_byte": 486106,
+          "inside_replacement": false
+        },
+        {
+          "line": 44,
+          "char": 420486,
+          "raw_char": 486176,
+          "raw_utf8_byte": 486176,
+          "inside_replacement": false
+        },
+        {
+          "line": 45,
+          "char": 420544,
+          "raw_char": 486258,
+          "raw_utf8_byte": 486258,
+          "inside_replacement": false
+        },
+        {
+          "line": 46,
+          "char": 420600,
+          "raw_char": 486327,
+          "raw_utf8_byte": 486327,
+          "inside_replacement": false
+        },
+        {
+          "line": 47,
+          "char": 420864,
+          "raw_char": 486591,
+          "raw_utf8_byte": 486591,
+          "inside_replacement": false
+        },
+        {
+          "line": 48,
+          "char": 420986,
+          "raw_char": 486731,
+          "raw_utf8_byte": 486731,
+          "inside_replacement": false
+        },
+        {
+          "line": 49,
+          "char": 421218,
+          "raw_char": 487009,
+          "raw_utf8_byte": 487009,
+          "inside_replacement": false
+        },
+        {
+          "line": 50,
+          "char": 421266,
+          "raw_char": 487073,
+          "raw_utf8_byte": 487073,
+          "inside_replacement": false
+        },
+        {
+          "line": 51,
+          "char": 421330,
+          "raw_char": 487151,
+          "raw_utf8_byte": 487151,
+          "inside_replacement": false
+        },
+        {
+          "line": 52,
+          "char": 421364,
+          "raw_char": 487194,
+          "raw_utf8_byte": 487194,
+          "inside_replacement": false
+        },
+        {
+          "line": 53,
+          "char": 421369,
+          "raw_char": 487199,
+          "raw_utf8_byte": 487199,
+          "inside_replacement": false
+        },
+        {
+          "line": 54,
+          "char": 421381,
+          "raw_char": 487211,
+          "raw_utf8_byte": 487211,
+          "inside_replacement": false
+        },
+        {
+          "line": 55,
+          "char": 421424,
+          "raw_char": 487254,
+          "raw_utf8_byte": 487254,
+          "inside_replacement": false
+        },
+        {
+          "line": 56,
+          "char": 421543,
+          "raw_char": 487402,
+          "raw_utf8_byte": 487402,
+          "inside_replacement": false
+        },
+        {
+          "line": 57,
+          "char": 421608,
+          "raw_char": 487473,
+          "raw_utf8_byte": 487473,
+          "inside_replacement": false
+        },
+        {
+          "line": 58,
+          "char": 421832,
+          "raw_char": 487733,
+          "raw_utf8_byte": 487733,
+          "inside_replacement": false
+        },
+        {
+          "line": 59,
+          "char": 421958,
+          "raw_char": 487868,
+          "raw_utf8_byte": 487868,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/model-parser.txt",
+      "source": "D",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "sha256": "256fd285dcad06664ef5ed43256daee38bd5609446afa91015a1b468acdd0ee0",
+      "start": 633350,
+      "end": 638470,
+      "lines": [
+        {
+          "line": 2,
+          "char": 633350,
+          "raw_char": 633350,
+          "raw_utf8_byte": 633362,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 633557,
+          "raw_char": 633557,
+          "raw_utf8_byte": 633569,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 633573,
+          "raw_char": 633573,
+          "raw_utf8_byte": 633585,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 633857,
+          "raw_char": 633857,
+          "raw_utf8_byte": 633869,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 633895,
+          "raw_char": 633895,
+          "raw_utf8_byte": 633907,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 634093,
+          "raw_char": 634093,
+          "raw_utf8_byte": 634105,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 634160,
+          "raw_char": 634160,
+          "raw_utf8_byte": 634172,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 634255,
+          "raw_char": 634255,
+          "raw_utf8_byte": 634267,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 634286,
+          "raw_char": 634286,
+          "raw_utf8_byte": 634298,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 634316,
+          "raw_char": 634316,
+          "raw_utf8_byte": 634328,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 634322,
+          "raw_char": 634322,
+          "raw_utf8_byte": 634334,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 634438,
+          "raw_char": 634438,
+          "raw_utf8_byte": 634450,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 634444,
+          "raw_char": 634444,
+          "raw_utf8_byte": 634456,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 634482,
+          "raw_char": 634482,
+          "raw_utf8_byte": 634494,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 634515,
+          "raw_char": 634515,
+          "raw_utf8_byte": 634527,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 634521,
+          "raw_char": 634521,
+          "raw_utf8_byte": 634533,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 634562,
+          "raw_char": 634562,
+          "raw_utf8_byte": 634574,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 634575,
+          "raw_char": 634575,
+          "raw_utf8_byte": 634587,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 634581,
+          "raw_char": 634581,
+          "raw_utf8_byte": 634593,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 634685,
+          "raw_char": 634685,
+          "raw_utf8_byte": 634697,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 634787,
+          "raw_char": 634787,
+          "raw_utf8_byte": 634799,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 634810,
+          "raw_char": 634810,
+          "raw_utf8_byte": 634822,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 634947,
+          "raw_char": 634947,
+          "raw_utf8_byte": 634959,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 635104,
+          "raw_char": 635104,
+          "raw_utf8_byte": 635116,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 635221,
+          "raw_char": 635221,
+          "raw_utf8_byte": 635233,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 635244,
+          "raw_char": 635244,
+          "raw_utf8_byte": 635256,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 635381,
+          "raw_char": 635381,
+          "raw_utf8_byte": 635393,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 635402,
+          "raw_char": 635402,
+          "raw_utf8_byte": 635414,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 635510,
+          "raw_char": 635510,
+          "raw_utf8_byte": 635522,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 635521,
+          "raw_char": 635521,
+          "raw_utf8_byte": 635533,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 635579,
+          "raw_char": 635579,
+          "raw_utf8_byte": 635591,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 635683,
+          "raw_char": 635683,
+          "raw_utf8_byte": 635695,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 635804,
+          "raw_char": 635804,
+          "raw_utf8_byte": 635816,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 635840,
+          "raw_char": 635840,
+          "raw_utf8_byte": 635852,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 635865,
+          "raw_char": 635865,
+          "raw_utf8_byte": 635877,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 635881,
+          "raw_char": 635881,
+          "raw_utf8_byte": 635893,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 635897,
+          "raw_char": 635897,
+          "raw_utf8_byte": 635909,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 636041,
+          "raw_char": 636041,
+          "raw_utf8_byte": 636053,
+          "inside_replacement": false
+        },
+        {
+          "line": 40,
+          "char": 636344,
+          "raw_char": 636344,
+          "raw_utf8_byte": 636356,
+          "inside_replacement": false
+        },
+        {
+          "line": 41,
+          "char": 636511,
+          "raw_char": 636511,
+          "raw_utf8_byte": 636523,
+          "inside_replacement": false
+        },
+        {
+          "line": 42,
+          "char": 636553,
+          "raw_char": 636553,
+          "raw_utf8_byte": 636565,
+          "inside_replacement": false
+        },
+        {
+          "line": 43,
+          "char": 637199,
+          "raw_char": 637199,
+          "raw_utf8_byte": 637211,
+          "inside_replacement": false
+        },
+        {
+          "line": 44,
+          "char": 637211,
+          "raw_char": 637211,
+          "raw_utf8_byte": 637223,
+          "inside_replacement": false
+        },
+        {
+          "line": 45,
+          "char": 637215,
+          "raw_char": 637215,
+          "raw_utf8_byte": 637227,
+          "inside_replacement": false
+        },
+        {
+          "line": 46,
+          "char": 637241,
+          "raw_char": 637241,
+          "raw_utf8_byte": 637253,
+          "inside_replacement": false
+        },
+        {
+          "line": 47,
+          "char": 637730,
+          "raw_char": 637730,
+          "raw_utf8_byte": 637742,
+          "inside_replacement": false
+        },
+        {
+          "line": 48,
+          "char": 637778,
+          "raw_char": 637778,
+          "raw_utf8_byte": 637790,
+          "inside_replacement": false
+        },
+        {
+          "line": 49,
+          "char": 637789,
+          "raw_char": 637789,
+          "raw_utf8_byte": 637801,
+          "inside_replacement": false
+        },
+        {
+          "line": 50,
+          "char": 637876,
+          "raw_char": 637876,
+          "raw_utf8_byte": 637888,
+          "inside_replacement": false
+        },
+        {
+          "line": 51,
+          "char": 637921,
+          "raw_char": 637921,
+          "raw_utf8_byte": 637933,
+          "inside_replacement": false
+        },
+        {
+          "line": 52,
+          "char": 637951,
+          "raw_char": 637951,
+          "raw_utf8_byte": 637963,
+          "inside_replacement": false
+        },
+        {
+          "line": 53,
+          "char": 638154,
+          "raw_char": 638154,
+          "raw_utf8_byte": 638166,
+          "inside_replacement": false
+        },
+        {
+          "line": 54,
+          "char": 638209,
+          "raw_char": 638209,
+          "raw_utf8_byte": 638221,
+          "inside_replacement": false
+        },
+        {
+          "line": 55,
+          "char": 638297,
+          "raw_char": 638297,
+          "raw_utf8_byte": 638309,
+          "inside_replacement": false
+        },
+        {
+          "line": 56,
+          "char": 638328,
+          "raw_char": 638328,
+          "raw_utf8_byte": 638340,
+          "inside_replacement": false
+        },
+        {
+          "line": 57,
+          "char": 638387,
+          "raw_char": 638387,
+          "raw_utf8_byte": 638399,
+          "inside_replacement": false
+        }
+      ]
+    },
+    {
+      "path": "evidence/r4/ui-helper.txt",
+      "source": "S",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "sha256": "4bb378c8b4582031ea600941572c76fce90b0e5696eb0a7d47b882ef27687c94",
+      "start": 461000,
+      "end": 465000,
+      "lines": [
+        {
+          "line": 2,
+          "char": 461000,
+          "raw_char": 534406,
+          "raw_utf8_byte": 534407,
+          "inside_replacement": false
+        },
+        {
+          "line": 3,
+          "char": 461114,
+          "raw_char": 534520,
+          "raw_utf8_byte": 534521,
+          "inside_replacement": false
+        },
+        {
+          "line": 4,
+          "char": 461304,
+          "raw_char": 534726,
+          "raw_utf8_byte": 534727,
+          "inside_replacement": false
+        },
+        {
+          "line": 5,
+          "char": 461359,
+          "raw_char": 534781,
+          "raw_utf8_byte": 534782,
+          "inside_replacement": false
+        },
+        {
+          "line": 6,
+          "char": 461385,
+          "raw_char": 534807,
+          "raw_utf8_byte": 534808,
+          "inside_replacement": false
+        },
+        {
+          "line": 7,
+          "char": 461442,
+          "raw_char": 534864,
+          "raw_utf8_byte": 534865,
+          "inside_replacement": false
+        },
+        {
+          "line": 8,
+          "char": 461460,
+          "raw_char": 534882,
+          "raw_utf8_byte": 534883,
+          "inside_replacement": false
+        },
+        {
+          "line": 9,
+          "char": 461489,
+          "raw_char": 534911,
+          "raw_utf8_byte": 534912,
+          "inside_replacement": false
+        },
+        {
+          "line": 10,
+          "char": 461555,
+          "raw_char": 534977,
+          "raw_utf8_byte": 534978,
+          "inside_replacement": false
+        },
+        {
+          "line": 11,
+          "char": 461595,
+          "raw_char": 535027,
+          "raw_utf8_byte": 535028,
+          "inside_replacement": false
+        },
+        {
+          "line": 12,
+          "char": 461700,
+          "raw_char": 535144,
+          "raw_utf8_byte": 535145,
+          "inside_replacement": false
+        },
+        {
+          "line": 13,
+          "char": 461788,
+          "raw_char": 535240,
+          "raw_utf8_byte": 535241,
+          "inside_replacement": false
+        },
+        {
+          "line": 14,
+          "char": 461871,
+          "raw_char": 535341,
+          "raw_utf8_byte": 535342,
+          "inside_replacement": false
+        },
+        {
+          "line": 15,
+          "char": 461923,
+          "raw_char": 535404,
+          "raw_utf8_byte": 535405,
+          "inside_replacement": false
+        },
+        {
+          "line": 16,
+          "char": 461941,
+          "raw_char": 535422,
+          "raw_utf8_byte": 535423,
+          "inside_replacement": false
+        },
+        {
+          "line": 17,
+          "char": 461998,
+          "raw_char": 535479,
+          "raw_utf8_byte": 535480,
+          "inside_replacement": false
+        },
+        {
+          "line": 18,
+          "char": 462020,
+          "raw_char": 535501,
+          "raw_utf8_byte": 535502,
+          "inside_replacement": false
+        },
+        {
+          "line": 19,
+          "char": 462050,
+          "raw_char": 535540,
+          "raw_utf8_byte": 535541,
+          "inside_replacement": false
+        },
+        {
+          "line": 20,
+          "char": 462128,
+          "raw_char": 535618,
+          "raw_utf8_byte": 535619,
+          "inside_replacement": false
+        },
+        {
+          "line": 21,
+          "char": 462259,
+          "raw_char": 535756,
+          "raw_utf8_byte": 535757,
+          "inside_replacement": false
+        },
+        {
+          "line": 22,
+          "char": 462483,
+          "raw_char": 536009,
+          "raw_utf8_byte": 536010,
+          "inside_replacement": false
+        },
+        {
+          "line": 23,
+          "char": 462592,
+          "raw_char": 536151,
+          "raw_utf8_byte": 536152,
+          "inside_replacement": false
+        },
+        {
+          "line": 24,
+          "char": 462595,
+          "raw_char": 536154,
+          "raw_utf8_byte": 536155,
+          "inside_replacement": false
+        },
+        {
+          "line": 25,
+          "char": 462613,
+          "raw_char": 536172,
+          "raw_utf8_byte": 536173,
+          "inside_replacement": false
+        },
+        {
+          "line": 26,
+          "char": 462858,
+          "raw_char": 536417,
+          "raw_utf8_byte": 536418,
+          "inside_replacement": false
+        },
+        {
+          "line": 27,
+          "char": 462927,
+          "raw_char": 536496,
+          "raw_utf8_byte": 536497,
+          "inside_replacement": false
+        },
+        {
+          "line": 28,
+          "char": 463009,
+          "raw_char": 536600,
+          "raw_utf8_byte": 536601,
+          "inside_replacement": false
+        },
+        {
+          "line": 29,
+          "char": 463251,
+          "raw_char": 536858,
+          "raw_utf8_byte": 536859,
+          "inside_replacement": false
+        },
+        {
+          "line": 30,
+          "char": 463313,
+          "raw_char": 536934,
+          "raw_utf8_byte": 536935,
+          "inside_replacement": false
+        },
+        {
+          "line": 31,
+          "char": 463409,
+          "raw_char": 537030,
+          "raw_utf8_byte": 537031,
+          "inside_replacement": false
+        },
+        {
+          "line": 32,
+          "char": 463643,
+          "raw_char": 537304,
+          "raw_utf8_byte": 537305,
+          "inside_replacement": false
+        },
+        {
+          "line": 33,
+          "char": 464032,
+          "raw_char": 537755,
+          "raw_utf8_byte": 537756,
+          "inside_replacement": false
+        },
+        {
+          "line": 34,
+          "char": 464218,
+          "raw_char": 537959,
+          "raw_utf8_byte": 537960,
+          "inside_replacement": false
+        },
+        {
+          "line": 35,
+          "char": 464317,
+          "raw_char": 538064,
+          "raw_utf8_byte": 538065,
+          "inside_replacement": false
+        },
+        {
+          "line": 36,
+          "char": 464391,
+          "raw_char": 538138,
+          "raw_utf8_byte": 538139,
+          "inside_replacement": false
+        },
+        {
+          "line": 37,
+          "char": 464463,
+          "raw_char": 538217,
+          "raw_utf8_byte": 538218,
+          "inside_replacement": false
+        },
+        {
+          "line": 38,
+          "char": 464481,
+          "raw_char": 538235,
+          "raw_utf8_byte": 538236,
+          "inside_replacement": false
+        },
+        {
+          "line": 39,
+          "char": 464745,
+          "raw_char": 538542,
+          "raw_utf8_byte": 538543,
+          "inside_replacement": false
+        }
+      ]
+    }
+  ]
+}

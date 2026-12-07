@@ -1,0 +1,145 @@
+{
+  "scope": "独立候选开发设计，不是原包已实现配置/事件",
+  "items": [
+    {
+      "id": "EV1",
+      "name": "host_exposure",
+      "owner": "宿主",
+      "trigger": "可见磁贴曝光",
+      "dedupe": "exposureId",
+      "fields": "仅正式宿主提供，不以iframe加载推算",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV2",
+      "name": "cold_start",
+      "owner": "入口",
+      "trigger": "新会话启动",
+      "dedupe": "sessionId",
+      "fields": "cacheState/startMode",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV3",
+      "name": "load_ready",
+      "owner": "资源/界面",
+      "trigger": "可交互首屏",
+      "dedupe": "sessionId",
+      "fields": "非全部资源完成",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV4",
+      "name": "first_action",
+      "owner": "输入",
+      "trigger": "首个接受的真实输入",
+      "dedupe": "sessionId",
+      "fields": "inputType，非程序回调",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV5",
+      "name": "tutorial_step",
+      "owner": "教程",
+      "trigger": "提示/接受动作/完成",
+      "dedupe": "sessionId+stepId+phase",
+      "fields": "stepId/phase",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV6",
+      "name": "run_start",
+      "owner": "Game",
+      "trigger": "新局RUNNING",
+      "dedupe": "runId",
+      "fields": "intro/resume不重复新局",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV7",
+      "name": "run_end",
+      "owner": "结算",
+      "trigger": "失败且最终结算提交",
+      "dedupe": "runId",
+      "fields": "distance/score/coins/durationActive",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV8",
+      "name": "restart",
+      "owner": "导航",
+      "trigger": "新局由再来一次进入",
+      "dedupe": "newRunId",
+      "fields": "previousRunId",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV9",
+      "name": "return_session",
+      "owner": "入口",
+      "trigger": "已存在本地进度后回访",
+      "dedupe": "sessionId",
+      "fields": "不是D1留存最终值",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV10",
+      "name": "ad_request",
+      "owner": "适配器",
+      "trigger": "用户接受奖励或合法插屏时机",
+      "dedupe": "requestId",
+      "fields": "placement/format",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV11",
+      "name": "ad_outcome",
+      "owner": "适配器",
+      "trigger": "完成/取消/错误/超时/无填充",
+      "dedupe": "requestId",
+      "fields": "outcome/providerCode",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV12",
+      "name": "reward_commit",
+      "owner": "存档owner",
+      "trigger": "奖励实际durable提交",
+      "dedupe": "receiptId",
+      "fields": "requestId/rewardType/amount/saveVersion",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV13",
+      "name": "config_activate",
+      "owner": "配置owner",
+      "trigger": "稳定边界生效",
+      "dedupe": "activationId",
+      "fields": "configVersion/resourceVersion",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "EV14",
+      "name": "error",
+      "owner": "对应owner",
+      "trigger": "加载/存储/SDK功能错误",
+      "dedupe": "errorId",
+      "fields": "module/code/retryable，不采原始个人数据",
+      "common": "countrySource/country/locale/deviceTier/networkClass/buildVersion/configVersion/resourceVersion/sessionId；可未知",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    }
+  ]
+}

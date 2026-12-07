@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const output = path.resolve(process.env.OUTPUT_DIR || 'logs/workflow-autonomy')
 const liveReads = process.env.USE_LIVE_READS === '1'
 await fs.mkdir(output, { recursive: true })
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
 page.setDefaultTimeout(12000)
 const errors = [], creations = [], unexpectedWrites = []

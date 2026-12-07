@@ -1,0 +1,8 @@
+import fs from 'node:fs';
+const F=fs.readFileSync('evidence/index.folded.txt','utf8'),D=fs.readFileSync('reference-inputs/js/dependencies.bundle.js','utf8');const terms=['queueChunk','removeChunk','removeObstacles','class _0x','speedStart','speedEnd','speedDuration','blockSize','useHalfFPS','textureQuality','resolution','onHit','onCrash','onSwipe','onDoubleTap','stumble','score','getSpeed','chunkNames'];
+let summary=[];for(const term of terms.filter(t=>t!=='class _0x')){let p=-1,n=0;while((p=F.indexOf(term,p+1))>=0){if(p<430000&&term!=='useHalfFPS'&&term!=='resolution'&&term!=='textureQuality')continue;if(n++>=8)break;const start=F.lastIndexOf('class ',p);summary.push({term,char_offset:p,owner_candidate:F.slice(start,start+75),snippet:F.slice(Math.max(0,p-100),p+1000)});}}
+fs.writeFileSync('evidence/runtime-memory/owner-focus.json',JSON.stringify(summary,null,2));
+const find=['queueChunk','removeObstacles','"pools"','"pool"][','"score"]=','"speed"=','"speedStart"','"useHalfFPS"','"textureQuality"'];
+for(const term of find){const p=F.indexOf(term,term==='queueChunk'?600000:430000);if(p<0)continue;const a=F.lastIndexOf('class ',p),b=F.indexOf('class ',a+6);const name=F.slice(a,a+45).match(/class (\w+)/)?.[1];if(name)fs.writeFileSync('evidence/runtime-memory/owner-'+name+'.txt',F.slice(a,b<0?a+15000:b).replaceAll(';',';\n').replaceAll('}[','}\n['));}
+let dtext='';for(const term of ['GC_MAX_IDLE:','GC_MAX_CHECK_COUNT:','class ResourceManager','class Pool','class ObjectPool','class Skeleton','drawElements','boneMatrices']){let p=D.indexOf(term);if(p>=0)dtext+=`\n${term} D char ${p}\n${D.slice(Math.max(0,p-150),p+1600)}\n`;}
+fs.writeFileSync('evidence/runtime-memory/dependency-focus.txt',dtext);console.log('精确owner候选与依赖证据生成');

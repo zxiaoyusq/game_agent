@@ -152,6 +152,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         payload = json.loads(request.content)
         self.assertEqual(payload["model"], MODEL_ID)
         self.assertFalse(payload.get("stream", False))
+        self.assertTrue({"max_tokens", "max_completion_tokens", "max_output_tokens"}.isdisjoint(payload))
         self.requests.append(payload)
         return self.response_handler(payload)
 
@@ -209,6 +210,35 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(requests), 1)
         self.assertEqual(response.tool_calls[0]["args"], {"status": "ok"})
         self.assert_no_codex_fallback()
+
+    async def test_claude_uses_native_output_limit_and_preserves_tool_calls(self):
+        """检查真实 Claude SDK 请求，防止重新使用截断长报告的 4096 默认值。"""
+        def respond(request):
+            self.assertEqual(request.url.path, "/v1/messages")
+            self.assertEqual(request.headers["x-api-key"], TEST_KEY)
+            payload = json.loads(request.content)
+            self.assertEqual(payload["model"], "claude-opus-5-5-20260820")
+            self.assertEqual(payload["max_tokens"], 128_000)
+            self.assertEqual(payload["tools"][0]["name"], "report_status")
+            return httpx.Response(200, json={
+                "id": "msg-workflow-test", "type": "message", "role": "assistant",
+                "model": "claude-opus-5-5", "stop_reason": "tool_use", "stop_sequence": None,
+                "content": [{"type": "tool_use", "id": "status-ok", "name": "report_status",
+                             "input": {"status": "ok"}}],
+                "usage": {"input_tokens": 10, "output_tokens": 5000},
+            })
+
+        tool = {"name": "report_status", "description": "报告状态", "parameters": {
+            "type": "object", "properties": {"status": {"type": "string"}}, "required": ["status"],
+        }}
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+            with patch.object(model_runtime, "get_chat_model", llm.get_chat_model), \
+                 patch.object(llm, "get_llm_base_url", return_value="https://workflow-test.invalid"), \
+                 patch("langchain_anthropic.chat_models._get_default_async_httpx_client", return_value=client):
+                model = model_runtime.create_api_model("claude-opus-5-5")
+                response = await model.bind_tools([tool]).ainvoke("报告检查状态")
+        self.assertEqual(response.tool_calls[0]["args"], {"status": "ok"})
+        self.assertEqual(response.usage_metadata["output_tokens"], 5000)
 
     async def test_responses_replays_tools_without_remote_resource_item_ids(self):
         """跨资源网关拒绝旧item引用；完整参数、call_id和本地文件证据必须仍成立。"""

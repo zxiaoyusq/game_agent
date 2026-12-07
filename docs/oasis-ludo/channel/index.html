@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" style="height: 100%">
+<head>
+  <meta charset="UTF-8">
+  <title>Oasis Ludo</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta name="keywords" content="ludo, dice board game, oasis trade routes, caravan tokens, safe squares, local multiplayer, computer opponent">
+  <meta name="description" content="Portrait Ludo game themed around oasis trade routes. Roll dice, move caravan tokens, use safe squares, and send rivals back to camp against the computer or friends on one screen.">
+  <link rel="icon" href="./game/favicon.ico">
+  <link rel="apple-touch-icon" href="./game/app-icon.png">
+  <style>
+    * { margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    .game { flex: 1; min-height: 0; display: grid; justify-items: center; background: #10264a; }
+    .game iframe { display: block; border: 0; width: 100%; height: 100%; }
+    .game iframe[aria-busy="true"] { pointer-events: none; }
+    .foot { flex: 0 0 50px; width: 100%; text-align: center; background: white; }
+    .foot ins { display: inline-block; width: 100%; height: 50px; }
+    #trouble { position: fixed; top: 0; left: 0; }
+    @media (orientation: landscape) {
+      .game iframe { max-width: calc(54vh - 27px); }
+      body.no-banner .game iframe { max-width: 54vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <iframe id="iframe" name="caravan-game" title="Oasis Ludo" allow="autoplay; fullscreen" allowfullscreen
+      oncontextmenu="event.preventDefault()"></iframe>
+  </div>
+  <div class="foot">
+    <ins class="adsbygoogle" data-ad-client="ca-pub-3214612466403714" data-ad-slot="4976762373"></ins>
+  </div>
+  <button id="trouble" hidden>nextAd</button>
+  <script src="./channel-host.js"></script>
+  <script>
+    // 这些是本次 Oasis Ludo 模板的配置。测试开关按正式包要求保持注释。
+    const channelHost = createOasisChannel(function (sdk, onConfigured) {
+      return sdk.init(5027498, "", "", "", "", {
+        ga: { id: "G-L2NLPJNTLS" },
+        adsence: {
+          client: "ca-pub-3214612466403714",
+          "data-ad-frequency-hint": "45s",
+          // "data-adbreak-test": "on",
+          "data-ad-channel": "8536733430",
+          callback: onConfigured
+        }
+      });
+    });
+  </script>
+  <script async src="https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js"
+    onload="channelHost.sdkLoaded()" onerror="channelHost.sdkFailed()"></script>
+</body>
+</html>

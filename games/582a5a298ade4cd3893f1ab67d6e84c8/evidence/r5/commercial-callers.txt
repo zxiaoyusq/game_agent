@@ -1,0 +1,10 @@
+S UTF16 char[426250,427400) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+tery-bo'+'x'}]}),_0x1fffb9["prizesPane"+'l']["open"]("mini-myste"+"ry-box");
+},0x3e8);
+}async["toAwards"](){const _0x8dab23=_0x9410d8;
+this["resetUi"](),this["idleGame"](),_0x1fffb9["showLoadin"+"gMessage"](),await _0x1fffb9["loader"]["loadAllIdl"+"eCharacter"+'s'](),_0x1fffb9["hideLoadin"+"gMessage"](),_0x1fffb9["mePanel"]["open"](),_0x1fffb9["mePanel"]["setSection"]('awards'),this["opened"]=_0x1fffb9["mePanel"];
+}async["toGame"](){const _0x22b152=_0x9410d8;
+this["resetUi"](),_0x1fffb9["showLoadin"+"gMessage"](),await _0x1fffb9["loader"]["loadSelect"+'edFullChar'+'acter'](),_0x1fffb9["hideLoadin"+"gMessage"](),this["firstRun"]||await _0x34f114['a']["SDK"]["commercial"+'Break'](!0x0),_0x1fffb9["resources"]['manager']["areManifes"+'tsLoaded'](["game-basic"])?this["runGame"]():_0x1fffb9["resources"]['loading']?_0x1fffb9["resources"]["manager"]["onLoadComp"+'lete']["connect"](this["runGame"]):this["runGame"](),this["firstRun"]=!0x1;
+}["toPrizeScr"+"een"](_0x227afb="mystery-bo"+'x'){const _0x4a2dc8=_0x9410d8,_0x1bfe88=Object(_0x3d251e['a'])(_0x227afb);
+_0x1fffb9["prizeScree"+'n']["open"]({'prizes':[_0x1bfe88]});
+}async["toGameover"](_0x549481=!

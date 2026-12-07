@@ -1,0 +1,350 @@
+--- a/main-index.js
++++ b/main-index.js
+@@ -807,6 +807,7 @@
+                 n || (n = !1), this._isMusicOpen ? o || (o = 1) : (o = 0);
+                 var r = cc.audioEngine.play(e, n, o);
+                 this._audioMusicIDs.push(r),
++                  window.OasisAds.pauseSound(r),
+                   (this._playerAudio[t] = e),
+                   (this._palyerId[t] = r),
+                   cc.audioEngine.setFinishCallback(r, function () {
+@@ -819,6 +820,7 @@
+                 var r = cc.audioEngine.play(e, n, o);
+                 return (
+                   this._audioEffectIDs.push(r),
++                  window.OasisAds.pauseSound(r),
+                   (this._playerAudio[t] = e),
+                   (this._palyerId[t] = r),
+                   cc.audioEngine.setFinishCallback(r, function () {
+@@ -7770,6 +7772,9 @@
+                     v.default.getInstance().isLoadHallPrefab),
+                   (this.node_btnTurn.active =
+                     v.default.getInstance().isLoadHallPrefab);
++                if (this.node_btnTurn.active) {
++                  cc.director.once(cc.Director.EVENT_AFTER_DRAW, window.OasisAds.markReady);
++                }
+               }),
+               (t.prototype.onCloseAudio = function () {
+                 l.default
+@@ -8480,20 +8485,18 @@
+                 g.default.activityPlayGame(JSON.stringify("1111"));
+               }),
+               (t.prototype.onBtnReceiveClick = function () {
+-                var e = this;
++                var hall = this;
+                 g.default.watchVideo(function () {
+-                  var t = d.default.getInstance().getHallGoldPos();
+-                  d.default
+-                    .getInstance()
+-                    .getTools()
+-                    .playFlyEffect(c.FlyEffectType.Coins, t, 3e3, function () {
+-                      var e = h.default.getInstance().getMyselfUserInfo();
+-                      e.setGoldNum(e.getGoldNum() + 1e3);
+-                    }),
+-                    h.default
+-                      .getInstance()
+-                      .setTimeReward(m.default.getCurTimeStamp() + 36e5),
+-                    e.updateTimeReward();
++                  var users = h.default.getInstance();
++                  var now = m.default.getCurTimeStamp();
++                  if (now <= users.getTimeReward()) return;
++                  // 看完立即记账，切后台或在飞币动画中刷新也能保留奖励。
++                  var player = users.getMyselfUserInfo();
++                  player.setGoldNum(player.getGoldNum() + 1000);
++                  users.setTimeReward(now + 3600000);
++                  hall.updateTimeReward();
++                  var game = d.default.getInstance();
++                  game.getTools().playFlyEffect(c.FlyEffectType.Coins, game.getHallGoldPos(), 3000);
+                 }, c.ADType.TimingBoxGetReward);
+               }),
+               (t.prototype.updateSelectBg = function () {}),
+@@ -9015,55 +9018,30 @@
+                     ));
+               }),
+               (t.prototype.onBtnPlayClick = function () {
+-                var e = this,
+-                  t = u.default.getInstance().getLocalInfo(),
+-                  n = !1;
+-                if (Object.keys(t).length < 2) this.moveSelectBase();
+-                else {
+-                  for (var o in (p.default.watchVideo(function () {},
+-                  "localPlay_Insert"),
+-                  u.default.getInstance().setFristEnterGame(!1),
+-                  t))
+-                    t[o].isComputer || (n = !0);
+-                  if (n) {
+-                    if (!u.default.getInstance().getIsNewPlay()) {
+-                      var a = u.default
+-                        .getInstance()
+-                        .getTools()
+-                        .getGlobalJson();
+-                      f.default.getRandomNum(1, 100) <
+-                        a.info[0].show_local_insert &&
+-                        p.default.watchVideo(function () {},
+-                        c.ADType.Local_Insert);
+-                    }
+-                    d.default.getInstance().localGenerateGameUser(),
+-                      l.default
+-                        .getInstance()
+-                        .sendBuriedPointInfo({
+-                          event: c.BuriedPointKey.LocalGameTypePlay,
+-                          value: Object.keys(t).length,
+-                        });
+-                    var i = {
+-                      gameType: "1",
+-                      playerCount: Object.keys(t).length,
+-                    };
+-                    l.default
+-                      .getInstance()
+-                      .sendBuriedPointInfo({
+-                        event: c.BuriedOneKey.localGameSelectScreen,
+-                        actionName: c.BuriedTwoKey.playBtnClick,
+-                        value: i,
+-                      }),
+-                      p.default.preInterstitialReady(c.ADType.LocalPlay),
+-                      this.loadRes(
+-                        s.HALL_PREFAB_PATH + "TransitionView",
+-                        cc.Prefab,
+-                        function (t) {
+-                          cc.instantiate(t).parent = e.node;
+-                        }
+-                      );
+-                  } else this.moveSelectBase();
++                var room = this;
++                var game = u.default.getInstance();
++                var seats = game.getLocalInfo();
++                var players = Object.keys(seats);
++                if (players.length < 2 || !players.some(function (key) { return !seats[key].isComputer; })) {
++                  this.moveSelectBase();
++                  return;
+                 }
++                // 一次开局只请求一次插屏。无填充和失败同样进入原开局流程。
++                p.default.watchVideo(function () {
++                  game.setFristEnterGame(false);
++                  d.default.getInstance().localGenerateGameUser();
++                  var stats = l.default.getInstance();
++                  stats.sendBuriedPointInfo({ event: c.BuriedPointKey.LocalGameTypePlay, value: players.length });
++                  stats.sendBuriedPointInfo({
++                    event: c.BuriedOneKey.localGameSelectScreen,
++                    actionName: c.BuriedTwoKey.playBtnClick,
++                    value: { gameType: "1", playerCount: players.length }
++                  });
++                  p.default.preInterstitialReady(c.ADType.LocalPlay);
++                  room.loadRes(s.HALL_PREFAB_PATH + "TransitionView", cc.Prefab, function (prefab) {
++                    cc.instantiate(prefab).parent = room.node;
++                  });
++                }, c.ADType.LocalPlay);
+               }),
+               (t.prototype.moveSelectBase = function () {
+                 this.node_select_base.runAction(
+@@ -10848,169 +10826,13 @@
+               (e.isInsterScreenAD = function (e) {
+                 return e.indexOf("_Insert") != o.ARRAY_ELE_NOT_EXIST;
+               }),
+-              (e.watchVideo = function (e, t) {
+-                if (
+-                  (void 0 === t && (t = "Default"),
+-                  (this._watchVideoFinishCallback = e),
+-                  (this._curADType = t),
+-                  this.isAndroid())
+-                )
+-                  this.isInsterScreenAD(t)
+-                    ? (console.log("InsterScreenAD"),
+-                      this._watchVideoFinishCallback &&
+-                        (this._watchVideoFinishCallback(),
+-                        (this._watchVideoFinishCallback = null)),
+-                      this.showInterstitial())
+-                    : this._curADType == a.ADType.Default
+-                    ? (console.log("ADType.Default"),
+-                      this.getRewardLoadType()
+-                        ? this.callWatchVideo()
+-                        : this._watchVideoFinishCallback &&
+-                          (this._watchVideoFinishCallback(),
+-                          (this._watchVideoFinishCallback = null)))
+-                    : this.getNetworkStatus() == a.NetworkStatus.No
+-                    ? (console.log("NetworkStatus.No"),
+-                      r.default
+-                        .getInstance()
+-                        .getTools()
+-                        .showTips(u.default.replaceStr("network_error")))
+-                    : this.getRewardLoadType()
+-                    ? (this.callWatchVideo(),
+-                      console.log(
+-                        "\u6709\u5e7f\u544a\u7f13\u5b58,\u5219\u76f4\u63a5\u770b\u5e7f\u544a"
+-                      ))
+-                    : (console.log(
+-                        "\u6ca1\u6709\u5e7f\u544a\u7f13\u5b58\uff0c\u9700\u8981loading"
+-                      ),
+-                      this.loadReward());
+-                else if (this.isBrowser()) {
+-                  var n = this._curADType.split("_Insert");
+-                  this.isInsterScreenAD(t)
+-                    ? (console.log("InsterScreenAD"),
+-                      this.showInterstitialAd(n[0]))
+-                    : this.showRewardAd(n[0]);
+-                } else this._watchVideoFinishCallback();
+-              }),
+-              (e.showRewardAd = function (e) {
+-                this._googleShowReward
+-                  ? (this._googleShowReward(),
+-                    console.log("\u6267\u884c_googleShowReward"),
+-                    (this._googleShowReward = null),
+-                    i.default
+-                      .getInstance()
+-                      .sendBuriedPointInfo({ event: e + "_YES" }))
+-                  : (r.default
+-                      .getInstance()
+-                      .getTools()
+-                      .showTips(
+-                        u.default.replaceStr(
+-                          "Ad failed to load,please try again later."
+-                        )
+-                      ),
+-                    this.loadShowReward(e));
+-              }),
+-              (e.showTailAd = function () {
+-                window.adBreak({
+-                  type: "preroll",
+-                  adBreakDone: function (e) {
+-                    console.log(
+-                      "google adsense \u5f00\u5c4f\u663e\u793a\u5931\u8d25" + e
+-                    );
+-                  },
++              (e.watchVideo = function (onComplete, placement) {
++                var type = this.isInsterScreenAD(placement || "Default") ? "next" : "reward";
++                window.OasisAds.request(type, onComplete, function () {
++                  r.default.getInstance().getTools().showTips(
++                    u.default.replaceStr("Ad failed to load,please try again later.")
++                  );
+                 });
+-              }),
+-              (e.showInterstitialAd = function (e) {
+-                o.BROWSER_ATHENA
+-                  ? (window.h5sdk &&
+-                      window.h5sdk.adBreak({
+-                        type: "start",
+-                        name: e,
+-                        beforeAd: function () {
+-                          console.log(
+-                            "google adsense \u5f00\u59cb\u663e\u793a\u63d2\u5c4f" +
+-                              e
+-                          );
+-                        },
+-                        afterAd: function () {
+-                          i.default
+-                            .getInstance()
+-                            .sendBuriedPointInfo({
+-                              event: "SHOW" + e + "_YES",
+-                            }),
+-                            console.log(
+-                              "google adsense \u63d2\u5c4f\u5b8c\u6210" + e
+-                            );
+-                        },
+-                        adBreakDone: function (t) {
+-                          i.default
+-                            .getInstance()
+-                            .sendBuriedPointInfo({ event: "SHOW" + e + "_NO" }),
+-                            console.log(
+-                              "google adsense \u63d2\u5c4f\u663e\u793a\u5931\u8d25" +
+-                                t.breakStatus +
+-                                "-------" +
+-                                e
+-                            );
+-                        },
+-                      }),
+-                    this._watchVideoFinishCallback &&
+-                      this._watchVideoFinishCallback())
+-                  : this._watchVideoFinishCallback();
+-              }),
+-              (e.loadShowReward = function (e) {
+-                var t = this;
+-                this._googleShowReward ||
+-                  (o.BROWSER_ATHENA
+-                    ? window.h5sdk &&
+-                      window.h5sdk.adBreak({
+-                        type: "reward",
+-                        name: e,
+-                        beforeAd: function () {
+-                          console.log(
+-                            "google adsense \u5f00\u59cb\u64ad\u653e" + e
+-                          );
+-                        },
+-                        afterAd: function () {
+-                          console.log("google adsense afterAd" + e);
+-                        },
+-                        beforeReward: function (t) {
+-                          console.log("load Reward AD Successful" + e),
+-                            t(),
+-                            i.default
+-                              .getInstance()
+-                              .sendBuriedPointInfo({
+-                                event: "Load" + e + "_YES",
+-                              });
+-                        },
+-                        adDismissed: function () {},
+-                        adViewed: function () {
+-                          (t._googleShowReward = null),
+-                            t._watchVideoFinishCallback &&
+-                              t._watchVideoFinishCallback(),
+-                            i.default
+-                              .getInstance()
+-                              .sendBuriedPointInfo({
+-                                event: "SHOW" + e + "_YES",
+-                              }),
+-                            console.log(
+-                              "google adsense \u7ed3\u675f\u64ad\u653e" + e
+-                            );
+-                        },
+-                        adBreakDone: function (t) {
+-                          i.default
+-                            .getInstance()
+-                            .sendBuriedPointInfo({ event: "Load" + e + "_NO" }),
+-                            cc.director.resume(),
+-                            console.log(
+-                              "google adsense \u6fc0\u52b1\u89c6\u9891\u663e\u793a\u5931\u8d25" +
+-                                t.breakStatus +
+-                                "-------" +
+-                                e
+-                            );
+-                        },
+-                      })
+-                    : this._watchVideoFinishCallback &&
+-                      this._watchVideoFinishCallback());
+               }),
+               (e.callWatchVideo = function () {
+                 var e = { type: this._curADType.split("_Insert")[0] };
+@@ -17527,14 +17349,12 @@
+                 (t.prototype.onBtnLoadClick = function () {
+                   var e = this;
+                   l.default.getRewardLoadType()
+-                    ? (cc.director.pause(),
+-                      l.default.watchVideo(function () {
+-                        cc.director.resume();
++                    ? l.default.watchVideo(function () {
+                         var t = u.default.getRandomNum(1, 6);
+                         c.default.getInstance().setDicePoints(t),
+                           cc.director.emit(s.GameEvent.Close_Undo_Dice),
+                           e.onClose();
+-                      }, s.ADType.ShowUndoDice))
++                      }, s.ADType.ShowUndoDice)
+                     : c.default
+                         .getInstance()
+                         .getTools()
+@@ -18283,15 +18103,13 @@
+                           .getPlayerIndex() &&
+                         1 != this.sprAgainRoll.node.active &&
+                         (m.default.getRewardLoadType()
+-                          ? (cc.director.pause(),
+-                            m.default.watchVideo(function () {
+-                              cc.director.resume(),
++                          ? m.default.watchVideo(function () {
+                                 p.default.getInstance().setUndoCount(),
+                                 e.closeAgainRollCD(),
+                                 (e.sprAgainRoll.node.active = !0),
+                                 e._AgainRollCount++,
+                                 cc.director.emit(c.GameEvent.Show_Undo_Node);
+-                            }, c.ADType.ShowUndoAgain))
++                            }, c.ADType.ShowUndoAgain)
+                           : p.default
+                               .getInstance()
+                               .getTools()

@@ -1,0 +1,32 @@
+D UTF16 char[775800,778100)，原文仅分号换行，非AST
+t be a function."),void 0===e&&(e=1);
+var i=e,n=[],r=u.call(arguments,2);
+for(i=Math.max(0,i);
+i--;
+null)n.push(t.apply(this,r));
+return n},l.prototype.pad=function(t,e,i){return i=i||"0",(t+="").length>=e?t:new Array(e-t.length+1).join(i)+t},l.prototype.pick=function(t,e){if(0===t.length)throw new RangeError("Chance: Cannot pick() from an empty array");
+return e&&1!==e?this.shuffle(t).slice(0,e):t[this.natural({max:t.length-1})]},l.prototype.pickone=function(t){if(0===t.length)throw new RangeError("Chance: Cannot pickone() from an empty array");
+return t[this.natural({max:t.length-1})]},l.prototype.pickset=function(t,e){if(0===e)return[];
+if(0===t.length)throw new RangeError("Chance: Cannot pickset() from an empty array");
+if(e<0)throw new RangeError("Chance: Count must be a positive number");
+if(e&&1!==e){var i=t.slice(0),n=i.length;
+return this.n((function(){var t=this.natural({max:--n}),e=i[t];
+return i[t]=i[n],e}),Math.min(n,e))}return[this.pickone(t)]},l.prototype.shuffle=function(t){for(var e,i,n=[],r=0,o=Number(t.length),a=(i=o,Array.apply(null,Array(i)).map((function(t,e){return e}))),s=o-1,h=0;
+h<o;
+h++)r=a[e=this.natural({max:s})],n[h]=t[r],a[e]=a[s],s-=1;
+return n},l.prototype.weighted=function(t,e,i){if(t.length!==e.length)throw new RangeError("Chance: Length of array and weights must match");
+for(var n,r=0,o=0;
+o<e.length;
+++o){if(n=e[o],isNaN(n))throw new RangeError("Chance: All weights must be numbers");
+n>0&&(r+=n)}if(0===r)throw new RangeError("Chance: No valid entries in array weights");
+var a,s=this.random()*r,h=0,u=-1;
+for(o=0;
+o<e.length;
+++o){if(h+=n=e[o],n>0){if(s<=h){a=o;
+break}u=o}o===e.length-1&&(a=u)}var l=t[a];
+return(i=void 0!==i&&i)&&(t.splice(a,1),e.splice(a,1)),l},l.prototype.paragraph=function(t){var e=(t=c(t)).sentences||this.natural({min:3,max:7}),i=this.n(this.sentence,e),n=!0===t.linebreak?"\n":" ";
+return i.join(n)},l.prototype.sentence=function(t){var e,i=(t=c(t)).words||this.natural({min:12,max:18}),n=t.punctuation;
+return e=this.n(this.word,i).join(" "),e=this.capitalize(e),!1===n||/^[.?;
+!:]$/.test(n)||(n="."),n&&(e+=n),e},l.prototype.syllable=function(t){for(var e,i=(t=c(t)).length||this.natural({min:2,max:3}),n="",r=0;
+r<i;
+r++)n+=e=0===r?this.character({pool:"bcdfghjklmnprstvwzaeiou"}):-1==="bcdfghjklmnprstvwz".indexOf(e)?this.character({pool:"

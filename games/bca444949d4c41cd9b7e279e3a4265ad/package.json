@@ -1,0 +1,6 @@
+{
+  "name": "ssb-88788-static-build-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"build": "node build.cjs"}
+}

@@ -1,0 +1,8 @@
+{
+  "path": "workflow/prototype.md",
+  "backup": "evidence/r3/workflow-before-R3.md",
+  "previous_sha256": "02c55fe9fb67dd3e0633d822730d0f85aff2d316048f2142f6f31b346c832d9f",
+  "previous_bytes": 5647,
+  "current_sha256": "a3235082c82acea0935a0afb6daf805c61569c3932907decdf638df899b4c0bc",
+  "mode": "append-only；R1/R2前缀逐字节不变，不覆盖历史报告"
+}

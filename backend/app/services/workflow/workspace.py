@@ -41,7 +41,7 @@ def normalize_reference(root: Path, path: str) -> str:
 
 def snapshot(workspace: Path) -> dict[str, str]:
     """记录源文件哈希，忽略依赖、缓存及大型构建输出。"""
-    excluded = {"node_modules", ".git", ".cache", "dist", "build", "temp", "library"}
+    excluded = {".game-agent", "node_modules", ".git", ".cache", "dist", "build", "temp", "library"}
     result = {}
     for directory, dirs, files in os.walk(workspace):
         dirs[:] = [name for name in dirs if name not in excluded and not (Path(directory) / name).is_symlink()]
@@ -69,22 +69,31 @@ def source_snapshot(workspace: Path) -> dict[str, str]:
 
     与产物快照不同，此处不设单文件大小限制，确保大型引擎与资源同样参与校验。
     """
+    from app.services.workflow.import_runtime import import_record
+    imported = import_record(workspace)
+    excluded = SOURCE_EXCLUDED_DIRECTORIES | {".game-agent"}
+    output = None
+    if imported:
+        # 原工程的 docs、build 等目录可能就是源码；只排除真实构建输出与平台资料。
+        excluded = {"node_modules", ".git", ".cache", ".game-agent", "workflow", "evidence", "releases"}
+        output = imported["source_import"]["output_dir"]
     entries = {}
     for directory, dirs, files in os.walk(workspace):
         for name in dirs:
-            if name not in SOURCE_EXCLUDED_DIRECTORIES and (Path(directory) / name).is_symlink():
+            if name not in excluded and (Path(directory) / name).is_symlink():
                 raise ValueError("运行输入目录不能使用未纳入指纹的符号链接")
-        dirs[:] = [name for name in dirs if name not in SOURCE_EXCLUDED_DIRECTORIES and not (Path(directory) / name).is_symlink()]
+        dirs[:] = [name for name in dirs if name not in excluded and not (Path(directory) / name).is_symlink()]
         for name in files:
             path = Path(directory) / name
             relative = path.relative_to(workspace).as_posix()
-            if not is_source_path(relative):
+            if (output and relative.startswith(output + "/")) or (not imported and not is_source_path(relative)):
                 continue
             # 内部符号链接内容也影响运行；指向工作区外的链接拒绝参与可信验证。
             resolved = path.resolve()
             if not resolved.is_relative_to(workspace.resolve()):
                 raise ValueError("运行输入包含指向工作区外的文件链接")
-            entries[relative] = hashlib.sha256(resolved.read_bytes()).hexdigest()
+            with resolved.open("rb") as stream:
+                entries[relative] = hashlib.file_digest(stream, "sha256").hexdigest()
     return entries
 
 

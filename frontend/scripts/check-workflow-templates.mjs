@@ -7,7 +7,7 @@ import path from 'node:path'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.APP_URL || 'http://127.0.0.1:24681'
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'workflow-template-ui-'))
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
 let project, creation, answers, starts = 0

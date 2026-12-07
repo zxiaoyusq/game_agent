@@ -53,6 +53,29 @@ def decode_art_image(content: bytes) -> tuple[Image.Image, str]:
     return image, actual_format
 
 
+def texture_replacement(original: bytes, candidate: bytes) -> bytes:
+    """按原贴图的真实编码和宽高替换。多帧图沿用显式动画流程，不丢帧或静默缩放。"""
+    previous, target_format = decode_art_image(original)
+    with previous:
+        expected_size = previous.size
+    updated, source_format = decode_art_image(candidate)
+    with updated:
+        if updated.size != expected_size:
+            raise ValueError(f"候选图尺寸须与原贴图 {expected_size[0]}×{expected_size[1]} 一致，请先调整尺寸")
+        if source_format == target_format:
+            return candidate
+        output = io.BytesIO()
+        if target_format == "JPEG":
+            if updated.getchannel("A").getextrema()[0] != 255:
+                raise ValueError("原贴图为 JPEG，请先提供不含透明像素的候选图")
+            updated.convert("RGB").save(output, "JPEG", quality=92)
+        elif target_format == "WEBP":
+            updated.save(output, "WEBP", lossless=True, exact=True)
+        else:
+            updated.save(output, "PNG")
+        return output.getvalue()
+
+
 def process_image_bytes(content: bytes, *, output_format: str,
                         crop: list[int] | None = None, target_size: list[int] | None = None) -> tuple[bytes, dict]:
     """只接受明确矩形和目标尺寸；缩放始终等比居中，空余区域透明，不裁掉主体。"""

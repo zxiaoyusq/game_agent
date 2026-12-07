@@ -1,0 +1,474 @@
+{
+  "scope": "Official staging bytes and read-only Chromium HTML/image checks; no gameplay, scripts, SDK or deployment",
+  "status": "PASS",
+  "staging": ".game-agent/build",
+  "files": [
+    {
+      "path": ".htaccess",
+      "status": "match",
+      "bytes": 193,
+      "sha256": "730a17041f163e22726539e8f7f80f72e5a4a007eb61113905491ef4e4fe1339"
+    },
+    {
+      "path": "README.md",
+      "status": "match",
+      "bytes": 18,
+      "sha256": "ee75cf6779bd107c0c2bf46df26fddbd6740daabd62ed00586dd2356daa333f7"
+    },
+    {
+      "path": "_headers",
+      "status": "match",
+      "bytes": 172,
+      "sha256": "bd5dbf4ecc7bc3387ddaeac2d26aa45bb1a566856e23fcc283651fd481c84953"
+    },
+    {
+      "path": "index.html",
+      "status": "match",
+      "bytes": 7132,
+      "sha256": "c7807b67ed2ab049aa7c6160639cc227f2dfa92a2e52f48c1060c6980e5ca8b2"
+    },
+    {
+      "path": "sdk-load-guard.js",
+      "status": "match",
+      "bytes": 619,
+      "sha256": "6b52edb0a9e96e60e897364aa5a8e25935c0f9c634c988a8f8780badba1e339c"
+    },
+    {
+      "path": "game/index.html",
+      "status": "match",
+      "bytes": 1872,
+      "sha256": "f20664e10691b8358f70c53c85c1ea962ad86c9e51257843f2d94a0b47773711"
+    },
+    {
+      "path": "game/logo.png",
+      "status": "match",
+      "bytes": 89212,
+      "sha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0"
+    },
+    {
+      "path": "game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb",
+      "status": "match",
+      "bytes": 78994,
+      "sha256": "dd10d1049d07582d433b79a41d40c479178c375cb96be1d33d623950a4a90a19"
+    },
+    {
+      "path": "game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb",
+      "status": "match",
+      "bytes": 7218075,
+      "sha256": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059"
+    },
+    {
+      "path": "game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb",
+      "status": "match",
+      "bytes": 7593812,
+      "sha256": "c4c10906cce2562981a69f0dcf6f0674e5062a0c60dc15b917ef33a1f023dbc7"
+    },
+    {
+      "path": "game/Build/f8f4e9da8063554255720a2a0552f32c.loader.js",
+      "status": "match",
+      "bytes": 117365,
+      "sha256": "2be819cead798b58e3ef9b29ce0b0231e6c2a32f150631329a5cd84649edd856"
+    }
+  ],
+  "browser": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "shellIframe": true,
+      "innerCanvas": true,
+      "logo": {
+        "src": "logo.png",
+        "width": 800,
+        "height": 800,
+        "alphaExtrema": [
+          220,
+          255
+        ]
+      },
+      "screenshot": "evidence/import-static-1280.png",
+      "scriptsBlocked": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "shellIframe": true,
+      "innerCanvas": true,
+      "logo": {
+        "src": "logo.png",
+        "width": 800,
+        "height": 800,
+        "alphaExtrema": [
+          220,
+          255
+        ]
+      },
+      "screenshot": "evidence/import-static-390.png",
+      "scriptsBlocked": true
+    }
+  ],
+  "sourceVerified": 11,
+  "originalLogo": {
+    "format": "WebP",
+    "width": 800,
+    "height": 800,
+    "encoding": "VP8",
+    "alpha": true,
+    "alphaChunkSha256": "eb27901b46043e462182b72704147242f48f97d5d968600d2e1ff69bb3148b34"
+  },
+  "integration": {
+    "scope": "Actual offline browser run of original staging and isolated Logo-only candidate; never a full reskin or host ad test",
+    "unityReadOnly": {
+      "sourceSha256": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059",
+      "decompressedBytes": 15619794,
+      "members": [
+        {
+          "name": "data.unity3d",
+          "bytes": 5031726,
+          "sha256": "b41a0fc309df22867223589e297ebd6e29ffeba695804efa671e73d089438030",
+          "unityFs": true
+        },
+        {
+          "name": "RuntimeInitializeOnLoads.json",
+          "bytes": 2608,
+          "sha256": "f0ec49cee5c32895884a8f8ea0946928c4be7f08229417cb1c82fc59fca9dcab",
+          "unityFs": false
+        },
+        {
+          "name": "ScriptingAssemblies.json",
+          "bytes": 3954,
+          "sha256": "c025f5bb67cf60eed026428f2d279843e85d4d709d475a5f3e7f9f72bedd8920",
+          "unityFs": false
+        },
+        {
+          "name": "sharedassets0.resource",
+          "bytes": 744114,
+          "sha256": "1eee2f9ecb52217469bd62fdc70d7b47990586a4a7a5649912964e958411966d",
+          "unityFs": false
+        },
+        {
+          "name": "boot.config",
+          "bytes": 114,
+          "sha256": "6e0b143f6a21b1ea427f66b423a0b3e61dfd3a0d225450820c526bd04a9aa9bd",
+          "unityFs": false
+        },
+        {
+          "name": "Il2CppData/Metadata/global-metadata.dat",
+          "bytes": 8209992,
+          "sha256": "5425d9f59e62a1f446cfc0700591d977ad149fe3d83b1cbdaea9fe48f1faaeb2",
+          "unityFs": false
+        },
+        {
+          "name": "Resources/unity default resources",
+          "bytes": 1627012,
+          "sha256": "e7abf942e5f1bc12467241617331acf0613a482513f2ff40c840be051d57f681",
+          "unityFs": false
+        }
+      ],
+      "writeback": "not-run; no validated compatible Unity Crunch encoder or UnityFS/SerializedFile native roundtrip"
+    },
+    "isolatedLoading": {
+      "path": "evidence/reskin-isolated-logo.webp",
+      "sha256": "cee6627e2c48792865aacd8e2ec18872919e23416a329d752c56779c94eb338e",
+      "bytes": 154100,
+      "metrics": {
+        "different": 639782,
+        "min": 220,
+        "max": 255,
+        "translucent": 3196,
+        "meanRgbEncodingError": 2.175390625,
+        "alphaSha256": "b2a291cb2a5772e73a69a8e44becc77b2313043aa8f440f20ce4a15f81061642",
+        "format": "WebP",
+        "width": 800,
+        "height": 800,
+        "encoding": "VP8",
+        "alpha": true,
+        "alphaChunkSha256": "eb27901b46043e462182b72704147242f48f97d5d968600d2e1ff69bb3148b34"
+      },
+      "status": "isolated-replaced-browser-verified"
+    },
+    "isolatedFiles": [
+      {
+        "path": ".htaccess",
+        "original": "730a17041f163e22726539e8f7f80f72e5a4a007eb61113905491ef4e4fe1339",
+        "candidate": "730a17041f163e22726539e8f7f80f72e5a4a007eb61113905491ef4e4fe1339",
+        "rollback": "730a17041f163e22726539e8f7f80f72e5a4a007eb61113905491ef4e4fe1339",
+        "change": "unchanged"
+      },
+      {
+        "path": "README.md",
+        "original": "ee75cf6779bd107c0c2bf46df26fddbd6740daabd62ed00586dd2356daa333f7",
+        "candidate": "ee75cf6779bd107c0c2bf46df26fddbd6740daabd62ed00586dd2356daa333f7",
+        "rollback": "ee75cf6779bd107c0c2bf46df26fddbd6740daabd62ed00586dd2356daa333f7",
+        "change": "unchanged"
+      },
+      {
+        "path": "_headers",
+        "original": "bd5dbf4ecc7bc3387ddaeac2d26aa45bb1a566856e23fcc283651fd481c84953",
+        "candidate": "bd5dbf4ecc7bc3387ddaeac2d26aa45bb1a566856e23fcc283651fd481c84953",
+        "rollback": "bd5dbf4ecc7bc3387ddaeac2d26aa45bb1a566856e23fcc283651fd481c84953",
+        "change": "unchanged"
+      },
+      {
+        "path": "index.html",
+        "original": "c7807b67ed2ab049aa7c6160639cc227f2dfa92a2e52f48c1060c6980e5ca8b2",
+        "candidate": "c7807b67ed2ab049aa7c6160639cc227f2dfa92a2e52f48c1060c6980e5ca8b2",
+        "rollback": "c7807b67ed2ab049aa7c6160639cc227f2dfa92a2e52f48c1060c6980e5ca8b2",
+        "change": "unchanged"
+      },
+      {
+        "path": "sdk-load-guard.js",
+        "original": "6b52edb0a9e96e60e897364aa5a8e25935c0f9c634c988a8f8780badba1e339c",
+        "candidate": "6b52edb0a9e96e60e897364aa5a8e25935c0f9c634c988a8f8780badba1e339c",
+        "rollback": "6b52edb0a9e96e60e897364aa5a8e25935c0f9c634c988a8f8780badba1e339c",
+        "change": "unchanged"
+      },
+      {
+        "path": "game/index.html",
+        "original": "f20664e10691b8358f70c53c85c1ea962ad86c9e51257843f2d94a0b47773711",
+        "candidate": "f20664e10691b8358f70c53c85c1ea962ad86c9e51257843f2d94a0b47773711",
+        "rollback": "f20664e10691b8358f70c53c85c1ea962ad86c9e51257843f2d94a0b47773711",
+        "change": "unchanged"
+      },
+      {
+        "path": "game/logo.png",
+        "original": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+        "candidate": "cee6627e2c48792865aacd8e2ec18872919e23416a329d752c56779c94eb338e",
+        "rollback": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+        "change": "HiModels B00 VP8 RGB with original ALPH"
+      },
+      {
+        "path": "game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb",
+        "original": "dd10d1049d07582d433b79a41d40c479178c375cb96be1d33d623950a4a90a19",
+        "candidate": "dd10d1049d07582d433b79a41d40c479178c375cb96be1d33d623950a4a90a19",
+        "rollback": "dd10d1049d07582d433b79a41d40c479178c375cb96be1d33d623950a4a90a19",
+        "change": "unchanged"
+      },
+      {
+        "path": "game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb",
+        "original": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059",
+        "candidate": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059",
+        "rollback": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059",
+        "change": "unchanged"
+      },
+      {
+        "path": "game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb",
+        "original": "c4c10906cce2562981a69f0dcf6f0674e5062a0c60dc15b917ef33a1f023dbc7",
+        "candidate": "c4c10906cce2562981a69f0dcf6f0674e5062a0c60dc15b917ef33a1f023dbc7",
+        "rollback": "c4c10906cce2562981a69f0dcf6f0674e5062a0c60dc15b917ef33a1f023dbc7",
+        "change": "unchanged"
+      },
+      {
+        "path": "game/Build/f8f4e9da8063554255720a2a0552f32c.loader.js",
+        "original": "2be819cead798b58e3ef9b29ce0b0231e6c2a32f150631329a5cd84649edd856",
+        "candidate": "2be819cead798b58e3ef9b29ce0b0231e6c2a32f150631329a5cd84649edd856",
+        "rollback": "2be819cead798b58e3ef9b29ce0b0231e6c2a32f150631329a5cd84649edd856",
+        "change": "unchanged"
+      }
+    ],
+    "views": [
+      {
+        "label": "baseline",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "unityAssets": {
+          "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/javascript"
+          },
+          "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/wasm"
+          },
+          "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/octet-stream"
+          }
+        },
+        "errors": [],
+        "offlineAds": [
+          {
+            "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+            "status": "offline-simulation; no ad or reward validation"
+          }
+        ],
+        "screenshots": [
+          {
+            "path": "evidence/reskin-baseline-1280-logo.png",
+            "sha256": "0f0d58c5f4d4aac975c482e2a3af1e3657b837f64edb6dd53dc88b368daae251"
+          },
+          {
+            "path": "evidence/reskin-baseline-1280-first-chapter.png",
+            "sha256": "5052c65e281c0fe5460591a280ebc16a71d228da9e9223cbfd2010ccdb9d0385"
+          }
+        ],
+        "logoSha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+        "initializedMsIncludingQaLogoHold": 1023
+      },
+      {
+        "label": "baseline",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "unityAssets": {
+          "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/javascript"
+          },
+          "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/wasm"
+          },
+          "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/octet-stream"
+          }
+        },
+        "errors": [],
+        "offlineAds": [
+          {
+            "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+            "status": "offline-simulation; no ad or reward validation"
+          }
+        ],
+        "screenshots": [
+          {
+            "path": "evidence/reskin-baseline-390-logo.png",
+            "sha256": "7ec79a2fce880ff7b337f3707d37f2d210df300195638c0eba62e573ca03c2bb"
+          },
+          {
+            "path": "evidence/reskin-baseline-390-first-chapter.png",
+            "sha256": "2ae9276274c206e9ac44dfb9560613954da04c49c46bcf25fa37a0598b55f168"
+          }
+        ],
+        "logoSha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+        "initializedMsIncludingQaLogoHold": 1048
+      },
+      {
+        "label": "isolated",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "unityAssets": {
+          "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/javascript"
+          },
+          "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/wasm"
+          },
+          "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/octet-stream"
+          }
+        },
+        "errors": [],
+        "offlineAds": [
+          {
+            "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+            "status": "offline-simulation; no ad or reward validation"
+          }
+        ],
+        "screenshots": [
+          {
+            "path": "evidence/reskin-isolated-1280-logo.png",
+            "sha256": "40338cee161877f90eb704d14decdb9d4f6ccc35f1d381aa267090acc354ee8b"
+          },
+          {
+            "path": "evidence/reskin-isolated-1280-first-chapter.png",
+            "sha256": "5052c65e281c0fe5460591a280ebc16a71d228da9e9223cbfd2010ccdb9d0385"
+          }
+        ],
+        "logoSha256": "cee6627e2c48792865aacd8e2ec18872919e23416a329d752c56779c94eb338e",
+        "initializedMsIncludingQaLogoHold": 1060
+      },
+      {
+        "label": "isolated",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "unityAssets": {
+          "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/javascript"
+          },
+          "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/wasm"
+          },
+          "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb": {
+            "status": 200,
+            "encoding": "br",
+            "type": "application/octet-stream"
+          }
+        },
+        "errors": [],
+        "offlineAds": [
+          {
+            "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+            "status": "offline-simulation; no ad or reward validation"
+          }
+        ],
+        "screenshots": [
+          {
+            "path": "evidence/reskin-isolated-390-logo.png",
+            "sha256": "f1b7b1c7fe5ee0b4ac066ec9c9db953dd6f14eb583245fd906007a10f7d0729a"
+          },
+          {
+            "path": "evidence/reskin-isolated-390-first-chapter.png",
+            "sha256": "2ae9276274c206e9ac44dfb9560613954da04c49c46bcf25fa37a0598b55f168"
+          },
+          {
+            "path": "evidence/reskin-isolated-390-before-first-merge.png",
+            "sha256": "0563874e17778a363f6a6ef0b7bf59f503c4f1e3856222d803576cb54af05e6f"
+          },
+          {
+            "path": "evidence/reskin-isolated-390-after-first-merge.png",
+            "sha256": "956d4451c4787854fd031b4e32308c95fdb52ca3ffe1f3294af5743433c1f9b4"
+          }
+        ],
+        "logoSha256": "cee6627e2c48792865aacd8e2ec18872919e23416a329d752c56779c94eb338e",
+        "initializedMsIncludingQaLogoHold": 1036,
+        "directInitializedMs": 1182,
+        "tutorial": {
+          "before": "0563874e17778a363f6a6ef0b7bf59f503c4f1e3856222d803576cb54af05e6f",
+          "after": "956d4451c4787854fd031b4e32308c95fdb52ca3ffe1f3294af5743433c1f9b4",
+          "criterion": "canvas changed; confirm actual merge outcome from screenshots"
+        },
+        "frameIntervals": {
+          "samples": 90,
+          "medianMs": 16.69999999999891,
+          "p95Ms": 33.30000000000109,
+          "scope": "Chromium requestAnimationFrame presentation intervals after tutorial drag; not Unity CPU/GPU time or device performance"
+        }
+      }
+    ],
+    "coverage": {
+      "scope": "逐件导出哈希、父纹理和接入状态；不推断运行可见性或未索引粒子帧",
+      "totalIndexedObjects": 429,
+      "verifiedExportPngs": 427,
+      "spriteParentResolved": 206,
+      "distinctSpriteParents": 206
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "count": 196,
+  "depth": -1,
+  "quote": null,
+  "regex": false,
+  "last": [
+    {
+      "id": 193,
+      "char_start": 724008,
+      "char_end": 724011,
+      "byte_start": 724021,
+      "byte_end": 724024,
+      "empty": false,
+      "export_candidate": null
+    },
+    {
+      "id": 194,
+      "char_start": 724012,
+      "char_end": 724353,
+      "byte_start": 724025,
+      "byte_end": 724366,
+      "empty": false,
+      "export_candidate": null
+    },
+    {
+      "id": 195,
+      "char_start": 724354,
+      "char_end": 724551,
+      "byte_start": 724367,
+      "byte_end": 724564,
+      "empty": false,
+      "export_candidate": null
+    }
+  ]
+}

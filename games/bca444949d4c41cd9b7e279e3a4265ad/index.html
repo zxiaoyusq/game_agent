@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html style="height: 100%">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Subway Surfers Bali</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no"
+    />
+    <meta
+      name="keywords"
+      content="Subway parkour,Survive,Survival games,Survival,Sports"
+    />
+    <meta
+      name="description"
+      content="Dodge oncoming trains as fast as you can and choose your favorite character to surf the subway with a skateboard. Dodge the police and get high scores. The subway is about to leave, what are you waiting for?"
+    />
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        /* overflow: hidden;
+		width: 100%;
+		height: 100%;
+		min-height: 100%;
+		max-height: 100%;
+		position: absolute;
+		top: 0;
+		left: 0;
+		margin: 0;
+		padding: 0;
+		-webkit-text-size-adjust: none;
+		touch-action: pan-x pan-y; */
+        background-color: white;
+      }
+      .game {
+        width: 100vw;
+        height: 92%;
+        background-color: white;
+      }
+      .game iframe {
+        width: 100%;
+        height: 100%;
+        pointer-events: all;
+      }
+      .foot {
+        position: absolute;
+        top: 92%;
+        left: 0;
+        width: 100%;
+        height: 52px;
+        /* background-color: black; */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <iframe
+        id="iframe"
+        frameborder="0"
+        oncontextmenu="event.preventDefault()"
+      ></iframe>
+    </div>
+    <div class="foot">
+      <ins
+        class="adsbygoogle"
+        style="display: inline-block; width: 100%; height: 50px"
+        data-ad-client="ca-pub-3214612466403714"
+        data-ad-slot="3680779967"
+      >
+      </ins>
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </div>
+  </body>
+  <script>
+	function getQueryParams(url = window.location.href) {
+		// 创建一个URL对象
+		const urlObj = new URL(url);
+
+		// 获取查询参数字符串
+		const searchParams = urlObj.searchParams;
+		const params = {};
+
+		// 遍历所有参数并添加到对象中
+		searchParams.forEach((value, key) => {
+			// 如果参数名已存在，将其转换为数组
+			if (params[key]) {
+				if (Array.isArray(params[key])) {
+					params[key].push(value);
+				} else {
+					params[key] = [params[key], value];
+				}
+			} else {
+				params[key] = value;
+			}
+		});
+		return params;
+	}
+	const pm = getQueryParams();
+	if (pm && pm.bannerTest === 'yes') {
+		document.querySelector('body > div.foot')?.remove();
+		// 修改class为"game"的div元素的height样式为100%
+		const gameDiv = document.querySelector('body > div.game');
+		if (gameDiv) {
+			gameDiv.style.height = '100%';
+		}
+	}
+</script>
+  <script>
+    if (!window.a_bridge) {
+      document.getElementById("iframe").src = "game.html";
+    }
+  </script>
+  <script src="https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js"></script>
+  <script>
+    function gameInit() {
+      window.h5sdk.init(4915795, "", "", "", "", {
+        ga: {
+          id: "UA-217637538-6",
+        },
+        adsence: {
+          client: "ca-pub-3214612466403714",
+          "data-ad-frequency-hint": "45s",
+          // "data-adbreak-test": "on",
+          "data-ad-channel": "7110309969",
+          callback: () => {
+            window.h5sdk.athenaSend("game_start");
+            window.h5sdk.adConfig({
+              preloadAdBreaks: "on",
+              onReady: () => {
+                console.log("😋 ", "adconfig success");
+                window.h5sdk.adBreak({
+                  type: "preroll",
+                  name: "mypreroll",
+                  adBreakDone: () => {
+                    console.log("😋 adBreakDone outside");
+                  },
+                });
+              },
+            });
+          },
+        },
+      });
+      let isShowNext = true;
+      window.addEventListener("message", (evt) => {
+        console.log('listerner message: ' , evt.data);
+        if (evt && evt.data === "next" && isShowNext) {
+          console.log("🪧 show next Ad!!!!");
+          isShowNext = false;
+          window.h5sdk.adBreak({
+            type: "next",
+            name: "mynext",
+          });
+          setTimeout(() => {
+            isShowNext = true;
+          }, 500);
+          console.log("next");
+        } else if (evt && evt.data === "reward") {
+          console.log("🎁 show reward Ad!!!!");
+          window.h5sdk.adBreak({
+            type: "reward",
+            name: "myreward",
+            adDismissed: () => {
+              console.log("adDismissed");
+            },
+            adViewed: () => {
+              console.log("adViewed");
+            },
+            beforeReward: (showAdFn) => {
+              showAdFn();
+            },
+            adBreakDone: (info) => {
+              const iframe = document.getElementById("iframe").contentWindow;
+              if (info.breakStatus === "viewed") {
+                iframe.postMessage("rewardSuccess");
+              } else if (info.breakStatus === "dismissed") {
+                iframe.postMessage("rewardDismissed");
+              } else {
+                iframe.postMessage("rewardFailed");
+              }
+            },
+          });
+        } else if (
+          evt &&
+          evt.data &&
+          typeof evt.data === "object" &&
+          evt.data.command === "reportScore"
+        ) {
+            console.log("🏆 reportScore", evt.data.params);
+          	const { params } = evt.data;
+            window.h5sdk.reportGamePointsOrGameResult(params);
+        }
+      });
+    }
+
+    if (window.a_bridge) {
+      window.addEventListener("load", () => {
+        document.getElementById("iframe").src = "game.html";
+        gameInit();
+      });
+    } else {
+      gameInit();
+    }
+  </script>
+</html>

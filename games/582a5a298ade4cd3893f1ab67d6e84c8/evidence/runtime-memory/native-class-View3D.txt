@@ -1,0 +1,32 @@
+原文dependencies.bundle.js；char=544880 byte=544892；范围char[544537,547725)，按构建分隔标记候选切片非AST
+function(t,e,i){"use strict";
+i.d(e,"a",(function(){return View3DComponent_View3DComponent}));
+var n=i(0),r=i(137),o=i(86),a=i(183),s=i(40),h=i(109),u=i(16),l=i(141);
+n.State.prototype.onBlendChange=new s.a("onBlendChange",1),Object.defineProperty(n.State.prototype,"blend",{set(t){!!(1&this.data)!==t&&(this.data^=1,this.onBlendChange.run())}});
+class View3DComponent_View3DComponent{constructor(t,e){if(this.entity=t,this.data=e,this.zdist=0,this.draw=void 0===e.draw?n.DRAW_MODES.TRIANGLES:e.draw,this._geometry=e.geometry,this._material=e.material,this._state=e.state,this.renderCustom=e.renderCustom,this._cachedNormal=new r.a,this.transformDirty=-1,this.orderBias=e.orderBias||0,!this._state){const t=new n.State;
+t.depthTest=!0,t.culling=!0,t.blend=!1,t.clockwiseFrontFace=!0,this._state=t}this._state.onBlendChange.add(this),this.renderable=!0,this.group=[],this.instanced=!1,this._layer=null,this.id=null,this.onChange=h.a,this.tick=-1,this._dirtyBoundsId=-1,this.boundingSphere=new a.a,this.boundingBox=new o.a,this.frustumCull=void 0===e.frustumCull||e.frustumCull,this.layerId=e.layerId||"default",this.shadowMaterial=e.shadowMaterial}getBoundingSphere(){const t=this.entity.transform,e=this.boundingSphere;
+if(this._dirtyBoundsId!==t.worldID){const i=this._geometry;
+i.boundingBox||this._addGeometryBounds(i),e.copy(i.boundingSphere||this._generateBounds(i)),e.applyMatrix4(t.worldTransform),this._dirtyBoundsId=t.worldID}return e}getFaces(){let t=this.geometry.faces;
+return t||(t=function(t){const e=t.castToBaseGeometry(),i=e.getBuffer("aPosition").data,r=e.getIndex().data;
+let o,a;
+t instanceof n.Geometry?(o=0,a=r.length):(o=t.start,a=t.size);
+const s={};
+for(let t=0;
+t<a;
+t++){const e=r[t+o],n=3*e;
+s[e]=new u.a(i[n],i[n+1],i[n+2])}const h=[];
+let l,c,d,p,f,m;
+for(let t=0;
+t<a;
+t+=3){l=r[t+o],c=r[t+1+o],d=r[t+2+o],p=s[l],f=s[c],m=s[d];
+const e={indices:[l,c,d],vertices:[p,f,m]};
+h.push(e)}return t.faces=h,h}(this.geometry)),t}onBlendChange(){this._layer&&this._layer._onChange(this.entity)}_addGeometryBounds(t){const e=function(t){const e=t.castToBaseGeometry(),i=e.getBuffer("aPosition").data,n=e.getAttribute("aUv")&&e.getBuffer("aUv")===e.getBuffer("aPosition"),r=n?8:3;
+let a=n?2:0,s=i.length/r;
+t instanceof l.a&&(a+=t.attribStart*r,s=t.attribSize);
+let h=1/0,c=-1/0,d=1/0,p=-1/0,f=1/0,m=-1/0;
+for(let t=0;
+t<s*r;
+t+=r){const e=i[t+a],n=i[t+a+1],r=i[t+a+2];
+e<h?h=e:e>c&&(c=e),n<d?d=n:n>p&&(p=n),r<f?f=r:r>m&&(m=r)}return new o.a(new u.a(h,d,f),new u.a(c,p,m))}(t);
+t.boundingBox=e,t.boundingSphere=e.getBoundingSphere(new a.a)}_generateBounds(t){}set state(t){this._state!==t&&(this._state.onBlendChange.remove(this),this._state=t,this._state.onBlendChange.add(this))}get state(){return this._state}set material(t){this._material!==t&&(this._material=t,this._layer&&this._layer._onChange(this.entity))}get material(){return this._material}set geometry(t){this._geometry!==t&&(this._geometry=t,this._dirtyBoundsId=-1,this._layer&&this._layer._onChange(this.entity))}get geometry(){return this._geometry}set layer(t){this._layer=t}get layer(){let t=this._layer;
+return t||(t=this.entity.scene.view3d.layers.getLayer(this.layerId)),t}}View3DComponent_View3DComponent.DEFAULT_NAME="view3d"}

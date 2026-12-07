@@ -1,0 +1,93 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "warnings": [
+        {
+          "kind": "external_ad_sdk",
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "resourceErrors": [],
+      "unityAssets": [
+        {
+          "path": "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/javascript"
+        },
+        {
+          "path": "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/octet-stream"
+        },
+        {
+          "path": "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/wasm"
+        }
+      ],
+      "gameSurface": true,
+      "unity": []
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "warnings": [
+        {
+          "kind": "external_ad_sdk",
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "resourceErrors": [],
+      "unityAssets": [
+        {
+          "path": "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/javascript"
+        },
+        {
+          "path": "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/octet-stream"
+        },
+        {
+          "path": "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/wasm"
+        }
+      ],
+      "gameSurface": true,
+      "unity": []
+    }
+  ],
+  "passed": true,
+  "developmentReady": true
+}

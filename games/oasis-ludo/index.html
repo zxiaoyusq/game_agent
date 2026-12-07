@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+
+  <title>Oasis Ludo</title>
+  <meta name="application-name" content="Oasis Ludo">
+  <meta name="apple-mobile-web-app-title" content="Oasis Ludo">
+  <meta property="og:title" content="Oasis Ludo">
+
+  <!--http://www.html5rocks.com/en/mobile/mobifying/-->
+  <meta name="viewport"
+    content="width=device-width,user-scalable=no,initial-scale=1, minimum-scale=1,maximum-scale=1" />
+
+  <!--https://developer.apple.com/library/safari/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html-->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- force webkit on 360 -->
+  <meta name="renderer" content="webkit" />
+  <meta name="force-rendering" content="webkit" />
+  <!-- force edge on IE -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="msapplication-tap-highlight" content="no">
+
+  <!-- force full screen on some browser -->
+  <meta name="full-screen" content="yes" />
+  <meta name="x5-fullscreen" content="true" />
+  <meta name="360-fullscreen" content="true" />
+
+  <!-- force screen orientation on some browser -->
+  <meta name="screen-orientation" content="portrait" />
+  <meta name="x5-orientation" content="portrait">
+
+  <!--fix fireball/issues/3568 -->
+  <!--<meta name="browsermode" content="application">-->
+  <meta name="x5-page-mode" content="app">
+  <meta name="keywords" content="Oasis Ludo, Ludo, Board game, Dice">
+  <link rel="apple-touch-icon" href="./app-icon.png">
+
+  <link rel="stylesheet" type="text/css" href="style-mobile.css" />
+  <link rel="icon" href="favicon.ico" />
+</head>
+<style type="text/css">
+  body {
+    margin: 0;
+    padding: 0;
+    scroll="no"
+  }
+
+  #app {
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+
+  #game {
+    flex-grow: 15;
+  }
+
+  .adsbygoogle {
+    width: 100%;
+    flex-grow: 1;
+  }
+
+  #banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 55px;
+  }
+</style>
+
+<body>
+  <canvas id="GameCanvas" aria-label="Oasis Ludo" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+  <div id="splash">
+    <div class="progress-bar stripes">
+      <span style="width: 0%"></span>
+    </div>
+  </div>
+
+  <script src="src/settings.js" charset="utf-8"></script>
+
+  <script src="main.js" charset="utf-8"></script>
+
+  <script src="https://www.hippoobox.com/static/sdk/adsdk_1.9.2.0.js"></script>
+
+  <!-- 自研_游戏页_底部banner -->
+  <div id="banner">
+    <ins class="adsbygoogle" style="display:inline-block;width:100%;height: 55px;"
+      data-ad-client="ca-pub-7112055678212370" data-ad-slot="6300487068" </ins>
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+  </div>
+  <script type="text/javascript">
+    window.downLoadLudo = function () {
+      window.location.href = "palmplay://thirdlauncher.com/?entryType=AppDetail&detailType=SOFT&utm_source=pushsdk&_source=updatesdk&packageName=com.volcanogames.ludolive";
+    }
+    window.showBanner = function () {
+      console.log("showBanner:");
+      document.getElementById("banner").style.display = "";
+    }
+    window.closeBanner = function () {
+      window.h5sdk.gameLoadingCompleted()
+      // console.log("closeBanner:");
+      // document.getElementById("banner").style.display="none";
+    }
+  </script>
+  <script>
+    function getQueryParams(url = window.location.href) {
+      // 创建一个URL对象
+      const urlObj = new URL(url);
+
+      // 获取查询参数字符串
+      const searchParams = urlObj.searchParams;
+      const params = {};
+
+      // 遍历所有参数并添加到对象中
+      searchParams.forEach((value, key) => {
+        // 如果参数名已存在，将其转换为数组
+        if (params[key]) {
+          if (Array.isArray(params[key])) {
+            params[key].push(value);
+          } else {
+            params[key] = [params[key], value];
+          }
+        } else {
+          params[key] = value;
+        }
+      });
+      return params;
+    }
+    const pm = getQueryParams();
+    if (pm && pm.bannerTest === 'yes') {
+      document.querySelector('body > div#banner')?.remove();
+      // 修改class为"game"的div元素的height样式为100%
+      const gameDiv = document.querySelector('body > div.game');
+      if (gameDiv) {
+        gameDiv.style.height = '100%';
+      }
+    }
+  </script>
+  <script>
+    window.t3wgame = false
+    window.h5sdk.init(4610360, "", "", "", "", {
+      // float: {
+      //   env: "pre", // Float广告请求预发环境，游戏正式上线前请设为env:""
+      // },
+      ga: {
+        id: "UA-217637538-6", // 运营给到的ID应该是UA-XXXXXXXXX-XX格式
+      },
+      adsense: {
+        client: "ca-pub-7112055678212370",
+        "data-ad-frequency-hint": "45s",
+        //"data-adbreak-test": "on",
+        "data-ad-channel": "1234567", // 游戏广告自定义渠道ID
+        callback: () => {
+          window.h5sdk.adConfig({
+            preloadAdBreaks: "on",
+            onReady: () => {
+              // 不要在这里初始化游戏，因为onReady有失败的情况！！！
+              // 展示开屏广告
+              // 当广告展示失败错误为notReady, timeout, noAdPreloaded, other的时候，会展示兜底广告
+              window.h5sdk.adBreak({
+                type: "preroll",
+                name: "my_preroll",
+                adBreakDone: () => { }, // 也不要在这里初始化游戏，因为用户不关闭广告，则游戏无法初始化！！！
+              });
+            },
+          });
+        },
+      },
+    });
+  </script>
+
+  <script type="text/javascript">
+    (function () {
+      // open web debugger console
+      if (typeof VConsole !== 'undefined') {
+        window.vConsole = new VConsole();
+      }
+
+      var debug = window._CCSettings.debug;
+      var splash = document.getElementById('splash');
+      splash.style.display = 'block';
+
+      function loadScript(moduleName, cb) {
+        function scriptLoaded() {
+          document.body.removeChild(domScript);
+          domScript.removeEventListener('load', scriptLoaded, false);
+          cb && cb();
+        };
+        var domScript = document.createElement('script');
+        domScript.async = true;
+        domScript.src = moduleName;
+        domScript.addEventListener('load', scriptLoaded, false);
+        document.body.appendChild(domScript);
+      }
+
+      loadScript(debug ? 'cocos2d-js.js' : 'cocos2d-js-min.js', function () {
+        if (CC_PHYSICS_BUILTIN || CC_PHYSICS_CANNON) {
+          loadScript(debug ? 'physics.js' : 'physics-min.js', window.boot);
+        }
+        else {
+          window.boot();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

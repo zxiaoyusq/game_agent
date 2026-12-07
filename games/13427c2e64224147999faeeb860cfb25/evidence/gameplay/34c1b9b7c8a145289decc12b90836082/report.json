@@ -1,0 +1,62 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [
+        "Signal timed out after 3000ms",
+        "Signal timed out after 5000ms"
+      ],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/34c1b9b7c8a145289decc12b90836082/step-1.png",
+        "evidence/gameplay/34c1b9b7c8a145289decc12b90836082/step-2.png",
+        "evidence/gameplay/34c1b9b7c8a145289decc12b90836082/step-3.png",
+        "evidence/gameplay/34c1b9b7c8a145289decc12b90836082/step-4.png"
+      ]
+    }
+  ],
+  "passed": false,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.6,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 300
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "w",
+      "wait_ms": 1500
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "e",
+      "wait_ms": 600
+    }
+  ],
+  "entry": "game/index.html"
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "stage": "D0/prototype",
+  "project_id": "23110602639746078356a105c82fba3f",
+  "run_id": "25931b84d439423e98e16f846134fb6a",
+  "source_import": {
+    "upload_id": "8220f34b866d459194589654195af954",
+    "archive_ref": "mcp-inputs/mac-codex/2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2/Subway_Surfers_Bali.zip",
+    "sha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+    "zip_bytes_user_reported": 25858646,
+    "file_count_verified_by_archive_tool": 185,
+    "uncompressed_bytes_verified_by_archive_tool": 38223750,
+    "archive_root": "www.volcanoh5game.com/Subway_Surfers_Bali/",
+    "workspace_mapping": "去除archive_root前缀，原文件直接位于工作区根；不是另建模板",
+    "entry": "index.html",
+    "inner_entry": "game.html",
+    "engine_import_label": "static-web",
+    "build_command": null,
+    "test_command": null,
+    "output_dir": "",
+    "original_files_changed": false
+  },
+  "verification": {
+    "evidence_type": "本阶段工具静态核验",
+    "methods": ["list_reference_archive对185个原包条目读取字节并返回SHA256", "inspect_assets对工作区原文件逐项返回尺寸与SHA256", "get_project_changes初检：185 unchanged、0 added、0 modified、0 deleted"],
+    "original_entry_sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e",
+    "inner_entry_sha256": "11db21f1717f55be34b65a298031bdcaf70e85df8025da4bd75a80df8097aea0",
+    "sample_model": {"path": "assets/boards/board-bigkahuna.gb", "size": 6380, "sha256": "4a7a567e06f13a8418a6668d4824110dea9a8328675f3550ad8ebddbf0e44635", "matches_zip_and_client_preflight": true},
+    "file_manifest": "working_file_map.csv",
+    "manifest_semantics": "185个原文件逐行列明实际尺寸和散列；同表兼作原包逐文件清单。zip成员路径为archive_root+path。角色由目录/入口静态合同定义，不等于运行可达。"
+  },
+  "runtime_identity": {
+    "webpack_product_evidence": "js/dependencies.bundle.js的webpackJsonp与模块导出；js/index.js字符串表与混淆成品；无package.json/锁文件/作者src/构建配置在185项清单中",
+    "pixi_evidence": "dependencies.bundle.js导出Application、Renderer、Container、Texture、VERSION等Pixi API",
+    "requested_identity": "PixiJS 5.3.10 + Odie",
+    "exact_version_and_odie_status": "NEEDS_CONTEXT：本阶段没有取得可定位的版本常量与Odie决定性指纹；该精确身份来自用户提交，不将其升级为已独立确认",
+    "author_source_reproducible": false,
+    "source_map_and_license_text_status": "清单未含作者source map或dependencies.bundle.js.LICENSE.txt；缺失不能作为许可存在的证明"
+  },
+  "environment": {
+    "prepare_ready": false,
+    "dependency_install_exit_code": 0,
+    "original_browser_check_exit_code": 1,
+    "sandbox": "bubblewrap",
+    "node_version_from_error": "v22.23.3",
+    "browser_report": "evidence/import-browser.json",
+    "platform_build_path": ".game-agent/build",
+    "build_status": "BLOCKED：准备过程生成静态副本，但原版浏览器检查失败，不是验收成功构建",
+    "further_execution": "未使用run_validation/prepare_web_runtime；当前未暴露validate_imported_project或浏览器控制接口"
+  },
+  "client_cross_evidence": {
+    "archive_ref": "mcp-inputs/mac-codex/4b2c6ea28332dd4f693385491ea69a48763d3fecf3e420617d565eacebf90db2/D0-client-evidence-20261120.zip",
+    "sha256_verified": "4b2c6ea28332dd4f693385491ea69a48763d3fecf3e420617d565eacebf90db2",
+    "entries_verified": 68,
+    "uncompressed_bytes_verified": 15034063,
+    "archive_bytes_user_reported": 14661640,
+    "classification": "独立客户端外部证据，不是工厂/真实AHA/低端真机验收",
+    "r6_nested_archive": "Subway_Surfers_Bali_88788_R6_full_analysis_handoff.zip",
+    "r6_nested_sha256": "f1a1144ebb05db12192c66f7177eace271036439cbe1725c57d3dc6ab68a176a",
+    "r6_project_id_user_supplied": "582a5a298ade4cd3893f1ab67d6e84c8",
+    "r6_content_status": "仅核验嵌套ZIP条目身份；当前工具不能直接读嵌套ZIP正文，待平铺本地交接，未采用历史结论"
+  },
+  "approval": {
+    "actual_reply": "用户补充：2026-11-20继续，选择第二项，客户端安全自然运行与R6仅作外部交叉证据，继续D0可做文件交接",
+    "d0_full_acceptance": false,
+    "d1_art_approval": false,
+    "commercial_derivative_license": "NEEDS_CONTEXT",
+    "production_sdk_payment_procurement_publish_push": "禁止"
+  }
+}

@@ -1,0 +1,31 @@
+id,check,factory_status,client_status,evidence,limitation
+T01,原index自然HTTP加载,PASS,PASS,E02;E04;E05,HTTP200不等于游戏就绪
+T02,真实首页,FAIL,PASS,E03;E06首页,客户端通过仅为外部PC浏览器
+T03,自然PRESS TO PLAY,BLOCKED,PASS,E05;E06说明,未证明完整教程结束
+T04,三轨左换轨,BLOCKED,NEEDS_CONTEXT,E05动作;E06 ArrowLeft提示,滑动动作和提示不能证明成功换轨
+T05,三轨右换轨,BLOCKED,NEEDS_CONTEXT,E05动作,没有逐轨位置成功证据
+T06,ArrowUp跳跃,BLOCKED,PASS,E06 step008与说明,只闭合客户端部分教程表现
+T07,ArrowDown翻滚,BLOCKED,PASS,E06 step014与说明,只闭合客户端部分教程表现
+T08,金币或道具收集,BLOCKED,BLOCKED,E06,代表截图金币0未见收集
+T09,暂停任务面板,BLOCKED,PASS,E06 step005,仅实际面板
+T10,Resume恢复,BLOCKED,PASS,E06说明step006,原说明转述本阶段未查看step006
+T11,完整教程,BLOCKED,BLOCKED,E06说明,未完成不注入存档
+T12,自然完整局碰撞失败,BLOCKED,BLOCKED,E06 step060,仅教程倒地不能替代自然局失败
+T13,结算与余额提交,BLOCKED,BLOCKED,E06说明,未到达
+T14,自然重开,BLOCKED,BLOCKED,E06说明,未到达
+T15,菜单返回与设置,BLOCKED,NEEDS_CONTEXT,E06 step005,Menu与Settings仅可见未验证点击
+T16,角色选择,BLOCKED,NEEDS_CONTEXT,E06首页,Me仅可见未验证子菜单
+T17,板选择或启用,BLOCKED,NEEDS_CONTEXT,E06首页,图标仅可见未验证
+T18,商店浏览与购买边界,BLOCKED,NEEDS_CONTEXT,E06首页,Shop可见未验证禁止支付
+T19,无console错误,FAIL,FAIL,E02;E04;E05,init undefined保留
+T20,本地GB资源HTTP可达,FAIL,PASS,E02;E04;E05;E01,客户端200不能关闭工厂404
+T21,非本地网络阻断,NEEDS_CONTEXT,PASS,E04;E05;E07,客户端仅页面请求隔离非工厂或AHA证据
+T22,桌面1280x800全循环,BLOCKED,BLOCKED,E02;E04,客户端只有入口全局循环未测
+T23,390x844全循环,BLOCKED,BLOCKED,E02;E06,PC小视口非触屏手机
+T24,冷暖缓存对照,BLOCKED,BLOCKED,E07,当前no-store非暖缓存
+T25,首屏和首真实输入,BLOCKED,BLOCKED,E05 elapsedMs,包含人为等待不能作启动延迟
+T26,长局帧间隔和内存,BLOCKED,BLOCKED,无,待观测方案
+T27,多次重开资源释放,BLOCKED,BLOCKED,无,完整局未闭合
+T28,AHA尼日利亚目标宿主,BLOCKED,BLOCKED,无,没有合法测试宿主与真机
+T29,2GB设备与触屏输入,BLOCKED,BLOCKED,无,没有目标设备
+T30,生产SDK账号支付成功,BLOCKED,BLOCKED,D0明确禁止,不主动访问不伪造响应

@@ -1,0 +1,302 @@
+[
+  {
+    "source": "D",
+    "term": "spendHover",
+    "char": 1088246,
+    "snippet": "&&e.isOn()||this.locked)){if(!this.hasHoverboards())return r.a.game.pause(),r.a.game.hud.paused.close(),r.a.buyBoards.open(),void(r.a.buyBoards.onExit=()=>r.a.game.resume(3));this.spendHoverboard(),this.entity.game.missions.addStat(1,\"mission-hoverboard\"),this.show(),null===(i=this.entity.anim)||void 0===i||i.play(this.animations.start,{loop:!1,sudden:!0}),this.count=this.duration,this.paused=!1,null===(n=this.entity.player)||void 0===n||n.dizzyEnd(),null===(o=this.entity.state)||void 0===o||o.set(\"empty\"),null!==(a=this.powers)&&void 0!==a&&a.includes(\"super-jump\")&&(null===(s=this.entity.jump)||void 0===s||s.enableSuperJump()),null!==(h=this.powers)&&void 0!==h&&h.includes(\"double-jump\")&&(null===(u=this.entity.jump)||void 0===u||u.enableDoubleJump()),null!==(l=this.powers)&&void 0!==l&&l.includes(\"smooth-drift\")&&(n"
+  },
+  {
+    "source": "D",
+    "term": "spendHover",
+    "char": 1091799,
+    "snippet": "scaleYMod:[.8,1.5],scaleZMod:[.8,1.5],growXMod:[.01,.03],growYMod:[.01,.03],growZMod:[.01,.03]},\"collisionSmoke\")}hasHoverboards(){return r.a.user.boosts.consumables.hoverboard>=1}spendHoverboard(){return!(r.a.user.boosts.consumables.hoverboard<1)&&(r.a.user.boosts.consumables.hoverboard-=1,r.a.user.shopSettings.save(),!0)}returnHoverboard(){r.a.user.boosts.consumables.hoverboard+=1,r.a.user.gameSettings.save()}onLaneChanged(){var t;this.isOn()&&null!==(t=this.powers)&&void 0!==t&&t.includes(\"zap-sideways\")&&(this.visualEntities.forEach(t=>{const e=t.view3d.material;this.diffuseMaps[t.UID]||(this.diffuseMaps[t.UID]=e.diffuseMap,e.diffuseMap=d.Texture.WHITE)}),c.g.to(this.entity.scale,.2,{x:0,z:0,overwrite:!0,onComplete:()=>{c.g.to(this.entity.scale,.1,{overwrite:!0,onComplete:()=>{this.entity.scale.set(1),this.visualEn"
+  },
+  {
+    "source": "D",
+    "term": "returnHover",
+    "char": 1090381,
+    "snippet": "&(this.entity.game.stats.data.speedIncrease.min=0,this.entity.game.stats.data.speedIncrease.max=0),t&&r.a.sound.play(\"pickup-powerdown\"))}cancel(){this.count&&(this.turnOff(),this.returnHoverboard(),this.entity.game.missions.addStat(-1,\"mission-hoverboard\"))}explode(){var t;this.collisionSmoke.data.x=this.entity.x,this.collisionSmoke.data.y=this.entity.y,this.collisionSmoke.data.z=this.entity.z,this.collisionSmoke.spawn(10),null===(t=this.entity.jump)||void 0===t||t.perform(15,!0)}lock(){this.locked=!0}unlock(){this.locked=!1}get grinding(){return!!this.count&&!this.paused&&this.entity.body.landed&&this.entity.body.ground>29&&this.entity.body.ground<29.2}createGrindingSparks(){this._particlesSparks=new n.a,this.entity.addChild(this._particlesSparks),this.grindingSparks=this._particlesSparks.addComponent(Particles_Parti"
+  },
+  {
+    "source": "D",
+    "term": "returnHover",
+    "char": 1091944,
+    "snippet": "r.boosts.consumables.hoverboard>=1}spendHoverboard(){return!(r.a.user.boosts.consumables.hoverboard<1)&&(r.a.user.boosts.consumables.hoverboard-=1,r.a.user.shopSettings.save(),!0)}returnHoverboard(){r.a.user.boosts.consumables.hoverboard+=1,r.a.user.gameSettings.save()}onLaneChanged(){var t;this.isOn()&&null!==(t=this.powers)&&void 0!==t&&t.includes(\"zap-sideways\")&&(this.visualEntities.forEach(t=>{const e=t.view3d.material;this.diffuseMaps[t.UID]||(this.diffuseMaps[t.UID]=e.diffuseMap,e.diffuseMap=d.Texture.WHITE)}),c.g.to(this.entity.scale,.2,{x:0,z:0,overwrite:!0,onComplete:()=>{c.g.to(this.entity.scale,.1,{overwrite:!0,onComplete:()=>{this.entity.scale.set(1),this.visualEntities.forEach(t=>{t.view3d.material.diffuseMap=this.diffuseMaps[t.UID],this.diffuseMaps[t.UID]=null})}})}}))}}var x=i(47),C=i(10),S=i(65),T=i(67"
+  },
+  {
+    "source": "D",
+    "term": "getCharData",
+    "char": 1138463,
+    "snippet": "}this.idleScene&&this.updateScene(this.idleScene,i,n),this.gameScene&&this.updateScene(this.gameScene,i,n),this.anim.updateCurrentAnimation()}updateScene(t,e,i=0){const n=r.a.data.getCharData(e);if(!n)throw new Error(\"[Character] Character data not found: \"+e);const a=i?n.outfits[i-1]:n,s=o.a.findEntity(t,\"SkeletalMeshComponent0\",4,a.features);s&&o.a.setMap(s,\"diffuseMap\",r.a.library.getMap(a.texture))}resetModel(){this.model.ry=Math.PI,this.model.rx=0,this.model.rz=0,this.model.x=0,this.model.y=.5*-this.body.height+1,this.model.z=0}init(){this._initialized||(this._initialized=!0,this.add(Pop_Pop),this.add(PopPickup_PopPickup),this.pop.viewPos.y=0,this.pop.viewPos.z=-3,this.refreshScenes())}playIntro(){this.init(),this.lane.reset(),this.resetModel(),this.z=0,this.x=-1,this.body.z=0,this.body.x=0,this.body.bottom=0,this"
+  },
+  {
+    "source": "D",
+    "term": "getBoardData",
+    "char": 1086214,
+    "snippet": "(\"board-\"+t,{map:\"board-\"+t+\"-tex\"})),this.entity.anim){const e=o.a.findEntity(this.entity.gameScene,\"attachPoint1\",5);e&&(e.scale.set(.01),e.addChild(this.view));const i=r.a.data.getBoardData(t),n=(null==i?void 0:i.features)||[],a=[],s=[];r.a.user.boardPowers.forEach(t=>{const e=null==i?void 0:i.powerups[t-1];0!==t&&e&&(a.push(e),e.features&&s.push(...e.features))});const h=[...n,...s],u=o.a.childrenFlatMap(this.view,{},\"\",4);this.powers=null!=i&&i.powerup?[null==i?void 0:i.powerup]:null==a?void 0:a.map(t=>null==t?void 0:t.id);const l=this.powers.find(t=>\"stay-low\"===t)||this.powers.find(t=>\"zap-sideways\"===t)||\"hoverboard\";this.animations=m.a[t]||m.a[l];for(const t in u){const e=u[t],i=h.includes(e.name);o.a.toggleRenderable(e,i)}}this.visualEntities=o.a.findWithComponent(this.entity,\"view3d\").filter(t=>\"shadow\"!==t."
+  },
+  {
+    "source": "S",
+    "term": "openMyster",
+    "char": 357982,
+    "snippet": "tCall'+'back'])||void 0x0===_0x509737||_0x509737[\"call\"](this),this[\"prizeThumb\"]['reset']();}[\"openPrize\"](){const _0x5f91d2=_0x9410d8;this[\"currentPri\"+'ze']&&_0x1fffb9[\"user\"]['openMyster'+\"yBox\"](this[\"currentPri\"+'ze']),_0x1fffb9['sound'][\"stopAllFx\"](),_0x1fffb9['sound'][\"musicFadeO\"+'ut'](),_0x1fffb9[\"sound\"][\"play\"]('open-prize'),this[\"state\"]=-0x1,this[\"prizeThumb\"][\"entity\"][\"scale\"]['set'](0x0),_0x29e796['a']['killTweens'+'Of'](this[\"hint\"]),this[\"hint\"][\"alpha\"]=0x0,this['mysteryBox'+\"Thumb\"]['tween'](0x2),_0x29e796['a']['to'](this[\"rays\"],0.3,{'alpha':0x1}),_0x29e796['a']['to'](this[\"rays\"]['mask'],0.3,{'width':0x28a,'height':0x28a}),_0x29e796['a'][\"delayedCal\"+'l'](0.5,()=>this[\"prizeThumb\"][\"tween\"]()),_0x29e796['a']['to'](this[\"rays\"],0x4,{'rotation':0x2*Math['PI'],'onComplete':()=>{const _0x1e3927=_0x5"
+  },
+  {
+    "source": "S",
+    "term": "openMyster",
+    "char": 445664,
+    "snippet": "0dec=_0x25d6bc[\"find\"](_0x563ae3=>_0x563ae3['id']===_0x53e6b1);_0x1a0dec?_0x1a0dec[\"progress\"]=_0x3da0ca:_0x25d6bc[\"push\"]({'id':_0x53e6b1,'progress':_0x3da0ca}),this[\"save\"]();}['openMyster'+\"yBox\"]({type:_0x3d8c4c,amount:_0x711c06}){const _0x286a2e=_0x9410d8,_0x559e38=this[\"shopSettin\"+'gs']['purchased'][\"boosts\"][\"consumable\"+'s'];if(\"coins\"===_0x3d8c4c)this[\"coins\"]+=_0x711c06;else{if(\"keys\"===_0x3d8c4c)this[\"keys\"]+=_0x711c06;else{if(\"hoverboard\"===_0x3d8c4c)_0x559e38[\"hoverboard\"]+=_0x711c06;else{if(\"headstart\"===_0x3d8c4c)_0x559e38[\"headstart\"]+=_0x711c06;else{if(\"scoreBoost\"+'er'!==_0x3d8c4c)throw new Error(\"Invalid pr\"+\"ize type: \"+_0x3d8c4c);_0x559e38[\"scoreBoost\"+'er']+=_0x711c06;}}}}this[\"save\"]();}}function _0x410172(_0x33d00a,_0x1ee7cb,_0x129035){const _0x19467a=_0x9410d8;return _0x1ee7cb in _0x33d00a?Obj"
+  },
+  {
+    "source": "S",
+    "term": "onOpenPriz",
+    "char": 117578,
+    "snippet": "his[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9410d8;\"mystery-bo\"+'x'!==_0x307496&&\"mini-myste\"+\"ry-box\"!==_0x307496||this[\"addProgres\"+'Value'](0x1);}}class _0x3143f4 extends _0xf604db{[\"setup\"](){const _0x3a4bcf=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"update\"]()),this[\"update\"]();}['afterColle'+'ct'](){const _0x247d34=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x7da33e=_0x9410d8,_0x35d221=_0x1fffb9['user']['shopSettin'+'gs']['purchased'][\"boards\"]['length']-0x1;this['setProgres'+'Value'](_0x35d221);}}class _0x23d6c3 extends _0xf604db{['setup']("
+  },
+  {
+    "source": "S",
+    "term": "onOpenPriz",
+    "char": 117608,
+    "snippet": "[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9410d8;\"mystery-bo\"+'x'!==_0x307496&&\"mini-myste\"+\"ry-box\"!==_0x307496||this[\"addProgres\"+'Value'](0x1);}}class _0x3143f4 extends _0xf604db{[\"setup\"](){const _0x3a4bcf=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"update\"]()),this[\"update\"]();}['afterColle'+'ct'](){const _0x247d34=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x7da33e=_0x9410d8,_0x35d221=_0x1fffb9['user']['shopSettin'+'gs']['purchased'][\"boards\"]['length']-0x1;this['setProgres'+'Value'](_0x35d221);}}class _0x23d6c3 extends _0xf604db{['setup'](){const _0x4f7990=_0x9410d8;_0"
+  },
+  {
+    "source": "S",
+    "term": "onOpenPriz",
+    "char": 117634,
+    "snippet": "accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9410d8;\"mystery-bo\"+'x'!==_0x307496&&\"mini-myste\"+\"ry-box\"!==_0x307496||this[\"addProgres\"+'Value'](0x1);}}class _0x3143f4 extends _0xf604db{[\"setup\"](){const _0x3a4bcf=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"update\"]()),this[\"update\"]();}['afterColle'+'ct'](){const _0x247d34=_0x9410d8;this[\"update\"]();}[\"update\"](){const _0x7da33e=_0x9410d8,_0x35d221=_0x1fffb9['user']['shopSettin'+'gs']['purchased'][\"boards\"]['length']-0x1;this['setProgres'+'Value'](_0x35d221);}}class _0x23d6c3 extends _0xf604db{['setup'](){const _0x4f7990=_0x9410d8;_0x1fffb9['user'][\"shopSetti"
+  },
+  {
+    "source": "S",
+    "term": "onOpenPriz",
+    "char": 353661,
+    "snippet": "xitCall\"+\"back\",void 0x0),_0x1b59cd(this,\"prizes\",[]),_0x1b59cd(this,\"boxType\",''),_0x1b59cd(this,\"currentPri\"+'ze',void 0x0),_0x1b59cd(this,\"blockEvent\"+'s',!0x1),_0x1b59cd(this,\"onOpenPriz\"+'e',new _0x54543b['Signal']()),_0x1b59cd(this,\"onKeyDown\",_0x2ba232=>{const _0x3c74f0=_0x543ef7;_0x2ba232['repeat']||this['blockEvent'+'s']||\"Spacebar\"!==_0x2ba232[\"key\"]&&'\\x20'!==_0x2ba232['key']||this[\"onPointerT\"+'ap']();}),_0x1b59cd(this,'onPointerT'+'ap',()=>{const _0x1dc542=_0x543ef7;this[\"state\"]===_0xdd67d9[\"OPENING\"]?this['openPrize']():this[\"state\"]===_0xdd67d9[\"CLOSING\"]?this[\"close\"]():this[\"state\"]===_0xdd67d9[\"REPEATING\"]&&this[\"setup\"]();});}[\"onBuild\"](){const _0x5cc611=_0x9410d8;var _0x8033e9;this['bg']=this[\"addChild\"](_0x406496[\"Sprite\"][\"from\"](\"prizescree\"+\"n-bg.png\")),this['bg'][\"anchor\"][\"set\"](0.5),this['b"
+  },
+  {
+    "source": "S",
+    "term": "onOpenPriz",
+    "char": 359145,
+    "snippet": "s[\"prizes\"][\"length\"]?this[\"state\"]=_0xdd67d9['REPEATING']:this[\"state\"]=_0xdd67d9[\"CLOSING\"];}});}}),_0x29e796['a']['to'](this[\"prizeText\"],0.5,{'alpha':0x1})[\"delay\"](2.5),this[\"onOpenPriz\"+'e']['dispatch'](this[\"boxType\"]),this[\"currentPri\"+'ze']=void 0x0;}[\"onResize\"](){const _0x5c3c2f=_0x9410d8,_0x3cec36=this[\"viewportWi\"+\"dth\"],_0x49bfd5=this[\"viewportHe\"+\"ight\"],_0x487a06=1.25*(_0x3cec36>_0x49bfd5?_0x3cec36:_0x49bfd5);this['bg']['width']=_0x487a06,this['bg'][\"height\"]=_0x487a06,this['bg']['x']=_0x3cec36/0x2,this['bg']['y']=_0x49bfd5/0x2-0.05*_0x49bfd5,this[\"prizeButto\"+'n']['x']=_0x3cec36/0x2-this[\"prizeButto\"+'n'][\"width\"]/0x2-0x3c,this[\"prizeButto\"+'n']['y']=this[\"prizeButto\"+'n'][\"height\"]/0x2+0x28,this['currencies']['x']=_0x3cec36/0x2+this['currencies'][\"width\"]/0x2+0x3c,this[\"currencies\"]['y']=this[\"prizeBu"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 115890,
+    "snippet": "comp\"+\"lete\"),'icon':\"spraycan-b\"+'ig-'+_0x464bfb[this['getCurrent'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1fffb9['game']['state']===_0x5727f4['a']['GAMEOVER']&&_0x1fffb9[\"game\"][\"stats\"]['coins']===_0x5060bc[\"goal\"]&&this[\"setProgres\"+\"Value\"](_0x5060bc[\"goal\"]);}}class _0x2fa0eb extends _0xf604db{[\"setup\"](){const _0x1255c9=_0x9410d8;_0x1fffb9['game'][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+\"Mission\"](){const _0x40ffdc=_0x9410d8;this[\"addProgres\"+'Value'](0x1);}}class _0xe8ca1e extends _0xf604db{"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 115925,
+    "snippet": "ig-'+_0x464bfb[this['getCurrent'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1fffb9['game']['state']===_0x5727f4['a']['GAMEOVER']&&_0x1fffb9[\"game\"][\"stats\"]['coins']===_0x5060bc[\"goal\"]&&this[\"setProgres\"+\"Value\"](_0x5060bc[\"goal\"]);}}class _0x2fa0eb extends _0xf604db{[\"setup\"](){const _0x1255c9=_0x9410d8;_0x1fffb9['game'][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+\"Mission\"](){const _0x40ffdc=_0x9410d8;this[\"addProgres\"+'Value'](0x1);}}class _0xe8ca1e extends _0xf604db{constructor(..._0x5079b8){const _0x"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 115956,
+    "snippet": "'+'Tier']()]+'.png'});}}class _0x1c5914 extends _0xf604db{[\"setup\"](){const _0x2fd536=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Finish\"](){const _0x5f165d=_0x9410d8,_0x5f2441=this[\"getProgres\"+\"sData\"](),_0x5060bc=this[\"tiers\"][_0x5f2441[\"tier\"]];_0x1fffb9['game']['state']===_0x5727f4['a']['GAMEOVER']&&_0x1fffb9[\"game\"][\"stats\"]['coins']===_0x5060bc[\"goal\"]&&this[\"setProgres\"+\"Value\"](_0x5060bc[\"goal\"]);}}class _0x2fa0eb extends _0xf604db{[\"setup\"](){const _0x1255c9=_0x9410d8;_0x1fffb9['game'][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+\"Mission\"](){const _0x40ffdc=_0x9410d8;this[\"addProgres\"+'Value'](0x1);}}class _0xe8ca1e extends _0xf604db{constructor(..._0x5079b8){const _0x2a47aa=_0x9410d8;var _0x2c4640,"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 116918,
+    "snippet": "2c4640,_0xac23bc,{'value':_0x19b79f,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2c4640[_0xac23bc]=_0x19b79f;}[\"setup\"](){const _0x46da40=_0x9410d8;_0x1fffb9['nav'][\"onGameplay\"+\"Start\"]['add'](this['onGameplay'+'Start'],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+'Finish'],this),_0x1fffb9[\"game\"][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScr"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 116952,
+    "snippet": "f,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2c4640[_0xac23bc]=_0x19b79f;}[\"setup\"](){const _0x46da40=_0x9410d8;_0x1fffb9['nav'][\"onGameplay\"+\"Start\"]['add'](this['onGameplay'+'Start'],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+'Finish'],this),_0x1fffb9[\"game\"][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"]("
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 116997,
+    "snippet": "able':!0x0}):_0x2c4640[_0xac23bc]=_0x19b79f;}[\"setup\"](){const _0x46da40=_0x9410d8;_0x1fffb9['nav'][\"onGameplay\"+\"Start\"]['add'](this['onGameplay'+'Start'],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+'Finish'],this),_0x1fffb9[\"game\"][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 117032,
+    "snippet": "0x19b79f;}[\"setup\"](){const _0x46da40=_0x9410d8;_0x1fffb9['nav'][\"onGameplay\"+\"Start\"]['add'](this['onGameplay'+'Start'],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+'Finish'],this),_0x1fffb9[\"game\"][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 117241,
+    "snippet": "0x1fffb9[\"game\"][\"missions\"][\"onComplete\"+\"Mission\"][\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9410d8;\"mystery-bo\"+'x'!==_0x307496&&\"mini-myste\"+\"ry-box\"!==_0x307496||this[\"addProgres\"+'Value'](0x1);}}class _0x3143f4 extends _0xf604db{[\"setup\"](){const _0x3a4bcf=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 117294,
+    "snippet": "\"add\"](this[\"onComplete\"+\"Mission\"],this);}[\"onComplete\"+'Mission'](){const _0x4550e1=_0x9410d8;this[\"accumulate\"+'d']+=0x1;}[\"onGameplay\"+'Start'](){this['accumulate'+'d']=0x0;}[\"onGameplay\"+'Finish'](){const _0x179182=_0x9410d8;this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0;}}class _0x1a211b extends _0xf604db{['setup'](){const _0x4c2e8f=_0x9410d8;_0x1fffb9[\"prizeScree\"+'n'][\"onOpenPriz\"+'e'][\"add\"](this[\"onOpenPriz\"+'e'],this);}[\"onOpenPriz\"+'e'](_0x307496){const _0x148e7f=_0x9410d8;\"mystery-bo\"+'x'!==_0x307496&&\"mini-myste\"+\"ry-box\"!==_0x307496||this[\"addProgres\"+'Value'](0x1);}}class _0x3143f4 extends _0xf604db{[\"setup\"](){const _0x3a4bcf=_0x9410d8;_0x1fffb9['user'][\"shopSettin\"+'gs'][\"onChange\"][\"add\"](()=>this[\"update\"]()),this[\"u"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119608,
+    "snippet": "5e340e,_0x3912ff,{'value':_0x22ea44,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x5e340e[_0x3912ff]=_0x22ea44;}[\"setup\"](){const _0x527fd6=_0x9410d8;_0x1fffb9[\"nav\"]['onGameplay'+'Start'][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this['onGameplay'+\"Finish\"],this),_0x1fffb9[\"game\"][\"hero\"][\"lane\"][\"onLaneChan\"+'ged'][\"add\"](this);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this["
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119642,
+    "snippet": "4,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x5e340e[_0x3912ff]=_0x22ea44;}[\"setup\"](){const _0x527fd6=_0x9410d8;_0x1fffb9[\"nav\"]['onGameplay'+'Start'][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this['onGameplay'+\"Finish\"],this),_0x1fffb9[\"game\"][\"hero\"][\"lane\"][\"onLaneChan\"+'ged'][\"add\"](this);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this['interval']));}[\"onLaneChan\"+'ged'"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119687,
+    "snippet": "able':!0x0}):_0x5e340e[_0x3912ff]=_0x22ea44;}[\"setup\"](){const _0x527fd6=_0x9410d8;_0x1fffb9[\"nav\"]['onGameplay'+'Start'][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this['onGameplay'+\"Finish\"],this),_0x1fffb9[\"game\"][\"hero\"][\"lane\"][\"onLaneChan\"+'ged'][\"add\"](this);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this['interval']));}[\"onLaneChan\"+'ged'](){const _0x16a9ec=_0x9410d8;clearInterval(t"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119722,
+    "snippet": "0x22ea44;}[\"setup\"](){const _0x527fd6=_0x9410d8;_0x1fffb9[\"nav\"]['onGameplay'+'Start'][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this['onGameplay'+\"Finish\"],this),_0x1fffb9[\"game\"][\"hero\"][\"lane\"][\"onLaneChan\"+'ged'][\"add\"](this);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this['interval']));}[\"onLaneChan\"+'ged'](){const _0x16a9ec=_0x9410d8;clearInterval(this[\"interval\"]);}}class _0xf72488 "
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119820,
+    "snippet": "[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"]['add'](this['onGameplay'+\"Finish\"],this),_0x1fffb9[\"game\"][\"hero\"][\"lane\"][\"onLaneChan\"+'ged'][\"add\"](this);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this['interval']));}[\"onLaneChan\"+'ged'](){const _0x16a9ec=_0x9410d8;clearInterval(this[\"interval\"]);}}class _0xf72488 extends _0xf604db{constructor(..._0xd7e479){const _0x578f5b=_0x9410d8;var _0xf6b121,_0x333465,_0x1"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 119994,
+    "snippet": "s);}[\"onGameplay\"+\"Start\"](){const _0x37696b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x2957fa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x58650f=_0x9410d8;_0x1fffb9['game'][\"stats\"]['score']>=this[\"getCurrent\"+\"Goal\"]()&&(this['setProgres'+'Value'](this[\"getCurrent\"+\"Goal\"]()),clearInterval(this['interval']));}[\"onLaneChan\"+'ged'](){const _0x16a9ec=_0x9410d8;clearInterval(this[\"interval\"]);}}class _0xf72488 extends _0xf604db{constructor(..._0xd7e479){const _0x578f5b=_0x9410d8;var _0xf6b121,_0x333465,_0x1a176b;super(..._0xd7e479),_0x1a176b=void 0x0,(_0x333465=\"interval\")in(_0xf6b121=this)?Object[\"defineProp\"+'erty'](_0xf6b121,_0x333465,{'value':_0x1a176b,'enumerable':!0x0,'co"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 120767,
+    "snippet": "f6b121,_0x333465,{'value':_0x1a176b,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0xf6b121[_0x333465]=_0x1a176b;}['setup'](){const _0x206f8a=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c e"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 120801,
+    "snippet": "b,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0xf6b121[_0x333465]=_0x1a176b;}['setup'](){const _0x206f8a=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c extends _0xf604db{constructor(..._0"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 120846,
+    "snippet": "able':!0x0}):_0xf6b121[_0x333465]=_0x1a176b;}['setup'](){const _0x206f8a=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c extends _0xf604db{constructor(..._0x891ea6){const _0x392e4a=_0x9410d8;var _0xf7f"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 120881,
+    "snippet": "0x1a176b;}['setup'](){const _0x206f8a=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c extends _0xf604db{constructor(..._0x891ea6){const _0x392e4a=_0x9410d8;var _0xf7f3f0,_0x338cf0,_0x5c16f1;super(..._0"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 120912,
+    "snippet": "206f8a=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9[\"nav\"][\"onGameplay\"+\"Finish\"][\"add\"](this[\"onGameplay\"+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c extends _0xf604db{constructor(..._0x891ea6){const _0x392e4a=_0x9410d8;var _0xf7f3f0,_0x338cf0,_0x5c16f1;super(..._0x891ea6),_0x5c16f1=void 0x0,(_0"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 121086,
+    "snippet": "s);}[\"onGameplay\"+\"Start\"](){const _0x1d6175=_0x9410d8;_0x1fffb9['user'][\"tutorial\"]&&(clearInterval(this['interval']),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+'Finish'](){const _0x5664be=_0x9410d8;clearInterval(this[\"interval\"]);}['update'](){const _0x4fad48=_0x9410d8;_0x1fffb9[\"game\"][\"stats\"][\"coins\"]?clearInterval(this['interval']):_0x1fffb9[\"game\"][\"stats\"][\"score\"]>=this[\"getCurrent\"+\"Goal\"]()&&this[\"setProgres\"+\"Value\"](this[\"getCurrent\"+\"Goal\"]());}}class _0x3e736c extends _0xf604db{constructor(..._0x891ea6){const _0x392e4a=_0x9410d8;var _0xf7f3f0,_0x338cf0,_0x5c16f1;super(..._0x891ea6),_0x5c16f1=void 0x0,(_0x338cf0=\"interval\")in(_0xf7f3f0=this)?Object[\"defineProp\"+\"erty\"](_0xf7f3f0,_0x338cf0,{'value':_0x5c16f1,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0xf7f3f0[_0x"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 121811,
+    "snippet": "f7f3f0,_0x338cf0,{'value':_0x5c16f1,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0xf7f3f0[_0x338cf0]=_0x5c16f1;}['setup'](){const _0x4b2768=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+'Start'][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9['nav'][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+\"Finish\"],this),_0x1fffb9[\"game\"]['hero']['jump']['onJump'][\"add\"](this),_0x1fffb9['game'][\"hero\"][\"roll\"]['onStart']['add'](this);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value']("
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 121845,
+    "snippet": "1,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0xf7f3f0[_0x338cf0]=_0x5c16f1;}['setup'](){const _0x4b2768=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+'Start'][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9['nav'][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+\"Finish\"],this),_0x1fffb9[\"game\"]['hero']['jump']['onJump'][\"add\"](this),_0x1fffb9['game'][\"hero\"][\"roll\"]['onStart']['add'](this);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this['getCurrent'+\"Goal\"]()),clear"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 121890,
+    "snippet": "able':!0x0}):_0xf7f3f0[_0x338cf0]=_0x5c16f1;}['setup'](){const _0x4b2768=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+'Start'][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9['nav'][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+\"Finish\"],this),_0x1fffb9[\"game\"]['hero']['jump']['onJump'][\"add\"](this),_0x1fffb9['game'][\"hero\"][\"roll\"]['onStart']['add'](this);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this['getCurrent'+\"Goal\"]()),clearInterval(this[\"interval\"]));}[\"onJump\"](){con"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 121925,
+    "snippet": "0x5c16f1;}['setup'](){const _0x4b2768=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+'Start'][\"add\"](this['onGameplay'+\"Start\"],this),_0x1fffb9['nav'][\"onGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+\"Finish\"],this),_0x1fffb9[\"game\"]['hero']['jump']['onJump'][\"add\"](this),_0x1fffb9['game'][\"hero\"][\"roll\"]['onStart']['add'](this);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this['getCurrent'+\"Goal\"]()),clearInterval(this[\"interval\"]));}[\"onJump\"](){const _0x66e4aa=_0x9410d8;clearInterva"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 122071,
+    "snippet": "nGameplay\"+\"Finish\"]['add'](this[\"onGameplay\"+\"Finish\"],this),_0x1fffb9[\"game\"]['hero']['jump']['onJump'][\"add\"](this),_0x1fffb9['game'][\"hero\"][\"roll\"]['onStart']['add'](this);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this['getCurrent'+\"Goal\"]()),clearInterval(this[\"interval\"]));}[\"onJump\"](){const _0x66e4aa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"onRollStar\"+'t'](){const _0x3392c4=_0x9410d8;clearInterval(this[\"interval\"]);}}function _0x4bf938(_0x50be6a,_0x2b54d9,_0x48"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 122245,
+    "snippet": "s);}[\"onGameplay\"+'Start'](){const _0x28533b=_0x9410d8;_0x1fffb9[\"user\"][\"tutorial\"]&&(clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8));}[\"onGameplay\"+\"Finish\"](){const _0x341ee0=_0x9410d8;clearInterval(this[\"interval\"]);}[\"update\"](){const _0x40d003=_0x9410d8;_0x1fffb9['game'][\"stats\"][\"score\"]>=this['getCurrent'+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this['getCurrent'+\"Goal\"]()),clearInterval(this[\"interval\"]));}[\"onJump\"](){const _0x66e4aa=_0x9410d8;clearInterval(this[\"interval\"]);}[\"onRollStar\"+'t'](){const _0x3392c4=_0x9410d8;clearInterval(this[\"interval\"]);}}function _0x4bf938(_0x50be6a,_0x2b54d9,_0x4828f1){const _0x41d748=_0x9410d8;return _0x2b54d9 in _0x50be6a?Object[\"defineProp\"+\"erty\"](_0x50be6a,_0x2b54d9,{'value':_0x4828f1,'enumerable':!0x0,'configurable':!0x0,'writab"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123184,
+    "snippet": "45){const _0x573ce6=_0x9410d8;super(..._0x1d2745),_0x4bf938(this,\"interval\",void 0x0),_0x4bf938(this,\"accumulate\"+'d',0x0);}[\"setup\"](){const _0x58e3d1=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"]['onGameplay'+\"Finish\"][\"add\"](this['onGameplay'+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123218,
+    "snippet": "r(..._0x1d2745),_0x4bf938(this,\"interval\",void 0x0),_0x4bf938(this,\"accumulate\"+'d',0x0);}[\"setup\"](){const _0x58e3d1=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"]['onGameplay'+\"Finish\"][\"add\"](this['onGameplay'+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0));}}function _0x233620(_0x13b5b2,"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123263,
+    "snippet": "d 0x0),_0x4bf938(this,\"accumulate\"+'d',0x0);}[\"setup\"](){const _0x58e3d1=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"]['onGameplay'+\"Finish\"][\"add\"](this['onGameplay'+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0));}}function _0x233620(_0x13b5b2,_0x441035,_0x3a5612){const _0x1d102b=_0x9410d"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123298,
+    "snippet": "'d',0x0);}[\"setup\"](){const _0x58e3d1=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"]['onGameplay'+\"Finish\"][\"add\"](this['onGameplay'+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0));}}function _0x233620(_0x13b5b2,_0x441035,_0x3a5612){const _0x1d102b=_0x9410d8;return _0x441035 in _0x13b5b2?Obj"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123329,
+    "snippet": "58e3d1=_0x9410d8;_0x1fffb9[\"nav\"][\"onGameplay\"+\"Start\"][\"add\"](this[\"onGameplay\"+\"Start\"],this),_0x1fffb9[\"nav\"]['onGameplay'+\"Finish\"][\"add\"](this['onGameplay'+\"Finish\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0));}}function _0x233620(_0x13b5b2,_0x441035,_0x3a5612){const _0x1d102b=_0x9410d8;return _0x441035 in _0x13b5b2?Object['defineProp'+\"erty\"](_0x13b"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 123497,
+    "snippet": "\"],this);}[\"onGameplay\"+\"Start\"](){const _0x4e2e69=_0x9410d8;this['accumulate'+'d']=0x0,clearInterval(this[\"interval\"]),this[\"interval\"]=setInterval(()=>this[\"update\"](),0x3e8);}['onGameplay'+\"Finish\"](){this['accumulate'+'d']=0x0,clearInterval(this['interval']);}[\"update\"](){const _0x5c40cc=_0x9410d8;_0x1fffb9['game'][\"hero\"][\"sneakers\"][\"isOn\"]()&&(this[\"accumulate\"+'d']+=0x1/0x3c,this[\"accumulate\"+'d']>=this[\"getCurrent\"+\"Goal\"]()&&(this[\"setProgres\"+'Value'](this[\"accumulate\"+'d']),this[\"accumulate\"+'d']=0x0));}}function _0x233620(_0x13b5b2,_0x441035,_0x3a5612){const _0x1d102b=_0x9410d8;return _0x441035 in _0x13b5b2?Object['defineProp'+\"erty\"](_0x13b5b2,_0x441035,{'value':_0x3a5612,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x13b5b2[_0x441035]=_0x3a5612,_0x13b5b2;}class _0x170a70{constructor(_0x17c459"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 424566,
+    "snippet": "_0x5e6e4c[_0x248562]=_0x46b94e,_0x5e6e4c;}class _0x391e74{constructor(){const _0xb717ca=_0x9410d8;_0xcc0439(this,\"opened\",void 0x0),_0xcc0439(this,\"firstRun\",!0x0),_0xcc0439(this,\"onGameplay\"+\"Start\",new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"onGameplay\"+'Finish',new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"runGame\",()=>{const _0x43cbc1=_0xb717ca;this[\"onGameplay\"+\"Start\"][\"dispatch\"](),_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+\"lete\"][\"disconnect\"](this[\"runGame\"]),_0x1fffb9[\"game\"][\"onGameover\"][\"add\"](this),_0x1fffb9[\"game\"][\"runWithInt\"+'ro']();});}[\"resetUi\"](){const _0x679eee=_0x9410d8;var _0x366e70;_0x1fffb9[\"show\"](),_0x1fffb9[\"prizeScree\"+'n'][\"close\"](),_0x1fffb9[\"saveme\"]['close'](),_0x1fffb9['gameover'][\"close\"](),_0x1fffb9['notEnoughC'+\"urrency\"][\"close\"](),_0x1fffb9['buyBoards'][\"close\"](),null===("
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 424631,
+    "snippet": "ctor(){const _0xb717ca=_0x9410d8;_0xcc0439(this,\"opened\",void 0x0),_0xcc0439(this,\"firstRun\",!0x0),_0xcc0439(this,\"onGameplay\"+\"Start\",new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"onGameplay\"+'Finish',new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"runGame\",()=>{const _0x43cbc1=_0xb717ca;this[\"onGameplay\"+\"Start\"][\"dispatch\"](),_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+\"lete\"][\"disconnect\"](this[\"runGame\"]),_0x1fffb9[\"game\"][\"onGameover\"][\"add\"](this),_0x1fffb9[\"game\"][\"runWithInt\"+'ro']();});}[\"resetUi\"](){const _0x679eee=_0x9410d8;var _0x366e70;_0x1fffb9[\"show\"](),_0x1fffb9[\"prizeScree\"+'n'][\"close\"](),_0x1fffb9[\"saveme\"]['close'](),_0x1fffb9['gameover'][\"close\"](),_0x1fffb9['notEnoughC'+\"urrency\"][\"close\"](),_0x1fffb9['buyBoards'][\"close\"](),null===(_0x366e70=this[\"opened\"])||void 0x0===_0x366e70||_0x366e70[\"close"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 424743,
+    "snippet": "s,\"onGameplay\"+\"Start\",new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"onGameplay\"+'Finish',new _0x54543b[(\"Signal\")]()),_0xcc0439(this,\"runGame\",()=>{const _0x43cbc1=_0xb717ca;this[\"onGameplay\"+\"Start\"][\"dispatch\"](),_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+\"lete\"][\"disconnect\"](this[\"runGame\"]),_0x1fffb9[\"game\"][\"onGameover\"][\"add\"](this),_0x1fffb9[\"game\"][\"runWithInt\"+'ro']();});}[\"resetUi\"](){const _0x679eee=_0x9410d8;var _0x366e70;_0x1fffb9[\"show\"](),_0x1fffb9[\"prizeScree\"+'n'][\"close\"](),_0x1fffb9[\"saveme\"]['close'](),_0x1fffb9['gameover'][\"close\"](),_0x1fffb9['notEnoughC'+\"urrency\"][\"close\"](),_0x1fffb9['buyBoards'][\"close\"](),null===(_0x366e70=this[\"opened\"])||void 0x0===_0x366e70||_0x366e70[\"close\"]();}async[\"toIdleScre\"+'en'](_0x38e630,_0x50ae85={},_0x40eb13){const _0x4b9dfa=_0x9410d8;this[\"resetUi\"](),thi"
+  },
+  {
+    "source": "S",
+    "term": "onGameplay",
+    "char": 427503,
+    "snippet": "eScree\"+'n'][\"open\"]({'prizes':[_0x1bfe88]});}async[\"toGameover\"](_0x549481=!0x1){const _0x132ff1=_0x9410d8;this[\"resetUi\"](),_0x1fffb9[\"game\"][\"onGameover\"][\"remove\"](this),this['onGameplay'+\"Finish\"][\"dispatch\"](),_0x1fffb9['game'][\"stats\"]['score']>_0x1fffb9['user'][\"highscore\"]||_0x549481?(_0x1fffb9[\"highScoreS\"+\"creen\"][\"open\"](),_0x1fffb9[\"highScoreS\"+'creen'][\"onExit\"][\"addOnce\"](()=>_0x1fffb9[\"gameover\"]['open']())):_0x1fffb9[\"gameover\"][\"open\"]();}async[\"gameover\"](){await Object(_0x44ff95['a'])(0.75),_0x1fffb9['saveme']['open']();}}var _0x180a8e=_0x2193f6(0x37);function _0x4a50f8(_0x4b6618,_0x2720ff){const _0x2f1f8f=_0x9410d8;var _0x312404=Object[\"keys\"](_0x4b6618);if(Object[\"getOwnProp\"+\"ertySymbol\"+'s']){var _0x1343ad=Object['getOwnProp'+\"ertySymbol\"+'s'](_0x4b6618);_0x2720ff&&(_0x1343ad=_0x1343ad['filter']"
+  }
+]

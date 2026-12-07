@@ -1,0 +1,354 @@
+[
+  {
+    "language": "es",
+    "key": "cost",
+    "en": "{{value}}",
+    "raw": "{{valeur}}",
+    "path": "reference-inputs/r3/lang-es.json",
+    "json_path": "/cost"
+  },
+  {
+    "language": "es",
+    "key": "hoverboard_help2",
+    "en": "{{command}} to activate when running.",
+    "raw": "{{commande}} à activer lors de l'exécution.",
+    "path": "reference-inputs/r3/lang-es.json",
+    "json_path": "/hoverboard_help2"
+  },
+  {
+    "language": "es",
+    "key": "keyboard-key",
+    "en": "Key {{key}}",
+    "raw": "Clé {{clé}}",
+    "path": "reference-inputs/r3/lang-es.json",
+    "json_path": "/keyboard-key"
+  },
+  {
+    "language": "fr",
+    "key": "cost",
+    "en": "{{value}}",
+    "raw": "{{valeur}}",
+    "path": "reference-inputs/r3/lang-fr.json",
+    "json_path": "/cost"
+  },
+  {
+    "language": "fr",
+    "key": "hoverboard_help2",
+    "en": "{{command}} to activate when running.",
+    "raw": "{{commande}} à activer lors de l'exécution.",
+    "path": "reference-inputs/r3/lang-fr.json",
+    "json_path": "/hoverboard_help2"
+  },
+  {
+    "language": "fr",
+    "key": "keyboard-key",
+    "en": "Key {{key}}",
+    "raw": "Clé {{clé}}",
+    "path": "reference-inputs/r3/lang-fr.json",
+    "json_path": "/keyboard-key"
+  },
+  {
+    "language": "ph",
+    "key": "cost",
+    "en": "{{value}}",
+    "raw": "{{valeur}}",
+    "path": "reference-inputs/r3/lang-ph.json",
+    "json_path": "/cost"
+  },
+  {
+    "language": "ph",
+    "key": "hoverboard_help2",
+    "en": "{{command}} to activate when running.",
+    "raw": "{{commande}} à activer lors de l'exécution.",
+    "path": "reference-inputs/r3/lang-ph.json",
+    "json_path": "/hoverboard_help2"
+  },
+  {
+    "language": "ph",
+    "key": "keyboard-key",
+    "en": "Key {{key}}",
+    "raw": "Clé {{clé}}",
+    "path": "reference-inputs/r3/lang-ph.json",
+    "json_path": "/keyboard-key"
+  },
+  {
+    "language": "sw",
+    "key": "cost",
+    "en": "{{value}}",
+    "raw": "{{thamani}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/cost"
+  },
+  {
+    "language": "sw",
+    "key": "keyboard-key",
+    "en": "Key {{key}}",
+    "raw": "Ufunguo {{ufunguo}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/keyboard-key"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins",
+    "en": "Collect {{amount}} Coins",
+    "raw": "Kusanya Sarafu {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins-onerun",
+    "en": "Collect {{amount}} Coins in one run",
+    "raw": "Kusanya Sarafu {{kiasi}} kwa mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins-jetpack",
+    "en": "Pick up {{amount}} coins with Jetpack",
+    "raw": "Chukua sarafu {{kiasi}} ukitumia Jetpack",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins-jetpack"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins-magnet",
+    "en": "Pick up {{amount}} coins with Magnet",
+    "raw": "Chukua sarafu {{kiasi}} ukitumia Sumaku",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins-magnet"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins-pogo",
+    "en": "Pick up {{amount}} coins with Power Jumper",
+    "raw": "Chukua sarafu {{kiasi}} ukitumia Power Jumper",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins-pogo"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-coins-air",
+    "en": "Pick up {{amount}} coins without touching the ground",
+    "raw": "Chukua sarafu {{kiasi}} bila kugusa ardhi",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-coins-air"
+  },
+  {
+    "language": "sw",
+    "key": "mission-coins-mystery",
+    "en": "Get {{amount}} coins from Mystery Box",
+    "raw": "Pata sarafu {{kiasi}} kutoka Mystery Box",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-coins-mystery"
+  },
+  {
+    "language": "sw",
+    "key": "mission-spend-coins",
+    "en": "Spend {{amount}} Coins",
+    "raw": "Tumia Sarafu {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-spend-coins"
+  },
+  {
+    "language": "sw",
+    "key": "mission-score",
+    "en": "Collects {{amount}} points",
+    "raw": "Inakusanya pointi {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-score"
+  },
+  {
+    "language": "sw",
+    "key": "mission-score-onerun",
+    "en": "Score {{amount}} points in one run",
+    "raw": "Pata pointi {{kiasi}} kwa mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-score-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-score-nocoins",
+    "en": "Score {{amount}} points without collecting coins",
+    "raw": "Pata pointi {{kiasi}} bila kukusanya sarafu",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-score-nocoins"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-powerups",
+    "en": "Pick up {{amount}} Powerups",
+    "raw": "Chukua Powerups {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-powerups"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-sneakers",
+    "en": "Pick up {{amount}} Super Sneakers",
+    "raw": "Chukua {{kiasi}} Super Sneakers",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-sneakers"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-sneakers-onerun",
+    "en": "Pick up {{amount}} Super Sneakers in one run",
+    "raw": "Chukua {{kiasi}} Super Sneakers kwa mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-sneakers-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-magnets",
+    "en": "Pick up {{amount}} Magnets",
+    "raw": "Chukua Sumaku {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-magnets"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-magnets-onerun",
+    "en": "Pick up {{amount}} Magnets in one run",
+    "raw": "Chukua Sumaku {{kiasi}} kwa mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-magnets-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-jetpacks",
+    "en": "Pick up {{amount}} Jetpacks",
+    "raw": "Chukua {{kiasi}} Jetpacks",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-jetpacks"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-jetpacks-onerun",
+    "en": "Pick up {{amount}} Jetpacks in one run",
+    "raw": "Chukua {{kiasi}} Jetpacks mara moja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-jetpacks-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-pogos",
+    "en": "Pick up {{amount}} Power Jumpers",
+    "raw": "Chukua {{kiasi}} Rukia za Nguvu",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-pogos"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-pogos-onerun",
+    "en": "Pick up {{amount}} Power Jumpers in one run",
+    "raw": "Chukua {{kiasi}} Power Jumpers kwa mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-pogos-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-keys",
+    "en": "Pick up {{amount}} Keys",
+    "raw": "Chukua Vifunguo {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-keys"
+  },
+  {
+    "language": "sw",
+    "key": "mission-pickup-mystery",
+    "en": "Pick up {{amount}} Mystery Boxes",
+    "raw": "Chukua Vikasha vya Siri {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-pickup-mystery"
+  },
+  {
+    "language": "sw",
+    "key": "mission-daily-challenges",
+    "en": "Complete {{amount}} Daily Challenges",
+    "raw": "Kamilisha {{kiasi}} Changamoto za Kila Siku",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-daily-challenges"
+  },
+  {
+    "language": "sw",
+    "key": "mission-buy-mystery",
+    "en": "Buy {{amount}} Mystery Boxes",
+    "raw": "Nunua {{kiasi}} Fumbo Boxes",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-buy-mystery"
+  },
+  {
+    "language": "sw",
+    "key": "mission-dodge",
+    "en": "Dodge {{amount}} barriers",
+    "raw": "Epuka vizuizi {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-dodge"
+  },
+  {
+    "language": "sw",
+    "key": "mission-jump",
+    "en": "Jump {{amount}} times",
+    "raw": "Ruka mara {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-jump"
+  },
+  {
+    "language": "sw",
+    "key": "mission-jump-onerun",
+    "en": "Jump {{amount}} times in one run",
+    "raw": "Ruka mara {{kiasi}} katika mkimbio mmoja",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-jump-onerun"
+  },
+  {
+    "language": "sw",
+    "key": "mission-hoverboard",
+    "en": "Use {{amount}} Hoverboards",
+    "raw": "Tumia {{kiasi}} Hoverboards",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-hoverboard"
+  },
+  {
+    "language": "sw",
+    "key": "mission-hoverboard-nocrash",
+    "en": "Use {{amount}} Hoverboards without crashing",
+    "raw": "Tumia {{kiasi}} Hoverboards bila kuanguka",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-hoverboard-nocrash"
+  },
+  {
+    "language": "sw",
+    "key": "mission-headstart",
+    "en": "Use {{amount}} Headstarts",
+    "raw": "Tumia Vianzio vya kichwa {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-headstart"
+  },
+  {
+    "language": "sw",
+    "key": "mission-scoreBooster",
+    "en": "Use {{amount}} Score Boosters",
+    "raw": "Tumia Viongezeo vya Alama {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-scoreBooster"
+  },
+  {
+    "language": "sw",
+    "key": "mission-bump-barriers",
+    "en": "Stumble into {{amount}} barriers",
+    "raw": "Jikwae kwenye vizuizi {{kiasi}}",
+    "path": "reference-inputs/r3/lang-sw.json",
+    "json_path": "/mission-bump-barriers"
+  },
+  {
+    "language": "ur",
+    "key": "cost",
+    "en": "{{value}}",
+    "raw": "{{قدر}}",
+    "path": "reference-inputs/r3/lang-ur.json",
+    "json_path": "/cost"
+  }
+]

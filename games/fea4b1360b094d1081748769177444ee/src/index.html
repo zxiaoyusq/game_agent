@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5eddc">
+<title>Tideglass Courtyard</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./assets/tideglass-art.js" defer></script>
+<script src="./game.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div><div class="eyebrow">✦ &nbsp; THE SHORELINE JOURNAL</div><h1>Tideglass <em>Courtyard</em></h1><p class="tag">Small treasures. A place to put down roots.</p></div>
+    <div class="resources"><div class="resource"><span class="coin" aria-hidden="true">●</span><div><small>Coins</small><strong id="coins">0</strong></div></div><div class="resource"><span class="bolt" aria-hidden="true">ϟ</span><div><small>Energy</small><strong id="energy">16 / 20</strong></div><small id="timer"></small></div></div>
+  </header>
+  <nav class="tabs" aria-label="Game views"><button id="work-tab" aria-pressed="true">▦ &nbsp; Workshop</button><button id="yard-tab" aria-pressed="false">❋ &nbsp; Courtyard <span id="yard-count">0/9</span></button></nav>
+  <p id="save-notice" class="notice" hidden></p><div id="save-error" class="notice" hidden>Progress not saved <button id="retry">Retry Save</button></div><p id="art-notice" class="notice" hidden></p>
+  <div id="work-view" class="work-layout">
+    <aside class="side" aria-label="Orders and guidance">
+      <div id="guide" class="guide"></div>
+      <section class="order-panel"><div class="eyebrow">✦ &nbsp; ISLAND POST</div><h2>Order board</h2><div id="orders"></div></section>
+      <div class="postcard"><canvas id="preview" data-draw="preview" aria-hidden="true"></canvas><div class="postcard-caption"><span class="eyebrow">POSTCARD FROM THE BAY</span><button id="visit">Visit the courtyard →</button></div></div>
+    </aside>
+    <section class="bench" aria-labelledby="bench-title">
+      <div class="bench-head"><div><div class="eyebrow">01 &nbsp; / &nbsp; COLLECT &amp; CRAFT</div><h2 id="bench-title">The workbench</h2></div><small id="spaces"></small></div>
+      <div id="board-wrap"><canvas id="board-art" aria-hidden="true"></canvas><div id="board" role="group" aria-label="Workbench, 5 rows by 6 columns"></div></div>
+      <div class="supply-head"><h3>Supply shelf</h3><small>1 energy per item</small></div><div id="supplies"></div>
+      <div id="selection" class="selection" hidden><span id="selected-name"></span><button id="discard">Discard</button><button id="clear">Cancel Selection</button></div>
+      <p class="keys">Drag or tap two matching pieces. Keyboard: arrows, Enter, M to merge, Esc to clear.</p>
+    </section>
+  </div>
+  <section id="yard-view" class="yard-panel" hidden aria-labelledby="area-title">
+    <div class="eyebrow">02 &nbsp; / &nbsp; REPAIR &amp; RESTORE</div><div id="areas" aria-label="Courtyard areas"></div>
+    <div class="yard-heading"><div><h2 id="area-title"></h2><p id="area-line"></p></div><strong id="area-count"></strong></div>
+    <canvas id="yard-art" data-draw="yard" role="img" aria-label="Courtyard illustration"></canvas>
+    <div id="projects"></div><div id="milestones" aria-label="Milestones"></div>
+  </section>
+  <div id="feedback" class="feedback" role="status"><canvas id="feedback-art" width="56" height="56" aria-hidden="true" hidden></canvas><span id="status"></span></div>
+  <footer><span>✦ &nbsp; TIDEGLASS FIELD NOTES</span><span>Made for a slow afternoon.</span></footer>
+</main>
+<dialog id="discard-dialog" aria-labelledby="discard-title"><h2 id="discard-title">Discard this item?</h2><p id="discard-item"></p><p>This cannot be undone.</p><form method="dialog"><button value="cancel" autofocus>Keep item</button><button value="discard" class="primary">Discard item</button></form></dialog>
+</body>
+</html>

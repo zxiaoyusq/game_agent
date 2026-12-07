@@ -1,0 +1,90 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [
+        "Cannot read properties of undefined (reading 'init')"
+      ],
+      "screenshots": [
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-1.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-2.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-3.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-4.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-5.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-6.png",
+        "evidence/gameplay/c9da4ef85a304932b76e325c39b07820/step-7.png"
+      ]
+    }
+  ],
+  "passed": false,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2500
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.72,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1500
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 500
+    },
+    {
+      "action": "swipe",
+      "x": 0.55,
+      "y": 0.55,
+      "end_x": 0.2,
+      "end_y": 0.55,
+      "key": "Space",
+      "wait_ms": 800
+    },
+    {
+      "action": "swipe",
+      "x": 0.3,
+      "y": 0.55,
+      "end_x": 0.75,
+      "end_y": 0.55,
+      "key": "Space",
+      "wait_ms": 800
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.6,
+      "end_x": 0.5,
+      "end_y": 0.3,
+      "key": "Space",
+      "wait_ms": 800
+    },
+    {
+      "action": "swipe",
+      "x": 0.5,
+      "y": 0.4,
+      "end_x": 0.5,
+      "end_y": 0.75,
+      "key": "Space",
+      "wait_ms": 1000
+    }
+  ],
+  "entry": "index.html"
+}

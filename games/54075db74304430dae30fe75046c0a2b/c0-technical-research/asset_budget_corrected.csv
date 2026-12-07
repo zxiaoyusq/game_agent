@@ -1,0 +1,13 @@
+category,files,source_bytes,source_zip_bytes,residual_proxy_bytes,notes
+GB-animation-pool-22,22,27324752,not_applicable,6107214,"Independent animation pool ZIP; contains shared animation clips for 9 characters × idle/game + 4 chasers"
+GB-pool-22-residual-geometry,22,1593844,not_applicable,1174584,"Non-animation blocks remaining after pool exclusion (geometry/skin/metadata); measured DEFLATE proxy"
+GB-non-pool-25,25,3830332,3468284,3468284,"25 static/prop/env/train/board GB; full source ZIP bytes as proxy (no animation exclusion needed)"
+image,74,766518,765451,765451,"61 WebP + 13 PNG; already compressed, minimal ZIP savings"
+audio,29,948392,925280,925280,"OGG compressed audio; near-incompressible"
+font,3,60504,60534,60534,"WOFF2 compressed fonts; ZIP overhead exceeds savings"
+config-json,17,1496805,112267,112267,"JSON configs including 1.29MB chunks-full; highly compressible"
+original-runtime,15,3796447,1012996,0,"Original JS/HTML/CSS/SDK to be replaced by Cocos engine + new TS code; not counted in asset proxy"
+SUBTOTAL-assets,170,not_applicable,not_applicable,12613614,"Animation pool + remaining asset proxy (excludes engine/code)"
+cocos-engine-estimate,0,0,0,unknown,"Cocos 3.8.7 minimal web-mobile engine not yet measured"
+new-code-estimate,0,0,0,unknown,"New TypeScript game code not yet written"
+TOTAL-10MB-budget,185,38223750,25858646,10000000,"Target ZIP budget; remaining after pool = 3892786B for all non-pool assets + engine + code"

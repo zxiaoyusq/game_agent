@@ -1,0 +1,188 @@
+{
+  "checks": [],
+  "coldStarts": [
+    {
+      "mode": "HTTP 手机模拟",
+      "ms": 136
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "requests": [
+    {
+      "name": "手机触摸",
+      "resource": "/"
+    },
+    {
+      "name": "手机触摸",
+      "resource": "/style.css"
+    },
+    {
+      "name": "手机触摸",
+      "resource": "/assets/tideglass-art.js"
+    },
+    {
+      "name": "手机触摸",
+      "resource": "/game.js"
+    }
+  ],
+  "environment": {
+    "node": "v22.23.3",
+    "os": "linux 6.8.0-94-generic x64",
+    "browser": "153.0.8010.12",
+    "viewport": [
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 320,
+        "height": 780
+      }
+    ]
+  },
+  "archives": {
+    "play": {
+      "path": "releases/tideglass-play.zip",
+      "bytes": 21194,
+      "expandedBytes": 57264,
+      "sha256": "06be61282f7600184bb71e9a5f5a1cf3917abbc912b513e4ba2fad8601ceec99",
+      "files": [
+        {
+          "name": "assets/tideglass-art.js",
+          "bytes": 16245,
+          "sha256": "3319f8e19f1be0c0cd81320833893de45995c28a468140bca4ee2cb34897bc1d"
+        },
+        {
+          "name": "game.js",
+          "bytes": 29485,
+          "sha256": "5ecac4db77d6e7a6c88e4d3c5fe6cc1e6658dd6a29176742585b9669cfc1fe9c"
+        },
+        {
+          "name": "index.html",
+          "bytes": 3856,
+          "sha256": "0e383b41b1472c8eba23bf3b00e0c355cc3ca1b233b13b19c96506c579b19362"
+        },
+        {
+          "name": "style.css",
+          "bytes": 7678,
+          "sha256": "e6fcd503ea596e0d86810fa4068019ee1cfb087f7701f58f0ae3f4f63f30f305"
+        }
+      ]
+    },
+    "source": {
+      "path": "releases/tideglass-source.zip",
+      "bytes": 53661,
+      "expandedBytes": 118437,
+      "sha256": "5ae4a9de054986784293ea94ae2c795f8c282189c97523c62e6f21c9454886c0",
+      "files": [
+        {
+          "name": "README.md",
+          "bytes": 1335,
+          "sha256": "15cb5b533c23b0a0989ec006f5e4d327c1a3733ee7df03f48be6dd5de0b6817b"
+        },
+        {
+          "name": "package-lock.json",
+          "bytes": 1203,
+          "sha256": "7a7f7814ad6953a66d4e44a1db87b656d155b009a9b879950aab6426e1752016"
+        },
+        {
+          "name": "package.json",
+          "bytes": 309,
+          "sha256": "9a919450c1012c4ceea4a61a8e8fb6ff43db7e9f1b2fc26bdd68e730cb383676"
+        },
+        {
+          "name": "public/assets/tideglass-art.js",
+          "bytes": 16245,
+          "sha256": "3319f8e19f1be0c0cd81320833893de45995c28a468140bca4ee2cb34897bc1d"
+        },
+        {
+          "name": "scripts/archive.cjs",
+          "bytes": 3377,
+          "sha256": "47e54fcf36f8c516bb9f211eb51490592bce0f4230a852f7e1cda8ae59f0de30"
+        },
+        {
+          "name": "scripts/browser.cjs",
+          "bytes": 12914,
+          "sha256": "c2863c71560797f078113feec38656c1458c9f1437aad05f3598c4d7d3c95585"
+        },
+        {
+          "name": "scripts/build.cjs",
+          "bytes": 854,
+          "sha256": "5e0c57cf3a0179bcc4ed38d3d2c65d62ab2e9312acd843c181952a7dc92b5f57"
+        },
+        {
+          "name": "scripts/check-art.cjs",
+          "bytes": 4522,
+          "sha256": "1e63f9573907746dede0777ff898efe92a80ea40ce6d74bd586f1b10d0dc8d60"
+        },
+        {
+          "name": "src/content.js",
+          "bytes": 2502,
+          "sha256": "7e34fd6b9b8355945f78df0ed6a69e0dd17177e6210523056543de61f03e6e40"
+        },
+        {
+          "name": "src/index.html",
+          "bytes": 3856,
+          "sha256": "0e383b41b1472c8eba23bf3b00e0c355cc3ca1b233b13b19c96506c579b19362"
+        },
+        {
+          "name": "src/input.js",
+          "bytes": 4095,
+          "sha256": "5d93182415d3d1102d56e6aee58638c616048f931647b1544a791374a679d49c"
+        },
+        {
+          "name": "src/main.js",
+          "bytes": 3397,
+          "sha256": "829768ec38fa965bad674ad205a863d1667d07399732e7635b5be38b21ac64c8"
+        },
+        {
+          "name": "src/rules.js",
+          "bytes": 7230,
+          "sha256": "d68a517b75261e8680bf509b7e11f35e66394e56d7670d5e9b6cd8a8717f9da8"
+        },
+        {
+          "name": "src/storage.js",
+          "bytes": 1397,
+          "sha256": "0c6937d70b4699afbc85ffdd6112f5b52c4b2216c20a5d64ebd8d1a66c8e1c95"
+        },
+        {
+          "name": "src/style.css",
+          "bytes": 7678,
+          "sha256": "e6fcd503ea596e0d86810fa4068019ee1cfb087f7701f58f0ae3f4f63f30f305"
+        },
+        {
+          "name": "src/ui.js",
+          "bytes": 10859,
+          "sha256": "1cd4567d45b8b9d00bf7210942b5ed93e7ae5d631bf1e2720afc3ecaa62de286"
+        },
+        {
+          "name": "tests/rules.test.cjs",
+          "bytes": 5526,
+          "sha256": "d585f8997856989d6a394648d2b23d311693aeeb6fdfdf83595f4ccb5ea5ca3d"
+        },
+        {
+          "name": "workflow/art-manifest.json",
+          "bytes": 1916,
+          "sha256": "cc154aeb06e03445a65011a5ad100b741e4655f6c7583054e472b89e0f0ff8a5"
+        },
+        {
+          "name": "workflow/art.md",
+          "bytes": 6562,
+          "sha256": "a00d34c5b90ba14eb55465e5d3fe9cc2422b21a03baf937bbb497cc7d0780a9d"
+        },
+        {
+          "name": "workflow/prototype.md",
+          "bytes": 22660,
+          "sha256": "cccdbb4bdbcc5c4606c5cd89d55c36eddab1bdbe9a59591f27a70ac20c257e6f"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Level 2/. Input:\n\n'Row 1, column 1: Sea Shard, Level 1'\n\n    at main (/root/dev/game-agent/game_agent/games/fea4b1360b094d1081748769177444ee/scripts/browser.cjs:69:7)"
+}

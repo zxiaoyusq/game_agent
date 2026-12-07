@@ -27,15 +27,23 @@ const groups = computed(() =>
   [...props.runs]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .filter((run) => !props.stage || run.stage === props.stage)
-    .map((run) => ({
-      run,
-      step: workflowSteps.find((item) => item.id === run.stage),
-      entries: runActivity(run),
-    })),
+    .map((run) => {
+      const artifacts = run.artifacts || []
+      const previews = artifacts.filter((item) => item.preview === true)
+      return {
+        run,
+        step: workflowSteps.find((item) => item.id === run.stage),
+        entries: runActivity(run),
+        previews,
+        archivedCount: artifacts.length - previews.length,
+        // 即使没有新事件，预览的增删、替换也要更新；不要把整段模型日志放进比较键。
+        previewKey: JSON.stringify(previews.map(({ id, name, url }) => [id, name, url])),
+      }
+    }),
 )
 const signature = computed(() =>
-  props.runs
-    .map((run) => `${run.id}:${run.events?.length}:${run.status}`)
+  groups.value
+    .map(({ run, previewKey }) => `${run.id}:${run.events?.length}:${run.status}:${previewKey}`)
     .join('|'),
 )
 function trackScroll() {
@@ -101,6 +109,8 @@ onMounted(() => nextTick(toLatest))
           group.run.updated_at,
           group.run.events?.length,
           group.run.status,
+          group.archivedCount,
+          group.previewKey,
           activeId,
           stage,
         ]"
@@ -202,9 +212,20 @@ onMounted(() => nextTick(toLatest))
           <p v-if="!group.entries.length" class="waiting-events">
             任务已创建，等待执行事件…
           </p>
-          <div v-if="group.run.artifacts?.length" class="activity-artifacts">
+          <ul v-if="group.previews.length" class="activity-previews" aria-label="美术预览">
+            <li v-for="item in group.previews" :key="item.id">
+              <span class="preview-label">预览/未验收</span>
+              <strong>{{ item.name }}</strong>
+              <template v-if="item.url">
+                <a :href="item.url" target="_blank" rel="noopener noreferrer" :aria-label="`查看 ${item.name}`">查看</a>
+                <a :href="item.url" :download="item.name" :aria-label="`下载 ${item.name}`">下载</a>
+              </template>
+              <span v-else>暂无认证链接</span>
+            </li>
+          </ul>
+          <div v-if="group.archivedCount" class="activity-artifacts">
             <StudioIcon name="file" :size="14" />
-            <span>已归档 {{ group.run.artifacts.length }} 份产物</span>
+            <span>已归档 {{ group.archivedCount }} 份产物</span>
             <button @click="emit('details', group.run.stage)">
               查看产物
               <StudioIcon name="diagonal" :size="12" />
@@ -523,6 +544,11 @@ onMounted(() => nextTick(toLatest))
   color: #79c8b0;
   font-size: 10px;
 }
+.activity-previews { list-style: none; margin-top: 16px; padding: 0; }
+.activity-previews li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; padding: 6px 0; font-size: 12px; }
+.activity-previews strong { flex: 1; min-width: 6em; overflow-wrap: anywhere; font-weight: 500; }
+.activity-previews .preview-label { color: #dfbf86; }
+.activity-previews a { color: #79c8b0; text-decoration: underline; }
 .waiting-events,
 .feed-end {
   font-size: 10px;

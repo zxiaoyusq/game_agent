@@ -3,6 +3,11 @@
 import os
 from pathlib import Path
 
+from app.direct_network import configure_direct_network
+
+# 非 Web 的模型和生图脚本也从此处读取配置；在客户端构造前统一出站路由。
+configure_direct_network()
+
 # 项目根路径（backend/）
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -53,6 +58,7 @@ def get_llm_base_url(provider: str) -> str:
     specific = os.getenv(f"LLM_GATEWAY_URL_{provider.upper()}", "")
     return specific or LLM_GATEWAY_URL
 
+
 # 同步到 langchain 各 provider 期望的官方环境变量名，避免再去显式 setenv
 # 仅当用户没有单独配置 ANTHROPIC_API_KEY / DEEPSEEK_API_KEY 时才用 LLM_API_KEY 兜底
 if LLM_API_KEY:
@@ -74,6 +80,10 @@ IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "azure")
 IMAGE_API_BASE_URL = os.getenv("IMAGE_API_BASE_URL", get_llm_base_url("openai")).rstrip("/")
 IMAGE_API_KEY = os.getenv("IMAGE_API_KEY", LLM_API_KEY)
 IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2")
+# OpenAI 兼容图片网关可使用同一密钥调用多个图片模型，顺序也是自动选择的尝试顺序。
+IMAGE_AVAILABLE_MODELS = tuple(
+    model.strip() for model in os.getenv("IMAGE_AVAILABLE_MODELS", "").split(",") if model.strip()
+)
 
 
 # 前端可选模型白名单。
@@ -83,9 +93,22 @@ IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2")
 #   upstream_model -> 可选的网关实际模型名称；未指定时与 id 相同
 #   provider  -> langchain 的 model_provider 取值
 #   openai_api -> 可选的 OpenAI 兼容协议覆盖，避免其他厂商模型误用 Responses
+#   provider_max_output_tokens -> 协议必填输出额度时，填写上游模型支持的最大值
 #   label     -> 前端下拉框展示用
 #   tags      -> 前端可基于 tag 给模型加图标 / 提示
 LLM_AVAILABLE_MODELS: list[dict] = [
+    {
+        "id": "gpt-6.2-sol",
+        "provider": "openai",
+        "label": "GPT 6.2 Sol · API Key 网关",
+        "tags": ["工具调用", "代码"],
+    },
+    {
+        "id": "gpt-6.2-astra",
+        "provider": "openai",
+        "label": "GPT 6.2 Astra · API Key 网关",
+        "tags": ["工具调用", "代码"],
+    },
     {
         "id": "gpt-6.1-sol",
         "provider": "openai",
@@ -96,6 +119,7 @@ LLM_AVAILABLE_MODELS: list[dict] = [
         "id": "claude-opus-5-5",
         "upstream_model": "claude-opus-5-5-20260820",
         "provider": "anthropic",
+        "provider_max_output_tokens": 128_000,
         "label": "Claude Opus 5.5",
         "tags": ["推理", "代码"],
     },

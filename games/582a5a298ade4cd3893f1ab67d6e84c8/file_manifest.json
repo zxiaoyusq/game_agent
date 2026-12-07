@@ -1,0 +1,1857 @@
+{
+  "archive": "mcp-inputs/mac-codex/2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2/Subway_Surfers_Bali.zip",
+  "archive_sha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+  "source": "本轮archive工具分页返回，完整两页保存于conversation_history/293cb7cbe2c544e39cf8d3b3ed2b2276.md，另有7fe4156a7252480ba0b6f0a7046a44dc.md上下文；由runtime-evidence-v2.mjs恢复清单，不是重新复算全部原文件或解码GB",
+  "entries": [
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/README.md",
+      "size": 53,
+      "compressed_size": 55,
+      "is_directory": false,
+      "sha256": "8a6c625f1c572cad9fec9e591f594ba778f27ef46c759e3af06cd379506683ee",
+      "relative_path": "README.md",
+      "type": "md",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/guard-catch.ogg",
+      "size": 14025,
+      "compressed_size": 13364,
+      "is_directory": false,
+      "sha256": "19459e6960c77a4fcccafc2213ca6d1b462453ac4f62fc5cf83586d59a49f16e",
+      "relative_path": "assets/audio-basic/guard-catch.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/guard-proximity.ogg",
+      "size": 41290,
+      "compressed_size": 40581,
+      "is_directory": false,
+      "sha256": "90289f78a33c9694925eba07ff646b9b33abd25687665f8abb883c180737db82",
+      "relative_path": "assets/audio-basic/guard-proximity.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/guard-start.ogg",
+      "size": 17486,
+      "compressed_size": 16787,
+      "is_directory": false,
+      "sha256": "057f946798660ab79097c67b82e767a155942f38887a30478ab02000fbea766e",
+      "relative_path": "assets/audio-basic/guard-start.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-death-hitcam.ogg",
+      "size": 5504,
+      "compressed_size": 4829,
+      "is_directory": false,
+      "sha256": "d945c5041264f19f2087663e4ba1fedf1d89000a061e7ab3d90fa55460b2b82b",
+      "relative_path": "assets/audio-basic/hero-death-hitcam.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-death.ogg",
+      "size": 7215,
+      "compressed_size": 6551,
+      "is_directory": false,
+      "sha256": "829b1ce1a5331805d48b5251bcca78e8abb0012272544b01199bc4c98d9a6330",
+      "relative_path": "assets/audio-basic/hero-death.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-dodge.ogg",
+      "size": 4421,
+      "compressed_size": 3715,
+      "is_directory": false,
+      "sha256": "fa9cd5e1efd88b69038afecc98c35e08c34aa948f006bb16571daff399782b5b",
+      "relative_path": "assets/audio-basic/hero-dodge.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-foot-l.ogg",
+      "size": 3646,
+      "compressed_size": 2909,
+      "is_directory": false,
+      "sha256": "e75080a1e3dc904e3b860bd6016703cafd8c2c7789bc3a35562681b53c8cc0e4",
+      "relative_path": "assets/audio-basic/hero-foot-l.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-foot-r.ogg",
+      "size": 3653,
+      "compressed_size": 2912,
+      "is_directory": false,
+      "sha256": "0dd2d90115dffc11c583066b8a918a6b4098768d60301e516f92523178c55d18",
+      "relative_path": "assets/audio-basic/hero-foot-r.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-hoverboard-crash.ogg",
+      "size": 7524,
+      "compressed_size": 6863,
+      "is_directory": false,
+      "sha256": "7434b82dc9cd0d9c20dc03bae13937e4e2a5b6525fc28f53c99b53a94762a3b8",
+      "relative_path": "assets/audio-basic/hero-hoverboard-crash.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-jump.ogg",
+      "size": 5622,
+      "compressed_size": 4931,
+      "is_directory": false,
+      "sha256": "711982fce89518047febc9ed02a1be20e1198574da1a67a52d46f744079bff30",
+      "relative_path": "assets/audio-basic/hero-jump.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-revive.ogg",
+      "size": 16187,
+      "compressed_size": 15411,
+      "is_directory": false,
+      "sha256": "8db54158616efcf7c3bb6af662986d5c686fd6705137367b6892c77ebf0a8f14",
+      "relative_path": "assets/audio-basic/hero-revive.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-roll.ogg",
+      "size": 4916,
+      "compressed_size": 4218,
+      "is_directory": false,
+      "sha256": "e78eb2acbf23597c2eca44c91669b3a0f4bbe48c1b5c967930e01e74f6589485",
+      "relative_path": "assets/audio-basic/hero-roll.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/hero-stumble.ogg",
+      "size": 5214,
+      "compressed_size": 4516,
+      "is_directory": false,
+      "sha256": "c9e481d1b7390874f1252ba8d913ba1ac7aaf2acb936060fc9d7e771f7ace3ac",
+      "relative_path": "assets/audio-basic/hero-stumble.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-basic/unlock.ogg",
+      "size": 31868,
+      "compressed_size": 30613,
+      "is_directory": false,
+      "sha256": "d7f1f5386e1201a99ac97dbe2d170c6aeae45b95b3fa94710f7d05c3eb93abc4",
+      "relative_path": "assets/audio-basic/unlock.ogg",
+      "type": "ogg",
+      "group": "assets/audio-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/hero-sneakers-foot-l.ogg",
+      "size": 3926,
+      "compressed_size": 3199,
+      "is_directory": false,
+      "sha256": "966a30fc98ac44849249066c6dbb4eaa529f22096c28c6bf8614fd9e6b603150",
+      "relative_path": "assets/audio-full/hero-sneakers-foot-l.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/hero-sneakers-foot-r.ogg",
+      "size": 3927,
+      "compressed_size": 3197,
+      "is_directory": false,
+      "sha256": "e03a976602f54d68410ea06774564e1e9991cf11bd1aa2c87413e2a815737c5c",
+      "relative_path": "assets/audio-full/hero-sneakers-foot-r.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/hero-sneakers-jump.ogg",
+      "size": 4643,
+      "compressed_size": 3915,
+      "is_directory": false,
+      "sha256": "de9df7195862f93cd382b5ff54381dfafedb28dc6b736397ff1d29472fb5e38f",
+      "relative_path": "assets/audio-full/hero-sneakers-jump.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/pickup-coin.ogg",
+      "size": 4395,
+      "compressed_size": 3590,
+      "is_directory": false,
+      "sha256": "03470e5346c51f03de9bd3cf58ffc265b24160af5ef975f82f7b976cae4594bd",
+      "relative_path": "assets/audio-full/pickup-coin.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/pickup-powerdown.ogg",
+      "size": 5246,
+      "compressed_size": 4551,
+      "is_directory": false,
+      "sha256": "f62109d5761e7d7a1efaefb39153cc69a8ef6f04cc27464eb752e8d8aee056a4",
+      "relative_path": "assets/audio-full/pickup-powerdown.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/pickup-powerup.ogg",
+      "size": 8524,
+      "compressed_size": 7754,
+      "is_directory": false,
+      "sha256": "ac93cb54f3474bae2f6a32e91f8d9db7f62d9fe320bf1917f6adc2edab524bde",
+      "relative_path": "assets/audio-full/pickup-powerup.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/special-jetpack-start.ogg",
+      "size": 12437,
+      "compressed_size": 11696,
+      "is_directory": false,
+      "sha256": "76383da83d8671b128e8cdeec8c89bbc441614b7405ea08e8df08045890c6463",
+      "relative_path": "assets/audio-full/special-jetpack-start.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/special-jetpack.ogg",
+      "size": 17853,
+      "compressed_size": 17166,
+      "is_directory": false,
+      "sha256": "6cc002a39f4e2ca7ec885c1f98d0bec8483922a3647ce9ee4a2a6079912c735f",
+      "relative_path": "assets/audio-full/special-jetpack.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-full/special-magnet.ogg",
+      "size": 5831,
+      "compressed_size": 4831,
+      "is_directory": false,
+      "sha256": "7d9a8bf1c29ea2603c1f9fc0abbab6a2294a50603bcf685ba1cd661ee2251a63",
+      "relative_path": "assets/audio-full/special-magnet.ogg",
+      "type": "ogg",
+      "group": "assets/audio-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-idle/gui-coin.ogg",
+      "size": 5587,
+      "compressed_size": 4856,
+      "is_directory": false,
+      "sha256": "97df2cbd3110196dbe7d5da2ddd29d7469afdf4e87dc57d70be7ac92d47aa2b8",
+      "relative_path": "assets/audio-idle/gui-coin.ogg",
+      "type": "ogg",
+      "group": "assets/audio-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-idle/gui-tap.ogg",
+      "size": 3930,
+      "compressed_size": 3135,
+      "is_directory": false,
+      "sha256": "d20780abe1c20b652e9d8da64d624093eb136d4db7de0a4722736ec27157d2db",
+      "relative_path": "assets/audio-idle/gui-tap.ogg",
+      "type": "ogg",
+      "group": "assets/audio-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-idle/mission-notification.ogg",
+      "size": 13698,
+      "compressed_size": 12915,
+      "is_directory": false,
+      "sha256": "28809eceaa3a302c1188fa689cfa05b563960dca8e7851a9e05a22303c003fa3",
+      "relative_path": "assets/audio-idle/mission-notification.ogg",
+      "type": "ogg",
+      "group": "assets/audio-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-idle/open-prize.ogg",
+      "size": 31090,
+      "compressed_size": 30123,
+      "is_directory": false,
+      "sha256": "db52efe7f35b08966adca1de5e38a7319f7b952dc93fd04e336eb2ebe5876a70",
+      "relative_path": "assets/audio-idle/open-prize.ogg",
+      "type": "ogg",
+      "group": "assets/audio-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/audio-idle/ui-button.ogg",
+      "size": 4924,
+      "compressed_size": 4223,
+      "is_directory": false,
+      "sha256": "e6f2df37adda12968f37b49436c8ccbf88e59be1305b6bece7ed0f7f012c1655",
+      "relative_path": "assets/audio-idle/ui-button.ogg",
+      "type": "ogg",
+      "group": "assets/audio-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-bigkahuna-tex--2x.webp",
+      "size": 258,
+      "compressed_size": 263,
+      "is_directory": false,
+      "sha256": "8d51f729daf40965a08d5c12bc47739b843e53b9742e70a27b34e02945a919ff",
+      "relative_path": "assets/boards/board-bigkahuna-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-bigkahuna.gb",
+      "size": 6380,
+      "compressed_size": 4590,
+      "is_directory": false,
+      "sha256": "4a7a567e06f13a8418a6668d4824110dea9a8328675f3550ad8ebddbf0e44635",
+      "relative_path": "assets/boards/board-bigkahuna.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-bouncer-tex--2x.webp",
+      "size": 190,
+      "compressed_size": 195,
+      "is_directory": false,
+      "sha256": "888021f0f38a7af0cfd7b07cf3497acddb59f8c95647064cab07c3fd48cbe5a4",
+      "relative_path": "assets/boards/board-bouncer-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-bouncer.gb",
+      "size": 6124,
+      "compressed_size": 4930,
+      "is_directory": false,
+      "sha256": "b6e1bd52a44cd72eadbbbce74ffcdb4082970cc95c50d4c18e4a20fba3b54660",
+      "relative_path": "assets/boards/board-bouncer.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-daredevil-tex--2x.webp",
+      "size": 222,
+      "compressed_size": 227,
+      "is_directory": false,
+      "sha256": "3ecd36b45845cb53564ade9af44d059a606c97860c2ad7a096c2f38e4f9a2785",
+      "relative_path": "assets/boards/board-daredevil-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-daredevil.gb",
+      "size": 12900,
+      "compressed_size": 11055,
+      "is_directory": false,
+      "sha256": "cc10d5b1f98fe74109ce280f3ef57c5f3620df08471c5701949ae625dedec210",
+      "relative_path": "assets/boards/board-daredevil.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-greatwhite-tex--2x.webp",
+      "size": 226,
+      "compressed_size": 231,
+      "is_directory": false,
+      "sha256": "c49e75ba68e622f326a37b749ba258e62a100607d0b6d649e2cac8d1e539352b",
+      "relative_path": "assets/boards/board-greatwhite-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-greatwhite.gb",
+      "size": 19424,
+      "compressed_size": 14559,
+      "is_directory": false,
+      "sha256": "9544698586046c5cef83851b2fd57c36b100bcde7c76806101f267e3e85e6a28",
+      "relative_path": "assets/boards/board-greatwhite.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-hotrod-tex--2x.webp",
+      "size": 330,
+      "compressed_size": 335,
+      "is_directory": false,
+      "sha256": "a71651ebbd89baafc421ad9f180a6e0793a39e82f0ff30c14e146523d3e52901",
+      "relative_path": "assets/boards/board-hotrod-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-hotrod.gb",
+      "size": 18596,
+      "compressed_size": 16805,
+      "is_directory": false,
+      "sha256": "3036a0f2309631c06e6f50d4cd8fa456821ad6977fa5d1faec098cf340f91179",
+      "relative_path": "assets/boards/board-hotrod.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-hoverboard-tex--2x.webp",
+      "size": 194,
+      "compressed_size": 199,
+      "is_directory": false,
+      "sha256": "73c89cb61d2ceddedf12fd2491c6055266974820c955020d7651680770d944c8",
+      "relative_path": "assets/boards/board-hoverboard-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-hoverboard.gb",
+      "size": 6344,
+      "compressed_size": 5120,
+      "is_directory": false,
+      "sha256": "888ac67ba6f2190f5f8ce0b1d7edafbbe09ec5d5d3e3f31ce50d45ae80c38983",
+      "relative_path": "assets/boards/board-hoverboard.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-lowrider-tex--2x.webp",
+      "size": 316,
+      "compressed_size": 321,
+      "is_directory": false,
+      "sha256": "a0f84a8a3b027e88f275cda3ad75839f3ed1e101d5a8ef7a61c3bf0358b3a44e",
+      "relative_path": "assets/boards/board-lowrider-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-lowrider.gb",
+      "size": 8324,
+      "compressed_size": 7146,
+      "is_directory": false,
+      "sha256": "519b4c4187f6ed5fa6e32610217f441ef609d5eb7cae73c1ddb8b1973889ba67",
+      "relative_path": "assets/boards/board-lowrider.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-lumberjack-tex--2x.webp",
+      "size": 176,
+      "compressed_size": 181,
+      "is_directory": false,
+      "sha256": "e007a2d5f34c41260e8519b44419d041a21016eb5855108d32a1d02f3dc0c24d",
+      "relative_path": "assets/boards/board-lumberjack-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-lumberjack.gb",
+      "size": 21460,
+      "compressed_size": 19064,
+      "is_directory": false,
+      "sha256": "0aaa563c3aa920db1c39ba5b690d656233f092f72441e4bad8ff854daac59652",
+      "relative_path": "assets/boards/board-lumberjack.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-monster-tex--2x.webp",
+      "size": 238,
+      "compressed_size": 243,
+      "is_directory": false,
+      "sha256": "531d61ef5b4eca59096ad5361d2fdd521f37b5c9069a94f4a020d512a0db6c5c",
+      "relative_path": "assets/boards/board-monster-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-monster.gb",
+      "size": 18392,
+      "compressed_size": 15896,
+      "is_directory": false,
+      "sha256": "a7e652c8d2e4493259544ab6a957049799101e4e09a9eb782ca45c27e702ae41",
+      "relative_path": "assets/boards/board-monster.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-scoot-tex--2x.webp",
+      "size": 186,
+      "compressed_size": 191,
+      "is_directory": false,
+      "sha256": "cedd1d6399068e1197d357d8bfb1427f1bc35e4ad68d0d528523661e6bf63bf1",
+      "relative_path": "assets/boards/board-scoot-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-scoot.gb",
+      "size": 7960,
+      "compressed_size": 6429,
+      "is_directory": false,
+      "sha256": "256d81285f34bc990dd7373acfc5aa59942613e7d59f81cc78089e54b29914b5",
+      "relative_path": "assets/boards/board-scoot.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-skullfire-tex--2x.webp",
+      "size": 200,
+      "compressed_size": 205,
+      "is_directory": false,
+      "sha256": "9c41e6517c40bbacce35726543461d735c4ae4a509fc8d2817127c393510c8d5",
+      "relative_path": "assets/boards/board-skullfire-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-skullfire.gb",
+      "size": 25408,
+      "compressed_size": 21502,
+      "is_directory": false,
+      "sha256": "8055216ccd6dc8504f5c04e93d0a785ba147ce4217b92441d7284358af740fa4",
+      "relative_path": "assets/boards/board-skullfire.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-starboard-tex--2x.webp",
+      "size": 382,
+      "compressed_size": 387,
+      "is_directory": false,
+      "sha256": "fa95db4d704bdbbac010621f6f6945d22ffa471d7164ec962a3deab1411338c3",
+      "relative_path": "assets/boards/board-starboard-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-starboard.gb",
+      "size": 14928,
+      "compressed_size": 12456,
+      "is_directory": false,
+      "sha256": "d3956d3a3a214c5e20402c63bcab0f2aff9dbd683aff0873f22dc699475313b6",
+      "relative_path": "assets/boards/board-starboard.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-sunset-tex--2x.webp",
+      "size": 198,
+      "compressed_size": 203,
+      "is_directory": false,
+      "sha256": "d98c8be0a45c9b06d8539638b65d8841f3db55565d7ed76c7486415907c85e22",
+      "relative_path": "assets/boards/board-sunset-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-sunset.gb",
+      "size": 27252,
+      "compressed_size": 21471,
+      "is_directory": false,
+      "sha256": "3ff9ef6dc8e4cc7da1f0e7de7c93696b476104a42a0a4558165ffd2406a9ea5c",
+      "relative_path": "assets/boards/board-sunset.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-superhero-tex--2x.webp",
+      "size": 222,
+      "compressed_size": 227,
+      "is_directory": false,
+      "sha256": "2301514adc092d8cb57b8874277bb13802186064c63c0fd4eb74e81fb48e6f53",
+      "relative_path": "assets/boards/board-superhero-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-superhero.gb",
+      "size": 15748,
+      "compressed_size": 13187,
+      "is_directory": false,
+      "sha256": "f31103255d84b87ec875b614f1a094a1d0dd797ffa40ed8649381b0b4f6332cd",
+      "relative_path": "assets/boards/board-superhero.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-teleporter-tex--2x.webp",
+      "size": 114,
+      "compressed_size": 119,
+      "is_directory": false,
+      "sha256": "d72b267b6c0a9bf99fe4e5560fd70e993707aa3f56f267e3444ea9a035a53924",
+      "relative_path": "assets/boards/board-teleporter-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-teleporter.gb",
+      "size": 5116,
+      "compressed_size": 3832,
+      "is_directory": false,
+      "sha256": "aa579bfabdf2146aba874d021437122e669e309299edda52861a81029f728c81",
+      "relative_path": "assets/boards/board-teleporter.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-windglider-tex--2x.webp",
+      "size": 168,
+      "compressed_size": 173,
+      "is_directory": false,
+      "sha256": "b11d315d00baa5394081d54c9e88ce9f807ea11cb505a64fa18cefe890861b04",
+      "relative_path": "assets/boards/board-windglider-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/boards/board-windglider.gb",
+      "size": 9720,
+      "compressed_size": 6896,
+      "is_directory": false,
+      "sha256": "aefe8c2945ea784b04addea5b0638540ba4f6ad58865ad8b9e31f8180196a44f",
+      "relative_path": "assets/boards/board-windglider.gb",
+      "type": "gb",
+      "group": "assets/boards"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/brody-game.gb",
+      "size": 2850108,
+      "compressed_size": 2044585,
+      "is_directory": false,
+      "sha256": "d36e23ed3d0a5578d451518c148ef3aa7bf6b1ef0557eae7bef49d92a5e1064d",
+      "relative_path": "assets/characters-basic/brody-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/jake-game.gb",
+      "size": 2826888,
+      "compressed_size": 2020339,
+      "is_directory": false,
+      "sha256": "8f30537c1eff50fd7cf22b56e65034c0f34d475557db83b3309b9f784dd36502",
+      "relative_path": "assets/characters-basic/jake-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/king-game.gb",
+      "size": 1877412,
+      "compressed_size": 1423855,
+      "is_directory": false,
+      "sha256": "a8914c91e61a01663634a51ac608900c4979044e3c0d785773d549b1f1d5d6fd",
+      "relative_path": "assets/characters-basic/king-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/lucy-game.gb",
+      "size": 2796332,
+      "compressed_size": 1990662,
+      "is_directory": false,
+      "sha256": "f1eefb60fb6166d64ec2f077568d1650aa99d3672834898aa8d92c5a9ed08891",
+      "relative_path": "assets/characters-basic/lucy-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/ninja-game.gb",
+      "size": 2802376,
+      "compressed_size": 1997522,
+      "is_directory": false,
+      "sha256": "d4b0a8cf44862fe06c0751e6c12f891449a696cc7197afb386026f4cf394ebde",
+      "relative_path": "assets/characters-basic/ninja-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/tagbot-game.gb",
+      "size": 2797408,
+      "compressed_size": 1992454,
+      "is_directory": false,
+      "sha256": "f85e2b1b731b5cd2ac55e8ac9b49889b9be1c0670219808ca36c74c7712c8773",
+      "relative_path": "assets/characters-basic/tagbot-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/tasha-game.gb",
+      "size": 2821328,
+      "compressed_size": 2015730,
+      "is_directory": false,
+      "sha256": "8e780a748dd253284c61711c5be90d54c0810f8a74d8a95cd64aa8e6d08d5ed1",
+      "relative_path": "assets/characters-basic/tasha-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/tricky-game.gb",
+      "size": 2901288,
+      "compressed_size": 2094220,
+      "is_directory": false,
+      "sha256": "c6a0cf8e30ad5a116f2506fde8a86a941f7a9fc3545c86bf7c16720dd40c3b98",
+      "relative_path": "assets/characters-basic/tricky-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-basic/yutani-game.gb",
+      "size": 2782900,
+      "compressed_size": 1978595,
+      "is_directory": false,
+      "sha256": "92fa24baa748128dfaaf42f74bfb33c1e60c3cdbb1691a13c217e3bc1187b958",
+      "relative_path": "assets/characters-basic/yutani-game.gb",
+      "type": "gb",
+      "group": "assets/characters-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/brody-idle.gb",
+      "size": 312780,
+      "compressed_size": 202536,
+      "is_directory": false,
+      "sha256": "172c1554868bee3ad00aa4c6174ff27d191a7597e1dc9f164992db8341989421",
+      "relative_path": "assets/characters-idle/brody-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/brody-tex--2x.webp",
+      "size": 11316,
+      "compressed_size": 11321,
+      "is_directory": false,
+      "sha256": "267c9c0545a4d6445cefc3a9c57c05bccddeb70bb1390397435cf43a24f79637",
+      "relative_path": "assets/characters-idle/brody-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/brody-tex-1--2x.webp",
+      "size": 10692,
+      "compressed_size": 10697,
+      "is_directory": false,
+      "sha256": "39be33e398954486c2e8aa401c0a27a85d0b55cca489c1d0794631dce8e33cf8",
+      "relative_path": "assets/characters-idle/brody-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/brody-tex-2--2x.webp",
+      "size": 10780,
+      "compressed_size": 10785,
+      "is_directory": false,
+      "sha256": "5cbcaceec2311266fcfdc9052a98053adfa9cc77f81ef7a1b2f625df33368ef9",
+      "relative_path": "assets/characters-idle/brody-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/jake-idle.gb",
+      "size": 263132,
+      "compressed_size": 179554,
+      "is_directory": false,
+      "sha256": "cc903cadc4a037bc945a83f03fbbda3c0a4ac2b0877d78bdfd06b2049a29634a",
+      "relative_path": "assets/characters-idle/jake-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/jake-tex--2x.webp",
+      "size": 15688,
+      "compressed_size": 15693,
+      "is_directory": false,
+      "sha256": "63b6ce326fee01466db1c126d5d4258b884c49ff8c0c401e9d5b5966cb695ad0",
+      "relative_path": "assets/characters-idle/jake-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/jake-tex-1--2x.webp",
+      "size": 12822,
+      "compressed_size": 12827,
+      "is_directory": false,
+      "sha256": "f82dca813b1f7c5845a39b7eecc657c3a9f51d330c3c46622a978841c1339367",
+      "relative_path": "assets/characters-idle/jake-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/jake-tex-2--2x.webp",
+      "size": 15944,
+      "compressed_size": 15949,
+      "is_directory": false,
+      "sha256": "7b57dc94a4506712609cc60b802244191ac0dc95690d52597294b37d73611b29",
+      "relative_path": "assets/characters-idle/jake-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/king-idle.gb",
+      "size": 219856,
+      "compressed_size": 153928,
+      "is_directory": false,
+      "sha256": "f4f1b409117f265a419daca1c3df4fdc1ce70ee71251baedf242019ecca007b6",
+      "relative_path": "assets/characters-idle/king-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/king-tex--2x.webp",
+      "size": 9944,
+      "compressed_size": 9949,
+      "is_directory": false,
+      "sha256": "7e53a0e380d2240e70c2be67606a8b3e26dbdf232337c05ae0e71b80eafc4a2e",
+      "relative_path": "assets/characters-idle/king-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/king-tex-1--2x.webp",
+      "size": 10164,
+      "compressed_size": 10169,
+      "is_directory": false,
+      "sha256": "763638bdadd12fbd7be904cc202b4ff0c2d5ec4f8260ebf57ed7b834434e827d",
+      "relative_path": "assets/characters-idle/king-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/king-tex-2--2x.webp",
+      "size": 10086,
+      "compressed_size": 10091,
+      "is_directory": false,
+      "sha256": "84b2e225aeb6312a936bdfe3e1bf0f9a2fa8e60edc06e3e736a9acfb5cc091f4",
+      "relative_path": "assets/characters-idle/king-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/lucy-idle.gb",
+      "size": 239600,
+      "compressed_size": 155141,
+      "is_directory": false,
+      "sha256": "14d5375861d92452f92c843d7db9bfbd6ac5e49664e4d88fd0b17318831e4c60",
+      "relative_path": "assets/characters-idle/lucy-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/lucy-tex--2x.webp",
+      "size": 10184,
+      "compressed_size": 10189,
+      "is_directory": false,
+      "sha256": "d1caea8da7723554ebedd4be8dfcc37b2295c9393c99286aa219ffc0d6358716",
+      "relative_path": "assets/characters-idle/lucy-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/lucy-tex-1--2x.webp",
+      "size": 9886,
+      "compressed_size": 9891,
+      "is_directory": false,
+      "sha256": "b07f544ea0c7b7868c3e5b66d7ae3b7cc4497b45984fe7cd19fef18309784e59",
+      "relative_path": "assets/characters-idle/lucy-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/lucy-tex-2--2x.webp",
+      "size": 11028,
+      "compressed_size": 11033,
+      "is_directory": false,
+      "sha256": "66115ae09e8daab57f172058ad0f02ab76337e8382713590b5d23eb9fd94c1fd",
+      "relative_path": "assets/characters-idle/lucy-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/ninja-idle.gb",
+      "size": 247272,
+      "compressed_size": 162259,
+      "is_directory": false,
+      "sha256": "69248cfab15cafe389fe5b8b9164ca27e555c6bd394f7c83600d89a8c625caa7",
+      "relative_path": "assets/characters-idle/ninja-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/ninja-tex--2x.webp",
+      "size": 6184,
+      "compressed_size": 6189,
+      "is_directory": false,
+      "sha256": "89112c0246b866995b0122fae08dc45df1db6b5692af803083e8451bc59466d5",
+      "relative_path": "assets/characters-idle/ninja-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/ninja-tex-1--2x.webp",
+      "size": 7296,
+      "compressed_size": 7301,
+      "is_directory": false,
+      "sha256": "b12df7ffc83d98b4515977ae03287f2ca5c6e9982b9a9e5322c20066e8aae97c",
+      "relative_path": "assets/characters-idle/ninja-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/ninja-tex-2--2x.webp",
+      "size": 8826,
+      "compressed_size": 8831,
+      "is_directory": false,
+      "sha256": "7364b75634de13cd3dd4743feec5a4cea7f1e8e6374c7133383c4cd96b63a503",
+      "relative_path": "assets/characters-idle/ninja-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tagbot-idle.gb",
+      "size": 234700,
+      "compressed_size": 151550,
+      "is_directory": false,
+      "sha256": "336f750489de4629f25996822cda852d8c21664723bfdbe56a52d10e76bfeae2",
+      "relative_path": "assets/characters-idle/tagbot-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tagbot-tex--2x.webp",
+      "size": 12404,
+      "compressed_size": 12409,
+      "is_directory": false,
+      "sha256": "cef2efdeba86bb7979dc3e32bdc62cc543407b95e6b2e1b2e41d1c90fa759018",
+      "relative_path": "assets/characters-idle/tagbot-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tagbot-tex-1--2x.webp",
+      "size": 13318,
+      "compressed_size": 13323,
+      "is_directory": false,
+      "sha256": "6c0b925c7ea17090809c8021864b3079b551deb3e96da1021aa7ae01f7e59518",
+      "relative_path": "assets/characters-idle/tagbot-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tagbot-tex-2--2x.webp",
+      "size": 12576,
+      "compressed_size": 12581,
+      "is_directory": false,
+      "sha256": "c2b650416180fe21ec0a4229d720ae8b8553795fbb7c8e9acf5d99141b3d223f",
+      "relative_path": "assets/characters-idle/tagbot-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tasha-idle.gb",
+      "size": 258744,
+      "compressed_size": 174294,
+      "is_directory": false,
+      "sha256": "cffa64e69e28611bec8c4bd270dce9bf81c7e67719f6dd7bf4b80fbda67a7901",
+      "relative_path": "assets/characters-idle/tasha-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tasha-tex--2x.webp",
+      "size": 12010,
+      "compressed_size": 12015,
+      "is_directory": false,
+      "sha256": "df02eddcffc9b847a31b799e7b4200c918399aeebaeb7bf6e25b2931ff3a2b41",
+      "relative_path": "assets/characters-idle/tasha-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tasha-tex-1--2x.webp",
+      "size": 12922,
+      "compressed_size": 12927,
+      "is_directory": false,
+      "sha256": "0e6a0cedcd79b6e5686ca0458a20ea888d97bd7da2a9b4b8625b69469282a860",
+      "relative_path": "assets/characters-idle/tasha-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tasha-tex-2--2x.webp",
+      "size": 11540,
+      "compressed_size": 11545,
+      "is_directory": false,
+      "sha256": "0b85e4c65c1c0c68f15844abdd6d72773f88e4fa477403ccfa81d9a8720c53a2",
+      "relative_path": "assets/characters-idle/tasha-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tricky-idle.gb",
+      "size": 337084,
+      "compressed_size": 253093,
+      "is_directory": false,
+      "sha256": "c03a05d8da47dc719c9e876ea5ce62ff64f118d38072288d71800967093b3a8c",
+      "relative_path": "assets/characters-idle/tricky-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tricky-tex--2x.webp",
+      "size": 11446,
+      "compressed_size": 11451,
+      "is_directory": false,
+      "sha256": "87aec5d34d5cb79e0ade6f7701c4207068f955cc518f07bbbec3773b3d6e8d11",
+      "relative_path": "assets/characters-idle/tricky-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tricky-tex-1--2x.webp",
+      "size": 11262,
+      "compressed_size": 11267,
+      "is_directory": false,
+      "sha256": "21d10f46170b621e6df5fadfff5ea9522e393b35ba0125be193b2b566e497a57",
+      "relative_path": "assets/characters-idle/tricky-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/tricky-tex-2--2x.webp",
+      "size": 12572,
+      "compressed_size": 12577,
+      "is_directory": false,
+      "sha256": "2879ac02d870cadde3f8d246ad8329e6be20219ce9c7593d0120713a4585d0af",
+      "relative_path": "assets/characters-idle/tricky-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/yutani-idle.gb",
+      "size": 226836,
+      "compressed_size": 143848,
+      "is_directory": false,
+      "sha256": "2069e0bcc8a06264c3b3d2e5bc0da9204c0c83df7309ec69b0b6c81cdc66d498",
+      "relative_path": "assets/characters-idle/yutani-idle.gb",
+      "type": "gb",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/yutani-tex--2x.webp",
+      "size": 8604,
+      "compressed_size": 8609,
+      "is_directory": false,
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "relative_path": "assets/characters-idle/yutani-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/yutani-tex-1--2x.webp",
+      "size": 8604,
+      "compressed_size": 8609,
+      "is_directory": false,
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "relative_path": "assets/characters-idle/yutani-tex-1--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/characters-idle/yutani-tex-2--2x.webp",
+      "size": 8604,
+      "compressed_size": 8609,
+      "is_directory": false,
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "relative_path": "assets/characters-idle/yutani-tex-2--2x.webp",
+      "type": "webp",
+      "group": "assets/characters-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/awards.json",
+      "size": 1890,
+      "compressed_size": 310,
+      "is_directory": false,
+      "sha256": "fd42ea4e7100c3268ce57673b608268d208e020b6229feaa7f11c5e8f141f904",
+      "relative_path": "assets/data/awards.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/chunks-basic.json",
+      "size": 35004,
+      "compressed_size": 2822,
+      "is_directory": false,
+      "sha256": "b82fe8479f10763013ceaa52a38c00135f468b0dac0177446f93d0a7fb7aace0",
+      "relative_path": "assets/data/chunks-basic.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/chunks-full.json",
+      "size": 1289575,
+      "compressed_size": 62635,
+      "is_directory": false,
+      "sha256": "c41d3e0138a51308e5c3ba4e3bbaa1b49c30869428dacb1dbd815190397b59d1",
+      "relative_path": "assets/data/chunks-full.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/chunks-idle.json",
+      "size": 1296,
+      "compressed_size": 231,
+      "is_directory": false,
+      "sha256": "f6c77ffeed4967654f066e2e8e33eb7e97679e443d5a9256ecafe5ec910358d7",
+      "relative_path": "assets/data/chunks-idle.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-ar.json",
+      "size": 14071,
+      "compressed_size": 4054,
+      "is_directory": false,
+      "sha256": "17956e36e190835de5ebade7d2882262cf300cba1210cabe00dcff35e09b90c9",
+      "relative_path": "assets/data/lang-ar.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-en.json",
+      "size": 10353,
+      "compressed_size": 3320,
+      "is_directory": false,
+      "sha256": "1c5c459ae3d2c541a8d096622887550e0da07bac676545ba2870f0c8f875a6d4",
+      "relative_path": "assets/data/lang-en.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-es.json",
+      "size": 11629,
+      "compressed_size": 3930,
+      "is_directory": false,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "relative_path": "assets/data/lang-es.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-fil.json",
+      "size": 12203,
+      "compressed_size": 3557,
+      "is_directory": false,
+      "sha256": "cb91523faf81634665c470ec4494c67a70a63765e0cd444a32692ff5c4a5e9bf",
+      "relative_path": "assets/data/lang-fil.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-fr.json",
+      "size": 11629,
+      "compressed_size": 3930,
+      "is_directory": false,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "relative_path": "assets/data/lang-fr.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-hi.json",
+      "size": 17908,
+      "compressed_size": 4327,
+      "is_directory": false,
+      "sha256": "aa146c4e7dfdc4edd3eea07d17ae237425f90a390d38d3b2d5689b12a4348a4c",
+      "relative_path": "assets/data/lang-hi.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-id.json",
+      "size": 11821,
+      "compressed_size": 3529,
+      "is_directory": false,
+      "sha256": "6cc8196dd4418d2f73fa1078c90bc4281f5c90edee768f50b3243b7984fcca93",
+      "relative_path": "assets/data/lang-id.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-ph.json",
+      "size": 11629,
+      "compressed_size": 3930,
+      "is_directory": false,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "relative_path": "assets/data/lang-ph.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-pt-br.json",
+      "size": 10856,
+      "compressed_size": 3622,
+      "is_directory": false,
+      "sha256": "15b08fc2010eab494a989a4187c82181147204a178f00fea01f5a26e1bda9c7f",
+      "relative_path": "assets/data/lang-pt-br.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-sw.json",
+      "size": 10938,
+      "compressed_size": 3635,
+      "is_directory": false,
+      "sha256": "fe1a751d737a53a88562d3d80602b01caa5ece33e002612fa1e8cae778880287",
+      "relative_path": "assets/data/lang-sw.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/data/lang-ur.json",
+      "size": 14144,
+      "compressed_size": 4217,
+      "is_directory": false,
+      "sha256": "3dadd34df55067cb12a40491dce9f9e81673bbdc2918370571bfc2052c48a441",
+      "relative_path": "assets/data/lang-ur.json",
+      "type": "json",
+      "group": "assets/data"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/font/lilita-one.woff2",
+      "size": 20104,
+      "compressed_size": 20114,
+      "is_directory": false,
+      "sha256": "4e460286778f3b0f5be20fd98a7537e4d147327446781ab9c48d151fe0631a93",
+      "relative_path": "assets/font/lilita-one.woff2",
+      "type": "woff2",
+      "group": "assets/font"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/font/stencilia.woff2",
+      "size": 22040,
+      "compressed_size": 22050,
+      "is_directory": false,
+      "sha256": "51eb939965edafc857eeb2399a3ac0a2fbfc8ecd41afcd8e82be1ab3a4b5b4bf",
+      "relative_path": "assets/font/stencilia.woff2",
+      "type": "woff2",
+      "group": "assets/font"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/font/titan-one.woff2",
+      "size": 18360,
+      "compressed_size": 18370,
+      "is_directory": false,
+      "sha256": "64556afb420ffb78bad1ac51bed82830a406d65bfd5473f85f2c8e442062bd98",
+      "relative_path": "assets/font/titan-one.woff2",
+      "type": "woff2",
+      "group": "assets/font"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/atlanta-scroll--2x.webp",
+      "size": 2096,
+      "compressed_size": 1996,
+      "is_directory": false,
+      "sha256": "12a3e4f7d8fc1174934c2cbb9399b1818351c7eae4173f3843223c3336523994",
+      "relative_path": "assets/game-basic/atlanta-scroll--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/effects-tex--2x.webp",
+      "size": 656,
+      "compressed_size": 661,
+      "is_directory": false,
+      "sha256": "29aac6a78d3a4107fb6974f71b7c35bd457db292eaedabaa6a9c07f8aabd31c7",
+      "relative_path": "assets/game-basic/effects-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/enemies--2x.webp",
+      "size": 10926,
+      "compressed_size": 10931,
+      "is_directory": false,
+      "sha256": "930f390299b2ad932adf934628293662880a5196e237b36f34089c61fd8291ea",
+      "relative_path": "assets/game-basic/enemies--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/halo--2x.webp",
+      "size": 1014,
+      "compressed_size": 1019,
+      "is_directory": false,
+      "sha256": "415ccf8460e406de09a6a2b3ac36862bfaef6bc85909219926ed330c4151f722",
+      "relative_path": "assets/game-basic/halo--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/jetpack-smoke--2x.webp",
+      "size": 23056,
+      "compressed_size": 23041,
+      "is_directory": false,
+      "sha256": "6afc177fb6ff14791aae063e4cbba97616963e6efc1c65c488ddf8a53d64a07f",
+      "relative_path": "assets/game-basic/jetpack-smoke--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/model-dog-catch.gb",
+      "size": 125952,
+      "compressed_size": 68137,
+      "is_directory": false,
+      "sha256": "87b874bf738ec6181ca5ea67319a19e38fc5f3b4e37b1f6ef1ef7dbc83de83c0",
+      "relative_path": "assets/game-basic/model-dog-catch.gb",
+      "type": "gb",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/model-dog-movement.gb",
+      "size": 82324,
+      "compressed_size": 55051,
+      "is_directory": false,
+      "sha256": "e3b15c021c0d58383a96906fc002ac4e9a055d11e5d1431a3fc38eee5b34eeca",
+      "relative_path": "assets/game-basic/model-dog-movement.gb",
+      "type": "gb",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/model-guard-catch.gb",
+      "size": 163980,
+      "compressed_size": 109433,
+      "is_directory": false,
+      "sha256": "2b228f2a5a15750bc47e5634925f1889f1691501c17ab9e30658481bbe45031a",
+      "relative_path": "assets/game-basic/model-guard-catch.gb",
+      "type": "gb",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/model-guard-movement.gb",
+      "size": 156452,
+      "compressed_size": 101524,
+      "is_directory": false,
+      "sha256": "cc0204f20269fa056bc30cb40e57f4c45a576417683f4a64d333e27fd1de055f",
+      "relative_path": "assets/game-basic/model-guard-movement.gb",
+      "type": "gb",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/ocean--2x.webp",
+      "size": 2928,
+      "compressed_size": 2933,
+      "is_directory": false,
+      "sha256": "f7ba7b412bb17a9c9589495e87bfbb6646f9a3d6cae2b6f96f363db4472aacf3",
+      "relative_path": "assets/game-basic/ocean--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/shadow--2x.webp",
+      "size": 8522,
+      "compressed_size": 8469,
+      "is_directory": false,
+      "sha256": "7c83dd425f6c889df74b1b349822a20ce395605c2f936dd8ff55eba262c6a2e6",
+      "relative_path": "assets/game-basic/shadow--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/spray-splash--2x.webp",
+      "size": 1976,
+      "compressed_size": 1981,
+      "is_directory": false,
+      "sha256": "d2137eaf2912fde30e139b135cc0e0ba2bbb714815189bf4b5b4a1ce9bd9da33",
+      "relative_path": "assets/game-basic/spray-splash--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-basic/waterfall--2x.webp",
+      "size": 296,
+      "compressed_size": 301,
+      "is_directory": false,
+      "sha256": "a8c68d7be448eb317952d709873130e4fd367415cf4f3fb2cd2dc38b0f183f27",
+      "relative_path": "assets/game-basic/waterfall--2x.webp",
+      "type": "webp",
+      "group": "assets/game-basic"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-full/props.gb",
+      "size": 620836,
+      "compressed_size": 459828,
+      "is_directory": false,
+      "sha256": "9fd4deedea9d54e1247f94016f213360cd578f84a144835f40d7be50a30425f8",
+      "relative_path": "assets/game-full/props.gb",
+      "type": "gb",
+      "group": "assets/game-full"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-idle/mystery-box.gb",
+      "size": 6500,
+      "compressed_size": 3999,
+      "is_directory": false,
+      "sha256": "7d11c6b9bd745ff81d6e5742e5387b545ce537cb5b227367e3fa15ec36c8ea0f",
+      "relative_path": "assets/game-idle/mystery-box.gb",
+      "type": "gb",
+      "group": "assets/game-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-idle/props-start.gb",
+      "size": 38240,
+      "compressed_size": 35087,
+      "is_directory": false,
+      "sha256": "04a5b2d3213ac70f11b0fe2ce592bfdf85a2fba5026e6724bb93c5db2adaa432",
+      "relative_path": "assets/game-idle/props-start.gb",
+      "type": "gb",
+      "group": "assets/game-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/game-idle/props-tex--2x.webp",
+      "size": 17946,
+      "compressed_size": 17956,
+      "is_directory": false,
+      "sha256": "3fd70b00ebb8e12bee43ea1a85c8886d01e6c58c2c31cbf90df2966f8f56d4f4",
+      "relative_path": "assets/game-idle/props-tex--2x.webp",
+      "type": "webp",
+      "group": "assets/game-idle"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/app-icon-144.png",
+      "size": 3338,
+      "compressed_size": 3343,
+      "is_directory": false,
+      "sha256": "95e6e03126babd785a270813b7ad63e3dde3336daac31efdb219d4ea59eb32c7",
+      "relative_path": "assets/images/app-icon-144.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-00-brody.png",
+      "size": 1460,
+      "compressed_size": 1465,
+      "is_directory": false,
+      "sha256": "bcdf277643c62593adcc444151b1d89d1b558fa5f58788ea08bcb9c4d6a5267e",
+      "relative_path": "assets/images/icon-00-brody.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-01-tagbot.png",
+      "size": 1478,
+      "compressed_size": 1483,
+      "is_directory": false,
+      "sha256": "175ef9969bd3e9c2977facefba8ee05786231635a62155b86e1bc33930d7c0e0",
+      "relative_path": "assets/images/icon-01-tagbot.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-02-tasha.png",
+      "size": 1680,
+      "compressed_size": 1685,
+      "is_directory": false,
+      "sha256": "74a015f076fb24f1f0bcf8beaaa8534218521277ca77a99e9698a6c76f251646",
+      "relative_path": "assets/images/icon-02-tasha.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-03-ninja.png",
+      "size": 1118,
+      "compressed_size": 1123,
+      "is_directory": false,
+      "sha256": "88d209ceb340f1cbc70a92e09abe6a628030d66cc52851efbcdf78f08110ea8b",
+      "relative_path": "assets/images/icon-03-ninja.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-04-lucy.png",
+      "size": 1760,
+      "compressed_size": 1765,
+      "is_directory": false,
+      "sha256": "87cb4ec2e0e4d38df9079df1bef2071f6523c1768126c5127accc70e345ddb2b",
+      "relative_path": "assets/images/icon-04-lucy.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-05-king.png",
+      "size": 1514,
+      "compressed_size": 1519,
+      "is_directory": false,
+      "sha256": "678d92cd17b6a3fd4206e4ff087a3843b8acf60849e26b9def56f0549b5cf1bb",
+      "relative_path": "assets/images/icon-05-king.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-07-yutani.png",
+      "size": 1292,
+      "compressed_size": 1297,
+      "is_directory": false,
+      "sha256": "ad39a7cc3ba3c1219eff4e6a8600ace9b80dcab49f36d79acfae301fbf12574e",
+      "relative_path": "assets/images/icon-07-yutani.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-08-spike.png",
+      "size": 1532,
+      "compressed_size": 1537,
+      "is_directory": false,
+      "sha256": "020f623601ef6cc5da5f6c28678d2789fc41b230fa2e3209a3cba834f69b6bb1",
+      "relative_path": "assets/images/icon-08-spike.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-09-fresh.png",
+      "size": 1470,
+      "compressed_size": 1475,
+      "is_directory": false,
+      "sha256": "d494f957209dd4581716da42a734434032c1f9672e22188863a74cb41cf02db5",
+      "relative_path": "assets/images/icon-09-fresh.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-11-tricky.png",
+      "size": 1794,
+      "compressed_size": 1799,
+      "is_directory": false,
+      "sha256": "2eda24e95d04e6dc0ae98d7ec9ec5a232108e082c503fe043433e7e9fc1e43e4",
+      "relative_path": "assets/images/icon-11-tricky.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/images/icon-friend.png",
+      "size": 336,
+      "compressed_size": 341,
+      "is_directory": false,
+      "sha256": "b36290792d0d2fb6f005c1d6cd2a0468d066c53c057707aa3e69548dc0735fc5",
+      "relative_path": "assets/images/icon-friend.png",
+      "type": "png",
+      "group": "assets/images"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/preload/splash.png",
+      "size": 13954,
+      "compressed_size": 13959,
+      "is_directory": false,
+      "sha256": "9bfadc38851e7a5e70b6ec54e80e8d7806a7852d1f6ca217bc587077b3deeef4",
+      "relative_path": "assets/preload/splash.png",
+      "type": "png",
+      "group": "assets/preload"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/preload/splash.webp",
+      "size": 14858,
+      "compressed_size": 14863,
+      "is_directory": false,
+      "sha256": "456f1afa231edbb429f015b0a944a48bea6f9affcdc2318bec0ef46587b6a870",
+      "relative_path": "assets/preload/splash.webp",
+      "type": "webp",
+      "group": "assets/preload"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/ui/ui.webp",
+      "size": 250104,
+      "compressed_size": 249516,
+      "is_directory": false,
+      "sha256": "58552fcdfd4f42a2b6c262afda6e52418d483efbadb65a27c6bba055ea6aa869",
+      "relative_path": "assets/ui/ui.webp",
+      "type": "webp",
+      "group": "assets/ui"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/assets/ui/ui.webp.json",
+      "size": 27945,
+      "compressed_size": 3764,
+      "is_directory": false,
+      "sha256": "0f1830dfd9765229216cba464fdc6e06937a3b3e77dfced3a805f2b47ccdb2ef",
+      "relative_path": "assets/ui/ui.webp.json",
+      "type": "json",
+      "group": "assets/ui"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/audio-basic/theme.ogg",
+      "size": 653810,
+      "compressed_size": 651929,
+      "is_directory": false,
+      "sha256": "ac5bbeae83019348aacfdd0843777e0b4cf4e1b41c33725861e4791ce9523755",
+      "relative_path": "bundles/1106-bali/audio-basic/theme.ogg",
+      "type": "ogg",
+      "group": "bundles/1106-bali/audio-basic/theme.ogg"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-basic/environment-basic.gb",
+      "size": 528212,
+      "compressed_size": 504039,
+      "is_directory": false,
+      "sha256": "7a18e0f49fba8b22b5b792dea6677a6be0bb7e94f90cc8c0b21a8e3ec67431ad",
+      "relative_path": "bundles/1106-bali/game-basic/environment-basic.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-basic/environment-basic.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-basic/trains-basic.gb",
+      "size": 24028,
+      "compressed_size": 21613,
+      "is_directory": false,
+      "sha256": "d8d374279f46f4ee1c5233fa13fa7576fa9150d4f23d6c457fef33a719272335",
+      "relative_path": "bundles/1106-bali/game-basic/trains-basic.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-basic/trains-basic.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-full/environment-full.gb",
+      "size": 2217456,
+      "compressed_size": 2107157,
+      "is_directory": false,
+      "sha256": "b03a5002418b3b2225c6f1a3d19908afba874e61c5ed8e057705603e15f9c726",
+      "relative_path": "bundles/1106-bali/game-full/environment-full.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-full/environment-full.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-full/trains-full.gb",
+      "size": 86796,
+      "compressed_size": 76354,
+      "is_directory": false,
+      "sha256": "dde5c5931cd402b418367caac159cadfc5de13d496e249bb3a2236b67d41fe93",
+      "relative_path": "bundles/1106-bali/game-full/trains-full.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-full/trains-full.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/environment-idle.gb",
+      "size": 44812,
+      "compressed_size": 39976,
+      "is_directory": false,
+      "sha256": "c96f9aad8c569ce112be6c6a61ad7f61911f862090711c8df9f19b13afac35ac",
+      "relative_path": "bundles/1106-bali/game-idle/environment-idle.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-idle/environment-idle.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "size": 23220,
+      "compressed_size": 23057,
+      "is_directory": false,
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "relative_path": "bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/environment-tex--2x.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp",
+      "size": 23220,
+      "compressed_size": 23057,
+      "is_directory": false,
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "relative_path": "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp",
+      "size": 22912,
+      "compressed_size": 22783,
+      "is_directory": false,
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "relative_path": "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/train-start.webp",
+      "size": 22912,
+      "compressed_size": 22783,
+      "is_directory": false,
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "relative_path": "bundles/1106-bali/game-idle/train-start.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/train-start.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/trains-idle.gb",
+      "size": 39376,
+      "compressed_size": 35293,
+      "is_directory": false,
+      "sha256": "c7221bb86917fb96e81563f255d92ee18324a899a5ff41cc223add202cb71efa",
+      "relative_path": "bundles/1106-bali/game-idle/trains-idle.gb",
+      "type": "gb",
+      "group": "bundles/1106-bali/game-idle/trains-idle.gb"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "size": 3414,
+      "compressed_size": 3388,
+      "is_directory": false,
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "relative_path": "bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/trains-tex--2x.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp",
+      "size": 3414,
+      "compressed_size": 3388,
+      "is_directory": false,
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "relative_path": "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp",
+      "type": "webp",
+      "group": "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/bundles/1106-bali/manifest.json",
+      "size": 3914,
+      "compressed_size": 454,
+      "is_directory": false,
+      "sha256": "ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0",
+      "relative_path": "bundles/1106-bali/manifest.json",
+      "type": "json",
+      "group": "bundles/1106-bali/manifest.json"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/cdn-cgi/challenge-platform/h/b/scripts/jsd/7ff8d35b/main.js",
+      "size": 7352,
+      "compressed_size": 3295,
+      "is_directory": false,
+      "sha256": "95ae9980014ca79e2d38a0d1b76f58966f20a76b2829e8236c6eb794435f40ea",
+      "relative_path": "cdn-cgi/challenge-platform/h/b/scripts/jsd/7ff8d35b/main.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+      "size": 7352,
+      "compressed_size": 3295,
+      "is_directory": false,
+      "sha256": "95ae9980014ca79e2d38a0d1b76f58966f20a76b2829e8236c6eb794435f40ea",
+      "relative_path": "cdn-cgi/challenge-platform/scripts/jsd/main.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/cdn-cgi/rum.html",
+      "size": 48,
+      "compressed_size": 50,
+      "is_directory": false,
+      "sha256": "90443f4f3756c9a7b79ec1fbc2c8d76775e8bb793d0752932301811ce01d94eb",
+      "relative_path": "cdn-cgi/rum.html",
+      "type": "html",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/game.html",
+      "size": 3282,
+      "compressed_size": 1274,
+      "is_directory": false,
+      "sha256": "11db21f1717f55be34b65a298031bdcaf70e85df8025da4bd75a80df8097aea0",
+      "relative_path": "game.html",
+      "type": "html",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/index.html",
+      "size": 5978,
+      "compressed_size": 2257,
+      "is_directory": false,
+      "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e",
+      "relative_path": "index.html",
+      "type": "html",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/boot.js",
+      "size": 2623,
+      "compressed_size": 926,
+      "is_directory": false,
+      "sha256": "3b4f7afca494cd2cabe4a608055e3a1e814e23b20c95b641cabf5c309f9d9b3e",
+      "relative_path": "js/boot.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/dependencies.bundle.js",
+      "size": 1572524,
+      "compressed_size": 447561,
+      "is_directory": false,
+      "sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "relative_path": "js/dependencies.bundle.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/index.js",
+      "size": 932222,
+      "compressed_size": 239693,
+      "is_directory": false,
+      "sha256": "2be56b23e5f6e7736658380220b010f822570782d6a413acc82d8e32e301ed35",
+      "relative_path": "js/index.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/index.js-bak",
+      "size": 932237,
+      "compressed_size": 239679,
+      "is_directory": false,
+      "sha256": "531ecba9b6af95ed105446a96ad20b205c6245b4278e2f29f682c79cdbefe550",
+      "relative_path": "js/index.js-bak",
+      "type": "js-bak",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/loading.js",
+      "size": 2824,
+      "compressed_size": 845,
+      "is_directory": false,
+      "sha256": "c5e99f38b60ab00fe896fc7d60fcf034ce0698119ab0ec215b91946f6665552e",
+      "relative_path": "js/loading.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "size": 109908,
+      "compressed_size": 34890,
+      "is_directory": false,
+      "sha256": "1508c36e9d171e511b9a5eede15579500524195bfb30e73f721f4744b3f1d276",
+      "relative_path": "js/workers/worker.0a8b30d0071f04d38b17.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/poki-sdk-core-v2.234.2.js",
+      "size": 216066,
+      "compressed_size": 37791,
+      "is_directory": false,
+      "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "relative_path": "poki-sdk-core-v2.234.2.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/poki-sdk.js",
+      "size": 2454,
+      "compressed_size": 1070,
+      "is_directory": false,
+      "sha256": "45c0d5b49fe4bff2372ccac7ab67870ce21a1da81ddaf3a108cb8efd7ba8c62f",
+      "relative_path": "poki-sdk.js",
+      "type": "js",
+      "group": "code-and-shell"
+    },
+    {
+      "path": "www.volcanoh5game.com/Subway_Surfers_Bali/subwaysurfers.webmanifest",
+      "size": 1524,
+      "compressed_size": 315,
+      "is_directory": false,
+      "sha256": "d3a82a6180be150cd666e9a6c714cc78c6061e004fbdb543dbf29c46d99b1de4",
+      "relative_path": "subwaysurfers.webmanifest",
+      "type": "webmanifest",
+      "group": "code-and-shell"
+    }
+  ]
+}

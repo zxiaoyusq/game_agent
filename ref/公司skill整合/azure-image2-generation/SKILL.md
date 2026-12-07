@@ -1,6 +1,6 @@
 ---
 name: azure-image2-generation
-description: Use when 用户要求GPT生图、参考图编辑、透明素材、结构锁定换皮，或使用休闲游戏美术风格与地区配色指导。支持仅规划和编写提示词；实际生图优先当前环境原生工具，外部后端按需使用。
+description: Use when 用户要求GPT生图、参考图编辑、透明素材、结构锁定换皮，使用休闲游戏美术风格与地区配色指导，或要求做 AHA 上架物料 / 联运物料 / 商店素材（按 H5 联运后台上传表单尺寸批量生产游戏 icon、Banner、Float、Hotgame、GIF）。支持仅规划和编写提示词；实际生图优先当前环境原生工具，外部后端按需使用。
 license: MIT
 metadata:
   hermes:
@@ -29,11 +29,17 @@ metadata:
     - 信息图
     - UI样机
     - spine
+    - AHA
+    - 上架物料
+    - 联运物料
+    - banner
+    - gif
     related_skills:
     - comfyui
     - spine-animation-pipeline
     category: creative
-  version: 2.0.0
+  version: 2.2.0
+  updated: "2026-11-25"
   author: Hermes Agent
   platforms:
   - linux
@@ -55,13 +61,16 @@ metadata:
 
 |任务|读取什么|不额外扩展什么|
 |---|---|---|
+|**AHA 上架物料 / 联运物料 / 商店素材**|[AHA 上架物料模块](modules/aha-store-materials/SKILL.md)，结合本游戏实拍、母图和渠道样包生产与验收|点名版位时按项交付，要求照样包做一套时读取清单。尺寸、编码与上限以当前表单为准|
 |仅选风格、配色或写提示词|休闲游戏使用 [美术指导模块](modules/casual-game-art-style/SKILL.md)；其他需求按需找 [模板](references/prompt-template-routing.md)|不检查密钥，不调用生图|
 |普通生图/参考图编辑|下方简要流程；需要场景模板时再查模板|不默认走换皮/图集流程|
 |休闲游戏效果图、单体素材或风格比较|[美术指导模块](modules/casual-game-art-style/SKILL.md)|概念图不等于切图/可运行UI|
+|成品 AHA/H5 新功能 UI（每日奖励、挑战、排行榜、锁态、联网空态、领奖及其他活动）|先读取 `game-reverse-engineering` 的 `modules/ui-feature-pipeline/references/h5-ui-feature.md` 中当前游戏实景风格锚、状态与控件复用要求；按本技能生成实际需要的概念/单件|只生图时不拓展为功能开发；正式接入由 `ai-art-automation` 与游戏模块负责，不把程序占位或整屏效果图当实际控件|
 |素材/图集替换，需原尺寸、命名、alpha或atlas契约|[换皮管线](references/reskin-pipeline.md)（先按其顶部表格按引擎分流）|不靠整屏生成替代素材合入|
 |**Phaser 2 / 纯 H5 / WebView 壳 APK** 的换皮|不在本 skill → `game-reverse-engineering` skill 的 `modules/h5-canvas-reskin/`|不把 Godot/Spine 的命令照搬到 canvas 游戏|
 |结构、动作、轮廓和透明切边必须锁定|[结构锁定换皮](references/structure-locked-reskin.md)|不把模型参考一致性当像素锁定保证|
 |实际选择外部脚本/API后端|[后端操作](references/generation-backends.md)|原生工具任务无需读取整份API手册|
+|**从口述/PRD/源码/逆向工程拆分美术需求，端到端生图并自动合入源码**|→ `ai-art-automation` skill（本 skill 只管生图本身；需求拆分、ASSET_SPEC 建立、工程合入与运行验收由 `ai-art-automation` 编排）|本 skill 不编排 GameArtAgent 工作流，不负责 `ART_INTEGRATION_PLAN.md`|
 
 ## 工具与调用边界
 

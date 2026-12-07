@@ -1,0 +1,1139 @@
+{
+  "original_sha256": "190f2525f6b18b7104b5ee5fe28eb91d52996b2d73c9a4b2e8f73311be72de55",
+  "changed_pages": [
+    {
+      "path": "assets/main/native/6a/6aff4b51-0057-45cd-8c7f-3fde8ffd450c.png",
+      "size": [
+        337,
+        236
+      ],
+      "format": "WebP",
+      "source_sha256": "efd1e7345385f729b2f4a975b603163c4fd9c337dae5cf495e71281a5d1aa6b7",
+      "new_sha256": "a6db0e7cd8be2c404019b927cca74ec3c24bb9e762ff12ca5604cee1fb989fa2",
+      "changed_pixels": 65238,
+      "frames": 1
+    },
+    {
+      "path": "assets/main/native/98/98c149f0-ae92-4c55-af43-4b2d8b62e843.png",
+      "size": [
+        464,
+        397
+      ],
+      "format": "WebP",
+      "source_sha256": "68f4e5d0bbdd07020dd943cbc9585bbbb14fc12804385217ee5a5ac59805daed",
+      "new_sha256": "7694b487609c5acda69839a71e73912fc7dff9fa9fd00ef04909c492faf5d5ab",
+      "changed_pixels": 177642,
+      "frames": 1
+    },
+    {
+      "path": "assets/resources/native/05/05a47fbb-3ef1-42ac-812c-43998b3905a2.png",
+      "size": [
+        1012,
+        2019
+      ],
+      "format": "WebP",
+      "source_sha256": "d3babdae6d9f10975e1f123049b4861b3a2c8bd84263f224986e6102c9df684e",
+      "new_sha256": "dfccdf0a1a876cac6a6877ebd3c9bff479a09408ea7ee5916b276fc1f013a1b8",
+      "changed_pixels": 1488788,
+      "frames": 5
+    },
+    {
+      "path": "assets/resources/native/68/680e6098-80d2-48b8-b3a5-cc27ac30015a.png",
+      "size": [
+        255,
+        1559
+      ],
+      "format": "WebP",
+      "source_sha256": "9c3bb097f455af3e614f7bff77d0c2b1dd8b8827de2f0c25d5c4786d4d840a5d",
+      "new_sha256": "80dc542da1efd279aae74d36c93372204dcf5f11581b2578439d59fcf191360e",
+      "changed_pixels": 371602,
+      "frames": 24
+    },
+    {
+      "path": "assets/resources/native/98/9852fe08-7b77-4de1-a5dd-91f301f5e6ce.png",
+      "size": [
+        1925,
+        2045
+      ],
+      "format": "WebP",
+      "source_sha256": "fd204378eb31e921cf934572cec6419d3bed86656c4e9325e9b0e75ae0dc5adc",
+      "new_sha256": "0851d3c7b0465fe42308842883e5cd9872894fa63080e661fdd57b9c505d3d99",
+      "changed_pixels": 3446973,
+      "frames": 11
+    },
+    {
+      "path": "assets/resources/native/a3/a34c6c98-311b-4f08-a0e8-68a4de5e8ef9.png",
+      "size": [
+        1582,
+        1730
+      ],
+      "format": "WebP",
+      "source_sha256": "4aafe4570a2cb036f221ff518936278d3706999b86fb327afa6b09d850a3b45e",
+      "new_sha256": "4a6dbd95a9b8ebcf213963ac8b23c4dd89ca9589558e9fb5bd1aaca6be87a585",
+      "changed_pixels": 1816630,
+      "frames": 1
+    },
+    {
+      "path": "assets/resources/native/ab/abff88cd-eb85-4fa7-8e6b-e14806819d93.png",
+      "size": [
+        1920,
+        940
+      ],
+      "format": "WebP",
+      "source_sha256": "d8e22abc62408dd4c2d8e5c88844e2aea1a4dfd58da79e42c70e8f8b843d6c58",
+      "new_sha256": "2d505e33cf86f419fe62df78f72c7943b87b8753821705fc8a67f95b64405fda",
+      "changed_pixels": 1545841,
+      "frames": 1
+    },
+    {
+      "path": "assets/resources/native/c0/c081473d-e6ac-4539-8a34-d45962057f6a.png",
+      "size": [
+        1542,
+        1653
+      ],
+      "format": "WebP",
+      "source_sha256": "7daaa841018f57dd1622696d12b76e21855fc1bcfe256d61a99a007122af7d06",
+      "new_sha256": "6bdcba66514615d1c6374a25db5f9ac3ad9948f7fbe022851921b5a2c454ccc1",
+      "changed_pixels": 1847749,
+      "frames": 2
+    },
+    {
+      "path": "assets/resources/native/ca/ca4759b5-f51d-44ca-9d71-700babdd0047.png",
+      "size": [
+        1783,
+        2038
+      ],
+      "format": "WebP",
+      "source_sha256": "7abce187e6188450cb3095aedad783e48d62cade7040a45e7a521f31ba0191a6",
+      "new_sha256": "20b91ae38b775ceb99ebba96f490be5dd51b5030a8bfcabf0d769cbe5723ba95",
+      "changed_pixels": 2333076,
+      "frames": 7
+    }
+  ],
+  "pixels_outside_selected_frames": 8356030,
+  "total_files": 196,
+  "identical_files": 182,
+  "sprite_frames": 424,
+  "edited_frames": 53,
+  "extensions": {
+    ".css": 2,
+    ".html": 1,
+    ".ico": 1,
+    ".js": 6,
+    ".json": 131,
+    ".mp3": 15,
+    ".ogg": 1,
+    ".plist": 1,
+    ".png": 37,
+    ".ttf": 1
+  },
+  "rebuilt_identical_files": 196,
+  "origin_http": {
+    "host": "pagent.ahagamecenter.com",
+    "path": "/games/oasis-ludo/index.html",
+    "files_returning_200_and_matching_bytes": 197,
+    "public_https": "本环境直连域名 443 端口超时。成都、新加坡两处公网探测建立 TCP 连接超时。",
+    "checked_on": "2026-12-03",
+    "public_probes": {
+      "url": "https://api.globalping.io/v1/measurements/2s844nWGPBVexT0QY00021cAI",
+      "when_utc": "2026-12-03T01:50:16.246Z",
+      "probes": [
+        {
+          "city": "Chengdu",
+          "country": "CN",
+          "status": "failed",
+          "status_code": null,
+          "details": "Request timed out while establishing the TCP connection."
+        },
+        {
+          "city": "Singapore",
+          "country": "SG",
+          "status": "failed",
+          "status_code": null,
+          "details": "Request timed out while establishing the TCP connection."
+        }
+      ]
+    }
+  },
+  "playtests": [
+    {
+      "input": "oasis-touch",
+      "mode": "Local",
+      "game_viewport": {
+        "left": 0,
+        "top": 0,
+        "w": 390,
+        "h": 720,
+        "pixels": [
+          780,
+          1440
+        ],
+        "visible": [
+          720,
+          1329.2307692307693
+        ]
+      },
+      "pieces": 16,
+      "rolls": 2,
+      "observed_dice_frames": [
+        "dice0",
+        "dice6",
+        "dice4",
+        "dice8",
+        "dice12",
+        "dice16"
+      ],
+      "observed_moves": [
+        {
+          "棋子": "1:0",
+          "起点": -1,
+          "终点": 13
+        }
+      ],
+      "settings_closed": true
+    },
+    {
+      "input": "oasis-computer",
+      "mode": "Computer",
+      "game_viewport": {
+        "left": 0,
+        "top": 0,
+        "w": 432,
+        "h": 800,
+        "pixels": [
+          432,
+          800
+        ],
+        "visible": [
+          720,
+          1333.3333333333335
+        ]
+      },
+      "pieces": 8,
+      "rolls": 2,
+      "observed_dice_frames": [
+        "dice2",
+        "dice6",
+        "dice14"
+      ],
+      "observed_moves": [
+        {
+          "棋子": "0:0",
+          "起点": -1,
+          "终点": 0
+        }
+      ],
+      "settings_closed": true
+    }
+  ],
+  "wheel_popup": {
+    "打开转盘": true,
+    "资源": [
+      "爪子2",
+      "外圈",
+      "内圈",
+      "指针"
+    ]
+  },
+  "original_offline_sdk_messages": [
+    "Cannot read properties of undefined (reading 'init')",
+    "Cannot read properties of undefined (reading 'gameLoadingCompleted')"
+  ],
+  "game_download": {
+    "bytes": 3946105,
+    "unpacked_bytes": 6156163,
+    "files": 197,
+    "sha256": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb"
+  },
+  "art_download": {
+    "bytes": 15736450,
+    "unpacked_bytes": 17780131,
+    "files": 70,
+    "sha256": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5"
+  },
+  "changed_runtime": [
+    {
+      "path": "assets/main/index.js",
+      "source_sha256": "3334a9a60e060753ae65d2c89ab51376d5cfcd72f614efbe2c9ab9d3dd7d4c0f",
+      "new_sha256": "c12f77a45960ac14e5daf03313ea832b37472cf64d422fdf431b352b6d9c01c9",
+      "purpose": "同格棋子保持单枚尺寸，双棋对角错开，多枚分行叠放，选棋保留光圈，余子归中"
+    }
+  ],
+  "opening_stack": {
+    "mode": "Computer / Quick / 2P",
+    "before_piece_width_ratio": [
+      0.5,
+      0.5
+    ],
+    "after": [
+      {
+        "input": "live-mobile",
+        "start_piece_width_ratio": [
+          1,
+          1
+        ],
+        "selectable_piece_width_ratio": 1,
+        "remaining_piece_centered": true,
+        "from": 0,
+        "to": 5
+      },
+      {
+        "input": "live-desktop",
+        "start_piece_width_ratio": [
+          1,
+          1
+        ],
+        "selectable_piece_width_ratio": 1,
+        "remaining_piece_centered": true,
+        "from": 0,
+        "to": 5
+      }
+    ],
+    "layout_checks": "2026-11-25 仅修复双棋，旧版三枚以上同格仍会缩小；新验收记录见 crowded_stack",
+    "checked_after_rename": {
+      "input": "desktop",
+      "width_ratios": [
+        1,
+        1
+      ],
+      "selectable_width_ratio": 1,
+      "remaining_piece_centered": true
+    }
+  },
+  "original_total_files": 195,
+  "web_brand_files": [
+    {
+      "path": "index.html",
+      "purpose": "游戏名称与品牌元数据",
+      "sha256": "ce892e4e0b58e7aa971b28dc167b9d9519f13764f0590175cc9bb3166ca9bf10"
+    },
+    {
+      "path": "favicon.ico",
+      "purpose": "棋盘罗盘浏览器图标",
+      "sha256": "c19ec49b79898efe73cdaed7b6da6663a32489a79c478f1cd7f3d76d577f0dae"
+    },
+    {
+      "path": "splash.png",
+      "purpose": "Oasis Ludo 启动字标",
+      "sha256": "d66705d98cc9b4ffb9748480f77ca5d74d783c14c35bfd4d5beef4c1ffdc4389"
+    },
+    {
+      "path": "app-icon.png",
+      "purpose": "手机桌面图标",
+      "sha256": "55a6078257be7f3945037a5b4337d0972f46278c484e905c4acae660f264e39c"
+    }
+  ],
+  "branding": {
+    "title": "Oasis Ludo",
+    "outside_brand_frames_changed_pixels": 0,
+    "browser_checks": [
+      {
+        "page": "旧试玩链接",
+        "title": "Oasis Ludo",
+        "splash": [
+          717,
+          520
+        ],
+        "sprites": [
+          {
+            "name": "img_logo",
+            "rect": [
+              1155,
+              1,
+              462,
+              335
+            ],
+            "rotated": true,
+            "texture": "assets/resources/native/c0/c081473d-e6ac-4539-8a34-d45962057f6a.png"
+          },
+          {
+            "name": "icon",
+            "rect": [
+              1410,
+              777,
+              131,
+              131
+            ],
+            "rotated": false,
+            "texture": "assets/resources/native/c0/c081473d-e6ac-4539-8a34-d45962057f6a.png"
+          }
+        ],
+        "forwarded": true
+      },
+      {
+        "page": "/previews/just-ludo-caravan/",
+        "forwarded": true,
+        "query_and_hash_preserved": true
+      },
+      {
+        "page": "/previews/just-ludo-caravan/game/index.html",
+        "forwarded": true,
+        "query_and_hash_preserved": true
+      }
+    ],
+    "comparison_stage": "outside_brand_frames_changed_pixels 衡量改名时的无损装配结果，早于本次整页发布编码。"
+  },
+  "catalog_publication": {
+    "public_url": "https://pagent.ahagamecenter.com/games/oasis-ludo/index.html",
+    "downloads_checked_at_origin": [
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-channel.zip",
+        "bytes": 3949385,
+        "hash": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 199
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-art-source.zip",
+        "bytes": 15736450,
+        "hash": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 70
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip",
+        "bytes": 1951603,
+        "hash": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 11
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html",
+        "bytes": 2662994,
+        "hash": "1ca5f636bacbab33d97a65ed2c4df8319c2fc7acc32c6230537d0ab4f94f6dfc",
+        "status": 200,
+        "mime": "text/html;charset=utf-8"
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-overview.jpg",
+        "bytes": 594299,
+        "hash": "92bbbe1419ce7a88f61ad03a4a1d671526e0235c263080381bef4d7679e39f87",
+        "status": 200,
+        "mime": "image/jpeg"
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-web.zip",
+        "bytes": 3946105,
+        "hash": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 197
+      }
+    ],
+    "catalog_ui": {
+      "hall": true,
+      "downloads": [
+        [
+          "oasis-ludo-web.zip",
+          10933609
+        ],
+        [
+          "oasis-ludo-art-source.zip",
+          14213783
+        ]
+      ],
+      "checked_on": "2026-11-26"
+    },
+    "test_session": "隔离账号库，使用实际产出游戏目录和前端构建",
+    "mobile_origin": {
+      "device": "Chromium 触屏模拟",
+      "viewport": [
+        390,
+        720
+      ],
+      "scene": "Game_grass",
+      "moves": [
+        {
+          "棋子": "1:0",
+          "起点": -1,
+          "终点": 13
+        }
+      ]
+    },
+    "public_https_probe_results": [
+      {
+        "provider": "Globalping",
+        "url": "https://api.globalping.io/v1/measurements/2uwWxXqsXHiLQZtWC00021Zg2",
+        "time_utc": "2026-11-26T10:26:33.848Z",
+        "probe_results": [
+          {
+            "city": "Beijing",
+            "network": "Beijing Volcano Engine Technology",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          },
+          {
+            "city": "Dongguan",
+            "network": "Chinanet Backbone",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          },
+          {
+            "city": "Chengdu",
+            "network": "Hangzhou Alibaba Advertising",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          },
+          {
+            "city": "Hong Kong",
+            "network": "Prinode",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          }
+        ]
+      },
+      {
+        "provider": "Globalping",
+        "url": "https://api.globalping.io/v1/measurements/2Pa6ZnsjsccMn2MMN00021Zg6",
+        "time_utc": "2026-11-26T10:30:58.018Z",
+        "probe_results": [
+          {
+            "city": "Wuhan",
+            "network": "China Mobile Communications Group",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          },
+          {
+            "city": "Beijing",
+            "network": "China Mobile Communications",
+            "status": "failed",
+            "message": "The measurement timed out during DNS resolution."
+          },
+          {
+            "city": "Guilin",
+            "network": "CHINA UNICOM China169 Backbone",
+            "status": "failed",
+            "message": "Request timed out while establishing the TCP connection."
+          }
+        ]
+      }
+    ]
+  },
+  "crowded_stack": {
+    "date": "2026-11-27",
+    "scene": "Local / 4P。预置三枚蓝棋在出发格，金棋从前一格走入，用触屏或鼠标从混色棋堆点出一枚蓝棋。",
+    "before_width_ratios": {
+      "resting": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "selected": [
+        0.75,
+        0.75,
+        0.75,
+        0.5
+      ],
+      "cancelled": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "afterMove": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "coverage": [
+      "安全格内 1 至 16 枚逐枚进入和离开，单枚归中",
+      "普通赛道、归家道 1 至 4 枚同队棋",
+      "混色四棋落定、待选、取消、重新选择和实走",
+      "快速双棋开局、掷骰点选、拆分归中"
+    ],
+    "checked_at_origin": [
+      {
+        "input": "Chromium 手机触屏模拟 390×720",
+        "relative_width_and_height": 1,
+        "mixed_stack_selected_colors": [
+          "lan",
+          "lan",
+          "lan"
+        ],
+        "remaining_after_click": 3,
+        "quick_opening_pair_widths": [
+          1,
+          1
+        ],
+        "quick_remaining_piece_centered": true
+      },
+      {
+        "input": "Chromium 桌面鼠标 1280×800",
+        "relative_width_and_height": 1,
+        "mixed_stack_selected_colors": [
+          "lan",
+          "lan",
+          "lan"
+        ],
+        "remaining_after_click": 3,
+        "quick_opening_pair_widths": [
+          1,
+          1
+        ],
+        "quick_remaining_piece_centered": true
+      }
+    ],
+    "origin_files_matched_per_entry": {
+      "/games/oasis-ludo/index.html": 197,
+      "/previews/oasis-ludo/index.html": 197
+    },
+    "origin_cache_revalidation": {
+      "prior_etag_status": 200,
+      "current_etag_status": 304
+    },
+    "screenshot": "/games/oasis-ludo/evidence/crowded-stack.png",
+    "regression_script": "frontend/scripts/check-oasis-ludo-stack.mjs"
+  },
+  "pixel_comparison": "changed_pixels 与 pixels_outside_selected_frames 按最终解码 RGBA 对比作者原包。源散件装配在指定矩形外的像素差为 0，发布时整页颜色编码会产生像素差。",
+  "size_optimization": {
+    "date": "2026-11-27",
+    "distributions": {
+      "original": {
+        "zip_bytes": 3327654,
+        "unpacked_bytes": 5525803,
+        "files": 195,
+        "sha256": "190f2525f6b18b7104b5ee5fe28eb91d52996b2d73c9a4b2e8f73311be72de55"
+      },
+      "previous": {
+        "zip_bytes": 10933435,
+        "unpacked_bytes": 13142163,
+        "files": 197,
+        "sha256": "63b08a8399f3580fd306518e298eefed42524919285b830b9a902fb9ade400a2"
+      },
+      "optimized": {
+        "zip_bytes": 3842886,
+        "unpacked_bytes": 6053179,
+        "files": 197,
+        "sha256": "1dde097a3b306d512e6776ff9f79b7ba64c89ffdd06fdcbd2cbc983edcd6ad7f"
+      }
+    },
+    "normalized_zip_bytes": {
+      "original": 3314004,
+      "previous": 10932736,
+      "optimized": 3842187
+    },
+    "normalized_scope": "三个版本统一 game/ 前缀，去掉外层试玩入口和归档目录项，均用 DEFLATE 6 压缩，完整交付大小列在 distributions。",
+    "atlas_zip_member_bytes": {
+      "original": 950346,
+      "previous": 8177627,
+      "optimized": 1339510
+    },
+    "changed_release_files": 9,
+    "unchanged_release_files": 188,
+    "quality": {
+      "method": "8 张图集和启动图使用 WebP method 6、alpha_quality 100。普通图集质量 80，棋盘底图、大厅字标和启动图 86，棋子与方向标记 96。",
+      "frames_checked": 50,
+      "additional_splash_checked": true,
+      "alpha_different_pixels_vs_previous": 0,
+      "dimensions_preserved": true,
+      "metric": "在可见区域衡量装配后的 50 帧和启动图相对优化前的亮度 SSIM，以中灰作透明背景。",
+      "visible_luma_ssim_min": 0.981456,
+      "visible_luma_ssim_mean": 0.992903,
+      "four_pawn_ssim": {
+        "original_img_chess_hong": 0.99785,
+        "original_img_chess_lv": 0.99888,
+        "original_img_chess_lan": 0.999187,
+        "original_img_chess_huang": 0.99815
+      },
+      "board_ssim": 0.991294,
+      "brand_ssim": 0.987069,
+      "splash_ssim": 0.987851
+    },
+    "source_kit": {
+      "unchanged_masters": 9,
+      "unchanged_png_frames": 50,
+      "changed_members": [
+        "README.md",
+        "repack.py"
+      ],
+      "rebuilt_playable_members": 197
+    },
+    "browser": {
+      "source": "最终试玩 ZIP 解压目录和正式站点源站，Chromium 手机触屏模拟 390×720 及桌面鼠标 1280×800。",
+      "checks": [
+        "大厅和 Logo",
+        "快速人机开局、点选与走棋",
+        "本地四人掷骰动画、走棋及设置",
+        "1 至 16 枚棋子叠放、三蓝一金同格、待选及实点离格"
+      ],
+      "mobile_screenshot_crops": {
+        "mixed_stack": {
+          "ssim": 0.994448,
+          "rgb_mae": 3.975,
+          "p95_rgb_error": 16.0
+        },
+        "hall_logo": {
+          "ssim": 0.993068,
+          "rgb_mae": 2.425,
+          "p95_rgb_error": 11.0
+        },
+        "board_center": {
+          "ssim": 0.98806,
+          "rgb_mae": 5.02,
+          "p95_rgb_error": 20.0
+        }
+      }
+    },
+    "origin": {
+      "matching_members_per_entry": 197,
+      "entries": [
+        "/games/oasis-ludo/index.html",
+        "/previews/oasis-ludo/index.html"
+      ],
+      "previous_etag_returned_latest_files": 9,
+      "public_https_probe": "本执行环境直连公网 443 超时"
+    }
+  },
+  "channel_download": {
+    "bytes": 3949385,
+    "unpacked_bytes": 6156721,
+    "files": 199,
+    "sha256": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6"
+  },
+  "store_download": {
+    "bytes": 1951603,
+    "unpacked_bytes": 1972051,
+    "files": 11,
+    "sha256": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24"
+  },
+  "caravan_headwrap": {
+    "date": "2026-12-03",
+    "art": "A 商队头巾",
+    "teams": {
+      "red": "珊瑚拱门",
+      "green": "翡翠双叶",
+      "blue": "靛蓝月牙",
+      "yellow": "琥珀太阳"
+    },
+    "runtime": {
+      "audited_cocos_spriteframes": 424,
+      "changed_atlases": 4,
+      "changed_live_pawn_sprites": 4,
+      "updated_baked_sprites": [
+        "img_ad_bg",
+        "img_transition_bg",
+        "img_classic",
+        "img_quick",
+        "组 103"
+      ],
+      "identical_playable_members_to_previous": 193,
+      "playable_members": 197,
+      "cutout_recipe": "美术源包内的 prepare_pawns.py 与 masters/pawnset.png",
+      "preview_sha256": "6f2eaf64ecce2a0a077ed1fa175284c4f254a9b49f81a8a591e6f7feaf5d1579",
+      "approved_master_sha256": "564ece76eaa02b8d0c8ab20e4e2f9ce48a73253e3c20d84cef56039c296cdb2f",
+      "source_rebuild_verified_playable_members": 197,
+      "approved_recut_verified": true,
+      "checked_pages": [
+        {
+          "path": "assets/resources/native/68/680e6098-80d2-48b8-b3a5-cc27ac30015a.png",
+          "previous_sha256": "db5d7c0b607fd29d142a2e539c340ac5b0a413197ed2a8501c51f30278404d96",
+          "sha256": "80dc542da1efd279aae74d36c93372204dcf5f11581b2578439d59fcf191360e",
+          "source_sha256": "9c3bb097f455af3e614f7bff77d0c2b1dd8b8827de2f0c25d5c4786d4d840a5d",
+          "bytes": 114980,
+          "size": [
+            255,
+            1559
+          ],
+          "source_diff_pixels": 371602,
+          "source_diff_outside_all_original_replacements": 88667,
+          "alpha_changes_outside_this_replacement": 0,
+          "changed_frames": [
+            {
+              "name": "original_img_chess_hong",
+              "size": [
+                34,
+                54
+              ],
+              "rotated": true,
+              "alpha_lossless": true,
+              "source_sha256": "5bbf185bee583d2e16a5ae52f42698b9b2391cfc95e380f87b87e024d0533dae"
+            },
+            {
+              "name": "original_img_chess_lv",
+              "size": [
+                34,
+                56
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "5bf81bdfd06ee2ecf74bce5691449bce71237c2df77640c7fcc886df8f5daa7e"
+            },
+            {
+              "name": "original_img_chess_lan",
+              "size": [
+                34,
+                56
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "b6ec21d95c602cbca19add5f0c38ad9aaaffb12d3d6e3973459c623dfc219ec3"
+            },
+            {
+              "name": "original_img_chess_huang",
+              "size": [
+                34,
+                56
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "feae15c5cff7b601c507dbceb9e50acf4e9f13ef58187d5b5a7ad31d060ad3d6"
+            }
+          ]
+        },
+        {
+          "path": "assets/resources/native/98/9852fe08-7b77-4de1-a5dd-91f301f5e6ce.png",
+          "previous_sha256": "87ab4552f92f04231e6c5e12e31545241b2915b14bde88f08182899c199b07df",
+          "sha256": "0851d3c7b0465fe42308842883e5cd9872894fa63080e661fdd57b9c505d3d99",
+          "source_sha256": "fd204378eb31e921cf934572cec6419d3bed86656c4e9325e9b0e75ae0dc5adc",
+          "bytes": 295250,
+          "size": [
+            1925,
+            2045
+          ],
+          "source_diff_pixels": 3446973,
+          "source_diff_outside_all_original_replacements": 955559,
+          "alpha_changes_outside_this_replacement": 0,
+          "changed_frames": [
+            {
+              "name": "img_ad_bg",
+              "size": [
+                459,
+                452
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "d64ffa0687bc5f3f8e241e637f2801ba6cc11c37a4979648dc66a03f34b0ec95"
+            },
+            {
+              "name": "img_transition_bg",
+              "size": [
+                720,
+                1600
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "8c765d39273a154606b1825ad86059439945240f7c44c49bb8fec94a22b03109"
+            }
+          ]
+        },
+        {
+          "path": "assets/resources/native/a3/a34c6c98-311b-4f08-a0e8-68a4de5e8ef9.png",
+          "previous_sha256": "4aafe4570a2cb036f221ff518936278d3706999b86fb327afa6b09d850a3b45e",
+          "sha256": "4a6dbd95a9b8ebcf213963ac8b23c4dd89ca9589558e9fb5bd1aaca6be87a585",
+          "source_sha256": "4aafe4570a2cb036f221ff518936278d3706999b86fb327afa6b09d850a3b45e",
+          "bytes": 243630,
+          "size": [
+            1582,
+            1730
+          ],
+          "source_diff_pixels": 1816630,
+          "source_diff_outside_all_original_replacements": 1147256,
+          "alpha_changes_outside_this_replacement": 0,
+          "changed_frames": [
+            {
+              "name": "组 103",
+              "size": [
+                683,
+                1252
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "d15dbdec630f2064ab9a94f712eda5ebd07c44a229e9945e4090901408e6165e"
+            }
+          ]
+        },
+        {
+          "path": "assets/resources/native/ca/ca4759b5-f51d-44ca-9d71-700babdd0047.png",
+          "previous_sha256": "6ccc43031247c51952af79f21e5129d7a95447db13792d5752e96d6aae0c86a7",
+          "sha256": "20b91ae38b775ceb99ebba96f490be5dd51b5030a8bfcabf0d769cbe5723ba95",
+          "source_sha256": "7abce187e6188450cb3095aedad783e48d62cade7040a45e7a521f31ba0191a6",
+          "bytes": 258564,
+          "size": [
+            1783,
+            2038
+          ],
+          "source_diff_pixels": 2333076,
+          "source_diff_outside_all_original_replacements": 1649133,
+          "alpha_changes_outside_this_replacement": 0,
+          "changed_frames": [
+            {
+              "name": "img_quick",
+              "size": [
+                436,
+                421
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "2a02881bb5a2a9036af4b031ec67b1e94496a1f0de835b5edcc80c0da82df942"
+            },
+            {
+              "name": "img_classic",
+              "size": [
+                436,
+                421
+              ],
+              "rotated": false,
+              "alpha_lossless": true,
+              "source_sha256": "2602550f387af9157cb13a884a3b91a9a138164f23091990c64c5b33dfb5907e"
+            }
+          ]
+        }
+      ]
+    },
+    "stack_playtests_at_origin": {
+      "mobile": {
+        "安全格最多枚数": 16,
+        "比例范围": [
+          1.0,
+          1.0
+        ],
+        "从三蓝一金点走一枚后留在原格": 3
+      },
+      "desktop": {
+        "安全格最多枚数": 16,
+        "比例范围": [
+          1.0,
+          1.0
+        ],
+        "从三蓝一金点走一枚后留在原格": 3
+      }
+    },
+    "distribution": {
+      "game_download": {
+        "bytes": 3946105,
+        "unpacked_bytes": 6156163,
+        "files": 197,
+        "sha256": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb"
+      },
+      "art_download": {
+        "bytes": 15736450,
+        "unpacked_bytes": 17780131,
+        "files": 70,
+        "sha256": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5"
+      },
+      "channel_download": {
+        "bytes": 3949385,
+        "unpacked_bytes": 6156721,
+        "files": 199,
+        "sha256": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6"
+      },
+      "store_download": {
+        "bytes": 1951603,
+        "unpacked_bytes": 1972051,
+        "files": 11,
+        "sha256": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24"
+      }
+    },
+    "channel_test": {
+      "simulated_sdk": true,
+      "log": [
+        "通过：加载、开屏、激励失败与超时、并发、迟到和重复回调、金币存档、插屏后开局与退局、暂停恢复。",
+        "通过：无 SDK 时释放 Banner 空间，激励不发奖，本地四人局可开局。"
+      ]
+    },
+    "store": {
+      "changed_promos": 8,
+      "recaptured_gifs": [
+        {
+          "name": "gif_164x260.gif",
+          "width": 164,
+          "height": 260,
+          "max_bytes": 500000,
+          "bytes": 234955,
+          "sha256": "3574b975dd1b4ba3fecdc91b8956023bf3b7eae43a4774813ff3222c32403cf6",
+          "frames": 69,
+          "duration_ms": 4800,
+          "seam": 0.4076375859912445,
+          "step": 0.8172082505610121
+        },
+        {
+          "name": "hd_gif_328x520.gif",
+          "width": 328,
+          "height": 520,
+          "max_bytes": 2000000,
+          "bytes": 863264,
+          "sha256": "45fa9b7536ef481bed58ce3cbed9eefd1724a0fbb9886c120e4bcda7ed9f9fda",
+          "frames": 78,
+          "duration_ms": 5200,
+          "seam": 0.4959251876172608,
+          "step": 0.9507690226440227
+        }
+      ],
+      "official_icon_reused": true,
+      "reference_count": 11,
+      "gameplay_media_checked_frames": {
+        "独立走棋录像": 233,
+        "四人局原始实录": 334,
+        "电脑局原始实录": 329,
+        "四人上架 GIF": 69,
+        "人机上架 GIF": 78
+      }
+    },
+    "origin": {
+      "host": "pagent.ahagamecenter.com",
+      "routes": {
+        "/games/oasis-ludo": 197,
+        "/previews/oasis-ludo": 197
+      },
+      "downloads": [
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-channel.zip",
+          "bytes": 3949385,
+          "sha256": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6",
+          "mime": "application/zip",
+          "status": 200
+        },
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-art-source.zip",
+          "bytes": 15736450,
+          "sha256": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5",
+          "mime": "application/zip",
+          "status": 200
+        },
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip",
+          "bytes": 1951603,
+          "sha256": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24",
+          "mime": "application/zip",
+          "status": 200
+        },
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html",
+          "bytes": 2662994,
+          "sha256": "1ca5f636bacbab33d97a65ed2c4df8319c2fc7acc32c6230537d0ab4f94f6dfc",
+          "mime": "text/html;charset=utf-8",
+          "status": 200
+        },
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-overview.jpg",
+          "bytes": 594299,
+          "sha256": "92bbbe1419ce7a88f61ad03a4a1d671526e0235c263080381bef4d7679e39f87",
+          "mime": "image/jpeg",
+          "status": 200
+        },
+        {
+          "path": "/games/oasis-ludo/downloads/oasis-ludo-web.zip",
+          "bytes": 3946105,
+          "sha256": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb",
+          "mime": "application/zip",
+          "status": 200
+        }
+      ],
+      "cache_revalidation": {
+        "/games/oasis-ludo/game/assets/resources/native/98/9852fe08-7b77-4de1-a5dd-91f301f5e6ce.png": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/game/assets/resources/native/68/680e6098-80d2-48b8-b3a5-cc27ac30015a.png": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-channel.zip": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-art-source.zip": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-aha-store-overview.jpg": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/downloads/oasis-ludo-web.zip": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/game/assets/resources/native/ca/ca4759b5-f51d-44ca-9d71-700babdd0047.png": [
+          200,
+          304
+        ],
+        "/games/oasis-ludo/game/assets/resources/native/a3/a34c6c98-311b-4f08-a0e8-68a4de5e8ef9.png": [
+          200,
+          304
+        ]
+      }
+    },
+    "public_https": {
+      "url": "https://api.globalping.io/v1/measurements/2s844nWGPBVexT0QY00021cAI",
+      "when_utc": "2026-12-03T01:50:16.246Z",
+      "probes": [
+        {
+          "city": "Chengdu",
+          "country": "CN",
+          "status": "failed",
+          "status_code": null,
+          "details": "Request timed out while establishing the TCP connection."
+        },
+        {
+          "city": "Singapore",
+          "country": "SG",
+          "status": "failed",
+          "status_code": null,
+          "details": "Request timed out while establishing the TCP connection."
+        }
+      ]
+    },
+    "rules_and_cup": {
+      "classic": {
+        "手机实点开局并关闭说明": true,
+        "精灵": {
+          "name": "img_classic",
+          "texture": "assets/resources/native/ca/ca4759b5-f51d-44ca-9d71-700babdd0047.png",
+          "source": [
+            1235,
+            578,
+            436,
+            421
+          ],
+          "visibleBounds": [
+            16,
+            252.3,
+            255.1,
+            246.3
+          ],
+          "path": "/Game_grass/Canvas/mainNode/mapNode/classiceGuide/New Sprite(Splash)"
+        }
+      },
+      "quick": {
+        "手机实点开局并关闭说明": true,
+        "精灵": {
+          "name": "img_quick",
+          "texture": "assets/resources/native/ca/ca4759b5-f51d-44ca-9d71-700babdd0047.png",
+          "source": [
+            1137,
+            1001,
+            436,
+            421
+          ],
+          "visibleBounds": [
+            16,
+            252.3,
+            255.1,
+            246.3
+          ],
+          "path": "/Game_grass/Canvas/mainNode/mapNode/quickGuide/New Sprite(Splash)"
+        }
+      },
+      "cup": {
+        "大厅触摸进入赛事列表": true,
+        "本次活动列表自动弹海报": false,
+        "实测加载的赛事海报预制体": "Prefab/Hall/prefab/activity/cupPoster",
+        "绑定的海报帧": "组 103"
+      }
+    }
+  }
+}

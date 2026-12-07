@@ -1,0 +1,487 @@
+{
+  "source": "E:\\AIlab\\Harvest_SimulatorRE\\development\\harvest-opus55\\working\\reskin\\generated\\20261127-ui-all\\native-hud-v2-source-sheet.png",
+  "sourceSha256": "438e13bc9ffb57ed4ba75db3e0e3acd0894ccdf241b385c0571a6398de54cdbc",
+  "method": "GPT Image source sheet; isolated by existing alpha; trimmed and proportionally fitted on transparent canvases",
+  "styleReference": "E:\\AIlab\\Harvest_SimulatorRE\\development\\harvest-opus55\\working\\reskin\\generated\\20261127-daily-gift\\ui_mock_02_gameplay-hud-and-daily-gift.png",
+  "createdAt": "2026-11-27T16:01:39.025412+08:00",
+  "files": [
+    {
+      "id": "panel_teal_9slice",
+      "file": "panel_teal_9slice.png",
+      "spriteSize": [
+        72,
+        72
+      ],
+      "sourceBoxXYWH": [
+        87,
+        93,
+        391,
+        374
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        2,
+        71,
+        69
+      ],
+      "bytes": 5351,
+      "sha256": "41489bf7478258814967b4c5698e232ae0e68f13f152a10aea53bdbc9414bf45",
+      "usage": "Shared panel or capsule background, replacement for icon_square",
+      "sourceSpriteForBinding": 239846394,
+      "nineSlice": {
+        "originalBorder": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "originalFrame": [
+          56,
+          56
+        ],
+        "renderMode": 1
+      },
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    },
+    {
+      "id": "primary_lime_9slice",
+      "file": "primary_lime_9slice.png",
+      "spriteSize": [
+        68,
+        73
+      ],
+      "sourceBoxXYWH": [
+        579,
+        81,
+        371,
+        386
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        2,
+        67,
+        71
+      ],
+      "bytes": 5575,
+      "sha256": "f7b7feb6b139799a559e673f2044f8cd287d101228c92a92aa81b1381d0d08ac",
+      "usage": "Primary action button background, replacement for 9patch_yellow",
+      "sourceSpriteForBinding": 239846354,
+      "nineSlice": {
+        "originalBorder": [
+          24,
+          28,
+          25,
+          26
+        ],
+        "originalFrame": [
+          68,
+          73
+        ],
+        "renderMode": 1
+      },
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    },
+    {
+      "id": "crop_circle_teal",
+      "file": "crop_circle_teal.png",
+      "spriteSize": [
+        108,
+        109
+      ],
+      "sourceBoxXYWH": [
+        1045,
+        77,
+        400,
+        405
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        1,
+        107,
+        108
+      ],
+      "bytes": 14017,
+      "sha256": "c786f6944dc6ef6eb7aaaa053e1ec454500995376799c9962adf14f0d7af39ab",
+      "usage": "Crop progress or crop item round background, no fill or icon",
+      "sourceSpriteForBinding": 239846339,
+      "nineSlice": null,
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    },
+    {
+      "id": "drive_turn_teal",
+      "file": "drive_turn_teal.png",
+      "spriteSize": [
+        144,
+        144
+      ],
+      "sourceBoxXYWH": [
+        68,
+        555,
+        425,
+        397
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        5,
+        143,
+        138
+      ],
+      "bytes": 20370,
+      "sha256": "3b4decf03fdf84a2fabdca215d1fe00ea1fd4517f38e0502fb1f1300c3834626",
+      "usage": "Both left and right steering button backgrounds",
+      "sourceSpriteForBinding": 239846331,
+      "nineSlice": null,
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    },
+    {
+      "id": "drive_accelerator_teal",
+      "file": "drive_accelerator_teal.png",
+      "spriteSize": [
+        107,
+        150
+      ],
+      "sourceBoxXYWH": [
+        576,
+        537,
+        306,
+        424
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        2,
+        106,
+        147
+      ],
+      "bytes": 17076,
+      "sha256": "b227cab2fc5bf8624bdc7df732c115118089b4d3ed14a4b9aeddf19fccca54b1",
+      "usage": "Vertical forward or accelerator button background",
+      "sourceSpriteForBinding": 239846324,
+      "nineSlice": null,
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    },
+    {
+      "id": "drive_brake_teal",
+      "file": "drive_brake_teal.png",
+      "spriteSize": [
+        125,
+        79
+      ],
+      "sourceBoxXYWH": [
+        962,
+        602,
+        533,
+        308
+      ],
+      "preserveAspect": true,
+      "visibleAlphaBox": [
+        1,
+        4,
+        124,
+        75
+      ],
+      "bytes": 9768,
+      "sha256": "2a624b6a9502b1346bf4745d7ef31ddba984471e0f20460b8b871409d92a709c",
+      "usage": "Wide brake or reverse button background",
+      "sourceSpriteForBinding": 239846326,
+      "nineSlice": null,
+      "status": "art-ready; runtime install, draw size and hit zone require separate verification"
+    }
+  ],
+  "driveGlyphs": [
+    {
+      "id": "button_left",
+      "file": "drive-left-target.png",
+      "role": "driveGlyph",
+      "size": [
+        75,
+        68
+      ],
+      "sha256": "bb16028f94374c3511c6e5a6e679e4f584880c78ba01e16237e4d201e0cd7267",
+      "optional": true,
+      "layout": {
+        "reference": [
+          80,
+          82
+        ],
+        "size": [
+          44.588,
+          47.867
+        ],
+        "offset": [
+          -1.062,
+          -0.504
+        ]
+      }
+    },
+    {
+      "id": "button_right",
+      "file": "drive-right-target.png",
+      "role": "driveGlyph",
+      "size": [
+        74,
+        68
+      ],
+      "sha256": "009e53ecc8145b53c8a51e3f49e538670f7f3483724a35f26e476dd869cbe9b1",
+      "optional": true,
+      "layout": {
+        "reference": [
+          80,
+          82
+        ],
+        "size": [
+          43.994,
+          47.867
+        ],
+        "offset": [
+          1.223,
+          -0.504
+        ]
+      }
+    },
+    {
+      "id": "button_down",
+      "file": "drive-down-target.png",
+      "role": "driveGlyph",
+      "size": [
+        60,
+        43
+      ],
+      "sha256": "6de87bad17d8b696cb5aadd9c936ff0781f9aaa26e66bbd3c610ab1404d9601a",
+      "optional": true,
+      "layout": {
+        "reference": [
+          65,
+          69
+        ],
+        "size": [
+          35.671,
+          30.269
+        ],
+        "offset": [
+          0.006,
+          1.572
+        ]
+      }
+    },
+    {
+      "id": "button_up",
+      "file": "drive-up-target.png",
+      "role": "driveGlyph",
+      "size": [
+        73,
+        108
+      ],
+      "sha256": "7cd50544621890d39d86ea950a92d8ef49d097b9fa5b6792e5f721dd933333eb",
+      "optional": true,
+      "layout": {
+        "reference": [
+          77,
+          127
+        ],
+        "size": [
+          43.399,
+          76.023
+        ],
+        "offset": [
+          -0.032,
+          -3.345
+        ]
+      }
+    }
+  ],
+  "driveGlyphsSourceSha256": "7c97b6a7547f0cff80233189e89effd4133e17c1efe6c7f9b0c7cbf7d800a11a",
+  "drivePlates": [
+    {
+      "id": "button_left",
+      "role": "drivePlate",
+      "file": "drive-left-plate.png",
+      "size": [
+        180,
+        210
+      ],
+      "sha256": "81ed9336778858ba4fffa6fab8a570a9f3365d6fd8c514d9c86b8b016c3522c5",
+      "optional": true,
+      "layout": {
+        "reference": [
+          80,
+          82
+        ],
+        "size": [
+          90,
+          105
+        ],
+        "offset": [
+          -4.0,
+          3.5
+        ]
+      }
+    },
+    {
+      "id": "button_right",
+      "role": "drivePlate",
+      "file": "drive-right-plate.png",
+      "size": [
+        178,
+        210
+      ],
+      "sha256": "a8bbd718902076bf5752dac201d17d0a8f581ef43131330d42d6c8744dc32b8b",
+      "optional": true,
+      "layout": {
+        "reference": [
+          80,
+          82
+        ],
+        "size": [
+          89,
+          105
+        ],
+        "offset": [
+          -0.5,
+          3.5
+        ]
+      }
+    },
+    {
+      "id": "button_down",
+      "role": "drivePlate",
+      "file": "drive-down-plate.png",
+      "size": [
+        156,
+        178
+      ],
+      "sha256": "f6dd2b7d459a42d65ff11f3d968262ca4ecbaa5c87858818260e5a97bece16f5",
+      "optional": true,
+      "layout": {
+        "reference": [
+          65,
+          69
+        ],
+        "size": [
+          78,
+          89
+        ],
+        "offset": [
+          -1.5,
+          3.0
+        ]
+      }
+    },
+    {
+      "id": "button_up",
+      "role": "drivePlate",
+      "file": "drive-up-plate.png",
+      "size": [
+        188,
+        302
+      ],
+      "sha256": "14b4b615b31b4c62a18ee8bd87424b4fd7720584d5fb78c4982cd24ac2789544",
+      "optional": true,
+      "layout": {
+        "reference": [
+          77,
+          127
+        ],
+        "size": [
+          94,
+          151
+        ],
+        "offset": [
+          0.5,
+          3.0
+        ]
+      }
+    }
+  ],
+  "drivePlatesSourceSha256": "7c97b6a7547f0cff80233189e89effd4133e17c1efe6c7f9b0c7cbf7d800a11a",
+  "utilityHud": [
+    {
+      "id": "sound-plate",
+      "role": "utilityPlate",
+      "file": "utility-sound-plate.webp",
+      "size": [
+        142,
+        132
+      ],
+      "sha256": "28704f84690862c31b4363d9909dab8a8d087e71fbfbff99e61f46852a68f3ac",
+      "optional": true,
+      "layout": {
+        "reference": [
+          58,
+          56
+        ],
+        "size": [
+          71,
+          66
+        ],
+        "offset": [
+          0.5,
+          -1.0
+        ]
+      }
+    },
+    {
+      "id": "sound-glyph",
+      "role": "utilityGlyph",
+      "file": "utility-sound-glyph.webp",
+      "size": [
+        116,
+        112
+      ],
+      "sha256": "7a404683dfc6b0b58985f214ab0e16e2a6edd188c4a2cf5bbf86d1364d52e03c",
+      "optional": true
+    },
+    {
+      "id": "camera-plate",
+      "role": "utilityPlate",
+      "file": "utility-camera-plate.webp",
+      "size": [
+        140,
+        134
+      ],
+      "sha256": "fccea308122201d9ec85c53a79e8d2f477deaec1890d10a47592de48deddbc26",
+      "optional": true,
+      "layout": {
+        "reference": [
+          58,
+          55
+        ],
+        "size": [
+          70,
+          67
+        ],
+        "offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "camera-glyph",
+      "role": "utilityGlyph",
+      "file": "utility-camera-glyph.webp",
+      "size": [
+        116,
+        110
+      ],
+      "sha256": "3281a96dab5bf29ac18a8bbbc29ffe76430b122b96b1e4933fb8962c41fe9d00",
+      "optional": true
+    },
+    {
+      "id": "mute-glyph",
+      "role": "utilityGlyph",
+      "file": "utility-mute-glyph.webp",
+      "size": [
+        116,
+        112
+      ],
+      "sha256": "0ef3c0e83444a1759e2f7f61971f4b2326ed9eb8da23b93306fd2644367030bc",
+      "optional": true
+    }
+  ],
+  "utilityHudSourceSha256": "7c97b6a7547f0cff80233189e89effd4133e17c1efe6c7f9b0c7cbf7d800a11a"
+}

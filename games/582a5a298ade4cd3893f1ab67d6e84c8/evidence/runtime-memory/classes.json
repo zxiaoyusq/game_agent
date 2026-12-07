@@ -1,0 +1,172 @@
+[
+  {
+    "symbol": "_0x5037a1",
+    "start": 224006,
+    "end": 226422,
+    "tags": [
+      "pool"
+    ],
+    "length": 2416
+  },
+  {
+    "symbol": "_0x1c7a1e",
+    "start": 318118,
+    "end": 321811,
+    "tags": [
+      "multiplier"
+    ],
+    "length": 3693
+  },
+  {
+    "symbol": "_0xed5db9",
+    "start": 357705,
+    "end": 363462,
+    "tags": [
+      "revive"
+    ],
+    "length": 5757
+  },
+  {
+    "symbol": "_0x172700",
+    "start": 400450,
+    "end": 401997,
+    "tags": [
+      "chunk"
+    ],
+    "length": 1547
+  },
+  {
+    "symbol": "_0x10a55a",
+    "start": 401997,
+    "end": 409592,
+    "tags": [
+      "characterLoadPromises",
+      "loadAllIdleCharacters",
+      "chunk"
+    ],
+    "length": 7595
+  },
+  {
+    "symbol": "_0x391e74",
+    "start": 416189,
+    "end": 420899,
+    "tags": [
+      "loadAllIdleCharacters"
+    ],
+    "length": 4710
+  },
+  {
+    "symbol": "_0x1edc3b",
+    "start": 431000,
+    "end": 431849,
+    "tags": [
+      "multiplier"
+    ],
+    "length": 849
+  },
+  {
+    "symbol": "_0x230112",
+    "start": 445256,
+    "end": 448019,
+    "tags": [
+      "chunk"
+    ],
+    "length": 2763
+  },
+  {
+    "symbol": "_0x26e534",
+    "start": 459170,
+    "end": 462009,
+    "tags": [
+      "revive",
+      "multiplier"
+    ],
+    "length": 2839
+  },
+  {
+    "symbol": "_0x3c3093",
+    "start": 488194,
+    "end": 499254,
+    "tags": [
+      "revive",
+      "pool"
+    ],
+    "length": 11060
+  },
+  {
+    "symbol": "_0x2cabec",
+    "start": 533140,
+    "end": 535901,
+    "tags": [
+      "chunk"
+    ],
+    "length": 2761
+  },
+  {
+    "symbol": "_0x4ad5ea",
+    "start": 582946,
+    "end": 585280,
+    "tags": [
+      "multiplier"
+    ],
+    "length": 2334
+  },
+  {
+    "symbol": "_0x1b823b",
+    "start": 585280,
+    "end": 595180,
+    "tags": [
+      "multiplier"
+    ],
+    "length": 9900
+  },
+  {
+    "symbol": "_0x5afaec",
+    "start": 610340,
+    "end": 621789,
+    "tags": [
+      "stumble"
+    ],
+    "length": 11449
+  },
+  {
+    "symbol": "_0x1d275c",
+    "start": 632314,
+    "end": 634131,
+    "tags": [
+      "multiplier"
+    ],
+    "length": 1817
+  },
+  {
+    "symbol": "_0x57398e",
+    "start": 643693,
+    "end": 646763,
+    "tags": [
+      "pool"
+    ],
+    "length": 3070
+  },
+  {
+    "symbol": "_0xf32eb8",
+    "start": 651589,
+    "end": 673323,
+    "tags": [
+      "chunk",
+      "pool",
+      "multiplier"
+    ],
+    "length": 21734
+  },
+  {
+    "symbol": "_0x4bc3b7",
+    "start": 681757,
+    "end": 755101,
+    "tags": [
+      "stumble",
+      "revive",
+      "chunk"
+    ],
+    "length": 73344
+  }
+]

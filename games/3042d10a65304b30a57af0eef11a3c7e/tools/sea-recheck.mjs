@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {serve} from '../scripts/serve.mjs';
+import {surface,seaCounts,seaRound} from '../src/sea-rules.js';
+import {installMeasure} from './sea-measure.mjs';
+const out='evidence/breakwater',exe=process.env.CHROMIUM_PATH||['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome'].find(existsSync);
+const phase=(p,s,timeout=10000)=>p.waitForFunction(s=>document.querySelector('#sea')?.dataset.phase===s,s,{timeout});
+const state=p=>p.evaluate(()=>window.readSea());
+const drag=(p,dx,dy)=>({...p,x:Math.round(p.x+dx*33),y:Math.round(p.y+dy*33)});
+const safe=(s,w)=>{const {bbox:b,safe:[top,bottom],foot,lane}=s.screen;
+ assert(b&&b.x>=8&&b.x+b.w<=w-8&&b.y>=top+8&&b.y+b.h<=bottom-8,`${s.name} rig outside safe region: ${JSON.stringify(s.screen)}`);
+ assert(foot[1]>top&&foot[1]<bottom&&lane.length>=2.5,`${s.name} needs visible feet and a walkable lane`);
+};
+async function setup(browser,root,width,height,rec){
+ const {url,server}=await serve(0,root);
+ const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():(rec.remote.push(r.request().url()),r.abort()));
+  await installMeasure(ctx);
+  await ctx.addInitScript(()=>{
+   window.seaLog={inputs:[],combat:[]};
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])document.addEventListener(type,e=>{const id=e.target.id;if(['move','aim','dive'].includes(id))window.seaLog.inputs.push({id,type,trusted:e.isTrusted,kind:e.pointerType});},true);
+   document.addEventListener('DOMContentLoaded',()=>document.querySelector('#sea')?.addEventListener('sea-combat',e=>window.seaLog.combat.push(e.detail)));
+   window.readSea=()=>{const a=document.querySelector('#sea'),$=id=>document.getElementById(id);let data;
+    a.addEventListener('sea-data',e=>{data=e.detail;},{once:true});a.dispatchEvent(new Event('sea-sample'));
+    return {...a.dataset,...data,ink:$('ink').value,hp:$('health').value,clock:$('time').textContent,held:[...document.querySelectorAll('[data-held]')].map(e=>e.id)};
+   };
+  });
+  const p=await ctx.newPage();p.on('pageerror',e=>rec.failures.push(String(e)));p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|SwiftShader|GL Driver Message/.test(m.text()))rec.failures.push(m.text());});
+  p.on('response',r=>{if(r.status()>=400)rec.failures.push(`${r.status()} ${r.url()}`);});
+  const session=await ctx.newCDPSession(p),touch=(type,touchPoints=[])=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const at=async(id,i)=>{const b=await p.locator('#'+id).boundingBox();return {id:i,x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height*.41)};};
+  await p.goto(existsSync(`${root}/modes.html`)?`${url}modes.html`:url);await p.waitForFunction(()=>document.querySelector('#app').dataset.state==='Ready');
+  await p.getByRole('link',{name:/Breakwater Run/}).tap();await phase(p,'countdown');
+  if(width===360)await p.locator('#sea').evaluate(el=>{for(const [k,v] of Object.entries({top:18,bottom:20,left:4,right:5}))el.style.setProperty('--test-'+k,v+'px');});
+  return {p,touch,at,close:async()=>{await ctx.close();server.close();}};
+ }catch(e){await ctx.close();server.close();throw e;}
+}
+function collector(p,rec,label){
+ return async (name,kind='any',arg={},timeout=12000)=>{
+  const handle=await p.waitForFunction(({name,kind,arg})=>{
+   const s=window.readSea(),u=s.units[0],m=s.motion;
+   const travel=m?Math.hypot(m.to[0]-m.from[0],m.to[1]-m.from[1]):0;
+   const spray=s.events?.find(e=>e.type==='spray'&&e.source===0);
+   const hit=s.events?.find(e=>e.type==='hit'&&e.source===0);
+   const ok=kind==='any'||kind==='idle'&&s.phase==='playing'&&!u.moving&&s.tick<15
+    ||kind==='move'&&s.held.includes('move')&&m?.requested&&u.moving&&travel>.001&&((u.x-arg.x)*arg.dx>.45)
+    ||kind==='edge'&&s.held.includes('move')&&m?.requested&&!u.moving&&travel===0&&u.x<1
+    ||kind==='spray'&&s.held.includes('aim')&&u.firing&&spray&&s.scores[1]>arg.blue&&s.ink<arg.ink
+    ||kind==='combat'&&hit&&spray&&u.firing&&!u.out&&Math.hypot(s.units[hit.target].x-u.x,s.units[hit.target].z-u.z)<4.4
+    ||kind==='dual'&&s.held.length===2&&u.firing&&u.moving&&travel>.001&&u.z<arg.z-.30&&s.ink<96;
+   if(!ok)return false;
+   return {...s,name,screen:window.measureSea(u,true)};
+  },{name,kind,arg},{timeout});
+  const sample=await handle.jsonValue();await handle.dispose();
+  const {png,...screen}=sample.screen;sample.screen=screen;
+  const exact=`${out}/${label}-${name}-arena.png`;
+  await writeFile(exact,Buffer.from(png.split(',')[1],'base64'));rec.samples.push(sample);
+  // The UI photo may advance; only the arena PNG is tied to the measured tick.
+  const path=`${out}/${label}-${name}.png`;await p.screenshot({path,timeout:12000});rec.screens[name]={path,exact};
+  return sample;
+ };
+}
+function shot(s,hitRequired=false){
+ const e=s.events.find(e=>e.type==='spray'&&e.source===0),hit=s.events.find(e=>e.type==='hit'&&e.source===0);
+ assert.equal(e.tick,+s.tick);assert.equal(s.units[0].shot,e.tick);assert(Math.hypot(...s.units[0].outlet.map((v,i)=>v-e.from[i]))<.003);
+ if(hitRequired){assert.equal(hit.tick,e.tick);assert.equal(hit.x,e.end[0]);assert.equal(hit.z,e.end[2]);assert.notEqual(s.units[hit.target].team,e.team);}
+}
+const clean=r=>{assert.deepEqual(r.remote,[]);assert.deepEqual(r.failures,[]);};
+const record=(width,height)=>({viewport:[width,height],screens:{},failures:[],remote:[],samples:[]});
+export async function runSea(chromium,{root='evidence/extracted-play',full=true,baseline='evidence/breakwater-before'}={}){
+ await mkdir(out,{recursive:true});const log={root,method:'Real-time Chromium from mode select; trusted CDP touch, no changed rules or clock; external requests blocked.',cases:[]};
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:exe,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swshader','--enable-unsafe-swiftshader','--disable-background-networking']});log.browser=browser.version();
+  let old;
+  if(existsSync(`${baseline}/sea-view.js`)){
+   const rec=log.baseline=record(390,844);rec.root=baseline;rec.sha256={};
+   for(const file of ['sea.html','sea.css','sea-model.js','sea-view.js','sea.js'])rec.sha256[file]=createHash('sha256').update(await readFile(`${baseline}/${file}`)).digest('hex');
+   const b=await setup(browser,baseline,390,844,rec);
+   try{old=await collector(b.p,rec,'before-390')('idle','idle');clean(rec);}finally{await b.close();}
+  }
+  for(const [width,height] of [[390,844],[360,640]]){
+   const rec=record(width,height);log.cases.push(rec);const s=await setup(browser,root,width,height,rec);
+   try{
+    const {p,touch,at}=s,snap=collector(p,rec,width),idle=await snap('idle','idle');safe(idle,width);
+    const m=await at('move',1),a=await at('aim',2);
+    if(width===390){
+     if(old){const o=old.screen,n=idle.screen;rec.comparison={old:o.bbox,new:n.bbox,height:n.bbox.h/o.bbox.h,width:n.bbox.w/o.bbox.w,pixelArea:n.bbox.pixels/o.bbox.pixels,oldWalk:o.walkOpen,newWalk:n.walkOpen};
+      assert(rec.comparison.height>=1.48&&n.walkOpen>o.walkOpen);}
+     const walk=async(dx)=>{
+      await p.waitForFunction(()=>!window.readSea().units[0].out);
+      const start=await state(p);await touch('touchStart',[m]);await touch('touchMove',[drag(m,dx,0)]);return {dx,x:+start.x};
+     };
+     const left=await snap('left','move',await walk(-1));safe(left,width);
+     const edge=await snap('edge','edge');safe(edge,width);await touch('touchEnd');
+     assert.equal(left.motion.tick,+left.tick);assert.notEqual(left.units[0].gait,left.motion.gaitFrom);assert.notDeepEqual(left.units[0].pose.stride,idle.units[0].pose.stride);
+     assert.deepEqual(edge.motion.from,edge.motion.to);assert.deepEqual(edge.units[0].pose.stride,idle.units[0].pose.stride);assert(edge.camera.target[0]<idle.camera.target[0]-1);
+     // Start the second direction in a fresh normal match: bots can tag out
+     // the player while the test takes two screenshots at the western edge.
+     rec.leftTouch=await p.evaluate(()=>window.seaLog.inputs);
+     await p.reload();await phase(p,'playing');
+     const right=await snap('right','move',await walk(1));await touch('touchEnd');safe(right,width);
+     const before=await state(p);await touch('touchStart',[a]);await touch('touchMove',[drag(a,-.08,-1)]);
+     const fired=await snap('spray','spray',{blue:before.scores[1],ink:before.ink});shot(fired);safe(fired,width);
+     assert.notDeepEqual(fired.units[0].pose.arms,idle.units[0].pose.arms);await touch('touchEnd');
+     // Advance along the western lane with the same two-thumb input as a player.
+     await touch('touchStart',[m]);await touch('touchStart',[m,a]);
+     let steering=true;
+     const drive=(async()=>{while(steering){const cur=await state(p),u=cur.units[0];
+      if(u.out){await p.waitForTimeout(90);continue;}
+      if(!cur.held.includes('aim')){await touch('touchEnd');await touch('touchStart',[m]);await touch('touchStart',[m,a]);}
+      const open=v=>Array.from({length:14},(_,i)=>(i+1)/15).every(t=>surface(u.x+(v.x-u.x)*t,u.z+(v.z-u.z)*t));
+      const enemies=cur.units.filter(v=>v.team!==u.team&&!v.out).map(v=>({...v,d:Math.hypot(v.x-u.x,v.z-u.z)})).sort((a,b)=>a.d-b.d);
+      const v=enemies.find(v=>v.d<4.25&&v.d>1&&cur.tick>=v.shield&&open(v));let aim=a;
+      if(v){const ang=Math.atan2(v.x-u.x,v.z-u.z)-Math.asin(Math.min(.95,.36/v.d));aim=drag(a,Math.sin(ang),Math.cos(ang));}
+      const waypoint=u.z>8.5?[4,8.35]:u.z>6.7?[4.9,6.55]:[6,5];
+      const dx=waypoint[0]-u.x,dz=waypoint[1]-u.z,d=Math.hypot(dx,dz);
+      await touch('touchMove',[v||d<.1?m:drag(m,dx/d,dz/d),aim]);await p.waitForTimeout(90);
+     }})();
+     let combat;
+     try{combat=await snap('combat','combat',{},18000);}finally{steering=false;await drive;await touch('touchEnd');}
+     shot(combat,true);safe(combat,width);
+     const hit=combat.events.find(e=>e.type==='hit'&&e.source===0),[ex,ey]=combat.screen.projected[hit.target];assert(ex>8&&ex<width-8&&ey>combat.screen.safe[0]&&ey<combat.screen.safe[1]);
+     assert((await p.evaluate(t=>window.seaLog.combat.some(e=>e.type==='spray'&&e.team===2&&Math.abs(e.tick-t)<45),+combat.tick)));
+     await p.getByRole('button',{name:'Pause',exact:true}).tap();await phase(p,'paused');const freeze=await snap('paused');
+     await p.waitForTimeout(350);const still=await state(p);assert.equal(still.tick,freeze.tick);assert.deepEqual(still.camera,freeze.camera);
+     await p.getByRole('button',{name:'Resume'}).tap();await phase(p,'playing');await p.waitForFunction(t=>+document.querySelector('#sea').dataset.tick>t,+freeze.tick);await snap('resumed');
+     if(full){await phase(p,'results',95000);const end=await snap('results');assert.equal(end.clock,'0:00');assert.equal(end.tick,'1800');await p.getByRole('button',{name:'Run It Back'}).tap();const now=await snap('restart');assert.equal(now.tick,'0');assert.equal(now.round,'2');assert.deepEqual(now.scores,seaCounts(seaRound().cells));await phase(p,'playing');await p.waitForFunction(()=>+document.querySelector('#sea').dataset.tick>0);}
+    }else{
+     rec.layout=await p.evaluate(()=>Object.fromEntries(['.hud','.console','#move','#aim','#dive','#freeze','canvas'].map(k=>[k,document.querySelector(k).getBoundingClientRect().toJSON()])));
+     const l=rec.layout;assert(l['.hud'].top>=18&&l['.console'].bottom<=height-20&&l['#move'].left>=4&&l['#aim'].right<=width-5&&l['#freeze'].height>=44&&l['#dive'].height>=44);
+     await touch('touchStart',[m]);await touch('touchStart',[m,a]);await touch('touchMove',[drag(m,0,-1),drag(a,.2,-1)]);
+     const dual=await snap('two-finger','dual',{z:+idle.z});safe(dual,width);assert.notEqual(dual.units[0].pose.hipYaw,dual.units[0].pose.shoulderYaw);
+     await touch('touchCancel');await p.waitForFunction(()=>{const s=window.readSea();return !s.held.length&&!s.units[0].firing&&!s.units[0].moving&&!s.motion?.requested;});
+     const released=await snap('released');assert.deepEqual(released.held,[]);await p.waitForTimeout(220);const after=await state(p);assert.equal(after.x,released.x);assert.equal(after.z,released.z);
+    }
+    clean(rec);
+   }finally{
+    rec.touch=await s.p.evaluate(()=>window.seaLog.inputs);rec.combat=await s.p.evaluate(()=>window.seaLog.combat);await s.close();
+   }
+   assert(rec.touch.some(e=>e.id==='aim'&&e.trusted&&e.kind==='touch'));
+   if(width===360)for(const id of ['move','aim'])assert(rec.touch.some(e=>e.id===id&&e.type==='pointercancel'&&e.trusted));
+  }
+  log.status='passed';
+ }catch(e){log.status='failed';log.error=e.stack;throw e;}
+ finally{await browser?.close();await writeFile(`${out}/report.json`,JSON.stringify(log,null,2)+'\n');}
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "source": "D",
+    "char": 527889,
+    "term": "addStat",
+    "snippet": "),this.attractable.reset(),this.body.velocity.reset(),this.body.movable=!1,this.active=!0)}onCollect(){this.model&&(this.game.stats.coins+=1,this.game.missions.addStat(1,\"mission-pickup-coins\"),this.game.sfx.play(\"pickup-coin\",{volume:.5,rate:1+.05*this.arc}),this.game.hero.pop.play())}static hasNecessaryResources(){return n.a.library.hasGeometry(\"currency_coin\")&&n.a.library.hasMap(\"halo\")}static match(t){return!!t.name.match(/Coin \\(/)||!!t.name.match(/Coins \\(/)}static factory(t,e,i){if(Coin_Coin.hasNecessaryRes"
+  },
+  {
+    "source": "D",
+    "char": 532704,
+    "term": "addStat",
+    "snippet": "is.model&&this.addChild(this.model)}onCollect(){this.halo&&this.halo.hide();!!this.game.hero[this.type]&&(this.game.hero[this.type].turnOn(),this.game.missions.addStat(1,\"mission-pickup-powerups\"),this.game.onPickupPowerup.dispatch(this.type)),\"letter\"===this.type&&Object(h.m)(),\"key\"===this.type&&(this.game.stats.keys+=1,this.game.missions.addStat(1,\"mission-pickup-keys\")),\"jetpack\"!==this.type&&this.game.sfx.play(\"pickup-powerup\"),this.game.hero.popPickup&&this.game.hero.popPickup.play()}static hasNecessaryResour"
+  },
+  {
+    "source": "D",
+    "char": 532751,
+    "term": "onPickupPowerup",
+    "snippet": "{this.halo&&this.halo.hide();!!this.game.hero[this.type]&&(this.game.hero[this.type].turnOn(),this.game.missions.addStat(1,\"mission-pickup-powerups\"),this.game.onPickupPowerup.dispatch(this.type)),\"letter\"===this.type&&Object(h.m)(),\"key\"===this.type&&(this.game.stats.keys+=1,this.game.missions.addStat(1,\"mission-pickup-keys\")),\"jetpack\"!==this.type&&this.game.sfx.play(\"pickup-powerup\"),this.game.hero.popPickup&&this.game.hero.popPickup.play()}static hasNecessaryResources(){return a.a.library.hasGeometry(\"powerups_"
+  },
+  {
+    "source": "D",
+    "char": 532887,
+    "term": "addStat",
+    "snippet": "up-powerups\"),this.game.onPickupPowerup.dispatch(this.type)),\"letter\"===this.type&&Object(h.m)(),\"key\"===this.type&&(this.game.stats.keys+=1,this.game.missions.addStat(1,\"mission-pickup-keys\")),\"jetpack\"!==this.type&&this.game.sfx.play(\"pickup-powerup\"),this.game.hero.popPickup&&this.game.hero.popPickup.play()}static hasNecessaryResources(){return a.a.library.hasGeometry(\"powerups_superSneakers\")}static match(t){return!!t.name.match(/PickupSpawn/)}static factory(t,e,i){var n,r,a,u;if(t.envTube)return;let l=null;con"
+  },
+  {
+    "source": "D",
+    "char": 536940,
+    "term": "addStat",
+    "snippet": ".getEntity(\"mysteryBox_default\",{map:\"props-tex\"}),this.model.addChild(this.base)}async onCollect(){this.game.stats.setPrizes(Object(r.a)()),this.game.missions.addStat(1,\"mission-pickup-mystery\"),super.onCollect()}}const b={jetpack:Pickup_PickupJetpack,pogo:Pickup_PickupPogo,magnet:Pickup_PickupMagnet,sneakers:Pickup_PickupSneakers,multiplier:Pickup_PickupMultiplier,key:class Pickup_PickupKey extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"key\",this.model=a.a.library.getEnt"
+  },
+  {
+    "source": "D",
+    "char": 1014094,
+    "term": "onCompleteMission",
+    "snippet": "spend-coins\":0,\"mission-coins-mystery\":0},p={};class MissionSystem extends h.a{constructor(t){super(t),c(this,\"_profile\",void 0),c(this,\"data\",l({},d)),c(this,\"onCompleteMission\",new r.Signal),c(this,\"missionsToTrack\",[]),c(this,\"completedMissions\",0),this.game.onReset.add({reset:this.reset.bind(this)});for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTrack"
+  },
+  {
+    "source": "D",
+    "char": 1014348,
+    "term": "addStat",
+    "snippet": "is.game.onReset.add({reset:this.reset.bind(this)});for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTracking(){const t=o.a.data.getCurrentMissions();this.completedMissions=0,this.missionsToTrack=t,this.missionsToTrack.forEach(t=>{this.data[t.id]=t.progress,this.completedMissions+=Number(t.completed)})}reset(){this.data=l(l({},this.data),p),this.initMissionT"
+  },
+  {
+    "source": "D",
+    "char": 1014399,
+    "term": "addStat",
+    "snippet": "for(const t in d){const e=t;e.includes(\"onerun\")&&(p[e]=d[e])}this.reset(),o.a.user.onCoinsSpent.add(t=>this.addStat(t,\"mission-spend-coins\")),a.i.add(()=>this.addStat(1,\"mission-daily-challenges\"))}initMissionTracking(){const t=o.a.data.getCurrentMissions();this.completedMissions=0,this.missionsToTrack=t,this.missionsToTrack.forEach(t=>{this.data[t.id]=t.progress,this.completedMissions+=Number(t.completed)})}reset(){this.data=l(l({},this.data),p),this.initMissionTracking()}addStat(t,e){\"mission-pickup-coins\"===e&&"
+  },
+  {
+    "source": "D",
+    "char": 1014718,
+    "term": "addStat",
+    "snippet": "sToTrack.forEach(t=>{this.data[t.id]=t.progress,this.completedMissions+=Number(t.completed)})}reset(){this.data=l(l({},this.data),p),this.initMissionTracking()}addStat(t,e){\"mission-pickup-coins\"===e&&this.processCoinsPickup(),\"mission-pickup-powerups\"===e&&this.processPowerups(),\"mission-roll\"===e&&this.processRoll(),\"mission-jump\"===e&&this.processJump(),\"mission-get-caught\"===e&&this.game.stats.time>10&&(t=0),this.data[e]+=t,this.missionsToTrack.forEach(t=>{t.completed||this.progressMission(t)})}setStat(t,e){\"mi"
+  },
+  {
+    "source": "D",
+    "char": 1015426,
+    "term": "onCompleteMission",
+    "snippet": "his.data[i],e);t.progress!==n&&(t.progress=n,t.completed=t.progress===e,t.completed&&(this.completedMissions++,this.showNotification(t.id,t.params.amount),this.onCompleteMission.dispatch(t.id),this.completedMissions===this.missionsToTrack.length&&this.initMissionTracking()),o.a.user.progressMission(i,n,t.set))}showNotification(t,e){o.a.notification.append({text:n.b.translate(\"mission-complete\")+\"\\n\"+n.b.translate(t,{amount:e}),icon:\"mission-completed-checkmark.png\",height:130})}processCoinsPickup(){const t=this.gam"
+  },
+  {
+    "source": "D",
+    "char": 1087142,
+    "term": "addStat",
+    "snippet": "is.count-=this.entity.game.stats.delta,this.entity.game.hud.updateItemTimer(\"hoverboard\",this.ratio),this.count<=0&&(this.turnOff(!0),this.entity.game.missions.addStat(1,\"mission-hoverboard-nocrash\")))}updateGrinding(){f.a.grindParticles&&r.a.library.hasResourcesForFullGameplay()&&(this.grindingSparks.time=10,this.grindingSparks.data.x=this.entity.x-1,this.grindingSparks.data.y=this.entity.y-4.5,this.grindingSparks.data.z=this.entity.z-.5)}enable(){this.entity.game.controller.onDoubleTap.add(this)}disable(){this.en"
+  },
+  {
+    "source": "D",
+    "char": 1088290,
+    "term": "addStat",
+    "snippet": "ame.pause(),r.a.game.hud.paused.close(),r.a.buyBoards.open(),void(r.a.buyBoards.onExit=()=>r.a.game.resume(3));this.spendHoverboard(),this.entity.game.missions.addStat(1,\"mission-hoverboard\"),this.show(),null===(i=this.entity.anim)||void 0===i||i.play(this.animations.start,{loop:!1,sudden:!0}),this.count=this.duration,this.paused=!1,null===(n=this.entity.player)||void 0===n||n.dizzyEnd(),null===(o=this.entity.state)||void 0===o||o.set(\"empty\"),null!==(a=this.powers)&&void 0!==a&&a.includes(\"super-jump\")&&(null===(s"
+  },
+  {
+    "source": "D",
+    "char": 1090426,
+    "term": "addStat",
+    "snippet": "e.stats.data.speedIncrease.max=0),t&&r.a.sound.play(\"pickup-powerdown\"))}cancel(){this.count&&(this.turnOff(),this.returnHoverboard(),this.entity.game.missions.addStat(-1,\"mission-hoverboard\"))}explode(){var t;this.collisionSmoke.data.x=this.entity.x,this.collisionSmoke.data.y=this.entity.y,this.collisionSmoke.data.z=this.entity.z,this.collisionSmoke.spawn(10),null===(t=this.entity.jump)||void 0===t||t.perform(15,!0)}lock(){this.locked=!0}unlock(){this.locked=!1}get grinding(){return!!this.count&&!this.paused&&this"
+  },
+  {
+    "source": "D",
+    "char": 1102326,
+    "term": "addStat",
+    "snippet": "is.jumpHeight)-1,70),this.time=0,this.duration=.41,this.goingUpwards=!0,this.smoothDriftTick=0,this.entity.game.sfx.play(\"hero-jump\"),this.entity.game.missions.addStat(1,\"mission-jump\"),this.gravity=this.boardGravity}enableSuperJump(){this.jumpHeight=30}disableSuperJump(){this.jumpHeight=20}enableDoubleJump(){this.doubleJumpEnabled=!0}disableDoubleJump(){this.doubleJumpEnabled=!1}enableSmoothDrift(){this.boardGravity=.001}disableSmoothDrift(){this.boardGravity=f.a.gravity}end(){this.isJumping=!1,this.isDoubleJumpin"
+  },
+  {
+    "source": "D",
+    "char": 1110668,
+    "term": "addStat",
+    "snippet": "tunnel=!1,this.entity.game.camera.shake(5),this.processBumpMission(t),this.die(e)}processBumpMission(t){const e=this.entity.game;t.includes(\"light\")?e.missions.addStat(1,\"mission-bump-lights\"):t.includes(\"train\")?e.missions.addStat(1,\"mission-bump-trains-onerun\"):t.includes(\"blocker\")&&e.missions.addStat(1,\"mission-bump-barriers\")}die(t){if(!f.a.god){if(this.entity.hoverboard.isOn())return this.dizzyEnd(),this.entity.hoverboard.explode(),this.entity.game.level.removeObstacles(),void setTimeout(()=>{this.entity.hove"
+  },
+  {
+    "source": "D",
+    "char": 1110732,
+    "term": "addStat",
+    "snippet": "on(t),this.die(e)}processBumpMission(t){const e=this.entity.game;t.includes(\"light\")?e.missions.addStat(1,\"mission-bump-lights\"):t.includes(\"train\")?e.missions.addStat(1,\"mission-bump-trains-onerun\"):t.includes(\"blocker\")&&e.missions.addStat(1,\"mission-bump-barriers\")}die(t){if(!f.a.god){if(this.entity.hoverboard.isOn())return this.dizzyEnd(),this.entity.hoverboard.explode(),this.entity.game.level.removeObstacles(),void setTimeout(()=>{this.entity.hoverboard.explode(),this.entity.hoverboard.turnOff(),this.entity.ga"
+  },
+  {
+    "source": "D",
+    "char": 1110806,
+    "term": "addStat",
+    "snippet": "s(\"light\")?e.missions.addStat(1,\"mission-bump-lights\"):t.includes(\"train\")?e.missions.addStat(1,\"mission-bump-trains-onerun\"):t.includes(\"blocker\")&&e.missions.addStat(1,\"mission-bump-barriers\")}die(t){if(!f.a.god){if(this.entity.hoverboard.isOn())return this.dizzyEnd(),this.entity.hoverboard.explode(),this.entity.game.level.removeObstacles(),void setTimeout(()=>{this.entity.hoverboard.explode(),this.entity.hoverboard.turnOff(),this.entity.game.exitTunnel(),this.entity.game.sfx.play(\"hero-hoverboard-crash\")},1);thi"
+  },
+  {
+    "source": "D",
+    "char": 1112590,
+    "term": "addStat",
+    "snippet": "enterTunnel()):t.entity.tutorialTrigger?this.entity.game.tutorial.enterTrigger(t.entity.type):\"BlockerDodgeDetector\"===t.entity.name&&this.entity.game.missions.addStat(1,\"mission-dodge\")}onTriggerExit(t){t.entity.lowCamera&&(this.cameraLow=0,this.tunnel=!1,this.entity.game.exitTunnel()),t.entity.tutorialTrigger&&this.entity.game.tutorial.exitTrigger(t.entity.type)}onEnterTutorial(){}onExitTutorial(){}atoreActivePowerUps(){return[this.entity.magnet]}}var F=i(40);function z(t,e,i){return e in t?Object.defineProperty("
+  },
+  {
+    "source": "D",
+    "char": 1123007,
+    "term": "addStat",
+    "snippet": "e=this.entity.body.bottom;this.entity.body.height=this.rollingHeight,this.entity.body.bottom=e,this.entity.game.sfx.play(\"hero-roll\"),this.entity.game.missions.addStat(1,\"mission-roll\")}end(){this.isRolling=!1,this.entity.body.height=this.entity.regularHeight,this.entity.body.bottom<this.entity.body.ground&&(this.entity.body.bottom=this.entity.body.ground),this.time=0,this.onEnd.dispatch()}cancel(){this.end()}lock(){this.end(),this.locked=!0}unlock(){this.locked=!1}isOn(){return this._isOn}}class Shadow_Shadow exte"
+  },
+  {
+    "source": "D",
+    "char": 1171354,
+    "term": "addStat",
+    "snippet": "dden:!0}),null===(i=this.follower.entity.dog.anim)||void 0===i||i.play(\"Dog\"+n,{sudden:!0}),this.game.hero.anim.play(\"Avatar\"+n,{sudden:!0}),this.game.missions.addStat(1,\"mission-get-caught\")}condition(){return\"train\"!==this.player.deathCause&&this.follower.entity.game.hero.player.dead}}class Chaser_Chaser extends l.a{constructor(t,e={}){super(t,e),c(this,\"offsetX\",void 0),c(this,\"near\",!1),c(this,\"enabled\",!1),c(this,\"lastGround\",0),c(this,\"lastPos\",0),c(this,\"time\",0),c(this,\"distanceStart\",0),c(this,\"distanceEnd"
+  },
+  {
+    "source": "S",
+    "char": 138300,
+    "term": "addStat",
+    "snippet": "pe\"];if(_0x208b0b['upgradeCou'+'nter']++,\"consumable\"+'s'===_0x5e0c64){const _0x435f67=_0x208b0b;\"mysteryBox\"===_0x435f67['id']?(_0x1fffb9['game'][\"missions\"]['addStat'](0x1,\"mission-bu\"+\"y-mystery\"),_0x1fffb9['nav'][\"toPrizeScr\"+\"een\"]()):_0x223447[\"consumable\"+'s'][_0x435f67['id']]++;}else{var _0x458db6;const _0x347eba=_0x208b0b;_0x347eba[\"cost\"]=(null===(_0x458db6=_0x347eba[\"levels\"][_0x208b0b[\"upgradeCou\"+\"nter\"]])||void 0x0===_0x458db6?void 0x0:_0x458db6[\"cost\"])||-0x1,_0x223447[\"permanents\"][_0x347eba['id']]+"
+  },
+  {
+    "source": "S",
+    "char": 579757,
+    "term": "addStat",
+    "snippet": "_0x272690['a'])(_0x2bf99e[0x0],_0x2bf99e[0x1]+0x1,!0x0),'boxType':\"super-myst\"+\"ery-box\"};}()),\"coins\"===_0x5ce43c[\"type\"]&&_0x37deba['a'][\"game\"][\"missions\"][\"addStat\"](_0x5ce43c[\"amount\"],\"mission-co\"+\"ins-myster\"+'y'),_0x5ce43c;}},,function(_0x57a3c1,_0x4111f2,_0x156035){'use strict';_0x156035['d'](_0x4111f2,'a',function(){return _0x530483;});var _0x1dab59=_0x156035(0x0),_0x2c1a98=_0x156035(0x1a);function _0x4fb62c(_0x4ae07c,_0x362054){const _0x174754=a0_0x4ca5;var _0x407471=Object[\"keys\"](_0x4ae07c);if(Object[\""
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "value": "rewardedBreak",
+      "char": 199608,
+      "end": 199626,
+      "expression": "'rewardedBr'+'eak'",
+      "context": "this[\"addChild\"](new _0x4a889c['a']({'base':_0x406496[\"Sprite\"]['from']('freestuff-'+'module-pan'+\"el.png\"),'onTap':async()=>{const _0x2ecc6f=_0x2b8b21;await _0x34f114['a'][\"SDK\"]['rewardedBr'+'eak']({'type':\"freeStuffS\"+\"hop\",'prize':_0x248315})&&(_0x1fffb9[\"user\"][\"boosts\"][\"consumable\"+'s'][_0x248315]+=_0x59e5c0[\"amount\"],_0x1fffb9[\"user\"][\"save\"]());}})),{width:_0x170c72,height:_0x41c71a}=_0x122911['base'],_0x3f9788=_0x122911[\"addChild\"](_0x406496['Sprite'][\"from\"](\"base-item.\"+\"png\")),_0x4c70a1=_0x3f9788[\"addChild\"](_0x406496['Sprite'][\"from\"](\"icon-item-\"+_0x248315[\"toLowerCas\"+'e']()+\".png\"));_0x3f9788[\"anchor\"][\"set\"](0.5),_0x4c70a1[\"anchor\"][\"set\"](0.5),_0x3f9788[\"scale\"][\"set\"](1.15),_0x4c70a1['scale']['set'](0.9),_0x3f9788['x']=_0x3f9788[\"width\"]/0x2+0x14,_0x3f9788['y']=_0x41c71a/0x2;const _0x1201b2={'align'"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 234235,
+      "end": 234253,
+      "expression": "\"rewardedBr\"+'eak'",
+      "context": "\"]=this['addChild'](new _0x5d98cf()),this['doubleUpBu'+\"tton\"]['onTap']=async()=>{const _0x105701=_0x1ab4b5;this[\"btnPlay\"][\"key\"]=null;const _0x2d5271=await _0x34f114['a'][\"SDK\"][\"rewardedBr\"+'eak']({'type':\"doubleUp\"});if(this[\"btnPlay\"][\"key\"]=0x20,_0x2d5271){const {user:_0x536f50,game:_0x47a997}=_0x1fffb9;this[\"scoreboard\"][\"update\"]({'score':_0x47a997[\"stats\"]['score'],'coins':0x2*this[\"doubleUpBu\"+'tton'][\"coins\"]}),_0x536f50[\"coins\"]+=this[\"doubleUpBu\"+\"tton\"][\"coins\"],_0x536f50[\"save\"](),this['doubleUpBu'+\"tton\"]['visible']=!0x1,this[\"updateLead\"+\"erboardAre\"+'a']();}},this[\"doubleUpBu\"+\"tton\"]['y']=-0x14,null===(_0xbe2f4d=this[\"doubleUpBu\"+\"tton\"]['base'])||void 0x0===_0xbe2f4d||_0xbe2f4d[\"anchor\"][\"set\"](0.5),this[\"scoreboard\"]=this[\"addChild\"](new _0x47a826()),this[\"scoreboard\"]['x']=0x82,this[\"scoreboard\"]["
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 369424,
+      "end": 369442,
+      "expression": "\"rewardedBr\"+\"eak\"",
+      "context": "['debug']?_0x1fffb9[\"game\"][\"revive\"](0x1,!0x1):(_0x1fffb9[\"sound\"][\"volume\"](0x0),this[\"btnReviveW\"+'atch']['key']=null,this[\"btnReviveK\"+\"eys\"][\"key\"]=null,_0x34f114['a'][\"SDK\"][\"rewardedBr\"+\"eak\"]({'type':\"saveMe\"})[\"then\"](_0x25027c=>{const _0x1c49cd=_0x9fa0e9;_0x1fffb9[\"sound\"]['volume'](_0x132a77['a']['volume']),_0x25027c?_0x1fffb9[\"game\"][\"revive\"](0x5,!0x1):(this[\"btnReviveW\"+\"atch\"][\"key\"]=\"Space\",this[\"btnReviveK\"+'eys'][\"key\"]='k',this['onExitCall'+\"back\"]());}));}['reviveWith'+'Keys'](){const _0x19b20d=_0x9410d8;this[\"close\"](),_0x1fffb9[\"user\"][\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urren"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 388769,
+      "end": 388787,
+      "expression": "'rewardedBr'+\"eak\"",
+      "context": "cf87,this[\"timeline\"]=new _0x1ba025['f']({'repeat':-0x1}),this['onTap']=async()=>{const _0x1cc2c8=_0x43e9d6,_0x31c66e=_0x4e1e41[this[\"prizeNumbe\"+'r']];await _0x34f114['a']['SDK']['rewardedBr'+\"eak\"]({'type':\"freeStuff\",'prize':_0x31c66e[\"type\"]})&&(_0x31c66e[\"type\"][\"includes\"]('mystery-bo'+'x')?_0x1fffb9['nav'][\"toPrizeScr\"+\"een\"](_0x31c66e[\"type\"]):(_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x31c66e]}),_0x1fffb9[\"user\"][_0x31c66e['type']]+=_0x31c66e[\"amount\"]||0x0),this[\"prizeNumbe\"+'r']++,this[\"prizeNumbe\"+'r']%=_0x4e1e41[\"length\"],_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize']=this[\"prizeNumbe\"+'r'],this['setPrize'](),_0x1fffb9['user'][\"save\"]());},this[\"prizeNumbe\"+'r']=_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize'],this[\"setPrize\"]();}['setPrize'](){const _0x597cbd=_0x9410d8;t"
+    },
+    {
+      "value": "commercialBreak",
+      "char": 393760,
+      "end": 393780,
+      "expression": "\"commercial\"+'Break'",
+      "context": "w _0x1f8680()),_0x1fffb9['resources'][\"manager\"][\"onLoadComp\"+'lete']['connect'](this[\"updateLoad\"+'ingState']['bind'](this)),this['updateLoad'+\"ingState\"](),_0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0);}[\"buildBotto\"+'mBtns'](){const _0x52c114=_0x9410d8;this[\"bottomMenu\"]=new _0x1cf1da['a']({'spacing':0x28}),this[\"addChild\"](this[\"bottomMenu\"]),\"none\"!==_0x132a77['a']['leaderboar'+'d']&&(this['btnTopRun']=new _0x4a889c['a']({'w':0xf0,'h':0x5a,'iconY':-0xa,'color':0x502b8b,'icon':'front-icon'+\"-top-run.p\"+'ng'}),this[\"btnTopRun\"][\"onTap\"]=()=>_0x1fffb9['nav'][\"toIdleScre\"+'en']('topRun'),this[\"bottomMenu\"]['addButton'](this[\"btnTopRun\"])),this['btnMe']=new _0x4a889c['a']({'w':0x82,'h':0x5a,'color':0x6501,'icon':\"front-icon\"+\"-me.png\"}),this[\"btnMe\"][\"onTap\"]=()=>_0x1fffb9[\"nav\"][\"toMePanel\"](),this[\"bottomMenu\"][\""
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 411712,
+      "end": 411736,
+      "expression": "'gameLoadin'+\"gFinished\"",
+      "context": "['sound'][\"loadGroup\"]('audio-basi'+'c'),this['app']['sound'][\"loadGroup\"](\"audio-full\"),this[\"app\"]['createGame'](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadSimple\"](){const _0x510298=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this[\"app\"]['user']['character']+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a']['language'],this[\"app\"]['createGame'](),this[\"app\"][\"nav\"]['toTitleScr'+\"een\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadGroups\"](\"chunks-bas\"+'ic',\"chunks-ful\"+'l',\"game-basic\",'game-full',\"character-\"+this[\"app\"]['user'][\"character\"]+'-basic'),this[\"app\"][\"sound\"]['loa"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 412507,
+      "end": 412531,
+      "expression": "\"gameLoadin\"+\"gFinished\"",
+      "context": "'-basic'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-idle\"),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-full\"),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadProgre\"+\"ssive\"](){const _0x9be51a=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this['app']['user'][\"character\"]+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a'][\"language\"],this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-idle\"),this['app'][\"createGame\"](),this['app'][\"hideLoadin\"+\"gMessage\"](),this['app'][\"nav\"][\"toTitleScr\"+\"een\"](),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"characte"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 413278,
+      "end": 413302,
+      "expression": "'gameLoadin'+\"gFinished\"",
+      "context": "this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"character-\"+this['app'][\"user\"][\"character\"]+'-basic'),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this[\"app\"][\"sound\"][\"loadGroup\"]('audio-full'),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadProgre\"+'ssiveDiscr'+\"ete\"](){const _0x308c92=_0x9410d8;await this['loadGroups'](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e','game-idle','chunks-bas'+'ic','game-basic',\"data\",'ui','character-'+this[\"app\"][\"user\"][\"character\"]+\"-idle\",'character-'+this['app'][\"user\"][\"character\"]"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 414232,
+      "end": 414256,
+      "expression": "\"gameLoadin\"+\"gFinished\"",
+      "context": "62211['b']['language']=_0x132a77['a'][\"language\"],this[\"app\"][\"createGame\"](),this[\"app\"]['hideLoadin'+\"gMessage\"](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this['app'][\"sound\"][\"loadGroup\"](\"audio-full\"),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadCharac\"+\"ter\"](_0x1117a4,_0x36dc8b=!0x1){const _0x40b50a=_0x9410d8;_0x36dc8b&&await this[\"loadCharac\"+\"ter\"](_0x1117a4,!0x1);const _0x199d9e=_0x36dc8b?\"basic\":\"idle\",_0x130beb=_0x36dc8b?this[\"fullCharac\"+\"tersLoaded\"]:this[\"idleCharac\"+'tersLoaded'],_0x1084a8='character-'+_0x1117a4+'-'+_0x199d9"
+    },
+    {
+      "value": "commercialBreak",
+      "char": 426910,
+      "end": 426930,
+      "expression": "\"commercial\"+'Break'",
+      "context": "1fffb9[\"showLoadin\"+\"gMessage\"](),await _0x1fffb9[\"loader\"][\"loadSelect\"+'edFullChar'+'acter'](),_0x1fffb9[\"hideLoadin\"+\"gMessage\"](),this[\"firstRun\"]||await _0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0),_0x1fffb9[\"resources\"]['manager'][\"areManifes\"+'tsLoaded']([\"game-basic\"])?this[\"runGame\"]():_0x1fffb9[\"resources\"]['loading']?_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+'lete'][\"connect\"](this[\"runGame\"]):this[\"runGame\"](),this[\"firstRun\"]=!0x1;}[\"toPrizeScr\"+\"een\"](_0x227afb=\"mystery-bo\"+'x'){const _0x4a2dc8=_0x9410d8,_0x1bfe88=Object(_0x3d251e['a'])(_0x227afb);_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x1bfe88]});}async[\"toGameover\"](_0x549481=!0x1){const _0x132ff1=_0x9410d8;this[\"resetUi\"](),_0x1fffb9[\"game\"][\"onGameover\"][\"remove\"](this),this['onGameplay'+\"Finish\"][\"dispatch\"](),_0x1fffb9['game'][\"st"
+    }
+  ]
+}

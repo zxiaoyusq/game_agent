@@ -18,7 +18,8 @@ import json
 import logging
 import random
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+from typing import List, Literal, Optional, Tuple, get_args
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -27,7 +28,7 @@ from app.config import (
     AZURE_IMAGE_API_VERSION,
     AZURE_IMAGE_DEPLOYMENT,
     AZURE_IMAGE_ENDPOINT,
-    IMAGE_PROVIDER, IMAGE_API_BASE_URL, IMAGE_API_KEY, IMAGE_MODEL,
+    IMAGE_PROVIDER, IMAGE_API_BASE_URL, IMAGE_API_KEY, IMAGE_MODEL, IMAGE_AVAILABLE_MODELS,
 )
 
 logger = logging.getLogger(__name__)
@@ -35,17 +36,18 @@ logger = logging.getLogger(__name__)
 
 # ---- 常量 -----------------------------------------------------------------
 
-# 与 ai_image_tool.html 保持一致的合法尺寸列表（手动选择 + 自动判定的最终落点）
-# 留意：Azure 接口对未知 size 会 400，前端需要走白名单
-ALLOWED_SIZES = {
+# MCP、工作流工具和发送前校验必须使用同一份枚举，避免模型提交网关不支持的尺寸。
+ImageSize = Literal[
     "1024x1024",
     "1280x720", "2048x1152", "2560x1440", "3584x2016",
     "720x1280", "1152x2048", "1440x2560", "2016x3584",
     "1536x1024", "1024x1536",
-}
+]
+ALLOWED_SIZES = frozenset(get_args(ImageSize))
 
 # Azure gpt-image 接受的 quality 取值
-ALLOWED_QUALITIES = {"low", "medium", "high", "auto"}
+ImageQuality = Literal["low", "medium", "high", "auto"]
+ALLOWED_QUALITIES = frozenset(get_args(ImageQuality))
 
 # 默认请求超时：生图较慢，给到 3 分钟。
 DEFAULT_TIMEOUT = 180.0
@@ -71,6 +73,10 @@ class ArtImageAPIError(RuntimeError):
     def __init__(self, message: str, status_code: Optional[int] = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+class ImageModelUnavailable(ArtImageAPIError):
+    """网关明确拒绝了所选型号，自动模式可尝试同网关的下一项。"""
 
 
 # ---- 输入数据结构 ---------------------------------------------------------
@@ -100,10 +106,42 @@ def _ensure_config() -> None:
         )
 
 
-def provider_info() -> dict:
-    """返回可记录的来源信息，不包含基址、密钥或请求头。"""
-    return {"provider": f"{IMAGE_PROVIDER}-image-api",
-            "model": IMAGE_MODEL if IMAGE_PROVIDER == "openai" else AZURE_IMAGE_DEPLOYMENT}
+def model_catalog() -> dict:
+    """返回工厂当前的生图能力。公开供应商名称和型号，地址与认证信息留在服务端。"""
+    if IMAGE_PROVIDER == "openai":
+        gateway = "HiModels" if urlsplit(IMAGE_API_BASE_URL).hostname == "api.himodels.ai" else "OpenAI 兼容网关"
+        models = list(dict.fromkeys(m for m in (IMAGE_MODEL, *IMAGE_AVAILABLE_MODELS) if m))
+        configured = bool(IMAGE_API_BASE_URL and IMAGE_API_KEY and models)
+    elif IMAGE_PROVIDER == "azure":
+        # Azure 的部署名称在 URL 中固定，不能把其他网关的模型列作备选。
+        gateway = "Azure OpenAI"
+        models = [AZURE_IMAGE_DEPLOYMENT] if AZURE_IMAGE_DEPLOYMENT else []
+        configured = bool(AZURE_IMAGE_ENDPOINT and AZURE_IMAGE_API_KEY and models)
+    else:
+        gateway, models, configured = "", [], False
+    return {"gateway": gateway, "configured": configured, "default_model": models[0] if models else None,
+            "models": models}
+
+
+def model_candidates(requested: str | None = None, preferred: str | None = None) -> list[str]:
+    """区分指定、偏好和自动。偏好只调整同一图片网关内的尝试顺序。"""
+    models = model_catalog()["models"]
+    if not models:
+        raise ArtImageConfigError("服务器尚未配置可用图片模型")
+    if requested is None:
+        if preferred in models:
+            return [preferred, *(model for model in models if model != preferred)]
+        return models
+    if requested not in models:
+        raise ValueError("所选图片模型未在当前网关启用，可选型号为 " + "、".join(models))
+    return [requested]
+
+
+def provider_info(model: str | None = None) -> dict:
+    """保留调用证据所需的来源字段，按这一次实际发送的型号记录。"""
+    catalog = model_catalog()
+    return {"provider": f"{IMAGE_PROVIDER}-image-api", "gateway": catalog["gateway"],
+            "model": model if model is not None else catalog["default_model"]}
 
 
 def _connection(operation: str) -> tuple[str, dict]:
@@ -135,12 +173,14 @@ async def generate(
     prompt: str,
     size: str,
     quality: str,
+    model: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
 ) -> bytes:
     """无参考图的纯文生图。返回 PNG 字节。"""
     _ensure_config()
     _validate_size(size)
     _validate_quality(quality)
+    selected = model_candidates(model)[0]
     if not prompt or not prompt.strip():
         raise ValueError("prompt 不能为空")
 
@@ -153,7 +193,7 @@ async def generate(
         "n": 1,
     }
     if IMAGE_PROVIDER == "openai":
-        payload["model"] = IMAGE_MODEL
+        payload["model"] = selected
     headers["Content-Type"] = "application/json"
 
     resp = await _post_with_retry(
@@ -174,6 +214,7 @@ async def edit(
     size: str,
     quality: str,
     references: List[ReferenceImage],
+    model: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
 ) -> bytes:
     """带参考图的图片生成（multipart/form-data）。
@@ -184,6 +225,7 @@ async def edit(
     _ensure_config()
     _validate_size(size)
     _validate_quality(quality)
+    selected = model_candidates(model)[0]
     if not prompt or not prompt.strip():
         raise ValueError("prompt 不能为空")
     if not references:
@@ -210,7 +252,7 @@ async def edit(
         "output_format": "png",
     }
     if IMAGE_PROVIDER == "openai":
-        data["model"] = IMAGE_MODEL
+        data["model"] = selected
     files: List[Tuple[str, Tuple[str, bytes, str]]] = []
     for ref in references:
         files.append(
@@ -334,13 +376,21 @@ def _parse_image_response(resp: httpx.Response) -> bytes:
 
     if resp.status_code >= 400:
         detail = ""
+        error_code = ""
         if isinstance(data, dict):
             err = data.get("error")
             if isinstance(err, dict):
                 detail = str(err.get("message", "")) or str(err)
+                error_code = err.get("code") or err.get("type")
         if not detail:
             detail = (text or resp.reason_phrase or "未知错误").strip()
-        raise ArtImageAPIError(
+        # 只有上游明确拒绝型号才允许自动换型。认证、内容、额度与网络错误保留原失败原因。
+        error_type = ArtImageAPIError
+        if resp.status_code in (400, 403, 404, 422, 503) and error_code in (
+            "model_not_found", "unsupported_model", "model_not_supported", "model_unavailable",
+        ):
+            error_type = ImageModelUnavailable
+        raise error_type(
             f"图片服务返回 {resp.status_code}：{_redact(detail)}",
             status_code=resp.status_code,
         )

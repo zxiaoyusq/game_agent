@@ -1,0 +1,251 @@
+{
+  "status": "PASS",
+  "packageSha256": "0e3843f9e0c6ba59e085acf9aae916f2f7df8be343756d424433ec03fbcee1a0",
+  "scope": "PlantScreen and GrowScreen opened by driving to the plot at (42,-26.7) and tapping a real plant button; extra frames are measured by opening at 390x844 and then resizing.",
+  "method": "Reuses the parallel session's natural-route steering; the panels are opened by the game, not by calling show().",
+  "failures": [],
+  "notReached": [],
+  "closedOnResize": [],
+  "cases": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "en",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 0,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 0,
+        "overflowing": 0
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "fr",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 0,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 0,
+        "overflowing": 0
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "hi",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 7,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 4,
+        "overflowing": 0
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "bn",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 7,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 4,
+        "overflowing": 0
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "fil",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 0,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 0,
+        "overflowing": 0
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "ur",
+      "planted": true,
+      "reached": true,
+      "resizedFrom": null,
+      "plant": {
+        "open": true,
+        "frame": {
+          "x": 54.00000000000003,
+          "y": 272.72800000000007,
+          "width": 264,
+          "height": 233.99999999999994
+        },
+        "frameNode": "background",
+        "interactiveCount": 4,
+        "interactiveTooSmall": 0,
+        "textCount": 9,
+        "overlaid": 7,
+        "overflowing": 0
+      },
+      "grow": {
+        "open": true,
+        "frame": {
+          "x": 63.99999999999996,
+          "y": 262.068,
+          "width": 250.00000000000006,
+          "height": 146.00000000000006
+        },
+        "frameNode": "background",
+        "interactiveCount": 2,
+        "interactiveTooSmall": 0,
+        "textCount": 5,
+        "overlaid": 4,
+        "overflowing": 0
+      }
+    }
+  ]
+}

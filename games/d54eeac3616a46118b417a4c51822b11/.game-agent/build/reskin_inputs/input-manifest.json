@@ -1,0 +1,26 @@
+{
+  "scope": "factory input only; do not include reskin_inputs in the shipped runtime",
+  "project": "Merge Adventure",
+  "ahaGameId": "96676",
+  "sourceArchiveSHA256": "53054257a7a59baa025b2d2ca5107d4fd306718b8f324ed58a29c085bcbb246b",
+  "baseWorkspaceArchiveSHA256": "a0bc3edf6c5e5c31979040eafb8e66991190b0cadef419a601d5cdd4ffa8f069",
+  "style": "one shared India and Africa visual direction",
+  "styleReference": "reskin_inputs/style/india-africa-loading-reference.webp; planning guide only, not a factory deliverable or runtime asset",
+  "runtimeFileCount": 11,
+  "runtimeHashes": {
+    ".htaccess": "730a17041f163e22726539e8f7f80f72e5a4a007eb61113905491ef4e4fe1339",
+    "README.md": "ee75cf6779bd107c0c2bf46df26fddbd6740daabd62ed00586dd2356daa333f7",
+    "_headers": "bd5dbf4ecc7bc3387ddaeac2d26aa45bb1a566856e23fcc283651fd481c84953",
+    "game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb": "dd10d1049d07582d433b79a41d40c479178c375cb96be1d33d623950a4a90a19",
+    "game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb": "488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059",
+    "game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb": "c4c10906cce2562981a69f0dcf6f0674e5062a0c60dc15b917ef33a1f023dbc7",
+    "game/Build/f8f4e9da8063554255720a2a0552f32c.loader.js": "2be819cead798b58e3ef9b29ce0b0231e6c2a32f150631329a5cd84649edd856",
+    "game/index.html": "f20664e10691b8358f70c53c85c1ea962ad86c9e51257843f2d94a0b47773711",
+    "game/logo.png": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+    "index.html": "c7807b67ed2ab049aa7c6160639cc227f2dfa92a2e52f48c1060c6980e5ca8b2",
+    "sdk-load-guard.js": "6b52edb0a9e96e60e897364aa5a8e25935c0f9c634c988a8f8780badba1e339c"
+  },
+  "artAssetReferences": 427,
+  "emptyUnityTextureObjects": 2,
+  "unityEditorSourceIncluded": false
+}

@@ -1,0 +1,17 @@
+D char[765900,767100)
+  vec4 rgba = textureCube(tex, uvw);
+\n                rgba.rgb = gammaCorrectInput(rgba.rgb);
+\n                return rgba;
+\n            }\n\n            vec4 textureCubeSRGB(samplerCube tex, vec3 uvw, float lod) {\n                vec4 rgba = textureCube(tex, uvw, lod);
+\n                rgba.rgb = gammaCorrectInput(rgba.rgb);
+\n                return rgba;
+\n            }\n        "}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return r}));
+const n={fragment:{main:"\n            lightingColor = vec3(1.);
+\n        "}};
+function r(){return n}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return Checkpoint}));
+var n=i(19),r=i(14);
+class Checkpoint extends r.a{constructor(){var t,e,i;
+super(),i=!0,(e="checkpoint")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.checkpoint=!0,this.add(n.a),this.body.width=2,this.body.height=20,this.body.depth=2,this.body.deco=!0}static match(t){return!!t.name.match(/checkpoint_/)}static factory(t,e,i){const n=t.game.pool.get(Checkpoint),r=e.components.Transform.position.x,o=e.components.Transform.position.z;
+return n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip

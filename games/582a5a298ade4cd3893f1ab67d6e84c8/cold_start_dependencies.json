@@ -1,0 +1,326 @@
+{
+  "scope": "88788同包冷启动；逻辑依赖非实测时序",
+  "offset_unit": "0-based UTF-16 JavaScript characters",
+  "nodes": [
+    {
+      "id": "zip",
+      "label": "原ZIP/宿主下载",
+      "evidence": "无宿主owner；archive清单",
+      "cache": "宿主ZIP缓存",
+      "error": "MD5/CRC/续传未知",
+      "retry": "未确认",
+      "status": "NEEDS_CONTEXT"
+    },
+    {
+      "id": "unpack",
+      "label": "宿主解包/URL映射/WebView",
+      "evidence": "无APK/设备日志",
+      "cache": "目录/进程/renderer",
+      "error": "策略未知",
+      "retry": "未确认",
+      "status": "NEEDS_CONTEXT"
+    },
+    {
+      "id": "shell",
+      "label": "外壳导航",
+      "evidence": "index.html:118–122,204–210",
+      "cache": "HTTP/页面",
+      "error": "广告script失败或load延迟；src先于gameInit",
+      "retry": "无可见timeout",
+      "status": "静态确认"
+    },
+    {
+      "id": "iframe",
+      "label": "game.html与CSS占位",
+      "evidence": "game.html:5,20,63–76",
+      "cache": "HTTP/图片",
+      "error": "普通script解析阻塞",
+      "retry": "无可见统一重试",
+      "status": "静态确认"
+    },
+    {
+      "id": "poki",
+      "label": "Poki stub/core init",
+      "evidence": "poki-sdk.js:1；core178700–186000",
+      "cache": "initializingPromise/HTTP",
+      "error": "stub无onerror；core删改空函数，settle未测",
+      "retry": "boot捕获异步拒绝，不兜pending",
+      "status": "静态确认"
+    },
+    {
+      "id": "boot",
+      "label": "动态脚本插入",
+      "evidence": "boot.js:4–10,50–51",
+      "cache": "HTTP/JS编译",
+      "error": "任一脚本失败可缺entry",
+      "retry": "无onerror/timeout",
+      "status": "静态确认"
+    },
+    {
+      "id": "webpack",
+      "label": "chunk0入口栅栏",
+      "evidence": "F main-entry.txt pending[0x131,0x0]",
+      "cache": "webpack模块/chunk状态",
+      "error": "缺chunk0不执行entry",
+      "retry": "无恢复证明",
+      "status": "静态确认"
+    },
+    {
+      "id": "platform",
+      "label": "Device能力/GPU init",
+      "evidence": "D1146200–1158000",
+      "cache": "gpuData/本次benchmark Promise/HTTP",
+      "error": "GPU fetch reject fallback；pending可阻塞",
+      "retry": "无可见timeout",
+      "status": "静态确认"
+    },
+    {
+      "id": "manifest",
+      "label": "主题manifest合并",
+      "evidence": "F _0x3079eb；原index≈133641",
+      "cache": "完成标志/HTTP",
+      "error": "catch空可保留基础manifest",
+      "retry": "无有效重试证明",
+      "status": "静态确认"
+    },
+    {
+      "id": "r1",
+      "label": "preload/font",
+      "evidence": "F _0x10a55a.loadProgressiveDiscrete",
+      "cache": "URL Promise/manifest flags/字体",
+      "error": "低层吞错，错误可延迟",
+      "retry": "失败Promise不清理",
+      "status": "静态确认"
+    },
+    {
+      "id": "r2",
+      "label": "idle/basic/data/ui/角色/boards",
+      "evidence": "F _0x10a55a.loadProgressiveDiscrete",
+      "cache": "同上",
+      "error": "loadGroups可tearDown但不是所有低层错误上冒",
+      "retry": "extra选项未转发",
+      "status": "静态确认"
+    },
+    {
+      "id": "url",
+      "label": "资源URL去重与解析",
+      "evidence": "D502000–503500；1193900–1196100",
+      "cache": "u[url] Promise/h[url]对象",
+      "error": "单项catch空，不清拒绝Promise",
+      "retry": "不是五次重试",
+      "status": "静态确认"
+    },
+    {
+      "id": "gb",
+      "label": "GB fetch/inflate/量化/CPU几何",
+      "evidence": "D697881；1472500；738000；geometry-code.txt",
+      "cache": "HTTP/typed buffer/SceneLibrary",
+      "error": "不验response.ok；格式/JSON/inflate可错",
+      "retry": "默认本地；Worker任务未启用",
+      "status": "静态确认；样本BLOCKED"
+    },
+    {
+      "id": "image",
+      "label": "图片fetch/decode/atlas",
+      "evidence": "D639646–641000",
+      "cache": "HTTP/bitmap/BaseTexture/Texture",
+      "error": "无createImageBitmap分支缺onerror可pending",
+      "retry": "URL失败缓存残留",
+      "status": "静态确认"
+    },
+    {
+      "id": "gl",
+      "label": "纹理/几何首次GPU上传",
+      "evidence": "D316951；398649；resource-final.txt",
+      "cache": "CONTEXT_UID/dirtyId/GLTexture/Buffer",
+      "error": "主动预上传默认false；实际调用未测",
+      "retry": "context变化需重新上传",
+      "status": "未实测（机制静态）"
+    },
+    {
+      "id": "shader",
+      "label": "shader反射与实际context编译",
+      "evidence": "D374249；final-probe glPrograms",
+      "cache": "Program/测试context/renderer context/驱动",
+      "error": "LINK_STATUS失败可能null/后续异常",
+      "retry": "无自动修复证明",
+      "status": "未实测（机制静态）"
+    },
+    {
+      "id": "audio",
+      "label": "音频注册/解码/解锁",
+      "evidence": "F _0x1b19e9；D1067196/_unlockAudio",
+      "cache": "Howl/AudioBuffer/AudioContext",
+      "error": "loaderror/codec/手势限制",
+      "retry": "注册不等于完成，未等事件",
+      "status": "未实测（机制静态）"
+    },
+    {
+      "id": "title",
+      "label": "逻辑标题/LoadingFinished",
+      "evidence": "F title-final；core207255",
+      "cache": "scene/manifest flags",
+      "error": "open不等于presented；统计非ZIP",
+      "retry": "不适用",
+      "status": "静态确认"
+    },
+    {
+      "id": "full",
+      "label": "后续chunks/game full",
+      "evidence": "F loadProgressiveDiscrete R5",
+      "cache": "同URL与manifest缓存",
+      "error": "可能与用户点击并发",
+      "retry": "同资源层限制",
+      "status": "静态确认"
+    },
+    {
+      "id": "start",
+      "label": "自然开始输入与角色栅栏",
+      "evidence": "F _0x52ede7.startGame/nav.toGame",
+      "cache": "selected角色Promise/存档/firstRun",
+      "error": "角色等待/遮罩/非首轮ad可阻塞",
+      "retry": "无统一timeout",
+      "status": "静态确认"
+    },
+    {
+      "id": "running",
+      "label": "intro结束/RUNNING",
+      "evidence": "F runWithIntro/runFromIntro",
+      "cache": "游戏状态/输入enabled",
+      "error": "gameplayStart早于RUNNING",
+      "retry": "不适用",
+      "status": "静态确认"
+    },
+    {
+      "id": "present",
+      "label": "首帧及真实可控动作",
+      "evidence": "D StagePlugin.update；F _0x618007",
+      "cache": "GPU/frame/input focus",
+      "error": "尚无浏览器呈现/动作响应证据",
+      "retry": "需要自然运行",
+      "status": "BLOCKED"
+    }
+  ],
+  "edges": [
+    {
+      "from": "zip",
+      "to": "unpack",
+      "condition": "宿主链待证"
+    },
+    {
+      "from": "unpack",
+      "to": "shell",
+      "condition": "URL导航待证"
+    },
+    {
+      "from": "shell",
+      "to": "iframe",
+      "condition": "无桥先赋src；有桥load后赋src"
+    },
+    {
+      "from": "iframe",
+      "to": "poki",
+      "condition": "stub/parser"
+    },
+    {
+      "from": "poki",
+      "to": "boot",
+      "condition": "init settle后"
+    },
+    {
+      "from": "boot",
+      "to": "webpack",
+      "condition": "动态并发脚本+chunk栅栏"
+    },
+    {
+      "from": "webpack",
+      "to": "platform",
+      "condition": "entry init"
+    },
+    {
+      "from": "platform",
+      "to": "manifest",
+      "condition": "平台await→插件初始化"
+    },
+    {
+      "from": "manifest",
+      "to": "r1",
+      "condition": "manager初始化"
+    },
+    {
+      "from": "r1",
+      "to": "r2",
+      "condition": "串行await"
+    },
+    {
+      "from": "r2",
+      "to": "url",
+      "condition": "按组收集URL并发Promise"
+    },
+    {
+      "from": "url",
+      "to": "gb",
+      "condition": "扩展名选择loader"
+    },
+    {
+      "from": "url",
+      "to": "image",
+      "condition": "扩展名/atlas parser"
+    },
+    {
+      "from": "gb",
+      "to": "gl",
+      "condition": "CPU Buffer不是GPU上传"
+    },
+    {
+      "from": "image",
+      "to": "gl",
+      "condition": "默认非强制加载期上传"
+    },
+    {
+      "from": "gl",
+      "to": "shader",
+      "condition": "绘制时可绑定shader；非严格全局顺序"
+    },
+    {
+      "from": "r2",
+      "to": "audio",
+      "condition": "注册但不等解码"
+    },
+    {
+      "from": "r2",
+      "to": "title",
+      "condition": "基础组await后createGame/title/SDK"
+    },
+    {
+      "from": "title",
+      "to": "full",
+      "condition": "后续await"
+    },
+    {
+      "from": "title",
+      "to": "start",
+      "condition": "自然点击/Space且无遮罩"
+    },
+    {
+      "from": "start",
+      "to": "running",
+      "condition": "角色资源/intro等条件"
+    },
+    {
+      "from": "running",
+      "to": "present",
+      "condition": "真实事件改变角色并后续呈现；待证"
+    },
+    {
+      "from": "gl",
+      "to": "present",
+      "condition": "GPU工作不等于composite"
+    },
+    {
+      "from": "shader",
+      "to": "present",
+      "condition": "编译成功不等于帧呈现"
+    }
+  ]
+}

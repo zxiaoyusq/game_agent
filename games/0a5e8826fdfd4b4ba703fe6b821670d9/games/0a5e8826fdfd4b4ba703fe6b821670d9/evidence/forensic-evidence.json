@@ -1,0 +1,111 @@
+{
+  "schema": "colorwar-96837-forensic-evidence/1",
+  "generated_at": "2026-11-30",
+  "provenance": "本机原包/本机运行证据，由调用方提供（E01-E05）。工厂未下载、未解码、未运行；以下数值为调用方转述，仅偏移与计数做了算术自洽核对。",
+  "factory_verification": {
+    "downloaded_by_factory": false,
+    "hashes_recomputed_by_factory": false,
+    "browser_run_by_factory": false,
+    "arithmetic_checks": [
+      {"check": "UnityWebData 文件首尾相接且末尾等于总长", "expression": "40630787 + 3521424 = 44152211", "result": "pass"},
+      {"check": "boot.config 后接 data.unity3d", "expression": "270 + 49 = 319", "result": "pass"},
+      {"check": "15 类对象计数之和", "expression": "sum = 48646 <= 64422，其他 15776", "result": "pass"},
+      {"check": "两 bin 合计占整包", "expression": "8299876 + 8671180 = 16971056；余 146617 B", "result": "pass"}
+    ]
+  },
+  "source_package": {
+    "evidence": "E01",
+    "url": "https://aha-zip-static.ahagamecenter.com/resources/20261108/08bc1af66c436faea5c6e98426916d28.zip",
+    "file_name": "Color_War.zip",
+    "http_status": 200,
+    "size_bytes": 17117673,
+    "sha256": "cd94f6dbcc0be81ad924a3cec22a15ad4ac0cf439bedc8b7da3cdd5b44a3819a",
+    "md5": "08bc1af66c436faea5c6e98426916d28",
+    "zip_entries": 21,
+    "root": "www.shanzhih5game.com/Color_War",
+    "aha_game_id": "96837"
+  },
+  "known_entries": [
+    "index.html",
+    "game/index.html",
+    "game/main.js",
+    "game/adSet.js",
+    "game/game-ads.js",
+    "game/Build/webgl.loader.js",
+    "game/Build/webgl.framework.js",
+    "game/Build/payload-decoder.js",
+    "game/Build/payload-worker.js",
+    "game/Build/payload-cache.js",
+    "game/Build/game-code.bin",
+    "game/Build/game-data.bin"
+  ],
+  "known_entries_note": "相对 root；21 条目中其余 9 项未提供（U-01）。adSet.js 与 game-ads.js 相对 game/index.html 加载，确切目录以复跑清单为准。",
+  "decode_chain": [
+    {"layer": "L1", "name": "game-code.bin", "format": "xz", "magic_hex": "fd377a585a00", "size_bytes": 8299876, "sha256": "29685cc34db910e43127a452da30267ed0afde06dcd980f445a2a41d48ff5a8e", "evidence": "E02"},
+    {"layer": "L2", "name": "game-code.wasm", "parent": "game-code.bin", "format": "wasm", "size_bytes": 43996485, "sha256": "aa8ca1faf7df92e2543d0583d2d921924e602346e89643ed36cf45393a6cf635", "webassembly_compile": "pass", "imports": 806, "exports": 544, "evidence": "E02"},
+    {"layer": "L1", "name": "game-data.bin", "format": "xz", "magic_hex": "fd377a585a00", "size_bytes": 8671180, "sha256": "a8badcd04429e346da2fc90349b352e8c6b33f4ba735fa24e0c51f82e6326edc", "evidence": "E02"},
+    {"layer": "L2", "name": "game-data.gpk5", "parent": "game-data.bin", "format": "GPK5", "size_bytes": 44998914, "sha256": "0b5642769828ac6ccd28d4e03c88cc47c3af14d86a1c3c2f0045c4bcf5748804", "segments": 733, "patches": 699, "evidence": "E02"},
+    {"layer": "L3", "name": "UnityWebData1.0", "parent": "game-data.gpk5", "format": "UnityWebData1.0", "size_bytes": 44152211, "sha256": "f7f9d97597b742997a9d48e8ce3a118a275ca0183f87dedb85869d95ece9a51f", "decoder": "GamePayloadCodec.decode (game/Build/payload-decoder.js 末段)", "decoder_steps": ["xz", "GPK5 bit-plane deinterleave", "delta or XOR inverse by distance flag", "meshopt index block decode", "reorder/rotate", "UnityWebData1.0"], "evidence": "E02"}
+  ],
+  "unitywebdata_files": [
+    {"name": "boot.config", "offset": 270, "size_bytes": 49},
+    {"name": "data.unity3d", "offset": 319, "size_bytes": 28467130, "format": "UnityFS", "unity_version": "2021.3.40f1", "opened_with": "UnityPy 1.25.3"},
+    {"name": "resources.resource", "offset": 28467449, "size_bytes": 518517, "head": "ftypM4A"},
+    {"name": "RuntimeInitializeOnLoads.json", "offset": 28985966, "size_bytes": 3835},
+    {"name": "ScriptingAssemblies.json", "offset": 28989801, "size_bytes": 4498},
+    {"name": "Il2CppData/Metadata/global-metadata.dat", "offset": 28994299, "size_bytes": 11636488, "head_hex": "af1bb1fa1f000000", "metadata_version": 31, "sha256": "02198c8ab86134dda242d60a3a5c586f5b9440552cd87df97e2f558d2c2aa53f", "mapped_to_wasm": false, "source_recovered": false},
+    {"name": "Resources/unity_default_resources", "offset": 40630787, "size_bytes": 3521424, "contains_string": "2021.3.39f1", "note": "不作为玩家构建版本"}
+  ],
+  "engine": {"name": "Unity", "version": "2021.3.40f1", "scripting_backend": "IL2CPP", "platform": "WebGL", "product_name": "Dye Hard", "product_version": "1.0", "evidence": "E03 + E05 game/main.js:154-163"},
+  "unity_objects": {
+    "evidence": "E04",
+    "tool": "UnityPy 1.25.3",
+    "serialized_objects_total": 64422,
+    "bundle_entries": 22,
+    "bundle_entry_groups": {"globalgamemanagers": 1, "Resources/unity_builtin_extra": 1, "globalgamemanagers.assets": 1, "sharedassets0..8.assets": 9, "level0..8": 9, "resources.assets": 1},
+    "type_counts": {"GameObject": 17677, "Transform": 14217, "MonoBehaviour": 10369, "MonoScript": 3709, "Mesh": 1104, "Sprite": 295, "Texture2D": 271, "Shader": 252, "Animator": 205, "Material": 178, "ParticleSystem": 142, "Canvas": 134, "AudioClip": 42, "AnimationClip": 37, "TextAsset": 14},
+    "type_counts_listed_sum": 48646,
+    "other_types_count": 15776
+  },
+  "script_anchors": [
+    {"file": "globalgamemanagers.assets", "path_id": 161, "type": "MonoScript", "name": "AIAimTimeParameter", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 195, "type": "MonoScript", "name": "UnitTurretInterplayBehaviour", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 228, "type": "MonoScript", "name": "GameplayController", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 233, "type": "MonoScript", "name": "CirclePaintRGBProcessor", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 236, "type": "MonoScript", "name": "PlayerTowerAlarmHandler", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 247, "type": "MonoScript", "name": "AIAimDelayParameter", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3761, "type": "MonoScript", "name": "PlayerInputHandler", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3763, "type": "MonoScript", "name": "HealthHandler", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3777, "type": "MonoScript", "name": "LobbyDisplayBehaviour", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3785, "type": "MonoScript", "name": "DeathMatchGameplayScreenGameplayBehaviour", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3813, "type": "MonoScript", "name": "EndScreenGameplayBehaviour", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3830, "type": "MonoScript", "name": "LobbyScreen", "assembly": "Assembly-CSharp.dll"},
+    {"file": "globalgamemanagers.assets", "path_id": 3840, "type": "MonoScript", "name": "BattleModeNoConnectionBehaviour", "assembly": "Assembly-CSharp.dll"},
+    {"file": "sharedassets1.assets", "path_id": 238, "type": "unknown", "name": "Dye Hard Localization - Text"}
+  ],
+  "script_anchors_note": "静态锚点。不证明场景启动、在线 PVP、bot 数量、规则参数或阈值。",
+  "code_line_evidence": [
+    {"file": "index.html", "lines": "12", "fact": "页面元数据：团队射击、喷颜色、夺塔（发行描述）"},
+    {"file": "index.html", "lines": "57", "fact": "iframe 承载内层"},
+    {"file": "index.html", "lines": "82", "fact": "外部 hippoobox adsdk_1.8.0.0.js"},
+    {"file": "index.html", "lines": "84-85", "fact": "window.onload 调 h5sdk.gameLoadingCompleted"},
+    {"file": "index.html", "lines": "132-149", "fact": "gameInit / h5sdk.init / Athena game_start / adConfig"},
+    {"file": "index.html", "lines": "190-191", "fact": "接内层 gameLoadingCompleted"},
+    {"file": "game/index.html", "lines": "278-281", "fact": "顺序加载 adSet.js、game-ads.js、webgl.loader.js、main.js"},
+    {"file": "game/main.js", "lines": "3-58", "fact": "cache → worker / fallback"},
+    {"file": "game/main.js", "lines": "118-124", "fact": "reveal 门限后两次 requestAnimationFrame，隐藏遮罩，postMessage(gameLoadingCompleted)"},
+    {"file": "game/main.js", "lines": "154-163", "fact": "createUnityInstance 传 wasmBinary 与 preloadedData；productName Dye Hard / productVersion 1.0"},
+    {"file": "game/main.js", "lines": "165-171", "fact": "检测 LoadIndex 日志作为场景揭幕依据"},
+    {"file": "game/main.js", "lines": "199", "fact": "回访直接大厅分支说明"},
+    {"file": "game/Build/payload-worker.js", "lines": "18-25", "fact": "decode / valid / put"},
+    {"file": "game/Build/payload-cache.js", "lines": "13", "fact": "IndexedDB DyeHard.GamePayload.v1"},
+    {"file": "game/Build/payload-cache.js", "lines": "29", "fact": "验证 UnityWebData 魔数"},
+    {"file": "game/game-ads.js", "lines": "71", "fact": "unity.SendMessage"}
+  ],
+  "evidence_levels": {
+    "static_package_or_decode": "调用方完成，工厂未复算",
+    "browser_runtime": "未执行",
+    "aha_host_or_device": "未执行"
+  },
+  "open_items": ["T-01", "T-02", "T-03", "T-04", "T-05", "U-01", "U-02", "U-03", "U-04", "U-05", "U-06", "U-07", "U-08", "U-09", "U-10", "U-11", "U-12", "U-13", "U-14", "U-15", "U-16"]
+}

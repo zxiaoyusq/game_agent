@@ -1,0 +1,37 @@
+来源S，UTF16 char[399800,403000)，非AST，不执行
+_0x4cd444);
+_0x1fffb9["resize"]["onResize"]['connect'](this["resize"]),this["resize"]();
+}get["mainLayer"](){const _0x2bd62b=_0x9410d8;
+return this["layers"][0x0];
+}get["frontLayer"](){const _0x358fb4=_0x9410d8;
+return this["layers"][0x1];
+}}var _0x8dc514=_0x2193f6(0x1f6),_0x25358b=_0x2193f6(0x129),_0x103d68=_0x2193f6(0x1fb),_0x3e5b96=_0x2193f6(0x11b);
+function _0x53c3ef(_0x271eef,_0x507ac2,_0x2cf414){const _0x558d23=_0x9410d8;
+return _0x507ac2 in _0x271eef?Object["defineProp"+"erty"](_0x271eef,_0x507ac2,{'value':_0x2cf414,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x271eef[_0x507ac2]=_0x2cf414,_0x271eef;
+}class _0x29afe0 extends _0xecbd25['a']{constructor(){const _0x3b7a3a=_0x9410d8;
+super({'stage':new _0x406496[("Container")](),'camera':new _0x8dc514['a'](),'renderer':_0x1fffb9['stage']['renderer'],'culling':!0x1}),_0x53c3ef(this,'ui',void 0x0),_0x53c3ef(this,'currentEnt'+"ity",void 0x0),_0x53c3ef(this,'holder',void 0x0),_0x1fffb9["stage"]["mainContai"+'ner']["addChild"](this["stage"]),_0x1fffb9['stage']["renderer"]["background"+'Color']=0x111111,this["holder"]=new _0x265db7['a'](),this['addChild'](this["holder"]),this["mainCamera"]["camera"]["near"]=0.01,this['mainCamera']["camera"]['far']=0x1869f,this['ui']=new _0x2aaa1c(this),this['resetCamer'+'a'](),setTimeout(()=>{const _0x5c9f2f=_0x3b7a3a,_0x176b17=localStorage["getItem"]('viewer-ent'+"ity-name"),_0x33150c=localStorage["getItem"]('viewer-ent'+"ity-type");
+_0x176b17&&_0x33150c&&this["setEntity"](_0x176b17,_0x33150c);
+},0x64);
+}get["mainCamera"](){const _0x57435b=_0x9410d8;
+return this["view3d"]["camera"];
+}get["stage"](){const _0x4d5e11=_0x9410d8;
+return this["view3d"]["stage"];
+}["setEntity"](_0x35fa86,_0x222c02="model"){const _0x4817c5=_0x9410d8;
+if(_0x35fa86&&_0x222c02){this["currentEnt"+"ity"]&&this["holder"]["removeChil"+'d'](this["currentEnt"+"ity"]);
+try{switch(_0x222c02){case'scene':this["setScene"](_0x35fa86);
+break;
+case "model":this["setModel"](_0x35fa86);
+}}catch(_0x5ce708){return localStorage['removeItem']("viewer-ent"+"ity-name"),void localStorage['removeItem']('viewer-ent'+"ity-type");
+}localStorage["setItem"]("viewer-ent"+"ity-name",_0x35fa86),localStorage['setItem']("viewer-ent"+"ity-type",_0x222c02);
+}}["setModel"](_0x1f0317){const _0x2a5c5d=_0x9410d8,_0x15d327=_0x1fffb9['library']['getEntity'](_0x1f0317);
+this['holder']["scale"]["set"](0.2),this["holder"]["rotation"]['y']=Math['PI'],this["holder"]["addChild"](_0x15d327),this["currentEnt"+"ity"]=_0x15d327,this["resetCamer"+'a']();
+}["setScene"](_0x252121){const _0x488f2a=_0x9410d8,_0x2e3ca7=_0x1fffb9["library"]['getScene'](_0x252121);
+this["holder"]["scale"]['set'](0x5),this["holder"]['rotation']['y']=0x0,this["holder"]["addChild"](_0x2e3ca7),this["currentEnt"+"ity"]=_0x2e3ca7;
+const _0x342573=_0x2e3ca7["getCompone"+'nt'](_0x25358b['a']);
+if(_0x342573){(_0x58e70a=>{const _0x1c99ae=_0x488f2a,_0x3fea0b=_0x58e70a["_animation"+'s'],_0x2dd62f=Object(_0x103d68['a'])(),_0x45fe90=_0x2dd62f["__controll"+"ers"];
+for(let _0xcc3066=_0x45fe90["length"]-0x1;
+_0xcc3066>=0x0;
+_0xcc3066--){const _0x4c0dc5=_0x45fe90[_0xcc3066];
+_0x2dd62f["remove"](_0x4c0dc5);
+}const _0xe05cdd=document["getElement"+"ById"]("model-view"+'er');
+null==_0xe05cdd||_0xe05cdd["app

@@ -1,0 +1,9 @@
+S UTF16 char[233950,234950) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+e-0x14)/0x2,0x23,_0x27f4ae-0x14,0x134));
+this["leaderboar"+'d']["mask"]=_0x284320;
+}this["doubleUpBu"+"tton"]=this['addChild'](new _0x5d98cf()),this['doubleUpBu'+"tton"]['onTap']=async()=>{const _0x105701=_0x1ab4b5;
+this["btnPlay"]["key"]=null;
+const _0x2d5271=await _0x34f114['a']["SDK"]["rewardedBr"+'eak']({'type':"doubleUp"});
+if(this["btnPlay"]["key"]=0x20,_0x2d5271){const {user:_0x536f50,game:_0x47a997}=_0x1fffb9;
+this["scoreboard"]["update"]({'score':_0x47a997["stats"]['score'],'coins':0x2*this["doubleUpBu"+'tton']["coins"]}),_0x536f50["coins"]+=this["doubleUpBu"+"tton"]["coins"],_0x536f50["save"](),this['doubleUpBu'+"tton"]['visible']=!0x1,this["updateLead"+"erboardAre"+'a']();
+}},this["doubleUpBu"+"tton"]['y']=-0x14,null===(_0xbe2f4d=this["doubleUpBu"+"tton"]['base'])||void 0x0===_0xbe2f4d||_0xbe2f4d["anchor"]["set"](0.5),this["scoreboard"]=this["addChild"](new _0x47a826()),this["scoreboard"]['x']=0x82,this["scoreboard"]['y']=-_0x183234/0x2+0xfa,this["currencies"]=new _0x435e5a(),this[

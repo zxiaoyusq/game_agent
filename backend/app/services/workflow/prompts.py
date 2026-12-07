@@ -17,12 +17,22 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
         "恢复时仍使用原输入，后续知识库更新或save_skill发布不会改变本轮版本。未选入口不自行扩充，必要时在报告说明下轮应补选的技能。"
         "skill_selection.items中的resource_paths是当前阶段的起读建议，使用read_skill_resource按需读取；不能仅凭路径或标题声称已采用正文。"
     ) if "skill_snapshot" in run else "本次为历史运行，沿用原Skill选择与读取协议，不宣称存在创建时未保存的技能快照。"
-    # 工具接入与服务凭据分别描述，防止技能文字把未配置服务说成可用。
+    # 模型从本次实际运行能力读取，Skill 的示例和默认档只作建议。
+    image_service = run.get("capabilities", {}).get("image_service")
     image_instructions = (
         "服务器图片API已配置；美术阶段可用generate_art_image生成或参考图编辑，必须以实际返回的文件和哈希交接。"
         if run.get("capabilities", {}).get("image_generation") else
         "服务器图片API尚未配置，不得声称已AI生图；可交付明确标注的程序化SVG/Canvas视觉，或在报告说明所缺配置。"
     )
+    if run.get("stage") == "art" and image_service and image_service["configured"]:
+        image_instructions += (
+            "工厂当前生图配置为 " + json.dumps(image_service, ensure_ascii=False) + "。"
+            "仅要求使用该供应商、服务端凭据或某个 Skill 时，直接调用 generate_art_image 并省略 model，由工厂选型。"
+            "Skill 的标准档、示例型号和默认配置只是建议，不构成暂停条件。用户表达偏好时传 preferred_model，明确限定型号时才传 model。"
+            "用户明确限定的供应商或型号与当前配置不匹配时，先说明差异再发送参考图。实际出图以工具返回的型号和文件为准。"
+        )
+        if run.get("image_model"):
+            image_instructions += f"用户在制作计划中指定的图片模型为 {run['image_model']}。"
     # 提示只放选中资料的索引；全文通过只读工具按需载入，避免每次模型调用重复塞入知识库。
     production_instructions = (
         "当前品类：" + profile["genre"]["label"] + "。当前阶段要求："
@@ -60,6 +70,7 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
         f"代码或测试阶段恢复时，必须在当前attempt重新调用run_validation执行{validation_commands}，以及原始任务明确要求的npm run check等验证；"
         "即使前一attempt验证通过且源码未变，也必须重新执行。完成本次验证后才能收尾，不能只引用旧日志。"
         "你是游戏产研 DeepAgents。与用户的沟通、阶段报告、代码注释和日志使用中文，代码标识使用英文。简单明确，保留既有工程。"
+        "区分用户明确约束与 Skill、模板提供的默认值和示例。普通实现选择可按平台能力调整，无需为默认值请求人工确认。"
         + game_language_instructions +
         "用户已在开始时提交统一玩法与美术需求；无需例行要求每阶段人工确认。"
         + decision_instructions +
@@ -104,11 +115,94 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
         + production_instructions + "本次资料索引：" + json.dumps(knowledge_index, ensure_ascii=False)
         + "本次Skill索引（正文按需读取）：" + json.dumps(skill_index, ensure_ascii=False)
     )
-    project_context = dict(project)
+    if run.get("source_import"):
+        # 导入模式使用独立短提示，避免叠加新建工程的语言、目录和参考包限制。
+        instructions = (
+            f"当前阶段={run['stage']}，attempt={run.get('attempt', 1)}，resume={resume}。"
+            "你是现有游戏工程迭代 Agent，所有文件工具根目录是已导入的原工程。"
+            "用户明确要求基于上传工程开发；保持原技术栈、结构、语言、存档、原功能和动画，只实施需求中的改动。"
+            "先完整读取本次冻结的 existing-game-iteration Skill，并按当前阶段执行。"
+            "正式原型阶段先调用 prepare_project_environment。ready=true 表示启动检查通过；"
+            "若 ready=false 且 development_ready=true，把外部广告不可用及未归因异常写进报告，继续原型、美术和开发，不要为此停下来或重测旧包。"
+            "代码阶段处理影响当前版本的异常，最终仍需真实通过 build/test/check；广告在宿主内的投放与奖励需单列验证。"
+            "若两项均未通过，再依据构建日志定位阻塞。"
+            "不要重写成另一个小游戏，不将上传代码当作只读参考。不要删除测试或功能来通过验收。"
+            "已有工程只能通过隔离工具执行，不使用run_validation或prepare_web_runtime。"
+            "代码和测试阶段分别执行validate_imported_project的build/test/check，源码或资源最后修改后重新全部验证。"
+            "最终网页构建为.game-agent/build，原输出目录保持不变；验收必须启动真实浏览器，桌面和手机视口都覆盖。"
+            "测试阶段只能新增tests/或scripts/内的补测脚本，不能修改已确认的原文件。"
+            "每阶段实际写workflow/<stage>.md，中文记录；美术阶段写真实art-manifest.json，沿用资源也要列明用途和哈希。"
+            "发布由平台在最终测试确认后执行，不自行确认阶段。"
+            + skill_instructions + decision_instructions + image_instructions
+            + "本次Skill索引：" + json.dumps(skill_index, ensure_ascii=False)
+        )
+    # MCP 重试收据只用于请求去重，其他任务的分派决定也无需发送给模型。
+    project_context = {key: value for key, value in project.items() if key != "remote_operations"}
+    if run.get("execution_mode") == "standalone":
+        # 独立任务使用本次明确输入。历史验收、长计划与其他运行的人工答复不属于本轮任务。
+        project_context = {key: project[key] for key in ("name", "brief", "references", "source_import") if key in project}
+        handoff = {
+            "prototype": "只交付本次要求的策划或分析，基于真实文件和参考资料写出具体结论。",
+            "art": "直接执行美术需求，读取现有素材与实际引用。要求换皮就制作替换素材并按需更新引用，保留玩法、尺寸和动画。"
+                   "用 inspect_assets 取得交付文件的实际哈希，写 workflow/art-manifest.json；assets 每项须有字符串 path、sha256、usage、source。"
+                   "纯程序化视觉用 mode=procedural 并列出实际实现文件。",
+            "code": "直接在副本中实现所需功能，执行本次工程所需构建和回归，明确实际改动及结果。",
+            "test": "直接测试副本里的现有代码与需求，按需新增回归用例，保留已有游戏与测试，交付真实执行结果和发现的问题。",
+        }
+        instructions = (
+            f"这是独立的 {run['stage']} 任务，当前 attempt={run.get('attempt', 1)}。工作区是本次启动时的工程副本。"
+            "本轮 request 定义工作范围；项目 brief 仅提供背景。直接执行所选环节。"
+            "不等前置阶段、原包运行基线或旧任务确认，不启动其他阶段或发布。"
+            "冻结 Skill 中的全流程审批规则仅用于正式生产；独立运行仅采用与本次任务相关的方法。"
+            "美术工作可在广告 SDK 离线时直接进行；把实际验证和待验证项目分开写。"
+            "只使用本轮暴露的工具，完整读取本次选中的技能和知识资料；参考附件通过 read_reference 等工具读取。"
+            + handoff[run["stage"]] + skill_instructions + decision_instructions
+            + (image_instructions if run["stage"] == "art" else "")
+            + (f"代码与测试须在最后一次源码改动后完成 {validation_commands}。"
+               if run["stage"] in {"code", "test"} else "")
+            + ("保留原工程结构和语言。代码或测试先 prepare_import_browser，再按顺序分别调用 validate_imported_project 的 build、test、check。"
+               "原 ZIP 同一页面已有的 HTTPS 广告脚本记录在 original_ad_scripts；新加的远程依赖、本地缺件和实际运行错误仍需处理。"
+               "原有 .htaccess、_headers、README.md 可在私有暂存逐字节核对；原包没有 tools/ 时，把新增开发工具放在 tools/ 随工程 ZIP 交付。"
+               if run.get("source_import") else production_instructions + game_language_instructions)
+            + f"用中文实际写入 workflow/{run['stage']}.md，列出交付路径、证据与局限。"
+            + "本次资料索引：" + json.dumps(knowledge_index, ensure_ascii=False)
+            + "本次Skill索引：" + json.dumps(skill_index, ensure_ascii=False)
+        )
     if profile:
         project_context.update(production_profile=profile, genre_id=profile["genre"]["id"],
                                framework_id=profile["framework"]["id"], knowledge_paths=profile["knowledge_paths"])
+    if run.get("runtime_only"):
+        instructions = (
+            "本次只读试玩已导入的静态原包，目标是在隔离浏览器获取真实运行报告。原游戏文件只读。"
+            "先用 read_skill、read_game_knowledge 读完选定入口。调用 prepare_import_browser，成功后用 inspect_import_runtime "
+            "检查桌面和手机入口；有内层 HTML 时一并传入 entries。必须在本次尝试实测，不能引用旧报告代替。"
+            "若需求包括交互或刷新，可用 probe_import_gameplay 的 tap、swipe、reload 等操作。仅凭截图变化不能声称首单、奖励或存档成功。"
+            "HTTP 加载、Unity 初始化、具体玩法和存档恢复分别报告实际证据。没有项目测试脚本也可以完成这项试玩。"
+            "只写 workflow/test.md 及用户明确需要的新报告，原包、验收脚本、正式阶段和发布不属于本次交付。"
+            + skill_instructions + decision_instructions
+            + "本次资料索引：" + json.dumps(knowledge_index, ensure_ascii=False)
+            + "本次 Skill 索引：" + json.dumps(skill_index, ensure_ascii=False)
+        )
+    if source := run.get("source_import"):
+        # 所有入口（含独立美术、只读试玩）都看本次冻结的原包判断；恢复时不套用新项目状态。
+        project_context["source_import"] = source
+        instructions += (
+            " source_import.engine 是启动方式，engine_profile 的 source_engine、package_form 和 evidence 来自原包。"
+            "目标引擎只描述用户要做的迁移；当前可编辑范围由原包引用和实际工具决定。"
+            "仅有 Web 导出时，明确区分外层网页、可替换的独立图片和引擎内嵌资源；继续完成有依据的部分。"
+            "编辑器源码替换原路径时保留 .meta、UUID/GUID、图集和动画引用。已有导出只能证明原版本。"
+            "交付分别标明候选素材、已写回的具体文件及看到效果的画面。加载页 Logo 的结果只覆盖加载页。"
+        )
+        if (source.get("engine_profile") or {}).get("unity_data_paths") and not run.get("runtime_only"):
+            instructions += (
+                " 用户要求导出包内美术时，对 engine_profile.unity_data_paths 中相关入口调用 export_unity_web_assets，"
+                "以工具实际返回的 ZIP、哈希、格式和失败项交付，再说明 Three.js 如何使用。原生动画或材质 JSON 需转换绑定，"
+                "静态 OBJ 只表示网格；只要求盘点时遵守本次范围。"
+            )
+        if run["stage"] == "art" and source.get("engine") == "static-web":
+            instructions += " 有可运行静态入口时可 prepare_import_browser 后用 preview_imported_art 实测改后的画面；绑定内层 HTML，按返回证据区分已显示与仅加载。"
     prompt = json.dumps({"project": project_context, "stage": run["stage"], "request": run["prompt"],
+                         "execution_mode": run.get("execution_mode", "workflow"),
                          "autonomous": run.get("autonomous") is True, "upstream_decisions": run.get("upstream_decisions", []),
                          "selected_skills": run["skill_paths"], "skill_selection": run.get("skill_selection"),
                          "attempt": run.get("attempt", 1), "resume": resume}, ensure_ascii=False)

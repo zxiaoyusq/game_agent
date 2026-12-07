@@ -27,9 +27,9 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 - **与 `DO_NOT_COPY_LITERAL_VALUES` 的关系**：本标签下的**框架**文件名 / 类名 / 钩子名**允许**在规范中引用（属框架公开面）；但**项目**的包名、路径、表名、业务类名仍受 `DO_NOT_COPY_LITERAL_VALUES` 约束。
 - **首次登记**：9.1.0 → 10.0.0 引入，随 `modules/cocos-project-standards/` 一并登记。
 
-### CASE_ONLY_BLOCKMASTER / CASE_ONLY_BLOCKUDOKU / CASE_ONLY_SUDOKU / CASE_ONLY_JIGSAWCARD
+### CASE_ONLY_BLOCKMASTER / CASE_ONLY_BLOCKUDOKU / CASE_ONLY_SUDOKU / CASE_ONLY_JIGSAWCARD / CASE_ONLY_BUBBLE
 
-项目专属证据。仅在包身份匹配、直接基底匹配，或用户明确要求用该案例作对照时加载。
+项目专属证据。仅在包身份匹配、直接基底匹配，或用户明确要求用该案例作对照时加载。`CASE_ONLY_BUBBLE` 对应 `modules/hosted-minigame-harvest/references/bubble-ad-integration-audit.md`，记录 Bubble 项目广告接入的静态源码核查线索；通用广告方法体系见 `modules/sdk-replacement/references/ad-fallback-and-reward-lifecycle.md`。
 
 ### DO_NOT_COPY_LITERAL_VALUES
 
@@ -243,6 +243,13 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | `modules/hosted-minigame-harvest/references/hosted-game-lifecycle.md` | `GENERALIZED_PATTERN`：按已有输入选择采集、拆解、运行、路线与迭代阶段，保留各引擎模块边界 |
 | `modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md` | `GENERALIZED_PATTERN`：当前磁盘版本保护、包/传输/加载/内存分口径、资源可达性、构建和缓存、输入与低 RAM 验证；跨 H5 引擎重新取证，案例字节、数量、设备和收益只留项目日志 |
 | `modules/hosted-minigame-harvest/references/hosted-h5-restoration.md` | `GENERALIZED_PATTERN` + One Connect 案例专属：资源/参数/UI 实验、关卡与宿主接口、自然交互和证据交接；案例 SID/尺寸/规则不得外借 |
+| `modules/hosted-minigame-harvest/references/iteration-editor-and-delegation.md` | `GENERALIZED_PATTERN`：宿主 H5 关卡可视化编辑器分层（数据/视图/提交）、跨会话解码委派与技能回写纪律；引擎/牌面/存档 key/SDK/路径均需重新取证，不复制案例值 |
+| `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`：可选功能、目标与玩法适用性、产品/平台/保护清单、成本估算、HTML 选择、参数草稿及联动；目录不是默认实施或增长证明，实际参数按项目确认 |
+| `modules/hosted-minigame-harvest/references/aha-feature-integration.md` | `GENERALIZED_PATTERN`：原生对局/道具/领奖的 owner 和适配边界、活动隔离、跨期/联网资格/事务与功能 QA；不复制项目 ID/奖励/时间/排名数值 |
+| `modules/hosted-minigame-harvest/references/aha-platform-language.md` | `GENERALIZED_PATTERN`：仅在目标实际合同匹配时采用已核对的宿主读语言方法；语言来源/优先级、回退、安全同步及分层 UI 与 SDK 验收，不复制私有 headers、项目标识或其它接口 |
+| `modules/ui-feature-pipeline/references/h5-ui-feature.md` | `GENERALIZED_PATTERN`：现有游戏截图、状态组件、动效和 H5 坐标/多语言/低端机验收；Cocos prefab 专属步骤不外推 |
+| `modules/sdk-replacement/references/aha-commercialization-policy.md` | `GENERALIZED_PATTERN`：只按授权业务范围评估 IAA 策略和数据；真实宿主合同/时机/频控重新核实；不把 mock/缓存广告冒充联网、真实上报或收益 |
+| `modules/hosted-minigame-harvest/references/bubble-ad-integration-audit.md` | `CASE_ONLY_BUBBLE`：Bubble 项目广告接入静态源码核查线索（Banner 生命周期/激励-插屏回调/原生桥边界）；仅供参照，不证明 AHA H5 通用契约，ID/广告位/密钥/数值不得照搬 |
 
 `references/binary-version-diff.md` 同版新增证据等级（显式证据/静态候选/仅推断），范围仍为 `GENERALIZED_PATTERN`。
 

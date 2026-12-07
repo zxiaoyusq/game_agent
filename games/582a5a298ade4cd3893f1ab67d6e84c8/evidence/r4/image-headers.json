@@ -1,0 +1,30 @@
+{
+  "environment-tex--2x.webp": {
+    "path": "reference-assets/r4/environment-tex--2x.webp",
+    "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+    "size": 23220,
+    "magic": "52494646ac5a000057454250",
+    "width": 1024,
+    "height": 1024,
+    "format": "WEBP"
+  },
+  "jake-tex--2x.webp": {
+    "path": "reference-assets/r4/jake-tex--2x.webp",
+    "sha256": "63b6ce326fee01466db1c126d5d4258b884c49ff8c0c401e9d5b5966cb695ad0",
+    "size": 15688,
+    "magic": "52494646403d000057454250",
+    "width": 512,
+    "height": 512,
+    "format": "WEBP"
+  },
+  "ui.webp": {
+    "path": "reference-assets/r4/ui.webp",
+    "sha256": "58552fcdfd4f42a2b6c262afda6e52418d483efbadb65a27c6bba055ea6aa869",
+    "size": 250104,
+    "magic": "52494646f0d0030057454250",
+    "width": 1751,
+    "height": 1748,
+    "alpha_header": true,
+    "format": "WEBP"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "attempt": 2,
+  "status": "PASS",
+  "scope": "纯静态分析脚本、输入哈希与交付结构；非浏览器/宿主/真机验收",
+  "validated_at": "2026-11-19T10:12:27.163Z",
+  "commands": [
+    {
+      "command": "node scripts/scan-cold-start.mjs",
+      "exit_code": 0,
+      "stdout": "扫描完成 reference-inputs/js/index.js 命中 31\n扫描完成 reference-inputs/js/dependencies.bundle.js 命中 85\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/decode-static.mjs",
+      "exit_code": 0,
+      "stdout": "静态解码完成 220 轮转 21279 替换\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/collect-chain.mjs",
+      "exit_code": 0,
+      "stdout": "链路证据 102\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/slice-evidence.mjs",
+      "exit_code": 0,
+      "stdout": "unpackGBObject 697930 rn o(this,void 0,void 0,(function*(){const e=yield fetch(t),i=yield e.arrayBuffer();return Object(r.unpackGBObject)(i)}))},loadImageBitmap:function(t){t = t.replace('@2x','--2x');return a(this,void 0,void 0,(function*(){const e=yield fetch(t),i=yield e.blob();return yield createImageBitmap(i)}))}},h=i(284),u=i.n(h);let l=0;const c=navigator.hardwareConcurrency||4;const d=new class CentralDispatch_CentralDispatchClass{constructor(){this.workerPool\nextraLoadAttempts -1 /*! For license information please see dependencies.bundle.js.LICENSE.txt */\r\n((self||this).webpackJsonp=(self||this).webpackJsonp||[]).push([[0],[function(t,e,i){\"use strict\";i.r(e),i.d(e,\"utils\",(function(){return c})),i.d(e,\"AccessibilityManager\",(function(){return x})),i.d(e,\"accessibleTarget\",(function(){return w})),i.d(e,\"InteractionData\",(f\npromiseCache -1 /*! For license information please see dependencies.bundle.js.LICENSE.txt */\r\n((self||this).webpackJsonp=(self||this).webpackJsonp||[]).push([[0],[function(t,e,i){\"use strict\";i.r(e),i.d(e,\"utils\",(function(){return c})),i.d(e,\"AccessibilityManager\",(function(){return x})),i.d(e,\"accessibleTarget\",(function(){return w})),i.d(e,\"InteractionData\",(f\nloadGB 638932 id 0,(function*(){const e=et(t),i=function(t){return new gbToOdieParser_SceneLibrary(t)}(yield it.a.loadGB(e)),n=t.split(\"?\")[0];return J.add(n,i),i}))}};var ot=function(t,e,i,n){return new(i||(i=Promise))((function(r,o){function a(t){try{h(n.next(t))}catch(t){o(t)}}function s(t){try{h(n.throw(t))}catch(t){o(t)}}function h(t){var e;t.done?r(t.value):(e=t.value,e instanceof i?e:new i((function(t){t(e)}))).then(a,s)}h((n=n.apply(t,e||[])).next())})\ndecompress -1 /*! For license information please see dependencies.bundle.js.LICENSE.txt */\r\n((self||this).webpackJsonp=(self||this).webpackJsonp||[]).push([[0],[function(t,e,i){\"use strict\";i.r(e),i.d(e,\"utils\",(function(){return c})),i.d(e,\"AccessibilityManager\",(function(){return x})),i.d(e,\"accessibleTarget\",(function(){return w})),i.d(e,\"InteractionData\",(f\ninflate 739391 .zipArray=function(t){return n.deflate(t.buffer)},e.unzipArray=function(t){return new Uint16Array(n.inflate(t).buffer)}},function(t,e,i){\"use strict\";t.exports=function(t,e,i,n){for(var r=65535&t|0,o=t>>>16&65535|0,a=0;0!==i;){i-=a=i>2e3?2e3:i;do{o=o+(r=r+e[n++]|0)|0}while(--a);r%=65521,o%=65521}return r|o<<16|0}},function(t,e,i){\"use strict\";var n=function(){for(var t,e=[],i=0;i<256;i++){t=i;for(var n=0;n<8;n++)t=1&t?3988292384^t>>>1:t>>>1;e[i]=\nquantize -1 /*! For license information please see dependencies.bundle.js.LICENSE.txt */\r\n((self||this).webpackJsonp=(self||this).webpackJsonp||[]).push([[0],[function(t,e,i){\"use strict\";i.r(e),i.d(e,\"utils\",(function(){return c})),i.d(e,\"AccessibilityManager\",(function(){return x})),i.d(e,\"accessibleTarget\",(function(){return w})),i.d(e,\"InteractionData\",(f\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/deep-slices.mjs",
+      "exit_code": 0,
+      "stdout": "深层证据完成\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/final-probe.mjs",
+      "exit_code": 0,
+      "stdout": "补充静态定位与浏览器能力探测完成\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/owner-probe.mjs",
+      "exit_code": 0,
+      "stdout": "资源与输入 owner 定位完成\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/targeted-evidence.mjs",
+      "exit_code": 0,
+      "stdout": "精确补充切片完成\n",
+      "stderr": ""
+    },
+    {
+      "command": "node scripts/deliver-analysis.mjs",
+      "exit_code": 0,
+      "stdout": "依赖JSON/CSV生成：22节点、24边\n",
+      "stderr": ""
+    }
+  ],
+  "checks": [
+    {
+      "name": "原始研究文本SHA256",
+      "status": "PASS"
+    },
+    {
+      "name": "分析后原文本未改写",
+      "status": "PASS"
+    },
+    {
+      "name": "Webpack入口305等待chunk0",
+      "status": "PASS"
+    },
+    {
+      "name": "Pixi真实版本5.3.10",
+      "status": "PASS"
+    },
+    {
+      "name": "GB内部压缩与量化机制",
+      "status": "PASS"
+    },
+    {
+      "name": "Promise缓存与吞异常原文",
+      "status": "PASS"
+    },
+    {
+      "name": "主动纹理上传init默认覆盖false",
+      "status": "PASS"
+    },
+    {
+      "name": "ResourcePlugin未转发额外重试选项",
+      "status": "PASS"
+    },
+    {
+      "name": "静态轮转匹配",
+      "status": "PASS"
+    },
+    {
+      "name": "依赖图无悬空节点",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV与JSON数量一致",
+      "status": "PASS"
+    },
+    {
+      "name": "报告与未知清单非空",
+      "status": "PASS"
+    },
+    {
+      "name": "实际浏览器探测结果未伪装成功",
+      "status": "PASS"
+    }
+  ],
+  "input_hashes": {
+    "reference-inputs/js/index.js": "2be56b23e5f6e7736658380220b010f822570782d6a413acc82d8e32e301ed35",
+    "reference-inputs/js/dependencies.bundle.js": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+    "reference-inputs/index.html": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e",
+    "reference-inputs/game.html": "11db21f1717f55be34b65a298031bdcaf70e85df8025da4bd75a80df8097aea0",
+    "reference-inputs/js/boot.js": "3b4f7afca494cd2cabe4a608055e3a1e814e23b20c95b641cabf5c309f9d9b3e",
+    "reference-inputs/poki-sdk-core-v2.234.2.js": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d"
+  },
+  "runtime_status": "BLOCKED：本轮未安装Playwright，未启动Chromium",
+  "gb_status": "BLOCKED：工具拒绝.gb提取",
+  "npm_build_test_check": "NOT_APPLICABLE：本轮prototype原包分析，不生成游戏工程"
+}

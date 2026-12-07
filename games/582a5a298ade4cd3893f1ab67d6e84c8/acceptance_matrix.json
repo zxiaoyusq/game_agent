@@ -1,0 +1,166 @@
+{
+  "scope": "只读分析；静态与动态分栏，不修改游戏",
+  "items": [
+    {
+      "id": "T-ROUTE",
+      "unknowns": "R13/R14",
+      "owner": "RouteBuilder/Stats/RouteSystem/Chunk.mount",
+      "evidence": [
+        "evidence/r3/route-owner.txt",
+        "evidence/r3/stats-owner.txt",
+        "evidence/r3/random-owner.txt",
+        "evidence/r3/tutorial-events.txt"
+      ],
+      "raw_contract": "2700/2025；time/20，level clamp0..3；sectionsMid truthy",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "隔离原版，记录可用section/picked和抽样序列；time档前后/headstart/资源未就绪/调试覆盖各采样；统计重复、单子树和偏移镜像实际实例",
+      "acceptance_criteria": "当前STATIC覆盖异常为预期观察，不设“绝不重复”通过；不能把树节点当活动实例或证明全路可达",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-TUTORIAL",
+      "unknowns": "R14",
+      "owner": "TutorialSystem/Trigger/Checkpoint/Player",
+      "evidence": [
+        "evidence/r3/tutorial.txt",
+        "evidence/r3/tutorial-trigger.txt",
+        "evidence/r3/checkpoint-full.txt",
+        "evidence/r3/player-checkpoint.txt",
+        "evidence/r3/rewind.txt"
+      ],
+      "raw_contract": "Trigger_末段type；checkpoint_；1000ms延迟；rewindDuration600",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "新档/已完成档/debug教程；逐触发提示、滑板解锁、finished保存；教程死亡、pause交叠、回退checkpoint与重开",
+      "acceptance_criteria": "按name和实际factory确认事件，不将TutorialEvent标签直接当消费者；600非600秒",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-MISSION",
+      "unknowns": "R15",
+      "owner": "MissionSystem/Data/User",
+      "evidence": [
+        "evidence/r3/mission.txt",
+        "evidence/r3/mission-persist.txt",
+        "evidence/r3/event-callers.json",
+        "evidence/r3/mission-ui.txt"
+      ],
+      "raw_contract": "每3组；min(data,amount)；get-caught time>10；skip1700coins",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "拾币/道具/跳滚/花币；onerun跨重开和reload；三组边界记录init/保存/倍率刷新；1700余额等值/不足及skip对奖项影响",
+      "acceptance_criteria": "自然完成一次onCompleteMission；skip直接progress不是同事件；不自动填金币奖",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-AWARD",
+      "unknowns": "R15",
+      "owner": "12handlers/_0xf604db/Awards/UI",
+      "evidence": [
+        "evidence/r3/award-owner.txt",
+        "evidence/r3/user-owner.txt",
+        "evidence/r3/award-button.txt"
+      ],
+      "raw_contract": "goal/reward JSON逐tier；keys3/5/8/10；延迟2000ms",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "逐handler达阈值（单局coins=goal与goal+1）；ready停止累积；UI领取及异常重复调用；领取后立即关页/等待2秒/reload",
+      "acceptance_criteria": "区分UI ratio门禁与collect只检查tier；tier和keys时点分开观测，非事务不得冒充通过",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-SHOP",
+      "unknowns": "R15",
+      "owner": "Shop/User/Data/Character/Hoverboard",
+      "evidence": [
+        "evidence/r3/economy.txt",
+        "evidence/r3/user-final.txt",
+        "evidence/r3/prize-nav-consumers.json"
+      ],
+      "raw_contract": "Tricky3coins/Yutani500/hoverboard300；max999或levels.length；next cost||-1",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "余额不足/等值/重复已购/locked/满级/0和负成本研究副本；记录币→库存→解锁→save顺序；滑板开启/取消即reload",
+      "acceptance_criteria": "测试UI和owner两层，不断言canBuy验证available/唯一性；返还save错store是否被后续save补齐独立记录",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-REVIVE",
+      "unknowns": "R15",
+      "owner": "SaveMe UI/Game.revive",
+      "evidence": [
+        "evidence/r3/revive-ui.txt",
+        "evidence/r3/game.txt",
+        "evidence/r3/game-final-reset.txt"
+      ],
+      "raw_contract": "keys cost=2**paidRevivals；倒数debug1或3；UI退出6秒",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "隔离原版，key足够/不足/边界；倒数结束前后keys/counter；重复点击、reset/reload；广告仅获授权沙箱回调成功/失败/reject",
+      "acceptance_criteria": "扣款在倒数结束，save后counter++，局reset清0；无真实广告/账号/支付操作",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-CHANCE",
+      "unknowns": "R16",
+      "owner": "_0x5111cb/Chance.weighted/PrizeScreen/User",
+      "evidence": [
+        "evidence/r3/data.txt",
+        "evidence/r3/weighted.txt",
+        "evidence/r3/prize-screen-owner.txt",
+        "evidence/r3/user-final.txt"
+      ],
+      "raw_contract": "13/17/22项；sum100.02/100.01/100.01；array helper(lo,hi+1,true)",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "先静态核对权重与最终覆盖；允许工具环境中记录抽样、amount与PRNG消耗；draw/OPENING点击/动画/存档中断分开采样",
+      "acceptance_criteria": "理论p=w/sum非频率；amount模块未闭合前不预设整数；开盒onOpenPrize只mini/normal触发Award",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-LOCALE",
+      "unknowns": "R3-L01",
+      "owner": "I18nPlugin/I18n/UI/config",
+      "evidence": [
+        "evidence/r3/translation.txt",
+        "evidence/r3/language-plugin.txt",
+        "evidence/r3/locale-config.txt",
+        "evidence/r3/localization-all.json",
+        "evidence/r3/localization-mismatches.json"
+      ],
+      "raw_contract": "11×260键；44占位符差异；es/fr/ph同SHA；default en",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "zh-CN浏览器缺省en；逐已注册语言打开任务/成本/键提示/滑板帮助/奖项/商店/Save Me/PrizeScreen；未知语言/缺键/缺参；RTL和字体截图",
+      "acceptance_criteria": "无en fallback；保留占位符原名；键审计PASS不等于语义/字体/自然显示PASS",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    },
+    {
+      "id": "T-STORE",
+      "unknowns": "R17/R15",
+      "owner": "DeepStore/浅Store/Cookie/User",
+      "evidence": [
+        "evidence/r3/store-full.txt",
+        "evidence/r3/store-awards.txt",
+        "evidence/r3/nonliteral.txt",
+        "evidence/r3/nonliteral-classification.json"
+      ],
+      "raw_contract": "local→session→cookie30天；Awards tier/value；7动态parse",
+      "static_status": "STATIC_REVIEWED；引用/原值已静态复核，统一脚本结果见analysis-validation.json；不是运行验收",
+      "dynamic_status": "BLOCKED_NOT_RUN",
+      "reproduction": "在隔离存储测试JSON坏串/类型/缺字段/负币/重复id；许可拒绝/配额满/多store中断/reload；URL数组错误",
+      "acceptance_criteria": "七表达式分类可静态关闭；load清理非完整业务验证，write无catch和多store非事务须如实记录",
+      "required_evidence": "自然操作控制台/状态/存储前后/截图；概率测量需样本/随机接口/次数；本轮未产生",
+      "reason": "本轮原型分析Playwright缺失且无允许的浏览器执行通道"
+    }
+  ]
+}

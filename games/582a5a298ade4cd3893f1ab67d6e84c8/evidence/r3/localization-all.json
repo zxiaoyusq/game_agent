@@ -1,0 +1,229 @@
+{
+  "items": [
+    {
+      "language": "ar",
+      "path": "reference-inputs/r3/lang-ar.json",
+      "size": 14071,
+      "sha256": "17956e36e190835de5ebade7d2882262cf300cba1210cabe00dcff35e09b90c9",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "Mission Complete",
+        "save_me": "انقذني!",
+        "tricky": "ماكر",
+        "mission-pickup-coins": "جمع {{amount}} نقود"
+      }
+    },
+    {
+      "language": "en",
+      "path": "reference-inputs/r3/lang-en.json",
+      "size": 10353,
+      "sha256": "1c5c459ae3d2c541a8d096622887550e0da07bac676545ba2870f0c8f875a6d4",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "Mission Complete",
+        "save_me": "Save me!",
+        "tricky": "Tricky",
+        "mission-pickup-coins": "Collect {{amount}} Coins"
+      }
+    },
+    {
+      "language": "es",
+      "path": "reference-inputs/r3/lang-es.json",
+      "size": 11629,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [
+        "cost",
+        "hoverboard_help2",
+        "keyboard-key"
+      ],
+      "samples": {
+        "mission-complete": "Mission accomplie",
+        "save_me": "Sauve-moi!",
+        "tricky": "Difficile",
+        "mission-pickup-coins": "Collectez {{amount}} pièces"
+      }
+    },
+    {
+      "language": "fil",
+      "path": "reference-inputs/r3/lang-fil.json",
+      "size": 12203,
+      "sha256": "cb91523faf81634665c470ec4494c67a70a63765e0cd444a32692ff5c4a5e9bf",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "Kumpleto na ang Misyon",
+        "save_me": "Sagipin mo ako!",
+        "tricky": "Nakakalito",
+        "mission-pickup-coins": "Mangolekta {{amount}} mga barya"
+      }
+    },
+    {
+      "language": "fr",
+      "path": "reference-inputs/r3/lang-fr.json",
+      "size": 11629,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [
+        "cost",
+        "hoverboard_help2",
+        "keyboard-key"
+      ],
+      "samples": {
+        "mission-complete": "Mission accomplie",
+        "save_me": "Sauve-moi!",
+        "tricky": "Difficile",
+        "mission-pickup-coins": "Collectez {{amount}} pièces"
+      }
+    },
+    {
+      "language": "hi",
+      "path": "reference-inputs/r3/lang-hi.json",
+      "size": 17908,
+      "sha256": "aa146c4e7dfdc4edd3eea07d17ae237425f90a390d38d3b2d5689b12a4348a4c",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "मिशन पूरा",
+        "save_me": "मुझे बचाओ!",
+        "tricky": "मुश्किल",
+        "mission-pickup-coins": "इकट्ठा करना {{amount}} सिक्के"
+      }
+    },
+    {
+      "language": "id",
+      "path": "reference-inputs/r3/lang-id.json",
+      "size": 11821,
+      "sha256": "6cc8196dd4418d2f73fa1078c90bc4281f5c90edee768f50b3243b7984fcca93",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "Misi terselesaikan",
+        "save_me": "Selamatkan aku!",
+        "tricky": "Sulit",
+        "mission-pickup-coins": "Mengumpulkan {{amount}} Koin"
+      }
+    },
+    {
+      "language": "ph",
+      "path": "reference-inputs/r3/lang-ph.json",
+      "size": 11629,
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [
+        "cost",
+        "hoverboard_help2",
+        "keyboard-key"
+      ],
+      "samples": {
+        "mission-complete": "Mission accomplie",
+        "save_me": "Sauve-moi!",
+        "tricky": "Difficile",
+        "mission-pickup-coins": "Collectez {{amount}} pièces"
+      }
+    },
+    {
+      "language": "pt-br",
+      "path": "reference-inputs/r3/lang-pt-br.json",
+      "size": 10856,
+      "sha256": "15b08fc2010eab494a989a4187c82181147204a178f00fea01f5a26e1bda9c7f",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [],
+      "samples": {
+        "mission-complete": "Missão Completa",
+        "save_me": "Salve me!",
+        "tricky": "Tricky",
+        "mission-pickup-coins": "Colete {{amount}} Moedas"
+      }
+    },
+    {
+      "language": "sw",
+      "path": "reference-inputs/r3/lang-sw.json",
+      "size": 10938,
+      "sha256": "fe1a751d737a53a88562d3d80602b01caa5ece33e002612fa1e8cae778880287",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [
+        "cost",
+        "keyboard-key",
+        "mission-pickup-coins",
+        "mission-pickup-coins-onerun",
+        "mission-pickup-coins-jetpack",
+        "mission-pickup-coins-magnet",
+        "mission-pickup-coins-pogo",
+        "mission-pickup-coins-air",
+        "mission-coins-mystery",
+        "mission-spend-coins",
+        "mission-score",
+        "mission-score-onerun",
+        "mission-score-nocoins",
+        "mission-pickup-powerups",
+        "mission-pickup-sneakers",
+        "mission-pickup-sneakers-onerun",
+        "mission-pickup-magnets",
+        "mission-pickup-magnets-onerun",
+        "mission-pickup-jetpacks",
+        "mission-pickup-jetpacks-onerun",
+        "mission-pickup-pogos",
+        "mission-pickup-pogos-onerun",
+        "mission-pickup-keys",
+        "mission-pickup-mystery",
+        "mission-daily-challenges",
+        "mission-buy-mystery",
+        "mission-dodge",
+        "mission-jump",
+        "mission-jump-onerun",
+        "mission-hoverboard",
+        "mission-hoverboard-nocrash",
+        "mission-headstart",
+        "mission-scoreBooster",
+        "mission-bump-barriers"
+      ],
+      "samples": {
+        "mission-complete": "Dhamira Imekamilika",
+        "save_me": "Niokoe!",
+        "tricky": "Kijanja",
+        "mission-pickup-coins": "Kusanya Sarafu {{kiasi}}"
+      }
+    },
+    {
+      "language": "ur",
+      "path": "reference-inputs/r3/lang-ur.json",
+      "size": 14144,
+      "sha256": "3dadd34df55067cb12a40491dce9f9e81673bbdc2918370571bfc2052c48a441",
+      "keys": 260,
+      "missing": [],
+      "extra": [],
+      "placeholder_mismatch": [
+        "cost"
+      ],
+      "samples": {
+        "mission-complete": "مشن مکمل",
+        "save_me": "مجھے بچاؤ!",
+        "tricky": "مشکل",
+        "mission-pickup-coins": "{{amount}} سکے جمع کریں۔"
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "project_id": "23110602639746078356a105c82fba3f",
+  "run_id": "8efdc8548de442beb991c308bd5da62d",
+  "stage": "prototype/D0",
+  "attempt": 1,
+  "resume": false,
+  "status": "BLOCKED",
+  "call": {
+    "tool": "prepare_project_environment",
+    "arguments": {},
+    "count_this_run": 1,
+    "started_at": null,
+    "finished_at": null,
+    "timestamp_limitation": "工具与当前可用接口未提供实际UTC时钟或调用时间戳；按本run工具调用顺序记录，不编造日期或用客户端2026-11-20替代本次时间。管理员需提供平台审计起止时间。",
+    "sequence": "读取历史报告、初检差异、旧证据散列、原ZIP第一页之后；本次新报告读取与构建目录诊断之前",
+    "returned": {
+      "ready": false,
+      "steps": [
+        {"exit_code": 0, "output": "\nup to date in 3s\n", "sandbox": "bubblewrap"},
+        {"exit_code": 1, "output": "file:///opt/game-agent/browser-check.mjs:35\n  if (!report.passed) throw new Error('原工程浏览器检查未通过，详见 evidence/import-browser.json')\n                            ^\n\nError: 原工程浏览器检查未通过，详见 evidence/import-browser.json\n    at file:///opt/game-agent/browser-check.mjs:35:29\n\nNode.js v22.23.3\n", "sandbox": "bubblewrap"}
+      ]
+    }
+  },
+  "freshness": {
+    "old_report_sha256": "35ee1ab73b19661771d0ad8f47d507926a7d6e28a42cb014a5e1f900484192b9",
+    "new_report_sha256": "ccd58be74bab4ff168c655bd8395e10692aaa4cef21d8d49b9f78b85d06d6f2d",
+    "old_origin": "http://127.0.0.1:39139",
+    "new_origin": "http://127.0.0.1:42253",
+    "new_report_bytes": 5831,
+    "conclusion": "工具实际返回失败步骤；调用后报告端口、散列及部分错误顺序变化，不是仅沿用旧快照。工具没有cache/fresh字段，不据此声称内部实现已审计。"
+  },
+  "runtime": {
+    "browser": "chromium",
+    "node": "v22.23.3",
+    "sandbox": "bubblewrap",
+    "playwright_lock_version": "1.63.0",
+    "dependency_manifest": ".game-agent/browser/package.json",
+    "dependency_lock": ".game-agent/browser/package-lock.json",
+    "http_origin": "http://127.0.0.1:42253",
+    "http_document_root": null,
+    "build_path_observed": ".game-agent/build",
+    "build_path_is_http_root": "NEEDS_CONTEXT：无工具日志证明两者相同，不能猜定",
+    "entry_source": "index.html",
+    "inner_entry_static_contract": "index.html:118-120无a_bridge时iframe.src=game.html；原文件未改",
+    "requested_entry_url_with_query": null,
+    "os_browser_build_headless_gpu_dpr": null,
+    "outbound_policy": null,
+    "production_requests_zero_proven": false,
+    "full_har_server_log_headers_timing": null,
+    "views": [
+      {"name": "desktop", "width": 1280, "height": 800, "entry_http_status": 200, "gb_404_records": 28, "homepage": "FAIL", "screenshot": "evidence/import-desktop.png", "sha256": "473b37aaa2cc6ffb9cd76c40de51c9cf731a027e325a52156b3e5ce94c541d21", "size": 612835},
+      {"name": "mobile", "width": 390, "height": 844, "entry_http_status": 200, "gb_404_records": 28, "homepage": "FAIL", "screenshot": "evidence/import-mobile.png", "sha256": "a4811995ad1bc66793a8c96fad88f5c2980688a7253297f64e9add67a337c959", "size": 102209, "real_phone_or_touch_proven": false}
+    ],
+    "pageerror_message": "Cannot read properties of undefined (reading 'init')",
+    "loading_error": "Game failed to load due to network problems.",
+    "loading_error_records_per_view": 2,
+    "visible_message_both_screens": "Sorry, game did not load properly. Try again.",
+    "screenshot_freshness": "调用后两截图与调用前同字节；实际读取为失败页。工具未提供截图时间，不把相同哈希独立当成新截图时标。",
+    "real_input_home_start_loop_evidence": "BLOCKED：未到首页；没有真实输入时间线或核心循环证据"
+  },
+  "network_error_records": {
+    "source": "调用后读取evidence/import-browser.json；以下path含原query，两视口均列同一28项集合；只代表错误记录，不代表全量网络请求。所有项记录status=404。",
+    "origin": "http://127.0.0.1:42253",
+    "status": 404,
+    "paths": [
+      "/bundles/1106-bali/game-idle/environment-idle.gb",
+      "/assets/game-idle/mystery-box.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/game-idle/props-start.gb?h=sktwi23ecl4fkv8pp",
+      "/bundles/1106-bali/game-idle/trains-idle.gb",
+      "/bundles/1106-bali/game-basic/environment-basic.gb",
+      "/assets/game-basic/model-dog-catch.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/game-basic/model-dog-movement.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/game-basic/model-guard-catch.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/game-basic/model-guard-movement.gb?h=sktwi23ecl4fkv8pp",
+      "/bundles/1106-bali/game-basic/trains-basic.gb",
+      "/assets/characters-idle/jake-idle.gb?h=sktwi23ecl4fkv8pp&h=sktwi23ecl4fkv8pp",
+      "/assets/characters-basic/jake-game.gb?h=sktwi23ecl4fkv8pp&h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-bigkahuna.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-bouncer.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-daredevil.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-greatwhite.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-hotrod.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-hoverboard.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-lowrider.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-lumberjack.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-monster.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-scoot.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-skullfire.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-starboard.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-sunset.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-superhero.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-teleporter.gb?h=sktwi23ecl4fkv8pp",
+      "/assets/boards/board-windglider.gb?h=sktwi23ecl4fkv8pp"
+    ],
+    "current_desktop_order_1_based": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28],
+    "current_mobile_order_1_based": [1,2,3,4,5,7,8,6,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]
+  },
+  "pre_call_history_capture": {
+    "source_run": "25931b84d439423e98e16f846134fb6a",
+    "report": "evidence/import-browser.json在本次prepare调用前的完整读取及散列",
+    "classification": "历史报告语义快照；不是原5831字节文件副本。平台prepare自动刷新了同名报告，Agent未手动改旧证据。原字节副本须从历史run归档取回，不倒写当前报告。",
+    "origin": "http://127.0.0.1:39139",
+    "passed": false,
+    "browser": "chromium",
+    "views": [{"name":"desktop","width":1280,"height":800,"status":200},{"name":"mobile","width":390,"height":844,"status":200}],
+    "errors_semantics": "调用前完整报告已在本run工具对话读取；此处仅保留摘要：两视口有init错误、多项GB404和network problems加载错误。旧原始报告应以历史归档为准，不通过替换新报告端口重建旧字节/顺序。",
+    "old_report_sha256": "35ee1ab73b19661771d0ad8f47d507926a7d6e28a42cb014a5e1f900484192b9",
+    "old_screenshot_sha256": ["473b37aaa2cc6ffb9cd76c40de51c9cf731a027e325a52156b3e5ce94c541d21", "a4811995ad1bc66793a8c96fad88f5c2980688a7253297f64e9add67a337c959"]
+  },
+  "physical_resource_diagnostics": {
+    "source_gb_files_glob": 47,
+    "build_gb_files_glob": 0,
+    "build_glob": "glob(**/*.gb, /.game-agent/build)返回[]",
+    "sample_source": {"path":"assets/boards/board-bigkahuna.gb","size":6380,"sha256":"4a7a567e06f13a8418a6668d4824110dea9a8328675f3550ad8ebddbf0e44635"},
+    "sample_build_read": "read_file(/.game-agent/build/assets/boards/board-bigkahuna.gb)返回File not found",
+    "build_directory_listings": "assets/boards含16个webp无gb；bundles/1106-bali/game-idle含6个webp无gb",
+    "unknown": "具体静态复制/扩展名策略实现、真实HTTP根及请求映射日志未提供；未确认MIME或query为根因。",
+    "unexpected_research_materials_in_build": ["reference-assets/", "reference-inputs/", "source_import_receipt.json"],
+    "action": "仅只读取证；未复制缺项、编辑白名单、清理build或绕过权限"
+  },
+  "source_identity": {
+    "archive_sha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+    "archive_root": "www.volcanoh5game.com/Subway_Surfers_Bali/",
+    "file_count": 185,
+    "uncompressed_bytes": 38223750,
+    "verification": "本run两页list_reference_archive覆盖185项SHA；inspect_assets默认资源清点加显式62项(47GB和15入口/源码/SDK等)覆盖原185项；人工比对工具值和working_file_map.csv，无独立自动CSV合计测试。get_project_changes调用前后unchanged_count=185、modified=[]、deleted=[]。",
+    "historical_manifest_sha256": "714c0964391026a915f603f3b8fb3d6416a0bc01a35575808f3cf0323882d353",
+    "historical_receipt_sha256": "5065af794bca86560dd3dd079b5cb569e48c4d4e628e8006b577d48612435497",
+    "source_changes": [],
+    "source_deletions": []
+  },
+  "permissions": {
+    "available_reverification": "prepare_project_environment已实际调用一次",
+    "no_exposed_tools": ["validate_imported_project", "prepare_import_browser", "独立HTTP诊断/真实浏览器动作接口", "force-reprepare或cache诊断接口"],
+    "forbidden_tools_not_used": ["run_validation", "prepare_web_runtime"],
+    "untrusted_scripts_executed": false,
+    "manual_game_agent_or_policy_changes": false,
+    "d1_or_publish": false
+  }
+}

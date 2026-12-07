@@ -1,0 +1,69 @@
+{
+  "round": "R6",
+  "attempt": 1,
+  "status": "PASS",
+  "scope": "R6分析工件自检；静态定位不是游戏执行",
+  "checks": [
+    {
+      "name": "52行CSV/JSON逐字段一致、证据等级与运行状态隔离",
+      "status": "PASS",
+      "result": {
+        "rows": 52,
+        "locator_scope": "实际文件SHA、明确JSON pointer和行范围存在性；描述型全文件定位不冒充逐句语义验证"
+      }
+    },
+    {
+      "name": "367历史文件不变、workflow原字节前缀保护",
+      "status": "PASS",
+      "result": {
+        "historical_files": 367,
+        "policy": "workflow仅行政追加；其余逐字SHA不变"
+      }
+    },
+    {
+      "name": "五历史ZIP索引与开工基线、条目总数/客户端未配对",
+      "status": "PASS",
+      "result": {
+        "archives": 5,
+        "entries": 369,
+        "client_pairing": "NEEDS_CONTEXT"
+      }
+    },
+    {
+      "name": "84历史未知逐行来源/SHA保留，23项当前未知与九门禁完整",
+      "status": "PASS",
+      "result": {
+        "historical_unknowns": 84,
+        "current_unknowns": 23,
+        "future_gates": 9,
+        "gates_runtime": "NOT_RUN"
+      }
+    },
+    {
+      "name": "当前attempt静态证据真实命令、原ZIP工具确认与范围一致",
+      "status": "PASS",
+      "result": {
+        "static_checks": 10,
+        "runtime": "BLOCKED"
+      }
+    },
+    {
+      "name": "本次最终五历史ZIP逐件inflate/CRC/SHA/local-central/EOCD回读",
+      "status": "PASS",
+      "result": {
+        "archives": 5,
+        "entries": 369
+      }
+    }
+  ],
+  "full_inputs_status": "PASS",
+  "missing_inputs": [],
+  "runtime": "BLOCKED",
+  "licensing": "NEEDS_CONTEXT",
+  "command": "node scripts/validate-r6-analysis.mjs",
+  "exit_code": 0,
+  "node": "v22.23.3",
+  "time": "2026-11-19T13:20:39.233Z",
+  "npm_status": "NOT_APPLICABLE_ANALYSIS_ONLY",
+  "old_scripts_executed": false
+}

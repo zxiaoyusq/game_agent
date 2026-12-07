@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Breakwater Run · Chroma Current</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./sea.css"></head>
+<body><main id="sea" data-phase="loading">
+  <canvas id="arena" aria-label="Breakwater Run 3D arena"></canvas>
+  <header class="hud"><div class="mast"><h1>Breakwater Run</h1><div class="score"><div class="blue" aria-label="Blue tiles">◆ <b id="blue"></b></div><time id="time" aria-label="Time remaining"></time><div class="red" aria-label="Red tiles"><b id="red"></b> ●</div></div><button id="freeze" aria-label="Pause" title="Pause">Ⅱ</button></div>
+  <div class="balance" aria-label="Painted deck share"><i id="b-share"></i><i id="r-share"></i></div></header>
+  <div class="plates" id="plates" aria-hidden="true"></div>
+  <div id="cue" role="status" aria-live="polite"></div>
+  <div id="launch" hidden><small>TIDE MATCH</small><strong></strong></div>
+  <footer class="console" aria-label="Match controls">
+    <div class="readouts"><label>VITAL <meter min="0" max="100" aria-label="Health" id="health"></meter><output id="hp"></output></label><label>INK <meter min="0" max="100" aria-label="Ink" id="ink"></meter><output id="ammo"></output></label></div>
+    <div class="controls"><div id="move" class="pad" aria-label="Move"><i></i><b>MOVE</b></div><button id="dive" aria-label="Hold to refill on blue paint"><strong>≋</strong>Refill</button><div id="aim" class="pad" aria-label="Aim and spray"><i></i><b>SPRAY</b></div></div>
+  </footer>
+  <dialog id="sheet" aria-labelledby="headline"><div class="series">BREAKWATER RUN / EXHIBITION</div><h2 id="headline"></h2><p id="detail"></p><div id="tally"></div><button id="proceed"></button><a href="./index.html">← Mode Select</a></dialog>
+</main><script type="module" src="./sea.js"></script></body></html>

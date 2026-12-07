@@ -1,0 +1,9 @@
+S char[320500,321950)
+0,'fontSize':0x23,'fontFamily':"Lilita One"})),this["progressLa"+"bel"]=this['addChild'](new _0x406496[("Text")]('0',{'align':"left",'fill':0xffffff,'fontSize':0x23,'fontFamily':"Lilita One"})),this["progressLa"+'bel']['anchor']["set"](0.5),this['progressLa'+"bel"]["position"]["set"](0xdc,-0x2b);
+const _0x5343ee=this['addChildAt'](new _0x49a734['a']("skip-missi"+'on',{'align':'left','fill':0x668ab6,'fontSize':0x1e,'fontFamily':"Lilita One",'anchorY':0.5}),0x1);
+_0x5343ee['x']=-0x10e,_0x5343ee['y']=0x2b;
+const _0x488469=_0x3bcca3['a']["rectColor"]({'w':0xb2,'h':0x34,'color':0x6fb500,'round':0xc}),_0x13d3d5=this['addChildAt'](new _0x1aff21({'base':_0x488469,'labelSize':0x19}),0x1);
+_0x13d3d5["value"]=0x6a4,null===(_0x2f13d3=_0x13d3d5["icon"])||void 0x0===_0x2f13d3||_0x2f13d3["scale"]["set"](0.6),_0x13d3d5["position"]['set'](0x10e-_0x13d3d5["width"]/0x2,0x2b),_0x13d3d5["onTap"]=()=>{const _0x2d1404=_0x3ebb2f;
+_0x1fffb9["user"]['coins']>=_0x13d3d5["value"]?(_0x1fffb9["user"]["coins"]-=_0x13d3d5["value"],this["mission"]['completed']=!0x0,this['mission']["progress"]=this["mission"]['params']['amount'],_0x1fffb9["user"]["progressMi"+"ssion"](this["mission"]['id'],this["mission"]["params"]['amount'],this["mission"]['set'])):(_0x1fffb9["notEnoughC"+"urrency"]['setup'](_0x13d3d5["value"],()=>null,"coins"),_0x1fffb9["notEnoughC"+"urrency"]['open']());
+};
+}["populate"](_0x3fc3a9){const _0x621ab5=_0x9410d8,{id:_0x5e198d,params:_0x2ed99e,hideAmoun

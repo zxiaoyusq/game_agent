@@ -1,0 +1,197 @@
+{
+  "round": "R6",
+  "attempt": 1,
+  "status": "PASS",
+  "scope": "独立分析ZIP字节回读，不是游戏发布/运行",
+  "release": "releases/Subway_Surfers_Bali_88788_R6_full_analysis_handoff.zip",
+  "bytes": 189316,
+  "sha256": "f1a1144ebb05db12192c66f7177eace271036439cbe1725c57d3dc6ab68a176a",
+  "entries": 25,
+  "uncompressed_bytes": 642821,
+  "checks": [
+    "inflate",
+    "CRC32",
+    "SHA256",
+    "local-central",
+    "EOCD",
+    "safe_unique_paths"
+  ],
+  "files": [
+    {
+      "path": "R6_conflicts_and_corrections.md",
+      "size": 6260,
+      "sha256": "4c213f5734343c1b6a8254cfd548d7e7c4162f01d662a936eb8889724094556d",
+      "crc32": 1327101885,
+      "compressed_size": 4049
+    },
+    {
+      "path": "README_FULL_ANALYSIS.md",
+      "size": 17459,
+      "sha256": "0350d1ec198dda7c4d601f015bbdc74fb8a5b4f6fe61412224ef59d672826109",
+      "crc32": 4939360,
+      "compressed_size": 10825
+    },
+    {
+      "path": "dev_handoff_D0_D8.md",
+      "size": 15799,
+      "sha256": "1442005dc7460f70f139e35614d61d2b7b1a029ef1b433761032b9910757a392",
+      "crc32": 3805397836,
+      "compressed_size": 8728
+    },
+    {
+      "path": "evidence/r6/analysis-validation.json",
+      "size": 1936,
+      "sha256": "fa410884edf5cac2fc4ef7c7186211429f5f0d35e2332e87a2c6ad9d48ac0ddb",
+      "crc32": 3805128467,
+      "compressed_size": 990
+    },
+    {
+      "path": "evidence/r6/archive-confirmation.json",
+      "size": 1722,
+      "sha256": "c153e7c0e6a3aa0737faae7bf2fa45cf676859de0b0df8c225dc9ebde8f98a3b",
+      "crc32": 2900999783,
+      "compressed_size": 951
+    },
+    {
+      "path": "evidence/r6/audit-details.json",
+      "size": 84256,
+      "sha256": "d225f263f4a37aacadf7deab9d443dbae5209fd0c1cd27cad66bd81d4eba24c7",
+      "crc32": 490813176,
+      "compressed_size": 12440
+    },
+    {
+      "path": "evidence/r6/baseline.json",
+      "size": 38558,
+      "sha256": "6d94a45502a2b989f938d634a3b4379797aec504735c25f92c7ae91126d7f573",
+      "crc32": 1386677519,
+      "compressed_size": 16957
+    },
+    {
+      "path": "evidence/r6/crosscheck-validation.json",
+      "size": 3234,
+      "sha256": "7a9f076096141a23d25d5b4dae1087eb85939dab43c1434c12709d5b9936c3da",
+      "crc32": 859596540,
+      "compressed_size": 1309
+    },
+    {
+      "path": "evidence/r6/final-crosscheck-execution.json",
+      "size": 3088,
+      "sha256": "8099bed67fedb1d8c2f8fabf0d2a889b8626eb060039f8ab22f87691c46a1c43",
+      "crc32": 3778260656,
+      "compressed_size": 1216
+    },
+    {
+      "path": "evidence/r6/unknowns-crosswalk.json",
+      "size": 53394,
+      "sha256": "f2c8fa52eb5fe52fafcbeff3aa3a0d0b862699c0dc4c3b6ec74e276d963cf292",
+      "crc32": 4237540010,
+      "compressed_size": 12202
+    },
+    {
+      "path": "evidence/r6/workflow-before-R6.md",
+      "size": 15395,
+      "sha256": "c2ad165c0a144d705a16fc17d20c1d56ed74cadb3bf74205e75a9a38f5fbfea4",
+      "crc32": 1281418642,
+      "compressed_size": 7291
+    },
+    {
+      "path": "evidence_coverage_matrix.csv",
+      "size": 36199,
+      "sha256": "c24b2b9f706ef1db53e760226095de1d102b7fd2a744973ba059a2cd24faa996",
+      "crc32": 802581249,
+      "compressed_size": 10470
+    },
+    {
+      "path": "evidence_coverage_matrix.json",
+      "size": 57920,
+      "sha256": "d179d69553439fe676e67465439f3c2e0e7990c5bae8c6eab7e413d6df27527e",
+      "crc32": 4084686478,
+      "compressed_size": 11708
+    },
+    {
+      "path": "prior_artifacts_index.json",
+      "size": 225254,
+      "sha256": "278f4c8880aaedc04c7d7ab42564f0c5e227c2f414e43d617ec1220395b7f5c4",
+      "crc32": 3080567523,
+      "compressed_size": 47157
+    },
+    {
+      "path": "remaining_unknowns.md",
+      "size": 8463,
+      "sha256": "a0a18a34bf67408fc7408c7f5f4b504babe09399cc7520ac952a8d490aa55635",
+      "crc32": 59763987,
+      "compressed_size": 5264
+    },
+    {
+      "path": "scripts/r6-audit.mjs",
+      "size": 8457,
+      "sha256": "264d8e440f13180d9dcd6e745551045b048bcacbf85b39d577f496f8ec51f4a7",
+      "crc32": 4054260405,
+      "compressed_size": 3719
+    },
+    {
+      "path": "scripts/r6-coverage.mjs",
+      "size": 17053,
+      "sha256": "bd7dffc2c7cec511122894d865177a45ddc967c7517c5d448772c9c217afde20",
+      "crc32": 3756161518,
+      "compressed_size": 8822
+    },
+    {
+      "path": "scripts/r6-crosscheck.mjs",
+      "size": 8647,
+      "sha256": "dd5454c3965f9b2ebb552e71a383c93210972e4cde1a5b90b130a00ecf47806f",
+      "crc32": 530929454,
+      "compressed_size": 3793
+    },
+    {
+      "path": "scripts/r6-portable-check.mjs",
+      "size": 1817,
+      "sha256": "26391ad42377d00f7edf4f89a7cbe0ac1782b7bdc9e76be3f20037be0cb159d4",
+      "crc32": 2514242307,
+      "compressed_size": 887
+    },
+    {
+      "path": "scripts/r6-unknowns.mjs",
+      "size": 1578,
+      "sha256": "1ae5f4d9635aa0ba0ae0077ee1ed88f7c7121a2224fd75ebe6e4a573e70d3731",
+      "crc32": 4146949340,
+      "compressed_size": 956
+    },
+    {
+      "path": "scripts/r6-verify.mjs",
+      "size": 6035,
+      "sha256": "5159211ef1c93b1a0220d9430f57fb05fb875ab3952957864c9463e47b84208b",
+      "crc32": 3819673562,
+      "compressed_size": 2907
+    },
+    {
+      "path": "scripts/r6-zip.mjs",
+      "size": 3102,
+      "sha256": "61c8f7f46b118226c3de0fe5173091804ea0d08113cf35b3207789164f09305b",
+      "crc32": 9783815,
+      "compressed_size": 1182
+    },
+    {
+      "path": "scripts/validate-r6-analysis.mjs",
+      "size": 4100,
+      "sha256": "cfbf0157b40e67d78bdd710a68d515898ac81ec3f738801dfe5fc92d82ebbed4",
+      "crc32": 638385797,
+      "compressed_size": 1847
+    },
+    {
+      "path": "workflow/prototype.md",
+      "size": 19017,
+      "sha256": "2af7e2ccdabb25837686c26832922495c62d45213549ad0b5d583640ab2d38f3",
+      "crc32": 3681043826,
+      "compressed_size": 8687
+    },
+    {
+      "path": "evidence/r6/package-manifest.json",
+      "size": 4078,
+      "sha256": "175bf3cbbce0a257e63a48089c37a960963a50f42af42aa1f0805833353295c6",
+      "crc32": 3778607022,
+      "compressed_size": 1637
+    }
+  ],
+  "time": "2026-11-19T13:20:39.318Z"
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "term": "class Track",
+    "status": "未命中"
+  },
+  {
+    "term": "class Roll",
+    "char_offset": 1121632,
+    "byte_offset": 1122067
+  },
+  {
+    "term": "class Sneakers",
+    "char_offset": 1124090,
+    "byte_offset": 1124525
+  },
+  {
+    "term": "class Character_Character",
+    "char_offset": 1135871,
+    "byte_offset": 1136306
+  },
+  {
+    "term": "class SceneLibrary",
+    "status": "未命中"
+  },
+  {
+    "term": "class Library",
+    "status": "未命中"
+  },
+  {
+    "term": "class RenderLayer",
+    "status": "未命中"
+  },
+  {
+    "term": "class Layer",
+    "char_offset": 1499661,
+    "byte_offset": 1500106
+  },
+  {
+    "term": "class RenderSystem",
+    "status": "未命中"
+  },
+  {
+    "term": "class Animation",
+    "char_offset": 699094,
+    "byte_offset": 699106
+  },
+  {
+    "term": "getScene(t",
+    "char_offset": 634169,
+    "byte_offset": 634181
+  },
+  {
+    "term": "hasResourcesForFullGameplay",
+    "char_offset": 1025765,
+    "byte_offset": 1026200
+  },
+  {
+    "term": "function vt(",
+    "char_offset": 643303,
+    "byte_offset": 643315
+  },
+  {
+    "term": "autoSuspend",
+    "char_offset": 1042166,
+    "byte_offset": 1042601
+  },
+  {
+    "term": "delete c[",
+    "status": "未命中"
+  },
+  {
+    "term": "unload:function",
+    "char_offset": 1043062,
+    "byte_offset": 1043497
+  },
+  {
+    "term": "onVisibilityChange",
+    "char_offset": 1487696,
+    "byte_offset": 1488141
+  },
+  {
+    "term": "disableGarbageCollection",
+    "char_offset": 645260,
+    "byte_offset": 645272
+  }
+]

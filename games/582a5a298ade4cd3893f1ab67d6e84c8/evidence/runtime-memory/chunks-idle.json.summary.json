@@ -1,0 +1,160 @@
+{
+  "path": "reference-inputs/data/chunks-idle.json",
+  "root_count": 1,
+  "nodes": 10,
+  "maxDepth": 6,
+  "names": {
+    "intro": 1,
+    "high_tracks3_high_group_place": 2,
+    "bag_place": 1,
+    "Ground": 1,
+    "trains": 1,
+    "train_sub_1_place": 2,
+    "train_start_place": 1,
+    "lightSignal_group_place": 1
+  },
+  "samples": {
+    "intro": {
+      "name": "intro",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "$type": "TransformData"
+        }
+      },
+      "children": [
+        {
+          "name": "high_tracks3_high_group_place",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": -180
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": []
+        },
+        {
+          "name": "bag_place",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": 0.141,
+                "y": 0.604,
+                "z": -18.326
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": []
+        },
+        {
+          "name": "Ground",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": []
+        },
+        {
+          "name": "trains",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": -20,
+                "y": 0,
+                "z": 0
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": [
+            {
+              "name": "train_sub_1_place",
+              "components": {
+                "Transform": {
+                  "position": {
+                    "x": -20,
+                    "y": 0,
+                    "z": -30
+                  },
+                  "$type": "TransformData"
+                }
+              },
+              "children": []
+            },
+            {
+              "name": "train_start_place",
+              "components": {
+                "Transform": {
+                  "position": {
+                    "x": -20,
+                    "y": 0,
+                    "z": -30
+                  },
+                  "$type": "TransformData"
+                }
+              },
+              "children": []
+            },
+            {
+              "name": "train_sub_1_place",
+              "components": {
+                "Transform": {
+                  "position": {
+                    "x": -20,
+                    "y": 0,
+                    "z": 30
+                  },
+                  "$type": "TransformData"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "high_tracks3_high_group_place",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": []
+        },
+        {
+          "name": "lightSignal_group_place",
+          "components": {
+            "Transform": {
+              "position": {
+                "x": 10,
+                "y": 0,
+                "z": 0
+              },
+              "$type": "TransformData"
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  }
+}

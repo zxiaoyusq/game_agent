@@ -1,0 +1,14 @@
+S char[256300,259200)
+rX':0x0,'anchorY':0x0,'fill':0x2f89b7,'wordWrap':!0x0,'wordWrapWidth':_0xbfea1f,'lineHeight':0x14,'params':{'x':0x0}}),this["addChild"](this["labelDesc"]),this["keys"]=new _0xb19a79(_0xbfea1f,0x32),this["addChild"](this["keys"]),this["progressBa"+'r']=new _0x5c6097(_0xbfea1f-0x64,0x22),this["addChild"](this['progressBa'+'r']),this["btnCollect"]=new _0x4a889c['a']({'label':"award-coll"+"ect",'base':_0x3bcca3['a']["rectComp"]({'w':0x16e,'h':0x4c,'image':"box-border"+"-grey.png",'x':0x5,'y':0x6},{'w':0x156,'h':0x32,'color':0x41972a,'round':0xc}),'labelSize':0x1e,'labelFont':"Lilita One",'onTap':()=>{const _0x111d47=_0x7c0b0a;
+this["award"]["collect"](),this['refresh']();
+}}),this['addChild'](this["btnCollect"]),this["resize"](_0x4e401a,_0x3b325e),this["refresh"]();
+}['resize'](_0x356b26,_0x3a948e){const _0x10112f=_0x9410d8;
+_0x356b26&&(this["width"]=_0x356b26),_0x3a948e&&(this["height"]=_0x3a948e),this['bg']['width']=this['width'],this['bg']["height"]=this["height"],this["trophies"]['x']=-this["width"]/0x2+0xa,this["trophies"]['y']=-this["height"]/0x2+0xa,this["labelTitle"]['x']=-this["width"]/0x2+this["trophies"]["width"]+0xa,this["labelTitle"]['y']=-this['height']/0x2+0xa,this["labelDesc"]['x']=this["labelTitle"]['x'],this["labelDesc"]['y']=this["labelTitle"]['y']+this["labelTitle"]['height']+0x5,this["keys"]['x']=this["labelTitle"]['x'],this["keys"]['y']=this["height"]/0x2-this["keys"]["height"]-0xa,this['progressBa'+'r']['x']=this['keys']['x']+0x8,this["progressBa"+'r']['y']=this["keys"]['y']+0x8,this["btnCollect"]['x']=this["labelTitle"]['x']+this['btnCollect']['width']/0x2-0xa,this["btnCollect"]['y']=this['keys']['y']+this["keys"]["height"]/0x2-0x3;
+}["refresh"](){const _0x42f40c=_0x9410d8;
+if(this["award"]["allTiersCo"+"mpleted"]())this["btnCollect"]["visible"]=!0x1,this["progressBa"+'r']["visible"]=!0x1,this["keys"]["visible"]=!0x1,this["labelDesc"]['id']='award-comp'+"leted",this["labelDesc"]['refresh'](),this['trophies']['hideBadge']();
+else{const _0x50c166=this["award"]['getProgres'+'sRatio']();
+this["keys"]["visible"]=!0x0,this['btnCollect']['visible']=0x1===_0x50c166,this["progressBa"+'r']["visible"]=!this['btnCollect']["visible"],this["progressBa"+'r']["ratio"]=_0x50c166,this['keys']["amount"]=this["award"]['getCurrent'+"Reward"](),this["labelDesc"]['id']=this["award"]['id']+"-desc",this["labelDesc"]['options']["params"]={'x':this["award"]["getCurrent"+"Goal"]()},this["labelDesc"]["refresh"](),this["award"]['isReadyToC'+"ollect"]()?this['trophies']["showBadge"]():this["trophies"]["hideBadge"]();
+}this["trophies"]["tier"]=this["award"]["getCurrent"+"Tier"]();
+}}function _0xf86f47(_0x2894e0,_0x1657f9,_0x29cf4a){const _0x2fa4a9=_0x9410d8;
+return _0x1657f9 in _0x2894e0?Object["defineProp"+"erty"](_0x2894e0,_0x1657f9,{'value':_0x29cf4a,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x2894e0[_0x1657f9]=_0x29cf4a,_0x2894e0;
+}class _0x126e7e exten

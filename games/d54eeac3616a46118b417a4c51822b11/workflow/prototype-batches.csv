@@ -1,0 +1,13 @@
+批次,原索引选择器,Texture2D非空计数,Sprite行计数,独立文件计数,阶段状态,生产及复核
+B00-独立加载,game/logo.png,0,0,1,独立候选路径测试通过；尚未换皮,优先校准原加载图；不把参考图用作成品
+B01-角色和对话组件,categoryCandidate=character,10,10,0,内嵌未接入,全身和半身角色保持身份与轮廓；描边圆环多层对齐；人物遮罩另外查引用不交给生图
+B02-庭院装修,categoryCandidate=renovation,20,20,0,内嵌未接入,房屋/喷泉/围栏/桌椅/灌木分别按同部位的四个变体分组；保留地面接触位
+B03-地图场景,categoryCandidate=scene-or-map,6,6,0,内嵌未接入,庭院场景与预览成套；通用 Background 不按名称直接当地图
+B04-UI及功能状态,categoryCandidate=interface,62,61,0,内嵌未接入,资源 HUD/弹窗/按钮/图标/锁定和提示；检查九宫格与遮罩用法；游戏内 Logo 与独立文件分开
+B05-棋子合成链,categoryCandidate=review；game_kettle_/game_mixer_/game_coffe_/game_cake_/game_candy_/game_soda_/game_chest_/game_placeholder_/game_energy_/game_coin_/game_gem_,79,,0,内嵌未接入；逐链核定,对应 Texture 分组数量 9/9/12/12/5/5/15/7/2/2/1；Sprite 按父纹理逐行登记；占位类先确认实际用途
+B06-剧情插画,categoryCandidate=review；dialogs_*,4,,0,内嵌未接入,按剧情画面保留叙事物件和文本留白；开场书与钥匙已目视确认
+B07-粒子候选,categoryCandidate=review；particle_*,4,,0,内嵌未接入；材质引用待确认,mist/circle_shiny/round_small_blurry/ceramics；陶片页九块可见图形不等于已确认九帧
+B08-复核分流队列,categoryCandidate=review 且不属于 B05/B06/B07,32,,0,内嵌未接入或功能保留待定,含棋盘背景/游戏内加载/core_* /对话泡泡/解锁遮罩/引擎 UI/5 个 FredokaOne 字形或效果页；按引用而非名称定案
+B09-引擎与字体,categoryCandidate=engine-support 或 font-support 的非空行,4,0,0,暂保留功能契约并复查引用,DebugFont/LDR_LLL1_0/BayerMatrix/LiberationSans 非空 SDF 页不交由生图重制
+B10-空对象,art-baseline.json 的 emptyTextures,0,0,0,2 个对象保持无像素,resources.assets::9 和 resources.assets::15；不计入生成或换皮分母
+总计,索引为主账；空白 Sprite 数由父纹理关联分桶；B05–B08 合计 109,221,206,1,0 替换通过,221 是写入身份上限非已经确认的游戏可见纹理分母；Sprite 不重复计算 native 写入

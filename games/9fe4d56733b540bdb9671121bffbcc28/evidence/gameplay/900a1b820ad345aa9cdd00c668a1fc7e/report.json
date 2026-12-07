@@ -1,0 +1,33 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "gameSurface": false,
+      "screenshots": [
+        "evidence/gameplay/900a1b820ad345aa9cdd00c668a1fc7e/step-1.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    }
+  ],
+  "entry": "game/index.html"
+}

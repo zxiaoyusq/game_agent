@@ -1,0 +1,20 @@
+{
+  "attempt": 1,
+  "command": "node scripts/validate-r3-analysis.mjs",
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 2860\n",
+  "checks": [
+    {
+      "name": "R1/R2历史与研究输入SHA256保护",
+      "status": "PASS"
+    },
+    {
+      "name": "原JS未改；缺失不伪装完整通过",
+      "status": "PASS"
+    },
+    {
+      "name": "原archive清单与R2配置基线只读",
+      "status": "PASS"
+    }
+  ]
+}

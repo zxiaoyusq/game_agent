@@ -10,7 +10,7 @@ const password = process.env.LOGIN_PASSWORD
 assert(password, '请通过 LOGIN_PASSWORD 提供验收账号密码')
 const output = path.resolve(process.env.OUTPUT_DIR || 'logs/login')
 await fs.mkdir(output, { recursive: true })
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
 const page = await context.newPage()
 const errors = [], unexpectedWrites = [], layouts = []

@@ -1,0 +1,21 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "status": 200,
+      "receivedSha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+      "imageScreenshot": "evidence/art-preview/fbad1039686449f9810ebc0ecc990a51/desktop-image.png",
+      "screenshot": "evidence/art-preview/fbad1039686449f9810ebc0ecc990a51/desktop.png"
+    },
+    {
+      "name": "mobile",
+      "status": 200,
+      "receivedSha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0",
+      "imageScreenshot": "evidence/art-preview/fbad1039686449f9810ebc0ecc990a51/mobile-image.png",
+      "screenshot": "evidence/art-preview/fbad1039686449f9810ebc0ecc990a51/mobile.png"
+    }
+  ],
+  "passed": true,
+  "entry": "game/index.html"
+}

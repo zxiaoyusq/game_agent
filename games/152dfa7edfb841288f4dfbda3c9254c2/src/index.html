@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chroma Current</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./opening.css"><link rel="stylesheet" href="./maritime.css"><link rel="stylesheet" href="./r1.css"></head>
+<body><main id="opening" data-stage="loading">
+  <canvas id="arena" aria-label="Training deck on the sea"></canvas>
+  <div id="player-plate" class="world-plate" aria-hidden="true"><b>Player</b><strong><i></i><span>300</span></strong></div>
+  <div id="target" class="world-plate" aria-hidden="true" hidden><strong><i></i><span></span></strong></div>
+  <p id="cue" role="status" aria-live="polite"></p>
+  <div class="controls" aria-label="Training controls">
+    <div id="move" class="pad" role="group" aria-label="Drag to steer"><i></i></div>
+    <div id="aim" class="pad" role="group" aria-label="Drag to aim and spray"><i></i></div>
+  </div>
+  <button id="dive" type="button" aria-label="Hold to dive" aria-disabled="true"><svg aria-hidden="true" viewBox="0 0 32 25"><path d="M2 5q3-4 7 0t7 0t7 0t7 0M2 12q3-4 7 0t7 0t7 0t7 0M2 19q3-4 7 0t7 0t7 0t7 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <section class="actions" id="actions" aria-label="Training complete" hidden><p>✓ Beacon online</p><a id="next" href="./modes.html">Continue to lobby</a></section>
+  <div id="inactive" hidden></div>
+</main><script type="module" src="./opening.js"></script></body></html>

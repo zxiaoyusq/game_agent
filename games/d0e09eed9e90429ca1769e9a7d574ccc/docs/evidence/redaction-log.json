@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "path": "docs/01-入口与引擎.md",
+      "before_sha256": "adc5cd30bd314a6eddec437f60eb7863a786cd3aea60944efde923b9d6fb6eb2",
+      "after_sha256": "b60f044944d7b85dfaa302fceb86f5887552ab2d3eaad80e0924f4b15752bba0",
+      "reason": "去除旧报告中原宿主广告/分析标识，保留脱敏历史与哈希，不分发真实值"
+    },
+    {
+      "path": "docs/04-宿主与运行验证.md",
+      "before_sha256": "04de5f146cc6109cfdac9da93c8da94967864885b63fa196d7c1c650c2619db4",
+      "after_sha256": "71667338a7f213caa7a3e709c0738709d25af7680f1c73710f6ee30136d0e22d",
+      "reason": "去除旧报告中原宿主广告/分析标识，保留脱敏历史与哈希，不分发真实值"
+    },
+    {
+      "path": "workflow/history/g0-before/docs__01-入口与引擎.md",
+      "before_sha256": "adc5cd30bd314a6eddec437f60eb7863a786cd3aea60944efde923b9d6fb6eb2",
+      "after_sha256": "b60f044944d7b85dfaa302fceb86f5887552ab2d3eaad80e0924f4b15752bba0",
+      "reason": "去除旧报告中原宿主广告/分析标识，保留脱敏历史与哈希，不分发真实值"
+    },
+    {
+      "path": "workflow/history/g0-before/docs__04-宿主与运行验证.md",
+      "before_sha256": "04de5f146cc6109cfdac9da93c8da94967864885b63fa196d7c1c650c2619db4",
+      "after_sha256": "71667338a7f213caa7a3e709c0738709d25af7680f1c73710f6ee30136d0e22d",
+      "reason": "去除旧报告中原宿主广告/分析标识，保留脱敏历史与哈希，不分发真实值"
+    }
+  ],
+  "boundary": "不包含原始标识值；完整原脚本/资产、玩家存档、网络体与研究副本排除交付"
+}

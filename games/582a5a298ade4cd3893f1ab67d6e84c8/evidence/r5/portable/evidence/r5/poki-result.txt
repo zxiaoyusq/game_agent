@@ -1,0 +1,17 @@
+P UTF16 char[215700,216066) 来源 reference-inputs/poki-sdk-core-v2.234.2.js；仅分号换行，非AST
+   })()
+})();
+
+window.addEventListener('message', (e)=>{
+	if (e && e.data) {
+		if (e.data === 'rewardSuccess') {
+			window.rewardResult(true)
+		} else if (e.data === 'rewardDismissed') {
+			window.rewardResult(false)
+		} else if (e.data === 'rewardFailed'){
+			showMessage('Failed to get the reward, please try again later.');
+
+			window.rewardResult(false)
+		}
+	}
+});

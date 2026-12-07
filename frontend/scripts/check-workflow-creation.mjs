@@ -9,7 +9,7 @@ const output = path.resolve(process.env.OUTPUT_DIR || 'logs/creation-redesign')
 await fs.mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   headless: true,
-  args: ['--no-sandbox'],
+  args: ['--no-sandbox', '--no-proxy-server'],
 })
 const page = await browser.newPage({
   viewport: { width: 1440, height: 1050 },

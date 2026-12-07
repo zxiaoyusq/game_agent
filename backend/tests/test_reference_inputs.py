@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from app.services.workflow import reference_inputs
+from app.services.workflow import reference_inputs, upload_quota
 
 
 class ReferenceInputTests(unittest.IsolatedAsyncioTestCase):
@@ -123,7 +123,7 @@ class ReferenceInputTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(reference_inputs, "MAX_UPLOAD_BYTES", 4), self.assertRaisesRegex(ValueError, "64MB"):
             await self.upload("large.txt", b"12345")
         self.assertEqual(self.uploaded_files(), [])
-        with patch.object(reference_inputs, "MAX_CLIENT_BYTES", 5):
+        with patch.object(upload_quota, "MAX_CLIENT_BYTES", 5):
             first = await self.upload("small.txt", b"12345")
             again = await self.upload("small.txt", b"12345", request_id="same-content-new-request")
             self.assertEqual(first["reference_path"], again["reference_path"])

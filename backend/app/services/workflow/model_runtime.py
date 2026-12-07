@@ -6,6 +6,7 @@ from langchain_core.callbacks import BaseCallbackHandler
 
 from app import config
 from app.providers import get_chat_model
+from app.services import art_image
 from app.services.workflow.codex_model import inspect_runtime as inspect_codex_runtime
 
 DEFAULT_MODEL = "gpt-6.1-sol"
@@ -26,10 +27,9 @@ def validate_selection(provider: str, model_id: str) -> dict:
 
 def capabilities() -> dict:
     """区分已接入工具与已配置服务，不把工具名称当作外部调用成功。"""
-    image_ready = (bool(config.IMAGE_API_BASE_URL and config.IMAGE_API_KEY) if config.IMAGE_PROVIDER == "openai"
-                   else bool(config.AZURE_IMAGE_ENDPOINT and config.AZURE_IMAGE_API_KEY) if config.IMAGE_PROVIDER == "azure" else False)
+    image_service = art_image.model_catalog()
     return {"reference_archives": True, "web_validation": True, "publishing": True,
-            "image_generation": image_ready}
+            "image_generation": image_service["configured"], "image_service": image_service}
 
 
 async def inspect_runtime(provider: str = "api-key", model_id: str = DEFAULT_MODEL) -> dict:
@@ -96,8 +96,8 @@ class ModelEvents(BaseCallbackHandler):
         })
 
 
-def create_api_model(model_id: str, emit: Callable):
-    """复用工程已有provider工厂，每次运行单独绑定事件回调，避免缓存串写日志。"""
+def create_api_model(model_id: str, emit: Callable | None = None):
+    """共用项目选择的 API 协议；有运行记录时单独绑定回调，路由推理也沿用同一身份。"""
     validate_selection("api-key", model_id)
     spec = config.LLM_MODEL_INDEX[model_id]
     # 生成完整规格或代码文件可能耗时数分钟，后台任务可取消，避免四分钟读超时重复计费请求。
@@ -109,4 +109,4 @@ def create_api_model(model_id: str, emit: Callable):
         if api == "responses":
             options.update(store=False, use_previous_response_id=False, include=("reasoning.encrypted_content",))
     model = get_chat_model(model_id, **options)
-    return model.model_copy(update={"callbacks": [ModelEvents(model_id, emit)]})
+    return model.model_copy(update={"callbacks": [ModelEvents(model_id, emit)]}) if emit else model

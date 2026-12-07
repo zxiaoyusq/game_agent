@@ -3,6 +3,8 @@ import { computed, onMounted } from 'vue'
 import { KB_MODULES, ensureKbLoaded, kbStore } from '../data/knowledgeBase.js'
 import { loadProducedGames, producedGames } from '../data/producedGames.js'
 import UserMenu from '../components/UserMenu.vue'
+import StudioIcon from '../components/StudioIcon.vue'
+import { auth } from '../data/auth.js'
 import { workflowSteps } from '../data/gameWorkflow.js'
 
 const emit = defineEmits(['navigate'])
@@ -53,15 +55,17 @@ function openKnowledge() {
           <div class="stat-num">{{ workflowSteps.length }}</div>
           <div class="stat-label">研发阶段</div>
         </div>
-        <div class="divider"></div>
         <div class="stat">
           <div class="stat-num">{{ KB_MODULES.length }}</div>
           <div class="stat-label">知识库</div>
         </div>
-        <div class="divider"></div>
-        <button class="stat game-entry" aria-label="产出游戏，选择并运行游戏" @click="emit('navigate', 'produced-games')">
+        <button class="stat stat-entry game-entry" aria-label="产出游戏，选择并运行游戏" @click="emit('navigate', 'produced-games')">
           <div class="stat-num">{{ producedGames.loaded ? producedGames.items.length : '—' }}</div>
           <div class="stat-label">产出游戏 <span aria-hidden="true">↗</span></div>
+        </button>
+        <button class="stat stat-entry" @click="emit('navigate', 'game-reports')">
+          <span class="stat-num"><StudioIcon name="activity" size="44" /></span>
+          <span class="stat-label">数据看板 <span aria-hidden="true">↗</span></span>
         </button>
       </div>
     </section>
@@ -112,6 +116,15 @@ function openKnowledge() {
         </div>
         <div class="kb-arrow">→</div>
       </div>
+      <button v-if="auth.user?.role === 'admin'" type="button" class="kb-card monitor-entry"
+              @click="emit('navigate', 'mcp-monitor')">
+        <span class="kb-icon"><StudioIcon name="activity" :size="32" /></span>
+        <span class="kb-info">
+          <span class="kb-name">MCP 监控</span>
+          <span class="kb-desc">查看客户端调用、接口目录与服务连通情况</span>
+        </span>
+        <span class="kb-arrow" aria-hidden="true">→</span>
+      </button>
     </section>
 
     <!-- 工作流图示 -->
@@ -142,10 +155,10 @@ function openKnowledge() {
 </template>
 
 <style scoped>
-.game-entry { background: transparent; border: 0; padding: 8px 12px; margin: -8px -12px; border-radius: var(--radius-sm); cursor: pointer; }
-.game-entry:hover { background: var(--accent-blue-dim); }
-.game-entry:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 4px; }
-.game-entry .stat-label { color: var(--accent-blue); }
+.stat-entry { border-radius: var(--radius-sm); }
+.stat-entry:hover { background: var(--accent-blue-dim); }
+.stat-entry:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: -2px; }
+.stat-entry .stat-label { color: var(--accent-blue); }
 .production-section { padding-bottom: 0 !important; }
 .production-entry { display: flex; align-items: center; justify-content: space-between; gap: 28px; width: 100%; padding: 36px; text-align: left; background: #e8edff; border: 2px solid #1a1816; border-radius: 12px; box-shadow: 5px 5px 0 #1a1816; }
 .production-entry:hover { transform: translateY(-3px); background: #e0e7ff; }
@@ -281,37 +294,55 @@ function openKnowledge() {
 }
 
 .hero-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 32px;
-  padding: 16px 32px;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 468px);
+  padding: 8px 10px;
   background: var(--bg-card);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: 4px 4px 0 var(--shadow-dark);
 }
 
+.stat {
+  position: relative;
+  display: grid;
+  grid-template-rows: 52px auto;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 8px 3px;
+}
+
+.stat + .stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 32px;
+  background: var(--border-color);
+  transform: translateY(-50%);
+}
+
 .stat-num {
+  display: grid;
+  place-items: center;
   font-size: 52px;
   font-weight: 900;
   color: var(--accent-blue);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 .stat-label {
-  margin-top: 8px;
   font-size: 11px;
   color: var(--text-tertiary);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
   font-weight: 600;
-}
-
-.divider {
-  width: 1px;
-  height: 32px;
-  background: var(--border-color);
 }
 
 /* Section */
@@ -444,6 +475,13 @@ function openKnowledge() {
   color: var(--accent-cyan);
 }
 
+.monitor-entry { width: 100%; margin-top: 14px; text-align: left; letter-spacing: normal; }
+.monitor-entry .kb-icon { color: #245bc2; background: #ecf2ff; border-color: #becff1; }
+.monitor-entry .kb-info > span { display: block; }
+.monitor-entry:hover { border-color: var(--accent-blue); box-shadow: 4px 4px 0 var(--shadow-blue); }
+.monitor-entry:hover .kb-arrow { color: var(--accent-blue); }
+.monitor-entry:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
+
 /* Workflow */
 .workflow {
   display: flex;
@@ -534,11 +572,10 @@ function openKnowledge() {
   .brand-sub { font-size: 10px; }
   .topbar-right { flex-shrink: 0; }
   .hero { padding: 28px 20px; }
-  .hero-stats { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr); width: 100%; gap: 10px; padding: 16px 12px; }
-  .stat { min-width: 0; }
-  .game-entry { margin: 0; padding: 0; }
+  .hero-stats { padding: 8px 3px; }
+  .stat { grid-template-rows: 38px auto; gap: 6px; padding: 7px 2px; }
   .stat-num { font-size: 38px; }
-  .stat-label { white-space: nowrap; letter-spacing: 0; }
+  .stat-num svg { width: 34px; height: 34px; }
   .section { padding: 32px 20px; }
   .section-title { font-size: 24px; }
   .production-entry { padding: 22px; }

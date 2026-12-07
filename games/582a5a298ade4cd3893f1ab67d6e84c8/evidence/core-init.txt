@@ -1,0 +1,108 @@
+                }
+                return e.prototype.init = function(e) {
+                    if (void 0 === e && (e = {}), "undefined" != typeof window) {
+                        var t = e.onReady,
+                            i = void 0 === t ? null : t,
+                            n = e.onAdblocked,
+                            r = void 0 === n ? null : n;
+                        return this.initOptions = e, i && this.registerHandler("onReady", i), r && this.registerHandler("onAdblocked", r), this.isInitialized ? console.error("Poki SDK has already been initialized") : (this.initializingPromise || (this.initializingPromise = this.lazyLoadInit()), this.initializingPromise)
+                    }
+                }, e.prototype.lazyLoadInit = function() {
+                    var t = this,
+                        i = this.initOptions,
+                        a = i.debug,
+                        s = void 0 !== a && a,
+                        d = i.prebid,
+                        A = void 0 === d ? {} : d,
+                        c = i.a9,
+                        p = void 0 === c ? {} : c,
+                        u = i.volume,
+                        h = void 0 === u ? 1 : u,
+                        m = i.waterfallRetries,
+                        g = i.wrapper,
+                        v = void 0 === g ? document.body : g,
+                        f = parseInt(_("site_id"), 10) || 0;
+                    this.isBot = "1" === _("bot") || {
+                        
+                    }, this.setupDefaultEvents(), dt.setupDefaultEvents(), e.GetIsPokiIFrame() && _e(), setTimeout(w.trackSavegames, 1e4);
+                    var b = $e({}, l),
+                        y = Ge;
+                    r.debug && (y = function() {
+                        return Promise.resolve()
+                    });
+                    var k = Ne,
+                        I = _("ccpaApplies"),
+                        x = this.initOptions.country || _("country"),
+                        C = void 0 !== this.initOptions.isCCPA ? this.initOptions.isCCPA : "" !== I ? "1" === I : void 0;
+                    x && void 0 !== C && (k = function() {
+                        return Promise.resolve({
+                            ISO: x,
+                            ccpaApplies: C
+                        })
+                    });
+                    var T = !1;
+                    x && ($(A, x), T = !0), window.addEventListener("resize", this.resize.bind(this), !1), window.addEventListener("message", this.onMessage.bind(this), !1), this.debugIsOverwritten || this.setDebug(r.debug || s), this.debugTouchOverlayController && (S() || E()) && Ze();
+                    var B = [y(), k()],
+                        P = et([], B, !0);
+                    this.isBot || P.push(Le(""));
+                    var D = function(e, i, a) {
+                        if (void 0 === a && (a = !0), t.country = x || (null == i ? void 0 : i.ISO) || "zz", t.isCCPA = void 0 === C ? (null == i ? void 0 : i.ccpaApplies) || !1 : C, e) {
+                            tt.gameId || (tt.gameId = e.gameId);
+                            [""].includes(tt.gameId) && (S() || E()) && Ze(), b.adTiming = e.adTiming, b.customCriteria = $e($e({}, b.customCriteria), {
+                                p4d_game_id: tt.gameId
+                            })
+                        }
+                        Be(t.country) && !r.debug && (ie(), console.debug("GDPR - waiting for __tcfapi callback"), window.__tcfapi("ping", 2, (function() {
+                            console.debug("GDPR - __tcfapi callback received"), t.installedTCFv2 = !0, a && o.dispatchEvent(n.ready)
+                        })), setTimeout((function() {
+                            t.installedTCFv2 || (console.error("GDPR - No __tcfapi callback after 2s, verify implementation!"), a && o.dispatchEvent(n.ready))
+                        }), 2e3)), t.isCCPA && !r.debug && (ne(), console.debug("USPrivacy - waiting for __uspapi callback"), window.__uspapi("uspPing", 1, (function() {
+                            console.debug("USPrivacy - __uspapi callback received"), t.installedUSP = !0, a && o.dispatchEvent(n.ready)
+                        })), setTimeout((function() {
+                            t.installedUSP || (console.error("USPrivacy - No __uspapi callback after 2s, verify implementation!"), a && o.dispatchEvent(n.ready))
+                        }), 2e3))
+                    };
+                    return Promise.all(P).catch((function() {
+                        Promise.all(B).then((function(e) {
+                            var t = e[0],
+                                i = e[1];
+                            D(t, i, !1)
+                        })), o.dispatchEvent(n.adblocked)
+                    })).then((function(e) {
+                        if (void 0 !== e) {
+                            var i = e[0],
+                                a = e[1];
+                            D(i, a), T || $(A, t.country), r.debug && (b.adTiming.startAdsAfter = 0), t.enableSettings(b), t.playerSkin = new we({
+                                wrapper: v
+                            }), t.ima = new Re(h), t.playerSkin.setupEvents(t), t.startStartAdsAfterTimerOnInit && t.adTimings.startStartAdsAfterTimer(), t.waterfall = new oe(t.ima, {
+                                timing: t.adTimings,
+                                totalRetries: m,
+                                siteID: f,
+                                country: t.country
+                            }), t.IGD.setupSlotRenderEndedListener();
+                            var s = Be(t.country);
+                            te(p, t.country, s), t.isInitialized = !0, t.isCCPA || s || o.dispatchEvent(n.ready), r.debug && o.dispatchEvent(n.ready)
+                        }
+                    }))
+                }, e.prototype.requestAd = function(e) {
+                    void 0 === e && (e = {});
+                    var t = e.autoStart,
+                        i = void 0 === t || t,
+                        a = e.onFinish,
+                        d = void 0 === a ? null : a,
+                        A = e.onStart,
+                        c = void 0 === A ? null : A,
+                        l = e.position,
+                        p = void 0 === l ? null : l;
+                    if (this.autoStartOnReady = !1 !== i, d && this.registerHandler("onFinish", d), c && this.registerHandler("onStart", c), this.forceDisableCommercialBreak && [n.ads.position.midroll, n.ads.position.preroll].includes(p)) d && d();
+                    else if (this.isBot) d && d({});
+                    else {
+                        if (!this.sdkBooted) return o.dispatchEvent(n.ads.error, {
+                            message: "Requesting ad on unbooted SDK"
+                        }), void this.sdkNotBootedButCalled();
+                        else if (!S() && !E() || p === n.ads.position.rewarded)
+                            if (null !== p && s(p, n.ads.position))
+                                if (!Be(this.country) || this.installedTCFv2 || r.debug)
+                                    if (!this.isCCPA || this.installedUSP)
+                                       if (this.adReady) o.dispatchEvent(n.ads.ready);
+   

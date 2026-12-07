@@ -1,0 +1,138 @@
+[
+  {
+    "id": "just-hall",
+    "product_id": "just",
+    "source_id": "just-archive",
+    "kind": "原包本地运行截图",
+    "image_url": null,
+    "local_path": "evidence/just-ludo-hall.png",
+    "inspected": true,
+    "width": 390,
+    "height": 720,
+    "observations": [
+      "原包在 390 × 720 竖屏下显示吉祥物、JUST LUDO 字标、横滑大模式牌和底部宝箱。保留手指横滑和四个模式位置，重画牌面、描边与主次亮度。"
+    ],
+    "limitations": [
+      "本地离线预览的用户头像为占位图"
+    ]
+  },
+  {
+    "id": "just-board",
+    "product_id": "just",
+    "source_id": "just-archive",
+    "kind": "原包本地运行截图",
+    "image_url": null,
+    "local_path": "evidence/just-ludo-board.png",
+    "inspected": true,
+    "width": 390,
+    "height": 720,
+    "observations": [
+      "本地运行路径为大厅横滑到 Local，选择 4P，再点 Play。上下各两席，当前骰子与玩家座位相连。橙色桌沿包住十字棋道，四个出生区里各有四枚棋子。"
+    ],
+    "limitations": [
+      "本地离线预览的用户头像为占位图"
+    ]
+  },
+  {
+    "id": "king-board",
+    "product_id": "king",
+    "source_id": "king-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/UlVbsea-TB3nxYkWLamil6FjjC6rjVEiczSvw2Erm_7JJ7qlHHcVy_5yPW2UbCiN4krvdi8YufUatI5hD3PF=s1280",
+    "local_path": "evidence/king-board.png",
+    "inspected": true,
+    "width": 1280,
+    "height": 720,
+    "observations": [
+      "四个高饱和棋区围着浅色十字棋道，安全格有星标。棋子带独立轮廓，玩家席和活动骰位围在盘外。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  },
+  {
+    "id": "king-ui",
+    "product_id": "king",
+    "source_id": "king-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/juQYFe1-7Eds53L7jzmJZnKFmpIGAI3BGK6HLjdaNjmi6gKQmUgCBem6u2eY600kVo4QzoxmRpV9_YyNL7f41g=s1280",
+    "local_path": "evidence/king-ui.jpg",
+    "inspected": true,
+    "width": 720,
+    "height": 1280,
+    "observations": [
+      "蓝色大厅把四个主模式做成黄边图文按钮。每个按钮用一张小图解释操作。Just Ludo 可以让每张横滑牌也有这种辨识度。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  },
+  {
+    "id": "yalla-board",
+    "product_id": "yalla",
+    "source_id": "yalla-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/rCYT6-pbLXlcMhTYXuMDwbk69Up52VL1CwFo-ylyn26e7qkHLVMi8ylLemPw2P-laT2yzH0X1y2srdNvKfTYpA0=s1280",
+    "local_path": "evidence/yalla-board.png",
+    "inspected": true,
+    "width": 1080,
+    "height": 608,
+    "observations": [
+      "开发者宣传图里有四色对局、底部双头像和对话气泡。可观察棋盘和玩家席的分区，屏外角色和横幅属于宣传构图。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  },
+  {
+    "id": "yalla-ui",
+    "product_id": "yalla",
+    "source_id": "yalla-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/Bu8B5Uj9kedfp31-v6cv17DexjiwVS6FxMwHIOpzVtV69xKHvWrClA43pxiabLjrVhqmPDc7VoCYwKF5_RAtXQ=s1280",
+    "local_path": "evidence/yalla-ui.png",
+    "inspected": true,
+    "width": 1080,
+    "height": 608,
+    "observations": [
+      "模式宣传图露出 Jungle Ludo 和 Snakes & Ladders 两张卡，每张都有独立主图和短标题。可参考卡牌的图文层次。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  },
+  {
+    "id": "naija-board",
+    "product_id": "naija",
+    "source_id": "naija-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/64lOfMqhviBb8CFgicgHDyclsNp_lQh6P_5sD_aqILuD_reQQu9hYzz7JlT4bDMIF9lWLg7u_jr4Xn5e-lSu0YA=s1280",
+    "local_path": "evidence/naija-board.png",
+    "inspected": true,
+    "width": 770,
+    "height": 1280,
+    "observations": [
+      "木纹外框包着四方棋盘，白格上的深色箭头很醒目。中央双骰和盘内头像都属于该图画面。本案沿用 Just Ludo 的骰位与座位。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  },
+  {
+    "id": "naija-ui",
+    "product_id": "naija",
+    "source_id": "naija-store",
+    "kind": "开发者商店展示图",
+    "image_url": "https://play-lh.googleusercontent.com/u-6mrlCiNyWE-FUodxYzOK_bm9q4nxLdrXohXrTC5UQLSFQjoeet-JTF18Om5Frwj2RFoQIOu95N-MEwe2XQWA=s1280",
+    "local_path": "evidence/naija-ui.png",
+    "inspected": true,
+    "width": 770,
+    "height": 1280,
+    "observations": [
+      "Start 弹窗在暖色底上纵向放三枚大按钮，关闭键单独放在右上。可借鉴大触区和简短动词，用来改善原包模式选择弹窗。"
+    ],
+    "limitations": [
+      "商店展示画面，未做该竞品的真机动态测量"
+    ]
+  }
+]

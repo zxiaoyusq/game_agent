@@ -1,0 +1,859 @@
+{
+  "description": "74 image files (61 WebP, 13 PNG) from Subway Surfers Bali 88788 with texture/material owner mapping.",
+  "sourceZipSha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+  "evidenceZipSha256": "421bccf3befe027b48a64031b320e17d683085cceb4428a81aa7229d0538395b",
+  "totalImages": 74,
+  "totalSourceBytes": 766518,
+  "totalZipBytes": 765451,
+  "duplicates": [
+    {
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "files": [
+        "assets/characters-idle/yutani-tex--2x.webp",
+        "assets/characters-idle/yutani-tex-1--2x.webp",
+        "assets/characters-idle/yutani-tex-2--2x.webp"
+      ],
+      "note": "All three yutani texture slots are identical (8604B each). Single outfit with no variants."
+    },
+    {
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "files": [
+        "bundles/1106-bali/game-idle/trains-tex--2x.webp",
+        "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp"
+      ],
+      "note": "Hash-named variant is cache-busted duplicate of base trains texture"
+    },
+    {
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "files": [
+        "bundles/1106-bali/game-idle/train-start.webp",
+        "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp"
+      ],
+      "note": "Hash-named variant is cache-busted duplicate of train-start texture"
+    },
+    {
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "files": [
+        "bundles/1106-bali/game-idle/environment-tex--2x.webp",
+        "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp"
+      ],
+      "note": "Hash-named variant is cache-busted duplicate of environment texture"
+    }
+  ],
+  "images": [
+    {
+      "path": "assets/ui/ui.webp",
+      "format": "webp",
+      "sha256": "58552fcdfd4f42a2b6c262afda6e52418d483efbadb65a27c6bba055ea6aa869",
+      "sourceBytes": 250104,
+      "sourceZipBytes": 249516,
+      "ownerCategory": "ui-atlas",
+      "materialOwner": "Main UI sprite atlas; paired with ui.webp.json (27945B atlas descriptor) for all HUD, shop, menu, button sprites",
+      "textureSlot": "sprite-atlas",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/effects-tex--2x.webp",
+      "format": "webp",
+      "sha256": "29aac6a78d3a4107fb6974f71b7c35bd457db292eaedabaa6a9c07f8aabd31c7",
+      "sourceBytes": 656,
+      "sourceZipBytes": 661,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Game effects material: particle glow, pickup sparkle, coin trail. Used by basic-mode rendering.",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/waterfall--2x.webp",
+      "format": "webp",
+      "sha256": "a8c68d7be448eb317952d709873130e4fd367415cf4f3fb2cd2dc38b0f183f27",
+      "sourceBytes": 296,
+      "sourceZipBytes": 301,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Waterfall effect texture for Bali theme water feature decoration",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/ocean--2x.webp",
+      "format": "webp",
+      "sha256": "f7ba7b412bb17a9c9589495e87bfbb6646f9a3d6cae2b6f96f363db4472aacf3",
+      "sourceBytes": 2928,
+      "sourceZipBytes": 2933,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Ocean surface texture for Bali theme water planes",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/spray-splash--2x.webp",
+      "format": "webp",
+      "sha256": "d2137eaf2912fde30e139b135cc0e0ba2bbb714815189bf4b5b4a1ce9bd9da33",
+      "sourceBytes": 1976,
+      "sourceZipBytes": 1981,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Spray/splash particle texture for water interaction effects",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/halo--2x.webp",
+      "format": "webp",
+      "sha256": "415ccf8460e406de09a6a2b3ac36862bfaef6bc85909219926ed330c4151f722",
+      "sourceBytes": 1014,
+      "sourceZipBytes": 1019,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Halo/glow effect texture for pickup highlighting and power-up activation",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/enemies--2x.webp",
+      "format": "webp",
+      "sha256": "930f390299b2ad932adf934628293662880a5196e237b36f34089c61fd8291ea",
+      "sourceBytes": 10926,
+      "sourceZipBytes": 10931,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Guard/dog chase mode combined sprite texture for enemy indicators",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/atlanta-scroll--2x.webp",
+      "format": "webp",
+      "sha256": "12a3e4f7d8fc1174934c2cbb9399b1818351c7eae4173f3843223c3336523994",
+      "sourceBytes": 2096,
+      "sourceZipBytes": 1996,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Scrolling background/horizon texture used across all themes (legacy Atlanta name)",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/shadow--2x.webp",
+      "format": "webp",
+      "sha256": "7c83dd425f6c889df74b1b349822a20ce395605c2f936dd8ff55eba262c6a2e6",
+      "sourceBytes": 8522,
+      "sourceZipBytes": 8469,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Character/object drop shadow texture projected onto ground plane",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-basic/jetpack-smoke--2x.webp",
+      "format": "webp",
+      "sha256": "6afc177fb6ff14791aae063e4cbba97616963e6efc1c65c488ddf8a53d64a07f",
+      "sourceBytes": 23056,
+      "sourceZipBytes": 23041,
+      "ownerCategory": "effect-texture",
+      "materialOwner": "Jetpack smoke trail particle texture for jetpack power-up effect",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-09-fresh.png",
+      "format": "png",
+      "sha256": "d494f957209dd4581716da42a734434032c1f9672e22188863a74cb41cf02db5",
+      "sourceBytes": 1470,
+      "sourceZipBytes": 1475,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Fresh (character slot 9)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-friend.png",
+      "format": "png",
+      "sha256": "b36290792d0d2fb6f005c1d6cd2a0468d066c53c057707aa3e69548dc0735fc5",
+      "sourceBytes": 336,
+      "sourceZipBytes": 341,
+      "ownerCategory": "icon",
+      "materialOwner": "Friend invite placeholder icon for character selection UI",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-11-tricky.png",
+      "format": "png",
+      "sha256": "2eda24e95d04e6dc0ae98d7ec9ec5a232108e082c503fe043433e7e9fc1e43e4",
+      "sourceBytes": 1794,
+      "sourceZipBytes": 1799,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Tricky (character slot 11)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-08-spike.png",
+      "format": "png",
+      "sha256": "020f623601ef6cc5da5f6c28678d2789fc41b230fa2e3209a3cba834f69b6bb1",
+      "sourceBytes": 1532,
+      "sourceZipBytes": 1537,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Spike (character slot 8)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-01-tagbot.png",
+      "format": "png",
+      "sha256": "175ef9969bd3e9c2977facefba8ee05786231635a62155b86e1bc33930d7c0e0",
+      "sourceBytes": 1478,
+      "sourceZipBytes": 1483,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Tagbot (character slot 1)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-00-brody.png",
+      "format": "png",
+      "sha256": "bcdf277643c62593adcc444151b1d89d1b558fa5f58788ea08bcb9c4d6a5267e",
+      "sourceBytes": 1460,
+      "sourceZipBytes": 1465,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Brody (character slot 0, default character)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-04-lucy.png",
+      "format": "png",
+      "sha256": "87cb4ec2e0e4d38df9079df1bef2071f6523c1768126c5127accc70e345ddb2b",
+      "sourceBytes": 1760,
+      "sourceZipBytes": 1765,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Lucy (character slot 4)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/app-icon-144.png",
+      "format": "png",
+      "sha256": "95e6e03126babd785a270813b7ad63e3dde3336daac31efdb219d4ea59eb32c7",
+      "sourceBytes": 3338,
+      "sourceZipBytes": 3343,
+      "ownerCategory": "icon",
+      "materialOwner": "Application icon 144×144px for PWA/homescreen",
+      "textureSlot": "app-icon",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-07-yutani.png",
+      "format": "png",
+      "sha256": "ad39a7cc3ba3c1219eff4e6a8600ace9b80dcab49f36d79acfae301fbf12574e",
+      "sourceBytes": 1292,
+      "sourceZipBytes": 1297,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Yutani (character slot 7)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-03-ninja.png",
+      "format": "png",
+      "sha256": "88d209ceb340f1cbc70a92e09abe6a628030d66cc52851efbcdf78f08110ea8b",
+      "sourceBytes": 1118,
+      "sourceZipBytes": 1123,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Ninja (character slot 3)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-05-king.png",
+      "format": "png",
+      "sha256": "678d92cd17b6a3fd4206e4ff087a3843b8acf60849e26b9def56f0549b5cf1bb",
+      "sourceBytes": 1514,
+      "sourceZipBytes": 1519,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: King (character slot 5)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/images/icon-02-tasha.png",
+      "format": "png",
+      "sha256": "74a015f076fb24f1f0bcf8beaaa8534218521277ca77a99e9698a6c76f251646",
+      "sourceBytes": 1680,
+      "sourceZipBytes": 1685,
+      "ownerCategory": "icon",
+      "materialOwner": "Character selection icon: Tasha (character slot 2)",
+      "textureSlot": "ui-sprite",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/king-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "763638bdadd12fbd7be904cc202b4ff0c2d5ec4f8260ebf57ed7b834434e827d",
+      "sourceBytes": 10164,
+      "sourceZipBytes": 10169,
+      "ownerCategory": "character-texture",
+      "materialOwner": "King character outfit variant 1 texture; used by king-idle.gb and king-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/ninja-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "7364b75634de13cd3dd4743feec5a4cea7f1e8e6374c7133383c4cd96b63a503",
+      "sourceBytes": 8826,
+      "sourceZipBytes": 8831,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Ninja character outfit variant 2 texture; used by ninja-idle.gb and ninja-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/yutani-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "sourceBytes": 8604,
+      "sourceZipBytes": 8609,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Yutani character outfit variant 1 texture; used by yutani-idle.gb and yutani-game.gb. All 3 yutani texture slots are identical SHA.",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tasha-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "0e6a0cedcd79b6e5686ca0458a20ea888d97bd7da2a9b4b8625b69469282a860",
+      "sourceBytes": 12922,
+      "sourceZipBytes": 12927,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tasha character outfit variant 1 texture; used by tasha-idle.gb and tasha-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/jake-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "f82dca813b1f7c5845a39b7eecc657c3a9f51d330c3c46622a978841c1339367",
+      "sourceBytes": 12822,
+      "sourceZipBytes": 12827,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Jake character outfit variant 1 texture; used by jake-idle.gb and jake-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/lucy-tex--2x.webp",
+      "format": "webp",
+      "sha256": "d1caea8da7723554ebedd4be8dfcc37b2295c9393c99286aa219ffc0d6358716",
+      "sourceBytes": 10184,
+      "sourceZipBytes": 10189,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Lucy character base/default texture; used by lucy-idle.gb and lucy-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/brody-tex--2x.webp",
+      "format": "webp",
+      "sha256": "267c9c0545a4d6445cefc3a9c57c05bccddeb70bb1390397435cf43a24f79637",
+      "sourceBytes": 11316,
+      "sourceZipBytes": 11321,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Brody character base/default texture; used by brody-idle.gb and brody-game.gb material slot 0 (default character)",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/lucy-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "66115ae09e8daab57f172058ad0f02ab76337e8382713590b5d23eb9fd94c1fd",
+      "sourceBytes": 11028,
+      "sourceZipBytes": 11033,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Lucy character outfit variant 2 texture; used by lucy-idle.gb and lucy-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tricky-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "21d10f46170b621e6df5fadfff5ea9522e393b35ba0125be193b2b566e497a57",
+      "sourceBytes": 11262,
+      "sourceZipBytes": 11267,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tricky character outfit variant 1 texture; used by tricky-idle.gb and tricky-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tagbot-tex--2x.webp",
+      "format": "webp",
+      "sha256": "cef2efdeba86bb7979dc3e32bdc62cc543407b95e6b2e1b2e41d1c90fa759018",
+      "sourceBytes": 12404,
+      "sourceZipBytes": 12409,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tagbot character base/default texture; used by tagbot-idle.gb and tagbot-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/brody-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "5cbcaceec2311266fcfdc9052a98053adfa9cc77f81ef7a1b2f625df33368ef9",
+      "sourceBytes": 10780,
+      "sourceZipBytes": 10785,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Brody character outfit variant 2 texture; used by brody-idle.gb and brody-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tagbot-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "c2b650416180fe21ec0a4229d720ae8b8553795fbb7c8e9acf5d99141b3d223f",
+      "sourceBytes": 12576,
+      "sourceZipBytes": 12581,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tagbot character outfit variant 2 texture; used by tagbot-idle.gb and tagbot-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/yutani-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "sourceBytes": 8604,
+      "sourceZipBytes": 8609,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Yutani character outfit variant 2 texture; identical SHA to yutani-tex and yutani-tex-1 (single outfit, no variants)",
+      "textureSlot": "diffuse",
+      "duplicateOf": "assets/characters-idle/yutani-tex-1--2x.webp"
+    },
+    {
+      "path": "assets/characters-idle/tasha-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "0b85e4c65c1c0c68f15844abdd6d72773f88e4fa477403ccfa81d9a8720c53a2",
+      "sourceBytes": 11540,
+      "sourceZipBytes": 11545,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tasha character outfit variant 2 texture; used by tasha-idle.gb and tasha-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/ninja-tex--2x.webp",
+      "format": "webp",
+      "sha256": "89112c0246b866995b0122fae08dc45df1db6b5692af803083e8451bc59466d5",
+      "sourceBytes": 6184,
+      "sourceZipBytes": 6189,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Ninja character base/default texture; used by ninja-idle.gb and ninja-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tricky-tex--2x.webp",
+      "format": "webp",
+      "sha256": "87aec5d34d5cb79e0ade6f7701c4207068f955cc518f07bbbec3773b3d6e8d11",
+      "sourceBytes": 11446,
+      "sourceZipBytes": 11451,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tricky character base/default texture; used by tricky-idle.gb and tricky-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/ninja-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "b12df7ffc83d98b4515977ae03287f2ca5c6e9982b9a9e5322c20066e8aae97c",
+      "sourceBytes": 7296,
+      "sourceZipBytes": 7301,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Ninja character outfit variant 1 texture; used by ninja-idle.gb and ninja-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/king-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "84b2e225aeb6312a936bdfe3e1bf0f9a2fa8e60edc06e3e736a9acfb5cc091f4",
+      "sourceBytes": 10086,
+      "sourceZipBytes": 10091,
+      "ownerCategory": "character-texture",
+      "materialOwner": "King character outfit variant 2 texture; used by king-idle.gb and king-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/yutani-tex--2x.webp",
+      "format": "webp",
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "sourceBytes": 8604,
+      "sourceZipBytes": 8609,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Yutani character base/default texture; identical SHA to yutani-tex-1 and yutani-tex-2 (single outfit, no variants)",
+      "textureSlot": "diffuse",
+      "duplicateOf": "assets/characters-idle/yutani-tex-1--2x.webp"
+    },
+    {
+      "path": "assets/characters-idle/jake-tex--2x.webp",
+      "format": "webp",
+      "sha256": "63b6ce326fee01466db1c126d5d4258b884c49ff8c0c401e9d5b5966cb695ad0",
+      "sourceBytes": 15688,
+      "sourceZipBytes": 15693,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Jake character base/default texture; used by jake-idle.gb and jake-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/lucy-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "b07f544ea0c7b7868c3e5b66d7ae3b7cc4497b45984fe7cd19fef18309784e59",
+      "sourceBytes": 9886,
+      "sourceZipBytes": 9891,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Lucy character outfit variant 1 texture; used by lucy-idle.gb and lucy-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tagbot-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "6c0b925c7ea17090809c8021864b3079b551deb3e96da1021aa7ae01f7e59518",
+      "sourceBytes": 13318,
+      "sourceZipBytes": 13323,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tagbot character outfit variant 1 texture; used by tagbot-idle.gb and tagbot-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/brody-tex-1--2x.webp",
+      "format": "webp",
+      "sha256": "39be33e398954486c2e8aa401c0a27a85d0b55cca489c1d0794631dce8e33cf8",
+      "sourceBytes": 10692,
+      "sourceZipBytes": 10697,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Brody character outfit variant 1 texture; used by brody-idle.gb and brody-game.gb material slot 1",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tricky-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "2879ac02d870cadde3f8d246ad8329e6be20219ce9c7593d0120713a4585d0af",
+      "sourceBytes": 12572,
+      "sourceZipBytes": 12577,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tricky character outfit variant 2 texture; used by tricky-idle.gb and tricky-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/jake-tex-2--2x.webp",
+      "format": "webp",
+      "sha256": "7b57dc94a4506712609cc60b802244191ac0dc95690d52597294b37d73611b29",
+      "sourceBytes": 15944,
+      "sourceZipBytes": 15949,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Jake character outfit variant 2 texture; used by jake-idle.gb and jake-game.gb material slot 2",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/king-tex--2x.webp",
+      "format": "webp",
+      "sha256": "7e53a0e380d2240e70c2be67606a8b3e26dbdf232337c05ae0e71b80eafc4a2e",
+      "sourceBytes": 9944,
+      "sourceZipBytes": 9949,
+      "ownerCategory": "character-texture",
+      "materialOwner": "King character base/default texture; used by king-idle.gb and king-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/characters-idle/tasha-tex--2x.webp",
+      "format": "webp",
+      "sha256": "df02eddcffc9b847a31b799e7b4200c918399aeebaeb7bf6e25b2931ff3a2b41",
+      "sourceBytes": 12010,
+      "sourceZipBytes": 12015,
+      "ownerCategory": "character-texture",
+      "materialOwner": "Tasha character base/default texture; used by tasha-idle.gb and tasha-game.gb material slot 0",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-greatwhite-tex--2x.webp",
+      "format": "webp",
+      "sha256": "c49e75ba68e622f326a37b749ba258e62a100607d0b6d649e2cac8d1e539352b",
+      "sourceBytes": 226,
+      "sourceZipBytes": 231,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Greatwhite hoverboard model texture; maps to board-greatwhite.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-skullfire-tex--2x.webp",
+      "format": "webp",
+      "sha256": "9c41e6517c40bbacce35726543461d735c4ae4a509fc8d2817127c393510c8d5",
+      "sourceBytes": 200,
+      "sourceZipBytes": 205,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Skullfire hoverboard model texture; maps to board-skullfire.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-lumberjack-tex--2x.webp",
+      "format": "webp",
+      "sha256": "e007a2d5f34c41260e8519b44419d041a21016eb5855108d32a1d02f3dc0c24d",
+      "sourceBytes": 176,
+      "sourceZipBytes": 181,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Lumberjack hoverboard model texture; maps to board-lumberjack.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-lowrider-tex--2x.webp",
+      "format": "webp",
+      "sha256": "a0f84a8a3b027e88f275cda3ad75839f3ed1e101d5a8ef7a61c3bf0358b3a44e",
+      "sourceBytes": 316,
+      "sourceZipBytes": 321,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Lowrider hoverboard model texture; maps to board-lowrider.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-hoverboard-tex--2x.webp",
+      "format": "webp",
+      "sha256": "73c89cb61d2ceddedf12fd2491c6055266974820c955020d7651680770d944c8",
+      "sourceBytes": 194,
+      "sourceZipBytes": 199,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Hoverboard (default) model texture; maps to board-hoverboard.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-sunset-tex--2x.webp",
+      "format": "webp",
+      "sha256": "d98c8be0a45c9b06d8539638b65d8841f3db55565d7ed76c7486415907c85e22",
+      "sourceBytes": 198,
+      "sourceZipBytes": 203,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Sunset hoverboard model texture; maps to board-sunset.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-starboard-tex--2x.webp",
+      "format": "webp",
+      "sha256": "fa95db4d704bdbbac010621f6f6945d22ffa471d7164ec962a3deab1411338c3",
+      "sourceBytes": 382,
+      "sourceZipBytes": 387,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Starboard hoverboard model texture; maps to board-starboard.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-teleporter-tex--2x.webp",
+      "format": "webp",
+      "sha256": "d72b267b6c0a9bf99fe4e5560fd70e993707aa3f56f267e3444ea9a035a53924",
+      "sourceBytes": 114,
+      "sourceZipBytes": 119,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Teleporter hoverboard model texture; maps to board-teleporter.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-scoot-tex--2x.webp",
+      "format": "webp",
+      "sha256": "cedd1d6399068e1197d357d8bfb1427f1bc35e4ad68d0d528523661e6bf63bf1",
+      "sourceBytes": 186,
+      "sourceZipBytes": 191,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Scoot hoverboard model texture; maps to board-scoot.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-bouncer-tex--2x.webp",
+      "format": "webp",
+      "sha256": "888021f0f38a7af0cfd7b07cf3497acddb59f8c95647064cab07c3fd48cbe5a4",
+      "sourceBytes": 190,
+      "sourceZipBytes": 195,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Bouncer hoverboard model texture; maps to board-bouncer.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-bigkahuna-tex--2x.webp",
+      "format": "webp",
+      "sha256": "8d51f729daf40965a08d5c12bc47739b843e53b9742e70a27b34e02945a919ff",
+      "sourceBytes": 258,
+      "sourceZipBytes": 263,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Bigkahuna hoverboard model texture; maps to board-bigkahuna.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-hotrod-tex--2x.webp",
+      "format": "webp",
+      "sha256": "a71651ebbd89baafc421ad9f180a6e0793a39e82f0ff30c14e146523d3e52901",
+      "sourceBytes": 330,
+      "sourceZipBytes": 335,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Hotrod hoverboard model texture; maps to board-hotrod.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-windglider-tex--2x.webp",
+      "format": "webp",
+      "sha256": "b11d315d00baa5394081d54c9e88ce9f807ea11cb505a64fa18cefe890861b04",
+      "sourceBytes": 168,
+      "sourceZipBytes": 173,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Windglider hoverboard model texture; maps to board-windglider.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-daredevil-tex--2x.webp",
+      "format": "webp",
+      "sha256": "3ecd36b45845cb53564ade9af44d059a606c97860c2ad7a096c2f38e4f9a2785",
+      "sourceBytes": 222,
+      "sourceZipBytes": 227,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Daredevil hoverboard model texture; maps to board-daredevil.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-monster-tex--2x.webp",
+      "format": "webp",
+      "sha256": "531d61ef5b4eca59096ad5361d2fdd521f37b5c9069a94f4a020d512a0db6c5c",
+      "sourceBytes": 238,
+      "sourceZipBytes": 243,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Monster hoverboard model texture; maps to board-monster.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/boards/board-superhero-tex--2x.webp",
+      "format": "webp",
+      "sha256": "2301514adc092d8cb57b8874277bb13802186064c63c0fd4eb74e81fb48e6f53",
+      "sourceBytes": 222,
+      "sourceZipBytes": 227,
+      "ownerCategory": "board-texture",
+      "materialOwner": "Superhero hoverboard model texture; maps to board-superhero.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/game-idle/props-tex--2x.webp",
+      "format": "webp",
+      "sha256": "3fd70b00ebb8e12bee43ea1a85c8886d01e6c58c2c31cbf90df2966f8f56d4f4",
+      "sourceBytes": 17946,
+      "sourceZipBytes": 17956,
+      "ownerCategory": "environment-texture",
+      "materialOwner": "Props material texture for props-start.gb and possibly props.gb meshes",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "format": "webp",
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "sourceBytes": 23220,
+      "sourceZipBytes": 23057,
+      "ownerCategory": "environment-texture",
+      "materialOwner": "Bali theme idle environment texture; maps to environment-idle.gb and likely shared with environment-basic/full",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp",
+      "format": "webp",
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "sourceBytes": 3414,
+      "sourceZipBytes": 3388,
+      "ownerCategory": "train-texture",
+      "materialOwner": "Bali theme train texture (hash-named cache-bust variant); maps to trains-idle.gb/trains-basic.gb/trains-full.gb",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/train-start.webp",
+      "format": "webp",
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "sourceBytes": 22912,
+      "sourceZipBytes": 22783,
+      "ownerCategory": "train-texture",
+      "materialOwner": "Starting train section texture; visible in idle/title screen",
+      "textureSlot": "diffuse",
+      "duplicateOf": null
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "format": "webp",
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "sourceBytes": 3414,
+      "sourceZipBytes": 3388,
+      "ownerCategory": "train-texture",
+      "materialOwner": "Bali theme train texture (base name variant); identical to trains-tex@2x hash variant",
+      "textureSlot": "diffuse",
+      "duplicateOf": "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp"
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp",
+      "format": "webp",
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "sourceBytes": 22912,
+      "sourceZipBytes": 22783,
+      "ownerCategory": "train-texture",
+      "materialOwner": "Starting train section texture (hash-named cache-bust variant); identical to train-start.webp",
+      "textureSlot": "diffuse",
+      "duplicateOf": "bundles/1106-bali/game-idle/train-start.webp"
+    },
+    {
+      "path": "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp",
+      "format": "webp",
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "sourceBytes": 23220,
+      "sourceZipBytes": 23057,
+      "ownerCategory": "environment-texture",
+      "materialOwner": "Bali theme environment texture (hash-named cache-bust variant); identical to environment-tex--2x.webp",
+      "textureSlot": "diffuse",
+      "duplicateOf": "bundles/1106-bali/game-idle/environment-tex--2x.webp"
+    },
+    {
+      "path": "assets/preload/splash.webp",
+      "format": "webp",
+      "sha256": "456f1afa231edbb429f015b0a944a48bea6f9affcdc2318bec0ef46587b6a870",
+      "sourceBytes": 14858,
+      "sourceZipBytes": 14863,
+      "ownerCategory": "splash",
+      "materialOwner": "Loading splash screen image (WebP format); displayed during initial asset load",
+      "textureSlot": "fullscreen-overlay",
+      "duplicateOf": null
+    },
+    {
+      "path": "assets/preload/splash.png",
+      "format": "png",
+      "sha256": "9bfadc38851e7a5e70b6ec54e80e8d7806a7852d1f6ca217bc587077b3deeef4",
+      "sourceBytes": 13954,
+      "sourceZipBytes": 13959,
+      "ownerCategory": "splash",
+      "materialOwner": "Loading splash screen image (PNG fallback); used when WebP not supported",
+      "textureSlot": "fullscreen-overlay",
+      "duplicateOf": null
+    }
+  ]
+}

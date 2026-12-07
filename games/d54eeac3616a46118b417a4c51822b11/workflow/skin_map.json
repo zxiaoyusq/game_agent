@@ -1,0 +1,60 @@
+{
+  "schema": "merge-adventure-art-overlay-v1",
+  "status": "partial; no runtime writes",
+  "objectLedger": {
+    "base": "reskin_inputs/original_art/art-baseline.json",
+    "baseSha256": "125318502c56b2db27f9c4e5529876def710b58d8accf35ffd15d02f3aa90508",
+    "imageRows": "reskin_inputs/original_art/art-index.csv",
+    "imageRowsSha256": "cc090000c6aa26f3542684f599fde815ef2cd5bb362ab87ed18a5fb125de3163",
+    "batches": "workflow/prototype-batches.csv",
+    "countsFromSource": {"nonEmptyTexture2D":221,"sprite":206,"emptyTexture2D":2,"externalLoadingFile":1},
+    "join": "All base assets[] keyed by id. For Sprite join to parent with container + :: + unityMetadata.texture.path_id only when file_id=0 and path_id!=0; otherwise leave unresolved. Keep each original row geometry. Do not assume that unindexed animation or material frames are covered.",
+    "precedence": ["explicit sample matches by assetId or explicit child sprite ID", "holdById by exact id", "emptyTextures[]", "default by categoryCandidate"],
+    "defaults": {"integration":"unchanged-unpassed","generation":"not-generated","afterNativeObjectSha256":null,"reason":"未执行兼容的 Unity 原生编码及回写；未做该项的可见运行验收。分类是生产候选而非引用证明。"},
+    "categoryReasons": {
+      "character":"未生成或未完成原版轮廓/角色部件对齐；原纹理保留。",
+      "renovation":"未生成；须确认变体及场景接地坐标，不改关卡。",
+      "scene-or-map":"未生成；须确认场景与预览配对及叠层定位。",
+      "interface":"未生成；须区分可见 UI 与功能遮罩，验证交互、状态及九宫格。",
+      "review":"未生成；按索引批次与父纹理逐件复核可见用途及帧关系。"
+    },
+    "emptyTextures": {"status":"retained-empty-no-pixels","ids":["resources.assets::9","resources.assets::15"],"reason":"0×0 无像素；不作为生图或已替换。"},
+    "nativePagePolicy":"按父 Texture2D 身份去重物理写入，保留每条 Sprite 覆盖记录。没有 runtime 写入，不能以候选 PNG 哈希填 afterNativeObjectSha256。"
+  },
+  "holdById": {
+    "globalgamemanagers.assets::3":"DebugFont：保留字形采样布局；不做普通美术重绘。",
+    "globalgamemanagers.assets::4":"LDR_LLL1_0：疑似渲染输入，材质引用未证实，先维持原值。",
+    "globalgamemanagers.assets::5":"BayerMatrix：按抖动数据保留，不按普通图重画。",
+    "resources.assets::16":"LiberationSans SDF：保留距离值与字形映射。",
+    "sharedassets0.assets::20":"FredokaOne 描边页：字形/效果采样契约先保留。",
+    "sharedassets0.assets::55":"FredokaOne 字形页：字符位置及采样契约先保留。",
+    "sharedassets1.assets::36":"FredokaOne 浅描边页：保留原字符位置与效果采样。",
+    "sharedassets1.assets::47":"FredokaOne 阴影页：保留原字符位置与效果采样。",
+    "sharedassets1.assets::79":"FredokaOne 发光页：保留原字符位置与效果采样。",
+    "resources.assets::7":"疑似遮罩，等待 stencil/材质和覆盖引用。",
+    "resources.assets::25":"父资源 ::7 遮罩候选，不将切片作为底图写入。",
+    "resources.assets::8":"White1px 疑似 UI 基元，采样引用待核。",
+    "resources.assets::26":"父资源 ::8 采样基元候选。",
+    "sharedassets0.assets::42":"core_square 采样基元候选，不按尺寸直接排除。",
+    "sharedassets0.assets::117":"父资源 ::42 采样基元候选。",
+    "sharedassets1.assets::66":"白色形状遮罩候选，等待引用。",
+    "sharedassets1.assets::231":"父资源 ::66 遮罩候选。",
+    "sharedassets1.assets::116":"白色形状遮罩候选，等待引用。",
+    "sharedassets1.assets::277":"父资源 ::116 遮罩候选。",
+    "resources.assets::10":"疑似交互控件功能图；实际可见状态待核。",
+    "resources.assets::11":"疑似交互控件功能图；实际可见状态待核。",
+    "resources.assets::12":"疑似交互控件功能图；实际可见状态待核。",
+    "resources.assets::13":"疑似交互控件功能图；实际可见状态待核。",
+    "resources.assets::14":"EmojiOne 索引及实际字形使用未证实，保留。",
+    "sharedassets1.assets::58":"雾状白色强度形状，确认着色器读取通道前保留。",
+    "sharedassets1.assets::140":"陶片页可见九块形状，帧及 UV 未证实，无有效帧替换。"
+  },
+  "referenceReceipt": {"gateway":"HiModels","provider":"openai-image-api","model":"gpt-image-2.5-flare","stylePath":"reskin_inputs/style/india-africa-loading-reference.webp","styleSha256":"9795ec7838541fa0ed9bc649d0a56202fa25d84e1858ead93830bb8ac175a2b4","styleMime":"image/webp"},
+  "samples": [
+    {"batch":"B00","assetId":"game/logo.png","spriteIds":[],"usage":"内层 HTML 独立加载图，Chromium 显示原件","referencePath":"game/logo.png","referenceSha256":"93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0","sentAs":"logo.webp","styleSent":true,"generated":"public/assets/calibration/B00-loading-hi-flare.png","working":"public/assets/calibration/B00-loading-800-rgb-input.png","targetDimensions":[800,800],"status":"generated-not-integrated-unpassed","reason":"未组装 VP8 与原 ALPH 块；原尺寸适配 PNG 不能直换。","runtimeSha256":"93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0"},
+    {"batch":"B01","assetId":"sharedassets0.assets::5","spriteIds":["sharedassets0.assets::81"],"usage":"原角色全身 Sprite","referencePath":"reskin_inputs/original_art/sprites/sharedassets0_assets/81_game_character_main_full.png","referenceSha256":"c449650807a75460bf6c45fc36b4ea3ca278a294185139133559f04461501795","styleSent":true,"generated":"public/assets/calibration/B01-heroine-hi-flare.png","working":null,"targetDimensions":[1024,1024],"status":"generated-visual-only-failed-alpha","reason":"RGBA 解码全不透明且棋盘格入像素，不能回贴原底图；尚无原生写回。"},
+    {"batch":"B03","assetId":"sharedassets0.assets::41","spriteIds":["sharedassets0.assets::116"],"usage":"庭院背景，保留前景可装修草地","referencePath":"reskin_inputs/original_art/textures/sharedassets0_assets/41_game_backgound_zone_1.png","referenceSha256":"54afb239e6b6df88a901861323ab42ad58e21dc8490dc97d03278a299c31b726","styleSent":true,"generated":"public/assets/calibration/B03-zone1-hi-flare.png","working":"public/assets/calibration/B03-zone1-editor-draft.png","targetDimensions":[576,1024],"status":"generated-visual-only-unpassed-ground-registration","reason":"草地连续，灯柱和道路边界漂移，未证明装修叠层仍对齐；无原生写回。"},
+    {"batch":"B05","assetId":"sharedassets1.assets::147","spriteIds":["sharedassets1.assets::307"],"usage":"首个合成教程所见的一级浅色壶","referencePath":"reskin_inputs/original_art/sprites/sharedassets1_assets/307_game_kettle_1.png","referenceSha256":"6c46081f57d020fef0f189b21c601df18988d41aecebff0666982c2500a652eb","styleSent":false,"generated":"public/assets/calibration/B05-kettle1-hi-flare.png","working":null,"targetDimensions":[256,256],"status":"generated-visual-only-failed-alpha","reason":"全不透明且把手孔/底外棋盘格入像素；248×186 Sprite 参考不是 256×256 原底图；无原生写回。"},
+    {"batch":"B06","assetId":"sharedassets1.assets::42","spriteIds":["sharedassets1.assets::209"],"usage":"第一章书、钥匙和老房照片插画，原版浏览器可见","referencePath":"reskin_inputs/original_art/textures/sharedassets1_assets/42_dialogs_0_1.png","referenceSha256":"f2aa7a6d507388fa1ac1192dc3bea89f43b4653cba070781e45ba2c22dc5c184","styleSent":true,"generated":"public/assets/calibration/B06-first-chapter-hi-flare.png","working":"public/assets/calibration/B06-first-chapter-editor-draft.png","targetDimensions":[512,256],"status":"generated-draft-awaiting-native-roundtrip-unpassed","reason":"同尺寸编辑 PNG 已交接，纹理编码、原生回写及实景验证未完成。"}
+  ]
+}

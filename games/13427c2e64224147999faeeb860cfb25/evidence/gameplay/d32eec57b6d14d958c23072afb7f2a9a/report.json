@@ -1,0 +1,259 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-1.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-2.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-3.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-4.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-5.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-6.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-7.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-8.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-9.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-10.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-11.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-12.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-13.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-14.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-15.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-16.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-17.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-18.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-19.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-20.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-21.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-22.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-23.png",
+        "evidence/gameplay/d32eec57b6d14d958c23072afb7f2a9a/step-24.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2000
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 200
+    },
+    {
+      "action": "tap",
+      "x": 0.64,
+      "y": 0.21,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 10000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 10000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 10000
+    },
+    {
+      "action": "swipe",
+      "x": 0.85,
+      "y": 0.84,
+      "end_x": 0.85,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 1000
+    }
+  ],
+  "entry": "scripts/qa-baseline.html"
+}

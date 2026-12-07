@@ -1,0 +1,3 @@
+import fs from 'node:fs';
+const m=JSON.parse(fs.readFileSync('evidence_coverage_matrix.json'));
+for(const r of m.items){const out=[];for(const kind of ['file','source']){const p=r[kind+'_path'],l=r[kind+'_locator'],t=fs.readFileSync(p,'utf8');if(p.endsWith('.json')&&l.startsWith('/')){const o=JSON.parse(t);for(const ptr of l.split(',').map(x=>x.split('（')[0])){let v=o;for(const k of ptr.split('/').slice(1))v=v?.[k.replaceAll('~1','/').replaceAll('~0','~')];if(v===undefined)out.push({kind,locator:l,keys:Object.keys(o)});}}for(const a of l.matchAll(/L(\d+)(?:-L(\d+))?/g))if(Number(a[2]??a[1])>t.split('\n').length)out.push({kind,locator:l,lines:t.split('\n').length});}if(out.length)console.log(r.id,JSON.stringify(out));}

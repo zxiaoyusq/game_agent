@@ -1,0 +1,105 @@
+{
+  "method": "原文term与构建分隔标记候选定位，不声称完整模块AST；Game进口数字ID见S496423上下文",
+  "source": "reference-inputs/js/dependencies.bundle.js",
+  "items": [
+    {
+      "term": "queueChunk",
+      "char_offset": 1007385,
+      "byte_offset": 1007820,
+      "evidence": "evidence/runtime-memory/native-queueChunk.txt",
+      "owner_candidate": "class LevelSystem extends l.a{constructor(t){super(t),c(this,\"ent"
+    },
+    {
+      "term": "removeObstacles",
+      "char_offset": 1010506,
+      "byte_offset": 1010941,
+      "evidence": "evidence/runtime-memory/native-removeObstacles.txt",
+      "owner_candidate": "class LevelSystem extends l.a{constructor(t){super(t),c(this,\"ent"
+    },
+    {
+      "term": "class PoolSystem",
+      "char_offset": 1484489,
+      "byte_offset": 1484934,
+      "evidence": "evidence/runtime-memory/native-class-PoolSystem.txt",
+      "owner_candidate": "class PoolSystem{constructor(){this._toRemove=[]}prepopulate(t,e)"
+    },
+    {
+      "term": "class Controller",
+      "char_offset": 991057,
+      "byte_offset": 991492,
+      "evidence": "evidence/runtime-memory/native-class-Controller.txt",
+      "owner_candidate": "class ControllerSystem extends h.a{constructor(t){super(t),u(this"
+    },
+    {
+      "term": "class Level",
+      "char_offset": 1006313,
+      "byte_offset": 1006748,
+      "evidence": "evidence/runtime-memory/native-class-Level.txt",
+      "owner_candidate": "class LevelSystem extends l.a{constructor(t){super(t),c(this,\"ent"
+    },
+    {
+      "term": "class Physics",
+      "char_offset": 1017143,
+      "byte_offset": 1017578,
+      "evidence": "evidence/runtime-memory/native-class-Physics.txt",
+      "owner_candidate": "class PhysicsSystem extends s.a{constructor(t){super(t),h(this,\"c"
+    },
+    {
+      "term": "class Route",
+      "char_offset": 1022510,
+      "byte_offset": 1022945,
+      "evidence": "evidence/runtime-memory/native-class-Route.txt",
+      "owner_candidate": "class RouteBuilder{constructor(t){l(this,\"game\",void 0),l(this,\"m"
+    },
+    {
+      "term": "class Stats",
+      "char_offset": 1027930,
+      "byte_offset": 1028365,
+      "evidence": "evidence/runtime-memory/native-class-Stats.txt",
+      "owner_candidate": "class StatsSystem extends s.a{constructor(t,e={}){super(t),l(this"
+    },
+    {
+      "term": "class Hero",
+      "status": "未命中，不代表不存在"
+    },
+    {
+      "term": "class Player",
+      "char_offset": 1106385,
+      "byte_offset": 1106820,
+      "evidence": "evidence/runtime-memory/native-class-Player.txt",
+      "owner_candidate": "class Player_Player extends u.a{constructor(t,e={}){super(t,e),B("
+    },
+    {
+      "term": "class SceneLibrary",
+      "status": "未命中，不代表不存在"
+    },
+    {
+      "term": "class ResourcePlugin",
+      "char_offset": 1194309,
+      "byte_offset": 1194744,
+      "evidence": "evidence/runtime-memory/native-class-ResourcePlugin.txt",
+      "owner_candidate": "class ResourcePlugin extends n.a{constructor(){super(...arguments"
+    },
+    {
+      "term": "function vt(",
+      "char_offset": 643303,
+      "byte_offset": 643315,
+      "evidence": "evidence/runtime-memory/native-function-vt-.txt",
+      "owner_candidate": "class BackgroundLoader_BackgroundLoader{constructor(t=!1){this._a"
+    },
+    {
+      "term": "drawCalls",
+      "char_offset": 92663,
+      "byte_offset": 92663,
+      "evidence": "evidence/runtime-memory/native-drawCalls.txt",
+      "owner_candidate": ""
+    },
+    {
+      "term": "class View3D",
+      "char_offset": 544880,
+      "byte_offset": 544892,
+      "evidence": "evidence/runtime-memory/native-class-View3D.txt",
+      "owner_candidate": "class View3DComponent_View3DComponent{constructor(t,e){if(this.en"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+来源S，UTF16 char[410500,414700)，非AST，不执行
+{const _0x27b25b=_0x9410d8;
+switch(_0x132a77['a']["loadMode"]){case'all':await this["loadAll"]();
+break;
+case "simple":await this["loadSimple"]();
+break;
+case "progressiv"+'e':await this["loadProgre"+'ssive']();
+break;
+case "progressiv"+"e-discrete":await this["loadProgre"+"ssiveDiscr"+'ete']();
+}}async["loadGroups"](..._0x12f6b6){const _0x126719=_0x9410d8;
+try{await this["app"]["resources"]["load"](..._0x12f6b6);
+}catch(_0x3a17d3){throw this['app']["tearDown"]("Sorry, gam"+"e did not "+"load prope"+'rly.\x20Try\x20a'+'gain.'),new Error("Game faile"+"d to load "+"due to net"+"work probl"+"ems.");
+}}async["loadAll"](){const _0x4b701d=_0x9410d8;
+await this["loadGroups"]("preload","font"),await this["loadGroups"]("chunks-idl"+'e',"chunks-bas"+'ic',"chunks-ful"+'l',"game-idle","game-basic","game-full","data",'ui',"character-"+this["app"]["user"]["character"]+"-idle",'character-'+this["app"]['user']['character']+"-basic"),_0x162211['b']["language"]=_0x132a77['a']["language"],this['app']["sound"]["loadGroup"]('audio-idle'),this["app"]['sound']["loadGroup"]('audio-basi'+'c'),this['app']['sound']["loadGroup"]("audio-full"),this["app"]['createGame'](),this["app"]["nav"]["toTitleScr"+"een"](),_0x34f114['a']["SDK"]['gameLoadin'+"gFinished"](),this['app']["hideLoadin"+"gMessage"]();
+}async["loadSimple"](){const _0x510298=_0x9410d8;
+await this["loadGroups"]("preload","font"),await this["loadGroups"]("chunks-idl"+'e',"game-idle","data",'ui',"character-"+this["app"]['user']['character']+"-idle"),_0x162211['b']["language"]=_0x132a77['a']['language'],this["app"]['createGame'](),this["app"]["nav"]['toTitleScr'+"een"](),_0x132a77['a']["loadDelay"]&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),this["loadGroups"]("chunks-bas"+'ic',"chunks-ful"+'l',"game-basic",'game-full',"character-"+this["app"]['user']["character"]+'-basic'),this["app"]["sound"]['loadGroup']("audio-idle"),this["app"]["sound"]["loadGroup"]("audio-basi"+'c'),this["app"]["sound"]['loadGroup']("audio-full"),_0x34f114['a']["SDK"]["gameLoadin"+"gFinished"](),this['app']["hideLoadin"+"gMessage"]();
+}async["loadProgre"+"ssive"](){const _0x9be51a=_0x9410d8;
+await this["loadGroups"]("preload","font"),await this["loadGroups"]("chunks-idl"+'e',"game-idle","data",'ui',"character-"+this['app']['user']["character"]+"-idle"),_0x162211['b']["language"]=_0x132a77['a']["language"],this["app"]["sound"]["loadGroup"]("audio-idle"),this['app']["createGame"](),this['app']["hideLoadin"+"gMessage"](),this['app']["nav"]["toTitleScr"+"een"](),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),await this['loadGroups']("chunks-bas"+'ic',"game-basic","character-"+this['app']["user"]["character"]+'-basic'),this["app"]["sound"]["loadGroup"]("audio-basi"+'c'),_0x34f114['a']["SDK"]['gameLoadin'+"gFinished"](),_0x132a77['a']["loadDelay"]&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),await this["loadGroups"]("chunks-ful"+'l',"game-full"),this["app"]["sound"]["loadGroup"]('audio-full'),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),this["loadAllIdl"+"eCharacter"+'s']();
+}async["loadProgre"+'ssiveDiscr'+"ete"](){const _0x308c92=_0x9410d8;
+await this['loadGroups']("preload","font"),await this["loadGroups"]("chunks-idl"+'e','game-idle','chunks-bas'+'ic','game-basic',"data",'ui','character-'+this["app"]["user"]["character"]+"-idle",'character-'+this['app']["user"]["character"]+'-basic',"boards"),this["app"]["sound"]['loadGroup']("audio-idle"),this["app"]["sound"]["loadGroup"]('audio-basi'+'c'),_0x162211['b']['language']=_0x132a77['a']["language"],this["app"]["createGame"](),this["app"]['hideLoadin'+"gMessage"](),this["app"]["nav"]["toTitleScr"+"een"](),_0x34f114['a']["SDK"]["gameLoadin"+"gFinished"](),_0x132a77['a']["loadDelay"]&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),await this["loadGroups"]("chunks-ful"+'l',"game-full"),this['app']["sound"]["loadGroup"]("audio-full"),_0x132a77['a']["loadDelay"]&&await Object(_0x44ff95['a'])(_0x132a77['a']["loadDelay"]),this["loadAllIdl"+"eCharacter"+'s']();
+}async["loadCharac"+"ter"](_0x1117a4,_0x36dc8b=!0x1){const _0x40b50a=_0x9410d8;
+_0x36dc8b&&await this["loadCharac"+"ter"](_0x1

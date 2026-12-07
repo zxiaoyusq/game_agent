@@ -1,0 +1,53 @@
+[
+  {
+    "language": "en",
+    "path": "reference-inputs/r3/lang-en.json",
+    "keys": 260,
+    "samples": {
+      "missions": "Missions",
+      "mission-complete": "Mission Complete",
+      "save_me": "Save me!",
+      "keys": "{{num}}",
+      "shop": null,
+      "tricky": "Tricky",
+      "hoverboard": "Hoverboard",
+      "mission-pickup-coins": "Collect {{amount}} Coins"
+    },
+    "missing_vs_en": [],
+    "extra_vs_en": []
+  },
+  {
+    "language": "fr",
+    "path": "reference-inputs/r3/lang-fr.json",
+    "keys": 260,
+    "samples": {
+      "missions": "Missions",
+      "mission-complete": "Mission accomplie",
+      "save_me": "Sauve-moi!",
+      "keys": "{{num}}",
+      "shop": null,
+      "tricky": "Difficile",
+      "hoverboard": "Hoverboard",
+      "mission-pickup-coins": "Collectez {{amount}} pièces"
+    },
+    "missing_vs_en": [],
+    "extra_vs_en": []
+  },
+  {
+    "language": "es",
+    "path": "reference-inputs/r3/lang-es.json",
+    "keys": 260,
+    "samples": {
+      "missions": "Missions",
+      "mission-complete": "Mission accomplie",
+      "save_me": "Sauve-moi!",
+      "keys": "{{num}}",
+      "shop": null,
+      "tricky": "Difficile",
+      "hoverboard": "Hoverboard",
+      "mission-pickup-coins": "Collectez {{amount}} pièces"
+    },
+    "missing_vs_en": [],
+    "extra_vs_en": []
+  }
+]

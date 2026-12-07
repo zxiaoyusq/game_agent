@@ -14,6 +14,7 @@ set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
+DIRECT_RUNNER="$BACKEND_DIR/app/direct_network.py"
 FRONTEND_DIR="$ROOT_DIR/frontend"
 LOG_DIR="$ROOT_DIR/logs"
 FRONTEND_DOMAIN="${FRONTEND_DOMAIN:-pagent.ahagamecenter.com}"
@@ -129,7 +130,7 @@ start_backend() {
   info "启动后端 @ $(c_green "127.0.0.1:$BACKEND_PORT")，日志: $(c_dim "$BACKEND_LOG")"
   (
     cd "$BACKEND_DIR" &&
-    exec setsid uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT"
+    exec python3 "$DIRECT_RUNNER" setsid uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT"
   ) >"$BACKEND_LOG" 2>&1 &
   BACKEND_PID=$!
   echo "$BACKEND_PID" > "$BACKEND_PID_FILE"
@@ -146,13 +147,13 @@ start_frontend() {
   fi
   if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
     warn "未发现 node_modules，正在执行 npm install..."
-    (cd "$FRONTEND_DIR" && npm install) || { error "npm install 失败"; return 1; }
+    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm install) || { error "npm install 失败"; return 1; }
   fi
 
   info "启动前端 @ $(c_green "$FRONTEND_HOST:$FRONTEND_PORT")，日志: $(c_dim "$FRONTEND_LOG")"
   (
     cd "$FRONTEND_DIR" &&
-    exec env BACKEND_PORT="$BACKEND_PORT" setsid npm run dev -- --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
+    exec env BACKEND_PORT="$BACKEND_PORT" python3 "$DIRECT_RUNNER" setsid npm run dev -- --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
   ) >"$FRONTEND_LOG" 2>&1 &
   FRONTEND_PID=$!
   echo "$FRONTEND_PID" > "$FRONTEND_PID_FILE"

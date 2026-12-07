@@ -1,0 +1,49 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/adb0a6dbf6314c0d8837f397cfc591ed/step-1.png",
+        "evidence/gameplay/adb0a6dbf6314c0d8837f397cfc591ed/step-2.png",
+        "evidence/gameplay/adb0a6dbf6314c0d8837f397cfc591ed/step-3.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 6000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 1500
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowLeft",
+      "wait_ms": 800
+    }
+  ],
+  "entry": "game/index.html"
+}

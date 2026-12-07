@@ -16,6 +16,7 @@ import { fetchWorkflowTemplates, startWorkflowPipeline, resumeWorkflowPipeline, 
 import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 import { renderMarkdown } from '../utils/markdown.js'
 import { ballSortBrief, ballSortReferences, createBrief, projectStageSuggestions, statusLabels, workflowSteps } from '../data/gameWorkflow.js'
+import WorkflowProjectImport from '../components/WorkflowProjectImport.vue'
 import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchWorkflowCatalog, fetchWorkflowProject, fetchWorkflowProjects, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowRuntime, fetchWorkflowSkills, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
 import { fetchKbItems, kbRawUrl } from '../api/knowledge.js'
 import { fetchWorkflowActivity } from '../api/workflow.js'
@@ -30,6 +31,9 @@ const workspaceMode = ref('live')
 const liveWorkspace = computed(() => page.value === 'workspace' && !!project.value && workspaceMode.value === 'live')
 const step = ref(0)
 const brief = reactive(createBrief())
+const sourceImport = ref(null)
+const importProfile = ref(null)
+const sourceOnly = computed(() => Boolean(sourceImport.value && importProfile.value?.requires_editor_build))
 const workspace = ref('')
 const templates = ref([])
 const templateError = ref('')
@@ -103,7 +107,7 @@ const error = ref('')
 const notice = ref('')
 const reviewed = ref(false)
 const reviewNote = ref('')
-const selectedArtifact = ref(null)
+const selectedArtifactId = ref(null)
 const artifactText = ref('')
 const artifactLoading = ref(false)
 const artifactError = ref('')
@@ -185,7 +189,21 @@ const briefEntries = computed(() => {
   return Object.entries(projectBrief.value).filter(([key]) => !['name', 'genre', 'platform'].includes(key))
     .map(([key, value]) => [names[key] || key, typeof value === 'object' ? JSON.stringify(value, null, 2) : value])
 })
-const runArtifacts = computed(() => run.value?.artifacts || [])
+// 预览只使用后端为本运行、本文件返回的会话地址；缺失或不匹配时只显示名称，不拼下载地址。
+function artifactsForDisplay(record) {
+  return (record?.artifacts || []).map((item) => {
+    if (item.preview !== true) return item
+    try {
+      const url = new URL(item.url, document.baseURI)
+      if (url.origin === window.location.origin && url.pathname === `/api/workflow/artifacts/${record.id}/${item.id}`) return item
+    } catch { /* 无效地址与缺失地址一样不提供操作。 */ }
+    return { ...item, url: '' }
+  })
+}
+const liveRuns = computed(() => runs.value.map((item) => ({ ...item, artifacts: artifactsForDisplay(item) })))
+const runArtifacts = computed(() => artifactsForDisplay(run.value))
+// 轮询可能撤回预览或用正式快照替换它，打开的文件也必须来自最新清单。
+const selectedArtifact = computed(() => runArtifacts.value.find((item) => item.id === selectedArtifactId.value))
 const markdownArtifact = computed(() => /\.md$/i.test(selectedArtifact.value?.path || ''))
 const artifactHtml = computed(() => markdownArtifact.value ? renderMarkdown(artifactText.value, {
   internalPathPrefixes: ['/api/workflow/artifacts/'],
@@ -197,12 +215,17 @@ const artifactHtml = computed(() => markdownArtifact.value ? renderMarkdown(arti
       if (target.origin !== 'https://workflow.local') return ''
       const path = decodeURIComponent(target.pathname.slice(1))
       const candidates = [...runArtifacts.value, ...runs.value.flatMap((item) => item.artifacts || [])]
-      return candidates.find((item) => item.path === path)?.url || ''
+      return candidates.find((item) => item.preview !== true && item.path === path)?.url || ''
     } catch { return '' }
   },
 }) : '')
-const previewUrl = computed(() => project.value?.preview_url || runArtifacts.value.find((item) => item.kind === 'preview')?.url || '')
-const canConfirm = computed(() => run.value?.status === 'awaiting_confirmation' && run.value?.id === stage.value?.run_id && reviewed.value && !submitting.value && !activeRun.value)
+const previewUrl = computed(() => project.value?.preview_url || runArtifacts.value.find((item) => item.kind === 'preview' && item.preview !== true)?.url || '')
+// 只有预览时不能勾选评审；正式产物仍需后端进入待确认状态，并由用户明确确认。
+const reviewableRun = computed(() => run.value?.status === 'awaiting_confirmation'
+  && stage.value?.status === 'awaiting_confirmation' && run.value.id === stage.value.run_id
+  && runArtifacts.value.some((item) => item.preview !== true))
+const canConfirm = computed(() => reviewableRun.value && reviewed.value && !submitting.value && !activeRun.value)
+watch(reviewableRun, (ready) => { if (!ready) reviewed.value = false })
 
 function label(status) { return statusLabels[status] || status || '待执行' }
 function providerLabel(provider) { return provider === 'api-key' ? '服务器 API Key' : provider === 'codex-login' ? 'Codex CLI（登录）' : provider || '来源未记录' }
@@ -228,7 +251,7 @@ function provenanceLabel(value) {
 }
 function formatTime(value) { return value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '—' }
 function toast(message) { notice.value = message; clearTimeout(toastTimer); toastTimer = setTimeout(() => { notice.value = '' }, 4000) }
-function resetArtifact() { artifactController?.abort(); selectedArtifact.value = null; artifactText.value = ''; artifactError.value = ''; artifactLoading.value = false }
+function resetArtifact() { artifactController?.abort(); selectedArtifactId.value = null; artifactText.value = ''; artifactError.value = ''; artifactLoading.value = false }
 function knowledgeTitle(path) { return catalog.value.documents.find((item) => item.path === path)?.title || path }
 function projectTechnology(item) {
   const data = item.brief && typeof item.brief === 'object' ? item.brief : {}
@@ -405,6 +428,8 @@ function newProject(example = false) {
   requestVersion++
   project.value = null; run.value = null; runs.value = []; step.value = 0; page.value = 'create'; error.value = ''
   modelProvider.value = 'api-key'; modelId.value = 'gpt-6.1-sol'; publicationError.value = ''
+  importProfile.value = null
+  sourceImport.value = null
   Object.assign(brief, example ? ballSortBrief() : createBrief())
   genreId.value = example ? 'sorting' : 'general'; frameworkId.value = example ? 'cocos-web' : 'canvas-web'; extraKnowledge.value = []
   if (!example) chooseGenre()
@@ -459,8 +484,21 @@ function applyTemplate(value, { imported = false } = {}) {
   workspace.value = ''; planApproved.value = false; createRequestId.value = crypto.randomUUID()
   toast('模板已填入。检查玩法、美术与发布设置后即可开始全流程。')
 }
+// 首次选定原工程时切换阶段指导；用户填写的美术要求和发布选项继续保留。
+watch(sourceImport, (value, previous) => {
+  if (!value || previous) return
+  if (!brief.engine.trim() || brief.engine === selectedFramework.value?.label) brief.engine = '保留原工程'
+  frameworkId.value = 'native-web'
+  extraKnowledge.value = []
+  workspace.value = ''
+  const template = templates.value.find(item => item.id === 'existing-game-project')
+  if (template && productionPlan.value) {
+    productionPlan.value = { ...productionPlan.value, template_id: template.id,
+      stages: JSON.parse(JSON.stringify(template.production_plan.stages)) }
+  }
+})
 // 改变需求会撤销勾选，防止确认后又改了关键输入而误启动。
-watch([brief, productionPlan, genreId, frameworkId, references, workspace, modelProvider, modelId, extraKnowledge], () => {
+watch([brief, productionPlan, genreId, frameworkId, references, workspace, modelProvider, modelId, extraKnowledge, sourceImport], () => {
   planApproved.value = false
   createRequestId.value = crypto.randomUUID()
 }, { deep: true })
@@ -471,13 +509,14 @@ async function createProject() {
   submitting.value = true; error.value = ''
   try {
     const normalized = Object.fromEntries(Object.entries(brief).map(([key, value]) => [key, value.trim()]))
-    const payload = { name: normalized.name, brief: normalized, references: referencePaths.value, genre_id: genreId.value, framework_id: frameworkId.value, knowledge_paths: extraKnowledge.value.filter((path) => !requiredKnowledge.value.includes(path)), ...selectedModel(), production_plan: productionPlan.value, request_id: createRequestId.value, start_immediately: true }
-    if (workspace.value.trim()) payload.workspace = workspace.value.trim()
+    const payload = { name: normalized.name, brief: normalized, references: referencePaths.value, genre_id: genreId.value, framework_id: frameworkId.value, knowledge_paths: extraKnowledge.value.filter((path) => !requiredKnowledge.value.includes(path)), ...selectedModel(), production_plan: productionPlan.value, request_id: createRequestId.value, start_immediately: !sourceOnly.value }
+    if (sourceImport.value) payload.source_import = sourceImport.value
+    else if (workspace.value.trim()) payload.workspace = workspace.value.trim()
     // 当前后端在创建请求内启动全流程，前端只接收该请求的执行结果。
     const created = await createWorkflowProject(payload)
     projects.value = [created, ...projects.value.filter((item) => item.id !== created.id)]
     await openProject(created)
-    toast('已确认并开始全流程，四阶段将自动衔接。')
+    toast(created.source_import?.engine_profile?.requires_editor_build ? '源工程已保存，可通过 MCP 启动独立美术或原型任务。' : '已确认并开始全流程，四阶段将自动衔接。')
   } catch (cause) { error.value = `创建失败：${cause.message}` } finally { submitting.value = false }
 }
 async function pipelineAction(action) {
@@ -548,18 +587,31 @@ async function refreshProject(showLoading = false) {
   const version = requestVersion
   if (showLoading) loading.value = true
   try {
-    // 实时视图只同步轻量活动；进入详情后再读取完整证据和产物正文。
-    const [detail, history] = liveWorkspace.value
+    // 美术详情首次进入仍加载完整历史；等待图片期间和实时制作台共用轻量轮询。
+    const pollArtDetails = !liveWorkspace.value && currentStep.value.id === 'art' && !showLoading
+    const [detail, history] = liveWorkspace.value || pollArtDetails
       ? await fetchWorkflowActivity(id).then(value => [value.project, value.runs])
       : await Promise.all([fetchWorkflowProject(id), fetchWorkflowRuns(id)])
     if (disposed || version !== requestVersion || project.value?.id !== id) return
-    project.value = detail; runs.value = history
+    project.value = detail
+    // 正式生产面板只控制原工作区；MCP 独立副本的运行、问题与下载按独立运行 ID 处理。
+    const officialRuns = history.filter(item => item.execution_mode !== 'standalone')
+    // 活动投影不含历史提示词，沿用已打开详情时读到的字段，不丢失阶段对话。
+    const previous = pollArtDetails ? new Map(runs.value.map(item => [item.id, item])) : null
+    runs.value = previous ? officialRuns.map(item => ({ ...previous.get(item.id), ...item })) : officialRuns
     const selectedId = run.value?.stage === currentStep.value.id ? run.value.id : stage.value?.run_id || stageRuns.value[0]?.id
-    if (selectedId && !liveWorkspace.value) {
+    const selected = officialRuns.find(item => item.id === selectedId)
+    if (pollArtDetails && selected && run.value?.id === selected.id && run.value.status === selected.status) {
+      // 保留已经读取的原始证据，仅追加新事件的轻量摘要；状态切换时重新读取完整记录。
+      const events = run.value.events || []
+      const after = events.at(-1)?.seq || 0
+      const added = (selected.events || []).filter(item => item.seq > after)
+      run.value = { ...run.value, ...selected, artifacts: selected.artifacts || [], events: added.length ? events.concat(added) : events }
+    } else if (selected && !liveWorkspace.value) {
       const detailRun = await fetchWorkflowRun(selectedId)
       if (disposed || version !== requestVersion) return
       run.value = detailRun
-    } else run.value = history.find(item => item.id === selectedId) || null
+    } else run.value = selected || null
     error.value = ''
   } catch (cause) { if (version === requestVersion) error.value = `无法同步执行状态：${cause.message}。页面不会据此标记成功。` }
   finally {
@@ -585,7 +637,19 @@ function goStep(index) {
 async function selectRun(id) {
   stopPolling()
   const version = requestVersion
-  try { const detail = await fetchWorkflowRun(id); if (version === requestVersion) { run.value = detail; reviewed.value = false; resetArtifact(); await refreshProject() } } catch (cause) { error.value = cause.message; refreshProject() }
+  try {
+    const detail = await fetchWorkflowRun(id)
+    if (version !== requestVersion) return
+    reviewed.value = false
+    if (id !== run.value?.id) resetArtifact()
+    run.value = detail
+    await refreshProject()
+  } catch (cause) {
+    if (version === requestVersion) {
+      error.value = `无法读取完整运行记录：${cause.message}`
+      pollTimer = setTimeout(() => refreshProject(), 2000)
+    }
+  }
 }
 async function execute(prompt = drafts[currentStep.value.id].trim()) {
   if (!project.value || submitting.value || activeRun.value || !available.value || runtimeUnavailable.value) return
@@ -651,8 +715,8 @@ function toggleSkill(path) {
   else if (!currentSkillPlan.value?.recommended_paths.includes(path)) skillIncludes[id].push(path)
 }
 async function viewArtifact(item) {
-  resetArtifact(); selectedArtifact.value = item
-  if (item.kind === 'image' || item.kind === 'preview') return
+  resetArtifact(); selectedArtifactId.value = item.id
+  if (!item.url || item.preview === true || item.kind === 'image' || item.kind === 'preview') return
   if (item.size > 2 * 1024 * 1024) { artifactError.value = '文件较大，请下载后查看。'; return }
   const textFile = item.kind === 'text' || /\.(md|txt|json|jsonl|csv|ts|js|log|yaml|yml|html|css|xml|py)$/i.test(item.path || item.name)
   if (!textFile) return
@@ -856,6 +920,8 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
             </div>
           </section>
 
+          <WorkflowProjectImport v-model="sourceImport" :brief="brief" @engine-profile="importProfile = $event"
+            @request-intent="useIdeaPrompt('基于上传工程来开发，保留原工程结构和未指定修改的功能。')" />
           <WorkflowTemplatePicker
             :templates="templates"
             :current="exportTemplate"
@@ -1018,6 +1084,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
                 <WorkflowPlanEditor
                   v-model="productionPlan"
                   :skills="skills"
+                  :image-service="runtime?.capabilities?.image_service"
                   section="art"
                 />
                 <div class="creation-reference-heading">
@@ -1188,7 +1255,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
                 <input v-model="planApproved" type="checkbox" />
                 <span>
                   我已确认玩法、美术、模型和交付设置。
-                  <small>{{ autonomous ? '四阶段自动衔接，AI 自主决策并记录理由，全程不因提问暂停。' : '四阶段自动衔接，需要补充时再向我提问。' }}</small>
+                  <small>{{ sourceOnly ? '保存工程后可通过 MCP 指定单项美术或分析任务。' : autonomous ? '四阶段自动衔接，AI 自主决策并记录理由，全程不因提问暂停。' : '四阶段自动衔接，需要补充时再向我提问。' }}</small>
                 </span>
               </label>
               <button
@@ -1201,7 +1268,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
                   runtimeUnavailable
                 "
               >
-                {{ submitting ? '正在启动…' : '确认需求并开始全流程' }}
+                {{ submitting ? '正在提交…' : sourceOnly ? '确认并保存源工程' : '确认需求并开始全流程' }}
                 <StudioIcon name="arrow" :size="18" />
               </button>
             </div>
@@ -1220,7 +1287,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
         </footer>
       </template>
       <WorkflowRunWorkspace
-        v-else-if="liveWorkspace" :key="project.id" :project="project" :runs="runs"
+        v-else-if="liveWorkspace" :key="project.id" :project="project" :runs="liveRuns"
         :busy="submitting" :error="error" @back="backToProjects" @details="showWorkspaceDetails"
         :control-action="taskControl?.projectId === project.id ? taskControl.action : ''" :control-error="taskControlError"
         @start="pipelineAction(startWorkflowPipeline)" @task-action="controlGeneration"
@@ -1290,8 +1357,38 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
           </section>
           <WorkflowHumanInput v-if="!automated" :run="run" :busy="submitting" @answer="answerQuestions(run.id, $event)" />
           <WorkflowStageChat v-if="!automated" :key="`${project.id}-${currentStep.id}`" :stage-name="currentStep.name" :owner="currentStep.owner" :messages="chatMessages" :draft="drafts[currentStep.id]" :suggestions="stageSuggestions" :busy="running" :disabled="!available || submitting || runtimeUnavailable || (!!activeRun && !running)" :version="stageRuns.length" @update:draft="drafts[currentStep.id] = $event" @send="execute()" @cancel="cancelRun" />
-          <section class="panel run-panel"><div class="panel-heading"><h2><span class="section-number">02</span> 运行状态与事件</h2><select v-if="stageRuns.length" :value="run?.id" aria-label="选择阶段运行记录" @change="selectRun($event.target.value)"><option v-for="item in stageRuns" :key="item.id" :value="item.id">{{ formatTime(item.created_at) }} · {{ label(item.status) }}</option></select></div><template v-if="run"><div class="run-status"><span class="status-tag" :class="run.status">{{ label(run.status) }}</span><code>{{ run.id }}</code><strong>{{ run.events?.length || 0 }} 条事件</strong></div><p v-if="run.summary" class="run-summary">{{ run.summary }}</p><p v-if="run.error" class="error-banner" role="alert">{{ run.error }}</p><p class="run-meta">{{ run.model || run.model_id || '模型未记录' }} · {{ providerLabel(run.provider || run.model_provider) }} · 更新于 {{ formatTime(run.updated_at) }}</p><details v-if="runSkillItems.length" class="references run-skill-selection"><summary>本次选择 Skill · {{ runSkillItems.length }}<span v-if="run.skill_selection"> · {{ run.skill_selection.mode === 'manual' ? '手动选择' : '自动选择' }}</span></summary><p v-for="item in runSkillItems" :key="item.path"><strong>{{ item.name }}</strong><span v-if="item.reason" class="skill-run-reason">{{ item.reason }}</span><code>{{ item.path }}</code><code v-if="skillSnapshotByPath[item.path]?.sha256">冻结版本 {{ skillSnapshotByPath[item.path].version || '未标记' }} · SHA-256：{{ skillSnapshotByPath[item.path].sha256 }}</code></p><p v-for="warning in run.skill_selection?.warnings || []" :key="warning" class="skill-routing-warning">{{ warning }}</p></details><details v-if="skillReads.length" class="references run-skill-reads"><summary>实际 Skill 读取 · {{ skillReads.length }} 条记录</summary><p v-for="event in skillReads" :key="event.seq">{{ event.data?.path }}<span class="skill-run-reason">{{ event.data?.frozen ? '读取本次冻结版本' : '历史读取记录' }}<template v-if="event.data?.version"> · {{ event.data.version }}</template></span><code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><details v-if="runKnowledge.length" class="references"><summary>本次选择知识 · {{ runKnowledge.length }} 份</summary><p v-for="path in runKnowledge" :key="path">{{ knowledgeTitle(path) }} · {{ path }}</p></details><details v-if="knowledgeReads.length" class="references"><summary>实际知识读取 · {{ knowledgeReads.length }} 条记录</summary><p v-for="event in knowledgeReads" :key="event.seq">{{ event.data?.path }}<code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><div class="events" role="log" aria-label="真实执行事件"><article v-for="event in run.events || []" :key="event.seq"><div><time>{{ formatTime(event.time) }}</time><span>{{ event.type }}</span></div><p>{{ event.message }}</p><details v-if="event.data && Object.keys(event.data).length"><summary>查看事件数据</summary><pre>{{ JSON.stringify(event.data, null, 2) }}</pre></details></article><p v-if="!run.events?.length" class="muted">等待后端写入事件…</p></div></template><div v-else class="stage-empty">{{ loading ? '正在读取服务端执行记录…' : '本阶段还没有运行记录。点击运行，开始真实执行。' }}</div></section>
-          <section class="panel artifact-panel"><div class="panel-heading"><h2><span class="section-number">03</span> 实际产物与测试记录</h2><span class="muted">{{ runArtifacts.length }} 个文件</span></div><div v-if="runArtifacts.length" class="artifact-list"><button v-for="item in runArtifacts" :key="item.id" :class="{ selected: selectedArtifact?.id === item.id }" @click="viewArtifact(item)"><span>{{ item.kind === 'image' ? '▧' : '▤' }}</span><div><strong>{{ item.name }}</strong><small>{{ item.path }}</small></div><small>{{ provenanceLabel(item.provenance) }}</small></button></div><p v-else class="stage-empty">尚未产生真实文件。测试命令、报告和问题记录将作为产物显示在这里。</p><div v-if="selectedArtifact" class="artifact-preview"><div class="artifact-preview-heading"><strong>{{ selectedArtifact.name }}</strong><a :href="selectedArtifact.url" target="_blank" rel="noopener">打开 / 下载 ↗</a></div><p v-if="artifactLoading" role="status">正在读取产物…</p><p v-if="artifactError" class="error-text">{{ artifactError }}</p><img v-if="selectedArtifact.kind === 'image'" :src="selectedArtifact.url" :alt="selectedArtifact.name" /><div v-else-if="artifactText && markdownArtifact" class="artifact-markdown" v-html="artifactHtml"></div><pre v-else-if="artifactText">{{ artifactText }}</pre><p v-else-if="!artifactLoading && !artifactError" class="muted">请打开文件查看完整内容。</p></div></section>
+          <section class="panel run-panel"><div class="panel-heading"><h2><span class="section-number">02</span> 运行状态与事件</h2><select v-if="stageRuns.length" :value="run?.id" aria-label="选择阶段运行记录" @change="selectRun($event.target.value)"><option v-for="item in stageRuns" :key="item.id" :value="item.id">{{ formatTime(item.created_at) }} · {{ label(item.status) }}</option></select></div><template v-if="run"><div class="run-status"><span class="status-tag" :class="run.status">{{ label(run.status) }}</span><code>{{ run.id }}</code><strong>{{ run.events?.length || 0 }} 条事件</strong>
+            <button v-if="currentStep.id === 'art'" class="text-button" type="button" :disabled="submitting" title="读取含完整事件数据的运行记录" @click="selectRun(run.id)">刷新完整事件</button>
+          </div><p v-if="run.summary" class="run-summary">{{ run.summary }}</p><p v-if="run.error" class="error-banner" role="alert">{{ run.error }}</p><p class="run-meta">{{ run.model || run.model_id || '模型未记录' }} · {{ providerLabel(run.provider || run.model_provider) }} · 更新于 {{ formatTime(run.updated_at) }}</p><details v-if="runSkillItems.length" class="references run-skill-selection"><summary>本次选择 Skill · {{ runSkillItems.length }}<span v-if="run.skill_selection"> · {{ run.skill_selection.mode === 'manual' ? '手动选择' : '自动选择' }}</span></summary><p v-for="item in runSkillItems" :key="item.path"><strong>{{ item.name }}</strong><span v-if="item.reason" class="skill-run-reason">{{ item.reason }}</span><code>{{ item.path }}</code><code v-if="skillSnapshotByPath[item.path]?.sha256">冻结版本 {{ skillSnapshotByPath[item.path].version || '未标记' }} · SHA-256：{{ skillSnapshotByPath[item.path].sha256 }}</code></p><p v-for="warning in run.skill_selection?.warnings || []" :key="warning" class="skill-routing-warning">{{ warning }}</p></details><details v-if="skillReads.length" class="references run-skill-reads"><summary>实际 Skill 读取 · {{ skillReads.length }} 条记录</summary><p v-for="event in skillReads" :key="event.seq">{{ event.data?.path }}<span class="skill-run-reason">{{ event.data?.frozen ? '读取本次冻结版本' : '历史读取记录' }}<template v-if="event.data?.version"> · {{ event.data.version }}</template></span><code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><details v-if="runKnowledge.length" class="references"><summary>本次选择知识 · {{ runKnowledge.length }} 份</summary><p v-for="path in runKnowledge" :key="path">{{ knowledgeTitle(path) }} · {{ path }}</p></details><details v-if="knowledgeReads.length" class="references"><summary>实际知识读取 · {{ knowledgeReads.length }} 条记录</summary><p v-for="event in knowledgeReads" :key="event.seq">{{ event.data?.path }}<code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><div class="events" role="log" aria-label="真实执行事件"><article v-for="event in run.events || []" :key="event.seq"><div><time>{{ formatTime(event.time) }}</time><span>{{ event.type }}</span></div><p>{{ event.message }}</p><details v-if="event.data && Object.keys(event.data).length"><summary>查看事件数据</summary><pre>{{ JSON.stringify(event.data, null, 2) }}</pre></details></article><p v-if="!run.events?.length" class="muted">等待后端写入事件…</p></div></template><div v-else class="stage-empty">{{ loading ? '正在读取服务端执行记录…' : '本阶段还没有运行记录。点击运行，开始真实执行。' }}</div></section>
+          <section class="panel artifact-panel">
+            <div class="panel-heading"><h2><span class="section-number">03</span> 实际产物与测试记录</h2><span class="muted">{{ runArtifacts.length }} 个文件</span></div>
+            <div v-if="runArtifacts.length" class="artifact-list">
+              <button v-for="item in runArtifacts" :key="item.id" :class="{ selected: selectedArtifact?.id === item.id }" @click="viewArtifact(item)">
+                <span>{{ item.kind === 'image' ? '▧' : '▤' }}</span>
+                <div><strong>{{ item.name }}</strong><small>{{ item.path }}</small></div>
+                <small v-if="item.preview === true" class="preview-label">预览/未验收</small>
+                <small v-else>{{ provenanceLabel(item.provenance) }}</small>
+              </button>
+            </div>
+            <p v-else class="stage-empty">尚未产生真实文件。测试命令、报告和问题记录将作为产物显示在这里。</p>
+            <div v-if="selectedArtifact" class="artifact-preview">
+              <div class="artifact-preview-heading">
+                <strong>{{ selectedArtifact.name }}</strong>
+                <span v-if="selectedArtifact.preview === true" class="preview-label">预览/未验收</span>
+                <template v-if="selectedArtifact.url">
+                  <a :href="selectedArtifact.url" target="_blank" rel="noopener noreferrer">查看</a>
+                  <a :href="selectedArtifact.url" :download="selectedArtifact.name">下载</a>
+                </template>
+              </div>
+              <p v-if="!selectedArtifact.url" class="muted">暂无认证链接</p>
+              <p v-else-if="artifactLoading" role="status">正在读取产物…</p>
+              <p v-else-if="artifactError" class="error-text">{{ artifactError }}</p>
+              <img v-else-if="selectedArtifact.kind === 'image'" :src="selectedArtifact.url" :alt="selectedArtifact.name" />
+              <div v-else-if="artifactText && markdownArtifact" class="artifact-markdown" v-html="artifactHtml"></div>
+              <pre v-else-if="artifactText">{{ artifactText }}</pre>
+              <p v-else class="muted">请打开文件查看完整内容。</p>
+            </div>
+          </section>
           <WorkflowPrototype v-if="step >= 2 || previewUrl" :url="previewUrl" :name="project.name" />
           <section v-if="step === 3" class="panel publication-panel" aria-label="发布试玩">
             <div class="panel-heading"><h2>发布试玩</h2><span class="muted">独立 H5 地址</span></div>
@@ -1304,7 +1401,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
             <div class="review-actions"><button class="button primary" :disabled="!canPublish" @click="publishProject">{{ publishing ? '正在发布…' : '发布试玩版本' }}</button><a v-if="project.publication?.url" class="button" :href="project.publication.url" target="_blank" rel="noopener">打开已发布游戏 ↗</a></div>
             <div v-if="project.publication" class="publication-result"><a :href="project.publication.url" target="_blank" rel="noopener">{{ project.publication.url }}</a><p>{{ formatTime(project.publication.published_at) }} · {{ Number(project.publication.bytes || 0).toLocaleString('zh-CN') }} 字节</p><code v-if="project.publication.sha256">SHA-256：{{ project.publication.sha256 }}</code></div>
           </section>
-          <section v-if="!automated" class="panel review-panel"><div class="panel-heading"><h2><span class="section-number">04</span> 阶段评审</h2><span v-if="stage?.confirmed_at" class="status-tag completed">已确认</span></div><p class="panel-description">阅读真实产物、运行事件与测试结果后确认。执行完成本身不会自动通过评审。</p><label class="check-row"><input v-model="reviewed" type="checkbox" :disabled="run?.status !== 'awaiting_confirmation' || run?.id !== stage?.run_id" />我已检查本阶段产物、验证结果与已知问题，确认可交给下一阶段。</label><textarea v-model="reviewNote" rows="2" placeholder="评审意见 / 已知问题（可选）" aria-label="评审意见" /><div class="review-actions"><button class="button primary" :disabled="!canConfirm" @click="confirmStage">确认本阶段</button><button v-if="stage?.confirmed_at && step < 3" class="button" @click="goStep(step + 1)">进入{{ workflowSteps[step + 1].name }} →</button></div></section>
+          <section v-if="!automated" class="panel review-panel"><div class="panel-heading"><h2><span class="section-number">04</span> 阶段评审</h2><span v-if="stage?.confirmed_at" class="status-tag completed">已确认</span></div><p class="panel-description">阅读真实产物、运行事件与测试结果后确认。执行完成本身不会自动通过评审。</p><label class="check-row"><input v-model="reviewed" type="checkbox" :disabled="!reviewableRun" />我已检查本阶段产物、验证结果与已知问题，确认可交给下一阶段。</label><textarea v-model="reviewNote" rows="2" placeholder="评审意见 / 已知问题（可选）" aria-label="评审意见" /><div class="review-actions"><button class="button primary" :disabled="!canConfirm" @click="confirmStage">确认本阶段</button><button v-if="stage?.confirmed_at && step < 3" class="button" @click="goStep(step + 1)">进入{{ workflowSteps[step + 1].name }} →</button></div></section>
         </div><aside class="context-sidebar"><section class="panel context-card"><div class="eyebrow">项目简报</div><h3>{{ project.name }}</h3><p>{{ projectBrief.genre || '游戏研发项目' }} · {{ projectBrief.platform || projectBrief['平台'] }}</p><dl><template v-for="[key, value] in briefEntries" :key="key"><dt>{{ key }}</dt><dd>{{ value || '未填写' }}</dd></template></dl><p v-if="typeof project.brief === 'string'" class="brief-text">{{ project.brief }}</p><template v-if="productionProfile"><div class="context-divider"></div><h4>项目方案快照</h4><p>品类：{{ productionProfile.genre?.label || productionProfile.genre_id }}</p><p>技术：{{ productionProfile.framework?.label || productionProfile.framework_id }}</p><p v-if="productionProfile.framework?.status">验证程度：{{ productionProfile.framework.status }}</p><p v-if="productionProfile.version">版本：{{ productionProfile.version }}</p><code v-if="productionProfile.sha256">SHA-256：{{ productionProfile.sha256 }}</code></template><div class="context-divider"></div><h4>本阶段预期产出</h4><p v-for="output in currentStep.outputs" :key="output">▤ {{ output }}</p><div class="context-divider"></div><h4>工程目录</h4><code>{{ project.workspace }}</code><details v-if="project.references?.length" class="references"><summary>参考资料 · {{ project.references.length }}</summary><p v-for="item in project.references" :key="item">{{ item }}</p></details></section><section class="panel context-card"><h4>执行信息</h4><p>框架：DeepAgents</p><p>下次执行：{{ modelId }}</p><p>来源：{{ providerLabel(modelProvider) }}</p><p>状态：{{ runtimeStatus }}</p><p class="muted">上游更新后，下游应重新执行并评审。工作台只显示后端记录的状态和产物。</p></section></aside></div>
       </template>
       <footer v-if="page !== 'create' && !liveWorkspace" class="studio-footer"><span>游戏研发工作台</span><span>原型定义 → 美术资源 → 代码与集成 → 测试验收</span></footer>
@@ -1395,4 +1492,7 @@ button { cursor: pointer; } button:disabled { opacity: .46; cursor: not-allowed;
 @media(max-width:1100px) { .workspace-grid { grid-template-columns: minmax(0,1fr) 240px; gap: 18px; }.panel { padding: 20px; }.projects-hero h1 { font-size: 36px; }.hero-map { padding: 16px; }.pipeline { gap: 10px; padding: 18px 14px; } }
 @media(max-width:800px) { .workspace-grid { grid-template-columns: 1fr; }.context-sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }.topbar-actions { gap: 15px; font-size: 10px; }.project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.hero-map { gap: 9px; }.hero-map > div { padding: 14px 10px; }.hero-map strong { font-size: 13px; }.projects-hero { gap: 5%; }.projects-hero h1 { font-size: 32px; }.pipeline button { grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; text-align: center; gap: 7px; }.pipeline button > span { grid-row: auto; }.pipeline small { font-size: 8px; } }
 @media(max-width:550px) { .studio-main { padding: 0 16px; }.studio-topbar { padding: 0 16px; height: 75px; }.studio-brand { font-size: 14px; gap: 8px; }.studio-brand > span { font-size: 26px; }.studio-brand small { font-size: 5px; letter-spacing: 1px; }.topbar-actions { gap: 12px; }.topbar-actions > .runtime-chip,.topbar-actions > button:first-of-type { display: none; }.projects-hero { grid-template-columns: 1fr; padding: 38px 0; }.projects-hero h1 { font-size: 34px; }.hero-map { display: none; }.project-grid { grid-template-columns: 1fr; }.library-heading { flex-wrap: wrap; }.library-controls { width: 100%; }.library-controls input { flex: 1; min-width: 0; }.workspace-breadcrumb { font-size: 10px; gap: 10px; }.save-state { display: none; }.pipeline { gap: 4px; padding: 17px 7px; }.pipeline strong { font-size: 11px; }.workspace-title { gap: 10px; }.workspace-title h1 { font-size: 24px; gap: 8px; }.workspace-title p { font-size: 11px; }.eyebrow { font-size: 9px; letter-spacing: 1px; }.completion-meter strong { font-size: 26px; }.context-sidebar { display: block; }.panel { padding: 19px 15px; }.panel-heading { gap: 7px; flex-wrap: wrap; }.panel-heading h2 { font-size: 13px; }.run-panel select { max-width: 100%; }.run-status { flex-wrap: wrap; }.run-status code { font-size: 9px; }.artifact-list > button { padding: 10px; }.skill-picker > summary > span { float: none; display: block; margin-top: 8px; }.form-row { grid-template-columns: 1fr; gap: 0; }.form-foot { flex-direction: column; align-items: stretch; }.brief-form label > small { display: block; margin: 6px 0 0; }.studio-footer { font-size: 8px; letter-spacing: 0; gap: 15px; }.error-banner { font-size: 11px; } }
+.artifact-panel .preview-label { color: #80581b; font-weight: 600; }
+.artifact-preview-heading { align-items: baseline; flex-wrap: wrap; justify-content: flex-start; }
+.artifact-preview-heading strong { overflow-wrap: anywhere; margin-right: auto; }
 </style>

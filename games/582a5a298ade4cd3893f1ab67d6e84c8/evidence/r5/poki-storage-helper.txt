@@ -1,0 +1,118 @@
+P UTF16 char[124500,130100) 来源 reference-inputs/poki-sdk-core-v2.234.2.js；仅分号换行，非AST
+istener(n.ads.video.progress, (function() {
+                        e.progressWatcherTimeout && (clearTimeout(e.progressWatcherTimeout), e.progressWatcherTimeout = 0)
+                    }))
+                }, e.prototype.reset = function() {
+                    this.eventWatcher = {}, this.startProgress = 0, this.startTime = 0, this.currentProgress = 0, this.activeQueue = [], this.active = !1, this.fakeProgressEvents = !1, this.clearInterval()
+                }, e
+            }(),
+            Se = !0,
+            Ee = {};
+
+
+        function _e() {
+            if (document.body && document.body.appendChild) {
+                var e = document.createElement("iframe");
+
+                if (e.style.display = "none", document.body.appendChild(e), e.contentWindow && (window.pokiKeysChanged = new Map, e.contentWindow.document.open(), e.contentWindow.document.write("<script>\nconst lsKey = 'poki_lsexpire';
+\nconst lifetime = 1000*60*60*24*30*6;
+\n\nwindow.addEventListener('storage', function(event) {\n\ttry {\n\t\tconst key = event.key;
+\n\n\t\t// key is null when localStorage.clear() is called.\n\t\tif (key === null) {\n\t\t\tlocalStorage.removeItem(lsKey);
+\n\t\t\treturn;
+\n\t\t}\n\n\t\tif (key === lsKey) return;
+\n\n\t\tconst updates = JSON.parse(localStorage.getItem(lsKey)) || {};
+\n\n\t\t// newValue is null when localStorage.removeItem() is called.\n\t\tif (event.newValue === null) {\n\t\t\tdelete updates[key];
+\n\n\t\t\t// window.parent is the game itself. This code is executed in\n\t\t\t// an iframe without src which makes it the same context as it's parent\n\t\t\t// which makes it save to access the parent's properties.\n\t\t\twindow.parent.pokiKeysChanged.set(key, 'remove');
+\n\t\t} else {\n\t\t\tupdates[key] = Date.now();
+\n\t\t\twindow.parent.pokiKeysChanged.set(key, 'set');
+\n\t\t}\n\t\tlocalStorage.setItem(lsKey, JSON.stringify(updates));
+\n\t} catch (e) {}\n});
+\n\nfunction expire() {\n\tconst updates = JSON.parse(localStorage.getItem(lsKey)) || {};
+\n\tconst expireBefore = Date.now() - lifetime;
+\n\tvar removed = false;
+\n\n\tObject.keys(updates).map(function(key) {\n\t\tif (updates[key] < expireBefore) {\n\t\t\tlocalStorage.removeItem(key);
+\n\t\t\tdelete updates[key];
+\n\t\t\tremoved = true;
+\n\t\t}\n\t});
+\n\n\tif (removed) {\n\t\tlocalStorage.setItem(lsKey, JSON.stringify(updates));
+\n\t}\n}\n\ntry {\n\texpire();
+\n} catch (e) {}\n<\/script>"), e.contentWindow.document.close(), !window.location.hostname.endsWith("poki-gdn.com") && tt.gameId)) {
+                    var t = document.createElement("iframe");
+
+                    t.style.display = "none", t.src = "https://" + tt.gameId + ".poki-gdn.com/poki-savegame-store.html", t.onload = function() {
+                        if (setInterval((function() {
+                                var e = [];
+
+                                window.pokiKeysChanged.forEach((function(t, i) {
+                                    "set" === t ? e.push([t, i, localStorage.getItem(i)]) : e.push([t, i])
+                                })), e.length > 0 && (t.contentWindow && t.contentWindow.postMessage({
+                                    type: "store",
+                                    data: e
+                                }, "*"), window.pokiKeysChanged.clear())
+                            }), 1e3), !localStorage.getItem("pokiMigrated")) {
+                            for (var e = [], i = 0;
+ i < localStorage.length;
+ i++) {
+                                var n = localStorage.key(i);
+
+                                e.push(["set", n, localStorage.getItem(n)])
+                            }
+                            e.length > 0 && t.contentWindow && t.contentWindow.postMessage({
+                                type: "store",
+                                data: e
+                            }, "*"), localStorage.setItem("pokiMigrated", "1")
+                        }
+                    }, document.body.appendChild(t)
+                }
+            } else document.addEventListener("DOMContentLoaded", _e)
+        }
+        var xe = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO"],
+            Ce = ["US"],
+            Te = ["ZZ"];
+
+
+        function Be(e) {
+            return xe.includes(e)
+        }
+
+        function Pe(e) {
+            return Te.includes(e)
+        }
+        var De = function(e, t, i, n) {
+                return new(i || (i = Promise))((function(r, a) {
+                    function o(e) {
+                        try {
+                            d(n.next(e))
+                        } catch (e) {
+                            a(e)
+                        }
+                    }
+
+                    function s(e) {
+                        try {
+                            d(n.throw(e))
+                        } catch (e) {
+                            a(e)
+                        }
+                    }
+
+                    function d(e) {
+                        var t;
+
+                        e.done ? r(e.value) : (t = e.value, t instanceof i ? t : new i((function(e) {
+                            e(t)
+                        }))).then(o, s)
+                    }
+                    d((n = n.apply(e, t || [])).next())
+                }))
+            },
+            Me = function(e, t) {
+                var i, n, r, a, o = {
+                    label: 0,
+                    sent: function() {
+                        if (1 & r[0]) throw r[1];
+
+                        return r[1]
+                    },
+                    trys: [],
+            

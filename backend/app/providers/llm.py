@@ -74,6 +74,9 @@ def _build_cached(model_id: str, override_items: frozenset) -> Any:
     if spec.get("openai_api"):
         # 网关的 Gemini 入口使用 Chat Completions，不能继承 GPT 的 Responses 默认协议。
         kwargs["use_responses_api"] = spec["openai_api"] == "responses"
+    if provider == "anthropic":
+        # Claude Messages 要求传 max_tokens，使用上游原生上限以免 SDK 默认值截断输出。
+        kwargs["max_tokens"] = spec["provider_max_output_tokens"]
     # 用户层 overrides 优先级最高，可覆盖默认 temperature 之类
     kwargs.update(dict(override_items))
     return init_chat_model(**kwargs)
@@ -84,7 +87,7 @@ def get_chat_model(model_id: str, **overrides: Any) -> Any:
 
     Args:
         model_id: 必填。工作流选择的模型 id，必须在 LLM_MODEL_INDEX 白名单内。
-        **overrides: 透传给 init_chat_model 的额外参数（temperature、max_tokens 等）。
+        **overrides: 透传给 init_chat_model 的额外参数（如超时和重试设置）。
 
     Raises:
         LLMUnknownModelError: model_id 不在白名单

@@ -1,0 +1,24 @@
+来源D，UTF16 char[977200,979400)，非AST，不执行
+totype.binl2rstr=function(t){var e,i="";
+for(e=0;
+e<32*t.length;
+e+=8)i+=String.fromCharCode(t[e>>5]>>>e%32&255);
+return i},C.prototype.rstr2binl=function(t){var e,i=[];
+for(i[(t.length>>2)-1]=void 0,e=0;
+e<i.length;
+e+=1)i[e]=0;
+for(e=0;
+e<8*t.length;
+e+=8)i[e>>5]|=(255&t.charCodeAt(e/8))<<e%32;
+return i},C.prototype.rstr_md5=function(t){return this.binl2rstr(this.binl_md5(this.rstr2binl(t),8*t.length))},C.prototype.rstr_hmac_md5=function(t,e){var i,n,r=this.rstr2binl(t),o=[],a=[];
+for(o[15]=a[15]=void 0,r.length>16&&(r=this.binl_md5(r,8*t.length)),i=0;
+i<16;
+i+=1)o[i]=909522486^r[i],a[i]=1549556828^r[i];
+return n=this.binl_md5(o.concat(this.rstr2binl(e)),512+8*e.length),this.binl2rstr(this.binl_md5(a.concat(n),640))},C.prototype.rstr2hex=function(t){var e,i,n="";
+for(i=0;
+i<t.length;
+i+=1)e=t.charCodeAt(i),n+="0123456789abcdef".charAt(e>>>4&15)+"0123456789abcdef".charAt(15&e);
+return n},C.prototype.str2rstr_utf8=function(t){return unescape(encodeURIComponent(t))},C.prototype.raw_md5=function(t){return this.rstr_md5(this.str2rstr_utf8(t))},C.prototype.hex_md5=function(t){return this.rstr2hex(this.raw_md5(t))},C.prototype.raw_hmac_md5=function(t,e){return this.rstr_hmac_md5(this.str2rstr_utf8(t),this.str2rstr_utf8(e))},C.prototype.hex_hmac_md5=function(t,e){return this.rstr2hex(this.raw_hmac_md5(t,e))},C.prototype.md5=function(t,e,i){return e?i?this.raw_hmac_md5(e,t):this.hex_hmac_md5(e,t):i?this.raw_md5(t):this.hex_md5(t)},t.exports&&(e=t.exports=l),e.Chance=l,void 0===(n=function(){return l}.apply(e,[]))||(t.exports=n),"undefined"!=typeof importScripts&&(chance=new l,self.Chance=l),"object"==typeof window&&"object"==typeof window.document&&(window.Chance=l,window.chance=new l)}()}).call(this,i(436).Buffer)},,,,function(t,e,i){"use strict";
+i.d(e,"a",(function(){return Pillar}));
+var n=i(1),r=i(19),o=i(14);
+class Pillar extends o.a{constructor(){super(),this.add(r.a),this.body.width=9,this.body.height=80,this.body.depth=9,this.model=n.a.library.getEntity("pillar"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model),this.removableOnCrash=!0}awake(){this.model&&this.addChild(this.model)}static factory(t,e,i){const n=t.game.pool.get(Pillar),r=e.components.

@@ -1,0 +1,1544 @@
+[
+  {
+    "index": 0,
+    "char_offset": 611668,
+    "kind": "array",
+    "count": 16,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "sample": [
+      {
+        "id": "hoverboard",
+        "colors": [
+          "#3689be",
+          "#0e3650"
+        ],
+        "texture": "board-hoverboard-tex",
+        "root": "board_default",
+        "features": [
+          "board_default_base"
+        ],
+        "available": true,
+        "purchased": false,
+        "cost": 0,
+        "currency": "coins",
+        "powerups": []
+      },
+      {
+        "id": "starboard",
+        "colors": [
+          "#3689be",
+          "#0e3650"
+        ],
+        "texture": "board-starboard-tex",
+        "root": "board_star",
+        "features": [
+          "board_star_base"
+        ],
+        "available": true,
+        "purchased": false,
+        "cost": 0,
+        "currency": "coins",
+        "powerups": [
+          {
+            "id": "star-trail",
+            "cost": 0,
+            "colors": [
+              "#516709",
+              "#fff82e"
+            ],
+            "features": [
+              "board_star_starTrail"
+            ],
+            "currency": "keys",
+            "available": false,
+            "purchased": false
+          },
+          {
+            "id": "double-jump",
+            "cost": 90,
+            "colors": [
+              "#3689be",
+              "#0e3650"
+            ],
+            "features": [
+              "board_star_doubleJump"
+            ],
+            "currency": "keys",
+            "available": true,
+            "purchased": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "char_offset": 622366,
+    "kind": "array",
+    "count": 13,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "sample": [
+      {
+        "type": "hoverboard",
+        "amount": 1,
+        "chance": 10.67
+      },
+      {
+        "type": "hoverboard",
+        "amount": 2,
+        "chance": 9.33
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "char_offset": 623336,
+    "kind": "array",
+    "count": 17,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "sample": [
+      {
+        "type": "hoverboard",
+        "amount": 1,
+        "chance": 5.56
+      },
+      {
+        "type": "hoverboard",
+        "amount": 2,
+        "chance": 11.11
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "char_offset": 624653,
+    "kind": "array",
+    "count": 22,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "sample": [
+      {
+        "type": "hoverboard",
+        "amount": [
+          4,
+          8
+        ],
+        "chance": 12.5
+      },
+      {
+        "type": "hoverboard",
+        "amount": [
+          10,
+          20
+        ],
+        "chance": 1.09
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "char_offset": 628509,
+    "kind": "object",
+    "count": 2,
+    "keys": [
+      "fps",
+      "clips"
+    ],
+    "sample": {
+      "fps": 24,
+      "clips": {
+        "paintIdle": {
+          "frames": [
+            0,
+            565
+          ]
+        },
+        "introRun": {
+          "frames": [
+            565,
+            594
+          ]
+        },
+        "popupIdle": {
+          "frames": [
+            616,
+            684
+          ]
+        }
+      }
+    }
+  },
+  {
+    "index": 5,
+    "char_offset": 628761,
+    "kind": "object",
+    "count": 6,
+    "keys": [
+      "Avatar_Caught_Left_Leg",
+      "Avatar_Caught_Fall_on_face",
+      "Avatar_Caught_Right_Leg",
+      "Avatar_Caught_Shoulder",
+      "Avatar_Caught_Right_Neck",
+      "Avatar_Caught_Left_Neck"
+    ],
+    "sample": {
+      "Avatar_Caught_Left_Leg": {
+        "frames": [
+          0,
+          98
+        ]
+      },
+      "Avatar_Caught_Fall_on_face": {
+        "frames": [
+          108,
+          128
+        ]
+      }
+    }
+  },
+  {
+    "index": 6,
+    "char_offset": 629242,
+    "kind": "object",
+    "count": 73,
+    "keys": [
+      "Hotrod_Run_Small",
+      "Hoverboard_M_Grind4_land",
+      "Hoverboard_M_Grind4",
+      "Hotrod_Grind1_land",
+      "Hotrod_Grind1",
+      "Hotrod_Run",
+      "Hoverboard_L_Down1",
+      "Hoverboard_L_Superman",
+      "Hoverboard_L_Frontflip",
+      "Hoverboard_M_Frontflip",
+      "Snowboard_Run",
+      "Snowboard_Jump1_jump",
+      "Snowboard_Jump1_land",
+      "Snowboard_Down"
+    ],
+    "sample": {
+      "Hotrod_Run_Small": {
+        "frames": [
+          0,
+          23
+        ]
+      },
+      "Hoverboard_M_Grind4_land": {
+        "frames": [
+          40,
+          50
+        ]
+      }
+    }
+  },
+  {
+    "index": 7,
+    "char_offset": 634072,
+    "kind": "object",
+    "count": 8,
+    "keys": [
+      "Jetpack_forward",
+      "Jetpack_BarrelRoll_right",
+      "Jetpack_BarrelRoll_left",
+      "Jetpack_changeLane_left",
+      "Jetpack_changeLane_right",
+      "Jetpack_forward_2",
+      "Double_Headstart",
+      "Triple_Headstart"
+    ],
+    "sample": {
+      "Jetpack_forward": {
+        "frames": [
+          0,
+          11
+        ]
+      },
+      "Jetpack_BarrelRoll_right": {
+        "frames": [
+          19,
+          29
+        ]
+      }
+    }
+  },
+  {
+    "index": 8,
+    "char_offset": 634645,
+    "kind": "object",
+    "count": 69,
+    "keys": [
+      "introRun",
+      "run",
+      "jump2",
+      "IconJump",
+      "hangtime2",
+      "landing2",
+      "jump",
+      "hangtime",
+      "landing",
+      "roll",
+      "IconRoll",
+      "dodgeLeft",
+      "dodgeRight",
+      "hold_magnet"
+    ],
+    "sample": {
+      "introRun": {
+        "frames": [
+          0,
+          29
+        ]
+      },
+      "run": {
+        "frames": [
+          34,
+          44
+        ]
+      }
+    }
+  },
+  {
+    "index": 9,
+    "char_offset": 638569,
+    "kind": "object",
+    "count": 7,
+    "keys": [
+      "pogostick_SpinMove",
+      "pogostick_kicking",
+      "pogostick_Hangtime_kick",
+      "pogostick_changeLane_right",
+      "pogostick_changeLane_left",
+      "pogostick_Hangtime_flying",
+      "pogostick_Hangtime_front_flip1"
+    ],
+    "sample": {
+      "pogostick_SpinMove": {
+        "frames": [
+          0,
+          49
+        ]
+      },
+      "pogostick_kicking": {
+        "frames": [
+          59,
+          71
+        ]
+      }
+    }
+  },
+  {
+    "index": 10,
+    "char_offset": 639121,
+    "kind": "object",
+    "count": 7,
+    "keys": [
+      "TopRun_Start_the_High5",
+      "TopRun_High5_Breathe",
+      "TopRun_High5_Disapointet",
+      "TopRun_High5_Jumping_Spin_Move",
+      "TopRun_High5_Jumping_Hell_Yeah_split",
+      "TopRun_High5_Jump_around",
+      "TopRun_High5_Break"
+    ],
+    "sample": {
+      "TopRun_Start_the_High5": {
+        "frames": [
+          0,
+          60
+        ]
+      },
+      "TopRun_High5_Breathe": {
+        "frames": [
+          60,
+          255
+        ]
+      }
+    }
+  },
+  {
+    "index": 11,
+    "char_offset": 639684,
+    "kind": "object",
+    "count": 5,
+    "keys": [
+      "file",
+      "texture",
+      "fps",
+      "offset",
+      "clips"
+    ],
+    "sample": {
+      "file": "model-dog-catch",
+      "texture": "enemies"
+    }
+  },
+  {
+    "index": 12,
+    "char_offset": 640068,
+    "kind": "object",
+    "count": 5,
+    "keys": [
+      "file",
+      "texture",
+      "fps",
+      "offset",
+      "clips"
+    ],
+    "sample": {
+      "file": "model-dog-movement",
+      "texture": "enemies"
+    }
+  },
+  {
+    "index": 13,
+    "char_offset": 640912,
+    "kind": "object",
+    "count": 5,
+    "keys": [
+      "file",
+      "texture",
+      "fps",
+      "offset",
+      "clips"
+    ],
+    "sample": {
+      "file": "model-guard-catch",
+      "texture": "enemies"
+    }
+  },
+  {
+    "index": 14,
+    "char_offset": 641313,
+    "kind": "object",
+    "count": 5,
+    "keys": [
+      "file",
+      "texture",
+      "fps",
+      "offset",
+      "clips"
+    ],
+    "sample": {
+      "file": "model-guard-movement",
+      "texture": "enemies"
+    }
+  },
+  {
+    "index": 15,
+    "char_offset": 679281,
+    "kind": "array",
+    "count": 4,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "sample": [
+      {
+        "id": "hoverboard",
+        "subId": "you-have",
+        "available": true,
+        "cost": 300,
+        "currency": "coins"
+      },
+      {
+        "id": "mysteryBox",
+        "subId": "open-immediately",
+        "available": true,
+        "cost": 500,
+        "currency": "coins"
+      }
+    ]
+  },
+  {
+    "index": 16,
+    "char_offset": 679925,
+    "kind": "array",
+    "count": 4,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "sample": [
+      {
+        "id": "jetpack",
+        "available": true,
+        "currency": "coins",
+        "levels": [
+          {
+            "cost": 500
+          },
+          {
+            "cost": 1500
+          },
+          {
+            "cost": 3000
+          },
+          {
+            "cost": 10000
+          },
+          {
+            "cost": 30000
+          },
+          {
+            "cost": 60000
+          }
+        ]
+      },
+      {
+        "id": "sneakers",
+        "available": true,
+        "currency": "coins",
+        "levels": [
+          {
+            "cost": 500
+          },
+          {
+            "cost": 1500
+          },
+          {
+            "cost": 3000
+          },
+          {
+            "cost": 10000
+          },
+          {
+            "cost": 30000
+          },
+          {
+            "cost": 60000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 17,
+    "char_offset": 680928,
+    "kind": "array",
+    "count": 12,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "sample": [
+      {
+        "id": "jake",
+        "colors": [
+          "#3b8abc",
+          "#10364f"
+        ],
+        "texture": "jake-tex",
+        "features": [
+          "Default_Material",
+          "eye_shader"
+        ],
+        "available": true,
+        "purchased": true,
+        "cost": 0,
+        "currency": "coins",
+        "outfits": [
+          {
+            "id": "jake-outfit-1",
+            "colors": [
+              "#39466a",
+              "#afa693"
+            ],
+            "available": true,
+            "purchased": false,
+            "texture": "jake-tex-1",
+            "features": [
+              "Default_Material",
+              "eye_shader",
+              "jake_outfit1_shader"
+            ],
+            "cost": 2,
+            "currency": "keys"
+          },
+          {
+            "id": "jake-outfit-2",
+            "colors": [
+              "#D91B16",
+              "#F4CD2E"
+            ],
+            "available": true,
+            "purchased": false,
+            "texture": "jake-tex-2",
+            "features": [
+              "Default_Material",
+              "eye_shader",
+              "jake_outfit2_shader"
+            ],
+            "cost": 30,
+            "currency": "keys"
+          }
+        ]
+      },
+      {
+        "id": "tricky",
+        "colors": [
+          "#3b8abc",
+          "#10364f"
+        ],
+        "texture": "tricky-tex",
+        "features": [
+          "tricky_shader",
+          "Fbx Default Material 6"
+        ],
+        "available": true,
+        "purchased": false,
+        "cost": 3,
+        "currency": "coins",
+        "outfits": [
+          {
+            "id": "tricky-outfit-1",
+            "colors": [
+              "#DCC089",
+              "#91901C"
+            ],
+            "available": true,
+            "purchased": false,
+            "texture": "tricky-tex-1",
+            "features": [
+              "tricky_outfit1_shader"
+            ],
+            "cost": 2,
+            "currency": "keys"
+          },
+          {
+            "id": "tricky-outfit-2",
+            "colors": [
+              "#9741B8",
+              "#F43862"
+            ],
+            "available": true,
+            "purchased": false,
+            "texture": "tricky-tex-2",
+            "features": [
+              "tricky_outfit2_shader"
+            ],
+            "cost": 30,
+            "currency": "keys"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 18,
+    "char_offset": 691329,
+    "kind": "array",
+    "count": 87,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "sample": [
+      {
+        "id": "mission-pickup-coins",
+        "params": {
+          "amount": 500
+        }
+      },
+      {
+        "id": "mission-score-onerun",
+        "params": {
+          "amount": 1000
+        }
+      }
+    ]
+  },
+  {
+    "index": 19,
+    "char_offset": 710205,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_train_tops_2",
+      "start": []
+    }
+  },
+  {
+    "index": 20,
+    "char_offset": 710443,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_s-s",
+      "start": []
+    }
+  },
+  {
+    "index": 21,
+    "char_offset": 710671,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_b-s-b",
+      "start": []
+    }
+  },
+  {
+    "index": 22,
+    "char_offset": 710890,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_s-b-s-b",
+      "start": []
+    }
+  },
+  {
+    "index": 23,
+    "char_offset": 711119,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_s-s-s-s",
+      "start": []
+    }
+  },
+  {
+    "index": 24,
+    "char_offset": 711350,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_tunnel_notrain",
+      "start": []
+    }
+  },
+  {
+    "index": 25,
+    "char_offset": 711601,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_choice",
+      "start": []
+    }
+  },
+  {
+    "index": 26,
+    "char_offset": 711826,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_train_tops_1",
+      "start": []
+    }
+  },
+  {
+    "index": 27,
+    "char_offset": 712462,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_short_train_tops_moving_multiple",
+      "start": []
+    }
+  },
+  {
+    "index": 28,
+    "char_offset": 712747,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_short_2_tracks",
+      "start": [
+        "routeChunk_short_2_tracks_start"
+      ]
+    }
+  },
+  {
+    "index": 29,
+    "char_offset": 713134,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_short_train_tops_moving",
+      "start": []
+    }
+  },
+  {
+    "index": 30,
+    "char_offset": 713400,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_ramp_2",
+      "start": []
+    }
+  },
+  {
+    "index": 31,
+    "char_offset": 713616,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_short_train_tops_moving_combined",
+      "start": []
+    }
+  },
+  {
+    "index": 32,
+    "char_offset": 713893,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_short_1_track",
+      "start": []
+    }
+  },
+  {
+    "index": 33,
+    "char_offset": 714563,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_train_tops_moving",
+      "start": []
+    }
+  },
+  {
+    "index": 34,
+    "char_offset": 714816,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_epic",
+      "start": []
+    }
+  },
+  {
+    "index": 35,
+    "char_offset": 715033,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_train_tops_moving_multiple",
+      "start": []
+    }
+  },
+  {
+    "index": 36,
+    "char_offset": 715308,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_2_tracks",
+      "start": [
+        "routeChunk_default_2_tracks_start"
+      ]
+    }
+  },
+  {
+    "index": 37,
+    "char_offset": 715699,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_ramp_1",
+      "start": []
+    }
+  },
+  {
+    "index": 38,
+    "char_offset": 715928,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_tunnel",
+      "start": []
+    }
+  },
+  {
+    "index": 39,
+    "char_offset": 716149,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_train_tops_moving_combined",
+      "start": []
+    }
+  },
+  {
+    "index": 40,
+    "char_offset": 716424,
+    "kind": "object",
+    "count": 7,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end",
+      "ignored_start",
+      "ignored_mid",
+      "ignored_end"
+    ],
+    "sample": {
+      "name": "route_section_default_1_track",
+      "start": []
+    }
+  },
+  {
+    "index": 41,
+    "char_offset": 717342,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_4_units_3_tracks_choice",
+      "start": []
+    }
+  },
+  {
+    "index": 42,
+    "char_offset": 717608,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_4_units_3_tracks_s-b-s-b",
+      "start": []
+    }
+  },
+  {
+    "index": 43,
+    "char_offset": 717870,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_4_units_3_tracks_b-s-b",
+      "start": []
+    }
+  },
+  {
+    "index": 44,
+    "char_offset": 718121,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_epic_various",
+      "start": []
+    }
+  },
+  {
+    "index": 45,
+    "char_offset": 718350,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_4_units_3_tracks_s-s",
+      "start": []
+    }
+  },
+  {
+    "index": 46,
+    "char_offset": 718605,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "route_section_default_4_units_3_tracks_s-s-s-s",
+      "start": []
+    }
+  },
+  {
+    "index": 47,
+    "char_offset": 719188,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_start",
+      "start": []
+    }
+  },
+  {
+    "index": 48,
+    "char_offset": 719456,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_fallback",
+      "start": []
+    }
+  },
+  {
+    "index": 49,
+    "char_offset": 719686,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_start_short",
+      "start": []
+    }
+  },
+  {
+    "index": 50,
+    "char_offset": 719920,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_jetpack_landing",
+      "start": []
+    }
+  },
+  {
+    "index": 51,
+    "char_offset": 720168,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_no_gameplay",
+      "start": []
+    }
+  },
+  {
+    "index": 52,
+    "char_offset": 720787,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_tutorial",
+      "start": []
+    }
+  },
+  {
+    "index": 53,
+    "char_offset": 721006,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_bonus_short",
+      "start": []
+    }
+  },
+  {
+    "index": 54,
+    "char_offset": 721236,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_bonus_long",
+      "start": []
+    }
+  },
+  {
+    "index": 55,
+    "char_offset": 721456,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "routeSection_default_pogostick_start",
+      "start": []
+    }
+  },
+  {
+    "index": 56,
+    "char_offset": 721903,
+    "kind": "array",
+    "count": 4,
+    "keys": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "sample": [
+      {
+        "name": "default_start1",
+        "start": [
+          "default_start1",
+          "default_b-s-b",
+          "default_s-b-s-b",
+          "default_pogostick_start",
+          "default_train_tops_2"
+        ],
+        "mid": [],
+        "end": []
+      },
+      {
+        "name": "default_start2",
+        "start": [
+          "default_start2",
+          "default_s-s",
+          "default_b-s-b",
+          "default_train_tops_2"
+        ],
+        "mid": [],
+        "end": []
+      }
+    ]
+  },
+  {
+    "index": 57,
+    "char_offset": 722798,
+    "kind": "object",
+    "count": 4,
+    "keys": [
+      "name",
+      "start",
+      "mid",
+      "end"
+    ],
+    "sample": {
+      "name": "basic_game",
+      "start": []
+    }
+  },
+  {
+    "index": 58,
+    "char_offset": 735887,
+    "kind": "object",
+    "count": 18,
+    "keys": [
+      "default",
+      "assets/audio-basic",
+      "assets/audio-full",
+      "assets/audio-idle",
+      "assets/boards",
+      "assets/characters-basic",
+      "assets/characters-idle",
+      "assets/data",
+      "assets/data/chunks-basic",
+      "assets/data/chunks-full",
+      "assets/data/chunks-idle",
+      "assets/font",
+      "assets/game-basic",
+      "assets/game-full"
+    ],
+    "sample": {
+      "default": {
+        "image": {},
+        "fonts": {},
+        "audio": {},
+        "model": {},
+        "json": {},
+        "atlas": {},
+        "animate": {},
+        "misc": {
+          ".htaccess": {
+            "shortcut": ".htaccess",
+            "default": ".htaccess"
+          },
+          "index-no-leaderboard.html": {
+            "shortcut": "index-no-leaderboard.html",
+            "default": "index-no-leaderboard.html"
+          },
+          "index-no-obfuscation.html": {
+            "shortcut": "index-no-obfuscation.html",
+            "default": "index-no-obfuscation.html"
+          },
+          "index-scores-ingame.html": {
+            "shortcut": "index-scores-ingame.html",
+            "default": "index-scores-ingame.html"
+          },
+          "index.html": {
+            "shortcut": "index.html",
+            "default": "index.html"
+          },
+          "js/boot.js": {
+            "shortcut": "boot.js",
+            "default": "js/boot.js"
+          },
+          "js/loading.js": {
+            "shortcut": "loading.js",
+            "default": "js/loading.js"
+          },
+          "subwaysurfers.webmanifest": {
+            "shortcut": "subwaysurfers.webmanifest",
+            "default": "subwaysurfers.webmanifest"
+          },
+          "theme-picker.html": {
+            "shortcut": "theme-picker.html",
+            "default": "theme-picker.html"
+          }
+        }
+      },
+      "assets/audio-basic": {
+        "image": {},
+        "fonts": {},
+        "audio": {
+          "assets/audio-basic/guard-catch.wav": {
+            "shortcut": "guard-catch.wav",
+            "mp3": "assets/audio-basic/guard-catch.mp3",
+            "ogg": "assets/audio-basic/guard-catch.ogg"
+          },
+          "assets/audio-basic/guard-proximity.wav": {
+            "shortcut": "guard-proximity.wav",
+            "mp3": "assets/audio-basic/guard-proximity.mp3",
+            "ogg": "assets/audio-basic/guard-proximity.ogg"
+          },
+          "assets/audio-basic/guard-start.wav": {
+            "shortcut": "guard-start.wav",
+            "mp3": "assets/audio-basic/guard-start.mp3",
+            "ogg": "assets/audio-basic/guard-start.ogg"
+          },
+          "assets/audio-basic/hero-death-hitcam.wav": {
+            "shortcut": "hero-death-hitcam.wav",
+            "mp3": "assets/audio-basic/hero-death-hitcam.mp3",
+            "ogg": "assets/audio-basic/hero-death-hitcam.ogg"
+          },
+          "assets/audio-basic/hero-death.wav": {
+            "shortcut": "hero-death.wav",
+            "mp3": "assets/audio-basic/hero-death.mp3",
+            "ogg": "assets/audio-basic/hero-death.ogg"
+          },
+          "assets/audio-basic/hero-dodge.wav": {
+            "shortcut": "hero-dodge.wav",
+            "mp3": "assets/audio-basic/hero-dodge.mp3",
+            "ogg": "assets/audio-basic/hero-dodge.ogg"
+          },
+          "assets/audio-basic/hero-foot-l.wav": {
+            "shortcut": "hero-foot-l.wav",
+            "mp3": "assets/audio-basic/hero-foot-l.mp3",
+            "ogg": "assets/audio-basic/hero-foot-l.ogg"
+          },
+          "assets/audio-basic/hero-foot-r.wav": {
+            "shortcut": "hero-foot-r.wav",
+            "mp3": "assets/audio-basic/hero-foot-r.mp3",
+            "ogg": "assets/audio-basic/hero-foot-r.ogg"
+          },
+          "assets/audio-basic/hero-hoverboard-crash.wav": {
+            "shortcut": "hero-hoverboard-crash.wav",
+            "mp3": "assets/audio-basic/hero-hoverboard-crash.mp3",
+            "ogg": "assets/audio-basic/hero-hoverboard-crash.ogg"
+          },
+          "assets/audio-basic/hero-jump.wav": {
+            "shortcut": "hero-jump.wav",
+            "mp3": "assets/audio-basic/hero-jump.mp3",
+            "ogg": "assets/audio-basic/hero-jump.ogg"
+          },
+          "assets/audio-basic/hero-revive.wav": {
+            "shortcut": "hero-revive.wav",
+            "mp3": "assets/audio-basic/hero-revive.mp3",
+            "ogg": "assets/audio-basic/hero-revive.ogg"
+          },
+          "assets/audio-basic/hero-roll.wav": {
+            "shortcut": "hero-roll.wav",
+            "mp3": "assets/audio-basic/hero-roll.mp3",
+            "ogg": "assets/audio-basic/hero-roll.ogg"
+          },
+          "assets/audio-basic/hero-stumble.wav": {
+            "shortcut": "hero-stumble.wav",
+            "mp3": "assets/audio-basic/hero-stumble.mp3",
+            "ogg": "assets/audio-basic/hero-stumble.ogg"
+          },
+          "assets/audio-basic/theme.wav": {
+            "shortcut": "theme.wav",
+            "mp3": "assets/audio-basic/theme.mp3",
+            "ogg": "assets/audio-basic/theme.ogg"
+          },
+          "assets/audio-basic/unlock.wav": {
+            "shortcut": "unlock.wav",
+            "mp3": "assets/audio-basic/unlock.mp3",
+            "ogg": "assets/audio-basic/unlock.ogg"
+          }
+        },
+        "model": {},
+        "json": {},
+        "atlas": {},
+        "animate": {},
+        "misc": {}
+      }
+    }
+  }
+]

@@ -1,0 +1,148 @@
+{
+  "scope": "静态生命周期清单；释放能力与调用路径分开，未知不填零",
+  "items": [
+    {
+      "id": "url-promise",
+      "owner": "低层URL loader",
+      "load": "启动及各group请求",
+      "residency": "u[url]保存Promise；h[url]保存成功对象",
+      "release": "catch空；失败Promise未见删除",
+      "restart": "ResourceManager.unload未清此层",
+      "risk": "同URL失败后复用、成功CPU缓存驻留",
+      "evidence": "D loader 原文；08承接",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "character-loader",
+      "owner": "Loader",
+      "load": "selected idle/basic、full后all available idle",
+      "residency": "characterLoadPromises[group]；loaded数组",
+      "release": "成功delete；无finally失败残留",
+      "restart": "未见角色组CPU卸载",
+      "risk": "多角色idle并发/失败条目保留",
+      "evidence": "S409768；08+09",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "base-textures",
+      "owner": "Pixi/ResourceManager",
+      "load": "image/atlas加载；绘制时GPU上传",
+      "residency": "BaseTextureCache及renderer上下文GLTexture",
+      "release": "vt每系统tick最多20项destroyTexture(...,true)",
+      "restart": "uploaded=false，不清manifest.loaded及CPU缓存",
+      "risk": "GPU卸载不等于全资源释放",
+      "evidence": "D643303、647764；closing-probes.json",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "texture-gc",
+      "owner": "Pixi TextureGC",
+      "load": "postrender计数",
+      "residency": "GPU纹理与touched计数",
+      "release": "idle>3600，检查计数>600后检查，排除framebuffer",
+      "restart": "未见本包App禁GC",
+      "risk": "render次数非墙钟秒；可能再次上传",
+      "evidence": "D397147；final/native证据",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "gb-geometry",
+      "owner": "Odie GB/Geometry",
+      "load": "manifest模型解析与getScene",
+      "residency": "typed buffers、geometryHash、GB对象、共享几何",
+      "release": "geometry disposeGL/refcount能力存在",
+      "restart": "未追到全局CPU库清除调用",
+      "risk": "容器47GB文件不是47个独立运行对象或解码内存",
+      "evidence": "D634169、361265；final-native-focus.txt",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "skeleton-animation",
+      "owner": "Skeleton/Skinned/Animation3D",
+      "load": "scene实例化、render、clip构造",
+      "residency": "骨矩阵Float32Array；骨纹理；轨道slice副本",
+      "release": "组件销毁能力不等于每局调用",
+      "restart": "实际骨数/轨数未知",
+      "risk": "逐骨CPU矩阵更新、clip复制与GPU骨纹理",
+      "evidence": "D625630、699094",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "hero-scene-cache",
+      "owner": "Character_Character",
+      "load": "切换角色并refreshScenes",
+      "residency": "anim.scenes按idle/game名称增加",
+      "release": "reset关闭道具未清场景缓存",
+      "restart": "多角色切换候选保留",
+      "risk": "共享几何与scene实例不可简单相加",
+      "evidence": "D1135871；native-class-Player.txt",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "audio",
+      "owner": "Howler/音效库",
+      "load": "音频注册、codec路径、手势解锁与解码",
+      "residency": "Howl sounds与WebAudio buffer/HTML5 pool",
+      "release": "无播放时30秒ctx.suspend；Howler.unload能力存在",
+      "restart": "stop/suspend不等于unload；未见每局全unload",
+      "risk": "解码PCM、并发音源高水位未知",
+      "evidence": "D1042166、1046849；closing-owner-focus/probes",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "entity-pool",
+      "owner": "PoolSystem/静态Pool",
+      "load": "get/awake/addChild，淘汰/销毁",
+      "residency": "按class池；onDestroyed Map",
+      "release": "return reset+排队，postupdate返池；destroy延迟200ms",
+      "restart": "池无容量trim；Map键未见delete",
+      "risk": "高水位驻留候选，不等于实测泄漏",
+      "evidence": "D603563、1484489；native-class-PoolSystem.txt",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "level-chunks",
+      "owner": "LevelSystem/Chunk",
+      "load": "queue/place到可见前方",
+      "residency": "chunks push、sequence/queued、chunkPool",
+      "release": "reset遍历全部chunks返池；intro分支跳过",
+      "restart": "长局旧chunk记录未见单独移除；reshuffle未清chunks",
+      "risk": "长局记录增长/重开成本候选",
+      "evidence": "D1006313；native-class-Level.txt",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "level-entities",
+      "owner": "LevelSystem/PhysicsSystem",
+      "load": "每chunk生成、每步碰撞",
+      "residency": "entities数组及场景/物理引用",
+      "release": "定期clean后_removeEntity移出数组/场景并game.pool.return",
+      "restart": "removeObstacles只移除局部removableOnCrash",
+      "risk": "实体回收不表示几何、贴图、旧chunk全释放",
+      "evidence": "D1010506、1017143；native-class-Level/Physics.txt",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "ui-atlas",
+      "owner": "Pixi/UI",
+      "load": "标题和各面板创建",
+      "residency": "atlas共享纹理、frame子纹理与UI池",
+      "release": "隐藏/切换面板不等于destroy atlas",
+      "restart": "UI池不是游戏PoolSystem",
+      "risk": "138frame与裁切坐标契约；理论RGBA12,242,992B",
+      "evidence": "reference-inputs/data/ui.webp.json",
+      "status": "STATIC；非实测"
+    },
+    {
+      "id": "render-target",
+      "owner": "Stage/Resize/View3D",
+      "load": "stage初始化、resize/render",
+      "residency": "DPR backing store、depth/render target",
+      "release": "销毁能力与运行resize关联待测",
+      "restart": "Stage缺省min(DPR,2)，App显式传config.resolution",
+      "risk": "实际resolution覆盖/平台帧行为未测",
+      "evidence": "D1476268；S448563；closing-owner-focus.txt",
+      "status": "STATIC；非实测"
+    }
+  ]
+}

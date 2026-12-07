@@ -1,0 +1,4 @@
+interface:
+  display_name: "AHA 游戏上架物料"
+  short_description: "按渠道样包和游戏实拍制作商店宣传图、玩法动图并校验交付"
+  default_prompt: "用 $aha-store-materials 按这份渠道样包和当前游戏，制作可上传的运营物料并给我 ZIP 和预览。"

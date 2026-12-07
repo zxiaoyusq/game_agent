@@ -1,0 +1,27 @@
+category,source_group,source_files,source_uncompressed_bytes,estimated_zip_bytes,cocos_target_format,conversion_status,notes,risk,budget_category
+animation,animation_pool_predicted,"22 animation assets (9 idle + 9 game + 4 chaser)",106125728,6107214,cc.AnimationClip (shared pool + predicted compression),PROVEN,"173 named clips; 524 unique arrays / 2336 refs; times 99.8% dedup; values 56.8% dedup",LOW — proven pipeline,animation_pool
+mesh+skeleton,characters-basic,"9 × character GB (mesh+skeleton+animation tracks)",24456040,17557962,cc.Mesh + cc.Skeleton + cc.AnimationClip,"PROVEN-STRUCTURE (glTF export verified, Cocos import BLOCKED)","Animation bytes already counted in animation_pool; remaining is mesh+skeleton geometry only. Jake: 51 nodes / 48 joints / 76 tracks",MEDIUM — Cocos import unverified,remaining
+animation_idle,characters-idle,"9 × idle GB",2340004,1576203,cc.AnimationClip,"PROVEN-STRUCTURE (glTF export verified, Cocos import BLOCKED)","Animation bytes already counted in animation_pool; 3 clips per idle file; 96.78% coverage (Jake)",LOW — small delta,remaining
+texture,characters-idle-textures,"27 × WebP",296702,296702,cc.Texture2D / SpriteFrame,UNVERIFIED,"Already compressed (WebP); near-zero additional ZIP savings",LOW — passthrough format,remaining
+mesh,chasers,"4 × chaser GB",528708,249000,cc.Mesh + cc.Skeleton + cc.AnimationClip,"PROVEN-STRUCTURE (glTF verified, Cocos BLOCKED)","Animation bytes in animation_pool; Dog_Bite_After anomaly (negative duration)",MEDIUM — Dog_Bite_After anomaly,remaining
+mesh,boards,"16 × board GB + 16 × WebP textures",227696,118000,cc.Mesh + cc.Texture2D,PROVEN-STRUCTURE (static mesh),"Static geometry; no animation tracks. BigKahuna probe verified",LOW — simple static,remaining
+mesh,environment-trains,"6 × environment/train GB",3600000,1800000,cc.Mesh + cc.Material,UNVERIFIED,"Scene geometry; large uncompressed but good ZIP ratio assumed",HIGH — largest unverified chunk,remaining
+texture,game-textures,"~8 × WebP",200000,200000,cc.Texture2D / SpriteFrame,UNVERIFIED,"Already compressed",LOW — passthrough,remaining
+ui,ui-atlas,"2 × WebP + JSON sprite sheet",278049,240000,cc.SpriteAtlas / cc.SpriteFrame,UNVERIFIED,"Atlas JSON + packed WebP; may need Cocos atlas rebuild",MEDIUM — atlas format conversion,remaining
+audio,audio,"29 × OGG",800000,790000,cc.AudioClip,UNVERIFIED,"OGG already compressed; minimal ZIP gain",LOW — passthrough,remaining
+font,fonts,"3 × WOFF2",80000,80000,cc.Font (BitmapFont or TTF),UNVERIFIED,"WOFF2 already compressed",LOW — passthrough,remaining
+config,config-lang,"17 × JSON (config + i18n)",1500000,120000,JSON / cc.JsonAsset,UNVERIFIED,"High compression ratio ~92%; game config + language strings",LOW — text data,remaining
+texture,png-icons,"13 × PNG (character icons)",150000,145000,cc.Texture2D / SpriteFrame,UNVERIFIED,"Small PNGs; character select icons etc.",LOW — small,remaining
+engine,cocos-engine-core,cocos-engine (minimal WebGL build),1500000,1200000,JS bundle,UNVERIFIED,"Range 800K-1.5M uncompressed; estimate 1.2M zipped with tree-shaking. Depends on module selection",HIGH — unknown until build,remaining
+code,typescript-compiled,game TypeScript → JS,300000,120000,JS bundle,UNVERIFIED,"Gameplay + UI + systems; 150K-300K uncompressed; good minification ratio",MEDIUM — depends on scope,remaining
+shell,html-css-shell,index.html + CSS,5000,5000,HTML/CSS,UNVERIFIED,"Minimal entry point",LOW — trivial,remaining
+,,,,,,,,
+SUMMARY — animation_pool,,,,6107214,,PROVEN,,LOW,animation_pool
+SUMMARY — remaining (asset sources),,,,23178867,,MIXED (see per-row status),,"Exceeds remaining budget by ~19.3M; mesh+skeleton is dominant cost. Actual Cocos output will differ from raw source ZIP.",remaining
+SUMMARY — remaining (cocos overhead),,,,1325000,,UNVERIFIED,,"Engine + JS + shell",remaining
+,,,,,,,,
+BUDGET — total_target,,,,10000000,,,,
+BUDGET — animation_pool,,,,6107214,,,,animation_pool
+BUDGET — remaining_target,,,,3892786,,"Target ceiling for all non-animation content",,remaining
+BUDGET — remaining_estimated,,,,24503867,,"RAW source estimate (pre-Cocos conversion). WARNING: ~6.3× over remaining budget. Mesh/skeleton geometry (17.6M chars-basic ZIP alone) dominates. Cocos binary format + mesh compression required to close gap.",,remaining
+BUDGET — gap,,,,20611081,,"Delta: estimated − target. Aggressive mesh quantization / LOD / texture downscale / lazy-load needed.",,remaining

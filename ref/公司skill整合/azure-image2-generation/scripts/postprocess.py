@@ -21,7 +21,7 @@
   --fit-max INT        长边不超过 INT 等比缩放
   --height INT         高度= INT 等比缩放
   --width INT          宽度= INT 等比缩放
-  --resize WxH         强制尺寸（可能变形）
+  --resize WxH         contain 等比缩放到 WxH 范围内（保持比例、不变形）
   --compress           压缩 PNG（P模式+optimize）
   --close-size INT     压缩时自动选最接近此字节数的色板(256/128/64/32)
   --paste-bg PATH      把处理后的透明图等比缩放居中贴到该背景图上

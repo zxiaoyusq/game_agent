@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import re
 
-VERSION = "1.1.0"
+from app.services.workflow import unity_assets
+
+VERSION = "1.3.0"
 STAGES = {"prototype": "原型定义", "art": "美术资源", "code": "代码与集成", "test": "测试验收"}
 REVERSE = "game-reverse-engineering/modules/"
 GENERAL = "casual-game-production/SKILL.md"
@@ -34,7 +36,8 @@ STAGE_SKILLS = {
 
 # 仅识别任务中的明确意图；不读取来源文档、引用路径或框架说明做关键词匹配。
 INTENTS = {
-    "reskin": r"换皮|换肤|美术替换|替换美术|\breskin(?:ning)?\b",
+    "asset_export": r"拆包|解包|(?:提取|导出|拆解).{0,24}(?:美术|资源|素材|模型|网格|贴图|纹理|动画)|(?:资源|素材|模型|贴图).{0,10}(?:提取|导出)|\b(?:extract|export|unpack)\b.{0,30}\b(?:assets?|textures?|meshes|models?|sprites?|game)\b",
+    "reskin": r"换皮|换肤|美术替换|替换美术|(?:替换|更换|换|重绘|改|更新).{0,12}(?:logo|标志|贴图|纹理|图集|立绘|皮肤|图标|加载图)|\b(?:replace|swap|change|recolou?r)\b.{0,28}\b(?:logo|texture|sprite|atlas|skin|artwork)\b|\breskin(?:ning)?\b",
     "image": r"生图|生成(?:AI)?(?:图片|图像|美术|素材)|AI(?:图片|图像|美术)生成|(?:制作|生成)(?:真)?透明(?:素材|图片|贴图)|参考图编辑|编辑参考图|结构锁定换皮|\bimage\s+generat(?:ion|e)\b|\bgenerate\s+(?:images?|art)\b",
     "competitor": r"竞品(?:研究|分析|拆解|调研)|(?:研究|分析|拆解|调研)竞品|\bcompetitor\s+(?:research|analysis)\b",
     "harvest": r"(?:采集|抓取|拉取|下载|收集).{0,16}(?:宿主|托管|小游戏|AHA\s*Games)|(?:宿主|托管|小游戏|AHA\s*Games).{0,16}(?:采集|抓取|拉取|下载)|\b(?:harvest|download)\s+(?:hosted\s+)?minigames?\b",
@@ -94,11 +97,13 @@ def _context(project: dict, stage: str) -> dict:
     }
 
 
-def _usage(path: str, framework: str, *, local_h5: bool = False) -> tuple[str, str]:
+def _usage(path: str, framework: str, *, local_h5: bool = False, unity_export: bool = False) -> tuple[str, str]:
     """资料可读与专项执行分开描述；手动选择同样不能绕过实际工具边界。"""
-    if path in {GENERAL, ART_STYLE}:
+    if path in {GENERAL, ART_STYLE, "existing-game-iteration/SKILL.md"}:
         return "workflow", ""
     if path == COCOS:
+        if framework.startswith("import-"):
+            return "reference", "已有工程沿用原结构，仅参考适用的 Cocos 生产规范。"
         return ("workflow", "") if framework == "cocos-web" else (
             "reference", "当前项目未配置 Cocos Web；Cocos 生产 Skill 仅作参考，不替换已选技术方案。")
     if path == ART:
@@ -110,7 +115,7 @@ def _usage(path: str, framework: str, *, local_h5: bool = False) -> tuple[str, s
     if path == CREATOR:
         return "reference", "Creator 工程规范仅作审查参考：先体检工程身份和版本；当前没有 Creator 执行器或编辑器 MCP，不能推断使用 CFW，也不能照搬 DADA 案例。"
     if path == IMAGE:
-        return "workflow", "读取生图规范后核实服务器图片API配置；只能用 generate_art_image 返回的真实文件证明图片生产，未配置时说明缺口。"
+        return "workflow", "使用运行时公布的图片网关和 generate_art_image。Skill 默认档仅供参考，用户未指定型号时自动选择。以返回的文件和实际型号交接，未配置时说明缺口。"
     if path == COMPETITOR:
         return "reference", "当前四阶段没有联网检索工具；竞品 Skill 仅用于已提供本地证据的分析，不宣称完成最新在线调研。"
     if path == HARVEST:
@@ -122,6 +127,8 @@ def _usage(path: str, framework: str, *, local_h5: bool = False) -> tuple[str, s
     if path in {"spine-animation-pipeline/SKILL.md", "spine-imagegen-animation/SKILL.md",
                 REVERSE + "dragonbones-spine-convert/SKILL.md"}:
         return "reference", "当前四阶段未接 Spine 编辑器或转换器；普通图片生成不代表已经完成动画制作与导出。"
+    if path == unity_assets.SKILL and unity_export:
+        return "workflow", "export_unity_web_assets 可实际导出 PNG、静态 OBJ 和原生描述。骨骼绑定与动画的 Three.js 播放需要单独适配。"
     if path == "apk-engineering-analysis/SKILL.md" or path in {
             REVERSE + "unity-extract/SKILL.md", REVERSE + "3d-asset-extraction/SKILL.md",
             REVERSE + "cocos-reverse-engineering/SKILL.md"}:
@@ -160,7 +167,8 @@ def _resource_paths(path: str, stage: str, *, restore: bool, optimize: bool) -> 
 
 def plan_skill_selection(project: dict, stage: str, prompt: str, available_skills: list[dict], *,
                          mode: str = "auto", include_paths: list[str] | None = None,
-                         exclude_paths: list[str] | None = None) -> dict:
+                         exclude_paths: list[str] | None = None,
+                         task_skill_paths: list[str] | None = None) -> dict:
     """生成可解释的选择计划；自动推荐加人工增减，手动模式采用明确列表。
 
     缺少自动候选只提示并跳过，尊重知识库删除；手工指定未知文件直接报错。
@@ -174,14 +182,32 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     includes, excludes = list(dict.fromkeys(include_paths or [])), list(dict.fromkeys(exclude_paths or []))
     if any(path not in available for path in [*includes, *excludes]):
         raise ValueError("人工选择或排除的 Skill 不存在于当前知识库")
+    if any(path not in available for path in task_skill_paths or []):
+        raise ValueError("分派时选定的 Skill 已从知识库移除，请用新的请求标识重新分派")
     context = _context(project, stage)
     framework = context["framework_id"]
-    brief = _brief_text(project.get("brief"))
+    imported = project.get("source_import") or {}
+    profile = imported.get("engine_profile") or {}
+    unity_export = bool(unity_assets.sources(profile)) and unity_assets.available()
+    if imported:
+        # 已导入项目的框架配置服务于交付。实际操作只按原包证据选型。
+        source_engine = profile.get("source_engine", "unknown")
+        framework = "native-web" if source_engine == "native-web" else "import-" + source_engine
+        context.update(source_engine=source_engine, package_form=profile.get("package_form", "unidentified"),
+                       launch_method=imported.get("engine"), target_engine=imported.get("target_engine"))
+    # 自然语言入口按本次任务选型，旧项目简报里的其他范围不能被重新带入。
+    brief = _brief_text(project.get("brief")) if task_skill_paths is None else ""
     web = framework in {"canvas-web", "native-web"}
     reskin = _intent(prompt, brief, "reskin")
     restore = web and _intent(prompt, brief, "restore")
     optimize = web and stage in {"prototype", "code", "test"} and _intent(prompt, brief, "optimize")
     candidates = list(STAGE_SKILLS[stage])
+    if project.get("source_import"):
+        candidates = [("existing-game-iteration/SKILL.md", "基于导入工程迭代，保留原结构和未要求修改的功能")]
+        # 美术与换皮能力仍由下面的意图路由加入，不重复新建 Agent。
+        restore = False
+    if unity_export and _intent(prompt, brief, "asset_export"):
+        candidates.append((unity_assets.SKILL, "按原包数据入口真实拆出美术文件，并报告具体的可复用项"))
     if framework == "cocos-web":
         candidates.append((COCOS, "当前技术配置为 Cocos Web，使用真实引擎、生命周期与交付规范"))
     if stage == "art" and _intent(prompt, brief, "image"):
@@ -197,17 +223,32 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
             candidates.append((H5_RESKIN, "当前为 H5 换皮任务，从方向与设计承接到资源生产、合入和运行验收"))
             if stage == "prototype":
                 candidates.append((ART_STYLE, "换皮立项先明确目标市场、风格与功能色，已有设计直接沿用"))
+        elif imported and stage in {"art", "code", "test"}:
+            candidates.append((SKINNING, "依据引擎形态映射原素材、引用和待验证的视觉改动"))
         elif framework == "cocos-web" and stage != "prototype":
             candidates.append((SKINNING, "当前为 Cocos Web 换皮任务，采用通用资源映射和替换方法"))
     if _intent(prompt, brief, "creator") and _intent(prompt, brief, "standards"):
         candidates.append((CREATOR, "任务明确要求 Creator 工程规范审查，先确认工程身份与适用边界"))
 
+    if imported and stage == "art":
+        candidates.append((ART, "依据原工程的素材引用制作和核验本次美术交付"))
+    if framework == "import-cocos" and profile.get("package_form") in {"editor-source", "source-and-export"}:
+        candidates.append((CREATOR, "检查 Creator 源码中的 UUID、资源导入设置和动画引用"))
+    known = {path for path, _ in candidates}
+    # 自然语言分派给出的技能是建议，不能把 Web 导出包误送到 Canvas 或新建 Creator 工程流程。
+    incompatible = set()
+    if imported:
+        incompatible.add(COCOS)
+        if framework != "native-web":
+            incompatible.add(H5_RESKIN)
+    candidates.extend((path, "按本次自然语言需求和技能说明自动选中")
+                      for path in dict.fromkeys(task_skill_paths or []) if path not in known and path not in incompatible)
     warnings, recommended = [], []
     for path, reason in candidates:
         if path not in available:
             warnings.append(f"自动候选未入库或已删除，已跳过：{path}")
             continue
-        usage, _ = _usage(path, framework, local_h5=restore or optimize)
+        usage, _ = _usage(path, framework, local_h5=restore or optimize, unity_export=unity_export)
         recommended.append({"path": path, "name": available[path].get("name") or path,
                             "reason": f"{context['genre_label']} · {context['stage_label']}：{reason}",
                             "source": "auto", "usage": usage,
@@ -215,9 +256,15 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     recommended_by_path = {item["path"]: item for item in recommended}
     selected = list(recommended_by_path) if mode == "auto" else []
     selected = [path for path in dict.fromkeys([*selected, *includes]) if path not in excludes]
+    if project.get("source_import"):
+        required = "existing-game-iteration/SKILL.md"
+        if required not in available:
+            raise ValueError("已有工程迭代 Skill 尚未导入，请刷新服务端技能库")
+        if required not in selected:
+            selected.insert(0, required)
     items = []
     for path in selected:
-        usage, warning = _usage(path, framework, local_h5=restore or optimize)
+        usage, warning = _usage(path, framework, local_h5=restore or optimize, unity_export=unity_export)
         if mode == "auto" and path in recommended_by_path:
             item = dict(recommended_by_path[path])
         else:

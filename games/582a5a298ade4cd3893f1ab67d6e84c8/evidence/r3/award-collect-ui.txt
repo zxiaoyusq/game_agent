@@ -1,0 +1,24 @@
+char[307000,311500)
+"+'te'](),this["getBoostSp"+"rite"]('icon-item-'+'scoreboost'+"er.png"),_0x406496['Sprite']['from']("trophy-hea"+'dphones-st'+"roke.png"),_0x406496["Sprite"]["from"]("coin-pouch"+"es-stroke."+"png")]},'special':{'labels':[{'label':"prize-head"+"starts"},{'label':"prize-upto"+"-boards",'params':{'num':0xa}},{'label':"prize-upto"+'-coins','params':{'num':0x9c4}}],'icons':[this["getBoostSp"+"rite"]("icon-item-"+"headstart."+'png'),this["getBoostSp"+'rite']('icon-item-'+"hoverboard"+".png"),_0x406496["Sprite"]["from"]("coin-pouch"+'-stroke.pn'+'g')]},'common':{'icons':[_0x406496["Sprite"]["from"]("trophy-fre"+"sh-token.p"+'ng'),_0x406496["Sprite"]["from"]("trophy-yut"+"ani-token."+"png"),_0x406496["Sprite"]['from']("trophy-spi"+"ke-token.p"+'ng'),_0x406496["Sprite"]['from']('trophy-tri'+"cky-token."+'png')]}},'super-mystery-box':{'rare':{'labels':[{'label':"prize-key"},{'label':"prize-scor"+'eBoosters'},{'label':"prize-trop"+'hies'},{'label':"prize-n-co"+"ins",'params':{'num':0xc350}}],'icons':[this["getKeySpri"+'te'](),this["getBoostSp"+"rite"]('icon-item-'+"scoreboost"+"er.png"),_0x406496["Sprite"]["from"]("trophy-hea"+"dphones-st"+"roke.png"),_0x406496['Sprite']['from']("coin-pouch"+'es-stroke.'+"png")]},'special':{'labels':[{'label':"prize-head"+"starts"},{'label':'prize-upto'+"-boards",'params':{'num':0x14}},{'label':'prize-upto'+'-coins','params':{'num':0x1f40}}],'icons':[this["getBoostSp"+"rite"]("icon-item-"+'headstart.'+"png"),this["getBoostSp"+"rite"]('icon-item-'+"hoverboard"+".png"),_0x406496['Sprite']["from"]("coin-pouch"+"-stroke.pn"+'g')]},'common':{'icons':[_0x406496["Sprite"]["from"]("trophy-fre"+"sh-token.p"+'ng'),_0x406496["Sprite"]["from"]("trophy-yut"+"ani-token."+"png"),_0x406496['Sprite']["from"]("trophy-spi"+"ke-token.p"+'ng'),_0x406496["Sprite"]["from"]("trophy-tri"+'cky-token.'+"png")]}},'mini-mystery-box':{'rare':{'labels':[{'label':"prize-upto"+"-keys",'params':{'num':0x2}},{'label':"prize-scor"+"eBoosters"}],'icons':[this["getKeySpri"+'te'](),this["getBoostSp"+"rite"]('icon-item-'+"scoreboost"+'er.png')]},'common':{'labels':[{'label':'prize-upto'+"-boards",'params':{'num':0x3}},{'label':"prize-upto"+"-coins",'params':{'num':0x7d0}}],'icons':[this["getBoostSp"+"rite"]('icon-item-'+"hoverboard"+'.png'),_0x406496["Sprite"]['from']("coin-pouch"+"-stroke.pn"+'g')]}}});
+const _0x908309=function(_0x4372fa){const _0x56d104=_0x1db6d6;
+for(var _0x3c395e=0x1;
+_0x3c395e<arguments["length"];
+_0x3c395e++){var _0x4f9dcf=null!=arguments[_0x3c395e]?arguments[_0x3c395e]:{};
+_0x3c395e%0x2?_0x2837e8(Object(_0x4f9dcf),!0x0)['forEach'](function(_0x1fe431){_0x1a782e(_0x4372fa,_0x1fe431,_0x4f9dcf[_0x1fe431]);
+}):Object["getOwnProp"+"ertyDescri"+'ptors']?Object["defineProp"+"erties"](_0x4372fa,Object["getOwnProp"+"ertyDescri"+"ptors"](_0x4f9dcf)):_0x2837e8(Object(_0x4f9dcf))['forEach'](function(_0x2793c6){const _0x1c9360=_0x56d104;
+Object["defineProp"+'erty'](_0x4372fa,_0x2793c6,Object['getOwnProp'+"ertyDescri"+'ptor'](_0x4f9dcf,_0x2793c6));
+});
+}return _0x4372fa;
+}({'round':0x14,'w':0x28a,'h':0xb4,'borderColor':-0x1,'color':0xea9c24,'label':'','labelSize':0x28,'type':"mystery-bo"+'x'},_0x19f48a);
+this['base']=this["addChild"](_0x3bcca3['a']['roundRectB'+"order"](_0x908309));
+const _0x286c4c=this["addChild"](_0x3bcca3['a']["roundRectB"+"order"](_0x908309)),_0x4ccef2={'w':0x4b,'h':_0x908309['h'],'color':0x0,'alpha':0.28,'borderColor':-0x1},_0xfaf675=this['addChild'](_0x3bcca3['a']["rect"](_0x4ccef2));
+_0xfaf675['mask']=_0x286c4c,_0xfaf675['x']=37.5-this["base"]["width"]/0x2;
+const _0x53dcb0={'fill':0xffffff,'fontSize':_0x908309["labelSize"],'fontFamily':"Lilita One",'dropShadow':!0x0,'dropShadowAngle':0.8*Math['PI'],'dropShadowDistance':0x3,'anchorX':0.5,'anchorY':0.5};
+_0xfaf675["addChild"](new _0x49a734['a'](_0x908309['label'],_0x53dcb0))["rotation"]=-Math['PI']/0x2;
+const {labels:_0x4ef876,icons:_0x4390fe}=_0x4d78c7[_0x908309["type"]][_0x908309["label"]],_0x3150f1=_0x4390fe["length"];
+for(let _0x576cdd=0x0;
+_0x576cdd<_0x3150f1;
+_0x576cdd++){const _0xa7e07c=this["addChild"](new _0x406496[("Graphics")]()["beginFill"](0xffffff,0.4)["drawRect"](-0x2,-_0x908309['h']/0x2,0x4,_0x908309['h'])["endFill"]()),_0x584b47=(this['base']["width"]-_0xfaf675['width'])/_0x3150f1;
+_0xa7e07c['x']=_0xfaf675["width"]-this["base"]['width']/0x2+_0x584b47*(_0x576cdd+0x1);
+}_0x4ef876&&_0x4ef876["forEach"](({label:_0x1061fe,params:_0x1e1b0d},_0x248826)=>{const _0x138728=_0x1db6d6;
+_0x53dcb0["fontSize"]=0x1e,_0x53dcb0["params"]=_0x1e1b0d,_0x53dcb0["align"]="center"

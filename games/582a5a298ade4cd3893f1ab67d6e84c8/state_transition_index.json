@@ -1,0 +1,141 @@
+{
+  "scope": "STATIC；不是浏览器状态记录",
+  "sources": {
+    "D": "reference-inputs/js/dependencies.bundle.js",
+    "S": "evidence/index.static-decoded.txt"
+  },
+  "items": [
+    {
+      "id": "mission-event",
+      "from": "事件",
+      "to": "进度",
+      "owner": "Coin/Pickup/Jump/Roll/Player/Chaser -> MissionSystem.addStat/setStat",
+      "guard": "d[事件]+=量；onerun派生；n=min(data[id],amount)",
+      "write": "MissionSystem -> User.progressMission -> GameSettings.missions[set] -> save",
+      "evidence": "evidence/r3/mission.txt:3-9; user-final.txt:87-91",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "mission-complete",
+      "from": "未完成",
+      "to": "完成",
+      "owner": "MissionSystem.progressMission",
+      "guard": "progress变化且等于params.amount；completed门禁",
+      "write": "onCompleteMission.dispatch -> Awards累计 / Data当前组三任务",
+      "evidence": "evidence/r3/mission.txt:7; award-owner.txt:54-67",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "mission-set",
+      "from": "三项未全完成",
+      "to": "下一任务组",
+      "owner": "Data _0x306838",
+      "guard": "顺序三项为一组；getMissionMultiplier按连续已完成组三项计数",
+      "write": "Stats.reset读取任务倍率；不见单项自动coins奖励",
+      "evidence": "evidence/r3/user-owner.txt:129-166; stats-owner.txt",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "purchase",
+      "from": "可购买",
+      "to": "扣款/库存或解锁",
+      "owner": "Shop _0x14ca28.purchase",
+      "guard": "canBuy:cost<=currency；boost counter<max；没有purchased/locked检查",
+      "write": "User.currency -= cost -> onPurchaseFunctions -> User.save",
+      "evidence": "evidence/r3/economy.txt:66-75",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "award-ready",
+      "from": "进度未达标",
+      "to": "可领取",
+      "owner": "_0xf604db.setProgresValue",
+      "guard": "clamp当前goal；ready/completed时停止更新",
+      "write": "Awards.store.save -> UI onUpdate/通知",
+      "evidence": "evidence/r3/award-owner.txt:33-40",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "award-collect",
+      "from": "tier0..3",
+      "to": "tier+1",
+      "owner": "Award UI -> _0xf604db.collect",
+      "guard": "UI显示门禁；collect本身只拒绝tier===4，不检查ready",
+      "write": "awardPlayer -> 2秒后keys+=reward；tier/value立即写Awards",
+      "evidence": "evidence/r3/award-owner.txt:41-47; user-owner.txt:47-50; award-button.txt",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "paid-revive",
+      "from": "非RUNNING/死亡面板",
+      "to": "倒计时 -> RUNNING",
+      "owner": "Revive UI -> Game _0x3c3093.revive",
+      "guard": "UI keys>=2**paidRevivals；debug1否则3倒数；完成时扣款，clamp0",
+      "write": "save keys后paidRevivals++；该计数只在Game内存，reset归0",
+      "evidence": "evidence/r3/revive-ui.txt:19-20; game.txt:12-15; game-final-reset.txt:18-19",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "ad-revive",
+      "from": "死亡面板",
+      "to": "广告回调/退出",
+      "owner": "Revive UI",
+      "guard": "debug直接revive(1,false)；真实then(true) revive(5,false)，false退出；未见catch",
+      "write": "完成时freeRevivals++；UI onOpen控制可见，不是方法内部额度校验",
+      "evidence": "evidence/r3/revive-ui.txt:5-18; game.txt:15",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "tutorial-trigger",
+      "from": "RUNNING",
+      "to": "提示/滑板解锁",
+      "owner": "Trigger.awake -> Player.onTriggerEnter -> TutorialSystem",
+      "guard": "type取name末段；distanceDelta<0不show；hoverboard解锁",
+      "write": "exit finished -> User.tutorial=true -> save",
+      "evidence": "evidence/r3/tutorial-trigger.txt; tutorial.txt:2-4",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "tutorial-death",
+      "from": "教程死亡",
+      "to": "回退检查点",
+      "owner": "Player_Player.die -> goBackToLastCheckPoint",
+      "guard": "1000ms后；当前chunk checkpoints反向扫描z>hero.z，否则第0",
+      "write": "局部rewind，不是Game paid revive",
+      "evidence": "evidence/r3/player-checkpoint.txt:2-4; rewind.txt; tutorial-events.txt:47-54",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "route-select",
+      "from": "需要下一段",
+      "to": "section/sequence/chunk",
+      "owner": "RouteBuilder -> RouteSystem -> LevelSystem",
+      "guard": "level clamp0..3；start全/mid随机1/end全；Randomizer单子分支",
+      "write": "Math.random item/pick均匀；picked过滤被覆盖，未测分布/全路可达",
+      "evidence": "evidence/r3/route-owner.txt; random-owner.txt; tutorial-events.txt:13-32",
+      "evidence_level": "STATIC",
+      "reproduction": "按引用行号读源；对应自然测试在acceptance_matrix.md，未执行"
+    },
+    {
+      "id": "prize-delivery",
+      "from": "PrizeScreen OPENING",
+      "to": "已发奖/动画/REPEATING或CLOSING",
+      "owner": "PrizeScreen.openPrize -> User.openMysteryBox",
+      "guard": "正常onPointerTap仅OPENING调用；方法内currentPrize非空才发奖；同步末尾才清currentPrize",
+      "write": "coins/keys setter或消耗库存+=amount -> User.save；动画安排后onOpenPrize.dispatch(boxType)，currentPrize=undefined",
+      "evidence": "evidence/r3/prize-screen-owner.txt; user-final.txt:92-99; prize-nav-consumers.json",
+      "evidence_level": "STATIC",
+      "reproduction": "T-CHANCE：draw时任务先加；OPENING点击时才入账；中断/重复调用自然边界未执行"
+    }
+  ]
+}

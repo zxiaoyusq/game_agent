@@ -1,0 +1,35 @@
+D UTF16 char[502800,505000)，原文仅分号换行，非AST
+n=t.length,l={};
+let c=!1;
+t instanceof Array||(c=!0,t=[t]);
+const d=t.map(t=>a(this,void 0,void 0,(function*(){Object(o.a)(t)||(t=r.a.normalize(t));
+try{u[t]||(u[t]=function(t){return a(this,void 0,void 0,(function*(){let e=null;
+for(let i=0;
+i<s.length;
+i++){const n=s[i];
+n.load&&n.test&&n.test(t)&&(e=yield n.load(t))}for(let i=0;
+i<s.length;
+i++){const n=s[i];
+n.parse&&(n.testParse&&!n.testParse(e,t)||(e=(yield n.parse(e,t))||e))}return h[t]=e,e}))}(t)),l[t]=yield u[t]}catch(t){}e&&e(++i/n)})));
+return yield Promise.all(d),c?l[t[0]]:l}))}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return I18n})),i.d(e,"b",(function(){return r}));
+i(57);
+var n=i(38);
+class I18n{constructor(){this.onUpdate=new n.Signal,this.dictionaries={en:{}},this._language="en"}appendDictionary(t,e){if(!e)throw new Error("[I18n] Invalid data");
+for(const i in e)this.setEntry(i,e[i],t);
+this.onUpdate.emit(this)}changeLanguage(t){if(!this.dictionaries[t])throw new Error("[I18n] Language not available: "+t);
+this._language=t,this.onUpdate.emit(this)}get language(){return this._language}set language(t){this.changeLanguage(t)}getLanguages(){return Object.keys(this.dictionaries)}getEntry(t,e){e||(e=this._language);
+const i=this.dictionaries[e];
+if(!i)throw new Error("[I18n] No content for language: "+e);
+const n=i[t];
+if(!n)throw new Error("[I18n] Entry "+t+" not available on "+e);
+return n}setEntry(t,e,i){i||(i=this._language),this.dictionaries[i]||(this.dictionaries[i]={});
+const n=this.dictionaries[i];
+n[t]||(n[t]=Object.assign({},I18n.defaultEntry));
+const r=n[t];
+return"string"==typeof e&&(e={text:e}),Object.assign(r,e),r.text=String(r.text),r.type=String(r.type),r.fontName=String(r.fontName),r.scale=Number(r.scale),r.offsetX=Number(r.offsetX),r.offsetY=Number(r.offsetY),r}translate(t,e={}){const i=this.getEntry(t);
+return this.format(i.text,e)}format(t,e={}){const i=t.match(/{{(.*?)}}/gm)||{};
+for(const n in i){const r=i[n],o=r.replace("{{","").replace("}}","");
+if(void 0===e[o])throw new Error("[I18n] Missing param "+o+" for text: "+t);
+t=t.replace(new RegExp(r,"gm"),String(e[o]))}return t}}I18n.defaultEntry={type:"text",text:"",fontName:"",scale:1,offsetX:0,offsetY:0};
+const r=new I18n},,function(t,e,i){"use str

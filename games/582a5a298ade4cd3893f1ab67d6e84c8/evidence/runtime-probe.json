@@ -1,0 +1,4 @@
+{
+  "node": "v22.23.3",
+  "playwright": "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'playwright' imported from /root/dev/game-agent/game_agent/games/582a5a298ade4cd3893f1ab67d6e84c8/scripts/final-probe.mjs"
+}

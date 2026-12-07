@@ -51,7 +51,7 @@ Azure 服务的密钥与 LLM 网关独立；OpenAI图片服务仅在显式选择
 ## 网页操作
 
 1. 打开 <https://pagent.ahagamecenter.com/>，进入首页的「全流程工作台」。该工程目前通过页面内导航切换，不能把 `/workflow` 当作独立路由。
-2. 创建新项目，模型来源可选择「Codex CLI（服务器登录）」或「API Key 网关」。API 模型下拉提供 `gpt-6.1-sol`、`claude-opus-5-5`、`deepseek-v4-pro`、`deepseek-v4.1-flash`、`gemini-3.8-flash`；默认选择 `gpt-6.1-sol`。Codex CLI 目前适配 `gpt-6.1-sol`，来源互不回退。
+2. 创建新项目，模型来源可选择「Codex CLI（服务器登录）」或「API Key 网关」。API 模型下拉提供 `gpt-6.2-sol`、`gpt-6.2-astra`、`gpt-6.1-sol`、`claude-opus-5-5`、`deepseek-v4-pro`、`deepseek-v4.1-flash` 和 `gemini-3.8-flash`，默认选择 `gpt-6.1-sol`。Codex CLI 目前适配 `gpt-6.1-sol`。
 3. 品类选「棋盘与回合制」，技术方案选「原生 Web · DOM / SVG / Canvas」。工作区留空由后端创建独立目录；继续现有验证时直接打开已准备的项目，不要另建同工作区项目，也不要指向原来的 `games/amber-caravan`。
 4. 在公司游戏参考里搜索并加入 **Just Ludo** 和 **Ludo Superstar**。选择器会同时加入 `gameInfo.json` 与实际 ZIP 路径；选中资料不表示 Agent 已经读过包内代码。
 5. 填写需求并保存。保持 Skill「自动推荐」，查看选中知识与原因。代码和测试阶段必须保留构建、规则测试和浏览器验收要求。

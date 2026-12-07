@@ -1,0 +1,113 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "gameSurface": false,
+      "screenshots": [
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-1.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-2.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-3.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-4.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-5.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-6.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-7.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-8.png",
+        "evidence/gameplay/e87b1c5a564c4f329f5ed3cdd43e0ebe/step-9.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 5000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 7000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 8000
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.6,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "swipe",
+      "x": 0.25,
+      "y": 0.7,
+      "end_x": 0.32,
+      "end_y": 0.55,
+      "key": "Space",
+      "wait_ms": 1500
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.6,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "swipe",
+      "x": 0.75,
+      "y": 0.6,
+      "end_x": 0.8,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2000
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 4000
+    }
+  ],
+  "entry": "game/index.html"
+}

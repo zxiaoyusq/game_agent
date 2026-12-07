@@ -1,0 +1,44 @@
+[
+  {
+    "char": 107832,
+    "classification": "Cookie.load动态cookie字符串",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:1"
+  },
+  {
+    "char": 111693,
+    "classification": "Store.load动态storage字符串",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:4"
+  },
+  {
+    "char": 111980,
+    "classification": "Store.getData JSON stringify深拷贝",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:7"
+  },
+  {
+    "char": 127347,
+    "classification": "_0xf0cf6 manifest对象深拷贝",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:10"
+  },
+  {
+    "char": 434733,
+    "classification": "DeepStore.load动态storage字符串",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:13"
+  },
+  {
+    "char": 436363,
+    "classification": "DeepStore.getData深拷贝",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:16"
+  },
+  {
+    "char": 457821,
+    "classification": "URL参数值动态JSON数组",
+    "status": "PASS",
+    "evidence": "evidence/r3/nonliteral.txt:19"
+  }
+]

@@ -1,0 +1,25 @@
+# Chroma Current
+
+An offline portrait paint battle. Choose **Three-Team Battle** for Delta Docks: you and two Teal allies face three Coral and three Amber rivals. Cover the most tiles in 2:54; two or three teams tied for first draw without overtime. Friendly paint counts toward one team score; simultaneous paint from different teams leaves the tile unchanged. Or press **Duel Trial** for the original 60-second V4 rules and tutorial.
+
+Move with the left stick, drag the right stick to aim and spray, and hold the separate Dive button while moving on Teal to dive and refill. Returning the aim stick to center stops spraying; it does not dive. Active aim takes priority over Dive. Desktop: WASD/arrows, hold the mouse on the arena to spray, hold Shift to dive. Direct enemy hits briefly reduce traction, not your score or ink. In Delta Docks, a hit also removes 25 hull; friendly spray never damages an ally. Four rapid hits take a unit out for 2.2 seconds. It then returns to its own berth with full ink and hull and one second of hit protection. Hull starts recovering after 1.5 seconds without hits. Break line of sight or move out of range to recover. Switchback Yard retains the traction-only rules. No saves, accounts or external asset calls.
+
+## Play the offline ZIP
+
+Extract all entries into a directory. Serve that directory with a local static HTTP server (e.g. `python3 -m http.server 8080 --bind 127.0.0.1` from the extracted directory), then open `http://127.0.0.1:8080/`. Stop with Ctrl+C. No CDN or internet connection is needed by the game; direct `file://` is not supported. A WebGL 2 browser is required.
+
+## Source reproduction
+
+Use Node 22 and npm. The source archive includes the original MIT-licensed Three.js 0.170.0 ESM and its license under `vendor/`, verified by `vendor/provenance.json`. Upstream tarball URL and integrity are also pinned in `package-lock.json`. Build and unit tests use only Node built-ins. To run browser tests, preinstall Chromium and use `npm ci --ignore-scripts` (or `npm ci --offline --ignore-scripts` with a populated npm cache); Playwright 1.63.0 is locked. Set `CHROMIUM_PATH` if Chromium is not discovered at the usual system locations.
+
+```
+npm run build
+npm test
+npm run check
+npm run pack
+npm start
+```
+
+`npm start` prints the nested preview URL; Ctrl+C stops it. `npm run check` uses an isolated local port, blocks non-local page requests, and exercises the production entry. `npm run pack` writes two ZIPs and verifies an extraction of the play ZIP. Disconnect WAN while keeping loopback to repeat the offline check. After packing, run `node scripts/check-extracted.mjs` to repeat the browser suite against only the extracted play files and retain separate logs in `evidence/zip-check/`. See `evidence/` for run outputs and `workflow/code.md` for coverage and limitations.
+
+Artwork is generated from original procedural geometry. The sample is silent and makes no claim about the AHA host or low-end Android performance.

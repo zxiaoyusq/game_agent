@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>93047 · 美术对照</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10282b;color:#f8f2de}body{margin:0 auto;padding:24px;max-width:1360px} h2{margin-top:32px}p{line-height:1.5}a{color:#97eac9}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.card{background:#15393c;padding:12px;border-radius:12px;margin:0}img{width:100%;height:auto;display:block}figcaption{padding-top:8px}.tiled{height:384px;background-size:128px;background-repeat:repeat}.road{background-image:url('../game/files/assets/239846396/1/dirt.jpg')}.field{background-image:url('../public/assets/harvest93047/field-red-soil-256.webp')}.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.chip{text-align:center;background:#124b4b;padding:8px}.chip canvas{vertical-align:middle;margin:6px;image-rendering:auto}.state{color:#f7cf7f}</style>
+<h1>Harvest Simulator 93047 · 候选素材对照</h1>
+<p class="state">v169 是已实际运行的基线；B 列只有 GPT 概念或裸材质，尚无候选游戏实景。此页不加载游戏，不是同机位或验收证据。</p>
+<p><a href="art.md">报告</a> · <a href="art-manifest.json">资产清单</a> · <a href="art-integration.md">接入和回滚</a></p>
+<h2>耕地场景</h2><div class="grid">
+<figure class="card"><img src="../handoff/references/reference-original-field.png" alt="原版历史收割图"><figcaption>历史原版：窄密耕沟（单张静帧）</figcaption></figure>
+<figure class="card"><img src="../handoff/references/reference-current-field-v169.png" alt="v169 空田"><figcaption>A / v169：宽波形暗纹；560×250 交接实拍</figcaption></figure>
+<figure class="card"><img src="../handoff/references/reference-approved-cane.png" alt="已批准甘蔗画面"><figcaption>Approved target：青绿车、乳白棚、青紫蔗、哑光赤土</figcaption></figure>
+<figure class="card"><img src="../assets/harvest93047-art/crop-field-concept.webp" alt="五槽试种概念"><figcaption>B / GPT 概念，不是运行截图。斗内是甘蔗，不是五槽货物演示。</figcaption></figure>
+</div>
+<h2>原道路贴图 / 新田面候选的平铺</h2><div class="grid">
+<figure class="card"><div class="tiled road" aria-label="旧道路平铺"></div><figcaption>道路 A：原 v169 贴图（保留）</figcaption></figure>
+<figure class="card"><div class="tiled field" aria-label="候选田面平铺"></div><figcaption>田面 B：256 px 候选，横纵重复，用于暴露接缝；不是游戏 UV、滤波或灯光。</figcaption></figure>
+</div>
+<h2>五槽图标与造型</h2><p>下排为图集供体的原切帧，洋红是色键，不是可装载透明图像。未生成已验收的运行图集。</p>
+<div class="icons">
+<figure class="card"><img src="../public/assets/harvest93047/donor-01-sorghum.webp" alt="高粱供体"><figcaption>#1 高粱</figcaption></figure>
+<figure class="card"><img src="../public/assets/harvest93047/donor-04-cowpea.webp" alt="豇豆供体"><figcaption>#4 豇豆</figcaption></figure>
+<figure class="card"><img src="../public/assets/harvest93047/donor-05-ginger.webp" alt="生姜供体"><figcaption>#5 生姜</figcaption></figure>
+<figure class="card"><img src="../public/assets/harvest93047/donor-08-okra.webp" alt="秋葵供体"><figcaption>#8 秋葵</figcaption></figure>
+<figure class="card"><img src="../public/assets/harvest93047/donor-10-cassava.webp" alt="木薯供体"><figcaption>#10 木薯</figcaption></figure>
+</div>
+<div class="grid"><figure class="card"><img src="../game/files/assets/240319452/1/harvest-crop-icons-v55.png" alt="v169 共享作物图集"><figcaption>A / 原 atlas，作为配置绑定参照</figcaption></figure><figure class="card"><img src="../assets/harvest93047-art/crop-model-board.webp" alt="五种作物成熟、幼株、货物和残茬模型参考"><figcaption>B / GPT 造型参考：成熟、幼株、货物、残茬四行</figcaption></figure></div>
+<h2>农事任务与车辆场景基线</h2><div class="grid">
+<figure class="card"><img src="../evidence/gameplay/73cf20e4399341ec82e322854bc44b65/step-7.png" alt="v169 实跑农事任务"><figcaption>A / v169 未完成农事任务，禁用领取态</figcaption></figure>
+<figure class="card"><img src="../handoff/references/ui_mock_05_farm-tasks.png" alt="农事任务批准目标"><figcaption>Target / 农事任务进度与完成两态</figcaption></figure>
+<figure class="card"><img src="../evidence/gameplay/73cf20e4399341ec82e322854bc44b65/step-6.png" alt="v169 实跑田边和车辆"><figcaption>A / v169 高机位原车、棚、田路边界</figcaption></figure>
+</div></html>

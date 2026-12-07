@@ -1,0 +1,133 @@
+{
+  "generated_at": "2026-11-30T08:19:29+00:00",
+  "tool": "patch/garage-plates/build-garage-plates.py",
+  "title": "garage plate seams and stray marks cleaned",
+  "package": "Harvest_93047_garage_plate_cleanup_v164_local.zip",
+  "bytes": 6346993,
+  "sha256": "f49f66071e817d81c01a50c42c32e86f59f28d8daa9749394b776e37c07fc04a",
+  "baseline": {
+    "zip": "Harvest_93047_clean_seed_shop_plates_v163_local.zip",
+    "sha256": "7991918ed6bb4455dabc4bd3d1a37ea26df4f77288ef3f2964150a3ceff699b3",
+    "bytes": 6345801
+  },
+  "delta": {
+    "zip_bytes_vs_baseline": 1192
+  },
+  "atlas": {
+    "id": "240319480",
+    "path": "files/assets/240319480/1/native-panel-art.webp",
+    "md5": "ab771935855f819358b196e29056cc47",
+    "size": 1002602,
+    "frames": 68
+  },
+  "changed": [
+    "game/config.json",
+    "game/files/assets/240319480/1/native-panel-art.webp",
+    "game/ui/garage/v122/skin-card.webp",
+    "game/ui/garage/v40/close-plate.webp",
+    "game/ui/garage/v40/reset-plate.webp",
+    "game/ui/garage/v40/skins-heading.webp"
+  ],
+  "cleanGaragePlates": [
+    {
+      "path": "game/ui/garage/v40/skins-heading.webp",
+      "frame": 18,
+      "rect": [
+        506,
+        1378,
+        744,
+        1454
+      ],
+      "paddedRect": [
+        504,
+        1376,
+        746,
+        1456
+      ],
+      "size": [
+        238,
+        76
+      ],
+      "alphaPreserved": true,
+      "bytesBefore": 7974,
+      "bytesAfter": 7892
+    },
+    {
+      "path": "game/ui/garage/v40/close-plate.webp",
+      "frame": 9,
+      "rect": [
+        995,
+        1652,
+        1093,
+        1762
+      ],
+      "paddedRect": [
+        993,
+        1650,
+        1095,
+        1764
+      ],
+      "size": [
+        98,
+        110
+      ],
+      "alphaPreserved": true,
+      "bytesBefore": 7206,
+      "bytesAfter": 7240
+    },
+    {
+      "path": "game/ui/garage/v40/reset-plate.webp",
+      "frame": 14,
+      "rect": [
+        1064,
+        1352,
+        1168,
+        1474
+      ],
+      "paddedRect": [
+        1062,
+        1350,
+        1170,
+        1476
+      ],
+      "size": [
+        104,
+        122
+      ],
+      "alphaPreserved": true,
+      "bytesBefore": 6700,
+      "bytesAfter": 6532
+    },
+    {
+      "path": "game/ui/garage/v122/skin-card.webp",
+      "frame": 64,
+      "rect": [
+        1944,
+        859,
+        2028,
+        950
+      ],
+      "paddedRect": [
+        1942,
+        857,
+        2030,
+        952
+      ],
+      "size": [
+        84,
+        91
+      ],
+      "alphaPreserved": true,
+      "bytesBefore": 3044,
+      "bytesAfter": 3312
+    }
+  ],
+  "contracts": {
+    "loose_equals_atlas_before": true,
+    "alpha_preserved": true,
+    "other_frames_pixel_identical": true,
+    "webp_lossless_roundtrip": true,
+    "zip_member_list_identical": true,
+    "new_assets": 0
+  }
+}

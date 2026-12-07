@@ -1,0 +1,4 @@
+
+#legacy-nav{position:absolute;right:var(--right);bottom:calc(var(--bottom) + clamp(54px,12vh,72px) + 10px);display:grid;gap:4px;font-size:.77rem;font-weight:800;text-align:center}
+#legacy-nav a{min-height:44px;display:grid;place-items:center;padding:0 10px;border:1px solid #b4def6;border-radius:8px;background:#102e54ee}
+@media(max-aspect-ratio:19/20){#legacy-nav{bottom:calc(var(--bottom) + 136px)}}

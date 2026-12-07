@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10264a">
+  <title>Oasis Ludo</title>
+  <meta name="application-name" content="Oasis Ludo">
+  <meta name="apple-mobile-web-app-title" content="Oasis Ludo">
+  <meta property="og:title" content="Oasis Ludo">
+  <link rel="icon" href="./game/favicon.ico">
+  <link rel="apple-touch-icon" href="./game/app-icon.png">
+  <style>
+    /* 原版按宽度适配。限制外层视口即可在桌面完整显示棋局和操作按钮。 */
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; background: #10264a; overflow: hidden; }
+    iframe {
+      display: block;
+      border: 0;
+      height: 100vh;
+      height: 100dvh;
+      width: min(100vw, 54vh);
+      width: min(100vw, 54dvh);
+    }
+  </style>
+</head>
+<body>
+  <iframe name="caravan-game" title="Oasis Ludo" src="./game/index.html" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</body>
+</html>

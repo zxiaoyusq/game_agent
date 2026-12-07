@@ -1,0 +1,4053 @@
+{
+  "scope": "分号新增换行及原有换行均计入实际切片行号；UTF16/UTF8分别记录",
+  "items": [
+    {
+      "id": "poki-reward",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 209980,
+      "char_end": 212550,
+      "byte_start": 209980,
+      "byte_end": 212550,
+      "slice": "evidence/r5/poki-reward.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 209980,
+          "byte_start": 209980
+        },
+        {
+          "line": 3,
+          "char_start": 210036,
+          "byte_start": 210036
+        },
+        {
+          "line": 4,
+          "char_start": 210096,
+          "byte_start": 210096
+        },
+        {
+          "line": 5,
+          "char_start": 210154,
+          "byte_start": 210154
+        },
+        {
+          "line": 6,
+          "char_start": 210254,
+          "byte_start": 210254
+        },
+        {
+          "line": 7,
+          "char_start": 210255,
+          "byte_start": 210255
+        },
+        {
+          "line": 8,
+          "char_start": 210328,
+          "byte_start": 210328
+        },
+        {
+          "line": 9,
+          "char_start": 210381,
+          "byte_start": 210381
+        },
+        {
+          "line": 10,
+          "char_start": 210425,
+          "byte_start": 210425
+        },
+        {
+          "line": 11,
+          "char_start": 210520,
+          "byte_start": 210520
+        },
+        {
+          "line": 12,
+          "char_start": 210565,
+          "byte_start": 210565
+        },
+        {
+          "line": 13,
+          "char_start": 210610,
+          "byte_start": 210610
+        },
+        {
+          "line": 14,
+          "char_start": 210653,
+          "byte_start": 210653
+        },
+        {
+          "line": 15,
+          "char_start": 210684,
+          "byte_start": 210684
+        },
+        {
+          "line": 16,
+          "char_start": 210712,
+          "byte_start": 210712
+        },
+        {
+          "line": 17,
+          "char_start": 210770,
+          "byte_start": 210770
+        },
+        {
+          "line": 18,
+          "char_start": 210797,
+          "byte_start": 210797
+        },
+        {
+          "line": 19,
+          "char_start": 210855,
+          "byte_start": 210855
+        },
+        {
+          "line": 20,
+          "char_start": 210915,
+          "byte_start": 210915
+        },
+        {
+          "line": 21,
+          "char_start": 210916,
+          "byte_start": 210916
+        },
+        {
+          "line": 22,
+          "char_start": 210989,
+          "byte_start": 210989
+        },
+        {
+          "line": 23,
+          "char_start": 211042,
+          "byte_start": 211042
+        },
+        {
+          "line": 24,
+          "char_start": 211086,
+          "byte_start": 211086
+        },
+        {
+          "line": 25,
+          "char_start": 211179,
+          "byte_start": 211179
+        },
+        {
+          "line": 26,
+          "char_start": 211224,
+          "byte_start": 211224
+        },
+        {
+          "line": 27,
+          "char_start": 211280,
+          "byte_start": 211280
+        },
+        {
+          "line": 28,
+          "char_start": 211361,
+          "byte_start": 211361
+        },
+        {
+          "line": 29,
+          "char_start": 211396,
+          "byte_start": 211396
+        },
+        {
+          "line": 30,
+          "char_start": 211439,
+          "byte_start": 211439
+        },
+        {
+          "line": 31,
+          "char_start": 211470,
+          "byte_start": 211470
+        },
+        {
+          "line": 32,
+          "char_start": 211498,
+          "byte_start": 211498
+        },
+        {
+          "line": 33,
+          "char_start": 211499,
+          "byte_start": 211499
+        },
+        {
+          "line": 34,
+          "char_start": 211526,
+          "byte_start": 211526
+        },
+        {
+          "line": 35,
+          "char_start": 211584,
+          "byte_start": 211584
+        },
+        {
+          "line": 36,
+          "char_start": 211653,
+          "byte_start": 211653
+        },
+        {
+          "line": 37,
+          "char_start": 211696,
+          "byte_start": 211696
+        },
+        {
+          "line": 38,
+          "char_start": 211697,
+          "byte_start": 211697
+        },
+        {
+          "line": 39,
+          "char_start": 211761,
+          "byte_start": 211761
+        },
+        {
+          "line": 40,
+          "char_start": 211762,
+          "byte_start": 211762
+        },
+        {
+          "line": 41,
+          "char_start": 211839,
+          "byte_start": 211839
+        },
+        {
+          "line": 42,
+          "char_start": 211896,
+          "byte_start": 211896
+        },
+        {
+          "line": 43,
+          "char_start": 211944,
+          "byte_start": 211944
+        },
+        {
+          "line": 44,
+          "char_start": 212041,
+          "byte_start": 212041
+        },
+        {
+          "line": 45,
+          "char_start": 212090,
+          "byte_start": 212090
+        },
+        {
+          "line": 46,
+          "char_start": 212150,
+          "byte_start": 212150
+        },
+        {
+          "line": 47,
+          "char_start": 212205,
+          "byte_start": 212205
+        },
+        {
+          "line": 48,
+          "char_start": 212206,
+          "byte_start": 212206
+        },
+        {
+          "line": 49,
+          "char_start": 212245,
+          "byte_start": 212245
+        },
+        {
+          "line": 50,
+          "char_start": 212292,
+          "byte_start": 212292
+        },
+        {
+          "line": 51,
+          "char_start": 212327,
+          "byte_start": 212327
+        },
+        {
+          "line": 52,
+          "char_start": 212357,
+          "byte_start": 212357
+        },
+        {
+          "line": 53,
+          "char_start": 212410,
+          "byte_start": 212410
+        },
+        {
+          "line": 54,
+          "char_start": 212411,
+          "byte_start": 212411
+        },
+        {
+          "line": 55,
+          "char_start": 212479,
+          "byte_start": 212479
+        },
+        {
+          "line": 56,
+          "char_start": 212480,
+          "byte_start": 212480
+        },
+        {
+          "line": 57,
+          "char_start": 212508,
+          "byte_start": 212508
+        },
+        {
+          "line": 58,
+          "char_start": 212509,
+          "byte_start": 212509
+        }
+      ]
+    },
+    {
+      "id": "poki-result",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 215700,
+      "char_end": 216066,
+      "byte_start": 215700,
+      "byte_end": 216066,
+      "slice": "evidence/r5/poki-result.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 215700,
+          "byte_start": 215700
+        },
+        {
+          "line": 3,
+          "char_start": 215708,
+          "byte_start": 215708
+        },
+        {
+          "line": 4,
+          "char_start": 215713,
+          "byte_start": 215713
+        },
+        {
+          "line": 5,
+          "char_start": 215714,
+          "byte_start": 215714
+        },
+        {
+          "line": 6,
+          "char_start": 215756,
+          "byte_start": 215756
+        },
+        {
+          "line": 7,
+          "char_start": 215776,
+          "byte_start": 215776
+        },
+        {
+          "line": 8,
+          "char_start": 215812,
+          "byte_start": 215812
+        },
+        {
+          "line": 9,
+          "char_start": 215841,
+          "byte_start": 215841
+        },
+        {
+          "line": 10,
+          "char_start": 215886,
+          "byte_start": 215886
+        },
+        {
+          "line": 11,
+          "char_start": 215916,
+          "byte_start": 215916
+        },
+        {
+          "line": 12,
+          "char_start": 215957,
+          "byte_start": 215957
+        },
+        {
+          "line": 13,
+          "char_start": 216025,
+          "byte_start": 216025
+        },
+        {
+          "line": 14,
+          "char_start": 216026,
+          "byte_start": 216026
+        },
+        {
+          "line": 15,
+          "char_start": 216056,
+          "byte_start": 216056
+        },
+        {
+          "line": 16,
+          "char_start": 216060,
+          "byte_start": 216060
+        },
+        {
+          "line": 17,
+          "char_start": 216063,
+          "byte_start": 216063
+        },
+        {
+          "line": 18,
+          "char_start": 216066,
+          "byte_start": 216066
+        }
+      ]
+    },
+    {
+      "id": "poki-tracking",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 195500,
+      "char_end": 198650,
+      "byte_start": 195500,
+      "byte_end": 198650,
+      "slice": "evidence/r5/poki-tracking.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 195500,
+          "byte_start": 195500
+        },
+        {
+          "line": 3,
+          "char_start": 195527,
+          "byte_start": 195527
+        },
+        {
+          "line": 4,
+          "char_start": 195579,
+          "byte_start": 195579
+        },
+        {
+          "line": 5,
+          "char_start": 195625,
+          "byte_start": 195625
+        },
+        {
+          "line": 6,
+          "char_start": 195671,
+          "byte_start": 195671
+        },
+        {
+          "line": 7,
+          "char_start": 195698,
+          "byte_start": 195698
+        },
+        {
+          "line": 8,
+          "char_start": 195774,
+          "byte_start": 195774
+        },
+        {
+          "line": 9,
+          "char_start": 195826,
+          "byte_start": 195826
+        },
+        {
+          "line": 10,
+          "char_start": 195877,
+          "byte_start": 195877
+        },
+        {
+          "line": 11,
+          "char_start": 195938,
+          "byte_start": 195938
+        },
+        {
+          "line": 12,
+          "char_start": 195965,
+          "byte_start": 195965
+        },
+        {
+          "line": 13,
+          "char_start": 196084,
+          "byte_start": 196084
+        },
+        {
+          "line": 14,
+          "char_start": 196144,
+          "byte_start": 196144
+        },
+        {
+          "line": 15,
+          "char_start": 196224,
+          "byte_start": 196224
+        },
+        {
+          "line": 16,
+          "char_start": 196252,
+          "byte_start": 196252
+        },
+        {
+          "line": 17,
+          "char_start": 196276,
+          "byte_start": 196276
+        },
+        {
+          "line": 18,
+          "char_start": 196338,
+          "byte_start": 196338
+        },
+        {
+          "line": 19,
+          "char_start": 196370,
+          "byte_start": 196370
+        },
+        {
+          "line": 20,
+          "char_start": 196434,
+          "byte_start": 196434
+        },
+        {
+          "line": 21,
+          "char_start": 196502,
+          "byte_start": 196502
+        },
+        {
+          "line": 22,
+          "char_start": 196573,
+          "byte_start": 196573
+        },
+        {
+          "line": 23,
+          "char_start": 196643,
+          "byte_start": 196643
+        },
+        {
+          "line": 24,
+          "char_start": 196644,
+          "byte_start": 196644
+        },
+        {
+          "line": 25,
+          "char_start": 196822,
+          "byte_start": 196822
+        },
+        {
+          "line": 26,
+          "char_start": 196879,
+          "byte_start": 196879
+        },
+        {
+          "line": 27,
+          "char_start": 196933,
+          "byte_start": 196933
+        },
+        {
+          "line": 28,
+          "char_start": 196985,
+          "byte_start": 196985
+        },
+        {
+          "line": 29,
+          "char_start": 197050,
+          "byte_start": 197050
+        },
+        {
+          "line": 30,
+          "char_start": 197139,
+          "byte_start": 197139
+        },
+        {
+          "line": 31,
+          "char_start": 197155,
+          "byte_start": 197155
+        },
+        {
+          "line": 32,
+          "char_start": 197156,
+          "byte_start": 197156
+        },
+        {
+          "line": 33,
+          "char_start": 197178,
+          "byte_start": 197178
+        },
+        {
+          "line": 34,
+          "char_start": 197179,
+          "byte_start": 197179
+        },
+        {
+          "line": 35,
+          "char_start": 197211,
+          "byte_start": 197211
+        },
+        {
+          "line": 36,
+          "char_start": 197239,
+          "byte_start": 197239
+        },
+        {
+          "line": 37,
+          "char_start": 197291,
+          "byte_start": 197291
+        },
+        {
+          "line": 38,
+          "char_start": 197329,
+          "byte_start": 197329
+        },
+        {
+          "line": 39,
+          "char_start": 197330,
+          "byte_start": 197330
+        },
+        {
+          "line": 40,
+          "char_start": 197370,
+          "byte_start": 197370
+        },
+        {
+          "line": 41,
+          "char_start": 197440,
+          "byte_start": 197440
+        },
+        {
+          "line": 42,
+          "char_start": 197491,
+          "byte_start": 197491
+        },
+        {
+          "line": 43,
+          "char_start": 197515,
+          "byte_start": 197515
+        },
+        {
+          "line": 44,
+          "char_start": 197516,
+          "byte_start": 197516
+        },
+        {
+          "line": 45,
+          "char_start": 197606,
+          "byte_start": 197606
+        },
+        {
+          "line": 46,
+          "char_start": 197624,
+          "byte_start": 197624
+        },
+        {
+          "line": 47,
+          "char_start": 197656,
+          "byte_start": 197656
+        },
+        {
+          "line": 48,
+          "char_start": 197657,
+          "byte_start": 197657
+        },
+        {
+          "line": 49,
+          "char_start": 197724,
+          "byte_start": 197724
+        },
+        {
+          "line": 50,
+          "char_start": 197762,
+          "byte_start": 197762
+        },
+        {
+          "line": 51,
+          "char_start": 197763,
+          "byte_start": 197763
+        },
+        {
+          "line": 52,
+          "char_start": 197781,
+          "byte_start": 197781
+        },
+        {
+          "line": 53,
+          "char_start": 197845,
+          "byte_start": 197845
+        },
+        {
+          "line": 54,
+          "char_start": 197885,
+          "byte_start": 197885
+        },
+        {
+          "line": 55,
+          "char_start": 197935,
+          "byte_start": 197935
+        },
+        {
+          "line": 56,
+          "char_start": 197971,
+          "byte_start": 197971
+        },
+        {
+          "line": 57,
+          "char_start": 198000,
+          "byte_start": 198000
+        },
+        {
+          "line": 58,
+          "char_start": 198031,
+          "byte_start": 198031
+        },
+        {
+          "line": 59,
+          "char_start": 198055,
+          "byte_start": 198055
+        },
+        {
+          "line": 60,
+          "char_start": 198072,
+          "byte_start": 198072
+        },
+        {
+          "line": 61,
+          "char_start": 198084,
+          "byte_start": 198084
+        },
+        {
+          "line": 62,
+          "char_start": 198085,
+          "byte_start": 198085
+        },
+        {
+          "line": 63,
+          "char_start": 198116,
+          "byte_start": 198116
+        },
+        {
+          "line": 64,
+          "char_start": 198146,
+          "byte_start": 198146
+        },
+        {
+          "line": 65,
+          "char_start": 198147,
+          "byte_start": 198147
+        },
+        {
+          "line": 66,
+          "char_start": 198204,
+          "byte_start": 198204
+        },
+        {
+          "line": 67,
+          "char_start": 198284,
+          "byte_start": 198284
+        },
+        {
+          "line": 68,
+          "char_start": 198303,
+          "byte_start": 198303
+        },
+        {
+          "line": 69,
+          "char_start": 198313,
+          "byte_start": 198313
+        },
+        {
+          "line": 70,
+          "char_start": 198314,
+          "byte_start": 198314
+        },
+        {
+          "line": 71,
+          "char_start": 198344,
+          "byte_start": 198344
+        },
+        {
+          "line": 72,
+          "char_start": 198403,
+          "byte_start": 198403
+        },
+        {
+          "line": 73,
+          "char_start": 198463,
+          "byte_start": 198463
+        },
+        {
+          "line": 74,
+          "char_start": 198470,
+          "byte_start": 198470
+        },
+        {
+          "line": 75,
+          "char_start": 198476,
+          "byte_start": 198476
+        },
+        {
+          "line": 76,
+          "char_start": 198592,
+          "byte_start": 198592
+        },
+        {
+          "line": 77,
+          "char_start": 198593,
+          "byte_start": 198593
+        },
+        {
+          "line": 78,
+          "char_start": 198622,
+          "byte_start": 198622
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 432650,
+      "char_end": 437300,
+      "byte_start": 432650,
+      "byte_end": 437300,
+      "slice": "evidence/r5/storage.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 432650,
+          "byte_start": 432650
+        },
+        {
+          "line": 3,
+          "char_start": 432652,
+          "byte_start": 432652
+        },
+        {
+          "line": 4,
+          "char_start": 432691,
+          "byte_start": 432691
+        },
+        {
+          "line": 5,
+          "char_start": 432754,
+          "byte_start": 432754
+        },
+        {
+          "line": 6,
+          "char_start": 432913,
+          "byte_start": 432913
+        },
+        {
+          "line": 7,
+          "char_start": 432961,
+          "byte_start": 432961
+        },
+        {
+          "line": 8,
+          "char_start": 433014,
+          "byte_start": 433014
+        },
+        {
+          "line": 9,
+          "char_start": 433092,
+          "byte_start": 433092
+        },
+        {
+          "line": 10,
+          "char_start": 433286,
+          "byte_start": 433286
+        },
+        {
+          "line": 11,
+          "char_start": 433352,
+          "byte_start": 433352
+        },
+        {
+          "line": 12,
+          "char_start": 433678,
+          "byte_start": 433678
+        },
+        {
+          "line": 13,
+          "char_start": 434157,
+          "byte_start": 434157
+        },
+        {
+          "line": 14,
+          "char_start": 434195,
+          "byte_start": 434195
+        },
+        {
+          "line": 15,
+          "char_start": 434278,
+          "byte_start": 434278
+        },
+        {
+          "line": 16,
+          "char_start": 434312,
+          "byte_start": 434312
+        },
+        {
+          "line": 17,
+          "char_start": 434368,
+          "byte_start": 434368
+        },
+        {
+          "line": 18,
+          "char_start": 434413,
+          "byte_start": 434413
+        },
+        {
+          "line": 19,
+          "char_start": 434518,
+          "byte_start": 434518
+        },
+        {
+          "line": 20,
+          "char_start": 434556,
+          "byte_start": 434556
+        },
+        {
+          "line": 21,
+          "char_start": 434636,
+          "byte_start": 434636
+        },
+        {
+          "line": 22,
+          "char_start": 434692,
+          "byte_start": 434692
+        },
+        {
+          "line": 23,
+          "char_start": 434709,
+          "byte_start": 434709
+        },
+        {
+          "line": 24,
+          "char_start": 434761,
+          "byte_start": 434761
+        },
+        {
+          "line": 25,
+          "char_start": 434884,
+          "byte_start": 434884
+        },
+        {
+          "line": 26,
+          "char_start": 435001,
+          "byte_start": 435001
+        },
+        {
+          "line": 27,
+          "char_start": 435084,
+          "byte_start": 435084
+        },
+        {
+          "line": 28,
+          "char_start": 435103,
+          "byte_start": 435103
+        },
+        {
+          "line": 29,
+          "char_start": 435262,
+          "byte_start": 435262
+        },
+        {
+          "line": 30,
+          "char_start": 435510,
+          "byte_start": 435510
+        },
+        {
+          "line": 31,
+          "char_start": 435516,
+          "byte_start": 435516
+        },
+        {
+          "line": 32,
+          "char_start": 435635,
+          "byte_start": 435635
+        },
+        {
+          "line": 33,
+          "char_start": 435675,
+          "byte_start": 435675
+        },
+        {
+          "line": 34,
+          "char_start": 435729,
+          "byte_start": 435729
+        },
+        {
+          "line": 35,
+          "char_start": 435805,
+          "byte_start": 435805
+        },
+        {
+          "line": 36,
+          "char_start": 435860,
+          "byte_start": 435860
+        },
+        {
+          "line": 37,
+          "char_start": 435927,
+          "byte_start": 435927
+        },
+        {
+          "line": 38,
+          "char_start": 436001,
+          "byte_start": 436001
+        },
+        {
+          "line": 39,
+          "char_start": 436025,
+          "byte_start": 436025
+        },
+        {
+          "line": 40,
+          "char_start": 436047,
+          "byte_start": 436047
+        },
+        {
+          "line": 41,
+          "char_start": 436077,
+          "byte_start": 436077
+        },
+        {
+          "line": 42,
+          "char_start": 436142,
+          "byte_start": 436142
+        },
+        {
+          "line": 43,
+          "char_start": 436283,
+          "byte_start": 436283
+        },
+        {
+          "line": 44,
+          "char_start": 436302,
+          "byte_start": 436302
+        },
+        {
+          "line": 45,
+          "char_start": 436315,
+          "byte_start": 436315
+        },
+        {
+          "line": 46,
+          "char_start": 436356,
+          "byte_start": 436356
+        },
+        {
+          "line": 47,
+          "char_start": 436402,
+          "byte_start": 436402
+        },
+        {
+          "line": 48,
+          "char_start": 436480,
+          "byte_start": 436480
+        },
+        {
+          "line": 49,
+          "char_start": 436674,
+          "byte_start": 436674
+        },
+        {
+          "line": 50,
+          "char_start": 436749,
+          "byte_start": 436749
+        },
+        {
+          "line": 51,
+          "char_start": 436859,
+          "byte_start": 436859
+        },
+        {
+          "line": 52,
+          "char_start": 436937,
+          "byte_start": 436937
+        },
+        {
+          "line": 53,
+          "char_start": 437131,
+          "byte_start": 437131
+        },
+        {
+          "line": 54,
+          "char_start": 437206,
+          "byte_start": 437206
+        }
+      ]
+    },
+    {
+      "id": "game-lifecycle",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 498167,
+      "char_end": 510300,
+      "byte_start": 498168,
+      "byte_end": 510301,
+      "slice": "evidence/r5/game-lifecycle.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 498167,
+          "byte_start": 498168
+        },
+        {
+          "line": 3,
+          "char_start": 498265,
+          "byte_start": 498266
+        },
+        {
+          "line": 4,
+          "char_start": 499972,
+          "byte_start": 499973
+        },
+        {
+          "line": 5,
+          "char_start": 500248,
+          "byte_start": 500249
+        },
+        {
+          "line": 6,
+          "char_start": 502657,
+          "byte_start": 502658
+        },
+        {
+          "line": 7,
+          "char_start": 502699,
+          "byte_start": 502700
+        },
+        {
+          "line": 8,
+          "char_start": 502730,
+          "byte_start": 502731
+        },
+        {
+          "line": 9,
+          "char_start": 502794,
+          "byte_start": 502795
+        },
+        {
+          "line": 10,
+          "char_start": 502859,
+          "byte_start": 502860
+        },
+        {
+          "line": 11,
+          "char_start": 502910,
+          "byte_start": 502911
+        },
+        {
+          "line": 12,
+          "char_start": 502959,
+          "byte_start": 502960
+        },
+        {
+          "line": 13,
+          "char_start": 503016,
+          "byte_start": 503017
+        },
+        {
+          "line": 14,
+          "char_start": 503071,
+          "byte_start": 503072
+        },
+        {
+          "line": 15,
+          "char_start": 503117,
+          "byte_start": 503118
+        },
+        {
+          "line": 16,
+          "char_start": 503150,
+          "byte_start": 503151
+        },
+        {
+          "line": 17,
+          "char_start": 503205,
+          "byte_start": 503206
+        },
+        {
+          "line": 18,
+          "char_start": 503241,
+          "byte_start": 503242
+        },
+        {
+          "line": 19,
+          "char_start": 503283,
+          "byte_start": 503284
+        },
+        {
+          "line": 20,
+          "char_start": 503316,
+          "byte_start": 503317
+        },
+        {
+          "line": 21,
+          "char_start": 503362,
+          "byte_start": 503363
+        },
+        {
+          "line": 22,
+          "char_start": 503401,
+          "byte_start": 503402
+        },
+        {
+          "line": 23,
+          "char_start": 503441,
+          "byte_start": 503442
+        },
+        {
+          "line": 24,
+          "char_start": 503496,
+          "byte_start": 503497
+        },
+        {
+          "line": 25,
+          "char_start": 503537,
+          "byte_start": 503538
+        },
+        {
+          "line": 26,
+          "char_start": 503558,
+          "byte_start": 503559
+        },
+        {
+          "line": 27,
+          "char_start": 503598,
+          "byte_start": 503599
+        },
+        {
+          "line": 28,
+          "char_start": 503673,
+          "byte_start": 503674
+        },
+        {
+          "line": 29,
+          "char_start": 503712,
+          "byte_start": 503713
+        },
+        {
+          "line": 30,
+          "char_start": 503995,
+          "byte_start": 503996
+        },
+        {
+          "line": 31,
+          "char_start": 504047,
+          "byte_start": 504048
+        },
+        {
+          "line": 32,
+          "char_start": 504276,
+          "byte_start": 504277
+        },
+        {
+          "line": 33,
+          "char_start": 504314,
+          "byte_start": 504315
+        },
+        {
+          "line": 34,
+          "char_start": 504328,
+          "byte_start": 504329
+        },
+        {
+          "line": 35,
+          "char_start": 504725,
+          "byte_start": 504726
+        },
+        {
+          "line": 36,
+          "char_start": 504762,
+          "byte_start": 504763
+        },
+        {
+          "line": 37,
+          "char_start": 505316,
+          "byte_start": 505317
+        },
+        {
+          "line": 38,
+          "char_start": 505370,
+          "byte_start": 505371
+        },
+        {
+          "line": 39,
+          "char_start": 505394,
+          "byte_start": 505395
+        },
+        {
+          "line": 40,
+          "char_start": 505756,
+          "byte_start": 505757
+        },
+        {
+          "line": 41,
+          "char_start": 506215,
+          "byte_start": 506216
+        },
+        {
+          "line": 42,
+          "char_start": 506264,
+          "byte_start": 506265
+        },
+        {
+          "line": 43,
+          "char_start": 506463,
+          "byte_start": 506464
+        },
+        {
+          "line": 44,
+          "char_start": 506502,
+          "byte_start": 506503
+        },
+        {
+          "line": 45,
+          "char_start": 506644,
+          "byte_start": 506645
+        },
+        {
+          "line": 46,
+          "char_start": 506697,
+          "byte_start": 506698
+        },
+        {
+          "line": 47,
+          "char_start": 506924,
+          "byte_start": 506925
+        },
+        {
+          "line": 48,
+          "char_start": 506971,
+          "byte_start": 506972
+        },
+        {
+          "line": 49,
+          "char_start": 507518,
+          "byte_start": 507519
+        },
+        {
+          "line": 50,
+          "char_start": 507570,
+          "byte_start": 507571
+        },
+        {
+          "line": 51,
+          "char_start": 507618,
+          "byte_start": 507619
+        },
+        {
+          "line": 52,
+          "char_start": 507686,
+          "byte_start": 507687
+        },
+        {
+          "line": 53,
+          "char_start": 508519,
+          "byte_start": 508520
+        },
+        {
+          "line": 54,
+          "char_start": 508562,
+          "byte_start": 508563
+        },
+        {
+          "line": 55,
+          "char_start": 508715,
+          "byte_start": 508716
+        },
+        {
+          "line": 56,
+          "char_start": 508763,
+          "byte_start": 508764
+        },
+        {
+          "line": 57,
+          "char_start": 508797,
+          "byte_start": 508798
+        },
+        {
+          "line": 58,
+          "char_start": 508848,
+          "byte_start": 508849
+        },
+        {
+          "line": 59,
+          "char_start": 508892,
+          "byte_start": 508893
+        },
+        {
+          "line": 60,
+          "char_start": 509046,
+          "byte_start": 509047
+        },
+        {
+          "line": 61,
+          "char_start": 509107,
+          "byte_start": 509108
+        },
+        {
+          "line": 62,
+          "char_start": 509246,
+          "byte_start": 509247
+        },
+        {
+          "line": 63,
+          "char_start": 509303,
+          "byte_start": 509304
+        },
+        {
+          "line": 64,
+          "char_start": 509329,
+          "byte_start": 509330
+        },
+        {
+          "line": 65,
+          "char_start": 509386,
+          "byte_start": 509387
+        },
+        {
+          "line": 66,
+          "char_start": 509404,
+          "byte_start": 509405
+        },
+        {
+          "line": 67,
+          "char_start": 509434,
+          "byte_start": 509435
+        },
+        {
+          "line": 68,
+          "char_start": 509625,
+          "byte_start": 509626
+        },
+        {
+          "line": 69,
+          "char_start": 509679,
+          "byte_start": 509680
+        },
+        {
+          "line": 70,
+          "char_start": 509760,
+          "byte_start": 509761
+        },
+        {
+          "line": 71,
+          "char_start": 509827,
+          "byte_start": 509828
+        },
+        {
+          "line": 72,
+          "char_start": 509946,
+          "byte_start": 509947
+        },
+        {
+          "line": 73,
+          "char_start": 510023,
+          "byte_start": 510024
+        },
+        {
+          "line": 74,
+          "char_start": 510135,
+          "byte_start": 510136
+        },
+        {
+          "line": 75,
+          "char_start": 510193,
+          "byte_start": 510194
+        },
+        {
+          "line": 76,
+          "char_start": 510227,
+          "byte_start": 510228
+        },
+        {
+          "line": 77,
+          "char_start": 510232,
+          "byte_start": 510233
+        },
+        {
+          "line": 78,
+          "char_start": 510244,
+          "byte_start": 510245
+        }
+      ]
+    },
+    {
+      "id": "device-visibility",
+      "tag": "D",
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "char_start": 1241800,
+      "char_end": 1243900,
+      "byte_start": 1242235,
+      "byte_end": 1244335,
+      "slice": "evidence/r5/device-visibility.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 1241800,
+          "byte_start": 1242235
+        },
+        {
+          "line": 3,
+          "char_start": 1241870,
+          "byte_start": 1242305
+        },
+        {
+          "line": 4,
+          "char_start": 1242189,
+          "byte_start": 1242624
+        },
+        {
+          "line": 5,
+          "char_start": 1242609,
+          "byte_start": 1243044
+        },
+        {
+          "line": 6,
+          "char_start": 1242925,
+          "byte_start": 1243360
+        },
+        {
+          "line": 7,
+          "char_start": 1243868,
+          "byte_start": 1244303
+        }
+      ]
+    },
+    {
+      "id": "app-visibility",
+      "tag": "D",
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "source_sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "char_start": 1487000,
+      "char_end": 1489100,
+      "byte_start": 1487445,
+      "byte_end": 1489545,
+      "slice": "evidence/r5/app-visibility.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 1487000,
+          "byte_start": 1487445
+        },
+        {
+          "line": 3,
+          "char_start": 1487018,
+          "byte_start": 1487463
+        },
+        {
+          "line": 4,
+          "char_start": 1487350,
+          "byte_start": 1487795
+        },
+        {
+          "line": 5,
+          "char_start": 1487455,
+          "byte_start": 1487900
+        },
+        {
+          "line": 6,
+          "char_start": 1487487,
+          "byte_start": 1487932
+        },
+        {
+          "line": 7,
+          "char_start": 1487547,
+          "byte_start": 1487992
+        },
+        {
+          "line": 8,
+          "char_start": 1487596,
+          "byte_start": 1488041
+        },
+        {
+          "line": 9,
+          "char_start": 1487601,
+          "byte_start": 1488046
+        },
+        {
+          "line": 10,
+          "char_start": 1487622,
+          "byte_start": 1488067
+        },
+        {
+          "line": 11,
+          "char_start": 1488000,
+          "byte_start": 1488445
+        },
+        {
+          "line": 12,
+          "char_start": 1488048,
+          "byte_start": 1488493
+        },
+        {
+          "line": 13,
+          "char_start": 1488060,
+          "byte_start": 1488505
+        },
+        {
+          "line": 14,
+          "char_start": 1488071,
+          "byte_start": 1488516
+        },
+        {
+          "line": 15,
+          "char_start": 1488220,
+          "byte_start": 1488665
+        },
+        {
+          "line": 16,
+          "char_start": 1488238,
+          "byte_start": 1488683
+        },
+        {
+          "line": 17,
+          "char_start": 1488263,
+          "byte_start": 1488708
+        },
+        {
+          "line": 18,
+          "char_start": 1488284,
+          "byte_start": 1488729
+        },
+        {
+          "line": 19,
+          "char_start": 1488362,
+          "byte_start": 1488807
+        },
+        {
+          "line": 20,
+          "char_start": 1488380,
+          "byte_start": 1488825
+        },
+        {
+          "line": 21,
+          "char_start": 1488405,
+          "byte_start": 1488850
+        },
+        {
+          "line": 22,
+          "char_start": 1488457,
+          "byte_start": 1488902
+        },
+        {
+          "line": 23,
+          "char_start": 1488468,
+          "byte_start": 1488913
+        },
+        {
+          "line": 24,
+          "char_start": 1488486,
+          "byte_start": 1488931
+        },
+        {
+          "line": 25,
+          "char_start": 1488507,
+          "byte_start": 1488952
+        },
+        {
+          "line": 26,
+          "char_start": 1488568,
+          "byte_start": 1489013
+        },
+        {
+          "line": 27,
+          "char_start": 1488605,
+          "byte_start": 1489050
+        },
+        {
+          "line": 28,
+          "char_start": 1488617,
+          "byte_start": 1489062
+        },
+        {
+          "line": 29,
+          "char_start": 1488628,
+          "byte_start": 1489073
+        },
+        {
+          "line": 30,
+          "char_start": 1488707,
+          "byte_start": 1489152
+        },
+        {
+          "line": 31,
+          "char_start": 1488719,
+          "byte_start": 1489164
+        },
+        {
+          "line": 32,
+          "char_start": 1488730,
+          "byte_start": 1489175
+        },
+        {
+          "line": 33,
+          "char_start": 1488808,
+          "byte_start": 1489253
+        },
+        {
+          "line": 34,
+          "char_start": 1488829,
+          "byte_start": 1489274
+        },
+        {
+          "line": 35,
+          "char_start": 1488851,
+          "byte_start": 1489296
+        },
+        {
+          "line": 36,
+          "char_start": 1488862,
+          "byte_start": 1489307
+        },
+        {
+          "line": 37,
+          "char_start": 1488874,
+          "byte_start": 1489319
+        },
+        {
+          "line": 38,
+          "char_start": 1488885,
+          "byte_start": 1489330
+        },
+        {
+          "line": 39,
+          "char_start": 1488917,
+          "byte_start": 1489362
+        },
+        {
+          "line": 40,
+          "char_start": 1488954,
+          "byte_start": 1489399
+        },
+        {
+          "line": 41,
+          "char_start": 1489051,
+          "byte_start": 1489496
+        },
+        {
+          "line": 42,
+          "char_start": 1489063,
+          "byte_start": 1489508
+        }
+      ]
+    },
+    {
+      "id": "sdk-wrapper",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 482000,
+      "char_end": 486250,
+      "byte_start": 482001,
+      "byte_end": 486251,
+      "slice": "evidence/r5/sdk-wrapper.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 482000,
+          "byte_start": 482001
+        },
+        {
+          "line": 3,
+          "char_start": 482101,
+          "byte_start": 482102
+        },
+        {
+          "line": 4,
+          "char_start": 482187,
+          "byte_start": 482188
+        },
+        {
+          "line": 5,
+          "char_start": 482213,
+          "byte_start": 482214
+        },
+        {
+          "line": 6,
+          "char_start": 482270,
+          "byte_start": 482271
+        },
+        {
+          "line": 7,
+          "char_start": 482288,
+          "byte_start": 482289
+        },
+        {
+          "line": 8,
+          "char_start": 482318,
+          "byte_start": 482319
+        },
+        {
+          "line": 9,
+          "char_start": 482394,
+          "byte_start": 482395
+        },
+        {
+          "line": 10,
+          "char_start": 482588,
+          "byte_start": 482589
+        },
+        {
+          "line": 11,
+          "char_start": 482682,
+          "byte_start": 482683
+        },
+        {
+          "line": 12,
+          "char_start": 482809,
+          "byte_start": 482810
+        },
+        {
+          "line": 13,
+          "char_start": 482866,
+          "byte_start": 482867
+        },
+        {
+          "line": 14,
+          "char_start": 482918,
+          "byte_start": 482919
+        },
+        {
+          "line": 15,
+          "char_start": 482999,
+          "byte_start": 483000
+        },
+        {
+          "line": 16,
+          "char_start": 483064,
+          "byte_start": 483065
+        },
+        {
+          "line": 17,
+          "char_start": 483153,
+          "byte_start": 483154
+        },
+        {
+          "line": 18,
+          "char_start": 483200,
+          "byte_start": 483201
+        },
+        {
+          "line": 19,
+          "char_start": 483285,
+          "byte_start": 483286
+        },
+        {
+          "line": 20,
+          "char_start": 483350,
+          "byte_start": 483351
+        },
+        {
+          "line": 21,
+          "char_start": 483446,
+          "byte_start": 483447
+        },
+        {
+          "line": 22,
+          "char_start": 483522,
+          "byte_start": 483523
+        },
+        {
+          "line": 23,
+          "char_start": 483601,
+          "byte_start": 483602
+        },
+        {
+          "line": 24,
+          "char_start": 483680,
+          "byte_start": 483681
+        },
+        {
+          "line": 25,
+          "char_start": 483773,
+          "byte_start": 483774
+        },
+        {
+          "line": 26,
+          "char_start": 483846,
+          "byte_start": 483847
+        },
+        {
+          "line": 27,
+          "char_start": 483938,
+          "byte_start": 483939
+        },
+        {
+          "line": 28,
+          "char_start": 484010,
+          "byte_start": 484011
+        },
+        {
+          "line": 29,
+          "char_start": 484105,
+          "byte_start": 484106
+        },
+        {
+          "line": 30,
+          "char_start": 484143,
+          "byte_start": 484144
+        },
+        {
+          "line": 31,
+          "char_start": 484173,
+          "byte_start": 484174
+        },
+        {
+          "line": 32,
+          "char_start": 484370,
+          "byte_start": 484371
+        },
+        {
+          "line": 33,
+          "char_start": 484456,
+          "byte_start": 484457
+        },
+        {
+          "line": 34,
+          "char_start": 484522,
+          "byte_start": 484523
+        },
+        {
+          "line": 35,
+          "char_start": 484593,
+          "byte_start": 484594
+        },
+        {
+          "line": 36,
+          "char_start": 484664,
+          "byte_start": 484665
+        },
+        {
+          "line": 37,
+          "char_start": 484762,
+          "byte_start": 484763
+        },
+        {
+          "line": 38,
+          "char_start": 484800,
+          "byte_start": 484801
+        },
+        {
+          "line": 39,
+          "char_start": 484890,
+          "byte_start": 484891
+        },
+        {
+          "line": 40,
+          "char_start": 484920,
+          "byte_start": 484921
+        },
+        {
+          "line": 41,
+          "char_start": 485226,
+          "byte_start": 485227
+        },
+        {
+          "line": 42,
+          "char_start": 485346,
+          "byte_start": 485347
+        },
+        {
+          "line": 43,
+          "char_start": 485450,
+          "byte_start": 485451
+        },
+        {
+          "line": 44,
+          "char_start": 485455,
+          "byte_start": 485456
+        },
+        {
+          "line": 45,
+          "char_start": 485508,
+          "byte_start": 485509
+        },
+        {
+          "line": 46,
+          "char_start": 485597,
+          "byte_start": 485598
+        },
+        {
+          "line": 47,
+          "char_start": 485811,
+          "byte_start": 485812
+        },
+        {
+          "line": 48,
+          "char_start": 485940,
+          "byte_start": 485941
+        },
+        {
+          "line": 49,
+          "char_start": 485957,
+          "byte_start": 485958
+        },
+        {
+          "line": 50,
+          "char_start": 486018,
+          "byte_start": 486019
+        },
+        {
+          "line": 51,
+          "char_start": 486044,
+          "byte_start": 486045
+        },
+        {
+          "line": 52,
+          "char_start": 486101,
+          "byte_start": 486102
+        },
+        {
+          "line": 53,
+          "char_start": 486104,
+          "byte_start": 486105
+        }
+      ]
+    },
+    {
+      "id": "button-break",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 488750,
+      "char_end": 489400,
+      "byte_start": 488751,
+      "byte_end": 489401,
+      "slice": "evidence/r5/button-break.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 488750,
+          "byte_start": 488751
+        },
+        {
+          "line": 3,
+          "char_start": 489053,
+          "byte_start": 489054
+        },
+        {
+          "line": 4,
+          "char_start": 489082,
+          "byte_start": 489083
+        },
+        {
+          "line": 5,
+          "char_start": 489170,
+          "byte_start": 489171
+        },
+        {
+          "line": 6,
+          "char_start": 489173,
+          "byte_start": 489174
+        },
+        {
+          "line": 7,
+          "char_start": 489224,
+          "byte_start": 489225
+        }
+      ]
+    },
+    {
+      "id": "keyboard-break",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 645500,
+      "char_end": 646750,
+      "byte_start": 645501,
+      "byte_end": 646751,
+      "slice": "evidence/r5/keyboard-break.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 645500,
+          "byte_start": 645501
+        },
+        {
+          "line": 3,
+          "char_start": 645547,
+          "byte_start": 645548
+        },
+        {
+          "line": 4,
+          "char_start": 645648,
+          "byte_start": 645649
+        },
+        {
+          "line": 5,
+          "char_start": 645712,
+          "byte_start": 645713
+        },
+        {
+          "line": 6,
+          "char_start": 645778,
+          "byte_start": 645779
+        },
+        {
+          "line": 7,
+          "char_start": 645826,
+          "byte_start": 645827
+        },
+        {
+          "line": 8,
+          "char_start": 645925,
+          "byte_start": 645926
+        },
+        {
+          "line": 9,
+          "char_start": 645989,
+          "byte_start": 645990
+        },
+        {
+          "line": 10,
+          "char_start": 646269,
+          "byte_start": 646270
+        },
+        {
+          "line": 11,
+          "char_start": 646290,
+          "byte_start": 646291
+        },
+        {
+          "line": 12,
+          "char_start": 646375,
+          "byte_start": 646376
+        },
+        {
+          "line": 13,
+          "char_start": 646396,
+          "byte_start": 646397
+        },
+        {
+          "line": 14,
+          "char_start": 646399,
+          "byte_start": 646400
+        },
+        {
+          "line": 15,
+          "char_start": 646440,
+          "byte_start": 646441
+        },
+        {
+          "line": 16,
+          "char_start": 646632,
+          "byte_start": 646633
+        },
+        {
+          "line": 17,
+          "char_start": 646746,
+          "byte_start": 646747
+        }
+      ]
+    },
+    {
+      "id": "poki-migration",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 125801,
+      "char_end": 129501,
+      "byte_start": 125801,
+      "byte_end": 129501,
+      "slice": "evidence/r5/poki-migration.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 125801,
+          "byte_start": 125801
+        },
+        {
+          "line": 3,
+          "char_start": 125922,
+          "byte_start": 125922
+        },
+        {
+          "line": 4,
+          "char_start": 126194,
+          "byte_start": 126194
+        },
+        {
+          "line": 5,
+          "char_start": 126242,
+          "byte_start": 126242
+        },
+        {
+          "line": 6,
+          "char_start": 126296,
+          "byte_start": 126296
+        },
+        {
+          "line": 7,
+          "char_start": 126362,
+          "byte_start": 126362
+        },
+        {
+          "line": 8,
+          "char_start": 126385,
+          "byte_start": 126385
+        },
+        {
+          "line": 9,
+          "char_start": 126474,
+          "byte_start": 126474
+        },
+        {
+          "line": 10,
+          "char_start": 126521,
+          "byte_start": 126521
+        },
+        {
+          "line": 11,
+          "char_start": 126545,
+          "byte_start": 126545
+        },
+        {
+          "line": 12,
+          "char_start": 126668,
+          "byte_start": 126668
+        },
+        {
+          "line": 13,
+          "char_start": 126696,
+          "byte_start": 126696
+        },
+        {
+          "line": 14,
+          "char_start": 126719,
+          "byte_start": 126719
+        },
+        {
+          "line": 15,
+          "char_start": 126733,
+          "byte_start": 126733
+        },
+        {
+          "line": 16,
+          "char_start": 126812,
+          "byte_start": 126812
+        },
+        {
+          "line": 17,
+          "char_start": 126842,
+          "byte_start": 126842
+        },
+        {
+          "line": 18,
+          "char_start": 126976,
+          "byte_start": 126976
+        },
+        {
+          "line": 19,
+          "char_start": 127037,
+          "byte_start": 127037
+        },
+        {
+          "line": 20,
+          "char_start": 127038,
+          "byte_start": 127038
+        },
+        {
+          "line": 21,
+          "char_start": 127183,
+          "byte_start": 127183
+        },
+        {
+          "line": 22,
+          "char_start": 127237,
+          "byte_start": 127237
+        },
+        {
+          "line": 23,
+          "char_start": 127280,
+          "byte_start": 127280
+        },
+        {
+          "line": 24,
+          "char_start": 127281,
+          "byte_start": 127281
+        },
+        {
+          "line": 25,
+          "char_start": 127362,
+          "byte_start": 127362
+        },
+        {
+          "line": 26,
+          "char_start": 127469,
+          "byte_start": 127469
+        },
+        {
+          "line": 27,
+          "char_start": 127572,
+          "byte_start": 127572
+        },
+        {
+          "line": 28,
+          "char_start": 127623,
+          "byte_start": 127623
+        },
+        {
+          "line": 29,
+          "char_start": 127667,
+          "byte_start": 127667
+        },
+        {
+          "line": 30,
+          "char_start": 127740,
+          "byte_start": 127740
+        },
+        {
+          "line": 31,
+          "char_start": 127819,
+          "byte_start": 127819
+        },
+        {
+          "line": 32,
+          "char_start": 127870,
+          "byte_start": 127870
+        },
+        {
+          "line": 33,
+          "char_start": 127895,
+          "byte_start": 127895
+        },
+        {
+          "line": 34,
+          "char_start": 127903,
+          "byte_start": 127903
+        },
+        {
+          "line": 35,
+          "char_start": 127963,
+          "byte_start": 127963
+        },
+        {
+          "line": 36,
+          "char_start": 127964,
+          "byte_start": 127964
+        },
+        {
+          "line": 37,
+          "char_start": 128040,
+          "byte_start": 128040
+        },
+        {
+          "line": 38,
+          "char_start": 128070,
+          "byte_start": 128070
+        },
+        {
+          "line": 39,
+          "char_start": 128163,
+          "byte_start": 128163
+        },
+        {
+          "line": 40,
+          "char_start": 128210,
+          "byte_start": 128210
+        },
+        {
+          "line": 41,
+          "char_start": 128250,
+          "byte_start": 128250
+        },
+        {
+          "line": 42,
+          "char_start": 128329,
+          "byte_start": 128329
+        },
+        {
+          "line": 43,
+          "char_start": 128355,
+          "byte_start": 128355
+        },
+        {
+          "line": 44,
+          "char_start": 128407,
+          "byte_start": 128407
+        },
+        {
+          "line": 45,
+          "char_start": 128425,
+          "byte_start": 128425
+        },
+        {
+          "line": 46,
+          "char_start": 128494,
+          "byte_start": 128494
+        },
+        {
+          "line": 47,
+          "char_start": 128504,
+          "byte_start": 128504
+        },
+        {
+          "line": 48,
+          "char_start": 128703,
+          "byte_start": 128703
+        },
+        {
+          "line": 49,
+          "char_start": 128728,
+          "byte_start": 128728
+        },
+        {
+          "line": 50,
+          "char_start": 128752,
+          "byte_start": 128752
+        },
+        {
+          "line": 51,
+          "char_start": 128753,
+          "byte_start": 128753
+        },
+        {
+          "line": 52,
+          "char_start": 128754,
+          "byte_start": 128754
+        },
+        {
+          "line": 53,
+          "char_start": 128779,
+          "byte_start": 128779
+        },
+        {
+          "line": 54,
+          "char_start": 128813,
+          "byte_start": 128813
+        },
+        {
+          "line": 55,
+          "char_start": 128823,
+          "byte_start": 128823
+        },
+        {
+          "line": 56,
+          "char_start": 128824,
+          "byte_start": 128824
+        },
+        {
+          "line": 57,
+          "char_start": 128849,
+          "byte_start": 128849
+        },
+        {
+          "line": 58,
+          "char_start": 128883,
+          "byte_start": 128883
+        },
+        {
+          "line": 59,
+          "char_start": 128893,
+          "byte_start": 128893
+        },
+        {
+          "line": 60,
+          "char_start": 128933,
+          "byte_start": 128933
+        },
+        {
+          "line": 61,
+          "char_start": 128998,
+          "byte_start": 128998
+        },
+        {
+          "line": 62,
+          "char_start": 129034,
+          "byte_start": 129034
+        },
+        {
+          "line": 63,
+          "char_start": 129064,
+          "byte_start": 129064
+        },
+        {
+          "line": 64,
+          "char_start": 129105,
+          "byte_start": 129105
+        },
+        {
+          "line": 65,
+          "char_start": 129143,
+          "byte_start": 129143
+        },
+        {
+          "line": 66,
+          "char_start": 129176,
+          "byte_start": 129176
+        },
+        {
+          "line": 67,
+          "char_start": 129202,
+          "byte_start": 129202
+        },
+        {
+          "line": 68,
+          "char_start": 129224,
+          "byte_start": 129224
+        },
+        {
+          "line": 69,
+          "char_start": 129225,
+          "byte_start": 129225
+        },
+        {
+          "line": 70,
+          "char_start": 129261,
+          "byte_start": 129261
+        },
+        {
+          "line": 71,
+          "char_start": 129291,
+          "byte_start": 129291
+        },
+        {
+          "line": 72,
+          "char_start": 129333,
+          "byte_start": 129333
+        },
+        {
+          "line": 73,
+          "char_start": 129371,
+          "byte_start": 129371
+        },
+        {
+          "line": 74,
+          "char_start": 129404,
+          "byte_start": 129404
+        },
+        {
+          "line": 75,
+          "char_start": 129430,
+          "byte_start": 129430
+        },
+        {
+          "line": 76,
+          "char_start": 129452,
+          "byte_start": 129452
+        },
+        {
+          "line": 77,
+          "char_start": 129453,
+          "byte_start": 129453
+        },
+        {
+          "line": 78,
+          "char_start": 129489,
+          "byte_start": 129489
+        }
+      ]
+    },
+    {
+      "id": "user-score",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 442650,
+      "char_end": 443450,
+      "byte_start": 442651,
+      "byte_end": 443451,
+      "slice": "evidence/r5/user-score.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 442650,
+          "byte_start": 442651
+        },
+        {
+          "line": 3,
+          "char_start": 442676,
+          "byte_start": 442677
+        },
+        {
+          "line": 4,
+          "char_start": 442698,
+          "byte_start": 442699
+        },
+        {
+          "line": 5,
+          "char_start": 442749,
+          "byte_start": 442750
+        },
+        {
+          "line": 6,
+          "char_start": 442997,
+          "byte_start": 442998
+        },
+        {
+          "line": 7,
+          "char_start": 443043,
+          "byte_start": 443044
+        },
+        {
+          "line": 8,
+          "char_start": 443087,
+          "byte_start": 443088
+        },
+        {
+          "line": 9,
+          "char_start": 443142,
+          "byte_start": 443143
+        },
+        {
+          "line": 10,
+          "char_start": 443189,
+          "byte_start": 443190
+        },
+        {
+          "line": 11,
+          "char_start": 443230,
+          "byte_start": 443231
+        },
+        {
+          "line": 12,
+          "char_start": 443269,
+          "byte_start": 443270
+        },
+        {
+          "line": 13,
+          "char_start": 443319,
+          "byte_start": 443320
+        },
+        {
+          "line": 14,
+          "char_start": 443361,
+          "byte_start": 443362
+        },
+        {
+          "line": 15,
+          "char_start": 443403,
+          "byte_start": 443404
+        },
+        {
+          "line": 16,
+          "char_start": 443443,
+          "byte_start": 443444
+        }
+      ]
+    },
+    {
+      "id": "ad-free-shop",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 199250,
+      "char_end": 200050,
+      "byte_start": 199250,
+      "byte_end": 200050,
+      "slice": "evidence/r5/ad-free-shop.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 199250,
+          "byte_start": 199250
+        },
+        {
+          "line": 3,
+          "char_start": 199268,
+          "byte_start": 199268
+        },
+        {
+          "line": 4,
+          "char_start": 199310,
+          "byte_start": 199310
+        },
+        {
+          "line": 5,
+          "char_start": 199580,
+          "byte_start": 199580
+        },
+        {
+          "line": 6,
+          "char_start": 199784,
+          "byte_start": 199784
+        },
+        {
+          "line": 7,
+          "char_start": 200035,
+          "byte_start": 200035
+        }
+      ]
+    },
+    {
+      "id": "ad-double-up",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 233950,
+      "char_end": 234950,
+      "byte_start": 233950,
+      "byte_end": 234950,
+      "slice": "evidence/r5/ad-double-up.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 233950,
+          "byte_start": 233950
+        },
+        {
+          "line": 3,
+          "char_start": 233990,
+          "byte_start": 233990
+        },
+        {
+          "line": 4,
+          "char_start": 234031,
+          "byte_start": 234031
+        },
+        {
+          "line": 5,
+          "char_start": 234163,
+          "byte_start": 234163
+        },
+        {
+          "line": 6,
+          "char_start": 234191,
+          "byte_start": 234191
+        },
+        {
+          "line": 7,
+          "char_start": 234276,
+          "byte_start": 234276
+        },
+        {
+          "line": 8,
+          "char_start": 234366,
+          "byte_start": 234366
+        },
+        {
+          "line": 9,
+          "char_start": 234636,
+          "byte_start": 234636
+        }
+      ]
+    },
+    {
+      "id": "ad-save-me",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 368900,
+      "char_end": 370300,
+      "byte_start": 368900,
+      "byte_end": 370300,
+      "slice": "evidence/r5/ad-save-me.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 368900,
+          "byte_start": 368900
+        },
+        {
+          "line": 3,
+          "char_start": 368993,
+          "byte_start": 368993
+        },
+        {
+          "line": 4,
+          "char_start": 369083,
+          "byte_start": 369083
+        },
+        {
+          "line": 5,
+          "char_start": 369121,
+          "byte_start": 369121
+        },
+        {
+          "line": 6,
+          "char_start": 369165,
+          "byte_start": 369165
+        },
+        {
+          "line": 7,
+          "char_start": 369214,
+          "byte_start": 369214
+        },
+        {
+          "line": 8,
+          "char_start": 369509,
+          "byte_start": 369509
+        },
+        {
+          "line": 9,
+          "char_start": 369719,
+          "byte_start": 369719
+        },
+        {
+          "line": 10,
+          "char_start": 369723,
+          "byte_start": 369723
+        },
+        {
+          "line": 11,
+          "char_start": 369774,
+          "byte_start": 369774
+        },
+        {
+          "line": 12,
+          "char_start": 370090,
+          "byte_start": 370090
+        },
+        {
+          "line": 13,
+          "char_start": 370168,
+          "byte_start": 370168
+        }
+      ]
+    },
+    {
+      "id": "ad-free-stuff",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 387900,
+      "char_end": 390100,
+      "byte_start": 387900,
+      "byte_end": 390100,
+      "slice": "evidence/r5/ad-free-stuff.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 387900,
+          "byte_start": 387900
+        },
+        {
+          "line": 3,
+          "char_start": 388386,
+          "byte_start": 388386
+        },
+        {
+          "line": 4,
+          "char_start": 388486,
+          "byte_start": 388486
+        },
+        {
+          "line": 5,
+          "char_start": 388741,
+          "byte_start": 388741
+        },
+        {
+          "line": 6,
+          "char_start": 389270,
+          "byte_start": 389270
+        },
+        {
+          "line": 7,
+          "char_start": 389376,
+          "byte_start": 389376
+        },
+        {
+          "line": 8,
+          "char_start": 389418,
+          "byte_start": 389418
+        },
+        {
+          "line": 9,
+          "char_start": 389503,
+          "byte_start": 389503
+        },
+        {
+          "line": 10,
+          "char_start": 389611,
+          "byte_start": 389611
+        },
+        {
+          "line": 11,
+          "char_start": 389749,
+          "byte_start": 389749
+        },
+        {
+          "line": 12,
+          "char_start": 389834,
+          "byte_start": 389834
+        },
+        {
+          "line": 13,
+          "char_start": 389968,
+          "byte_start": 389968
+        },
+        {
+          "line": 14,
+          "char_start": 390026,
+          "byte_start": 390026
+        }
+      ]
+    },
+    {
+      "id": "commercial-callers",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 426250,
+      "char_end": 427400,
+      "byte_start": 426250,
+      "byte_end": 427400,
+      "slice": "evidence/r5/commercial-callers.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 426250,
+          "byte_start": 426250
+        },
+        {
+          "line": 3,
+          "char_start": 426326,
+          "byte_start": 426326
+        },
+        {
+          "line": 4,
+          "char_start": 426335,
+          "byte_start": 426335
+        },
+        {
+          "line": 5,
+          "char_start": 426382,
+          "byte_start": 426382
+        },
+        {
+          "line": 6,
+          "char_start": 426664,
+          "byte_start": 426664
+        },
+        {
+          "line": 7,
+          "char_start": 426709,
+          "byte_start": 426709
+        },
+        {
+          "line": 8,
+          "char_start": 427188,
+          "byte_start": 427188
+        },
+        {
+          "line": 9,
+          "char_start": 427308,
+          "byte_start": 427308
+        },
+        {
+          "line": 10,
+          "char_start": 427368,
+          "byte_start": 427368
+        }
+      ]
+    },
+    {
+      "id": "loading-ready",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 413300,
+      "char_end": 414700,
+      "byte_start": 413300,
+      "byte_end": 414700,
+      "slice": "evidence/r5/loading-ready.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 413300,
+          "byte_start": 413300
+        },
+        {
+          "line": 3,
+          "char_start": 413621,
+          "byte_start": 413621
+        },
+        {
+          "line": 4,
+          "char_start": 413689,
+          "byte_start": 413689
+        },
+        {
+          "line": 5,
+          "char_start": 414575,
+          "byte_start": 414575
+        },
+        {
+          "line": 6,
+          "char_start": 414654,
+          "byte_start": 414654
+        }
+      ]
+    },
+    {
+      "id": "poki-storage-helper",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 124500,
+      "char_end": 130100,
+      "byte_start": 124500,
+      "byte_end": 130100,
+      "slice": "evidence/r5/poki-storage-helper.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 124500,
+          "byte_start": 124500
+        },
+        {
+          "line": 3,
+          "char_start": 124544,
+          "byte_start": 124544
+        },
+        {
+          "line": 4,
+          "char_start": 124667,
+          "byte_start": 124667
+        },
+        {
+          "line": 5,
+          "char_start": 124691,
+          "byte_start": 124691
+        },
+        {
+          "line": 6,
+          "char_start": 124743,
+          "byte_start": 124743
+        },
+        {
+          "line": 7,
+          "char_start": 124949,
+          "byte_start": 124949
+        },
+        {
+          "line": 8,
+          "char_start": 124970,
+          "byte_start": 124970
+        },
+        {
+          "line": 9,
+          "char_start": 124987,
+          "byte_start": 124987
+        },
+        {
+          "line": 10,
+          "char_start": 125008,
+          "byte_start": 125008
+        },
+        {
+          "line": 11,
+          "char_start": 125028,
+          "byte_start": 125028
+        },
+        {
+          "line": 12,
+          "char_start": 125029,
+          "byte_start": 125029
+        },
+        {
+          "line": 13,
+          "char_start": 125030,
+          "byte_start": 125030
+        },
+        {
+          "line": 14,
+          "char_start": 125054,
+          "byte_start": 125054
+        },
+        {
+          "line": 15,
+          "char_start": 125116,
+          "byte_start": 125116
+        },
+        {
+          "line": 16,
+          "char_start": 125173,
+          "byte_start": 125173
+        },
+        {
+          "line": 17,
+          "char_start": 125174,
+          "byte_start": 125174
+        },
+        {
+          "line": 18,
+          "char_start": 125409,
+          "byte_start": 125409
+        },
+        {
+          "line": 19,
+          "char_start": 125447,
+          "byte_start": 125447
+        },
+        {
+          "line": 20,
+          "char_start": 125540,
+          "byte_start": 125540
+        },
+        {
+          "line": 21,
+          "char_start": 125663,
+          "byte_start": 125663
+        },
+        {
+          "line": 22,
+          "char_start": 125678,
+          "byte_start": 125678
+        },
+        {
+          "line": 23,
+          "char_start": 125719,
+          "byte_start": 125719
+        },
+        {
+          "line": 24,
+          "char_start": 125789,
+          "byte_start": 125789
+        },
+        {
+          "line": 25,
+          "char_start": 125922,
+          "byte_start": 125922
+        },
+        {
+          "line": 26,
+          "char_start": 126194,
+          "byte_start": 126194
+        },
+        {
+          "line": 27,
+          "char_start": 126242,
+          "byte_start": 126242
+        },
+        {
+          "line": 28,
+          "char_start": 126296,
+          "byte_start": 126296
+        },
+        {
+          "line": 29,
+          "char_start": 126362,
+          "byte_start": 126362
+        },
+        {
+          "line": 30,
+          "char_start": 126385,
+          "byte_start": 126385
+        },
+        {
+          "line": 31,
+          "char_start": 126474,
+          "byte_start": 126474
+        },
+        {
+          "line": 32,
+          "char_start": 126521,
+          "byte_start": 126521
+        },
+        {
+          "line": 33,
+          "char_start": 126545,
+          "byte_start": 126545
+        },
+        {
+          "line": 34,
+          "char_start": 126668,
+          "byte_start": 126668
+        },
+        {
+          "line": 35,
+          "char_start": 126696,
+          "byte_start": 126696
+        },
+        {
+          "line": 36,
+          "char_start": 126719,
+          "byte_start": 126719
+        },
+        {
+          "line": 37,
+          "char_start": 126733,
+          "byte_start": 126733
+        },
+        {
+          "line": 38,
+          "char_start": 126812,
+          "byte_start": 126812
+        },
+        {
+          "line": 39,
+          "char_start": 126842,
+          "byte_start": 126842
+        },
+        {
+          "line": 40,
+          "char_start": 126976,
+          "byte_start": 126976
+        },
+        {
+          "line": 41,
+          "char_start": 127037,
+          "byte_start": 127037
+        },
+        {
+          "line": 42,
+          "char_start": 127038,
+          "byte_start": 127038
+        },
+        {
+          "line": 43,
+          "char_start": 127183,
+          "byte_start": 127183
+        },
+        {
+          "line": 44,
+          "char_start": 127237,
+          "byte_start": 127237
+        },
+        {
+          "line": 45,
+          "char_start": 127280,
+          "byte_start": 127280
+        },
+        {
+          "line": 46,
+          "char_start": 127281,
+          "byte_start": 127281
+        },
+        {
+          "line": 47,
+          "char_start": 127362,
+          "byte_start": 127362
+        },
+        {
+          "line": 48,
+          "char_start": 127469,
+          "byte_start": 127469
+        },
+        {
+          "line": 49,
+          "char_start": 127572,
+          "byte_start": 127572
+        },
+        {
+          "line": 50,
+          "char_start": 127623,
+          "byte_start": 127623
+        },
+        {
+          "line": 51,
+          "char_start": 127667,
+          "byte_start": 127667
+        },
+        {
+          "line": 52,
+          "char_start": 127740,
+          "byte_start": 127740
+        },
+        {
+          "line": 53,
+          "char_start": 127819,
+          "byte_start": 127819
+        },
+        {
+          "line": 54,
+          "char_start": 127870,
+          "byte_start": 127870
+        },
+        {
+          "line": 55,
+          "char_start": 127895,
+          "byte_start": 127895
+        },
+        {
+          "line": 56,
+          "char_start": 127903,
+          "byte_start": 127903
+        },
+        {
+          "line": 57,
+          "char_start": 127963,
+          "byte_start": 127963
+        },
+        {
+          "line": 58,
+          "char_start": 127964,
+          "byte_start": 127964
+        },
+        {
+          "line": 59,
+          "char_start": 128040,
+          "byte_start": 128040
+        },
+        {
+          "line": 60,
+          "char_start": 128070,
+          "byte_start": 128070
+        },
+        {
+          "line": 61,
+          "char_start": 128163,
+          "byte_start": 128163
+        },
+        {
+          "line": 62,
+          "char_start": 128210,
+          "byte_start": 128210
+        },
+        {
+          "line": 63,
+          "char_start": 128250,
+          "byte_start": 128250
+        },
+        {
+          "line": 64,
+          "char_start": 128329,
+          "byte_start": 128329
+        },
+        {
+          "line": 65,
+          "char_start": 128355,
+          "byte_start": 128355
+        },
+        {
+          "line": 66,
+          "char_start": 128407,
+          "byte_start": 128407
+        },
+        {
+          "line": 67,
+          "char_start": 128425,
+          "byte_start": 128425
+        },
+        {
+          "line": 68,
+          "char_start": 128494,
+          "byte_start": 128494
+        },
+        {
+          "line": 69,
+          "char_start": 128504,
+          "byte_start": 128504
+        },
+        {
+          "line": 70,
+          "char_start": 128703,
+          "byte_start": 128703
+        },
+        {
+          "line": 71,
+          "char_start": 128728,
+          "byte_start": 128728
+        },
+        {
+          "line": 72,
+          "char_start": 128752,
+          "byte_start": 128752
+        },
+        {
+          "line": 73,
+          "char_start": 128753,
+          "byte_start": 128753
+        },
+        {
+          "line": 74,
+          "char_start": 128754,
+          "byte_start": 128754
+        },
+        {
+          "line": 75,
+          "char_start": 128779,
+          "byte_start": 128779
+        },
+        {
+          "line": 76,
+          "char_start": 128813,
+          "byte_start": 128813
+        },
+        {
+          "line": 77,
+          "char_start": 128823,
+          "byte_start": 128823
+        },
+        {
+          "line": 78,
+          "char_start": 128824,
+          "byte_start": 128824
+        },
+        {
+          "line": 79,
+          "char_start": 128849,
+          "byte_start": 128849
+        },
+        {
+          "line": 80,
+          "char_start": 128883,
+          "byte_start": 128883
+        },
+        {
+          "line": 81,
+          "char_start": 128893,
+          "byte_start": 128893
+        },
+        {
+          "line": 82,
+          "char_start": 128933,
+          "byte_start": 128933
+        },
+        {
+          "line": 83,
+          "char_start": 128998,
+          "byte_start": 128998
+        },
+        {
+          "line": 84,
+          "char_start": 129034,
+          "byte_start": 129034
+        },
+        {
+          "line": 85,
+          "char_start": 129064,
+          "byte_start": 129064
+        },
+        {
+          "line": 86,
+          "char_start": 129105,
+          "byte_start": 129105
+        },
+        {
+          "line": 87,
+          "char_start": 129143,
+          "byte_start": 129143
+        },
+        {
+          "line": 88,
+          "char_start": 129176,
+          "byte_start": 129176
+        },
+        {
+          "line": 89,
+          "char_start": 129202,
+          "byte_start": 129202
+        },
+        {
+          "line": 90,
+          "char_start": 129224,
+          "byte_start": 129224
+        },
+        {
+          "line": 91,
+          "char_start": 129225,
+          "byte_start": 129225
+        },
+        {
+          "line": 92,
+          "char_start": 129261,
+          "byte_start": 129261
+        },
+        {
+          "line": 93,
+          "char_start": 129291,
+          "byte_start": 129291
+        },
+        {
+          "line": 94,
+          "char_start": 129333,
+          "byte_start": 129333
+        },
+        {
+          "line": 95,
+          "char_start": 129371,
+          "byte_start": 129371
+        },
+        {
+          "line": 96,
+          "char_start": 129404,
+          "byte_start": 129404
+        },
+        {
+          "line": 97,
+          "char_start": 129430,
+          "byte_start": 129430
+        },
+        {
+          "line": 98,
+          "char_start": 129452,
+          "byte_start": 129452
+        },
+        {
+          "line": 99,
+          "char_start": 129453,
+          "byte_start": 129453
+        },
+        {
+          "line": 100,
+          "char_start": 129489,
+          "byte_start": 129489
+        },
+        {
+          "line": 101,
+          "char_start": 129519,
+          "byte_start": 129519
+        },
+        {
+          "line": 102,
+          "char_start": 129520,
+          "byte_start": 129520
+        },
+        {
+          "line": 103,
+          "char_start": 129622,
+          "byte_start": 129622
+        },
+        {
+          "line": 104,
+          "char_start": 129655,
+          "byte_start": 129655
+        },
+        {
+          "line": 105,
+          "char_start": 129695,
+          "byte_start": 129695
+        },
+        {
+          "line": 106,
+          "char_start": 129717,
+          "byte_start": 129717
+        },
+        {
+          "line": 107,
+          "char_start": 129773,
+          "byte_start": 129773
+        },
+        {
+          "line": 108,
+          "char_start": 129793,
+          "byte_start": 129793
+        },
+        {
+          "line": 109,
+          "char_start": 129808,
+          "byte_start": 129808
+        },
+        {
+          "line": 110,
+          "char_start": 129842,
+          "byte_start": 129842
+        },
+        {
+          "line": 111,
+          "char_start": 129880,
+          "byte_start": 129880
+        },
+        {
+          "line": 112,
+          "char_start": 129910,
+          "byte_start": 129910
+        },
+        {
+          "line": 113,
+          "char_start": 129949,
+          "byte_start": 129949
+        },
+        {
+          "line": 114,
+          "char_start": 129998,
+          "byte_start": 129998
+        },
+        {
+          "line": 115,
+          "char_start": 129999,
+          "byte_start": 129999
+        },
+        {
+          "line": 116,
+          "char_start": 130035,
+          "byte_start": 130035
+        },
+        {
+          "line": 117,
+          "char_start": 130058,
+          "byte_start": 130058
+        },
+        {
+          "line": 118,
+          "char_start": 130088,
+          "byte_start": 130088
+        }
+      ]
+    },
+    {
+      "id": "poki-leaderboard",
+      "tag": "P",
+      "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "source_sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "char_start": 214316,
+      "char_end": 214966,
+      "byte_start": 214316,
+      "byte_end": 214966,
+      "slice": "evidence/r5/poki-leaderboard.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 214316,
+          "byte_start": 214316
+        },
+        {
+          "line": 3,
+          "char_start": 214326,
+          "byte_start": 214326
+        },
+        {
+          "line": 4,
+          "char_start": 214388,
+          "byte_start": 214388
+        },
+        {
+          "line": 5,
+          "char_start": 214446,
+          "byte_start": 214446
+        },
+        {
+          "line": 6,
+          "char_start": 214497,
+          "byte_start": 214497
+        },
+        {
+          "line": 7,
+          "char_start": 214555,
+          "byte_start": 214555
+        },
+        {
+          "line": 8,
+          "char_start": 214600,
+          "byte_start": 214600
+        },
+        {
+          "line": 9,
+          "char_start": 214655,
+          "byte_start": 214655
+        },
+        {
+          "line": 10,
+          "char_start": 214719,
+          "byte_start": 214719
+        },
+        {
+          "line": 11,
+          "char_start": 214772,
+          "byte_start": 214772
+        },
+        {
+          "line": 12,
+          "char_start": 214837,
+          "byte_start": 214837
+        },
+        {
+          "line": 13,
+          "char_start": 214859,
+          "byte_start": 214859
+        },
+        {
+          "line": 14,
+          "char_start": 214877,
+          "byte_start": 214877
+        },
+        {
+          "line": 15,
+          "char_start": 214937,
+          "byte_start": 214937
+        }
+      ]
+    },
+    {
+      "id": "prize-screen",
+      "tag": "S",
+      "source": "evidence/index.static-decoded.txt",
+      "source_sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "char_start": 353012,
+      "char_end": 367512,
+      "byte_start": 353012,
+      "byte_end": 367512,
+      "slice": "evidence/r5/prize-screen.txt",
+      "lines": [
+        {
+          "line": 2,
+          "char_start": 353012,
+          "byte_start": 353012
+        },
+        {
+          "line": 3,
+          "char_start": 353102,
+          "byte_start": 353102
+        },
+        {
+          "line": 4,
+          "char_start": 353769,
+          "byte_start": 353769
+        },
+        {
+          "line": 5,
+          "char_start": 353898,
+          "byte_start": 353898
+        },
+        {
+          "line": 6,
+          "char_start": 353965,
+          "byte_start": 353965
+        },
+        {
+          "line": 7,
+          "char_start": 354131,
+          "byte_start": 354131
+        },
+        {
+          "line": 8,
+          "char_start": 354134,
+          "byte_start": 354134
+        },
+        {
+          "line": 9,
+          "char_start": 354175,
+          "byte_start": 354175
+        },
+        {
+          "line": 10,
+          "char_start": 354189,
+          "byte_start": 354189
+        },
+        {
+          "line": 11,
+          "char_start": 354887,
+          "byte_start": 354887
+        },
+        {
+          "line": 12,
+          "char_start": 354965,
+          "byte_start": 354965
+        },
+        {
+          "line": 13,
+          "char_start": 355865,
+          "byte_start": 355865
+        },
+        {
+          "line": 14,
+          "char_start": 355950,
+          "byte_start": 355950
+        },
+        {
+          "line": 15,
+          "char_start": 355978,
+          "byte_start": 355978
+        },
+        {
+          "line": 16,
+          "char_start": 355981,
+          "byte_start": 355981
+        },
+        {
+          "line": 17,
+          "char_start": 356030,
+          "byte_start": 356030
+        },
+        {
+          "line": 18,
+          "char_start": 356289,
+          "byte_start": 356289
+        },
+        {
+          "line": 19,
+          "char_start": 356328,
+          "byte_start": 356328
+        },
+        {
+          "line": 20,
+          "char_start": 356378,
+          "byte_start": 356378
+        },
+        {
+          "line": 21,
+          "char_start": 356460,
+          "byte_start": 356460
+        },
+        {
+          "line": 22,
+          "char_start": 356495,
+          "byte_start": 356495
+        },
+        {
+          "line": 23,
+          "char_start": 356646,
+          "byte_start": 356646
+        },
+        {
+          "line": 24,
+          "char_start": 356726,
+          "byte_start": 356726
+        },
+        {
+          "line": 25,
+          "char_start": 357513,
+          "byte_start": 357513
+        },
+        {
+          "line": 26,
+          "char_start": 357554,
+          "byte_start": 357554
+        },
+        {
+          "line": 27,
+          "char_start": 357568,
+          "byte_start": 357568
+        },
+        {
+          "line": 28,
+          "char_start": 357895,
+          "byte_start": 357895
+        },
+        {
+          "line": 29,
+          "char_start": 357938,
+          "byte_start": 357938
+        },
+        {
+          "line": 30,
+          "char_start": 358638,
+          "byte_start": 358638
+        },
+        {
+          "line": 31,
+          "char_start": 358733,
+          "byte_start": 358733
+        },
+        {
+          "line": 32,
+          "char_start": 359059,
+          "byte_start": 359059
+        },
+        {
+          "line": 33,
+          "char_start": 359063,
+          "byte_start": 359063
+        },
+        {
+          "line": 34,
+          "char_start": 359224,
+          "byte_start": 359224
+        },
+        {
+          "line": 35,
+          "char_start": 359394,
+          "byte_start": 359394
+        },
+        {
+          "line": 36,
+          "char_start": 360255,
+          "byte_start": 360255
+        },
+        {
+          "line": 37,
+          "char_start": 360287,
+          "byte_start": 360287
+        },
+        {
+          "line": 38,
+          "char_start": 360363,
+          "byte_start": 360363
+        },
+        {
+          "line": 39,
+          "char_start": 360557,
+          "byte_start": 360557
+        },
+        {
+          "line": 40,
+          "char_start": 360626,
+          "byte_start": 360626
+        },
+        {
+          "line": 41,
+          "char_start": 360976,
+          "byte_start": 360976
+        },
+        {
+          "line": 42,
+          "char_start": 361014,
+          "byte_start": 361014
+        },
+        {
+          "line": 43,
+          "char_start": 361084,
+          "byte_start": 361084
+        },
+        {
+          "line": 44,
+          "char_start": 361112,
+          "byte_start": 361112
+        },
+        {
+          "line": 45,
+          "char_start": 361134,
+          "byte_start": 361134
+        },
+        {
+          "line": 46,
+          "char_start": 361148,
+          "byte_start": 361148
+        },
+        {
+          "line": 47,
+          "char_start": 361254,
+          "byte_start": 361254
+        },
+        {
+          "line": 48,
+          "char_start": 361354,
+          "byte_start": 361354
+        },
+        {
+          "line": 49,
+          "char_start": 361414,
+          "byte_start": 361414
+        },
+        {
+          "line": 50,
+          "char_start": 361442,
+          "byte_start": 361442
+        },
+        {
+          "line": 51,
+          "char_start": 361484,
+          "byte_start": 361484
+        },
+        {
+          "line": 52,
+          "char_start": 361533,
+          "byte_start": 361533
+        },
+        {
+          "line": 53,
+          "char_start": 361609,
+          "byte_start": 361609
+        },
+        {
+          "line": 54,
+          "char_start": 361755,
+          "byte_start": 361755
+        },
+        {
+          "line": 55,
+          "char_start": 362078,
+          "byte_start": 362078
+        },
+        {
+          "line": 56,
+          "char_start": 362156,
+          "byte_start": 362156
+        },
+        {
+          "line": 57,
+          "char_start": 362350,
+          "byte_start": 362350
+        },
+        {
+          "line": 58,
+          "char_start": 362395,
+          "byte_start": 362395
+        },
+        {
+          "line": 59,
+          "char_start": 362482,
+          "byte_start": 362482
+        },
+        {
+          "line": 60,
+          "char_start": 363083,
+          "byte_start": 363083
+        },
+        {
+          "line": 61,
+          "char_start": 363139,
+          "byte_start": 363139
+        },
+        {
+          "line": 62,
+          "char_start": 363336,
+          "byte_start": 363336
+        },
+        {
+          "line": 63,
+          "char_start": 363374,
+          "byte_start": 363374
+        },
+        {
+          "line": 64,
+          "char_start": 363462,
+          "byte_start": 363462
+        },
+        {
+          "line": 65,
+          "char_start": 363534,
+          "byte_start": 363534
+        },
+        {
+          "line": 66,
+          "char_start": 363608,
+          "byte_start": 363608
+        },
+        {
+          "line": 67,
+          "char_start": 363694,
+          "byte_start": 363694
+        },
+        {
+          "line": 68,
+          "char_start": 363741,
+          "byte_start": 363741
+        },
+        {
+          "line": 69,
+          "char_start": 363834,
+          "byte_start": 363834
+        },
+        {
+          "line": 70,
+          "char_start": 363924,
+          "byte_start": 363924
+        },
+        {
+          "line": 71,
+          "char_start": 364159,
+          "byte_start": 364159
+        },
+        {
+          "line": 72,
+          "char_start": 364237,
+          "byte_start": 364237
+        },
+        {
+          "line": 73,
+          "char_start": 364431,
+          "byte_start": 364431
+        },
+        {
+          "line": 74,
+          "char_start": 364522,
+          "byte_start": 364522
+        },
+        {
+          "line": 75,
+          "char_start": 364992,
+          "byte_start": 364992
+        },
+        {
+          "line": 76,
+          "char_start": 365033,
+          "byte_start": 365033
+        },
+        {
+          "line": 77,
+          "char_start": 365259,
+          "byte_start": 365259
+        },
+        {
+          "line": 78,
+          "char_start": 365281,
+          "byte_start": 365281
+        }
+      ]
+    }
+  ]
+}

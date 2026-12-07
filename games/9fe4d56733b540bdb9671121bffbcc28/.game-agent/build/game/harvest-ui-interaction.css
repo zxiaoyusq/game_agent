@@ -1,0 +1,107 @@
+/* Keep button and panel geometry stable while their artwork moves. */
+body .hg :is(.hg-task-entry, .hg-close, .hg-cta, .hg-task-close, .hg-task-cta) {
+    transition: background-position 90ms ease-out, filter 90ms ease-out;
+}
+body .hg :is(.hg-task-entry, .hg-close, .hg-cta, .hg-task-close, .hg-task-cta)[data-harvest-pressed]:not(:disabled) {
+    /* Menu construction assigns the bitmap as an inline background shorthand. */
+    background-position-y: calc(50% + 4px) !important;
+    filter: brightness(.72) saturate(1.15) drop-shadow(0 4px 2px rgba(2, 18, 22, .8));
+}
+body .hg .hg-lang select {
+    transition: background-position 90ms ease-out, filter 90ms ease-out;
+}
+body .hg .hg-lang select[data-harvest-pressed]:enabled {
+    background-position-y: calc(50% + 4px);
+    filter: brightness(.72) saturate(1.15) drop-shadow(0 4px 2px rgba(2, 18, 22, .8));
+}
+body .hg .hg-lang .hg-globe { z-index: 1; }
+body .hg .hg-lang .hg-globe,
+body .hg .hg-lang::after {
+    transition: translate 90ms ease-out;
+}
+body .hg .hg-lang:has(> select[data-harvest-pressed]:enabled) .hg-globe,
+body .hg .hg-lang:has(> select[data-harvest-pressed]:enabled)::after {
+    translate: 0 4px;
+}
+body .hg .hg-entry > .hg-entry-part,
+.harvest-ad-feedback button > :is(.feedback-art, span),
+.harvest-ad-feedback button.feedback-art-sliced::before {
+    transition: translate 90ms ease-out, filter 90ms ease-out;
+}
+body .hg .hg-entry[data-harvest-pressed]:not(:disabled) > .hg-entry-part,
+.harvest-ad-feedback button[data-harvest-pressed]:not(:disabled) > :is(.feedback-art, span),
+.harvest-ad-feedback button[data-harvest-pressed]:not(:disabled).feedback-art-sliced::before {
+    translate: 0 4px;
+}
+body .hg .hg-entry[data-harvest-pressed]:not(:disabled) > .hg-entry-plate,
+.harvest-ad-feedback button[data-harvest-pressed]:not(:disabled).feedback-art-sliced::before {
+    filter: brightness(.72) saturate(1.15) drop-shadow(0 4px 2px rgba(2, 18, 22, .8));
+}
+body .hg .hg-entry[data-harvest-pressed]:not(:disabled) > .hg-entry-glyph {
+    filter: brightness(.82) saturate(1.12);
+}
+.harvest-ad-feedback button[data-harvest-pressed].feedback-art-fallback {
+    filter: brightness(.72);
+    box-shadow: 0 4px 2px rgba(2, 18, 22, .8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The two overlays are preloaded and made inert immediately on close. */
+    .hg :is(.hg-overlay, .hg-task-overlay) {
+        opacity: 1;
+        transition: opacity 165ms cubic-bezier(.2,.8,.32,1);
+    }
+    .hg :is(.hg-overlay, .hg-task-overlay)[hidden] {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 105ms ease-out, visibility 105ms step-end;
+    }
+    .hg :is(.hg-overlay, .hg-task-overlay):not([hidden]) {
+        animation: harvest-popup-in 245ms cubic-bezier(.2,.78,.33,1);
+    }
+    /* Move the art and copy while the actual controls retain their input rectangles. */
+    .hg .hg-overlay:not([hidden]) :is(.hg-title, .hg-media, .hg-statistics),
+    .hg .hg-task-overlay:not([hidden]) :is(.hg-task-title, .hg-row, .hg-token),
+    .harvest-ad-feedback[open] :is(h2, .harvest-ad-icon, p),
+    .harvest-ad-feedback.feedback-art-sliced[open]::before {
+        animation: harvest-popup-art-in 245ms cubic-bezier(.2,.78,.33,1);
+    }
+    .harvest-ad-feedback {
+        opacity: 0;
+        transition: opacity 105ms ease-out, display 105ms allow-discrete, overlay 105ms allow-discrete;
+    }
+    .harvest-ad-feedback[open] {
+        opacity: 1;
+        transition: opacity 165ms cubic-bezier(.2,.8,.32,1), display 165ms allow-discrete, overlay 165ms allow-discrete;
+        animation: harvest-popup-in 245ms cubic-bezier(.2,.78,.33,1);
+    }
+    .harvest-ad-feedback:not([open]) {
+        pointer-events: none;
+    }
+    @starting-style {
+        .harvest-ad-feedback[open] { opacity: 0; }
+    }
+}
+
+@keyframes harvest-popup-in {
+    from { opacity: .16; }
+    to { opacity: 1; }
+}
+
+@keyframes harvest-popup-art-in {
+    from { translate: 0 17px; scale: .94; }
+    to { translate: none; scale: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .hg :is(.hg-task-entry, .hg-close, .hg-cta, .hg-task-close, .hg-task-cta),
+    body .hg .hg-entry > .hg-entry-part,
+    body .hg .hg-lang select,
+    body .hg .hg-lang .hg-globe,
+    body .hg .hg-lang::after,
+    .harvest-ad-feedback button.feedback-art-fallback,
+    .harvest-ad-feedback button > :is(.feedback-art, span),
+    .harvest-ad-feedback button.feedback-art-sliced::before {
+        transition: none;
+    }
+}

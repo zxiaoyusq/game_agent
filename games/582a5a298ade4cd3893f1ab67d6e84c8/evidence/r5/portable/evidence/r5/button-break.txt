@@ -1,0 +1,7 @@
+S UTF16 char[488750,489400) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+s),this),this['on']('pointerdow'+'n',this["onPointerD"+"own"]["bind"](this),this),this['on']("pointerup",this['onPointerU'+'p']["bind"](this),this),this['on']("pointerupo"+"utside",this["onPointerU"+'p']["bind"](this),this),_0x5d9ba3['a']["SDK"]["onBreakSta"+'rt']["add"](()=>{const _0x1cfd16=_0x165bae;
+this["_blockEven"+'ts']=!0x0;
+}),_0x5d9ba3['a']["SDK"]['onBreakCom'+"plete"]['add'](()=>{this['_blockEven'+'ts']=!0x1;
+});
+}["setup"](_0x618f5f={}){const _0x51ad0b=_0x52ecdd;
+this["_options"]=_0x765ae4(_0x765ae4({},this["_options"]),_0x618f5f),this['name']=this["_options"]["name"],this['onTap']=this["_options"]["onTap"],this["updateBase"](),this["up

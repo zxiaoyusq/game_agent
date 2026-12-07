@@ -1,0 +1,63 @@
+{
+  "attempt": 1,
+  "status": "PASS_STATIC_DELIVERY",
+  "command": "node scripts/validate-r4-analysis.mjs",
+  "node": "v22.23.3",
+  "time": "2026-11-19T11:49:28.529Z",
+  "checks": [
+    {
+      "name": "R1/R2/R3所有历史与研究输入SHA保护，workflow逐字前缀",
+      "status": "PASS"
+    },
+    {
+      "name": "原JS/外部atlas/Bali manifest与真实archive配对",
+      "status": "PASS"
+    },
+    {
+      "name": "S静态字符串替换逐字重建，不执行包内JS",
+      "status": "PASS"
+    },
+    {
+      "name": "185文件逐件大小SHA/47GB/内部未知不虚报",
+      "status": "PASS"
+    },
+    {
+      "name": "JSON Pointer证据及atlas138原契约完全相等",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV逐列与JSON完全一致（引号/换行/对象支持）",
+      "status": "PASS"
+    },
+    {
+      "name": "813manifest分支/658未映射原值不丢，逻辑别名不当真实文件",
+      "status": "PASS"
+    },
+    {
+      "name": "三图真实字节SHA、尺寸、alpha头；GB拒绝保持无导出",
+      "status": "PASS"
+    },
+    {
+      "name": "D/S取证切片与代码调用原文相等/UTF8字节不混用",
+      "status": "PASS"
+    },
+    {
+      "name": "工作台离线数据逐字一致；非浏览器运行声明",
+      "status": "PASS"
+    },
+    {
+      "name": "报告/未知账本非空、D0-D8齐、无游戏dist",
+      "status": "PASS"
+    },
+    {
+      "name": "原文切片逐行回原UTF16/UTF8定位",
+      "status": "PASS"
+    }
+  ],
+  "baseline_files": 257,
+  "rows": 1426,
+  "gb": "BLOCKED_TYPE_REJECTED_NOT_DECODED",
+  "browser": "NOT_RUN",
+  "device_2GB": "NOT_RUN",
+  "npm": "NOT_APPLICABLE_PROTOTYPE_ANALYSIS"
+}

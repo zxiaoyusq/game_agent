@@ -1,0 +1,79 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-1.png",
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-2.png",
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-3.png",
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-4.png",
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-5.png",
+        "evidence/gameplay/a0456ec7d637472eab7e4646510aef9a/step-6.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.55,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 100
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 5000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 10000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 10000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "e",
+      "wait_ms": 500
+    }
+  ],
+  "entry": "scripts/qa-inner.html"
+}

@@ -1,11 +1,13 @@
 ---
 name: game-h5-canvas-reskin
-description: Use when 用户要给成品 AHA / H5 / canvas 游戏换皮，包括尚无效果图、目标市场或风格未定，需要 HTML 选择引导、GPT 生图、素材合入与运行 QA；或需要保持尺寸、命名与图集契约，处理平铺接缝、功能辨识及输入停摆。
-version: 2.0.0
-created: "2026-10-23"
-author: bai-lian
-tags: [reskin, skinning, h5, html5, canvas, phaser, webview, apk, atlas, tiling, alpha, luminance, visual-hierarchy, runtime-diagnosis, cdp, freeze]
-triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目标市场, H5换皮, canvas游戏换皮, Phaser换皮, webview换皮, 平铺背景重绘, 拼图没拼上, 接缝, 底板发暗, 深色块, 背景太花, 四级配色, 特效看不清, 卡死无法拖动, 拖不动, 输入锁死, 色相回锁, 图集契约, h5 reskin]
+description: Use when 用户要给成品 AHA / H5 / canvas 游戏换皮、长线迭代选型或新增 UI，包括尚无效果图、目标市场或风格未定、纯美术与功能混合范围未定；也适用于 3D H5 外观、界面修改后的实景截图、保持资源契约、平铺接缝、功能辨识及输入停摆。
+metadata:
+  version: "2.2.0"
+  updated: "2026-11-26"
+  created: "2026-10-23"
+  author: bai-lian
+  tags: [reskin, skinning, h5, html5, canvas, phaser, webview, apk, atlas, tiling, alpha, luminance, visual-hierarchy, runtime-diagnosis, cdp, freeze, feature-planning, live-ops, ui-first-frame, 3d-runtime-appearance]
+  triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目标市场, H5换皮, canvas游戏换皮, Phaser换皮, webview换皮, 平铺背景重绘, 拼图没拼上, 接缝, 底板发暗, 深色块, 背景太花, 四级配色, 特效看不清, 卡死无法拖动, 拖不动, 输入锁死, 色相回锁, 图集契约, h5 reskin, AHA长线迭代, 功能选型, 运营配置, 新增功能UI, UI首帧重叠, 改完UI截图, 3D场景换皮, 远景雾色, 角色UV换色]
 ---
 
 # H5 / Canvas 游戏换皮流水线 (game-h5-canvas-reskin)
@@ -14,9 +16,12 @@ triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目
 
 **我管什么**：通过 HTML 引导成品 **AHA / H5 / canvas 游戏**从市场与产品方向、概念图选定、GPT 素材生产走到实际合入和 QA。保持原尺寸、命名、实际 alpha 语义和图集契约，并按用户指定平台逐屏对照。不处理引擎解密或 Cocos/Unity 预制体；引擎未知先做必要识别后路由。
 
+**先分流研发范围**：明确用户已授权的纯美术 / 仅功能 / 美术+功能。目标未定时在同一 HTML 工作台选择范围；`art_only` 继续原流程，不能自动增加功能。涉及留存、联网权益、广告/玩法/运营新增时，先读 [功能选型与配置](../hosted-minigame-harvest/references/aha-feature-planning.md)，按已选功能 ID 自动读取对应专项；旧工作台用现行目录补充路由，不改变已批准选项与参数；有新界面再读 [H5 新功能 UI](../ui-feature-pipeline/references/h5-ui-feature.md)。纯功能没有美术需求时不强制全局风格、概念图或代表素材门禁；有新 UI 仍需独立视觉基准。功能与美术审批/QA 分开记录，不能用改版授权自动扩大到未选功能或发布。
+
 **第一步做什么**：先检查已有 `reskin-state.json`、用户已给信息和明确授权。有有效设计就沿用、跳过重复问卷；无方向/无效果图时，先读 [方向预输入](references/intake-and-direction.md)，用 [HTML 工作台](references/html-workbench.md) 主动给出目标市场、用户和产品方向选择题，不要求用户先准备完整效果图。此时只核对原游戏入口与少量代表画面，不展开全库制作准备。选定方向后调用 GPT 生图形成项目概念候选；具体设计与计划明确后，按 [全程编排](references/end-to-end-orchestration.md) 连续推进：**代表屏落地 → 同族批量生产 → 累计回填 → 集中 QA → HTML 交付**。技术细节仍走 [散件定位](references/component-restoration.md) 和 [背景参考](references/background-reference-workflow.md)。
 
-**做完怎么算完成**：
+**做完怎么算完成**：功能条目仅在已选功能范围适用；其余美术项仅在本轮实际存在换皮/视觉工作时适用。
+- [ ] 功能迭代适用时，HTML 已导入真实功能选择与对应计划批准，逐功能分别记录实现、本地 QA、真实宿主 QA；实际完成需按专项功能契约，不能用素材进度代替
 - [ ] 无方向时通过 HTML 明确市场/产品简报与风格组合；已有有效目标不重复索要选择
 - [ ] GPT 生图现行风格/地区配色按需读取；具体设计图、版本及用户选择可追溯，旧 M 编号没有静默改义
 - [ ] 实施前已主动展示逐项步骤、范围和验收平台；HTML 选择有真实回传与导入回显，未采用选择不冒充已确认
@@ -31,12 +36,13 @@ triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目
 - [ ] 按目标和实际可读性检查前景、交互区与背景层级
 - [ ] 背景保留要求的空间结构和目标装饰；不要用单一边缘密度阈值删除用户指定主景
 - [ ] 按用户指定的 H5、模拟器或真机来源执行自然交互；记录真实来源与覆盖范围，不把调试调起冒充自然解锁
+- [ ] 每轮 UI 修改主动附当前候选实景截图/录屏及入口；冷启动首个可见帧、所有同语义状态控件和实际热区按 H5 UI 专项验收。3D 外观按真实场景/材质 owner 与多姿势对照检查
 - [ ] 稳定性：**确定性枚举入口**跑过一遍，画面/逻辑停摆检测无告警
 - [ ] 交付报告附**未解决项清单**；失败就写失败，不写"应该没问题"
 
 **红线（不可违反）**
 - **缺方向先引导，缺效果图先设计**：不能直接批量生图，或只登记缺参考后等待用户自行提供方案。方向确认前可做少量原版核对，不能用全量拆解替代产品讨论。
-- **HTML 是主要沟通面**：问卷、设计评审、实施计划、进度、三列对照和验收均在同一工作台呈现。短消息只引导打开/提交。离线选择单须由 AI 实际导入；宿主回传只在真实支持时启用。默认勾选、页面保存、下载或等待超时都不是确认。
+- **HTML 是主要沟通面**：问卷、设计评审、实施计划、进度、三列对照和验收均在同一工作台呈现。短消息引导打开/提交；每轮用户可见 UI 改动同时主动在当前回复附实际候选截图/短录屏和查看入口。离线选择单须由 AI 实际导入；宿主回传只在真实支持时启用。默认勾选、页面保存、下载或等待超时都不是确认。
 - **选型与生成分工明确**：先读 GPT 生图的美术指导与现行风格库；形式、配色、当地题材和玩法功能色分列。概念探索与正式素材生产分别调用生图技能，不把概念图当运行素材。已有授权范围连续推进，不逐件重复批准；暂停必须显式恢复。
 - **按真实契约分流**：用户要求 UI 轮廓不变时，以原资源作几何母版，只重绘轮廓内部；禁止先生成新造型，再缩放、裁切或强贴原 alpha 补救。独立图标能否缩放或重绘须按实际占位、状态和用户要求判断。
 - **技术约束与目标样式分列**；普通底板/按钮不因九宫格或家族名一律锁旧alpha/只换色。仅契约要求时回写原alpha，先配准RGB主体再查透明边缘；明暗以批准目标为准，不能强行回原亮度破坏新画法。柔光/加色特效保原配色与alpha，纯旋转资源按转轴和占位决定可重绘范围。
@@ -50,8 +56,11 @@ triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目
 **卡住时按顺序读**
 - 没有方向/效果图、目标市场或风格未定 → [方向预输入](references/intake-and-direction.md)（先读）
 - HTML 如何选择、回传、确认、展示进度或恢复 → [HTML 工作台](references/html-workbench.md)
+- 次留/联网率/商业化/新增玩法、运营系统或功能方向未定 → [AHA 功能选型](../hosted-minigame-harvest/references/aha-feature-planning.md)；已选功能进入 [运行契约](../hosted-minigame-harvest/references/aha-feature-integration.md)
+- 新增 H5 界面、入口、红点、锁定、领奖、动画、多语言 → [H5 新功能 UI](../ui-feature-pipeline/references/h5-ui-feature.md)
 - 设计已定，下一步怎么生成、合入、QA → [全程编排](references/end-to-end-orchestration.md)
 - AHA换皮/散件认不出/效果图还原不准 → [散件定位到运行还原](references/component-restoration.md)（必读）
+- 3D 场景天空/雾色/材质、角色局部 UV 串色或与原作观感区分 → [散件定位的 3D 外观专项](references/component-restoration.md)
 - 不知道怎么分类 → [四类分流与按类执行](references/pipeline.md)
 - 用户说了一句主观的话（太花 / 不明显 / 看不清 / 拖不动）→ [主观抱怨 → 可测指标](references/complaint-to-metric.md)
 - 游戏"能跑但操作无反应" → [运行时诊断](references/runtime-diagnosis.md)
@@ -73,6 +82,7 @@ triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目
 | 只做结构/动作/轮廓锁定的通用换皮 | `modules/skinning-pipeline`（本文档的中立原理与之相通，但工具与判据不同） |
 | 引擎未知、要先识别是不是 Phaser 2/3/4 | `modules/engine-identification` |
 | 真机截图/OCR/Logcat 验收的通用手段 | `modules/vision-device-testing` |
+| 功能长线迭代、游戏内运营配置、存档/原生玩法与奖励 | `modules/hosted-minigame-harvest`，按功能目录路由 |
 
 **不要把 Godot/Spine 那边的命令照搬到 canvas 游戏**，反之亦然。
 

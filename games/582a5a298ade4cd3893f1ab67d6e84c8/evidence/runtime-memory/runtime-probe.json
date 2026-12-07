@@ -1,0 +1,7 @@
+{
+  "attempt": 1,
+  "node": "v22.23.3",
+  "chromium": "not_launched",
+  "scope": "只探测现有能力，不安装，不执行原包",
+  "playwright": "ERR_MODULE_NOT_FOUND"
+}

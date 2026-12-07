@@ -1,0 +1,15 @@
+P UTF16 char[214316,214966) 来源 reference-inputs/poki-sdk-core-v2.234.2.js；仅分号换行，非AST
+tion(e) {
+                        t.SDK.debugTouchOverlayController = e
+                    }, this.getLeaderboard = function() {
+                        return Promise.resolve([])
+                    }, this.getIsoLanguage = function() {
+                        return _("iso_lang")
+                    }, this.warning = function(e, t) {
+                        console.warn("PokiSDK." + e + ": " + t)
+                    }, this.error = function(e, t) {
+                        console.error("PokiSDK." + e + ": " + t)
+                    }
+                }
+                return t.prototype.setDebug = function(e) {
+                    void 0 ==

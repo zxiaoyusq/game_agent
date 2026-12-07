@@ -1,0 +1,103 @@
+{
+  "dictionaryKeys": 37,
+  "locales": [
+    "en",
+    "ur",
+    "fr",
+    "fil",
+    "hi",
+    "bn"
+  ],
+  "renderedOnScreen": 27,
+  "notRendered": 10,
+  "keysMissingSomeLocale": 0,
+  "note": "rendered = the string was observed in a real run's artifact. This dictionary belongs to the localisation layer; the runtime also draws the gift/task/ad copy from its own tables, which the screenshots cover.",
+  "unreached": [
+    {
+      "key": "PLANT CROP",
+      "surface": "plant / grow",
+      "english": "Plant a crop",
+      "complete": true,
+      "bucket": "art-covered",
+      "why": "an art plate or sprite draws this (panel titles, plant button, grow video icon); no text label"
+    },
+    {
+      "key": "GROWING CROP",
+      "surface": "plant / grow",
+      "english": "Growing crop",
+      "complete": true,
+      "bucket": "art-covered",
+      "why": "an art plate or sprite draws this (panel titles, plant button, grow video icon); no text label"
+    },
+    {
+      "key": "SPEED UP!",
+      "surface": "inferred: unknown",
+      "english": "Speed up",
+      "complete": true,
+      "bucket": "art-covered",
+      "why": "an art plate or sprite draws this (panel titles, plant button, grow video icon); no text label"
+    },
+    {
+      "key": "Plant",
+      "surface": "plant / grow",
+      "english": null,
+      "complete": true,
+      "bucket": "art-covered",
+      "why": "an art plate or sprite draws this (panel titles, plant button, grow video icon); no text label"
+    },
+    {
+      "key": "Beet",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    },
+    {
+      "key": "Cauliflower",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    },
+    {
+      "key": "Daisy",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    },
+    {
+      "key": "Lavander",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    },
+    {
+      "key": "Lettuce",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    },
+    {
+      "key": "Soy",
+      "surface": "inferred: unknown",
+      "english": null,
+      "complete": true,
+      "bucket": "expected-unused",
+      "why": "pre-reskin crop name kept for the factory alias map; the reskin never draws it"
+    }
+  ],
+  "incomplete": [],
+  "buckets": {
+    "expected-unused": 6,
+    "art-covered": 4,
+    "needs-a-state": 0
+  }
+}

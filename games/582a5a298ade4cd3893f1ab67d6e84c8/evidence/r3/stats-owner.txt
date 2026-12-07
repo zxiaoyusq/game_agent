@@ -1,0 +1,17 @@
+D char[1027930,1031400)
+class StatsSystem extends s.a{constructor(t,e={}){super(t),l(this,"_profile",void 0),l(this,"data",void 0),l(this,"mysteryBoxTimer",0),l(this,"mysteryBoxTarget",120),this.game.onReset.add({reset:this.reset.bind(this)}),this.data=u(u({},c),e),this.reset()}reset(){Object.assign(this.data,c),this.missionMultiplier=o.a.data.getMissionMultiplier(),this.data.prizes=[]}preupdate(){this.x=this.game.hero.transform.position.x,this.y=this.game.hero.transform.position.y-5.5,this.z=this.game.hero.transform.position.z}update(){this.game.state===n.a.RUNNING?(this.time+=this.game.deltaSecs,this.delta=this.game.deltaSecs):this.delta=0}get missionMultiplier(){return this.data.missionMultiplier}set missionMultiplier(t){this.data.missionMultiplier=t}get multiplier(){return this.data.multiplier}set multiplier(t){this.data.multiplier=t}get x(){return this.data.x}set x(t){this.data.x=t}get y(){return this.data.y}set y(t){this.data.y=t}get z(){return this.data.z}set z(t){this.data.z=t,this.data.distanceDelta=-t-this.data.distance,this.data.distance=-t,this.data.block=this.data.distance/r.a.blockSize|0,this.data.score+=this.data.distanceDelta*(this.multiplier+this.missionMultiplier),this.game.missions.setStat(this.score,"mission-score")}get distance(){return this.data.distance}get distanceDelta(){return this.data.distanceDelta}get score(){return Math.floor(.1*this.data.score)}get coins(){return this.data.coins}set coins(t){this.data.coins=t}get keys(){return this.data.keys}set keys(t){this.data.keys=t}get chunkIndex(){return this.data.chunkIndex}set chunkIndex(t){this.data.chunkIndex=t}get speed(){if(r.a.speed)return r.a.speed;
+const t=this.data.time;
+let e=this.data.baseSpeed.min,i=this.data.baseSpeed.max;
+this.data.speedIncrease.min>0?(this.data.lerpTime+=this.delta,e=a.a.lerp(e,e+this.data.speedIncrease.min,this.data.lerpTime),i=a.a.lerp(i,i+this.data.speedIncrease.max,this.data.lerpTime)):this.data.lerpTime=0;
+let n=i;
+if(t<180){n=e+(i-e)*(t/180)}return n/60}get minSpeed(){return(this.data.baseSpeed.min+this.data.speedIncrease.min)/60}get maxSpeed(){return(this.data.baseSpeed.max+this.data.speedIncrease.max)/60}get speedRatio(){const t=this.maxSpeed-this.minSpeed;
+return(this.speed-this.minSpeed)/t}get animationSpeed(){return.75+.25*this.speedRatio}get level(){return Math.floor(this.data.time/20)}get levelName(){switch(this.level){case 0:return"easy";
+case 1:return"normal";
+case 2:return"hard";
+default:return"expert"}}get time(){return this.data.time}set time(t){this.data.time=t}get delta(){return this.data.delta}set delta(t){this.data.delta=t}set route(t){this.data.route=t}get route(){return this.data.route}get chunk(){return this.data.chunkName}setPrizes(...t){this.data.prizes.push(...t)}getPrizes(){return this.data.prizes}setCurrentChunk(t){this.data.chunkName=t.name,this.data.chunkStart=t.start,this.data.chunkEnd=t.end,this.data.chunkLength=t.length}toString(){const t=["level","route","chunk"];
+let e="";
+for(const i in t){const n=t[i];
+"z"!==n&&"distance"!==n&&"distanceDelta"!==n&&(e+=n+": "+this[n]+"\n")}return e}get profile(){return this._profile||(this._profile={}),Object.assign(this._profile,this.data),this._profile.speed=this.speed,this._profile.speedRatio=this.speedRatio,this._profile.level=this.level,this._profile.levelName=this.levelName,this._profile}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return TutorialSystem}));
+var n=i(478),r=i(51),o=i(6),a=i(0),s=i(2),h=i(1),u=i(46),l=i(10),c=i(32);
+function d(t,e,i){return e 

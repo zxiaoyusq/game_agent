@@ -1,0 +1,22 @@
+{
+  "mode": "procedural",
+  "assets": [
+    {
+      "path": "public/assets/tideglass-art.js",
+      "sha256": "3319f8e19f1be0c0cd81320833893de45995c28a468140bca4ee2cb34897bc1d",
+      "bytes": 16245,
+      "usage": "Canvas 2D 棋子、供给、庭院底图及修复层、操作反馈和界面色板；提供稳定 ID 和本地位图替换入口",
+      "source": "本项目原创手工编写的 Canvas 2D 几何与配色，无外部素材和生成图",
+      "visuals": [
+        {"width":128,"height":128,"usage":"海玻璃棋子及订单缩略图，L1–L5","ids":["item.glass.1","item.glass.2","item.glass.3","item.glass.4","item.glass.5"]},
+        {"width":128,"height":128,"usage":"漂流木棋子及订单缩略图，L1–L5","ids":["item.wood.1","item.wood.2","item.wood.3","item.wood.4","item.wood.5"]},
+        {"width":128,"height":128,"usage":"盐生植物棋子及订单缩略图，L1–L5","ids":["item.plant.1","item.plant.2","item.plant.3","item.plant.4","item.plant.5"]},
+        {"width":128,"height":128,"usage":"工坊三类供给入口","ids":["supply.glass","supply.wood","supply.plant"]},
+        {"width":960,"height":540,"usage":"门廊未修底图、铁门、贝径、遮阳布（顺序叠加）","ids":["yard.porch.base","yard.porch.repair.1","yard.porch.repair.2","yard.porch.repair.3"]},
+        {"width":960,"height":540,"usage":"花径未修底图、花床、花架、鸟浴（顺序叠加）","ids":["yard.walk.base","yard.walk.repair.1","yard.walk.repair.2","yard.walk.repair.3"]},
+        {"width":960,"height":540,"usage":"露台未修底图、地台、木座、灯串（顺序叠加）","ids":["yard.terrace.base","yard.terrace.repair.1","yard.terrace.repair.2","yard.terrace.repair.3"]},
+        {"width":128,"height":128,"usage":"选中角标、合并粒子、订单信封成功章、修复里程章","ids":["fx.select","fx.merge","fx.deliver","fx.repair"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "base_source_sha256": "5ce14a81a211b5e2e3308e3ffe19997cf2cd6cb555cf32e0c16fcf6137be47d0",
+  "reference_source_sha256": "899b578e27cd43095ffcdcae0aac3d2de67278ec293c4d0f4d1f54c595cb8dea",
+  "purpose": "R4 isolated integration inputs; R3 files are inert references, not runtime overlays.",
+  "files": {
+    "src/lobby-match.js": {
+      "sha256": "3b52476bec619ae454b27086c56a7c03767ffbac536c459bfcfefb80bbee4286",
+      "same_as_current_base": false
+    },
+    "src/ref-lobby-icons.js": {
+      "sha256": "a591ae979b32a3d58dca7d90b6636486aef6ecbc6ed3252d28e0264973d79b03",
+      "same_as_current_base": false
+    },
+    "src/ref-lobby-pattern.svg": {
+      "sha256": "3f4809dbc63428e5df9eb551a665f400bae3c9ab8b761965812198e300d48268",
+      "same_as_current_base": false
+    },
+    "src/ref-lobby-result.js": {
+      "sha256": "305985b81a7310ab166f198203116071ac22d188e253f997933bb8b528210097",
+      "same_as_current_base": false
+    },
+    "src/ref-lobby-stage.js": {
+      "sha256": "b51cfb34a4037f85d72edee0bc1a21baf9015d4f06ca0073d17ace8568b43848",
+      "same_as_current_base": false
+    },
+    "src/reference-lobby.css": {
+      "sha256": "e6cc32b3e684f75aa25bcbe0c54b0e0fd4b3079d9fb615ff42608a96c155cf69",
+      "same_as_current_base": false
+    },
+    "src/reference-lobby.html": {
+      "sha256": "5b2e154991264e2374adb824733d890dc5b53db758cdff7cc9a868cbaf1937bc",
+      "same_as_current_base": false
+    },
+    "src/reference-lobby.js": {
+      "sha256": "f6a147111a6719f6bee1c6917400aab0afd1687181aa131b3085f34efa135250",
+      "same_as_current_base": false
+    },
+    "src/trio-debrief.js": {
+      "sha256": "a3a9c02dafc129b9b57a0566b21d6bf7ec38a8d29a3a2835891b202387972c2d",
+      "same_as_current_base": false
+    },
+    "src/main.js": {
+      "sha256": "72dd3a3775ba6618c879994905eff3169eb8d4e9f311fc819b9a58a4de2612c6",
+      "same_as_current_base": false
+    },
+    "src/modes.html": {
+      "sha256": "a7d056c69149ea87cf87a6662560332616792c1e4c87712b1a738722d38ba9e0",
+      "same_as_current_base": false
+    },
+    "src/battle.css": {
+      "sha256": "b395ddda33e120bc04ce2873fc6cc9e3d86510a591610cd76e565cb4871801e8",
+      "same_as_current_base": false
+    },
+    "tests/ref-lobby-package.mjs": {
+      "sha256": "f6cfb0c2ed0b7233fa9c80b83605aee23433dc4a5481cb68f682ebbaca2121f4",
+      "same_as_current_base": false
+    },
+    "tests/reference-lobby-browser.test.mjs": {
+      "sha256": "2a56c320f3d19ea7f7c912ffd0c876fb95045161a1228500839472fcc9052c4c",
+      "same_as_current_base": false
+    },
+    "tests/reference-lobby.test.mjs": {
+      "sha256": "e1b59ac16e2789eafb21be196dc180cb5355f33b930d791cf074aaf1ed3cfb4d",
+      "same_as_current_base": false
+    },
+    "tests/trio-debrief.test.mjs": {
+      "sha256": "1943d2b0764a03b40db87bd2151a7cc77edf3f074c9345c4ac6749b516b4cef5",
+      "same_as_current_base": false
+    },
+    "tools/r3-browser.mjs": {
+      "sha256": "04e171a8ef57239b3552a2d4a318d5784c489afc3a3ee396df2e67533c02be5a",
+      "same_as_current_base": false
+    },
+    "tools/duel-recovery-check.mjs": {
+      "sha256": "14733d5050a5741903e1d7838c177c66cfdc3e6f439eb412e05f92c97b4ed78e",
+      "same_as_current_base": false
+    },
+    "tools/pontoon-recovery.mjs": {
+      "sha256": "250382bb3cc1d052c206f375f0f41ff55e2382b1e5eb8eabdad3c55866f7dc45",
+      "same_as_current_base": false
+    },
+    "tools/pontoon-candidate.mjs": {
+      "sha256": "f4ce242d57237b0777e25decc018bc421c19705d71739157c3650ddfc87a14c4",
+      "same_as_current_base": false
+    },
+    "tools/pontoon-perf.mjs": {
+      "sha256": "6d9fa8f01ba0f596cb17b982704b4e467bd6bfc48f15aea07c4ea9326ef41f60",
+      "same_as_current_base": true
+    },
+    "scripts/v7-browser.mjs": {
+      "sha256": "f62749409e8db4698bffaa30d3fc249cd9b622936620f2755a7bf477cc24afb6",
+      "same_as_current_base": true
+    },
+    "scripts/v8-browser.mjs": {
+      "sha256": "cc5fcb3561ca623bc3d6d5916e20832ebbfa66f9ba24cb46d027cd3914575bc2",
+      "same_as_current_base": false
+    },
+    "scripts/v9-browser.mjs": {
+      "sha256": "9499d6afba9bc2b71f428eddf265e05c6b4d898189fef1fa08fa6488fdf8586c",
+      "same_as_current_base": true
+    },
+    "workflow/code.md": {
+      "sha256": "58960a54ff324151f2ebbc88cd3bc55f00275a8d976880a2c5702a0b2194479c",
+      "same_as_current_base": false
+    }
+  }
+}

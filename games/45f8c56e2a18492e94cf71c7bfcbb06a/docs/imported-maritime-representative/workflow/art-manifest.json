@@ -1,0 +1,8 @@
+{
+  "mode":"procedural",
+  "license":"CC0-1.0 (new art and visual derivatives only)",
+  "assets":[
+    {"path":"src/maritime.js","sha256":"f38ac7a65a5ecce4d4cc49f866d2ad2f8cfcaab96c5378d3cc808d671b44d056","usage":"Water shader, deck and cabinets, procedural markings and ink edges, diver rigs, sprayers, hood and beacon signals","source":"Original locally authored Three.js, GLSL and Canvas 2D"},
+    {"path":"src/maritime.css","sha256":"700029c47e44785eea1ed2b3279f2ebc366a1e07a43b0d26a7ee8d2aad1bb15d","usage":"Training controls, team instruments and lobby hierarchy","source":"Original locally authored CSS shapes and surfaces"}
+  ]
+}

@@ -1,0 +1,558 @@
+{
+  "scope": "字面量串拼接仅用于定位，不执行、不产出AST、不删除括号",
+  "items": [
+    {
+      "value": "SDK",
+      "char": 177304,
+      "end": 177309,
+      "expression": "\"SDK\"",
+      "context": "igat\"+\"ion-button\"+'-light-gre'+\"en.png\",'label':'ok','labelY':0x0,'labelSize':0x2d,'labelFont':\"Lilita One\",'labelShadow':0x3,'onTap':()=>{const _0x1b2d54=_0x66d76;_0x34f114['a'][\"SDK\"][\"togglePlay\"+\"erAdvertis\"+\"ingConsent\"](!0x0,this['age']),_0x1fffb9['user'][\"gameSettin\"+'gs'][\"adConsent\"]=!0x0,_0x1fffb9['user'][\"save\"](),_0x1fffb9[\"nav\"][\"toIdleScre\"+'en'](\"title\");}};this['bg']=this[\"addChild\"](new _0x49d850['b'](0x1)),this[\"panel\"]=this[\"addChild\"](_0x3bcca3['a']['rectComp']({'w':0x2b2,'h':0x3b6,'color':0xeeeeee,'round':0x10},{'w':0x2c8,'h':0x3ce,'image':\"box-border\"+\"-grey.png\",'x':0x5,'y':0x6}));const _0xb29c6f=this[\"addChild\"](_0x3bcca3['a'][\"rectComp\"]({'w':0x24e,'h':0xd2,'color':0xe7f7ff,'round':0x10},{'w':0x268,'h':0xea,'image':\"box-border\"+'-grey.png','x':0x5,'y':0x6}));_0xb29c6f[\"addChild\"](new _0x49a734"
+    },
+    {
+      "value": "adConsent",
+      "char": 177406,
+      "end": 177417,
+      "expression": "\"adConsent\"",
+      "context": "a One\",'labelShadow':0x3,'onTap':()=>{const _0x1b2d54=_0x66d76;_0x34f114['a'][\"SDK\"][\"togglePlay\"+\"erAdvertis\"+\"ingConsent\"](!0x0,this['age']),_0x1fffb9['user'][\"gameSettin\"+'gs'][\"adConsent\"]=!0x0,_0x1fffb9['user'][\"save\"](),_0x1fffb9[\"nav\"][\"toIdleScre\"+'en'](\"title\");}};this['bg']=this[\"addChild\"](new _0x49d850['b'](0x1)),this[\"panel\"]=this[\"addChild\"](_0x3bcca3['a']['rectComp']({'w':0x2b2,'h':0x3b6,'color':0xeeeeee,'round':0x10},{'w':0x2c8,'h':0x3ce,'image':\"box-border\"+\"-grey.png\",'x':0x5,'y':0x6}));const _0xb29c6f=this[\"addChild\"](_0x3bcca3['a'][\"rectComp\"]({'w':0x24e,'h':0xd2,'color':0xe7f7ff,'round':0x10},{'w':0x268,'h':0xea,'image':\"box-border\"+'-grey.png','x':0x5,'y':0x6}));_0xb29c6f[\"addChild\"](new _0x49a734['a'](\"consent-bo\"+'dy',{'align':\"center\",'fill':0x275086,'fontSize':0x19,'lineHeight':0x1e,'fontFamil"
+    },
+    {
+      "value": "SDK",
+      "char": 199601,
+      "end": 199606,
+      "expression": "\"SDK\"",
+      "context": "122911=this[\"addChild\"](new _0x4a889c['a']({'base':_0x406496[\"Sprite\"]['from']('freestuff-'+'module-pan'+\"el.png\"),'onTap':async()=>{const _0x2ecc6f=_0x2b8b21;await _0x34f114['a'][\"SDK\"]['rewardedBr'+'eak']({'type':\"freeStuffS\"+\"hop\",'prize':_0x248315})&&(_0x1fffb9[\"user\"][\"boosts\"][\"consumable\"+'s'][_0x248315]+=_0x59e5c0[\"amount\"],_0x1fffb9[\"user\"][\"save\"]());}})),{width:_0x170c72,height:_0x41c71a}=_0x122911['base'],_0x3f9788=_0x122911[\"addChild\"](_0x406496['Sprite'][\"from\"](\"base-item.\"+\"png\")),_0x4c70a1=_0x3f9788[\"addChild\"](_0x406496['Sprite'][\"from\"](\"icon-item-\"+_0x248315[\"toLowerCas\"+'e']()+\".png\"));_0x3f9788[\"anchor\"][\"set\"](0.5),_0x4c70a1[\"anchor\"][\"set\"](0.5),_0x3f9788[\"scale\"][\"set\"](1.15),_0x4c70a1['scale']['set'](0.9),_0x3f9788['x']=_0x3f9788[\"width\"]/0x2+0x14,_0x3f9788['y']=_0x41c71a/0x2;const _0x1201b2={"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 199608,
+      "end": 199626,
+      "expression": "'rewardedBr'+'eak'",
+      "context": "this[\"addChild\"](new _0x4a889c['a']({'base':_0x406496[\"Sprite\"]['from']('freestuff-'+'module-pan'+\"el.png\"),'onTap':async()=>{const _0x2ecc6f=_0x2b8b21;await _0x34f114['a'][\"SDK\"]['rewardedBr'+'eak']({'type':\"freeStuffS\"+\"hop\",'prize':_0x248315})&&(_0x1fffb9[\"user\"][\"boosts\"][\"consumable\"+'s'][_0x248315]+=_0x59e5c0[\"amount\"],_0x1fffb9[\"user\"][\"save\"]());}})),{width:_0x170c72,height:_0x41c71a}=_0x122911['base'],_0x3f9788=_0x122911[\"addChild\"](_0x406496['Sprite'][\"from\"](\"base-item.\"+\"png\")),_0x4c70a1=_0x3f9788[\"addChild\"](_0x406496['Sprite'][\"from\"](\"icon-item-\"+_0x248315[\"toLowerCas\"+'e']()+\".png\"));_0x3f9788[\"anchor\"][\"set\"](0.5),_0x4c70a1[\"anchor\"][\"set\"](0.5),_0x3f9788[\"scale\"][\"set\"](1.15),_0x4c70a1['scale']['set'](0.9),_0x3f9788['x']=_0x3f9788[\"width\"]/0x2+0x14,_0x3f9788['y']=_0x41c71a/0x2;const _0x1201b2={'align'"
+    },
+    {
+      "value": "SDK",
+      "char": 234228,
+      "end": 234233,
+      "expression": "\"SDK\"",
+      "context": "\"+\"tton\"]=this['addChild'](new _0x5d98cf()),this['doubleUpBu'+\"tton\"]['onTap']=async()=>{const _0x105701=_0x1ab4b5;this[\"btnPlay\"][\"key\"]=null;const _0x2d5271=await _0x34f114['a'][\"SDK\"][\"rewardedBr\"+'eak']({'type':\"doubleUp\"});if(this[\"btnPlay\"][\"key\"]=0x20,_0x2d5271){const {user:_0x536f50,game:_0x47a997}=_0x1fffb9;this[\"scoreboard\"][\"update\"]({'score':_0x47a997[\"stats\"]['score'],'coins':0x2*this[\"doubleUpBu\"+'tton'][\"coins\"]}),_0x536f50[\"coins\"]+=this[\"doubleUpBu\"+\"tton\"][\"coins\"],_0x536f50[\"save\"](),this['doubleUpBu'+\"tton\"]['visible']=!0x1,this[\"updateLead\"+\"erboardAre\"+'a']();}},this[\"doubleUpBu\"+\"tton\"]['y']=-0x14,null===(_0xbe2f4d=this[\"doubleUpBu\"+\"tton\"]['base'])||void 0x0===_0xbe2f4d||_0xbe2f4d[\"anchor\"][\"set\"](0.5),this[\"scoreboard\"]=this[\"addChild\"](new _0x47a826()),this[\"scoreboard\"]['x']=0x82,this[\"scoreb"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 234235,
+      "end": 234253,
+      "expression": "\"rewardedBr\"+'eak'",
+      "context": "\"]=this['addChild'](new _0x5d98cf()),this['doubleUpBu'+\"tton\"]['onTap']=async()=>{const _0x105701=_0x1ab4b5;this[\"btnPlay\"][\"key\"]=null;const _0x2d5271=await _0x34f114['a'][\"SDK\"][\"rewardedBr\"+'eak']({'type':\"doubleUp\"});if(this[\"btnPlay\"][\"key\"]=0x20,_0x2d5271){const {user:_0x536f50,game:_0x47a997}=_0x1fffb9;this[\"scoreboard\"][\"update\"]({'score':_0x47a997[\"stats\"]['score'],'coins':0x2*this[\"doubleUpBu\"+'tton'][\"coins\"]}),_0x536f50[\"coins\"]+=this[\"doubleUpBu\"+\"tton\"][\"coins\"],_0x536f50[\"save\"](),this['doubleUpBu'+\"tton\"]['visible']=!0x1,this[\"updateLead\"+\"erboardAre\"+'a']();}},this[\"doubleUpBu\"+\"tton\"]['y']=-0x14,null===(_0xbe2f4d=this[\"doubleUpBu\"+\"tton\"]['base'])||void 0x0===_0xbe2f4d||_0xbe2f4d[\"anchor\"][\"set\"](0.5),this[\"scoreboard\"]=this[\"addChild\"](new _0x47a826()),this[\"scoreboard\"]['x']=0x82,this[\"scoreboard\"]["
+    },
+    {
+      "value": "SDK",
+      "char": 242673,
+      "end": 242678,
+      "expression": "\"SDK\"",
+      "context": "6[(\"Text\")]('',{'align':'center','fontFamily':\"Lilita One\",'fontSize':0x28,'fill':0xffffff}),this[\"message\"]['anchor'][\"set\"](0.5),this['addChild'](this['message']),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x3b52f3=_0x5b1efc;this[\"blockEvent\"+'s']=!0x0;}),_0x34f114['a']['SDK'][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x297653=_0x5b1efc;this[\"blockEvent\"+'s']=!0x1;});}[\"onOpen\"](){const _0x4fb527=_0x9410d8;this[\"character\"][\"setCharact\"+'er'](_0x1fffb9[\"user\"][\"character\"],_0x1fffb9['user']['outfit']),this['bg'][\"interactiv\"+'e']=!0x0,this['bg']['on'](\"pointertap\",this['onPointerT'+'ap']),window['addEventLi'+\"stener\"]('keydown',this[\"onKeyDown\"]),this[\"character\"][\"view\"][\"scale\"]['x']=0.5,this[\"character\"][\"view\"]['scale']['y']=-this[\"character\"][\"view\"][\"scale\"]['x'],this[\"character\"][\"view\"]['x']=0"
+    },
+    {
+      "value": "SDK",
+      "char": 242783,
+      "end": 242788,
+      "expression": "'SDK'",
+      "context": "anchor'][\"set\"](0.5),this['addChild'](this['message']),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x3b52f3=_0x5b1efc;this[\"blockEvent\"+'s']=!0x0;}),_0x34f114['a']['SDK'][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x297653=_0x5b1efc;this[\"blockEvent\"+'s']=!0x1;});}[\"onOpen\"](){const _0x4fb527=_0x9410d8;this[\"character\"][\"setCharact\"+'er'](_0x1fffb9[\"user\"][\"character\"],_0x1fffb9['user']['outfit']),this['bg'][\"interactiv\"+'e']=!0x0,this['bg']['on'](\"pointertap\",this['onPointerT'+'ap']),window['addEventLi'+\"stener\"]('keydown',this[\"onKeyDown\"]),this[\"character\"][\"view\"][\"scale\"]['x']=0.5,this[\"character\"][\"view\"]['scale']['y']=-this[\"character\"][\"view\"][\"scale\"]['x'],this[\"character\"][\"view\"]['x']=0x190,this[\"character\"][\"view\"]['y']=0x32,this[\"score\"][\"text\"]=String(_0x1fffb9['game']['stats']['score']),thi"
+    },
+    {
+      "value": "SDK",
+      "char": 355799,
+      "end": 355804,
+      "expression": "\"SDK\"",
+      "context": "ew _0x406496['Text']('',{'fontSize':0x2d,'fill':0x0,'fontFamily':\"Titan One\",'dropShadow':!0x0,'dropShadowColor':0xffffff})),this[\"prizeText\"][\"anchor\"]['set'](0.5),_0x34f114['a'][\"SDK\"]['onBreakSta'+'rt'][\"add\"](()=>{this['blockEvent'+'s']=!0x0;}),_0x34f114['a']['SDK'][\"onBreakCom\"+\"plete\"][\"add\"](()=>{const _0x5b434b=_0x5cc611;this[\"blockEvent\"+'s']=!0x1;});}['onOpen'](_0x556a34){const _0x33e735=_0x9410d8;this[\"prizes\"]=_0x556a34[\"prizes\"],this['onExitCall'+\"back\"]=_0x556a34['onExitCall'+\"back\"],this[\"prizes\"][\"length\"]?(this[\"currencies\"]['coins']=_0x1fffb9[\"user\"]['coins'],this['currencies']['keys']=_0x1fffb9['user'][\"keys\"],this[\"setup\"]()):this[\"close\"]();}['setup'](){const _0xad25a2=_0x9410d8;this[\"currentPri\"+'ze']=this[\"prizes\"][\"shift\"]();const {type:_0x3318ff,amount:_0x8e428c,boxType:_0x298522}=this[\"current"
+    },
+    {
+      "value": "SDK",
+      "char": 355883,
+      "end": 355888,
+      "expression": "'SDK'",
+      "context": "adow':!0x0,'dropShadowColor':0xffffff})),this[\"prizeText\"][\"anchor\"]['set'](0.5),_0x34f114['a'][\"SDK\"]['onBreakSta'+'rt'][\"add\"](()=>{this['blockEvent'+'s']=!0x0;}),_0x34f114['a']['SDK'][\"onBreakCom\"+\"plete\"][\"add\"](()=>{const _0x5b434b=_0x5cc611;this[\"blockEvent\"+'s']=!0x1;});}['onOpen'](_0x556a34){const _0x33e735=_0x9410d8;this[\"prizes\"]=_0x556a34[\"prizes\"],this['onExitCall'+\"back\"]=_0x556a34['onExitCall'+\"back\"],this[\"prizes\"][\"length\"]?(this[\"currencies\"]['coins']=_0x1fffb9[\"user\"]['coins'],this['currencies']['keys']=_0x1fffb9['user'][\"keys\"],this[\"setup\"]()):this[\"close\"]();}['setup'](){const _0xad25a2=_0x9410d8;this[\"currentPri\"+'ze']=this[\"prizes\"][\"shift\"]();const {type:_0x3318ff,amount:_0x8e428c,boxType:_0x298522}=this[\"currentPri\"+'ze'];let _0x4b8f0d=_0x4e068e[_0x3318ff];this['state']=_0xdd67d9[\"OPENING\"],_0x"
+    },
+    {
+      "value": "SDK",
+      "char": 369417,
+      "end": 369422,
+      "expression": "\"SDK\"",
+      "context": "77['a']['debug']?_0x1fffb9[\"game\"][\"revive\"](0x1,!0x1):(_0x1fffb9[\"sound\"][\"volume\"](0x0),this[\"btnReviveW\"+'atch']['key']=null,this[\"btnReviveK\"+\"eys\"][\"key\"]=null,_0x34f114['a'][\"SDK\"][\"rewardedBr\"+\"eak\"]({'type':\"saveMe\"})[\"then\"](_0x25027c=>{const _0x1c49cd=_0x9fa0e9;_0x1fffb9[\"sound\"]['volume'](_0x132a77['a']['volume']),_0x25027c?_0x1fffb9[\"game\"][\"revive\"](0x5,!0x1):(this[\"btnReviveW\"+\"atch\"][\"key\"]=\"Space\",this[\"btnReviveK\"+'eys'][\"key\"]='k',this['onExitCall'+\"back\"]());}));}['reviveWith'+'Keys'](){const _0x19b20d=_0x9410d8;this[\"close\"](),_0x1fffb9[\"user\"][\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\""
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 369424,
+      "end": 369442,
+      "expression": "\"rewardedBr\"+\"eak\"",
+      "context": "['debug']?_0x1fffb9[\"game\"][\"revive\"](0x1,!0x1):(_0x1fffb9[\"sound\"][\"volume\"](0x0),this[\"btnReviveW\"+'atch']['key']=null,this[\"btnReviveK\"+\"eys\"][\"key\"]=null,_0x34f114['a'][\"SDK\"][\"rewardedBr\"+\"eak\"]({'type':\"saveMe\"})[\"then\"](_0x25027c=>{const _0x1c49cd=_0x9fa0e9;_0x1fffb9[\"sound\"]['volume'](_0x132a77['a']['volume']),_0x25027c?_0x1fffb9[\"game\"][\"revive\"](0x5,!0x1):(this[\"btnReviveW\"+\"atch\"][\"key\"]=\"Space\",this[\"btnReviveK\"+'eys'][\"key\"]='k',this['onExitCall'+\"back\"]());}));}['reviveWith'+'Keys'](){const _0x19b20d=_0x9410d8;this[\"close\"](),_0x1fffb9[\"user\"][\"keys\"]>=_0x1fffb9[\"game\"][\"paidReviva\"+\"lCost\"]()?_0x1fffb9[\"game\"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9[\"notEnoughC\"+\"urrency\"][\"setup\"](_0x1fffb9['game'][\"paidReviva\"+\"lCost\"](),this[\"onExitCall\"+\"back\"],\"keys\"),_0x1fffb9[\"notEnoughC\"+\"urren"
+    },
+    {
+      "value": "SDK",
+      "char": 370643,
+      "end": 370648,
+      "expression": "\"SDK\"",
+      "context": "x0),_0x23e516(this,\"app\",void 0x0),_0x23e516(this,\"blocker\",void 0x0),this[\"app\"]=_0x1fffb9,_0x1fffb9[\"resize\"][\"onResize\"][\"connect\"](this[\"resize\"][\"bind\"](this)),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt']['add'](()=>{const _0x38a922=_0xefd32e;this[\"blocker\"]['interactiv'+'e']=!0x0;}),_0x34f114['a'][\"SDK\"][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x1cb551=_0xefd32e;this[\"blocker\"][\"interactiv\"+'e']=!0x1;}),this[\"blocker\"]=_0x1fffb9[\"stage\"]['stage']['addChild'](new _0x406496[(\"Graphics\")]()[\"beginFill\"](0x0,0.001)[\"drawRect\"](0x0,0x0,0x1,0x1));}[\"resize\"](_0x394104,_0x318e7c){const _0x4e79d8=_0x9410d8;this[\"blocker\"]['scale'][\"set\"](_0x394104,_0x318e7c);}[\"isOn\"](){return this['blocker']['interactiv'+'e'];}}function _0x4a0304(_0x214fc3,_0x51dd16,_0x595606){const _0x57330b=_0x9410d8;return _0x51dd16 in _0x214fc3?Object["
+    },
+    {
+      "value": "SDK",
+      "char": 370764,
+      "end": 370769,
+      "expression": "\"SDK\"",
+      "context": "\"][\"connect\"](this[\"resize\"][\"bind\"](this)),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt']['add'](()=>{const _0x38a922=_0xefd32e;this[\"blocker\"]['interactiv'+'e']=!0x0;}),_0x34f114['a'][\"SDK\"][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x1cb551=_0xefd32e;this[\"blocker\"][\"interactiv\"+'e']=!0x1;}),this[\"blocker\"]=_0x1fffb9[\"stage\"]['stage']['addChild'](new _0x406496[(\"Graphics\")]()[\"beginFill\"](0x0,0.001)[\"drawRect\"](0x0,0x0,0x1,0x1));}[\"resize\"](_0x394104,_0x318e7c){const _0x4e79d8=_0x9410d8;this[\"blocker\"]['scale'][\"set\"](_0x394104,_0x318e7c);}[\"isOn\"](){return this['blocker']['interactiv'+'e'];}}function _0x4a0304(_0x214fc3,_0x51dd16,_0x595606){const _0x57330b=_0x9410d8;return _0x51dd16 in _0x214fc3?Object[\"defineProp\"+\"erty\"](_0x214fc3,_0x51dd16,{'value':_0x595606,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x21"
+    },
+    {
+      "value": "SDK",
+      "char": 388762,
+      "end": 388767,
+      "expression": "'SDK'",
+      "context": "]=_0x12cf87,this[\"timeline\"]=new _0x1ba025['f']({'repeat':-0x1}),this['onTap']=async()=>{const _0x1cc2c8=_0x43e9d6,_0x31c66e=_0x4e1e41[this[\"prizeNumbe\"+'r']];await _0x34f114['a']['SDK']['rewardedBr'+\"eak\"]({'type':\"freeStuff\",'prize':_0x31c66e[\"type\"]})&&(_0x31c66e[\"type\"][\"includes\"]('mystery-bo'+'x')?_0x1fffb9['nav'][\"toPrizeScr\"+\"een\"](_0x31c66e[\"type\"]):(_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x31c66e]}),_0x1fffb9[\"user\"][_0x31c66e['type']]+=_0x31c66e[\"amount\"]||0x0),this[\"prizeNumbe\"+'r']++,this[\"prizeNumbe\"+'r']%=_0x4e1e41[\"length\"],_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize']=this[\"prizeNumbe\"+'r'],this['setPrize'](),_0x1fffb9['user'][\"save\"]());},this[\"prizeNumbe\"+'r']=_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize'],this[\"setPrize\"]();}['setPrize'](){const _0x597cbd=_0x9"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 388769,
+      "end": 388787,
+      "expression": "'rewardedBr'+\"eak\"",
+      "context": "cf87,this[\"timeline\"]=new _0x1ba025['f']({'repeat':-0x1}),this['onTap']=async()=>{const _0x1cc2c8=_0x43e9d6,_0x31c66e=_0x4e1e41[this[\"prizeNumbe\"+'r']];await _0x34f114['a']['SDK']['rewardedBr'+\"eak\"]({'type':\"freeStuff\",'prize':_0x31c66e[\"type\"]})&&(_0x31c66e[\"type\"][\"includes\"]('mystery-bo'+'x')?_0x1fffb9['nav'][\"toPrizeScr\"+\"een\"](_0x31c66e[\"type\"]):(_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x31c66e]}),_0x1fffb9[\"user\"][_0x31c66e['type']]+=_0x31c66e[\"amount\"]||0x0),this[\"prizeNumbe\"+'r']++,this[\"prizeNumbe\"+'r']%=_0x4e1e41[\"length\"],_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize']=this[\"prizeNumbe\"+'r'],this['setPrize'](),_0x1fffb9['user'][\"save\"]());},this[\"prizeNumbe\"+'r']=_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize'],this[\"setPrize\"]();}['setPrize'](){const _0x597cbd=_0x9410d8;t"
+    },
+    {
+      "value": "rewardedBreakPrize",
+      "char": 389174,
+      "end": 389197,
+      "expression": "\"rewardedBr\"+'eakPrize'",
+      "context": "31c66e]}),_0x1fffb9[\"user\"][_0x31c66e['type']]+=_0x31c66e[\"amount\"]||0x0),this[\"prizeNumbe\"+'r']++,this[\"prizeNumbe\"+'r']%=_0x4e1e41[\"length\"],_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize']=this[\"prizeNumbe\"+'r'],this['setPrize'](),_0x1fffb9['user'][\"save\"]());},this[\"prizeNumbe\"+'r']=_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize'],this[\"setPrize\"]();}['setPrize'](){const _0x597cbd=_0x9410d8;this[\"timeline\"][\"time\"](0x0),this[\"timeline\"][\"kill\"](),this['timeline']['clear']();const _0x4bb384=_0x4e1e41[this[\"prizeNumbe\"+'r']][\"icon\"],_0x41efd1=_0x406496[\"Texture\"]['from'](_0x4bb384);this[\"itemIcon\"][\"scale\"][\"set\"](0x1),this[\"itemIcon\"][\"texture\"]=_0x41efd1,this[\"itemIcon\"]['removeChil'+'d'](this['itemShine'][\"mask\"]);const _0x39355a=this['itemIcon'][\"addChild\"](_0x406496['Sprite']['from'](_0"
+    },
+    {
+      "value": "rewardedBreakPrize",
+      "char": 389332,
+      "end": 389355,
+      "expression": "\"rewardedBr\"+'eakPrize'",
+      "context": "\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize']=this[\"prizeNumbe\"+'r'],this['setPrize'](),_0x1fffb9['user'][\"save\"]());},this[\"prizeNumbe\"+'r']=_0x1fffb9[\"user\"][\"gameSettin\"+'gs'][\"rewardedBr\"+'eakPrize'],this[\"setPrize\"]();}['setPrize'](){const _0x597cbd=_0x9410d8;this[\"timeline\"][\"time\"](0x0),this[\"timeline\"][\"kill\"](),this['timeline']['clear']();const _0x4bb384=_0x4e1e41[this[\"prizeNumbe\"+'r']][\"icon\"],_0x41efd1=_0x406496[\"Texture\"]['from'](_0x4bb384);this[\"itemIcon\"][\"scale\"][\"set\"](0x1),this[\"itemIcon\"][\"texture\"]=_0x41efd1,this[\"itemIcon\"]['removeChil'+'d'](this['itemShine'][\"mask\"]);const _0x39355a=this['itemIcon'][\"addChild\"](_0x406496['Sprite']['from'](_0x41efd1));_0x39355a[\"anchor\"][\"set\"](0.5),this['itemShine']['mask']=_0x39355a,this[\"itemIcon\"]['scale'][\"set\"](0x44/this[\"itemIcon\"]['height']);const {x:_0x34"
+    },
+    {
+      "value": "SDK",
+      "char": 393753,
+      "end": 393758,
+      "expression": "\"SDK\"",
+      "context": "ld'](new _0x1f8680()),_0x1fffb9['resources'][\"manager\"][\"onLoadComp\"+'lete']['connect'](this[\"updateLoad\"+'ingState']['bind'](this)),this['updateLoad'+\"ingState\"](),_0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0);}[\"buildBotto\"+'mBtns'](){const _0x52c114=_0x9410d8;this[\"bottomMenu\"]=new _0x1cf1da['a']({'spacing':0x28}),this[\"addChild\"](this[\"bottomMenu\"]),\"none\"!==_0x132a77['a']['leaderboar'+'d']&&(this['btnTopRun']=new _0x4a889c['a']({'w':0xf0,'h':0x5a,'iconY':-0xa,'color':0x502b8b,'icon':'front-icon'+\"-top-run.p\"+'ng'}),this[\"btnTopRun\"][\"onTap\"]=()=>_0x1fffb9['nav'][\"toIdleScre\"+'en']('topRun'),this[\"bottomMenu\"]['addButton'](this[\"btnTopRun\"])),this['btnMe']=new _0x4a889c['a']({'w':0x82,'h':0x5a,'color':0x6501,'icon':\"front-icon\"+\"-me.png\"}),this[\"btnMe\"][\"onTap\"]=()=>_0x1fffb9[\"nav\"][\"toMePanel\"](),this[\"bottomM"
+    },
+    {
+      "value": "commercialBreak",
+      "char": 393760,
+      "end": 393780,
+      "expression": "\"commercial\"+'Break'",
+      "context": "w _0x1f8680()),_0x1fffb9['resources'][\"manager\"][\"onLoadComp\"+'lete']['connect'](this[\"updateLoad\"+'ingState']['bind'](this)),this['updateLoad'+\"ingState\"](),_0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0);}[\"buildBotto\"+'mBtns'](){const _0x52c114=_0x9410d8;this[\"bottomMenu\"]=new _0x1cf1da['a']({'spacing':0x28}),this[\"addChild\"](this[\"bottomMenu\"]),\"none\"!==_0x132a77['a']['leaderboar'+'d']&&(this['btnTopRun']=new _0x4a889c['a']({'w':0xf0,'h':0x5a,'iconY':-0xa,'color':0x502b8b,'icon':'front-icon'+\"-top-run.p\"+'ng'}),this[\"btnTopRun\"][\"onTap\"]=()=>_0x1fffb9['nav'][\"toIdleScre\"+'en']('topRun'),this[\"bottomMenu\"]['addButton'](this[\"btnTopRun\"])),this['btnMe']=new _0x4a889c['a']({'w':0x82,'h':0x5a,'color':0x6501,'icon':\"front-icon\"+\"-me.png\"}),this[\"btnMe\"][\"onTap\"]=()=>_0x1fffb9[\"nav\"][\"toMePanel\"](),this[\"bottomMenu\"][\""
+    },
+    {
+      "value": "SDK",
+      "char": 411705,
+      "end": 411710,
+      "expression": "\"SDK\"",
+      "context": "[\"app\"]['sound'][\"loadGroup\"]('audio-basi'+'c'),this['app']['sound'][\"loadGroup\"](\"audio-full\"),this[\"app\"]['createGame'](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadSimple\"](){const _0x510298=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this[\"app\"]['user']['character']+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a']['language'],this[\"app\"]['createGame'](),this[\"app\"][\"nav\"]['toTitleScr'+\"een\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadGroups\"](\"chunks-bas\"+'ic',\"chunks-ful\"+'l',\"game-basic\",'game-full',\"character-\"+this[\"app\"]['user'][\"character\"]+'-basic'),this[\"app\"][\"sound"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 411712,
+      "end": 411736,
+      "expression": "'gameLoadin'+\"gFinished\"",
+      "context": "['sound'][\"loadGroup\"]('audio-basi'+'c'),this['app']['sound'][\"loadGroup\"](\"audio-full\"),this[\"app\"]['createGame'](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadSimple\"](){const _0x510298=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this[\"app\"]['user']['character']+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a']['language'],this[\"app\"]['createGame'](),this[\"app\"][\"nav\"]['toTitleScr'+\"een\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadGroups\"](\"chunks-bas\"+'ic',\"chunks-ful\"+'l',\"game-basic\",'game-full',\"character-\"+this[\"app\"]['user'][\"character\"]+'-basic'),this[\"app\"][\"sound\"]['loa"
+    },
+    {
+      "value": "SDK",
+      "char": 412500,
+      "end": 412505,
+      "expression": "\"SDK\"",
+      "context": "cter\"]+'-basic'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-idle\"),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-full\"),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadProgre\"+\"ssive\"](){const _0x9be51a=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this['app']['user'][\"character\"]+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a'][\"language\"],this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-idle\"),this['app'][\"createGame\"](),this['app'][\"hideLoadin\"+\"gMessage\"](),this['app'][\"nav\"][\"toTitleScr\"+\"een\"](),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"c"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 412507,
+      "end": 412531,
+      "expression": "\"gameLoadin\"+\"gFinished\"",
+      "context": "'-basic'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-idle\"),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),this[\"app\"][\"sound\"]['loadGroup'](\"audio-full\"),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),this['app'][\"hideLoadin\"+\"gMessage\"]();}async[\"loadProgre\"+\"ssive\"](){const _0x9be51a=_0x9410d8;await this[\"loadGroups\"](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e',\"game-idle\",\"data\",'ui',\"character-\"+this['app']['user'][\"character\"]+\"-idle\"),_0x162211['b'][\"language\"]=_0x132a77['a'][\"language\"],this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-idle\"),this['app'][\"createGame\"](),this['app'][\"hideLoadin\"+\"gMessage\"](),this['app'][\"nav\"][\"toTitleScr\"+\"een\"](),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"characte"
+    },
+    {
+      "value": "SDK",
+      "char": 413271,
+      "end": 413276,
+      "expression": "\"SDK\"",
+      "context": ",await this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"character-\"+this['app'][\"user\"][\"character\"]+'-basic'),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this[\"app\"][\"sound\"][\"loadGroup\"]('audio-full'),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadProgre\"+'ssiveDiscr'+\"ete\"](){const _0x308c92=_0x9410d8;await this['loadGroups'](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e','game-idle','chunks-bas'+'ic','game-basic',\"data\",'ui','character-'+this[\"app\"][\"user\"][\"character\"]+\"-idle\",'character-'+this['app'][\"user\"][\"char"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 413278,
+      "end": 413302,
+      "expression": "'gameLoadin'+\"gFinished\"",
+      "context": "this['loadGroups'](\"chunks-bas\"+'ic',\"game-basic\",\"character-\"+this['app'][\"user\"][\"character\"]+'-basic'),this[\"app\"][\"sound\"][\"loadGroup\"](\"audio-basi\"+'c'),_0x34f114['a'][\"SDK\"]['gameLoadin'+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this[\"app\"][\"sound\"][\"loadGroup\"]('audio-full'),_0x132a77['a']['loadDelay']&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadProgre\"+'ssiveDiscr'+\"ete\"](){const _0x308c92=_0x9410d8;await this['loadGroups'](\"preload\",\"font\"),await this[\"loadGroups\"](\"chunks-idl\"+'e','game-idle','chunks-bas'+'ic','game-basic',\"data\",'ui','character-'+this[\"app\"][\"user\"][\"character\"]+\"-idle\",'character-'+this['app'][\"user\"][\"character\"]"
+    },
+    {
+      "value": "SDK",
+      "char": 414225,
+      "end": 414230,
+      "expression": "\"SDK\"",
+      "context": "'),_0x162211['b']['language']=_0x132a77['a'][\"language\"],this[\"app\"][\"createGame\"](),this[\"app\"]['hideLoadin'+\"gMessage\"](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this['app'][\"sound\"][\"loadGroup\"](\"audio-full\"),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadCharac\"+\"ter\"](_0x1117a4,_0x36dc8b=!0x1){const _0x40b50a=_0x9410d8;_0x36dc8b&&await this[\"loadCharac\"+\"ter\"](_0x1117a4,!0x1);const _0x199d9e=_0x36dc8b?\"basic\":\"idle\",_0x130beb=_0x36dc8b?this[\"fullCharac\"+\"tersLoaded\"]:this[\"idleCharac\"+'tersLoaded'],_0x1084a8='character-'+_0x1117a4+'-'+_"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 414232,
+      "end": 414256,
+      "expression": "\"gameLoadin\"+\"gFinished\"",
+      "context": "62211['b']['language']=_0x132a77['a'][\"language\"],this[\"app\"][\"createGame\"](),this[\"app\"]['hideLoadin'+\"gMessage\"](),this[\"app\"][\"nav\"][\"toTitleScr\"+\"een\"](),_0x34f114['a'][\"SDK\"][\"gameLoadin\"+\"gFinished\"](),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),await this[\"loadGroups\"](\"chunks-ful\"+'l',\"game-full\"),this['app'][\"sound\"][\"loadGroup\"](\"audio-full\"),_0x132a77['a'][\"loadDelay\"]&&await Object(_0x44ff95['a'])(_0x132a77['a'][\"loadDelay\"]),this[\"loadAllIdl\"+\"eCharacter\"+'s']();}async[\"loadCharac\"+\"ter\"](_0x1117a4,_0x36dc8b=!0x1){const _0x40b50a=_0x9410d8;_0x36dc8b&&await this[\"loadCharac\"+\"ter\"](_0x1117a4,!0x1);const _0x199d9e=_0x36dc8b?\"basic\":\"idle\",_0x130beb=_0x36dc8b?this[\"fullCharac\"+\"tersLoaded\"]:this[\"idleCharac\"+'tersLoaded'],_0x1084a8='character-'+_0x1117a4+'-'+_0x199d9"
+    },
+    {
+      "value": "SDK",
+      "char": 426903,
+      "end": 426908,
+      "expression": "\"SDK\"",
+      "context": "](),_0x1fffb9[\"showLoadin\"+\"gMessage\"](),await _0x1fffb9[\"loader\"][\"loadSelect\"+'edFullChar'+'acter'](),_0x1fffb9[\"hideLoadin\"+\"gMessage\"](),this[\"firstRun\"]||await _0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0),_0x1fffb9[\"resources\"]['manager'][\"areManifes\"+'tsLoaded']([\"game-basic\"])?this[\"runGame\"]():_0x1fffb9[\"resources\"]['loading']?_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+'lete'][\"connect\"](this[\"runGame\"]):this[\"runGame\"](),this[\"firstRun\"]=!0x1;}[\"toPrizeScr\"+\"een\"](_0x227afb=\"mystery-bo\"+'x'){const _0x4a2dc8=_0x9410d8,_0x1bfe88=Object(_0x3d251e['a'])(_0x227afb);_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x1bfe88]});}async[\"toGameover\"](_0x549481=!0x1){const _0x132ff1=_0x9410d8;this[\"resetUi\"](),_0x1fffb9[\"game\"][\"onGameover\"][\"remove\"](this),this['onGameplay'+\"Finish\"][\"dispatch\"](),_0x1fffb9['gam"
+    },
+    {
+      "value": "commercialBreak",
+      "char": 426910,
+      "end": 426930,
+      "expression": "\"commercial\"+'Break'",
+      "context": "1fffb9[\"showLoadin\"+\"gMessage\"](),await _0x1fffb9[\"loader\"][\"loadSelect\"+'edFullChar'+'acter'](),_0x1fffb9[\"hideLoadin\"+\"gMessage\"](),this[\"firstRun\"]||await _0x34f114['a'][\"SDK\"][\"commercial\"+'Break'](!0x0),_0x1fffb9[\"resources\"]['manager'][\"areManifes\"+'tsLoaded']([\"game-basic\"])?this[\"runGame\"]():_0x1fffb9[\"resources\"]['loading']?_0x1fffb9[\"resources\"][\"manager\"][\"onLoadComp\"+'lete'][\"connect\"](this[\"runGame\"]):this[\"runGame\"](),this[\"firstRun\"]=!0x1;}[\"toPrizeScr\"+\"een\"](_0x227afb=\"mystery-bo\"+'x'){const _0x4a2dc8=_0x9410d8,_0x1bfe88=Object(_0x3d251e['a'])(_0x227afb);_0x1fffb9[\"prizeScree\"+'n'][\"open\"]({'prizes':[_0x1bfe88]});}async[\"toGameover\"](_0x549481=!0x1){const _0x132ff1=_0x9410d8;this[\"resetUi\"](),_0x1fffb9[\"game\"][\"onGameover\"][\"remove\"](this),this['onGameplay'+\"Finish\"][\"dispatch\"](),_0x1fffb9['game'][\"st"
+    },
+    {
+      "value": "SDK",
+      "char": 430323,
+      "end": 430328,
+      "expression": "\"SDK\"",
+      "context": "[_0x17e31f]);}}this[\"muted\"]=this['app']['user'][\"muted\"],this[\"app\"]['visibility']['onVisibili'+\"tyChange\"][\"connect\"](this['onVisibili'+\"tyChange\"][\"bind\"](this)),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x397ccc=_0x4145e5;this[\"volume\"](0x0);}),_0x34f114['a'][\"SDK\"][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x133ae9=_0x4145e5;this['volume'](_0x132a77['a'][\"volume\"]);});}[\"onVisibili\"+\"tyChange\"](_0x175f94){const _0x502953=_0x9410d8;_0x180a8e['a'][\"systemMute\"+'d']=!_0x175f94;}['ensureRegi'+\"ster\"](_0x584d95){const _0x59d775=_0x9410d8,_0x5167ba=this[\"items\"][_0x584d95];if(!_0x5167ba)throw new Error(\"[Sound] So\"+\"und item n\"+\"ot found: \"+_0x584d95);_0x5167ba[\"registered\"]||(_0x5167ba[\"registered\"]=!0x0,_0x180a8e['a'][\"registerSo\"+\"und\"]({'id':_0x584d95,'src':[_0x5167ba[\"ogg\"],_0x5167ba[\"mp3\"]],'prelo"
+    },
+    {
+      "value": "SDK",
+      "char": 430425,
+      "end": 430430,
+      "expression": "\"SDK\"",
+      "context": "ange\"][\"connect\"](this['onVisibili'+\"tyChange\"][\"bind\"](this)),_0x34f114['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x397ccc=_0x4145e5;this[\"volume\"](0x0);}),_0x34f114['a'][\"SDK\"][\"onBreakCom\"+'plete'][\"add\"](()=>{const _0x133ae9=_0x4145e5;this['volume'](_0x132a77['a'][\"volume\"]);});}[\"onVisibili\"+\"tyChange\"](_0x175f94){const _0x502953=_0x9410d8;_0x180a8e['a'][\"systemMute\"+'d']=!_0x175f94;}['ensureRegi'+\"ster\"](_0x584d95){const _0x59d775=_0x9410d8,_0x5167ba=this[\"items\"][_0x584d95];if(!_0x5167ba)throw new Error(\"[Sound] So\"+\"und item n\"+\"ot found: \"+_0x584d95);_0x5167ba[\"registered\"]||(_0x5167ba[\"registered\"]=!0x0,_0x180a8e['a'][\"registerSo\"+\"und\"]({'id':_0x584d95,'src':[_0x5167ba[\"ogg\"],_0x5167ba[\"mp3\"]],'preload':!0x0,'stream':_0x5167ba['stream'],'loop':_0x5167ba[\"loop\"],'volume':_0x5167ba[\"volume\"]}));}[\"load"
+    },
+    {
+      "value": "adConsent",
+      "char": 439340,
+      "end": 439351,
+      "expression": "\"adConsent\"",
+      "context": "\"])])[\"charAt\"](0x0)[\"toUpperCas\"+'e']()+_0x3500a7[\"slice\"](0x1);var _0x3500a7;}}[\"generateNa\"+'me']()),_0x4acad2(this,'muted',!0x1),_0x4acad2(this,'tutorial',!0x1),_0x4acad2(this,\"adConsent\",!0x1),_0x4acad2(this,\"wordHunt\",{'word':'','currentLetter':'','completed':[]}),_0x4acad2(this,'currencies',{'coins':0x0,'keys':0x1}),_0x4acad2(this,\"highscore\",0x0),_0x4acad2(this,\"missions\",[]),_0x4acad2(this,'rewardedBr'+\"eakPrize\",0x0),this[\"load\"]();}}class _0x1edc3b extends _0x5aaa08{constructor(){const _0xcccc32=_0x9410d8;var _0x71f446,_0x8b8e17,_0x1e8236;super(\"ShopSettin\"+'gs'),_0x1e8236={'characters':['jake'],'outfits':[],'boards':[\"hoverboard\"],'boosts':{'consumables':{'hoverboard':0x3,'mysteryBox':0x0,'scoreBooster':0x0,'headstart':0x0},'permanents':{'jetpack':0x0,'sneakers':0x0,'magnet':0x0,'multiplier':0x0}}},(_0x8b8e"
+    },
+    {
+      "value": "wordHunt",
+      "char": 439373,
+      "end": 439383,
+      "expression": "\"wordHunt\"",
+      "context": "+'e']()+_0x3500a7[\"slice\"](0x1);var _0x3500a7;}}[\"generateNa\"+'me']()),_0x4acad2(this,'muted',!0x1),_0x4acad2(this,'tutorial',!0x1),_0x4acad2(this,\"adConsent\",!0x1),_0x4acad2(this,\"wordHunt\",{'word':'','currentLetter':'','completed':[]}),_0x4acad2(this,'currencies',{'coins':0x0,'keys':0x1}),_0x4acad2(this,\"highscore\",0x0),_0x4acad2(this,\"missions\",[]),_0x4acad2(this,'rewardedBr'+\"eakPrize\",0x0),this[\"load\"]();}}class _0x1edc3b extends _0x5aaa08{constructor(){const _0xcccc32=_0x9410d8;var _0x71f446,_0x8b8e17,_0x1e8236;super(\"ShopSettin\"+'gs'),_0x1e8236={'characters':['jake'],'outfits':[],'boards':[\"hoverboard\"],'boosts':{'consumables':{'hoverboard':0x3,'mysteryBox':0x0,'scoreBooster':0x0,'headstart':0x0},'permanents':{'jetpack':0x0,'sneakers':0x0,'magnet':0x0,'multiplier':0x0}}},(_0x8b8e17='purchased')in(_0x71f446=this)"
+    },
+    {
+      "value": "rewardedBreakPrize",
+      "char": 439562,
+      "end": 439585,
+      "expression": "'rewardedBr'+\"eakPrize\"",
+      "context": "\",{'word':'','currentLetter':'','completed':[]}),_0x4acad2(this,'currencies',{'coins':0x0,'keys':0x1}),_0x4acad2(this,\"highscore\",0x0),_0x4acad2(this,\"missions\",[]),_0x4acad2(this,'rewardedBr'+\"eakPrize\",0x0),this[\"load\"]();}}class _0x1edc3b extends _0x5aaa08{constructor(){const _0xcccc32=_0x9410d8;var _0x71f446,_0x8b8e17,_0x1e8236;super(\"ShopSettin\"+'gs'),_0x1e8236={'characters':['jake'],'outfits':[],'boards':[\"hoverboard\"],'boosts':{'consumables':{'hoverboard':0x3,'mysteryBox':0x0,'scoreBooster':0x0,'headstart':0x0},'permanents':{'jetpack':0x0,'sneakers':0x0,'magnet':0x0,'multiplier':0x0}}},(_0x8b8e17='purchased')in(_0x71f446=this)?Object[\"defineProp\"+\"erty\"](_0x71f446,_0x8b8e17,{'value':_0x1e8236,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x71f446[_0x8b8e17]=_0x1e8236,this[\"load\"]();}}function _0x50b22"
+    },
+    {
+      "value": "wordHunt",
+      "char": 444502,
+      "end": 444512,
+      "expression": "'wordHunt'",
+      "context": "t['boosts'](){const _0x4646ba=_0x9410d8;return this[\"shopSettin\"+'gs'][\"purchased\"][\"boosts\"];}set[\"currentLet\"+\"ter\"](_0x417486){const _0x36f89c=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['currentLet'+'ter']=_0x417486;}get['currentLet'+\"ter\"](){const _0xf5901c=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"][\"currentLet\"+\"ter\"];}set[\"completedH\"+\"unts\"](_0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]=_0x44a892;}get[\"completedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"]['completed'];}set[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;"
+    },
+    {
+      "value": "wordHunt",
+      "char": 444628,
+      "end": 444638,
+      "expression": "\"wordHunt\"",
+      "context": "86){const _0x36f89c=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['currentLet'+'ter']=_0x417486;}get['currentLet'+\"ter\"](){const _0xf5901c=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"][\"currentLet\"+\"ter\"];}set[\"completedH\"+\"unts\"](_0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]=_0x44a892;}get[\"completedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"]['completed'];}set[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;return{'score':this['score'],'date':0x0,'profile':{'name':this[\"name\"],'image':this[\"avatar\"]}};}[\"progressMi\"+\"ssion\"](_0x53e"
+    },
+    {
+      "value": "wordHunt",
+      "char": 444747,
+      "end": 444757,
+      "expression": "\"wordHunt\"",
+      "context": "](){const _0xf5901c=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"][\"currentLet\"+\"ter\"];}set[\"completedH\"+\"unts\"](_0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]=_0x44a892;}get[\"completedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"]['completed'];}set[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;return{'score':this['score'],'date':0x0,'profile':{'name':this[\"name\"],'image':this[\"avatar\"]}};}[\"progressMi\"+\"ssion\"](_0x53e6b1,_0x3da0ca,_0xbe1887){const _0x3dec27=_0x9410d8;let _0x25d6bc=this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887];_0x25d6"
+    },
+    {
+      "value": "wordHunt",
+      "char": 444867,
+      "end": 444877,
+      "expression": "\"wordHunt\"",
+      "context": "0x44a892){const _0x1d3edd=_0x9410d8;this[\"gameSettin\"+'gs'][\"wordHunt\"][\"completed\"]=_0x44a892;}get[\"completedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"]['completed'];}set[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;return{'score':this['score'],'date':0x0,'profile':{'name':this[\"name\"],'image':this[\"avatar\"]}};}[\"progressMi\"+\"ssion\"](_0x53e6b1,_0x3da0ca,_0xbe1887){const _0x3dec27=_0x9410d8;let _0x25d6bc=this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887];_0x25d6bc||(_0x25d6bc=[],this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887]=_0x25d6bc);const _0x1a0dec=_0x25d6bc[\"find\"](_0x563ae3="
+    },
+    {
+      "value": "wordHunt",
+      "char": 444970,
+      "end": 444980,
+      "expression": "'wordHunt'",
+      "context": "mpletedH\"+\"unts\"](){const _0x72eb4d=_0x9410d8;return this['gameSettin'+'gs'][\"wordHunt\"]['completed'];}set[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;return{'score':this['score'],'date':0x0,'profile':{'name':this[\"name\"],'image':this[\"avatar\"]}};}[\"progressMi\"+\"ssion\"](_0x53e6b1,_0x3da0ca,_0xbe1887){const _0x3dec27=_0x9410d8;let _0x25d6bc=this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887];_0x25d6bc||(_0x25d6bc=[],this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887]=_0x25d6bc);const _0x1a0dec=_0x25d6bc[\"find\"](_0x563ae3=>_0x563ae3['id']===_0x53e6b1);_0x1a0dec?_0x1a0dec[\"progress\"]=_0x3da0ca:_0x25d6bc[\"push\"]({'id':_0x53e6"
+    },
+    {
+      "value": "wordHunt",
+      "char": 445076,
+      "end": 445086,
+      "expression": "\"wordHunt\"",
+      "context": "[\"huntWord\"](_0x203c0a){const _0x49cde2=_0x9410d8;this[\"gameSettin\"+'gs']['wordHunt']['word']=_0x203c0a;}get[\"huntWord\"](){const _0x26dac0=_0x9410d8;return this[\"gameSettin\"+'gs'][\"wordHunt\"][\"word\"];}get[\"leaderboar\"+\"dEntry\"](){const _0x5a224b=_0x9410d8;return{'score':this['score'],'date':0x0,'profile':{'name':this[\"name\"],'image':this[\"avatar\"]}};}[\"progressMi\"+\"ssion\"](_0x53e6b1,_0x3da0ca,_0xbe1887){const _0x3dec27=_0x9410d8;let _0x25d6bc=this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887];_0x25d6bc||(_0x25d6bc=[],this[\"gameSettin\"+'gs'][\"missions\"][_0xbe1887]=_0x25d6bc);const _0x1a0dec=_0x25d6bc[\"find\"](_0x563ae3=>_0x563ae3['id']===_0x53e6b1);_0x1a0dec?_0x1a0dec[\"progress\"]=_0x3da0ca:_0x25d6bc[\"push\"]({'id':_0x53e6b1,'progress':_0x3da0ca}),this[\"save\"]();}['openMyster'+\"yBox\"]({type:_0x3d8c4c,amount:_0x711c06}){const _"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 483524,
+      "end": 483548,
+      "expression": "'gameLoadin'+\"gFinished\"",
+      "context": "00b();}[\"gameLoadin\"+'gStart'](..._0x1fab32){const _0x24d323=_0xcb4ee9,_0x58c01f=_0x325703[\"PokiSDK\"];return _0x58c01f?_0x58c01f[\"gameLoadin\"+'gStart'](..._0x1fab32):_0x1e800b();}['gameLoadin'+\"gFinished\"](..._0x177bd9){const _0x1a43bd=_0x325703['PokiSDK'];return _0x1a43bd?_0x1a43bd['gameLoadin'+'gFinished'](..._0x177bd9):_0x1e800b();}['gameplaySt'+\"art\"](..._0x34fcb6){const _0x550bfa=_0xcb4ee9,_0x1d5e5a=_0x325703['PokiSDK'];return _0x1d5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);r"
+    },
+    {
+      "value": "gameLoadingFinished",
+      "char": 483628,
+      "end": 483652,
+      "expression": "'gameLoadin'+'gFinished'",
+      "context": "turn _0x58c01f?_0x58c01f[\"gameLoadin\"+'gStart'](..._0x1fab32):_0x1e800b();}['gameLoadin'+\"gFinished\"](..._0x177bd9){const _0x1a43bd=_0x325703['PokiSDK'];return _0x1a43bd?_0x1a43bd['gameLoadin'+'gFinished'](..._0x177bd9):_0x1e800b();}['gameplaySt'+\"art\"](..._0x34fcb6){const _0x550bfa=_0xcb4ee9,_0x1d5e5a=_0x325703['PokiSDK'];return _0x1d5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 483682,
+      "end": 483700,
+      "expression": "'gameplaySt'+\"art\"",
+      "context": "1fab32):_0x1e800b();}['gameLoadin'+\"gFinished\"](..._0x177bd9){const _0x1a43bd=_0x325703['PokiSDK'];return _0x1a43bd?_0x1a43bd['gameLoadin'+'gFinished'](..._0x177bd9):_0x1e800b();}['gameplaySt'+\"art\"](..._0x34fcb6){const _0x550bfa=_0xcb4ee9,_0x1d5e5a=_0x325703['PokiSDK'];return _0x1d5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCo"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 483800,
+      "end": 483818,
+      "expression": "'gameplaySt'+\"art\"",
+      "context": "x1a43bd['gameLoadin'+'gFinished'](..._0x177bd9):_0x1e800b();}['gameplaySt'+\"art\"](..._0x34fcb6){const _0x550bfa=_0xcb4ee9,_0x1d5e5a=_0x325703['PokiSDK'];return _0x1d5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCom'+\"plete\"][\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"Poki"
+    },
+    {
+      "value": "gameplayStop",
+      "char": 483848,
+      "end": 483865,
+      "expression": "'gameplaySt'+'op'",
+      "context": "_0x1e800b();}['gameplaySt'+\"art\"](..._0x34fcb6){const _0x550bfa=_0xcb4ee9,_0x1d5e5a=_0x325703['PokiSDK'];return _0x1d5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCom'+\"plete\"][\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](.."
+    },
+    {
+      "value": "gameplayStop",
+      "char": 483965,
+      "end": 483982,
+      "expression": "\"gameplaySt\"+'op'",
+      "context": "5e5a?_0x1d5e5a['gameplaySt'+\"art\"](..._0x34fcb6):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCom'+\"plete\"][\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14"
+    },
+    {
+      "value": "commercialBreak",
+      "char": 484012,
+      "end": 484032,
+      "expression": "'commercial'+\"Break\"",
+      "context": "):_0x1e800b();}['gameplaySt'+'op'](..._0x471294){const _0x1550be=_0xcb4ee9,_0x38be1c=_0x325703[\"PokiSDK\"];return _0x38be1c?_0x38be1c[\"gameplaySt\"+'op'](..._0x471294):_0x1e800b();}['commercial'+\"Break\"](..._0x230e30){const _0x45f712=_0xcb4ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCom'+\"plete\"][\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14e65d['customEven'+'t'](..._0x2e072a):_0x1e800b("
+    },
+    {
+      "value": "commercialBreak",
+      "char": 484250,
+      "end": 484270,
+      "expression": "\"commercial\"+\"Break\"",
+      "context": "ee9,_0x279162=_0x325703['PokiSDK'];if(_0x279162[\"_skipVideo\"])return!0x0;let _0x3395e8=_0x1e800b(!0x0);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x279162&&(_0x3395e8=_0x279162[\"commercial\"+\"Break\"](..._0x230e30)),_0x3395e8[\"then\"](_0x1eeb99=>(this['onBreakCom'+\"plete\"][\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14e65d['customEven'+'t'](..._0x2e072a):_0x1e800b();}async[\"rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ce"
+    },
+    {
+      "value": "customEvent",
+      "char": 484524,
+      "end": 484540,
+      "expression": "\"customEven\"+'t'",
+      "context": "\"dispatch\"](),_0x1eeb99));}[\"happyTime\"](..._0x5dd8a2){const _0xcdd07f=_0xcb4ee9,_0x5f1f98=_0x325703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14e65d['customEven'+'t'](..._0x2e072a):_0x1e800b();}async[\"rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),t"
+    },
+    {
+      "value": "customEvent",
+      "char": 484620,
+      "end": 484636,
+      "expression": "'customEven'+'t'",
+      "context": "5703[\"PokiSDK\"];return _0x5f1f98?_0x5f1f98[\"happyTime\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14e65d['customEven'+'t'](..._0x2e072a):_0x1e800b();}async[\"rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 484671,
+      "end": 484689,
+      "expression": "\"rewardedBr\"+'eak'",
+      "context": "me\"](..._0x5dd8a2):_0x1e800b();}[\"customEven\"+'t'](..._0x2e072a){const _0x14e65d=_0x325703['PokiSDK'];return _0x14e65d?_0x14e65d['customEven'+'t'](..._0x2e072a):_0x1e800b();}async[\"rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3"
+    },
+    {
+      "value": "customEvent",
+      "char": 484834,
+      "end": 484850,
+      "expression": "\"customEven\"+'t'",
+      "context": "x1e800b();}async[\"rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"S"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 484852,
+      "end": 484870,
+      "expression": "\"rewardedBr\"+\"eak\"",
+      "context": "rewardedBr\"+'eak'](_0x455124={}){const _0x522c35=_0xcb4ee9,_0x1951f7=_0x325703[\"PokiSDK\"];if(_0x1951f7['_skipVideo'])return!0x0;_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"SDK\"](){return _0x5"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 485027,
+      "end": 485045,
+      "expression": "\"rewardedBr\"+\"eak\"",
+      "context": "'t'](\"rewardedBr\"+\"eak\",'start',_0x455124);let _0x5ceb21=_0x1e800b(!0x1);return this[\"onBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"SDK\"](){return _0x5d4467;}static[\"sendCustom\"+\"Message\"](_0x13325f,_0x540a95,_0x5bcd37){const _0x463246=_0xcb4ee9;_0x325703['parent']&&_0x325703[\"parent\"]['postMessag'+'e']({'type':'pokiMessag'+"
+    },
+    {
+      "value": "customEvent",
+      "char": 485114,
+      "end": 485130,
+      "expression": "\"customEven\"+'t'",
+      "context": "nBreakSta\"+'rt'][\"dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"SDK\"](){return _0x5d4467;}static[\"sendCustom\"+\"Message\"](_0x13325f,_0x540a95,_0x5bcd37){const _0x463246=_0xcb4ee9;_0x325703['parent']&&_0x325703[\"parent\"]['postMessag'+'e']({'type':'pokiMessag'+\"eEvent\",'content':{'event':\"pokiTracki\"+\"ngCustom\",'data':{'eventNoun':_0x13325f,'even"
+    },
+    {
+      "value": "rewardedBreak",
+      "char": 485132,
+      "end": 485150,
+      "expression": "\"rewardedBr\"+'eak'",
+      "context": "dispatch\"](),_0x1951f7&&!_0x1951f7[\"adBlockerO\"+'n']&&(_0x5ceb21=_0x1951f7[\"rewardedBr\"+\"eak\"]()),_0x5ceb21['then'](_0x182e93=>(_0x1951f7[\"adBlockerO\"+'n']||this[\"customEven\"+'t'](\"rewardedBr\"+'eak','complete',_0x455124),this[\"onBreakCom\"+'plete']['dispatch'](),_0x182e93));}['togglePlay'+\"erAdvertis\"+'ingConsent'](_0x31e5fa,_0x4427eb){const _0x4ee92d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"SDK\"](){return _0x5d4467;}static[\"sendCustom\"+\"Message\"](_0x13325f,_0x540a95,_0x5bcd37){const _0x463246=_0xcb4ee9;_0x325703['parent']&&_0x325703[\"parent\"]['postMessag'+'e']({'type':'pokiMessag'+\"eEvent\",'content':{'event':\"pokiTracki\"+\"ngCustom\",'data':{'eventNoun':_0x13325f,'eventVerb':_0x540a95,'"
+    },
+    {
+      "value": "SDK",
+      "char": 485482,
+      "end": 485487,
+      "expression": "\"SDK\"",
+      "context": "2d=_0xcb4ee9,_0x5f3de0=_0x325703['PokiSDK'];return _0x5f3de0?_0x5f3de0['togglePlay'+'erAdvertis'+\"ingConsent\"](_0x31e5fa,_0x4427eb):_0x1e800b(!0x0);}}();class _0x41f7dc{static get[\"SDK\"](){return _0x5d4467;}static[\"sendCustom\"+\"Message\"](_0x13325f,_0x540a95,_0x5bcd37){const _0x463246=_0xcb4ee9;_0x325703['parent']&&_0x325703[\"parent\"]['postMessag'+'e']({'type':'pokiMessag'+\"eEvent\",'content':{'event':\"pokiTracki\"+\"ngCustom\",'data':{'eventNoun':_0x13325f,'eventVerb':_0x540a95,'eventData':_0x5bcd37}}},'*');}}function _0x1e800b(..._0x5c3134){const _0xd0aaa9={'then':_0x2590a3=>(_0x2590a3(..._0x5c3134),_0xd0aaa9),'catch':()=>_0xd0aaa9};return _0xd0aaa9;}},,,,,,function(_0x38326a,_0x1191e3,_0x3ca34a){'use strict';const _0x52ecdd=a0_0x4ca5;_0x3ca34a['d'](_0x1191e3,'a',function(){return _0x5531fc;});var _0x3f206d=_0x3ca34a(0xc0"
+    },
+    {
+      "value": "SDK",
+      "char": 488989,
+      "end": 488994,
+      "expression": "\"SDK\"",
+      "context": "\"][\"bind\"](this),this),this['on'](\"pointerup\",this['onPointerU'+'p'][\"bind\"](this),this),this['on'](\"pointerupo\"+\"utside\",this[\"onPointerU\"+'p'][\"bind\"](this),this),_0x5d9ba3['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x1cfd16=_0x165bae;this[\"_blockEven\"+'ts']=!0x0;}),_0x5d9ba3['a'][\"SDK\"]['onBreakCom'+\"plete\"]['add'](()=>{this['_blockEven'+'ts']=!0x1;});}[\"setup\"](_0x618f5f={}){const _0x51ad0b=_0x52ecdd;this[\"_options\"]=_0x765ae4(_0x765ae4({},this[\"_options\"]),_0x618f5f),this['name']=this[\"_options\"][\"name\"],this['onTap']=this[\"_options\"][\"onTap\"],this[\"updateBase\"](),this[\"updateIcon\"](),this[\"updateLabe\"+'l']();}[\"updateBase\"](){const _0x16be29=_0x52ecdd;this[\"_options\"][\"base\"]instanceof _0x2676c0['Container']?(this[\"base\"]=this['_options'][\"base\"],this[\"addChild\"](this[\"_options\"][\"base\"])):this[\"base\"]?(_0"
+    },
+    {
+      "value": "SDK",
+      "char": 489100,
+      "end": 489105,
+      "expression": "\"SDK\"",
+      "context": "\"+\"utside\",this[\"onPointerU\"+'p'][\"bind\"](this),this),_0x5d9ba3['a'][\"SDK\"][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x1cfd16=_0x165bae;this[\"_blockEven\"+'ts']=!0x0;}),_0x5d9ba3['a'][\"SDK\"]['onBreakCom'+\"plete\"]['add'](()=>{this['_blockEven'+'ts']=!0x1;});}[\"setup\"](_0x618f5f={}){const _0x51ad0b=_0x52ecdd;this[\"_options\"]=_0x765ae4(_0x765ae4({},this[\"_options\"]),_0x618f5f),this['name']=this[\"_options\"][\"name\"],this['onTap']=this[\"_options\"][\"onTap\"],this[\"updateBase\"](),this[\"updateIcon\"](),this[\"updateLabe\"+'l']();}[\"updateBase\"](){const _0x16be29=_0x52ecdd;this[\"_options\"][\"base\"]instanceof _0x2676c0['Container']?(this[\"base\"]=this['_options'][\"base\"],this[\"addChild\"](this[\"_options\"][\"base\"])):this[\"base\"]?(_0x2a82b0['a']['clear'](this[\"base\"]),this[\"removeChil\"+'d'](this[\"base\"])):(this['base']=_0x2a82b0['a'][\"roundRe"
+    },
+    {
+      "value": "SDK",
+      "char": 500266,
+      "end": 500271,
+      "expression": "\"SDK\"",
+      "context": "'w']=_0x484069,this['h']=_0x5c3d3b,this['s']=_0x269fc3,this[\"hud\"]&&this[\"hud\"][\"resize\"](),this[\"controller\"]&&this['controller']['resize'](_0x484069,_0x5c3d3b);}),_0x3bc802['a'][\"SDK\"]['setSkipVid'+'eo'](_0x17f00f['a'][\"debug\"]),this[\"time\"]=new _0x5a0f44({'smooth':_0x17f00f['a'][\"smoothDelt\"+'a']}),this['freeReviva'+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"timeScale\"]=0x1,this[\"playingThe\"+'me']=!0x1,this[\"app\"]=_0x2df4da,this['w']=0x200,this['h']=0x200,this['s']=0x1,this[\"state\"]=-0x1,_0x51ee84['a'][\"init\"](_0x2df4da[\"resources\"][\"cache\"]),this[\"bendX\"]=0x0,this['bendY']=0x0,this['aspectRati'+'o']=0x1,this[\"blurred\"]=!0x1,this['sfx']=_0x19a1ab,this[\"onReset\"]=new _0x5b01b7['a']('reset'),this['onIdle']=new _0x5b01b7['a']('idle'),this[\"onRun\"]=new _0x5b01b7['a'](\"run\"),this[\"onPause\"]=new _0x5b01b7['a'](\"pause\"),t"
+    },
+    {
+      "value": "onFocus",
+      "char": 503498,
+      "end": 503507,
+      "expression": "\"onFocus\"",
+      "context": "et[\"deltaSecs\"](){const _0x541bfa=_0xabd17f;return this[\"time\"][\"deltaTime\"]/0x3e8;}['update'](){const _0x593e69=_0xabd17f;this[\"state\"]!==_0x3c3093[\"PAUSED\"]&&super[\"update\"]();}[\"onFocus\"](){const _0x424cb5=_0xabd17f;this[\"blurred\"]=!0x1;}[\"onBlur\"](){const _0x3b5c7f=_0xabd17f;this[\"blurred\"]=!0x0,this[\"state\"]===_0x3c3093['RUNNING']&&this[\"pause\"]();}[\"reset\"](){const _0x5c74ab=_0xabd17f;this[\"reseted\"]||(this[\"reseted\"]=!0x0,this['hero']&&(this['timeScale']=_0x17f00f['a'][\"timeScale\"],this[\"bendX\"]=0x0,this[\"bendY\"]=0x0,this[\"freeReviva\"+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"hero\"][\"reset\"](),this[\"guard\"]&&this['guard'][\"reset\"](),this[\"onReset\"]['run']()));}[\"updateWorl\"+\"dBend\"](){const _0x26da27=_0xabd17f;_0x17f00f['a']['bend']&&(this[\"bendX\"]=_0x17f00f['a'][\"bendX\"]*this['aspectRati'+'o'],this[\"bendY\"]=_"
+    },
+    {
+      "value": "onBlur",
+      "char": 503560,
+      "end": 503568,
+      "expression": "\"onBlur\"",
+      "context": "][\"deltaTime\"]/0x3e8;}['update'](){const _0x593e69=_0xabd17f;this[\"state\"]!==_0x3c3093[\"PAUSED\"]&&super[\"update\"]();}[\"onFocus\"](){const _0x424cb5=_0xabd17f;this[\"blurred\"]=!0x1;}[\"onBlur\"](){const _0x3b5c7f=_0xabd17f;this[\"blurred\"]=!0x0,this[\"state\"]===_0x3c3093['RUNNING']&&this[\"pause\"]();}[\"reset\"](){const _0x5c74ab=_0xabd17f;this[\"reseted\"]||(this[\"reseted\"]=!0x0,this['hero']&&(this['timeScale']=_0x17f00f['a'][\"timeScale\"],this[\"bendX\"]=0x0,this[\"bendY\"]=0x0,this[\"freeReviva\"+'ls']=0x0,this[\"paidReviva\"+'ls']=0x0,this[\"hero\"][\"reset\"](),this[\"guard\"]&&this['guard'][\"reset\"](),this[\"onReset\"]['run']()));}[\"updateWorl\"+\"dBend\"](){const _0x26da27=_0xabd17f;_0x17f00f['a']['bend']&&(this[\"bendX\"]=_0x17f00f['a'][\"bendX\"]*this['aspectRati'+'o'],this[\"bendY\"]=_0x17f00f['a']['bendY'],_0x15401c['a'][\"group\"][\"uBend\"][0x0]=t"
+    },
+    {
+      "value": "SDK",
+      "char": 504417,
+      "end": 504422,
+      "expression": "\"SDK\"",
+      "context": "[\"group\"][\"uBend\"][0x1]=this[\"bendY\"]);}['idle'](){const _0xc848de=_0xabd17f;var _0x6cb0f7;this[\"state\"]!==_0x3c3093[\"IDLE\"]&&(this[\"state\"]===_0x3c3093[\"RUNNING\"]&&_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"tutorial\"][\"enabled\"]=!this[\"app\"][\"user\"][\"tutorial\"]||_0x17f00f['a'][\"tutorial\"],this[\"reset\"](),this['state']=_0x3c3093[\"IDLE\"],this[\"hero\"][\"player\"]['reset'](0x0,1.2),null===(_0x6cb0f7=this[\"guard\"])||void 0x0===_0x6cb0f7||_0x6cb0f7[\"reset\"](),this[\"onIdle\"]['run']());}['run'](){const _0xbe42c8=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"reseted\"]=!0x1,this[\"state\"]===_0x3c3093['GAMEOVER']&&this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a']['refreshCac'+'he'](),this[\"hud\"]&&this[\"hud\"][\"build\"](),this[\"hero\"][\"init\"](),this['state']=_0x3c3093[\"RUNNING\"],this[\"reset\"](),this['onRu"
+    },
+    {
+      "value": "gameplayStop",
+      "char": 504424,
+      "end": 504441,
+      "expression": "\"gameplaySt\"+'op'",
+      "context": "\"][\"uBend\"][0x1]=this[\"bendY\"]);}['idle'](){const _0xc848de=_0xabd17f;var _0x6cb0f7;this[\"state\"]!==_0x3c3093[\"IDLE\"]&&(this[\"state\"]===_0x3c3093[\"RUNNING\"]&&_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"tutorial\"][\"enabled\"]=!this[\"app\"][\"user\"][\"tutorial\"]||_0x17f00f['a'][\"tutorial\"],this[\"reset\"](),this['state']=_0x3c3093[\"IDLE\"],this[\"hero\"][\"player\"]['reset'](0x0,1.2),null===(_0x6cb0f7=this[\"guard\"])||void 0x0===_0x6cb0f7||_0x6cb0f7[\"reset\"](),this[\"onIdle\"]['run']());}['run'](){const _0xbe42c8=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"reseted\"]=!0x1,this[\"state\"]===_0x3c3093['GAMEOVER']&&this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a']['refreshCac'+'he'](),this[\"hud\"]&&this[\"hud\"][\"build\"](),this[\"hero\"][\"init\"](),this['state']=_0x3c3093[\"RUNNING\"],this[\"reset\"](),this['onRun'][\"ru"
+    },
+    {
+      "value": "SDK",
+      "char": 505175,
+      "end": 505180,
+      "expression": "'SDK'",
+      "context": "[\"init\"](),this['state']=_0x3c3093[\"RUNNING\"],this[\"reset\"](),this['onRun'][\"run\"](),this['playTheme'](),this['guard']&&this['guard'][\"run\"](),this['hero'][\"run\"](),_0x3bc802['a']['SDK']['gameplaySt'+'art'](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundStart\",{}),this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]));}async[\"runWithInt\"+'ro'](){const _0x3ae7e9=_0xabd17f;var _0x1b3b19,_0x5bcfc8;if(this[\"reseted\"]=!0x1,this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a'][\"refreshCac\"+'he'](),_0x3bc802['a']['SDK'][\"gameplaySt\"+\"art\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",'roundStart',{}),this['playTheme'](),this[\"level\"]['currentChu'+'nk']){for(const _0x469953 of this['level']['currentChu'+'nk'][\"fillerList\"])_0x469953[\"build\"]();}null===(_0x1b3b19=this[\"guard\"])||void 0x0===_0x1b3b19||_0x1b3b19[\"s"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 505182,
+      "end": 505200,
+      "expression": "'gameplaySt'+'art'",
+      "context": "](),this['state']=_0x3c3093[\"RUNNING\"],this[\"reset\"](),this['onRun'][\"run\"](),this['playTheme'](),this['guard']&&this['guard'][\"run\"](),this['hero'][\"run\"](),_0x3bc802['a']['SDK']['gameplaySt'+'art'](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundStart\",{}),this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]));}async[\"runWithInt\"+'ro'](){const _0x3ae7e9=_0xabd17f;var _0x1b3b19,_0x5bcfc8;if(this[\"reseted\"]=!0x1,this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a'][\"refreshCac\"+'he'](),_0x3bc802['a']['SDK'][\"gameplaySt\"+\"art\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",'roundStart',{}),this['playTheme'](),this[\"level\"]['currentChu'+'nk']){for(const _0x469953 of this['level']['currentChu'+'nk'][\"fillerList\"])_0x469953[\"build\"]();}null===(_0x1b3b19=this[\"guard\"])||void 0x0===_0x1b3b19||_0x1b3b19[\"scale\"]["
+    },
+    {
+      "value": "SDK",
+      "char": 505519,
+      "end": 505524,
+      "expression": "'SDK'",
+      "context": "'](){const _0x3ae7e9=_0xabd17f;var _0x1b3b19,_0x5bcfc8;if(this[\"reseted\"]=!0x1,this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a'][\"refreshCac\"+'he'](),_0x3bc802['a']['SDK'][\"gameplaySt\"+\"art\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",'roundStart',{}),this['playTheme'](),this[\"level\"]['currentChu'+'nk']){for(const _0x469953 of this['level']['currentChu'+'nk'][\"fillerList\"])_0x469953[\"build\"]();}null===(_0x1b3b19=this[\"guard\"])||void 0x0===_0x1b3b19||_0x1b3b19[\"scale\"]['set'](0.01),await Object(_0x7e8577['a'])(),this[\"hero\"][\"playIntro\"](),this[\"guard\"]&&this[\"guard\"][\"playIntro\"](),this[\"intro\"][\"play\"](),null===(_0x5bcfc8=this[\"guard\"])||void 0x0===_0x5bcfc8||_0x5bcfc8['scale'][\"set\"](0x1),this[\"tutorial\"][\"enabled\"]?this['level']['queueTutor'+\"ial\"]():(this['level'][\"queueChunk\"](),this[\"level\"]['"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 505526,
+      "end": 505544,
+      "expression": "\"gameplaySt\"+\"art\"",
+      "context": "nst _0x3ae7e9=_0xabd17f;var _0x1b3b19,_0x5bcfc8;if(this[\"reseted\"]=!0x1,this[\"idle\"](),_0x5084fa['a'][\"prepopulat\"+'e'](),_0x51ee84['a'][\"refreshCac\"+'he'](),_0x3bc802['a']['SDK'][\"gameplaySt\"+\"art\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",'roundStart',{}),this['playTheme'](),this[\"level\"]['currentChu'+'nk']){for(const _0x469953 of this['level']['currentChu'+'nk'][\"fillerList\"])_0x469953[\"build\"]();}null===(_0x1b3b19=this[\"guard\"])||void 0x0===_0x1b3b19||_0x1b3b19[\"scale\"]['set'](0.01),await Object(_0x7e8577['a'])(),this[\"hero\"][\"playIntro\"](),this[\"guard\"]&&this[\"guard\"][\"playIntro\"](),this[\"intro\"][\"play\"](),null===(_0x5bcfc8=this[\"guard\"])||void 0x0===_0x5bcfc8||_0x5bcfc8['scale'][\"set\"](0x1),this[\"tutorial\"][\"enabled\"]?this['level']['queueTutor'+\"ial\"]():(this['level'][\"queueChunk\"](),this[\"level\"]['queueCh"
+    },
+    {
+      "value": "SDK",
+      "char": 506615,
+      "end": 506620,
+      "expression": "\"SDK\"",
+      "context": "tate\"]=_0x3c3093[\"RUNNING\"];}['pause'](){const _0x831506=_0xabd17f;this[\"state\"]===_0x3c3093[\"RUNNING\"]&&(this[\"state\"]=_0x3c3093[\"PAUSED\"],this[\"onPause\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op']());}[\"resume\"](_0x2d05dc=0x0){const _0x12f599=_0xabd17f;this[\"state\"]===_0x3c3093[\"PAUSED\"]&&(_0x2d05dc?this[\"hud\"][\"runCountdo\"+'wn'](_0x2d05dc,this['resume']['bind'](this)):(this[\"state\"]=_0x3c3093[\"RUNNING\"],this['onResume'][\"run\"](),_0x3bc802['a'][\"SDK\"]['gameplaySt'+'art']()));}async[\"gameover\"](){const _0x442064=_0xabd17f;this['state']!==_0x3c3093[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camer"
+    },
+    {
+      "value": "gameplayStop",
+      "char": 506622,
+      "end": 506639,
+      "expression": "\"gameplaySt\"+'op'",
+      "context": "_0x3c3093[\"RUNNING\"];}['pause'](){const _0x831506=_0xabd17f;this[\"state\"]===_0x3c3093[\"RUNNING\"]&&(this[\"state\"]=_0x3c3093[\"PAUSED\"],this[\"onPause\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op']());}[\"resume\"](_0x2d05dc=0x0){const _0x12f599=_0xabd17f;this[\"state\"]===_0x3c3093[\"PAUSED\"]&&(_0x2d05dc?this[\"hud\"][\"runCountdo\"+'wn'](_0x2d05dc,this['resume']['bind'](this)):(this[\"state\"]=_0x3c3093[\"RUNNING\"],this['onResume'][\"run\"](),_0x3bc802['a'][\"SDK\"]['gameplaySt'+'art']()));}async[\"gameover\"](){const _0x442064=_0xabd17f;this['state']!==_0x3c3093[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camera\"][\"ex"
+    },
+    {
+      "value": "SDK",
+      "char": 506893,
+      "end": 506898,
+      "expression": "\"SDK\"",
+      "context": "_0x3c3093[\"PAUSED\"]&&(_0x2d05dc?this[\"hud\"][\"runCountdo\"+'wn'](_0x2d05dc,this['resume']['bind'](this)):(this[\"state\"]=_0x3c3093[\"RUNNING\"],this['onResume'][\"run\"](),_0x3bc802['a'][\"SDK\"]['gameplaySt'+'art']()));}async[\"gameover\"](){const _0x442064=_0xabd17f;this['state']!==_0x3c3093[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camera\"][\"exitTunnel\"](),this['app'][\"user\"]['save'](),this[\"state\"]=_0x3c3093[\"GAMEOVER\"],this[\"hero\"]['player'][\"stop\"](),this['guard']&&this[\"guard\"][\"catchHero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"]()"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 506900,
+      "end": 506918,
+      "expression": "'gameplaySt'+'art'",
+      "context": "93[\"PAUSED\"]&&(_0x2d05dc?this[\"hud\"][\"runCountdo\"+'wn'](_0x2d05dc,this['resume']['bind'](this)):(this[\"state\"]=_0x3c3093[\"RUNNING\"],this['onResume'][\"run\"](),_0x3bc802['a'][\"SDK\"]['gameplaySt'+'art']()));}async[\"gameover\"](){const _0x442064=_0xabd17f;this['state']!==_0x3c3093[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camera\"][\"exitTunnel\"](),this['app'][\"user\"]['save'](),this[\"state\"]=_0x3c3093[\"GAMEOVER\"],this[\"hero\"]['player'][\"stop\"](),this['guard']&&this[\"guard\"][\"catchHero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const "
+    },
+    {
+      "value": "SDK",
+      "char": 507169,
+      "end": 507174,
+      "expression": "\"SDK\"",
+      "context": "x3c3093[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camera\"][\"exitTunnel\"](),this['app'][\"user\"]['save'](),this[\"state\"]=_0x3c3093[\"GAMEOVER\"],this[\"hero\"]['player'][\"stop\"](),this['guard']&&this[\"guard\"][\"catchHero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero"
+    },
+    {
+      "value": "gameplayStop",
+      "char": 507176,
+      "end": 507193,
+      "expression": "\"gameplaySt\"+'op'",
+      "context": "[\"GAMEOVER\"]&&(this[\"app\"][\"user\"][\"keys\"]+=this[\"stats\"][\"keys\"],this[\"app\"][\"user\"][\"save\"](),this['stats'][\"keys\"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+'op'](),this[\"app\"][\"sound\"][\"volume\"](_0x17f00f['a']['volume']),this[\"camera\"][\"exitTunnel\"](),this['app'][\"user\"]['save'](),this[\"state\"]=_0x3c3093[\"GAMEOVER\"],this[\"hero\"]['player'][\"stop\"](),this['guard']&&this[\"guard\"][\"catchHero\"](),this[\"onGameover\"][\"run\"](),_0x3bc802['a'][\"sendCustom\"+\"Message\"](\"game\",\"roundEnd\",{}));}[\"paidReviva\"+\"lCost\"](){const _0x1d68d2=_0xabd17f;return Math['pow'](0x2,this[\"paidReviva\"+'ls']);}[\"revive\"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;this['state']!==_0x3c3093[\"RUNNING\"]&&(this[\"hero\"][\"player\"][\"reset\"](this[\"hero\"][\"body\"]['z'],this[\"hero\"][\"body\"]['x'],this['hero'][\"bod"
+    },
+    {
+      "value": "SDK",
+      "char": 508488,
+      "end": 508493,
+      "expression": "\"SDK\"",
+      "context": "tive\"]=!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+\"art\"]()));}['playTheme'](){const _0x3108f4=_0xabd17f;this['playingThe'+'me']||(this[\"playingThe\"+'me']=!0x0,this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]),this[\"sfx\"][\"playMusic\"](\"theme\",{'loops':!0x0}));}[\"enterTunne\"+'l'](){const _0x2da3f0=_0xabd17f;this[\"onEnterTun\"+\"nel\"][\"run\"]();}['exitTunnel'](){this['onExitTunn'+'el']['run']();}get[\"profile\"](){const _0x3ce49d=_0xabd17f;return{'deltaStep':this['delta'],'deltaSecs':this[\"deltaSecs\"],'objects':this[\"allEntitie\"+'s'][\"length\"],'entities':this[\"level\"]['entities']['length']};}[\"onLoadComp\"+'lete'](){_0x51ee84['a']['refreshCac'+'he']();}}_0x1e367d(_0x3c3093,\"IDLE\",0x"
+    },
+    {
+      "value": "gameplayStart",
+      "char": 508495,
+      "end": 508513,
+      "expression": "\"gameplaySt\"+\"art\"",
+      "context": "!0x0,this[\"hero\"][\"revive\"](),this[\"onRevive\"][\"run\"](),this[\"hero\"][\"player\"][\"run\"](0x0),this[\"controller\"][\"show\"](),this[\"guard\"]&&this[\"guard\"][\"run\"](),_0x3bc802['a'][\"SDK\"][\"gameplaySt\"+\"art\"]()));}['playTheme'](){const _0x3108f4=_0xabd17f;this['playingThe'+'me']||(this[\"playingThe\"+'me']=!0x0,this[\"sfx\"][\"volume\"](_0x17f00f['a'][\"volume\"]),this[\"sfx\"][\"playMusic\"](\"theme\",{'loops':!0x0}));}[\"enterTunne\"+'l'](){const _0x2da3f0=_0xabd17f;this[\"onEnterTun\"+\"nel\"][\"run\"]();}['exitTunnel'](){this['onExitTunn'+'el']['run']();}get[\"profile\"](){const _0x3ce49d=_0xabd17f;return{'deltaStep':this['delta'],'deltaSecs':this[\"deltaSecs\"],'objects':this[\"allEntitie\"+'s'][\"length\"],'entities':this[\"level\"]['entities']['length']};}[\"onLoadComp\"+'lete'](){_0x51ee84['a']['refreshCac'+'he']();}}_0x1e367d(_0x3c3093,\"IDLE\",0x0),_0x1"
+    },
+    {
+      "value": "SDK",
+      "char": 646205,
+      "end": 646210,
+      "expression": "'SDK'",
+      "context": "x436ff0(),this[\"keyUpBindi\"+\"ngs\"]=new _0x436ff0(),window['addEventLi'+'stener'](\"keydown\",this['onKeyDown']),window[\"addEventLi\"+\"stener\"]('keyup',this['onKeyUp']),_0x5d1a08['a']['SDK'][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x22d95a=_0x1692cb;this[\"enabled\"]=!0x1;}),_0x5d1a08['a'][\"SDK\"][\"onBreakCom\"+'plete']['add'](()=>{const _0x5a91d1=_0x1692cb;this[\"enabled\"]=!0x0;});}['dispose'](){const _0x22be36=_0x34a370;this[\"keyDownBin\"+\"dings\"][\"map\"]={},this['keyUpBindi'+\"ngs\"][\"map\"]={},window[\"removeEven\"+\"tListener\"]('keydown',this['onKeyDown']),window[\"removeEven\"+'tListener']('keyup',this[\"onKeyUp\"]);}['bindKeyDow'+'n'](_0x393289,_0x1ab85e){const _0x5013e8=_0x34a370,_0x1c759e={'key':_0x393289,'action':_0x1ab85e};return this[\"keyDownBin\"+'dings']['add'](_0x1c759e),_0x1c759e;}[\"bindKeyUp\"](_0x42a61,_0x6a8579){const _0x5ed"
+    },
+    {
+      "value": "SDK",
+      "char": 646308,
+      "end": 646313,
+      "expression": "\"SDK\"",
+      "context": "own']),window[\"addEventLi\"+\"stener\"]('keyup',this['onKeyUp']),_0x5d1a08['a']['SDK'][\"onBreakSta\"+'rt'][\"add\"](()=>{const _0x22d95a=_0x1692cb;this[\"enabled\"]=!0x1;}),_0x5d1a08['a'][\"SDK\"][\"onBreakCom\"+'plete']['add'](()=>{const _0x5a91d1=_0x1692cb;this[\"enabled\"]=!0x0;});}['dispose'](){const _0x22be36=_0x34a370;this[\"keyDownBin\"+\"dings\"][\"map\"]={},this['keyUpBindi'+\"ngs\"][\"map\"]={},window[\"removeEven\"+\"tListener\"]('keydown',this['onKeyDown']),window[\"removeEven\"+'tListener']('keyup',this[\"onKeyUp\"]);}['bindKeyDow'+'n'](_0x393289,_0x1ab85e){const _0x5013e8=_0x34a370,_0x1c759e={'key':_0x393289,'action':_0x1ab85e};return this[\"keyDownBin\"+'dings']['add'](_0x1c759e),_0x1c759e;}[\"bindKeyUp\"](_0x42a61,_0x6a8579){const _0x5ed3f9=_0x34a370,_0xfd8ce7={'key':_0x42a61,'action':_0x6a8579};return this[\"keyUpBindi\"+\"ngs\"][\"add\"](_0xf"
+    }
+  ]
+}

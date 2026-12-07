@@ -1,0 +1,37 @@
+D char[1022510,1027900)
+class RouteBuilder{constructor(t){l(this,"game",void 0),l(this,"minDistanceBetweenRepeats",void 0),l(this,"sectionsStart",void 0),l(this,"sectionsMid",void 0),l(this,"levels",void 0),l(this,"picked",void 0),l(this,"level",0),l(this,"availableSections",void 0),this.game=t,this.minDistanceBetweenRepeats=2700,this.sectionsStart={default_start:10},this.sectionsMid={"default_b-s-b":10,default_choice:10,"default_s-b-s-b":10,"default_s-s":10,"default_s-s-s-s":10,default_train_tops_1:10,default_train_tops_2:10,default_tunnel_notrain:10,default_ramp_1:10,default_epic:20,default_1_track:30,default_2_tracks:10,default_train_tops_moving:10,default_train_tops_moving_combined:10,default_train_tops_moving_multiple:10,default_tunnel:30,default_epic_various:20,"default_4_units_3_tracks_b-s-b":10,default_4_units_3_tracks_choice:10,"default_4_units_3_tracks_s-b-s-b":10,"default_4_units_3_tracks_s-s":10,"default_4_units_3_tracks_s-s-s-s":10,default_short_1_track:10,default_ramp_2:10,default_short_2_tracks:10,default_short_train_tops_moving_combined:10,default_short_train_tops_moving_multiple:10,default_short_train_tops_moving:10,default_pogostick_start:5,default_bonus_short:10,default_bonus_long:10},this.levels=["easy","normal","hard","expert"],this.reset()}reset(){this.picked={default_tunnel:1,default_tunnel_notrain:1},this.level=0,this.availableSections={},this.addAvailableSections("easy")}getSectionByLevel(t){if(this.picked||(this.picked={}),t>this.level){this.level=t;
+const e=this.levels[this.level];
+this.addAvailableSections(e),2===t&&(this.addAvailableSection("default_bonus_short"),this.addAvailableSection("default_bonus_long"),this.addAvailableSection("default_pogostick_start"))}for(const t in this.picked)this.game.stats.distance>this.picked[t]&&delete this.picked[t];
+let e=Object.assign({},this.availableSections);
+for(const t in this.picked)delete e[t];
+Object.keys(e).length||this.addAvailableSections(this.levels[this.level]),e=Object.assign({},this.availableSections);
+const i=a.a.item(e);
+if(!i)throw new Error("No section available");
+return i.__shortname.match("default_tunnel")?(this.picked.default_tunnel=this.game.stats.distance+.75*this.minDistanceBetweenRepeats,this.picked.default_tunnel_notrain=this.game.stats.distance+.75*this.minDistanceBetweenRepeats):this.picked[i.__shortname]=this.game.stats.distance+this.minDistanceBetweenRepeats,i}addAvailableSections(t){const e=h.default[t].default;
+for(const t in e)this.addAvailableSection(e[t])}addAvailableSection(t){"string"==typeof t&&(t=s.a.section(t));
+const e=t.name.replace("routeSection_","").replace("route_section_","");
+this.sectionsMid[e]&&(this.availableSections[e]=t,t.__shortname=e)}}class RouteSystem extends u.a{constructor(t){super(t),l(this,"_spawns",void 0),l(this,"builder",void 0),l(this,"firstPassed",!1),l(this,"hasTube",!1),l(this,"_profile",void 0),this.game.onReset.add(this),this._spawns={},this.builder=new RouteBuilder(this.game),this.firstPassed=!1}reset(){this.builder.reset(),this.firstPassed=!1,this.game.stats.route="",this._spawns={pickup:-900,tube:-90}}getSequence(){const t=o.a.clamp(this.game.stats.level,0,3),e=[],i=[],h=[];
+if(n.a.route)h.push(s.a.section("default_fallback")),h.push(s.a.section(n.a.route));
+else if(this.firstPassed)r.a.library.hasResourcesForFullGameplay()?h.push(this.builder.getSectionByLevel(t)):h.push(s.a.section("basic_game"));
+else{const t=r.a.library.hasResourcesForFullGameplay()?"default_start":"basic_game",e=s.a.section(this.game.tutorial.enabled?"tutorial":t);
+h.push(e),this.firstPassed=!0}for(let t=0;
+t<h.length;
+t++){const n=h[t];
+if(!(i.indexOf(n.name)>=0)){if(i.push(n.name),n.start)for(const t in n.start)e.push(n.start[t]);
+if(n.mid&&e.push(a.a.item(n.mid)),n.end)for(const t in n.end)e.push(n.end[t])}}if(n.a.chunk)return n.a.chunk.split(",");
+const u=t=>t.children.find(t=>{var e;
+return(null===(e=t.components.MovingTrainPlaceholder)||void 0===e?void 0:e._speed)>0||!!t.children&&u(t)});
+for(let t=0;
+t<e.length;
+t++){const i=s.a.chunk(e[t]);
+u(i)&&(e.splice(t+1,0,"routeChunk_default_fallback"),t++)}return e}canSpawn(t,e){if(void 0===this._spawns[t])return!0;
+return e<=this._spawns[t]}setSpawn(t,e){this._spawns[t]=e}get profile(){return this._profile||(this._profile={}),this._profile}resetSpawns(){this.builder.picked={},this._spawns={pickup:-900,tube:-90}}setSpawnDistance(t,e){}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return StatsSystem}));
+i(9);
+var n=i(28),r=i(2),o=i(1),a=i(10),s=i(32);
+function h(t,e){var i=Object.keys(t);
+if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(t);
+e&&(n=n.filter((function(e){return Object.getOwnPropertyDescriptor(t,e).enumerable}))),i.push.apply(i,n)}return i}function u(t){for(var e=1;
+e<arguments.length;
+e++){var i=null!=arguments[e]?arguments[e]:{};
+e%2?h(Object(i),!0).forEach((function(e){l(t,e,i[e])})):Object.getOwnPropertyDescriptors?Object.defineProperties(t,Object.getOwnPropertyDescriptors(i)):h(Object(i)).forEach((function(e){Object.defineProperty(t,e,Object.getOwnPropertyDescriptor(i,e))}))}return t}function l(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}const c={x:0,y:0,z:0,distance:0,distanceDelta:0,score:0,coins:0,keys:0,chunkIndex:0,chunkName:"",chunkStart:0,chunkEnd:0,chunkLength:0,block:0,multiplier:1,missionMultiplier:0,route:"",time:0,delta:0,prizes:[],baseSpeed:{min:110,max:220},speedIncre

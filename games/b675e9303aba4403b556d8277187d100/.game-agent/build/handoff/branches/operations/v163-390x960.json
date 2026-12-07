@@ -1,0 +1,299 @@
+{
+  "date": "2026-11-30T07:52:07.336Z",
+  "root": "E:\\AIlab\\Harvest_SimulatorRE\\development\\harvest-opus55\\dsh-work\\operations\\.scratch\\v163",
+  "viewport": [
+    390,
+    960
+  ],
+  "reduce": false,
+  "dom": [
+    {
+      "path": ".hg-entry",
+      "rest": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "keyboard"
+      },
+      "pressed": {
+        "pressed": true,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "0px",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "after": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "0px 4px",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "displacement": true,
+      "tonal": false,
+      "released": true
+    },
+    {
+      "path": ".hg-task-entry",
+      "rest": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "pressed": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "after": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "displacement": false,
+      "tonal": false,
+      "released": true
+    },
+    {
+      "path": ".hg-close",
+      "panel": "gift",
+      "rest": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "pressed": {
+        "pressed": true,
+        "bgY": "50%",
+        "filter": "brightness(1) saturate(1) drop-shadow(rgba(0, 0, 0, 0) 0px 0px 0px)",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "after": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "displacement": false,
+      "tonal": true,
+      "released": true
+    },
+    {
+      "path": ".hg-cta",
+      "panel": "gift",
+      "rest": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(23, 55, 24)",
+        "dataInput": "pointer"
+      },
+      "pressed": {
+        "pressed": true,
+        "bgY": "50%",
+        "filter": "brightness(1) saturate(1) drop-shadow(rgba(0, 0, 0, 0) 0px 0px 0px)",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(23, 55, 24)",
+        "dataInput": "pointer"
+      },
+      "after": {
+        "pressed": false,
+        "bgY": "50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(192, 217, 213)",
+        "dataInput": "pointer"
+      },
+      "displacement": false,
+      "tonal": true,
+      "released": true
+    },
+    {
+      "path": ".hg-lang select",
+      "panel": "gift",
+      "rest": {
+        "pressed": false,
+        "bgY": "50%, 50%, 50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(250, 239, 195)",
+        "dataInput": "pointer"
+      },
+      "pressed": {
+        "pressed": true,
+        "bgY": "50%, 50%, 50%",
+        "filter": "brightness(1) saturate(1) drop-shadow(rgba(0, 0, 0, 0) 0px 0px 0px)",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(250, 239, 195)",
+        "dataInput": "pointer"
+      },
+      "after": {
+        "pressed": false,
+        "bgY": "50%, 50%, 50%",
+        "filter": "none",
+        "partTranslate": "none",
+        "outline": "none 3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "dataInput": "pointer"
+      },
+      "displacement": false,
+      "tonal": true,
+      "released": true
+    }
+  ],
+  "native": [
+    {
+      "name": "hud:button_left",
+      "box": {
+        "x": 62,
+        "y": 888
+      },
+      "shadowBefore": 0,
+      "shadowDuring": 1,
+      "shadowOpacity": 0.7,
+      "shadowAfter": 0,
+      "shadowAppears": true,
+      "shadowClears": true
+    },
+    {
+      "name": "hud:button_right",
+      "box": {
+        "x": 148,
+        "y": 888
+      },
+      "shadowBefore": 0,
+      "shadowDuring": 1,
+      "shadowOpacity": 0.7,
+      "shadowAfter": 0,
+      "shadowAppears": true,
+      "shadowClears": true
+    },
+    {
+      "name": "hud:button_up",
+      "box": {
+        "x": 329,
+        "y": 866
+      },
+      "shadowBefore": 0,
+      "shadowDuring": 1,
+      "shadowOpacity": 0.7,
+      "shadowAfter": 0,
+      "shadowAppears": true,
+      "shadowClears": true
+    },
+    {
+      "name": "hud:button_down",
+      "box": {
+        "x": 249,
+        "y": 891
+      },
+      "shadowBefore": 0,
+      "shadowDuring": 1,
+      "shadowOpacity": 0.7,
+      "shadowAfter": 0,
+      "shadowAppears": true,
+      "shadowClears": true
+    },
+    {
+      "name": "seed-shop:first",
+      "missing": true
+    },
+    {
+      "name": "garage:first",
+      "missing": true
+    },
+    {
+      "name": "reset:first",
+      "missing": true
+    }
+  ],
+  "entrance": {
+    "reduce": false,
+    "overlay": [
+      {
+        "name": "opacity",
+        "dur": 105
+      },
+      {
+        "name": "harvest-popup-in",
+        "dur": 245
+      }
+    ],
+    "art": [
+      {
+        "name": "harvest-popup-art-in",
+        "dur": 245
+      }
+    ]
+  },
+  "errors": [],
+  "summary": {
+    "domPaths": 5,
+    "domMissingFeedback": [
+      ".hg-entry",
+      ".hg-task-entry",
+      ".hg-close",
+      ".hg-cta",
+      ".hg-lang select"
+    ],
+    "domNotReleased": [],
+    "nativePaths": 7,
+    "nativeNoShadow": [],
+    "potentialYellow": [],
+    "entrance": {
+      "reduce": false,
+      "overlay": [
+        {
+          "name": "opacity",
+          "dur": 105
+        },
+        {
+          "name": "harvest-popup-in",
+          "dur": 245
+        }
+      ],
+      "art": [
+        {
+          "name": "harvest-popup-art-in",
+          "dur": 245
+        }
+      ]
+    },
+    "errors": 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "stage": "prototype",
+  "status": "BLOCKED_PARTIAL",
+  "registered_with_platform": false,
+  "registration_limitation": "当前工具无工件登记或ZIP打包接口；本索引仅列工作区可读取实物",
+  "archive": "ref/mcp-inputs/mac-codex/46705bc42e84e70e608483440ccb29fcd81a3e4c778f859b2dd4694664468c7a/Harvest_Simulator.zip",
+  "archive_sha256": "46705bc42e84e70e608483440ccb29fcd81a3e4c778f859b2dd4694664468c7a",
+  "original_files": {"count": 30, "bytes": 5259444, "hash_matches": 30, "modified": 0, "deleted": 0, "manifest": "workflow/prototype-file-hashes.csv"},
+  "entries": {"original_outer": "index.html", "original_inner": "game/index.html", "qa_outer": "scripts/qa-baseline.html", "qa_inner": "scripts/qa-inner.html", "staging": ".game-agent/build"},
+  "reports": ["workflow/prototype.md", "workflow/prototype-owners.md", "workflow/prototype-handoff.md", "workflow/prototype-file-hashes.csv"],
+  "original_browser_report": "evidence/import-browser.json",
+  "original_browser_status": "FAIL",
+  "original_screenshots": ["evidence/import-desktop.png", "evidence/import-mobile.png"],
+  "gameplay_evidence_root": "evidence/gameplay/",
+  "sessions": [
+    {"id": "34c1b9b7c8a145289decc12b90836082", "source": "original-inner-desktop", "status": "FAIL"},
+    {"id": "43a5be9a649f45dabd89abe786f2f28a", "source": "sdk-mock-outer-desktop", "status": "PARTIAL"},
+    {"id": "a0456ec7d637472eab7e4646510aef9a", "source": "sdk-mock-inner-desktop", "status": "PARTIAL"},
+    {"id": "915972a0e179480c854398d9e45285be", "source": "sdk-mock-outer-mobile", "status": "PARTIAL"},
+    {"id": "da7f21a1bb494140b8478eadc8a03f27", "source": "sdk-mock-outer-mobile-plant-entry", "status": "PARTIAL"},
+    {"id": "1cadc71a551646709dfe0337f1aba1ab", "source": "sdk-mock-outer-mobile-growth", "status": "PARTIAL"},
+    {"id": "d32eec57b6d14d958c23072afb7f2a9a", "source": "sdk-mock-outer-mobile-harvest", "status": "PARTIAL"},
+    {"id": "f2e4c64d290d4c64b1ddb6aca595e690", "source": "sdk-mock-inner-mobile", "status": "PARTIAL"}
+  ],
+  "session_file_convention": "每个session目录含report.json及step-N.png；具体动作和截图路径见report.json",
+  "supervisor_evidence": {"source": "用户补充的主管本机Edge原包内层陈述", "files_uploaded": false, "factory_pass": false, "cargo_before_return": 648, "barn_sample_cargo": 344, "barn_sample_money": 0.7825, "cargo_after_unload": 0, "money_after_unload": 1.62, "money_after_refresh": 1.62, "upgrade_prices": [5,5,5], "upgrade_levels": [1,1,1], "upgrade_purchase": false},
+  "blocked": ["工厂同会话满仓卸货与刷新", "升级购买提交", "8模板自然推进", "真实AHA及广告", "低端真机", "精确首帧计时", "主管5张截图与JSON实际上传"],
+  "art_started": false,
+  "published": false
+}

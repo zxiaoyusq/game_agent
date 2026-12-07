@@ -1,0 +1,19 @@
+{
+  "node": "v22.23.3",
+  "cwd": "/root/dev/game-agent/game_agent/games/d0e09eed9e90429ca1769e9a7d574ccc",
+  "inputExists": false,
+  "browserPackages": {
+    "playwright": {
+      "available": false,
+      "error": "ERR_MODULE_NOT_FOUND"
+    },
+    "@playwright/test": {
+      "available": false,
+      "error": "ERR_MODULE_NOT_FOUND"
+    },
+    "puppeteer": {
+      "available": false,
+      "error": "ERR_MODULE_NOT_FOUND"
+    }
+  }
+}

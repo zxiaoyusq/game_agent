@@ -1,0 +1,7 @@
+S UTF16 char[199250,200050) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+0x564b76['y']=0xf;
+let _0x22ddef=_0x564b76['height']/0x2+0xf;
+for(const _0x178a49 in _0x344df5){const _0x59e5c0=_0x344df5[_0x178a49],_0x248315=_0x59e5c0['id']||_0x178a49,_0x122911=this["addChild"](new _0x4a889c['a']({'base':_0x406496["Sprite"]['from']('freestuff-'+'module-pan'+"el.png"),'onTap':async()=>{const _0x2ecc6f=_0x2b8b21;
+await _0x34f114['a']["SDK"]['rewardedBr'+'eak']({'type':"freeStuffS"+"hop",'prize':_0x248315})&&(_0x1fffb9["user"]["boosts"]["consumable"+'s'][_0x248315]+=_0x59e5c0["amount"],_0x1fffb9["user"]["save"]());
+}})),{width:_0x170c72,height:_0x41c71a}=_0x122911['base'],_0x3f9788=_0x122911["addChild"](_0x406496['Sprite']["from"]("base-item."+"png")),_0x4c70a1=_0x3f9788["addChild"](_0x406496['Sprite']["from"]("icon-item-"+_0x248315["toLowerCas"+'e']()+".png"));
+_0x3f9788["anch

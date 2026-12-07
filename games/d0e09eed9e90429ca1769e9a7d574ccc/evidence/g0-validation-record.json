@@ -1,0 +1,60 @@
+{
+  "attempt": 1,
+  "stage": "prototype/G0",
+  "commands": [
+    {
+      "command": "node scripts/g0-static-audit.mjs",
+      "exit_code": 1,
+      "result": "文件型template.data=null，取证脚本TypeError，已修optional chaining；原游戏未改"
+    },
+    {
+      "command": "node scripts/g0-static-audit.mjs",
+      "exit_code": 0,
+      "result": {
+        "archive_files": 30,
+        "archive_uncompressed_bytes": 5259444,
+        "config_assets": 149,
+        "asset_types": {
+          "template": 20,
+          "render": 38,
+          "sprite": 38,
+          "textureatlas": 1,
+          "script": 38,
+          "audio": 6,
+          "wasm": 1,
+          "material": 2,
+          "font": 1,
+          "texture": 2,
+          "cubemap": 1,
+          "container": 1
+        },
+        "loader_scripts": 36,
+        "config_script_entries": 38,
+        "registered_scripts": 34,
+        "scene_entities": 252,
+        "template_entities": 143
+      }
+    },
+    {
+      "command": "node scripts/g0-owner-probe.mjs",
+      "exit_code": 0,
+      "result": "静态定位真实core桥、127.0.0奖励捷径；未执行广告"
+    },
+    {
+      "command": "node scripts/g0-delivery.mjs",
+      "exit_code": 0,
+      "result": "本轮首次收口已真实exit0；本文档更新后重新执行全白名单检查，最终ZIP哈希另见g0-delivery-check.json"
+    }
+  ],
+  "not_run": [
+    "npm run build",
+    "npm test",
+    "npm run check",
+    "浏览器",
+    "AHA宿主",
+    "1–2GB RAM真机"
+  ],
+  "reason": "原型只读阶段，未导入无package.json，不强建npm工程",
+  "reference_code_executed": false,
+  "source_import": null
+}

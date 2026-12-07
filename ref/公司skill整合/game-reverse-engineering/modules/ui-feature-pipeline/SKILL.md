@@ -1,6 +1,6 @@
 ---
 name: ui-feature-pipeline
-description: Use when the user wants to develop UI for a NEW game feature or re-skin a screen end-to-end — 理解新功能后生图画界面效果图, 效果图拆成"纯净底层+独立等比控件+动态文字", 切图拆控件并最大化复用已有 processed 成品, 在游戏 prefab 中重组, 视觉 QA 对照效果图/母版逐块验收, 最后固化 WYSIWYG prefab; or asks for 控件切图清单, 等比适配防形变, 动态文字安全框, 多语言/多分辨率/安全区截图验收, or 残留 UI 盘点. 生图环节工具无关（GPT生图 skill / 内置 imagegen 均可接入）。
+description: Use when 用户要开发新游戏功能 UI、重构现有界面、先生成效果图再拆分控件及接入；包括 AHA/H5/canvas 的新首页入口、活动状态、弹窗、页签、红点、原生领奖动效、多语言、多分辨率、首帧重叠跳位和修改后实景截图，以及 Cocos prefab 还原与固化。
 ---
 
 # 新功能 UI 开发链路 (ui-feature-pipeline)
@@ -9,13 +9,16 @@ description: Use when the user wants to develop UI for a NEW game feature or re-
 
 **我管什么**：新功能或换肤界面的全链路——需求表 → 效果图与视觉基线 → 控件切分与资产清单 → prefab 重组 → 视觉 QA → 固化交付；不管生图工具本身（GPT生图 / imagegen 只是接入），不管引擎底层逆向。
 
+**先识别实现环境**：命中现成 AHA/H5/canvas 新功能时先读 [H5 新功能 UI、状态与原生动效](references/h5-ui-feature.md)，依当前实际引擎重组及验证，不套本模块 Cocos prefab/Widget/注册/烘焙的专属步骤；下文共通的需求、效果图、切分复用、视觉 QA 继续适用。业务功能、奖励、挑战和存档按 [AHA 功能运行契约](../hosted-minigame-harvest/references/aha-feature-integration.md)。纯换皮没有代码授权时保持原资源和布局契约。
+
 **第一步做什么**：先出阶段 1 的 UI 需求表（区块清单、每区块状态、store 数据来源、入口出口），并判定这是新视图还是旧界面改造——旧界面改造还要先做残留盘点。没出需求表不许开生成图。
 
-**做完怎么算完成**：
+**做完怎么算完成**：以下 prefab、UIManager、特定画幅/语言为 Cocos 来源案例的执行方式；H5 按专项的真实场景、当前项目画幅及语言验收，不机械复用字面值。
 - [ ] 有逐界面 UI 需求表，且新视图/旧改造已区分；旧改造附残留盘点截图与审计报告
 - [ ] 有用户确认过的效果图即视觉基线，存在 `working/reskin/generated/<批次>/`，命名 `ui_mock_NN_<name>.png`
 - [ ] 控件→资源映射表三列齐全（控件 | 来源 | 所在 bundle），"已生成/已后处理/已接入"分状态记录
 - [ ] 截图来自**正式构建**（`debug=false`）与真实 UIManager 节点，同 prefab 多状态逐状态截图
+- [ ] 改造已涉及用户可见 UI 时，本轮回覆主动附当前候选的实际运行截图/短录屏入口，另同步指定评审页；H5 冷启动首帧、状态和语义控件全覆盖按 H5 专项验证，缺环境明确登记
 - [ ] 已跑三档画幅 + 英/德/法 + 安全区模拟（顶 44px/底 34px），每张对照效果图记录差异
 - [ ] 交付报告齐全：修改文件与备份目录 / 复用清单 / 截图联系表路径 / 母版差异量化 / 多语言多分辨率安全区结果 / 构建日志状态
 
@@ -28,6 +31,7 @@ description: Use when the user wants to develop UI for a NEW game feature or re-
 - 背景全出血、控件才避让安全区；改前显式备份到 `working/reskin/backups/<里程碑>_<时间戳>/`
 
 **卡住时按顺序读**
+- AHA/H5 新活动、弹窗、入口、状态、原生动画与实际引擎重组 → [h5-ui-feature.md](references/h5-ui-feature.md)
 - 生图接入方式、参考图与提示词、第一版死因 → `### 阶段 2：效果图生成与 QA`
 - 控件切分粒度、多状态共用面板、文件名≠语义 → `### 阶段 3：控件切分与资产清单`
 - 母版坐标映射、安全区分离、动态文字安全框、九宫格边界、注册三件套 → `### 阶段 4：重组实现`

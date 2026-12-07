@@ -1,0 +1,19 @@
+:root { color-scheme: dark; font: 16px/1.55 "Inter", system-ui, sans-serif; background: #101417; color: #edf4f3; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(16px, 5vw, 56px) 16px; }
+main { max-width: 600px; margin: auto; background: #1a2125; border: 1px solid #344347; border-radius: 16px; padding: clamp(20px, 5vw, 40px); }
+h1 { margin: 0; font-size: clamp(24px, 5vw, 32px); }
+p, small { color: #c0ccce; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+label { display: block; margin: 18px 0 5px; font-weight: 600; }
+input, select, button { font: inherit; border: 1px solid #4b5e62; border-radius: 7px; padding: 9px 12px; }
+input, select { width: 100%; color: inherit; background: #12191c; }
+small { display: block; margin-top: 5px; }
+a { color: #8ae1d1; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+button { cursor: pointer; background: #25343a; color: inherit; }
+button[type=submit] { color: #102923; background: #6cd9c1; border-color: #6cd9c1; font-weight: 700; }
+:focus-visible { outline: 2px solid #88e5dc; outline-offset: 2px; }
+#status:empty { display: none; }
+#status, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { background: #101719; padding: 12px; border-radius: 7px; }

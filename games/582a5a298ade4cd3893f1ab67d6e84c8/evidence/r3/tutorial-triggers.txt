@@ -1,0 +1,26 @@
+D UTF16 char[765500,767500)，原文仅分号换行，非AST
+r += vec3(0.0000001);
+\n                return pow(color, vec3(0.45));
+\n            }\n            \n            vec4 texture2DSRGB(sampler2D tex, vec2 uv) {\n                vec4 rgba = texture2D(tex, uv);
+\n                rgba.rgb = gammaCorrectInput(rgba.rgb);
+\n                return rgba;
+\n            }\n            \n            vec4 textureCubeSRGB(samplerCube tex, vec3 uvw) {\n                vec4 rgba = textureCube(tex, uvw);
+\n                rgba.rgb = gammaCorrectInput(rgba.rgb);
+\n                return rgba;
+\n            }\n\n            vec4 textureCubeSRGB(samplerCube tex, vec3 uvw, float lod) {\n                vec4 rgba = textureCube(tex, uvw, lod);
+\n                rgba.rgb = gammaCorrectInput(rgba.rgb);
+\n                return rgba;
+\n            }\n        "}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return r}));
+const n={fragment:{main:"\n            lightingColor = vec3(1.);
+\n        "}};
+function r(){return n}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return Checkpoint}));
+var n=i(19),r=i(14);
+class Checkpoint extends r.a{constructor(){var t,e,i;
+super(),i=!0,(e="checkpoint")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.checkpoint=!0,this.add(n.a),this.body.width=2,this.body.height=20,this.body.depth=2,this.body.deco=!0}static match(t){return!!t.name.match(/checkpoint_/)}static factory(t,e,i){const n=t.game.pool.get(Checkpoint),r=e.components.Transform.position.x,o=e.components.Transform.position.z;
+return n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip&&(n.body.x*=-1),n.init(),t.game.addChild(n),n}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return LightSignal}));
+var n=i(1),r=i(19),o=i(14);
+class LightSignal extends o.a{constructor(){var t,e,i;
+super(),i=void 0,(e="model")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.add(r.a,{ghost:!0,soft:!0}),this.body.width=4,this.body.height=42,

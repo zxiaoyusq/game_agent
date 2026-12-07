@@ -1,0 +1,83 @@
+{
+  "status": "PROPOSED_NOT_IMPLEMENTED",
+  "environment": "mock",
+  "externalNetworkEnabled": false,
+  "realAdsEnabled": false,
+  "paymentEnabled": false,
+  "providerId": null,
+  "authorizedGameId": null,
+  "protocol": {
+    "version": 1,
+    "envelope": [
+      "type",
+      "requestId",
+      "sessionId",
+      "runId",
+      "epoch",
+      "payload"
+    ],
+    "receiveValidation": [
+      "expected origin",
+      "expected source",
+      "known schema",
+      "active request",
+      "matching epoch"
+    ],
+    "handshake": [
+      "init",
+      "ready",
+      "capabilities",
+      "timeout"
+    ]
+  },
+  "ad": {
+    "formats": [
+      "rewarded",
+      "interstitial",
+      "banner"
+    ],
+    "states": [
+      "idle",
+      "requested",
+      "showing",
+      "completed",
+      "cancelled",
+      "no_fill",
+      "error",
+      "timeout"
+    ],
+    "terminalOnce": true,
+    "rewardCommit": "业务owner持久receipt成功后",
+    "timeoutMs": "由正式SDK SLA和产品试验确定，不照搬原包"
+  },
+  "lifecycle": {
+    "pauseReasons": [
+      "manual",
+      "host_hidden",
+      "ad",
+      "loading"
+    ],
+    "resume": "仅移除自己原因，不跨局、不强制自动resume"
+  },
+  "storage": {
+    "namespace": "候选独立产品/环境命名空间",
+    "versionedSnapshot": true,
+    "dirtyUntilDurable": true
+  },
+  "events": [
+    "host_exposure",
+    "cold_start",
+    "load_ready",
+    "first_action",
+    "tutorial_step",
+    "run_start",
+    "run_end",
+    "restart",
+    "return_session",
+    "ad_request",
+    "ad_outcome",
+    "reward_commit",
+    "config_activate",
+    "error"
+  ]
+}

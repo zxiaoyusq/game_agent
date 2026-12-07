@@ -1,0 +1,7 @@
+<IfModule mod_headers.c>
+<FilesMatch "\.unityweb$">
+Header set Content-Encoding br
+</FilesMatch>
+</IfModule>
+AddType application/wasm .wasm.unityweb
+AddType application/javascript .js.unityweb

@@ -1,10 +1,16 @@
 # 游戏研发 MCP 接入
 
+> **已有工程开发**：仅在用户明确要求“基于上传工程来开发”时，使用专用 ZIP 上传入口（最大 500 MB）。详见 [工程导入、网页操作与 MCP 完整流程](PROJECT_IMPORT.md)。普通参考资料入口保持原限制。
+
 使用 FastMCP 4.1.4，通过 Streamable HTTP 将四阶段工作流开放给可信内部客户端。
 MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQLite 检查点和产物快照。
 没有配置 `GAME_MCP_CONFIG` 时不挂载 MCP；已有工作台保持原有访问方式。
 
-Windows、macOS、Linux 上各类 Agent 客户端的配置和使用步骤见 [可直接转交的通用接入说明](MCP_MAC_CODEX.md)。
+服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
+
+只需要一张图时用 `start_image_job`。针对现有项目的一项工程需求，使用 `start_standalone_task` 传入用户原话。完整制作使用 `start_pipeline`。
+
+同事接入请从可直接转发的 [MCP 1 分钟接入速查](MCP_MAC_CODEX.md#1-分钟接入速查) 开始，无需执行下文的服务器启动步骤。
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
 本工程对外目标地址为 `https://pagent.ahagamecenter.com/mcp/`；下文的回环地址
 仅用于服务器本机检查或同机代理转发。
@@ -15,7 +21,7 @@ Windows、macOS、Linux 上各类 Agent 客户端的配置和使用步骤见 [�
 
 ```bash
 conda activate base
-python -m pip install -r requirements.txt
+python app/direct_network.py python -m pip install -r requirements.txt
 
 # 初次生成客户端。'*' 表示所有项目，--allow-create 另行授予创建权限。
 python -m app.mcp.configure --client-id local-harness --project-id '*' --allow-create
@@ -53,12 +59,45 @@ MCP Bearer Token 只用于连接本服务，与模型 API Key 分开。
 
 MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模型参数等同于
 `model_provider="api-key"`、`model_id="gpt-6.1-sol"`；选择其他模型时再显式传入参数。
+`get_capabilities` 的 `model_runtime.models` 列出 API Key 来源的可选模型，包括 `gpt-6.2-sol` 和 `gpt-6.2-astra`。
 `start_stage` 省略模型参数会继承项目设置，也可显式指定本次运行。
 新项目只有显式选择 `model_provider="codex-login"` 才使用服务器 Codex 登录。
 已有项目和恢复旧运行保留原来源；重试升级前的项目创建请求时，应显式传入原模型来源，
 否则同一 `request_id` 会因参数不同被拒绝，不会重复创建项目或切换原任务身份。
 `get_capabilities` 默认只检查 API 配置，不发计费推理、不修改项目设置。
+生图使用服务器的图片 API Key。`model_runtime.capabilities.image_service` 返回图片网关、配置状态、默认型号和可选型号列表。图片型号用于美术工具，`model_id` 用于 DeepAgents 文本推理。
+
+换皮可直接提交「只换皮，保留玩法和动画，使用工厂的 HiModels 生图」。客户端按用户原话派工，让工厂选择图片型号。「优先用 `gpt-image-2.5-flare`」表示偏好，网关明确拒绝该型号时可尝试同一网关的其他型号。「只用 `gpt-image-2.5-flare`」或在全流程中指定 `production_plan.image_model` 才锁定型号。省略该字段代表自动选择。实际使用的型号和生成文件哈希记录在美术产物及运行事件中。
+
 服务器配置与完整操作见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
+
+## 单图与美术预览
+
+**只要图片，不改工程**：调用 `start_image_job`，例如：
+
+```json
+{"request_id":"icon-001","prompt":"青绿色切面宝石图标，浅灰背景","model":"gpt-image-2.5-flare","size":"1024x1024","quality":"medium"}
+```
+
+保存返回的 `id`，用 `get_image_job({"job_id":"<id>"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
+
+省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先通过 `get_reference_upload_info` 上传，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
+
+**改游戏美术**：仍用独立任务或完整流程；从 `get_run_events` 看到 `image_generated` 后，就能用 `list_artifacts` 获取带认证的图片预览，不必等整个运行结束。预览是当时生成字节的快照，不代表工程已验收，也不代替最终 ZIP 或阶段报告。
+
+## 网页监控
+
+管理员登录后，从首页「系统级模块 → MCP 监控」进入。可查看近 1 小时、24 小时或 7 天的调用量、成功率和处理耗时。在接口目录展开工具可查看参数，也可直接查看该接口的调用记录。
+
+客户端通过 `POST /mcp/` 发送 MCP 消息；POST 响应本身可以是 SSE。当前使用无状态 Streamable HTTP，不提供可选的独立 GET 事件流。`GET /mcp/` 即使带有效 Bearer 和 `Accept: text/event-stream` 也会返回 `405`；`Allow` 列出 `POST`、`DELETE`（顺序不固定）。这只说明 GET 不受支持，不能据此判断令牌或握手是否有效。
+
+- `GET /api/health` 只检查后端是否存活；即使未挂载 MCP，也可返回 `{"status":"ok"}`。
+- 「检测连通性」并行做两件事：对外入口的匿名 POST 应返回 `401` 和 `WWW-Authenticate: Bearer`；进程内客户端应能协商协议并列出工具。自检不使用外部客户端令牌，不创建项目或调用模型。
+- 「客户端握手」显示最近一次通过 Bearer 认证的成功协商（新版 `server/discover`，旧版 `initialize`）及时间。验证实际接入时，用客户端自己的令牌通过对外地址完成协商，再调用 `tools/list`；上文的 `app.mcp.check` 还会调用只读的 `get_capabilities`。
+
+「已上传游戏」汇总 MCP 工程上传和参考资料上传中可识别的游戏，包含监控启用前的历史收据。游戏按标题归并，文件包按内容去重。展开游戏可查看各次上传的文件名、来源、客户端、大小和时间。
+
+调用记录保存在 `backend/data/mcp/activity.sqlite3`，仅保留接口名、认证客户端标识、时间、结果和耗时等元数据。从启用监控时开始采集，可查询最近 7 天。
 
 ## 远程部署
 
@@ -170,11 +209,14 @@ location / {
 | `get_pending_questions` | 按 `run_id` 分页读取全部待答问题，参数 `offset`、`limit` |
 | `answer_questions` | 用 `run_id`、`answers`、`request_id` 回答当前问题并恢复同一运行 |
 | `cancel_pipeline` / `resume_pipeline` | 用 `project_id`、`request_id` 取消或恢复整个流程 |
-| `list_artifacts` / `read_artifact` | 查询产物、读取文本或取得需要认证的下载链接 |
-| `start_stage` | 手动提交一个阶段，要求 `project_id`、`stage`、`request_id` |
+| `start_image_job` / `get_image_job` | 独立生成或编辑一张图片；提交后按作业 ID 查询并认证下载，不启动工程阶段 |
+| `list_artifacts` / `read_artifact` | 查询产物、运行中的美术预览、文本或需要认证的下载链接 |
+| `start_standalone_task` | 用用户原话提交独立任务，服务端按交付目标选择阶段和 Skill，在当前工程副本上执行 |
+| `start_stage` | 提交一个阶段。默认按生产顺序，`execution_mode="standalone"` 可直接在副本中运行专项任务 |
 | `confirm_stage` | 手动阶段验收；要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note` |
 | `cancel_run` / `resume_run` | 兼容手动运行的取消与检查点恢复；恢复要求 `request_id` |
 | `publish_project` | 发布通过验收的构建；要求 `project_id`、`slug`、`request_id` |
+| `apply_unity_web_replacements` | 将备妥的 Unity 原生贴图和网页文件写入清单指定的隔离项目，返回技术验收与回滚包 |
 
 ### 1. 准备模板、资料与模型设置
 
@@ -227,7 +269,8 @@ Content-Type: application/octet-stream
 保存原文件、上传标识和结果；网络中断重试使用同一个标识、文件名与原始字节。
 多个文件分别上传并分别记录引用。文件大小、类型等限制以 `get_reference_upload_info`
 返回值为准。目前单文件总上限 64 MiB，UTF-8 文本上限 2 MiB，图片上限 10 MiB，
-每客户端已提交文件总额 256 MiB；支持 ZIP、指定文本后缀和 PNG/JPEG/WebP/GIF。
+每个客户端已提交的参考资料累计上限为 10 GiB，支持 ZIP、指定文本后缀和 PNG/JPEG/WebP/GIF。
+工程 ZIP 单独累计，每个客户端同样有 10 GiB。两个上传信息接口均通过 `max_client_bytes` 返回各自的累计上限。
 ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受任意二进制后缀。
 上传完成不代表其中所有文件都会进入模型上下文。
 引用文件不会自动变成 Skill，上传压缩包也不会立即执行其中的程序。
@@ -349,7 +392,62 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 从失败、取消或中断位置继续。等待回答时应调用 `answer_questions`，不要用恢复绕过提问。
 外层客户端或 Multica 任务关闭不会自动取消服务器任务。
 
-### 手动阶段兼容流程
+### 用一句话执行独立任务
+
+对已接入的 Agent 说“这个项目只换皮，保留原玩法和动画”即可。客户端从对话或 `list_projects` 找到目标项目，自行生成 `request_id`，调用 `start_standalone_task`。有多个同名候选时先请用户选项目。可用阶段及示例见 `get_capabilities().standalone_tasks.stages`。
+
+```json
+{"project_id":"<项目 ID>","request_id":"skin-01","prompt":"这个项目只换皮，保留原玩法和动画。"}
+```
+
+| 同事的需求 | 独立阶段 |
+| --- | --- |
+| 给前三关出一份难度与奖励设计稿 | 原型定义 `prototype` |
+| 把作物贴图换成甘蔗，沿用原动画 | 美术资源 `art` |
+| 在结算页加一个领取双倍金币的按钮，接入激励广告 | 代码与集成 `code` |
+| 验证换皮后的动画是否掉帧，给我复现报告 | 测试验收 `test` |
+
+分派与执行共用项目模型设置，可按次覆盖 `model_provider`、`model_id`。服务端从已安装技能中选择并冻结本次使用的版本。客户端按回执处理后续动作。
+
+已导入静态游戏只需浏览器运行报告时，可请求“只读试玩原包”。自然语言入口支持 `runtime_only=true` 的独立测试，进阶客户端也可在 `start_stage` 显式选择。平台浏览器可加载多个入口，即使原包没有项目测试脚本也会产出运行证据。正式测试和发布沿用原验收条件。
+
+对已导入的 Unity WebGL 项目，可以直接说“把原包里的美术资产拆出来，给我素材 ZIP，并说明怎么在 Three.js 中复用”。客户端用 `start_standalone_task` 原样提交。工厂在独立的 `prototype` 阶段调用 `export_unity_web_assets`，从 `list_artifacts` 下载 `unity-assets-*.zip` 和阶段报告。ZIP 中的 PNG、静态 OBJ 可分别通过 TextureLoader 和 OBJLoader 加载。材质、蒙皮、动画等原生 JSON 用于适配，逐项结果、未导出原因和资源标识均在 `manifest.json`。服务是否已安装解析器可查 `get_capabilities().import_runtime.unity_asset_export.available`。
+
+| 回执 | 客户端动作 |
+| --- | --- |
+| `status=routing` | 按 `poll_after_seconds` 等待，用原请求标识和相同参数再次调用本工具 |
+| `started=true` | 从 `stage`、`routing_reason` 和 `skill_paths` 查看实际选择，取 `id` 作为 `run_id` 查询 `get_run` |
+| `status=needs_clarification` | 将 `message` 中的问题转给用户。把用户补充与原需求合并，用新标识提交 |
+| `status=requires_pipeline` | 核对用户要求的交付，完整制作用正式流程，已验收项目可按需发布 |
+| `status=routing_failed` | 将失败原因告知用户，修正后用新标识重新分派。原标识可查回本次结果 |
+
+独立任务在当前工程副本上工作，可在原项目旧验收未通过时开始。运行中遇到 `awaiting_input` 用 `answer_questions` 回答，`completed` 后用 `list_artifacts` 领取交付件。导入工程的独立美术、代码和常规测试还会交付改后工程 ZIP。只读试玩交付报告。合入原工程和正式发布需单独操作。
+
+### 将已备妥的贴图写入 Unity WebGL 隔离项目
+
+可以对 Agent 说“把已经上传的最终换皮交接清单应用到这个隔离项目，检查游戏能否启动，给我回执和回滚包”。客户端先用 `get_capabilities().import_runtime.unity_writeback.available` 查询服务能力，再用 `get_project(project_id).unity_writeback` 查看当前项目最近一次回执。已有相同清单的成功回执时可直接领取交付。
+
+1. 用同一个 MCP 身份通过参考资料入口上传各候选 ZIP，保存每个 `reference_path` 和 SHA-256。按这些收据编制最终交接 ZIP，再上传并取得它自己的 `reference_path`。已有已签收的整套资料可直接复用。
+2. 调用 `apply_unity_web_replacements`，传入隔离项目 ID、最终交接 ZIP 的引用和本次唯一的 `request_id`。多个数据入口时，`data_path` 可填导入检查确认的 Unity 数据文件相对路径。断线重试沿用相同参数和 `request_id`。
+3. 从调用结果或 `get_project().unity_writeback` 读取 `status`、`replaced_count`、`changed_files` 和 `download_urls`。使用有权访问该项目的 MCP Bearer 令牌下载试玩运行包 `game.zip`、逐项报告 `report.json`、浏览器证据 `verification.zip` 和原件备份 `rollback.zip`。解压 `game.zip` 后用本地静态 HTTP 服务打开其中入口即可试玩。
+
+```json
+{
+  "project_id": "<隔离项目 ID>",
+  "plan_reference": "<最终交接 ZIP 上传回执中的 reference_path>",
+  "request_id": "apply-reviewed-skin-01"
+}
+```
+
+交接 ZIP 的 `apply-plan.json` 指向包内最终贴图处置索引，列出 `existingIsolatedProject`、源 ZIP 与各层 Unity 数据哈希、`canonicalApplyPackets` 和 `webLayerChanges`。每份候选包带 `manifest.json`。原生贴图按容器和 Texture2D ID 定位，核对原始字节、尺寸、像素格式和 mip 数。执行器只处理标有 `verified-native-candidate` 的条目。网页层按清单覆盖或新增，覆盖前必须命中原文件哈希。
+
+当前支持可唯一识别的单个内层 UnityFS，以及完整内嵌的 RGBA32、DXT1Crunched 和 DXT5Crunched 贴图。程序会回读重包后的原生资源。部分 Crunch 候选需要沿用原件的 Unity Player 标记，实际调整数见 `adjusted_crunch_count`，原始候选、最终写入字节与纹理块的校验值见报告。
+
+`applied` 表示指定隔离项目已换入候选，并通过桌面和手机视口的离线启动检查。原生文件与网页验收细节在报告中。关卡操作、支付和存档恢复应按报告里的实际测试范围分别判读，公开发布仍使用项目的发布流程。
+
+### 手动指定阶段
+
+调用方要精确指定阶段、增减 Skill 时，仍可用 `start_stage` 并传 `execution_mode="standalone"`。
 
 未交给全流程管理的项目，仍可 `start_stage` → 轮询／回答问题 → 查看产物 →
 `confirm_stage` → 下一阶段。阶段固定为 `prototype`、`art`、`code`、`test`。

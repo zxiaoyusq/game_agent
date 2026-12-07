@@ -1,0 +1,2408 @@
+{
+  "originalZipSha256": "cd94f6dbcc0be81ad924a3cec22a15ad4ac0cf439bedc8b7da3cdd5b44a3819a",
+  "unityFsSha256": "777f4ed01cb7ad99cc197cb39576ed826b669e867b6b2b3bb4611a5e4c99ea1b",
+  "unityPyVersion": "1.25.3",
+  "scope": "private static evidence; runtime ownership, final shader values and Cinemachine blend not asserted",
+  "scenes": {
+    "level2": {
+      "counts": {
+        "GameObject": 5,
+        "Transform": 5,
+        "Camera": 2,
+        "AudioListener": 1,
+        "RenderSettings": 1,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "MonoBehaviour": 5
+      },
+      "matchedObjects": [
+        {
+          "serializedFile": "level2",
+          "pathID": 3,
+          "type": "GameObject",
+          "name": "MainCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 8,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4226182699203491,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 0.9063078761100769
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 15.0,
+                  "z": -10.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 6
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 11,
+              "type": "Camera",
+              "fields": {
+                "m_Enabled": 1,
+                "field of view": 67.38013458251953,
+                "orthographic": false,
+                "orthographic size": 5.0,
+                "m_Depth": -1.0
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 13,
+              "type": "AudioListener",
+              "fields": {
+                "m_Enabled": 1
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 21,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1813
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 18,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 552
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 19,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1857
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level2",
+          "pathID": 5,
+          "type": "GameObject",
+          "name": "UICamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 10,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 8
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 12,
+              "type": "Camera",
+              "fields": {
+                "m_Enabled": 1,
+                "field of view": 32.0,
+                "orthographic": false,
+                "orthographic size": 5.0,
+                "m_Depth": 1.0
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level2",
+              "pathID": 20,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 552
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "level3": {
+      "counts": {
+        "Cubemap": 1,
+        "GameObject": 10,
+        "Transform": 4,
+        "RenderSettings": 1,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "Canvas": 6,
+        "RectTransform": 6,
+        "CanvasGroup": 5,
+        "MonoBehaviour": 18
+      },
+      "matchedObjects": []
+    },
+    "level5": {
+      "counts": {
+        "Cubemap": 1,
+        "GameObject": 394,
+        "Transform": 385,
+        "MeshRenderer": 50,
+        "MeshFilter": 41,
+        "Rigidbody": 4,
+        "MeshCollider": 10,
+        "BoxCollider": 20,
+        "Animator": 4,
+        "RenderSettings": 1,
+        "Light": 1,
+        "SphereCollider": 2,
+        "SkinnedMeshRenderer": 20,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "SpriteRenderer": 1,
+        "CanvasRenderer": 5,
+        "RectTransform": 9,
+        "MonoBehaviour": 209
+      },
+      "matchedObjects": [
+        {
+          "serializedFile": "level5",
+          "pathID": 20,
+          "type": "GameObject",
+          "name": "TutorialStep4TurretEnemy",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 414,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -7.060001373291016,
+                  "y": 0.0,
+                  "z": -66.05000305175781
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 633
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 976,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2081
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 62,
+          "type": "GameObject",
+          "name": "TutorialStep4TurretEnemy",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 456,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -7.060001373291016,
+                  "y": 0.0,
+                  "z": -66.05000305175781
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 632
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 999,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2081
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 74,
+          "type": "GameObject",
+          "name": "Turrets",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 468,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 445
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 75,
+          "type": "GameObject",
+          "name": "TutorialStep3TurretEnemy",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 469,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": -0.0,
+                  "z": -0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.04000091552734375,
+                  "y": 0.0,
+                  "z": -44.70000076293945
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 635
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1004,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2081
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 123,
+          "type": "GameObject",
+          "name": "FillTurretText",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 944,
+              "type": "RectTransform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": -0.9160480499267578,
+                  "z": 0.0,
+                  "w": 0.40106865763664246
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -12.119999885559082
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 536
+                },
+                "m_AnchorMin": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "m_AnchorMax": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "m_AnchoredPosition": {
+                  "x": -14.449999809265137,
+                  "y": 38.220001220703125
+                },
+                "m_SizeDelta": {
+                  "x": 13.54740047454834,
+                  "y": 5.0
+                },
+                "m_Pivot": {
+                  "x": 0.5,
+                  "y": 0.5
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 794,
+              "type": "MeshRenderer",
+              "fields": {
+                "m_Enabled": true,
+                "m_Materials": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": 2
+                  }
+                ]
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1025,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 3835
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1024,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2774
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 939,
+              "type": "CanvasRenderer",
+              "fields": {}
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 238,
+          "type": "GameObject",
+          "name": "PodiumVirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 731,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 1.0,
+                  "z": -0.0,
+                  "w": 0.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -172.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 417
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1082,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 0,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1006,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 239,
+          "type": "GameObject",
+          "name": "GameplayVirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 730,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4226182699203491,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.9063078761100769
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 15.0,
+                  "z": -10.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 417
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1081,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1007,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 240,
+          "type": "GameObject",
+          "name": "Preview1VirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 732,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4617486298084259,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.8870108723640442
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 86.0,
+                  "z": -67.80000305175781
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 417
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1083,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 0,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1008,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 247,
+          "type": "GameObject",
+          "name": "TurretPoint",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 780,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.34202009439468384,
+                  "z": 0.0,
+                  "w": 0.9396926760673523
+                },
+                "m_LocalPosition": {
+                  "x": -14.289999961853027,
+                  "y": -0.30000001192092896,
+                  "z": -4.75
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 541
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 308,
+          "type": "GameObject",
+          "name": "PipeCurved.007",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 529,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.5000014305114746,
+                  "y": 0.4999985992908478,
+                  "z": -0.49999865889549255,
+                  "w": 0.5000013709068298
+                },
+                "m_LocalPosition": {
+                  "x": -44.3962287902832,
+                  "y": 37.40999984741211,
+                  "z": -47.99647903442383
+                },
+                "m_LocalScale": {
+                  "x": 0.10949882864952087,
+                  "y": 0.10949882864952087,
+                  "z": 0.10949882864952087
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 733
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 861,
+              "type": "MeshFilter",
+              "fields": {
+                "m_Mesh": {
+                  "m_FileID": 2,
+                  "m_PathID": 29
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 788,
+              "type": "MeshRenderer",
+              "fields": {
+                "m_Enabled": true,
+                "m_Materials": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": 3
+                  }
+                ]
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1118,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2928
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1117,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1820
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1116,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2030
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1115,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2509
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 1114,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 3646
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 880,
+              "type": "MeshCollider",
+              "fields": {
+                "m_Enabled": true,
+                "m_Mesh": {
+                  "m_FileID": 2,
+                  "m_PathID": 30
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 327,
+          "type": "GameObject",
+          "name": "Platforms",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 677,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 713
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level5",
+          "pathID": 369,
+          "type": "GameObject",
+          "name": "Water",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 666,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 0.7071068286895752,
+                  "z": -0.0,
+                  "w": 0.7071068286895752
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": -22.5,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 40.0,
+                  "y": 1.0,
+                  "z": 40.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 552
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 866,
+              "type": "MeshFilter",
+              "fields": {
+                "m_Mesh": {
+                  "m_FileID": 4,
+                  "m_PathID": 10209
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level5",
+              "pathID": 809,
+              "type": "MeshRenderer",
+              "fields": {
+                "m_Enabled": true,
+                "m_Materials": [
+                  {
+                    "m_FileID": 2,
+                    "m_PathID": 6
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "level8": {
+      "counts": {
+        "GameObject": 1744,
+        "Transform": 1700,
+        "MeshRenderer": 377,
+        "OcclusionCullingSettings": 1,
+        "MeshFilter": 333,
+        "MeshCollider": 35,
+        "BoxCollider": 157,
+        "Animator": 23,
+        "RenderSettings": 1,
+        "Light": 1,
+        "CapsuleCollider": 4,
+        "SkinnedMeshRenderer": 115,
+        "LightmapSettings": 1,
+        "NavMeshSettings": 1,
+        "RectTransform": 44,
+        "MonoBehaviour": 681
+      },
+      "matchedObjects": [
+        {
+          "serializedFile": "level8",
+          "pathID": 2,
+          "type": "GameObject",
+          "name": "Turrets",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 1746,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1757
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 179,
+          "type": "GameObject",
+          "name": "TurretPoint1",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 2629,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 2500
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 257,
+          "type": "GameObject",
+          "name": "TurretPoint1",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 2059,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 2209
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 458,
+          "type": "GameObject",
+          "name": "TurretPoint2",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 2498,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 2209
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 680,
+          "type": "GameObject",
+          "name": "Preview1VirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3104,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4617486298084259,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.8870108723640442
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 70.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1750
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4866,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 0,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4666,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 681,
+          "type": "GameObject",
+          "name": "Preview2VirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3103,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4617486298084259,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.8870108723640442
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 70.0,
+                  "z": -110.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1750
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4867,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 0,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4667,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 682,
+          "type": "GameObject",
+          "name": "GameplayVirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3101,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.4226182699203491,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 0.9063078761100769
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 15.0,
+                  "z": -10.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1750
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4868,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4668,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 683,
+          "type": "GameObject",
+          "name": "PodiumVirtualCamera",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3102,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 1.0,
+                  "z": -0.0,
+                  "w": 0.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -172.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1750
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4869,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 0,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 1146
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4669,
+              "type": "MonoBehaviour",
+              "fields": {
+                "m_Enabled": 1,
+                "m_Script": {
+                  "m_FileID": 1,
+                  "m_PathID": 2914
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 687,
+          "type": "GameObject",
+          "name": "TurretPoint2",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3349,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 3093
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 1113,
+          "type": "GameObject",
+          "name": "TurretPoint2",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 2508,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": -11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 2500
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 1256,
+          "type": "GameObject",
+          "name": "Water",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3181,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": -0.0,
+                  "y": 0.7071068286895752,
+                  "z": -0.0,
+                  "w": 0.7071068286895752
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": -22.5,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 40.0,
+                  "y": 1.0,
+                  "z": 40.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 1916
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 4009,
+              "type": "MeshFilter",
+              "fields": {
+                "m_Mesh": {
+                  "m_FileID": 7,
+                  "m_PathID": 10209
+                }
+              }
+            },
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3759,
+              "type": "MeshRenderer",
+              "fields": {
+                "m_Enabled": true,
+                "m_Materials": [
+                  {
+                    "m_FileID": 4,
+                    "m_PathID": 6
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 1515,
+          "type": "GameObject",
+          "name": "TurretPoint1",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 3410,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 11.0,
+                  "y": -0.6000000238418579,
+                  "z": -2.5299999713897705
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 3093
+                }
+              }
+            }
+          ]
+        },
+        {
+          "serializedFile": "level8",
+          "pathID": 1671,
+          "type": "GameObject",
+          "name": "Platforms",
+          "active": true,
+          "components": [
+            {
+              "fileID": 0,
+              "serializedFile": "level8",
+              "pathID": 2829,
+              "type": "Transform",
+              "fields": {
+                "m_LocalRotation": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "w": 1.0
+                },
+                "m_LocalPosition": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "m_LocalScale": {
+                  "x": 1.0,
+                  "y": 1.0,
+                  "z": 1.0
+                },
+                "m_Father": {
+                  "m_FileID": 0,
+                  "m_PathID": 2710
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "materials": [
+    {
+      "serializedFile": "sharedassets5.assets",
+      "pathID": 6,
+      "type": "Material",
+      "name": "Water",
+      "shader": {
+        "fileID": 1,
+        "serializedFile": "globalgamemanagers.assets",
+        "pathID": 95,
+        "type": "Shader",
+        "name": "Flexus/Water"
+      },
+      "floats": {
+        "UNDERWATER": 2.0,
+        "_BumpScale": 1.0,
+        "_Cutoff": 0.5,
+        "_DetailNormalMapScale": 1.0,
+        "_DstBlend": 0.0,
+        "_FoamOn": 1.0,
+        "_GlossMapScale": 1.0,
+        "_Glossiness": 0.5,
+        "_GlossyReflections": 1.0,
+        "_Metallic": 0.0,
+        "_Mode": 0.0,
+        "_OcclusionStrength": 1.0,
+        "_Parallax": 0.019999999552965164,
+        "_SmoothnessTextureChannel": 0.0,
+        "_SpecularHighlights": 1.0,
+        "_SrcBlend": 1.0,
+        "_UVSec": 0.0,
+        "_WaterLevel": -6.0,
+        "_WaterLightIntensity": 0.33799999952316284,
+        "_WavesOn": 1.0,
+        "_ZWrite": 1.0
+      },
+      "colors": {
+        "_Color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "_DeepColor": [
+          0.3686274588108063,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "_EmissionColor": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "_FoamColor": [
+          1.0,
+          1.0,
+          1.0,
+          0.7568627595901489
+        ],
+        "_HighColor": [
+          0.7843137383460999,
+          0.239215686917305,
+          0.4588235318660736,
+          1.0
+        ],
+        "_WallColor": [
+          0.6000000238418579,
+          0.6000000238418579,
+          0.6000000238418579,
+          1.0
+        ],
+        "_WallGlowColor": [
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          1.0
+        ]
+      },
+      "textureReferences": {
+        "_WaterNormalMap": {
+          "texture": {
+            "fileID": 7,
+            "serializedFile": "sharedassets4.assets",
+            "pathID": 18,
+            "type": "Texture2D"
+          },
+          "scale": [
+            0.15000000596046448,
+            0.20000000298023224
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_WaterShadowTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            0.0,
+            0.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "serializedFile": "sharedassets4.assets",
+      "pathID": 12,
+      "type": "Material",
+      "name": "LobbyWater",
+      "shader": {
+        "fileID": 1,
+        "serializedFile": "globalgamemanagers.assets",
+        "pathID": 106,
+        "type": "Shader",
+        "name": "Flexus/LobbyWater"
+      },
+      "floats": {
+        "UNDERWATER": 0.0,
+        "_BumpScale": 1.0,
+        "_Cutoff": 0.5,
+        "_DetailNormalMapScale": 1.0,
+        "_DstBlend": 0.0,
+        "_FoamOn": 1.0,
+        "_GlossMapScale": 1.0,
+        "_Glossiness": 0.5,
+        "_GlossyReflections": 1.0,
+        "_Metallic": 0.0,
+        "_Mode": 0.0,
+        "_OcclusionStrength": 1.0,
+        "_Parallax": 0.019999999552965164,
+        "_Roughness": 0.019999999552965164,
+        "_SkyGradientHeight": 2.700000047683716,
+        "_SkyGradientWidth": 22.030000686645508,
+        "_SmoothnessTextureChannel": 0.0,
+        "_SpecularHighlights": 1.0,
+        "_SrcBlend": 1.0,
+        "_UVSec": 0.0,
+        "_WaterLevel": -3.5899999141693115,
+        "_WaterLightIntensity": 0.23999999463558197,
+        "_WaterMixFactor": 0.25,
+        "_WavesOn": 1.0,
+        "_ZWrite": 1.0
+      },
+      "colors": {
+        "_Color": [
+          0.8679245114326477,
+          0.8679245114326477,
+          0.8679245114326477,
+          1.0
+        ],
+        "_Color1": [
+          0.0,
+          0.18431372940540314,
+          0.6901960968971252,
+          1.0
+        ],
+        "_Color2": [
+          0.0,
+          0.7764706015586853,
+          1.0,
+          1.0
+        ],
+        "_DeepColor": [
+          0.05882351100444794,
+          0.39020925760269165,
+          0.6509804129600525,
+          1.0
+        ],
+        "_EmissionColor": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "_FoamColor": [
+          1.0,
+          1.0,
+          1.0,
+          0.7568627595901489
+        ],
+        "_GlowColor": [
+          0.5188679099082947,
+          0.5188679099082947,
+          0.5188679099082947,
+          1.0
+        ],
+        "_HighColor": [
+          0.043137241154909134,
+          0.5695690512657166,
+          0.8392156958580017,
+          1.0
+        ],
+        "_LightDir": [
+          -0.6155999898910522,
+          0.7879999876022339,
+          0.0,
+          1.0
+        ],
+        "_SkyColor": [
+          0.14509804546833038,
+          0.7215686440467834,
+          0.988235354423523,
+          1.0
+        ],
+        "_WallColor": [
+          0.6000000238418579,
+          0.6000000238418579,
+          0.6000000238418579,
+          1.0
+        ],
+        "_WallGlowColor": [
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          1.0
+        ]
+      },
+      "textureReferences": {
+        "_WaterNormalMap": {
+          "texture": {
+            "fileID": 0,
+            "serializedFile": "sharedassets4.assets",
+            "pathID": 18,
+            "type": "Texture2D"
+          },
+          "scale": [
+            0.1599999964237213,
+            0.20000000298023224
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_WaterShadowTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            0.0,
+            0.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 48,
+      "type": "Material",
+      "name": "FloorSplash",
+      "shader": {
+        "fileID": 1,
+        "serializedFile": "globalgamemanagers.assets",
+        "pathID": 101,
+        "type": "Shader",
+        "name": "Flexus/Universal v6.0.2"
+      },
+      "floats": {
+        "DEBUG_MODE": 0.0,
+        "LIGHT_MODE": 2.0,
+        "SPECULAR_MODE": 0.0,
+        "USE_CUBEMAP": 2.0,
+        "USE_FOG": 0.0,
+        "USE_GRADIENT": 0.0,
+        "UV_MODE": 0.0,
+        "_AlbedoAlphaIsOcclusion": 0.0,
+        "_Brightness": 0.375,
+        "_BumpScale": 1.0,
+        "_CubemapPower": 1.0,
+        "_Cutoff": 0.5,
+        "_DetailNormalMapScale": 1.0,
+        "_DickSize": 27.0,
+        "_DstBlend": 0.0,
+        "_EmissionMultiplier": 1.0,
+        "_GlossMapScale": 1.0,
+        "_Glossiness": 0.5,
+        "_GlossyReflections": 1.0,
+        "_GlowPower": 0.5,
+        "_IsOffsetAnimation": 0.0,
+        "_Metallic": 0.0,
+        "_Mode": 0.0,
+        "_NorAlphaIsRoughness": 0.0,
+        "_NorBlueIsNonmetallic": 0.0,
+        "_NormalFlipY": 0.0,
+        "_OcclusionStrength": 1.0,
+        "_OutlineScale": 0.0,
+        "_Parallax": 0.019999999552965164,
+        "_Roughness": 0.5,
+        "_Saturation": 0.5,
+        "_SmoothnessTextureChannel": 0.0,
+        "_SpecularHighlights": 1.0,
+        "_SpecularMultiplier": 1.0,
+        "_SrcBlend": 1.0,
+        "_StretchAmount": 0.0,
+        "_TestTextures": 0.0,
+        "_UIElement": 0.0,
+        "_UVSec": 0.0,
+        "_UniversalHD": 0.0,
+        "_UseAlpha": 0.0,
+        "_UseCC": 0.0,
+        "_UseEmissionTex": 0.0,
+        "_UseFog": 1.0,
+        "_UseGlow": 1.0,
+        "_UseNormalMap": 0.0,
+        "_UseSpecular": 1.0,
+        "_UseTexture": 0.0,
+        "_ZWrite": 1.0
+      },
+      "colors": {
+        "_AnimationSpeed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "_Color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "_Color2": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "_CubemapColor": [
+          0.545098066329956,
+          0.545098066329956,
+          0.545098066329956,
+          1.0
+        ],
+        "_EmissionColor": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "_GlowColor": [
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645,
+          1.0
+        ],
+        "_GradientFogVector": [
+          30.0,
+          50.0,
+          -15.0,
+          -35.0
+        ],
+        "_GradientSettings": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "_OutlineColor": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "_ShadowColor": [
+          0.6470588445663452,
+          0.8078431487083435,
+          1.0,
+          1.0
+        ],
+        "_StretchVector": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "_UISettings": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "textureReferences": {
+        "_Cubemap": {
+          "texture": {
+            "fileID": 0,
+            "serializedFile": "resources.assets",
+            "pathID": 1002,
+            "type": "Cubemap"
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_EmissionTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_MainTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_MetallicTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_NormalMap": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_OcclusionTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        "_RoughnessTex": {
+          "texture": {
+            "fileID": 0,
+            "pathID": 0
+          },
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "effectMeshes": [
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 279,
+      "type": "Mesh",
+      "name": "BoxSplash.001"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 280,
+      "type": "Mesh",
+      "name": "BoxSplash.003"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 281,
+      "type": "Mesh",
+      "name": "BoxSplash.005"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 282,
+      "type": "Mesh",
+      "name": "BoxSplash.007"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 283,
+      "type": "Mesh",
+      "name": "BoxSplash.009"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 284,
+      "type": "Mesh",
+      "name": "BoxSplash.011"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 285,
+      "type": "Mesh",
+      "name": "BoxSplash.013"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 286,
+      "type": "Mesh",
+      "name": "BoxSplash.015"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 287,
+      "type": "Mesh",
+      "name": "BoxSplash.017"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 288,
+      "type": "Mesh",
+      "name": "BoxSplash.019"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 289,
+      "type": "Mesh",
+      "name": "BoxSplash.021"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 290,
+      "type": "Mesh",
+      "name": "BoxSplash.023"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 291,
+      "type": "Mesh",
+      "name": "BoxSplash.025"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 292,
+      "type": "Mesh",
+      "name": "BoxSplash.027"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 293,
+      "type": "Mesh",
+      "name": "BoxSplash.029"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 294,
+      "type": "Mesh",
+      "name": "BoxSplash.031"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 295,
+      "type": "Mesh",
+      "name": "BoxSplash.033"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 485,
+      "type": "Mesh",
+      "name": "SphereSplash.001"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 486,
+      "type": "Mesh",
+      "name": "SphereSplash.002"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 487,
+      "type": "Mesh",
+      "name": "SphereSplash.003"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 488,
+      "type": "Mesh",
+      "name": "SphereSplash.004"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 489,
+      "type": "Mesh",
+      "name": "SphereSplash.005"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 490,
+      "type": "Mesh",
+      "name": "SphereSplash.006"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 491,
+      "type": "Mesh",
+      "name": "SphereSplash.007"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 492,
+      "type": "Mesh",
+      "name": "SphereSplash.008"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 493,
+      "type": "Mesh",
+      "name": "SphereSplash.009"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 494,
+      "type": "Mesh",
+      "name": "SphereSplash.010"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 495,
+      "type": "Mesh",
+      "name": "SphereSplash.011"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 496,
+      "type": "Mesh",
+      "name": "SphereSplash.012"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 497,
+      "type": "Mesh",
+      "name": "SphereSplash.013"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 498,
+      "type": "Mesh",
+      "name": "SphereSplash.014"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 499,
+      "type": "Mesh",
+      "name": "SphereSplash.015"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 500,
+      "type": "Mesh",
+      "name": "SphereSplash.016"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 501,
+      "type": "Mesh",
+      "name": "SphereSplash.017"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 502,
+      "type": "Mesh",
+      "name": "SphereSplash.018"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 503,
+      "type": "Mesh",
+      "name": "SphereSplash.019"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 504,
+      "type": "Mesh",
+      "name": "SphereSplash.020"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 505,
+      "type": "Mesh",
+      "name": "SphereSplash.021"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 506,
+      "type": "Mesh",
+      "name": "SphereSplash.022"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 507,
+      "type": "Mesh",
+      "name": "SphereSplash.023"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 508,
+      "type": "Mesh",
+      "name": "SphereSplash.024"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 509,
+      "type": "Mesh",
+      "name": "SphereSplash.025"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 510,
+      "type": "Mesh",
+      "name": "SphereSplash.026"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 511,
+      "type": "Mesh",
+      "name": "SphereSplash.027"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 512,
+      "type": "Mesh",
+      "name": "SphereSplash.028"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 513,
+      "type": "Mesh",
+      "name": "SphereSplash.029"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 514,
+      "type": "Mesh",
+      "name": "SphereSplash.030"
+    },
+    {
+      "serializedFile": "resources.assets",
+      "pathID": 515,
+      "type": "Mesh",
+      "name": "SphereSplash"
+    }
+  ]
+}

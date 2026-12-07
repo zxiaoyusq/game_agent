@@ -1,0 +1,34 @@
+来源S，UTF16 char[600000,605500)，非AST，不执行
+"base"]['width'],this['over']["height"]=this['base']["height"],this["container"]['addChild'](this['over']),this['over']['x']=this['base']['x'],this["over"]['y']=this['base']['y'],this["over"]["alpha"]=0x0,this['icon']=_0x2cfc1e["Sprite"]['from'](_0x5b6707[_0x1dab7a]),this["icon"]['scale']['set'](0.75),this["icon"]["anchor"]["set"](0.5),this["container"]["addChild"](this["icon"]),this["label"]=new _0x2cfc1e[("Text")]('',{'align':"right",'fontFamily':"Lilita One",'fontSize':0x20,'fill':0xffffff,'dropShadow':!0x0,'dropShadowDistance':0x2}),this["label"]["anchor"]["set"](0x1,0x1),this['container']["addChild"](this["label"]),this["label"]['x']=this['w']/0x2-0xa,this["label"]['y']=this['h']/0x2-0x5,_0x5c1612['a']["mobile"]||(this["key"]=new _0x538949['a']("keyboard-k"+'ey',{'align':"left",'fontFamily':'Lilita\x20One','fontSize':0x14,'fill':0x999999,'params':{'key':_0xa39936[_0x1dab7a]['toUpperCas'+'e']()}}),this["container"]["addChild"](this["key"]),this["key"]['x']=-this['w']/0x2+0xa,this['key']['y']=-this['h']/0x2+0x5),this["base"]['on']("pointertap",this["activateBo"+"ost"]['bind'](this),this),this["base"]["interactiv"+'e']=!0x0,this["base"]["buttonMode"]=!0x0,this["showing"]=!0x1,this["visible"]=!0x1,window["addEventLi"+"stener"]("keydown",this['onKeyDown']["bind"](this));
+}["onKeyDown"](_0x188cdf){const _0x4758d0=_0x5620c3;
+!_0x188cdf["repeat"]&&this["showing"]&&_0x188cdf["key"]===_0xa39936[this["type"]]&&this['activateBo'+"ost"]();
+}get['w'](){const _0x1eccdb=_0x5620c3;
+return this["base"]["width"];
+}get['h'](){const _0x274ec1=_0x5620c3;
+return this["base"]["height"];
+}async['show'](_0x29480b=!0x1,_0x611efa=0x1){const _0x438517=_0x5620c3;
+this['refresh'](),this["showing"]||(_0x4d766c['g']["killTweens"+'Of'](this["container"]),this['showing']=!0x0,this["visible"]=!0x0,this['level']=0x0,_0x29480b?(this["container"]['x']=-0x12c,await _0x4d766c['g']['to'](this['container'],0.3,{'x':0x0})):this["container"]['x']=0x0,this["flashIdle"](_0x611efa));
+}async["hide"](_0x599653=!0x1){const _0x431a24=_0x5620c3;
+this['showing']&&(this["showing"]=!0x1,this["level"]=0x0,_0x4d766c['g']['killTweens'+'Of'](this["container"]),_0x599653?await _0x4d766c['g']['to'](this["container"],0.3,{'x':-0x1f4,'onComplete':()=>{const _0x38244f=_0x431a24;
+this["visible"]=!0x1,this["parent"]&&this["parent"]["removeChil"+'d'](this);
+}}):(this['visible']=!0x1,this["parent"]&&this["parent"]['removeChil'+'d'](this),this['container']['x']=-0x12c));
+}async["flashIdle"](_0x226bd0){const _0x1e4ffb=_0x5620c3;
+_0x4d766c['g']['killTweens'+'Of'](this['over']),this["over"]["alpha"]=0x0,await _0x4d766c['g']['to'](this["over"],0.2,{'alpha':0.4,'delay':_0x226bd0}),await _0x4d766c['g']['to'](this['over'],0.2,{'alpha':0x0}),await _0x4d766c['g']['to'](this["over"],0.2,{'alpha':0.4}),await _0x4d766c['g']['to'](this['over'],0.2,{'alpha':0x0}),await _0x4d766c['g']['to'](this["over"],0.2,{'alpha':0.4}),await _0x4d766c['g']['to'](this["over"],0.2,{'alpha':0x0});
+}async["flashActiv"+"ate"](){const _0x5a08c4=_0x5620c3;
+_0x4d766c['g']['killTweens'+'Of'](this["over"]),this["over"]['alpha']=0x0,await _0x4d766c['g']['to'](this['over'],0.2,{'alpha':0.9}),await _0x4d766c['g']['to'](this["over"],0.4,{'alpha':0x0});
+}["refresh"](){const _0x4e7a5d=_0x5620c3;
+switch(this["type"]){case _0x5ad055["HEADSTART"]:this["label"]["text"]=String(_0x326b35['a']["user"]["boosts"]['consumable'+'s']['headstart']);
+break;
+case _0x5ad055["MULTIPLIER"]:this["label"]['text']=String(_0x326b35['a']["user"]['boosts']["consumable"+'s']["scoreBoost"+'er']);
+}}["activateBo"+"ost"](){const _0x3eddd9=_0x5620c3;
+if(this['showing'])switch(this["flashActiv"+"ate"](),this["type"]){case _0x5ad055["HEADSTART"]:this["activateHe"+"adstart"](),_0x326b35['a']["game"]["missions"]['setStat'](0x1,"mission-he"+"adstart");
+break;
+case _0x5ad055['MULTIPLIER']:this["activateMu"+"ltiplier"](),_0x326b35['a']["game"]['missions']["setStat"](0x1,"mission-sc"+"oreBooster");
+}}['activateHe'+"adstart"](){const _0x15757f=_0x5620c3;
+this["showing"]&&0x3!==this['level']&&(_0x326b35['a']['user']["boosts"]['consumable'+'s']["headstart"]<0x1||(this["level"]+=0x1,_0x326b35['a']['game']["stats"]['time']+=0x14*this["level"],_0x326b35['a']["game"]["hero"]['jetpack']["turnOn"](this["level"]),_0x326b35['a']['user']["boosts"]["consumable"+'s']["headstart"]-=0x1,_0x326b35['a']['user']["gameSettin"+'gs']["save"](),_0x326b35['a']["game"]["hud"]["boostGauge"]["show"](),_0x326b35['a']["game"]['hud']['boostGauge']["lowlightHe"+"adstart"](),_0x326b35['a']["game"]['hud']["boostGauge"]["highlightS"+"lice"](''+this["level"]),this["refresh"](),(this['level']>=0x3||_0x326b35['a']['user']['boosts']["consumable"+'s']["headstart"]<=0x0)&&_0x326b35['a']["game"]["hud"]["removeItem"+"Boost"](this["type"],!0x0)));
+}["activateMu"+"ltiplier"](){const _0x26d0b8=_0x5620c3;
+if(!this["showing"]||0x3===this["level"])return;
+if(_0x326b35['a']['user']["boosts"]["consumable"+'s']['scoreBoost'+'er']<0x1)return;
+this["level"]+=0x1;
+const _0x26376c=0x4+this["level"];
+_0x326b35['a']['game']["stats"]["multiplier"]=0x1+_0x26376c,_0x326b35['a']["user"]['boosts']["consumable"+'s']["scoreBoost"+'er']-=0x1,_0x326b35['a']["user"]['gameSettin'+'gs']['save'](),_0x326b35['a']["game"]["hud"]['boostGauge']['show'](),_0x326b35['a']["game"]["hud"]["boostGauge"]["lowlightMu"+'ltiplier'](),_0x326b35['a']['game']['hud']["boostGauge"]["highlightS"+"lice"]('+'+_0x26376c),this["refresh"](),(this["level"]>=0x3||_0x326b35['a']["user"]["boosts"]["consumable"+'s']["scoreBoost"+'er']<=0x0)&&_0x326b35['a']["game"]['hud']

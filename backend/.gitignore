@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.runtime/
 venv/
 
 # 本地环境变量
@@ -8,6 +9,9 @@ venv/
 
 # 网站账号、密码摘要与登录会话仅保存在部署机器。
 data/auth/
+
+# 游戏看板的登记列表与日报缓存不进入版本控制。
+data/game-reports/
 
 # MCP 身份配置与本机客户端令牌不进入版本控制。
 data/mcp/

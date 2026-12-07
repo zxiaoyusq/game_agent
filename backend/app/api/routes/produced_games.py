@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from app.services import produced_game_deletion, produced_games
+from app.services import produced_game_deletion, produced_games, unity_web
 
 router = APIRouter(prefix="/produced-games", tags=["产出游戏"])
 logger = logging.getLogger(__name__)
@@ -49,5 +49,6 @@ def cover(identifier: str):
 @router.api_route("/{identifier}/play/{file_path:path}", methods=["GET", "HEAD"])
 def play(identifier: str, file_path: str):
     # HEAD 让播放器先确认入口存在，避免把 404 错误页当成已运行的游戏。
-    return FileResponse(_read(produced_games.game_file, identifier, file_path),
-                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache"})
+    path = _read(produced_games.game_file, identifier, file_path)
+    return FileResponse(path, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache",
+                                       **unity_web.response_headers(path)})

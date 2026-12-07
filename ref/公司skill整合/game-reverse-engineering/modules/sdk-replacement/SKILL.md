@@ -1,19 +1,24 @@
 ---
 name: sdk-replacement
-description: Use when 用户要完全替换或切断原游戏所有联网与 SDK、把联网内容下载并内置到游戏、接入替代 SDK，或只要"原厂联网隔离 + 新 SDK 联网切换"的一条龙改造；适用于 Cocos Creator JSB / Unity IL2CPP / Android 原生壳 APK。先按意图分发到 cocos-reverse-engineering、gameplay-logic-reverse 证据链与本模块脚本。
-version: 1.2.0
-updated: 2026-10-12
+description: Use when 用户要替换或切断游戏联网与 SDK、接入替代 SDK，或调整现成游戏的 AHA/H5 IAA 广告策略（激励补给、续关、Banner、首次插屏/积分频控、预加载、无回调、跨期及重复领奖、行为埋点）；按任务选择实际专项，非 SDK 替换任务不进入完整替换流程。
+metadata:
+  version: "1.4.0"
+  updated: "2026-11-26"
 ---
 
 # 完全替换 SDK 一条龙工作流
 
 ## 执行卡（先用这张卡，再读正文）
 
-**我管什么**：把原游戏的所有联网与 SDK 完全替换或切断——切断原厂连接、把联网内容内置进包、接入替代 SDK，覆盖 Cocos Creator JSB / Unity IL2CPP / Android 原生壳 APK；不管无合法分析权的项目、需要保留原厂联机的网游、纯 Web 小游戏。
+**我管什么**：本模块有两条独立路径：授权 Android 项目的 SDK 全量替换/离线内置（正文 APK 流程）；现有 AHA/H5/Web 小游戏中的商业化与奖励生命周期专项（下方分流）。不处理无合法分析权的项目，不改变需要保留原厂联机的网游之原厂服务。
 
-**第一步做什么**：先和需求方钉死 A（联网供应商切换）/ B（断网离线内置）/ C（二进制级完全替换）三种结局中的**一个**，写进 `acceptance_contract.md`，再建 `baseline.json`（APK 与证书 SHA-256、versionName/Code、重打包基底、设备、抓包工具版本、起止时间）。
+**AHA/H5 商业化专项分流**：如果用户只要在既有游戏增加或调整 IAA、Banner、激励、首次插屏/后续频控积分、预加载、埋点及联网权益，直接读 [AHA 商业化策略](references/aha-commercialization-policy.md) 与 [广告生命周期](references/ad-fallback-and-reward-lifecycle.md)（无回调、跨期、库存、重复回执）；这是 H5 可用的专项，不要求下方 A/B/C 全量原厂隔离。实际宿主模板按对应项目核实；仅选新增功能时先走 [功能选型](../hosted-minigame-harvest/references/aha-feature-planning.md)。仅做平台语言跟随转 [宿主语言契约](../hosted-minigame-harvest/references/aha-platform-language.md)。
 
-**做完怎么算完成**：
+**H5 专项首步与完成门禁**：核对当前有效 H5/ZIP、实际宿主接口、广告入口/状态/奖励 owner、原已批准体验及商业化策略；依专项明确首次展示、后续频控、预加载、失败回退、奖励资格与验收场景。自然业务链、本地模拟/独立包、真实宿主回调与目标设备分层报告；无真实宿主不得填宿主 PASS。不套用下面的 APK 基底、Seed 或 A/B/C 验收门禁。
+
+**APK 全量替换第一步做什么**：先和需求方钉死 A（联网供应商切换）/ B（断网离线内置）/ C（二进制级完全替换）三种结局中的**一个**，写进 `acceptance_contract.md`，再建 `baseline.json`（APK 与证书 SHA-256、versionName/Code、重打包基底、设备、抓包工具版本、起止时间）。
+
+**APK 全量替换做完怎么算完成**：
 - `baseline.json`、`surfaces.json`、`isolation-config.json`、`acceptance_contract.md` 四件齐全，且被后续脚本实际读取。
 - blocked 域族三层（DNS query / TLS SNI / HTTP Host）0 命中；A 档另需新渠道 allowed 域族成功请求，B 档则新旧供应商均无请求并证明内容本地可玩。
 - Seed 门禁 `missing=0`、`unmapped_bundles=0`、`hash_conflict=0`，且不是靠目录大小判出来的。
@@ -40,9 +45,13 @@ updated: 2026-10-12
 
 ## 广告反馈专项入口
 
+单纯 AHA 商业化运营配置、频控、Banner 与广告预加载的策略入口见 [aha-commercialization-policy.md](references/aha-commercialization-policy.md)。
+
 仅处理广告未接入、按钮无反馈、失败弹窗或重复领奖时，先读 [广告未接入与奖励生命周期](references/ad-fallback-and-reward-lifecycle.md)。该专项盘点业务入口、同步/异步返回、请求与领取幂等、暂停归属和真实回调 QA；不自动启动以下供应商替换全流程，也不新增未知商业玩法。Godot、Unity 与 Cocos 均按当前调用契约应用。
 
-## 1. 目标与三种"替换"结局
+## 1. APK 全量替换目标与三种"替换"结局
+
+从此节起是 APK 全量替换流程；如果只做 H5 商业化，执行上述 H5 专项，不进入正文八阶段。
 
 动手前先和需求方钉死一个结果（三者不同，验收标准也不同）：
 
@@ -57,7 +66,7 @@ updated: 2026-10-12
 ## 2. 适用与不适用
 
 - 适用：Cocos Creator 2.x/3.x JSB（`libcocos2djs.so` + `assets/` + 远程 bundle/Seed）；Unity IL2CPP（远程 Addressables/AssetBundle + 原生 SDK 壳）；原生 Java/Kotlin 壳 + 广告/统计 SDK 的 Android APK。
-- 不适用：纯 Web/小游戏（走另类离线化流程，可参考外部资料但本模块验收以 APK 为准）；需要保留原厂服务器联机的网游（本流程只做隔离不做反向代理）；没有合法分析权的游戏（先确认授权范围）。
+- 本 APK 全量流程不适用：纯 Web/小游戏（若为 AHA/H5 商业化，走执行卡专项；其他离线化按项目实际引擎路由）；需要保留原厂服务器联机的网游；没有合法分析权的游戏（先确认授权范围）。
 
 ## 3. 前置与依赖
 

@@ -62,6 +62,13 @@ def _open_archive(root: Path, value: str) -> Iterator[tuple[zipfile.ZipFile, dic
     if relative.parts[0] == "ref":
         relative = Path(*relative.parts[1:])
     archive_path = _inside(root / "ref", relative)
+    with open_reference_zip(archive_path, relative) as opened:
+        yield opened
+
+
+@contextmanager
+def open_reference_zip(archive_path: Path, relative: Path) -> Iterator[tuple[zipfile.ZipFile, dict, dict[str, zipfile.ZipInfo]]]:
+    """打开调用方已授权的实际文件；参考资料取材和换皮交接共用目录表、大小与链接校验。"""
     if archive_path.suffix.lower() != ".zip" or not archive_path.is_file():
         raise ValueError("请提供 ref/ 内真实存在的 ZIP 文件")
     if archive_path.stat().st_size > MAX_ARCHIVE_BYTES:
@@ -77,7 +84,12 @@ def _open_archive(root: Path, value: str) -> Iterator[tuple[zipfile.ZipFile, dic
                 members = {}
                 total = 0
                 for info in entries:
-                    canonical = _relative(info.filename, directory=info.is_dir()).as_posix()
+                    try:
+                        canonical = _relative(info.filename, directory=info.is_dir()).as_posix()
+                    except ValueError:
+                        if any(part.startswith(".") and part not in {".", ".."} for part in info.filename.split("/")):
+                            raise ValueError("参考 ZIP 不接受 .htaccess 等隐藏条目；完整游戏原包请使用 get_project_upload_info 的工程上传入口。") from None
+                        raise
                     if canonical in members:
                         raise ValueError("参考 ZIP 包含重复或冲突的条目名称")
                     mode = info.external_attr >> 16

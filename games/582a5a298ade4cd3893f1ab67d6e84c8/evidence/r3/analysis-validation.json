@@ -1,0 +1,65 @@
+{
+  "attempt": 1,
+  "status": "PASS_STATIC_DELIVERY",
+  "command": "node scripts/validate-r3-analysis.mjs",
+  "node": "v22.23.3",
+  "validated_at": "2026-11-19T11:13:47.447Z",
+  "checks": [
+    {
+      "name": "R1/R2历史与研究输入SHA256保护",
+      "status": "PASS"
+    },
+    {
+      "name": "原JS未改；缺失不伪装完整通过",
+      "status": "PASS"
+    },
+    {
+      "name": "原archive清单与R2配置基线只读",
+      "status": "PASS"
+    },
+    {
+      "name": "4664项来源哈希/JSON Pointer/原值/owner/测试ID完整",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV逐列逐行与JSON完全一致（支持引号/内嵌换行）",
+      "status": "PASS"
+    },
+    {
+      "name": "三chance表消费者、权重归一化及非运行概率",
+      "status": "PASS"
+    },
+    {
+      "name": "11语言原字节archive哈希/260键/44占位符差异",
+      "status": "PASS"
+    },
+    {
+      "name": "12状态/9验收组/7动态parse分类完整；自然测试未运行",
+      "status": "PASS"
+    },
+    {
+      "name": "道路/经济关键原值与owner证据非官方替代",
+      "status": "PASS"
+    },
+    {
+      "name": "静态字符串派生逐字重建与原JS定位（不执行包内JS）",
+      "status": "PASS"
+    },
+    {
+      "name": "原文切片逐字核验与UTF16→原UTF8字节映射",
+      "status": "PASS"
+    },
+    {
+      "name": "非空交付与保留工作流历史前缀",
+      "status": "PASS"
+    }
+  ],
+  "baseline_files": 92,
+  "source_hashes": {
+    "reference-inputs/js/index.js": "2be56b23e5f6e7736658380220b010f822570782d6a413acc82d8e32e301ed35",
+    "reference-inputs/js/dependencies.bundle.js": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4"
+  },
+  "runtime": "BLOCKED_NOT_RUN",
+  "npm_build_test_check": "NOT_APPLICABLE：prototype纯分析，无游戏工程",
+  "scope": "原值/证据/历史保护与分析归档，非游戏浏览器/真机/广告验收"
+}

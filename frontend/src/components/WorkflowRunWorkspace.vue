@@ -228,6 +228,7 @@ const stageStatus = (id) =>
               :busy="busy"
               @answer="emit('answer', pendingRun.id, $event)"
             />
+            <p v-else-if="project.source_import?.engine_profile?.requires_editor_build">源工程已保存。通过 MCP 指定项目 {{ project.id }} 即可单独做美术或原型分析；全流程需要可用的 Web 构建。</p>
             <div v-else-if="pipeline?.status === 'draft'" class="run-start-choice">
               <label>
                 <input v-model="approved" type="checkbox" />

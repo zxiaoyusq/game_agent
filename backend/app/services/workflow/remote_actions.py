@@ -4,8 +4,8 @@ from app.services.workflow import engine, pipeline
 from app.services.workflow.submissions import describe_submission
 
 
-def _previous_operation(submission: dict) -> bool:
-    """同一客户端重试返回当前项目；换目标或参数必须使用新的请求标识。"""
+def find_operation(submission: dict) -> dict | None:
+    """按客户端和请求 ID 找到已保存的操作收据；新参数不能复用旧标识。"""
     # 这里只读取操作收据，不计算其他项目的实时预览或构建指纹。
     for path in (engine.STORE / "projects").glob("*.json"):
         project = engine.load("projects", path.stem)
@@ -14,8 +14,8 @@ def _previous_operation(submission: dict) -> bool:
                 continue
             if previous.get("sha256") != submission["sha256"]:
                 raise ValueError("request_id 已用于不同参数；请为新请求生成新的标识")
-            return True
-    return False
+            return previous
+    return None
 
 
 async def perform_project_action(project_id: str, operation: str, request_id: str, scope: str,
@@ -28,7 +28,7 @@ async def perform_project_action(project_id: str, operation: str, request_id: st
     submission = describe_submission(request_id, scope, {"operation": operation, "project_id": project_id, **parameters})
     with engine.LOCK:
         project = engine.load("projects", project_id)
-        if _previous_operation(submission):
+        if find_operation(submission):
             return engine.get_project(project_id)
         if operation == "start_pipeline":
             pipeline.start_pipeline(project_id)

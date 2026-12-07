@@ -1,5 +1,33 @@
 # 游戏研发 MCP 通用接入与使用说明
 
+## 1 分钟接入速查
+
+1. **从实际运行客户端的机器探测 HTTPS，不带凭据。** macOS / Linux 用下面的命令；Windows PowerShell 用 `curl.exe`，并把 `/dev/null` 换成 `NUL`。
+
+   ```bash
+   curl -q --noproxy '*' -sS --connect-timeout 6 --max-time 10 -o /dev/null -w '%{http_code}\n' -X POST https://pagent.ahagamecenter.com/mcp/
+   ```
+
+   预期 `401`，只说明请求到达需要认证的入口。超时或 `000` 表示未收到 HTTP 响应；域名模式端口认证成功也不能证明公网 HTTPS 可达。不要用 `GET /mcp/` 的 `405` 判断令牌。
+2. **登记或复用 `game_agent`（Streamable HTTP）。** 已配置的只核对地址和认证方式；首次使用 Codex CLI 时执行下列命令。最后一项是变量名，不是令牌值。
+
+   ```bash
+   codex mcp add game_agent --url https://pagent.ahagamecenter.com/mcp/ --bearer-token-env-var GAME_AGENT_MCP_TOKEN
+   ```
+
+   若终端已注入本人的 `GAME_AGENT_MCP_TOKEN`，从该终端启动 `codex`。若凭据在 `./env` 目录，且已装 `python-dotenv` 的 CLI，可用 `dotenv -f "./env/<本人获发的文件>" run -- codex` 启动；若 `./env` 本身是凭据文件，直接用它作 `-f` 参数。不必改名，不执行文件内容，也不要把令牌放进命令、日志或聊天。桌面端和其他客户端见[各客户端配置](#各客户端配置)。
+3. **刷新工具，只做只读验收。** 在客户端重连原 `game_agent` 并刷新工具列表；必要时从已注入变量的环境新开会话。Codex CLI 会话内用 `/mcp` 查看当前工具，不需要重启后端。告诉 Agent：「只调用 `game_agent` 的 `get_capabilities`，参数 `{}`，返回当前身份的权限就停。」拿到能力和权限才算该客户端接通；此次检查不建项目、不生成图片，不触发服务端模型或生图计费。
+
+接通后，按实际交付选择工具，不用下面的任务测试连接：
+
+| 同事要什么 | 用哪个工具 |
+| --- | --- |
+| [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份下载。 |
+| 给现有项目换皮，先看图 | 新任务用 `start_standalone_task` 提交换皮要求；已有运行就复用 `run_id`。`get_run_events` 出现 `image_generated` 后，用 `list_artifacts` 下载预览，不代表工程已回写或验收。 |
+| [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
+
+## 给接收本说明的 Agent
+
 本文适用于 **Windows、macOS、Linux** 上支持远程 MCP 的 Agent 客户端，包括 Codex、Claude Code、
 Cursor、VS Code 的相应 Agent 模式，以及使用 MCP SDK 开发的自建 Agent。
 文件名 `MCP_MAC_CODEX.md` 为兼容旧链接保留，内容已不限定 Mac 或 Codex；可以整份转交给其他 Agent。
@@ -8,11 +36,11 @@ Cursor、VS Code 的相应 Agent 模式，以及使用 MCP SDK 开发的自建 A
 调用方无需提供自己的模型 Key，也不需要在本机配置模型密钥。不要向用户索要模型 API Key。**
 连接服务所需的 **MCP Token** 由管理员提供，与模型 API Key 是两种不同凭据。
 
-## 给接收本说明的 Agent
-
 用户要求接入时，请识别当前操作系统、客户端、版本和实际执行主机，完成配置及只读验证。
 保留已有模型、项目与其他 MCP 配置，仅添加或更新 `game_agent`；不修改全局审批策略。
 不要为了验证连接自动创建项目、启动研发任务或调用付费模型。
+
+> **已有工程开发**：仅在用户明确要求“基于上传工程来开发”时，使用专用 ZIP 上传入口（最大 500 MB）。详见 [工程导入、网页操作与 MCP 完整流程](PROJECT_IMPORT.md)。普通参考资料入口保持原限制。
 
 统一连接参数如下，**配置文件格式按客户端选择，不能直接跨客户端复制**：
 
@@ -40,7 +68,7 @@ GAME_AGENT_MCP_TOKEN=管理员提供的真实MCP令牌
 GAME_AGENT_MCP_URL=https://pagent.ahagamecenter.com/mcp/
 ```
 
-示例中文不是可用令牌。已有 `mac-codex.env` 也可继续使用，文件名不限制客户端或操作系统；
+示例中文不是可用令牌。已有本人凭据可在原位置使用，文件名不限制客户端或操作系统；
 更换客户端不会要求更换模型 API Key。不同使用者由管理员分配各自 MCP 身份及项目权限。
 
 以下是本文建议的凭据位置，**不是客户端自动读取的标准目录**：
@@ -85,11 +113,7 @@ startup_timeout_sec = 30
 tool_timeout_sec = 60
 ```
 
-也可通过 CLI 登记；以下单行命令不含真实令牌，在 bash、zsh、PowerShell 中都不需要改换行符：
-
-```text
-codex mcp add game_agent --url https://pagent.ahagamecenter.com/mcp/ --bearer-token-env-var GAME_AGENT_MCP_TOKEN
-```
+等价的 CLI 登记命令见[1 分钟接入速查](#1-分钟接入速查)。
 
 桌面进程不便注入环境变量时，可将 `bearer_token_env_var` 替换为：
 
@@ -98,7 +122,7 @@ http_headers = { Authorization = "Bearer <本地程序从凭据文件填入的�
 ```
 
 静态 `http_headers` 不展开 `${变量名}`。固定 Bearer 接入不使用 `codex mcp login`。
-配置字段参考 [OpenAI 官方 MCP 文档](https://learn.chatgpt.com/docs/extend/mcp)，并以本机 `codex mcp add --help` 核对版本支持。
+配置字段和会话内的 `/mcp` 见 [OpenAI 官方 MCP 文档](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)，登记参数可用本机 `codex mcp add --help` 核对。
 
 ### Claude Code
 
@@ -189,6 +213,7 @@ import json
 import shlex
 import sys
 from pathlib import Path
+import httpx2
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 
@@ -205,7 +230,8 @@ async def main():
     token = values.get("GAME_AGENT_MCP_TOKEN", "")
     if url != "https://pagent.ahagamecenter.com/mcp" or not token:
         raise ValueError("请检查凭据文件中的 MCP 地址与令牌")
-    transport = StreamableHttpTransport(url + "/", headers={"Authorization": "Bearer " + token})
+    transport = StreamableHttpTransport(url + "/", headers={"Authorization": "Bearer " + token},
+        httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(trust_env=False, **kwargs))
     async with Client(transport) as client:
         tools = await client.list_tools()
         capabilities = await client.call_tool("get_capabilities", {
@@ -236,13 +262,13 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 ## 验证接入成功
 
 通过目标 Agent 的 MCP 管理界面重新连接或重新加载配置，必要时开启新会话；
-不要强制终止用户其他任务。使用其已加载的工具完成以下只读验证：
+不要强制终止用户其他任务。最小验收只需发现工具并调用 `get_capabilities`；项目和技能列表按需检查：
 
 1. 完成 MCP 初始化及 `tools/list`。检查 `get_capabilities`、`list_templates`、`get_template`、
    `start_pipeline`、`get_run`、`get_pending_questions`、`answer_questions`、`get_reference_upload_info` 等工具。
 2. 调用 `get_capabilities`，检查阶段、框架、项目权限和 `can_create_projects`；
    选择 `model_provider:"api-key"`、`model_id:"gpt-6.1-sol"` 只检查服务器配置，不发起付费推理。
-3. 调用 `list_projects`，确认得到结构化项目列表。空列表也可以表示接入成功，不要为测试创建项目。
+3. 需要核对可见项目时调用 `list_projects`。空列表也可以表示接入成功，不要为测试创建项目。
 4. 按需 `list_skills`；技能在服务器执行，不需要在调用方再安装一套。
 
 工具名称可能带客户端自己的服务前缀，以实际发现的名称和 Schema 为准；不按固定工具数量判断成功。
@@ -272,6 +298,7 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `list_templates` / `get_template` | 后者 `template_id` | 获取全流程模板列表／完整内容 |
 | `list_references` | 无 | 用可选 `query` 查询服务器参考资料，取得引用路径 |
 | `get_reference_upload_info` | 无 | 获得本机文件上传地址和限制 |
+| `get_project_upload_info` | 可选 `sha256` | 查询已有工程 ZIP 回执；正式工作台同时返回可用系统浏览器打开的 `browser_upload_url` |
 | `list_skills` | 无 | 获取远程 Skill 路径、摘要、版本哈希 |
 | `list_projects` / `get_project` | 后者 `project_id` | 授权项目，计划摘要、全流程状态与发布结果 |
 | `create_project` | `request_id`、`name` | 保存需求、引用、模型配置及可选完整 `production_plan` |
@@ -282,9 +309,11 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `answer_questions` | `run_id`、`answers`、`request_id` | 将答案交给原 DeepAgents 继续执行 |
 | `cancel_pipeline` / `resume_pipeline` | `project_id`、`request_id` | 取消或恢复整个流程 |
 | `list_artifacts` / `read_artifact` | `run_id`；后者还有 `artifact_id` | 读取产物、哈希和认证下载地址 |
+| `start_image_job` / `get_image_job` | `request_id`、`prompt`；查询用 `job_id` | 直接生成或编辑一张图，不改工程；完成后领取 PNG |
 | `publish_project` | `project_id`、`slug`、`request_id` | 将验收通过的构建发布到独立网页路径 |
 | `preview_skill_selection` | `project_id`、`stage` | 只读预览建议技能和能力限制 |
-| `start_stage` | `project_id`、`stage`、`request_id` | 兼容手动单阶段执行 |
+| `start_standalone_task` | `project_id`、`prompt`、`request_id` | 用户用自然语言交代一项工作，平台自动选择阶段和 Skill |
+| `start_stage` | `project_id`、`stage`、`request_id`，可选 `execution_mode` | 在工程副本中独立执行一个环节，或在正式流程中手动推进 |
 | `confirm_stage` | `project_id`、`stage`、`run_id`、`request_id` | 确认当前手动阶段产物；可选 `note` |
 | `cancel_run` / `resume_run` | `run_id`；恢复还有 `request_id` | 兼容手动运行的取消／恢复 |
 
@@ -372,22 +401,29 @@ model_provider, model_id, production_plan
 向其返回的 `/mcp/references/upload` 发出携带相同 Bearer 的 HTTP POST：
 `filename` 与 `request_id` 放查询参数，正文是原始文件字节，不是 JSON 或 multipart。
 当前 ZIP 上限 64 MiB，UTF-8 文本 2 MiB，PNG/JPEG/WebP/GIF 图片 10 MiB，
-每客户端已提交文件合计 256 MiB；具体后缀及限制以该工具返回值为准。
+每个客户端的参考资料和工程 ZIP 分别有 10 GiB 累计额度。各上传信息接口的 `max_client_bytes` 给出该类额度，`max_bytes` 给出单文件上限。
 
-下面 Python 示例可在三种操作系统执行，只打印上传结果。保存为 `upload_game_reference.py`，
-依次传入本机文件路径和凭据文件路径；修改上传标识为当前任务值，并核对大小限制。重新发送同一文件时保留相同标识；
-改变文件内容或文件名时使用新标识。
+MCP 工具和本机上传脚本可能使用不同的网络出口。遇到 HTTPS 握手重置时，在同一台电脑打开[浏览器上传页](https://pagent.ahagamecenter.com/tools/game-upload/index.html)，选择文件用途并点击「只检查连接」。显示 Bearer 认证响应后，在页面输入已配置的 MCP Token、选择文件并上传。工程 ZIP 的回执含 `upload_id`，参考资料的回执含 `reference_path`。依据已有任务决定后续操作。使用相同文件重试时沿用原 `request_id`。
+
+可用浏览器访问[健康检查](https://pagent.ahagamecenter.com/api/health)。外部浏览器和桌面客户端需要在本机将工厂域名设为直连；服务器不能替它们更改网络设置。记录客户端时间、时区和具体错误，以便与 HTTPS 入口日志核对。HTTP 401 或 403 表示 TLS 握手已经成功。
+
+**检查使用 curl 的自动任务**：下载最新的[工厂 curl 工具](https://pagent.ahagamecenter.com/tools/game-upload/factory_curl.py)，在报错的终端运行 `python factory_curl.py`（也可用 `py -3` 或 `python3`）。默认发送空 POST 核对 401 认证响应。所有平台均只直连，不读取 curlrc，不回退到系统代理，保留证书验证。提交工程可追加 `--zip "<原 ZIP 路径>" --request-id "<原上传标识>"`；凭据从 `GAME_AGENT_MCP_TOKEN` 读取，成功后核对文件回执。
+
+下面的 Python 示例只直连并校验证书。保存为 `upload_game_reference.py`，依次传入本机文件路径、凭据文件路径和本次上传标识。第四个参数默认是 `reference`，传 `project` 可上传原工程 ZIP。
 
 ```python
-import http.client
 import json
+from urllib.error import HTTPError
+from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 import shlex
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
 
 source = Path(sys.argv[1]).expanduser()
-request_id = "upload-board-001"
+request_id = sys.argv[3]
+kind = sys.argv[4] if len(sys.argv) > 4 else "reference"
+endpoint = {"project": "projects/upload", "reference": "references/upload"}[kind]
 credential = Path(sys.argv[2]).expanduser()
 
 # 仅解析凭据赋值，不执行文件中的 shell 内容，也不打印原文。
@@ -406,33 +442,35 @@ token = values.get("GAME_AGENT_MCP_TOKEN", "")
 if not token or not source.is_file():
     raise ValueError("缺少有效令牌或待上传文件")
 
-# HTTPSConnection 不自动跟随重定向，凭据只发送给上面确认的主机。
-connection = http.client.HTTPSConnection("pagent.ahagamecenter.com", timeout=180)
+# 禁用代理并拒绝重定向，使令牌与文件仅发送到已校验的服务地址。
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 query = urlencode({"filename": source.name, "request_id": request_id})
+opener = build_opener(ProxyHandler({}), NoRedirect())
 with source.open("rb") as body:
-    connection.request("POST", "/mcp/references/upload?" + query, body=body, headers={
-        "Authorization": "Bearer " + token,
-        "Content-Type": "application/octet-stream",
-        "Content-Length": str(source.stat().st_size),
-    })
-response = connection.getresponse()
-content = response.read()
-connection.close()
-if response.status != 200:
-    raise RuntimeError(f"上传失败，HTTP {response.status}；检查服务或代理限制")
-print(json.dumps(json.loads(content), ensure_ascii=False, indent=2))
+    req = Request(f"{expected}/{endpoint}?{query}", data=body, method="POST",
+                  headers={"Content-Type": "application/octet-stream",
+                           "Content-Length": str(source.stat().st_size)})
+    req.add_unredirected_header("Authorization", "Bearer " + token)
+    try:
+        with opener.open(req, timeout=900) as response:
+            print(json.dumps(json.load(response), ensure_ascii=False, indent=2))
+    except HTTPError as error:
+        raise SystemExit(f"服务返回 HTTP {error.code}，请保留上传标识并核对响应。")
 ```
 
 macOS/Linux 调用示例：
 
 ```bash
-python3 upload_game_reference.py "$HOME/Downloads/棋盘参考.png" "$HOME/.config/game-agent/client.env"
+python3 upload_game_reference.py "$HOME/Downloads/棋盘参考.png" "$HOME/.config/game-agent/client.env" upload-board-001
 ```
 
 Windows PowerShell 调用示例：
 
 ```powershell
-py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$env:APPDATA\game-agent\client.env"
+py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$env:APPDATA\game-agent\client.env" upload-board-001
 ```
 
 上传结果中的 `reference_path` 放入 `create_project.references` 数组，多文件分别上传。
@@ -553,20 +591,29 @@ value.options         可选答案（可能为空）
 等待回答则用 `answer_questions`。断线、关闭调用方客户端 或关闭外层任务不会自动停止服务端执行。
 恢复保留原模型来源和检查点，客户端不要创建替代运行掩盖失败。
 
-### 按需执行：指定阶段与 Skill
+### 用自然语言执行独立任务
 
-用户只需某一阶段时，创建或读取未被全流程占用的项目，再调用 `start_stage`。
-必填 `project_id`、`stage`、`request_id`；可传 `prompt`、`skill_mode`、`skill_paths`、
-`excluded_skill_paths`，以及显式模型选择。省略模型字段时继承项目设置。
+同事可以直接说“这个项目只换皮，保留原玩法和动画”。已接入的 Codex 或其他 MCP 客户端优先使用 `start_standalone_task`，从当前对话或 `list_projects` 找到项目，自行生成请求标识，并传入用户的需求原文。多个项目均符合时才询问用户指哪个。新项目先通过 `create_project` 建立工作区，开发本地原工程时先导入 ZIP。
 
-待答问题仍通过 `answer_questions` 处理。到 `awaiting_confirmation` 后读取产物，
-按用户已有授权调用 `confirm_stage(project_id,stage,run_id,request_id,note)`；
-它确认当前这一次运行并验证证据。下游启动前所有上游须已确认，重跑上游会使下游确认失效。
-手动运行用 `cancel_run` / `resume_run` 取消和恢复，不要与全流程启停混用。
+```json
+{
+  "project_id": "<已有项目 ID>",
+  "request_id": "sugarcane-art-01",
+  "prompt": "这个项目只换皮，保留原玩法和动画。"
+}
+```
 
-先用 `list_skills` 获取真实路径，再用 `preview_skill_selection` 查看适用性。`skill_mode:"manual"`
-只使用显式 `skill_paths`；`auto` 表示自动选择并允许补充或排除。当前没有脱离项目阶段的通用
-`run_task` / `run_skill` 工具，选择 Skill 不会自动接入其需要的外部执行器。
+同一入口支持全部四个独立阶段。“给前三关出一份数值设计稿”进入策划，“替换贴图并保留动画”进入美术，“新增暂停和继续按钮”进入开发，“验证换皮后动画是否掉帧”进入测试。服务端按本次交付目标选择阶段与已安装的 Skill，分派和执行均继承项目模型配置。可用目录见 `get_capabilities().standalone_tasks`。
+
+对于已导入的静态原包，可说“只在工厂浏览器试玩原包，分别打开外壳和内层游戏页，保留游戏文件，只给我报告”。返回 `runtime_only=true` 表示使用平台浏览器取证，原包无需自带 Node 测试或验收脚本。复测刷新存档时要求在同一浏览器会话中操作、刷新并对照结果。完整工程 ZIP 走工程上传入口，可保留原包中的 `.htaccess`。
+
+收到 `routing` 时，客户端按 `poll_after_seconds` 用相同标识、原文和参数自动重试。收到 `started=true` 时，用 `stage`、`routing_reason`、`skill_paths` 告诉用户实际选了什么。收到 `needs_clarification` 时转述返回的问题，补充后用新标识提交完整需求。`requires_pipeline` 表示需求涉及完整流程或实际发布，交由相应入口承接。`routing_failed` 附带失败原因，处理后用新标识重新分派。
+
+服务端为每次独立运行复制当前源码和美术，支持原项目正在运行或旧验收未通过。复制期间若输入发生变化，`resume_run` 可重试取一致副本。
+以返回的 `id` 调用 `get_run`；遇到 `awaiting_input` 用 `answer_questions` 补充。美术图片生成后即可通过 `list_artifacts` 领取预览，不必等阶段完成；最终产物按原流程获取。
+对已导入的 ZIP 工程，独立美术、编码和常规测试还交付 `releases/modified-project.zip` 和 `evidence/import-changes.json`。只读试玩交付报告。需要合入原项目时使用改后的工程 ZIP。独立任务可用 `cancel_run`、`resume_run` 控制。
+
+调用方需要精确指定阶段或手选 Skill 时可使用 `start_stage` 加 `execution_mode="standalone"`。正式生产使用 `start_pipeline`，手动推进正式阶段使用 `start_stage` 的默认模式。正式手动阶段达到 `awaiting_confirmation` 后核对产物并调用 `confirm_stage`。
 
 ## 重试规则
 

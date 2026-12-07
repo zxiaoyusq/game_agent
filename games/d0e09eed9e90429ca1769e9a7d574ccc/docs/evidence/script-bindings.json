@@ -1,0 +1,2109 @@
+[
+  {
+    "scope": "scene",
+    "entity": "b47d21a5-715b-4595-816d-db8e98bae57e",
+    "node": "Root",
+    "script": "adsManager",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "b47d21a5-715b-4595-816d-db8e98bae57e",
+    "node": "Root",
+    "script": "gameManager",
+    "enabled": true,
+    "attributes": {
+      "money_counter": "2ddb725b-7fe3-4f35-b4d6-640d6b369d7f",
+      "levels": [
+        239846430,
+        239846431,
+        239846432,
+        239846433,
+        239846310,
+        239846320,
+        239846382,
+        239846378
+      ],
+      "current_level": null,
+      "crops": [
+        {
+          "model": 239846443,
+          "icon": 239846325,
+          "crop_name": "Wheat",
+          "crop_price": 0,
+          "duration": 0,
+          "bar_color": [
+            0.9176470588235294,
+            0.9058823529411765,
+            0.6
+          ]
+        },
+        {
+          "model": 239846418,
+          "icon": 239846410,
+          "crop_name": "Beet",
+          "crop_price": 10,
+          "duration": 0,
+          "bar_color": [
+            1,
+            0.49411764705882355,
+            0.8941176470588236
+          ]
+        },
+        {
+          "model": 239846419,
+          "icon": 239846408,
+          "crop_name": "Cauliflower",
+          "crop_price": 20,
+          "duration": 0,
+          "bar_color": [
+            0.592156862745098,
+            0.8941176470588236,
+            0.8431372549019608
+          ]
+        },
+        {
+          "model": 239846437,
+          "icon": 239846409,
+          "crop_name": "Corn",
+          "crop_price": 30,
+          "duration": 0,
+          "bar_color": [
+            1,
+            0.7098039215686275,
+            0
+          ]
+        },
+        {
+          "model": 239846417,
+          "icon": 239846362,
+          "crop_name": "Daisy",
+          "crop_price": 40,
+          "duration": 0,
+          "bar_color": [
+            0.22745098039215686,
+            1,
+            1
+          ]
+        },
+        {
+          "model": 239846440,
+          "icon": 239846407,
+          "crop_name": "Eggplant",
+          "crop_price": 50,
+          "duration": 0,
+          "bar_color": [
+            0.7215686274509804,
+            0.7098039215686275,
+            1
+          ]
+        },
+        {
+          "model": 239846438,
+          "icon": 239846361,
+          "crop_name": "Lavander",
+          "crop_price": 60,
+          "duration": 0,
+          "bar_color": [
+            0.8823529411764706,
+            0.4627450980392157,
+            0.9921568627450981
+          ]
+        },
+        {
+          "model": 239846421,
+          "icon": 239846401,
+          "crop_name": "Lettuce",
+          "crop_price": 70,
+          "duration": 0,
+          "bar_color": [
+            0.3686274509803922,
+            0.984313725490196,
+            0.30980392156862746
+          ]
+        },
+        {
+          "model": 239846420,
+          "icon": 239846366,
+          "crop_name": "Pumpkin",
+          "crop_price": 80,
+          "duration": 0,
+          "bar_color": [
+            0.8117647058823529,
+            0.4980392156862745,
+            0.1803921568627451
+          ]
+        },
+        {
+          "model": 239846416,
+          "icon": 239846406,
+          "crop_name": "Soy",
+          "crop_price": 90,
+          "duration": 0,
+          "bar_color": [
+            0.27450980392156865,
+            0.5607843137254902,
+            0.10588235294117647
+          ]
+        },
+        {
+          "model": 239846422,
+          "icon": 239846400,
+          "crop_name": "Sunflower",
+          "crop_price": 100,
+          "duration": 0,
+          "bar_color": [
+            1,
+            0.792156862745098,
+            0
+          ]
+        }
+      ],
+      "rarity": [
+        {
+          "rarity_name": "Common",
+          "stars": 1,
+          "rarity_color": [
+            0.6039215686274509,
+            0.6039215686274509,
+            0.6039215686274509
+          ]
+        },
+        {
+          "rarity_name": "Uncommon",
+          "stars": 2,
+          "rarity_color": [
+            0.16470588235294117,
+            0.5490196078431373,
+            0.06274509803921569
+          ]
+        },
+        {
+          "rarity_name": "Rare",
+          "stars": 2,
+          "rarity_color": [
+            0.11372549019607843,
+            0.17647058823529413,
+            0.8274509803921568
+          ]
+        },
+        {
+          "rarity_name": "Epic",
+          "stars": 3,
+          "rarity_color": [
+            0.8470588235294118,
+            0.38823529411764707,
+            0
+          ]
+        },
+        {
+          "rarity_name": "Legendary",
+          "stars": 4,
+          "rarity_color": [
+            0.12156862745098039,
+            0.7215686274509804,
+            0.803921568627451
+          ]
+        },
+        {
+          "rarity_name": "Mythic",
+          "stars": 5,
+          "rarity_color": [
+            0.7843137254901961,
+            0.03137254901960784,
+            0.2823529411764706
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "b47d21a5-715b-4595-816d-db8e98bae57e",
+    "node": "Root",
+    "script": "controls",
+    "enabled": true,
+    "attributes": {
+      "button_left": "1bf556c7-7d89-425f-9588-046ab9a6fb25",
+      "button_right": "5507e35b-cbac-4639-bbd6-982e2f492d01",
+      "button_up": "2a5aab28-88bc-44ac-9085-e3a52b351588",
+      "button_down": "24a5ff91-9787-40ad-b0e5-1e0d80be6f9f",
+      "button_left_l": "8ecd1e85-3292-4de3-bf54-7b728e9fb279",
+      "button_right_l": "e61a0a09-0000-4b56-a757-23d33908e40c",
+      "button_up_l": "5bdb0960-e225-494d-bc42-b3c68782842d",
+      "button_down_l": "6e09f656-6b4f-41c4-b97b-fe1525774470",
+      "screen_portrait": "f9c28bd9-cdd7-46af-8d10-9e4cd31b88ac",
+      "screen_landscape": "f3991b68-e172-4b5f-8d4f-b0c74549c0d8"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "b47d21a5-715b-4595-816d-db8e98bae57e",
+    "node": "Root",
+    "script": "soundManager",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "61bef2cf-d3b7-4c35-a4fc-d8549ebbbc5a",
+    "node": "Camera",
+    "script": "cameraMovement",
+    "enabled": true,
+    "attributes": {
+      "target_focus": "860260fb-48b5-40e4-854a-2d620ea2a709",
+      "target_position": "a7046c4a-61fb-4be9-828c-f715a19c6121",
+      "target_position2": "72d9d7b0-99d4-4017-a027-87caed7e106e"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "61bef2cf-d3b7-4c35-a4fc-d8549ebbbc5a",
+    "node": "Camera",
+    "script": "fovAspectRatio",
+    "enabled": true,
+    "attributes": {
+      "fov_landscape": 90,
+      "fov_portrait": 110
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "55d5875b-dc65-4988-933a-694262835ddf",
+    "node": "car",
+    "script": "carMovement",
+    "enabled": true,
+    "attributes": {
+      "speed": 8,
+      "turnSpeed": 40,
+      "acceleration": 5,
+      "wheel_left": "daf61adb-9684-4a3d-8dfe-f8a77a9dd5ef",
+      "wheel_right": "cbb42e5f-d80c-4e36-8bee-c84b103ee1c6",
+      "skins": [
+        {
+          "body": "b34deeb2-02e5-47c2-99ab-4dfa3c549cda",
+          "cutter_side_a": "4f3b333d-713b-4c17-a6f4-620dcbde9aaa",
+          "cutter_side_b": "f5eac6e3-d914-4fba-b41c-4a3f1958f00a",
+          "cutter_segment": 239846350
+        },
+        {
+          "body": "13db6024-ce15-4d66-b73e-11e928d74916",
+          "cutter_side_a": "b442b54c-ba7e-42b2-abf3-5155ea0a2903",
+          "cutter_side_b": "f3cdde79-bfdb-4a3a-bdaa-8058630246c6",
+          "cutter_segment": 239846368
+        },
+        {
+          "body": "7f61e827-f043-45e0-b59d-1896599d5164",
+          "cutter_side_a": "639ced58-4a01-44f6-8dd7-b0819fc35aee",
+          "cutter_side_b": "20f9e004-0994-4c31-9f72-90db5ffb96e2",
+          "cutter_segment": 239846383
+        },
+        {
+          "body": "7977bce3-c9be-4803-9b0a-80e5b32b8ac7",
+          "cutter_side_a": "1aec536f-b8ab-418b-93d1-2b5a5cb64770",
+          "cutter_side_b": "02cf2104-bff8-421b-b691-bf9f5335bb37",
+          "cutter_segment": 239846373
+        }
+      ],
+      "cutter_entity": "90a8285b-63fc-473e-836a-3c346db80893"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "55d5875b-dc65-4988-933a-694262835ddf",
+    "node": "car",
+    "script": "trunk",
+    "enabled": true,
+    "attributes": {
+      "bar": [
+        "f6511ed9-f5ff-4e50-b3dc-c68ca4534ff3",
+        "df0316c5-b422-4942-8ed3-5df626d49e83",
+        "a2870912-bc6f-4b70-83d0-11ab4835d905",
+        "fc72ab73-5154-440f-8076-1bce5b20e08b",
+        "bd3ee353-377c-46e6-ac90-efdae702d76a",
+        "8dcb878b-2adf-459d-bb96-e5a6881cfe44",
+        "1452890a-d023-4ad0-9698-8ab091da4cbc",
+        "5a5d2fde-c9c7-43be-9b21-ef2a9c6e590c",
+        "b743d64e-8b71-4062-89ba-018b2e70e2b0",
+        "fba6e3c5-1a0f-4108-a01a-9cf001edbfd1",
+        "e3271687-5482-4fac-9f3c-ac30344cc73d"
+      ],
+      "text_entity": "94298430-c7e1-4287-985e-15eef0e76287",
+      "pile": "ad787749-e003-475a-bfea-8d366fc8f150",
+      "cutter": "90a8285b-63fc-473e-836a-3c346db80893"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "90a8285b-63fc-473e-836a-3c346db80893",
+    "node": "cutter",
+    "script": "cutter",
+    "enabled": true,
+    "attributes": {
+      "side_left": "17280308-55cf-4255-8b6e-eaba97bd4c96",
+      "side_right": "b65406e0-6fbd-495d-8768-0952cf878f37",
+      "segment": 239846350,
+      "sub_cont": "4b505a18-aa70-4e4e-a2c2-da45071e7746",
+      "car": "55d5875b-dc65-4988-933a-694262835ddf"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "9cce8034-6b64-4b01-9fcf-2d01d9e3130a",
+    "node": "sell_area",
+    "script": "barn",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "8bc69b3f-e207-4e26-b199-21d2b9692a61",
+    "node": "Button",
+    "script": "muteButton",
+    "enabled": true,
+    "attributes": {
+      "on_icon": 239846337,
+      "off_icon": 239846336,
+      "icon_entity": "1a5780b5-f7e5-454f-9cb2-311814215027",
+      "text": "d5f4938c-6f09-46a5-ac3a-deee6ae34059"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "609a3424-6b40-49ce-a5f7-c0aecdbb35f0",
+    "node": "Button",
+    "script": "changeCamera",
+    "enabled": true,
+    "attributes": {
+      "camera_entity": "61bef2cf-d3b7-4c35-a4fc-d8549ebbbc5a",
+      "text": "223ad9a9-b1a3-4613-a536-424951d08c47"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "d5dc4c0d-7916-41ee-8bf1-f72e0a126db5",
+    "node": "UpgradeScreen",
+    "script": "upgradeScreen",
+    "enabled": true,
+    "attributes": {
+      "cont": "215d08e6-5369-40f0-9793-1d32f553d3a0",
+      "close_button": "419470fe-20c8-4c3b-b23a-1d7903246438",
+      "spread_button": "bf4f71a7-fd2c-4f57-82e2-bcbe477adc35",
+      "capacity_button": "93222517-4619-42ee-9422-ec55346bbc88",
+      "speed_button": "1ba583b4-d490-415f-9e90-316a8b117b2d",
+      "spread_text": "834e9a18-f336-49ce-8195-1621be3d75b3",
+      "capacity_text": "6b41c7aa-8326-4d82-86a9-fb6a65cbf71a",
+      "speed_text": "29c123cf-dc82-469c-b823-a84f4ae135a2",
+      "spread_button_yellow": "b2488cf3-97ac-459e-80e0-ed2833fa24c3",
+      "capacity_button_yellow": "8f94ae5c-1a79-4fb2-b451-2f5fa5ceca2a",
+      "speed_button_yellow": "307e7b3b-33ed-4a4c-b44a-9b502504611e",
+      "spread_lvl_text": "6f67f49f-7202-4f4f-97c7-4227807ab927",
+      "capacity_lvl_text": "06b3008d-723e-40ea-9f7e-a01143aa9051",
+      "speed_lvl_text": "dad3ba82-6b03-42c6-ab60-0a53ca7bd8f0",
+      "spread_ad_button": "a45e0c86-3ad0-4437-ab04-60bc2986fb40",
+      "capacity_ad_button": "23801fb3-2547-4f31-8637-4373a783957f",
+      "speed_ad_button": "e56e5183-a365-4f9b-9f62-91c1fe3bbda9",
+      "skin_01_button": "c42a9730-2516-4983-b40b-cac35da229b1",
+      "skin_02_button": "d287f7d8-8fbc-481b-a4ce-82ec1c08cf2c",
+      "skin_03_button": "f8984e50-14de-4e7c-8872-91bc98aca5bc",
+      "skin_04_button": "e2224bfa-6576-445b-bd23-8d1416446ff3",
+      "skin_02_ad_button": "b4b73be1-a6ed-44cc-b614-021940101a5e",
+      "skin_03_ad_button": "7a7db46c-8244-4368-a51d-9c483c7c9d4b",
+      "skin_04_ad_button": "d1830e4a-e8d1-48a7-8f7c-7904e8c54bc0",
+      "reset_progress_button": "904e9a21-2b62-4e3f-ab18-d54c457f49a0",
+      "reset_progress_popup": "c6306407-7f60-4a61-b2e1-257423559d79",
+      "button_yes": "ddcc2c98-37d4-4d8f-b09f-e5cbb680635f",
+      "button_no": "b4d5512d-d7ff-4eec-91f7-9ec7c296723b",
+      "close_pop_up_button": "30821029-2829-453f-82d9-a419b7a723c2",
+      "selected_01": "290b709a-aa82-40c3-b0b1-83bc8d1123b0",
+      "selected_02": "0670a36a-5af1-4f59-a74d-e9a473b1e5ee",
+      "selected_03": "62cf5f4a-10fe-405a-a5a8-a308487c5ef9",
+      "selected_04": "6cf57f71-2ab0-4205-bc54-3f2137c154e9"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "150b34f1-3b35-414f-ad7a-04a2b40484d8",
+    "node": "upgrade_area",
+    "script": "upgradeArea",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "237fcd3a-cfb5-4cd8-94d2-94c19860828e",
+    "node": "arrow",
+    "script": "avixSine",
+    "enabled": true,
+    "attributes": {
+      "unscaled_update": false,
+      "sineScale": {
+        "enabled": false,
+        "wave": "sine",
+        "vector": [
+          0,
+          0,
+          0
+        ],
+        "vectorRandom": [
+          0,
+          0,
+          0
+        ],
+        "period": 4,
+        "periodRandom": 0,
+        "periodOffset": 0,
+        "periodOffsetRandom": 0,
+        "magnitude": 1,
+        "magnitudeRandom": 0
+      },
+      "sinePosition": {
+        "enabled": true,
+        "wave": "sine",
+        "vector": [
+          0,
+          1.2,
+          0
+        ],
+        "vectorRandom": [
+          0,
+          0,
+          0
+        ],
+        "period": 3.5,
+        "periodRandom": 0,
+        "periodOffset": 0,
+        "periodOffsetRandom": 0,
+        "magnitude": 1,
+        "magnitudeRandom": 0
+      },
+      "sineAngle": {
+        "enabled": false,
+        "wave": "sine",
+        "vector": [
+          0,
+          0,
+          0
+        ],
+        "vectorRandom": [
+          0,
+          0,
+          0
+        ],
+        "period": 4,
+        "periodRandom": 0,
+        "periodOffset": 0,
+        "periodOffsetRandom": 0,
+        "magnitude": 1,
+        "magnitudeRandom": 0
+      }
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "4b327889-7fb6-470d-bec3-15a9725544d6",
+    "node": "arrowCont",
+    "script": "arrow",
+    "enabled": true,
+    "attributes": {
+      "target": "9cce8034-6b64-4b01-9fcf-2d01d9e3130a",
+      "my_arrow": "475f56ed-049b-4c69-b16f-cdb43fa4e0a8",
+      "sell_area": "9cce8034-6b64-4b01-9fcf-2d01d9e3130a",
+      "upgrade_area": "150b34f1-3b35-414f-ad7a-04a2b40484d8"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "edeb9b14-a85c-44b3-afe0-f33d1ef6c611",
+    "node": "job_complete",
+    "script": "completeMessage",
+    "enabled": true,
+    "attributes": {
+      "text_entity": "531e4e93-3afc-4eef-b07f-8d5e8ad4840e"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "93812c37-b922-4d26-879a-0af9d325c05d",
+    "node": "Fade",
+    "script": "fade",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "a2651856-8071-461c-b9df-5dea15154891",
+    "node": "plot",
+    "script": "plotField",
+    "enabled": true,
+    "attributes": {
+      "harvest_prefab": 239866809,
+      "first": false,
+      "cells_X": 80,
+      "cells_Z": 75,
+      "plot_index": 0
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "19be65ab-bfd2-4ee7-8899-c0cbc051b5dc",
+    "node": "ShopScreen",
+    "script": "shopScreen",
+    "enabled": true,
+    "attributes": {
+      "cont": "4722c6c7-4a0c-4409-a174-5cc4687b98db",
+      "close_button": "ae1ac0a8-89f0-4e0f-a385-bb50f657494c",
+      "seed_entry_cont": "a919c71a-6061-428e-9446-51875b47450a",
+      "seed_shop_entry_prefab": 239848372,
+      "on_button_color": [
+        1,
+        0.9490196078431372,
+        0.3607843137254902
+      ],
+      "off_button_color": [
+        0.3411764705882353,
+        0.3215686274509804,
+        0.12549019607843137
+      ]
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "a919c71a-6061-428e-9446-51875b47450a",
+    "node": "Content",
+    "script": "scrollVerticalAreaFitter",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "b6e1f881-6971-409f-98a2-b3764fa1524e",
+    "node": "Add Entry Button",
+    "script": "addEntryButton",
+    "enabled": true,
+    "attributes": {
+      "scrollControllerEntity": "f4f7d11a-9789-4e4e-a618-12d52332ab7c"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "34e8e97f-d1d4-423d-92c5-f4fe95dfb74a",
+    "node": "PlantScreen",
+    "script": "plantScreen",
+    "enabled": true,
+    "attributes": {
+      "cont": "8253ecea-a1c2-46f5-923f-b034594541ac",
+      "close_button": "de3f6fcc-ff7a-4cf6-9f99-6f7b5cc565f9",
+      "seed_entry_cont": "91b136e0-7811-4aae-ab1f-faa0273a1e3c",
+      "seed_entry_prefab": 239858819,
+      "scroll_vertical": "91b136e0-7811-4aae-ab1f-faa0273a1e3c",
+      "cont_landscape": "f864faaf-3eb0-418c-9193-7d5c0bb6a424",
+      "seed_entry_cont_landscape": "9b5b0ea5-ae10-4310-b68b-5abf364c21d1",
+      "close_button_landscape": "bde7e77b-5853-4003-915d-4964a604d81e",
+      "scroll_vertical_landscape": "9b5b0ea5-ae10-4310-b68b-5abf364c21d1"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "91b136e0-7811-4aae-ab1f-faa0273a1e3c",
+    "node": "Content",
+    "script": "scrollVerticalAreaFitter",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "854a0e0b-cddc-4eab-ac28-fad730210c01",
+    "node": "plot",
+    "script": "plotField",
+    "enabled": true,
+    "attributes": {
+      "harvest_prefab": 239866809,
+      "first": false,
+      "cells_X": 180,
+      "cells_Z": 75,
+      "plot_index": 2
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "a73566e1-b812-4c7b-8cb9-0120c2be6ad7",
+    "node": "plot",
+    "script": "plotField",
+    "enabled": true,
+    "attributes": {
+      "harvest_prefab": 239866809,
+      "first": true,
+      "cells_X": 80,
+      "cells_Z": 75,
+      "plot_index": 1
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "cad436e3-3735-4415-9bde-741519c7a61d",
+    "node": "buy_seed_area",
+    "script": "buySeedArea",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "a942f7c5-c44c-4741-8288-ccc8dcd6d587",
+    "node": "harvest_prefab",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846419,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5882352941176471,
+        0.6588235294117647,
+        0.803921568627451
+      ],
+      "icon": 239846408
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "dc3ac23d-f26e-479a-97d2-d633d1ecff79",
+    "node": "GrowScreen",
+    "script": "growScreen",
+    "enabled": true,
+    "attributes": {
+      "cont": "aadc007d-697a-400a-94e2-5e99f426ade5",
+      "grow_ad_button": "25755fc3-b825-4d8d-8c9a-57a7b1ec28f3",
+      "grow_icon": "149343dc-e86d-4732-9582-ef5d3df4249f",
+      "grow_name_text": "699c2f37-2871-4379-aa93-3effb0ffa3a8",
+      "grow_rarity": "de54a280-44b6-4028-950a-2672c671477e",
+      "grow_circle": "93ebb2e5-b466-4ba1-aa57-6e3494afdeb8",
+      "grow_progress_text": "c8767849-6aa7-4ff0-a524-8ae3f3b4cbba",
+      "grow_progress_bar": "308d98bd-1196-4f38-b8de-eb343c7254dc",
+      "close_button": "4cdb4b3f-8785-413b-89b7-83cc81cdb2fe"
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "f72d8268-a04b-4db6-8a10-a86b8fabb0a9",
+    "node": "Add Entry Button",
+    "script": "addEntryButton",
+    "enabled": true,
+    "attributes": {
+      "scrollControllerEntity": null
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "6b602dce-640e-4e59-b54a-66e09328012d",
+    "node": "Image",
+    "script": "barCont",
+    "enabled": true,
+    "attributes": {
+      "bar_template": 239846426
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "9b5b0ea5-ae10-4310-b68b-5abf364c21d1",
+    "node": "Content",
+    "script": "scrollVerticalAreaFitter",
+    "enabled": true,
+    "attributes": {}
+  },
+  {
+    "scope": "scene",
+    "entity": "6643c78a-9bed-491e-9990-46b86a2b0543",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "2da0a8b9-dde2-43e2-b3c7-cd89d57daf30",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "2939975f-6635-47c7-b809-4ea80c26954c",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "fe9e29e6-f587-4c20-a51c-c7c86a76365f",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "b54aa6e9-f39d-417d-97a5-c0d5e38cb18a",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "scene",
+    "entity": "152a1b20-47ec-4e32-96c4-81f86c72aed2",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "3600fefa-03ae-4981-97f4-cb6bdd5d1b92",
+    "node": "harvest_wheat",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846443,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.7333333333333333,
+        0.3764705882352941
+      ],
+      "icon": 239846325
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "409e0391-fe8c-483e-b393-04301e9ca3a8",
+    "node": "harvest_sunflower",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846422,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.49019607843137253,
+        0.30196078431372547
+      ],
+      "icon": 239846400
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "e8ad2139-9527-4ee0-8540-35f7df116312",
+    "node": "harvest_letucce",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846421,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5803921568627451,
+        0.8,
+        0.39215686274509803
+      ],
+      "icon": 239846401
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "bfa18cb8-75f5-46b5-b09a-1c4e2a7cdf28",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "ac4ab237-3153-46d1-a328-521a72a636d6",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "3e4b7e45-a00b-48cb-a7ed-be7bafdee39d",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "32313afb-7f39-471f-b42f-2182c2654599",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "fd56f9a9-5f90-4655-a425-5c7024469b2d",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "ec7473ef-ad74-485a-9042-281ecf2a2948",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846310",
+    "entity": "618a44ac-18d8-4a32-aaa5-041405408644",
+    "node": "harvest_soy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846416,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.3764705882352941,
+        0.803921568627451,
+        0.3764705882352941
+      ],
+      "icon": 239846406
+    }
+  },
+  {
+    "scope": "template:239846320",
+    "entity": "053a4ca5-52ec-46bb-9ff5-27113c49b65c",
+    "node": "harvest_soy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846416,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.3764705882352941,
+        0.803921568627451,
+        0.3764705882352941
+      ],
+      "icon": 239846406
+    }
+  },
+  {
+    "scope": "template:239846320",
+    "entity": "da69b973-9459-4b81-8b96-773c1dc27290",
+    "node": "harvest_corn",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846437,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.9176470588235294,
+        0.8156862745098039,
+        0.10980392156862745
+      ],
+      "icon": 239846409
+    }
+  },
+  {
+    "scope": "template:239846320",
+    "entity": "c8bbce35-04f0-4c9b-9a9f-f90ceef4098e",
+    "node": "harvest_pumpkin",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846420,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8549019607843137,
+        0.5058823529411764,
+        0.09411764705882353
+      ],
+      "icon": 239846366
+    }
+  },
+  {
+    "scope": "template:239846320",
+    "entity": "ebf74d6b-21d0-42aa-94c0-dc1399e0bd38",
+    "node": "harvest_sunflower",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846422,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.49019607843137253,
+        0.30196078431372547
+      ],
+      "icon": 239846400
+    }
+  },
+  {
+    "scope": "template:239846327",
+    "entity": "bf970f9f-58cb-4043-b3a9-03d2eda1788b",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846327",
+    "entity": "d1f6dd7f-b0cd-45f5-ab3b-21283ddcac2e",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846346",
+    "entity": "23fa4b93-d26a-4395-948f-db3c4928814a",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "f460178c-68da-4535-88c3-796560b093b4",
+    "node": "harvest_daisy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846417,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5215686274509804,
+        0.8941176470588236,
+        0.5372549019607843
+      ],
+      "icon": 239846362
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "d75cb4d1-cd23-4d96-bce9-550509635e73",
+    "node": "harvest_pumpkin",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846420,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8666666666666667,
+        0.5019607843137255,
+        0.2
+      ],
+      "icon": 239846366
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "721d7bf7-ba85-4ee5-b6a4-04f2e4a095a7",
+    "node": "harvest_soy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846416,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.4823529411764706,
+        0.7215686274509804,
+        0.3843137254901961
+      ],
+      "icon": 239846406
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "2da7dc01-4400-45f9-8f06-bcff6c713970",
+    "node": "harvest_corn",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846437,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8627450980392157,
+        0.7490196078431373,
+        0.1843137254901961
+      ],
+      "icon": 239846409
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "a373e5ab-9e2b-4cce-8e60-645a78aa9ef2",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "4c5e3a6a-dfee-4385-8066-28b857efff37",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "f0f2b791-ade7-4120-a3b9-a374cae4cf8c",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "eda8773d-814c-4d6e-9e78-b8bdf72cad7c",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "6d326bc9-a434-4d1e-96cd-339910a16748",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "78e693b7-fdce-4f2a-a5fa-ca1acf7daeae",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "bd33744c-4c71-4f0f-b6ef-73b62d1f2ab3",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846378",
+    "entity": "bda7bdc0-bd6c-4a39-9b09-867c9bc4eae6",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846382",
+    "entity": "f5cb3f52-8c8c-42c0-83fe-a6740c869150",
+    "node": "harvest_cauliflower",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846419,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5882352941176471,
+        0.6588235294117647,
+        0.803921568627451
+      ],
+      "icon": 239846408
+    }
+  },
+  {
+    "scope": "template:239846382",
+    "entity": "fea7444f-1a97-459e-8a46-28a07f3dd60e",
+    "node": "harvest_beet",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846418,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8627450980392157,
+        0.23137254901960785,
+        0.5725490196078431
+      ],
+      "icon": 239846410
+    }
+  },
+  {
+    "scope": "template:239846382",
+    "entity": "346c987d-f998-4c01-9a22-3c3819fb041f",
+    "node": "harvest_wheat",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846443,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.7333333333333333,
+        0.3764705882352941
+      ],
+      "icon": 239846325
+    }
+  },
+  {
+    "scope": "template:239846382",
+    "entity": "d6aa766d-7c39-4ead-882f-18240309007e",
+    "node": "harvest_letucce",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846421,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5803921568627451,
+        0.8,
+        0.39215686274509803
+      ],
+      "icon": 239846401
+    }
+  },
+  {
+    "scope": "template:239846426",
+    "entity": "8f35903e-ec88-4fa8-8495-c4768cd76be8",
+    "node": "RadialBar",
+    "script": "radialBar",
+    "enabled": true,
+    "attributes": {
+      "bar": "3b79c165-2ea2-4c0a-84d2-9b00d7a2c01b",
+      "text_entity": "d59df27b-6a5a-435a-8f8e-48e699fe475b",
+      "bar_mask": "186e97df-f286-425e-8578-10e55f88d743",
+      "icon_entity": "d459e219-a1a9-4a56-b45d-d04dc2383788",
+      "background": "8f35903e-ec88-4fa8-8495-c4768cd76be8",
+      "rarity_text": "9a38c430-0380-4c23-991b-a9ad094288ff"
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "84e62763-001e-4b5b-a936-f283bfd91f68",
+    "node": "harvest_wheat",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846443,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.7333333333333333,
+        0.3764705882352941
+      ],
+      "icon": 239846325
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "2092517b-c10c-4639-affe-7e32dd3d9b7b",
+    "node": "harvest_sunflower",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846422,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.803921568627451,
+        0.49019607843137253,
+        0.30196078431372547
+      ],
+      "icon": 239846400
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "6760109d-1143-463d-8198-71e96e219287",
+    "node": "harvest_letucce",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846421,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5803921568627451,
+        0.8,
+        0.39215686274509803
+      ],
+      "icon": 239846401
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "ed2a2b00-8413-4ab7-9ddf-c94b6a935f3e",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "4818ac18-1dee-49a8-84ec-4e2ff1fac3cb",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "22f325ce-d527-4e41-bbcb-74475d9393dc",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "887a8554-877a-4f41-977c-7c300d416bec",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "4b8384ca-47b3-406f-8357-e13e73b54c44",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "f2469e82-359a-48da-90d7-714ef83b67f1",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "7c7da7b7-06e4-482b-b8b8-14f7c0a70822",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "001f4008-57c8-49ca-9445-dc18821ff920",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "5c242f6c-263e-4fbb-ac80-7714c182501d",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "2f659e00-a45a-4ff7-ac56-a1fe94d1594c",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846430",
+    "entity": "66ae29f7-fdd7-4d40-8acb-462cf3046f34",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "9689e331-2e19-43a7-978e-3e9b01933ad4",
+    "node": "harvest_soy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846416,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.3764705882352941,
+        0.803921568627451,
+        0.3764705882352941
+      ],
+      "icon": 239846406
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "0623fb2d-d41d-4124-9391-c0c7d5b46d02",
+    "node": "harvest_corn",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846437,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.9176470588235294,
+        0.8156862745098039,
+        0.10980392156862745
+      ],
+      "icon": 239846409
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "d6407fef-6c52-4e50-b4b2-da00bd7ca091",
+    "node": "harvest_pumpkin",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846420,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8549019607843137,
+        0.5058823529411764,
+        0.09411764705882353
+      ],
+      "icon": 239846366
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "16e595f9-fd3c-4a78-b831-8a8518005b65",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "c1144d26-e3f3-4bb0-9e75-4af2d405a5b7",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "4db3a903-b5e9-46df-a959-8536e6f38401",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "2d152be6-32ff-43f9-adb2-41c743a3fc93",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "cd393c29-2931-4078-acd5-1c0179c0e391",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846431",
+    "entity": "54715221-2f55-4ea4-8e2e-6e5eee2e01f9",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "7bffd848-e27c-4856-b24b-c368ae2f7e90",
+    "node": "harvest_eggplant",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846440,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.29411764705882354,
+        0.2235294117647059,
+        0.7725490196078432
+      ],
+      "icon": 239846407
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "4c2c22f4-b1b6-4467-956d-572dbaedfb96",
+    "node": "harvest_cauliflower",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846419,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5882352941176471,
+        0.6588235294117647,
+        0.803921568627451
+      ],
+      "icon": 239846408
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "21d00e55-a280-4a0f-a17f-2aec7fff3dba",
+    "node": "harvest_beet",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846418,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8627450980392157,
+        0.23137254901960785,
+        0.5725490196078431
+      ],
+      "icon": 239846410
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "8a4ffd16-8c85-4ac0-b84d-193654dff49f",
+    "node": "harvest_lavender",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846438,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.6745098039215687,
+        0.32941176470588235,
+        0.9176470588235294
+      ],
+      "icon": 239846361
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "c1ea999b-6cb2-4fd0-98c0-1867b28020a5",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846432",
+    "entity": "34ea635c-d835-4a55-b0c7-af8d446e3f0c",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "e5bc1e64-eb51-412e-8535-12d0aaf20fb8",
+    "node": "harvest_daisy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846417,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5215686274509804,
+        0.8941176470588236,
+        0.5372549019607843
+      ],
+      "icon": 239846362
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "e6089fd0-bec9-4c7b-a8d9-a6fc53de91b0",
+    "node": "harvest_pumpkin",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846420,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8666666666666667,
+        0.5019607843137255,
+        0.2
+      ],
+      "icon": 239846366
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "f0d227fd-1b1d-45bb-bdf5-1ad6d2688f16",
+    "node": "harvest_soy",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846416,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.4823529411764706,
+        0.7215686274509804,
+        0.3843137254901961
+      ],
+      "icon": 239846406
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "4c95607b-6476-4efb-a5b9-2da82272d88e",
+    "node": "harvest_corn",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846437,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.8627450980392157,
+        0.7490196078431373,
+        0.1843137254901961
+      ],
+      "icon": 239846409
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "bdd1c0df-9421-48fb-a7c6-196d512fab3e",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "fb662dbf-84e5-41d4-b9aa-894bdf0db2d2",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "26a32969-32a8-4b27-8415-d3119fcaa05c",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "f9df8dc9-803a-4606-80ba-69c89827bbcb",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "a884be9f-ac57-4673-b1e2-400c5f4691c6",
+    "node": "eolic_tower",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 3
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "265ad0a5-65e2-458a-ae86-9c44e80f58b8",
+    "node": "helice",
+    "script": "avixRotate",
+    "enabled": true,
+    "attributes": {
+      "speed": [
+        0,
+        0,
+        -15
+      ],
+      "speedRandom": [
+        0,
+        0,
+        0
+      ],
+      "randomSignX": true,
+      "randomSignY": false,
+      "randomSignZ": false
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "f44ed047-9c1c-4ef8-914e-9600012f5996",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "c57a9b26-bc69-4ba2-92f0-7b82f774b4ea",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "3bbfc25f-8641-4465-8efb-fd46d34abad3",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239846433",
+    "entity": "0d90e628-ed50-4094-b26f-e8808a96c36e",
+    "node": "tree_01",
+    "script": "harvestCircle",
+    "enabled": true,
+    "attributes": {
+      "radius": 5
+    }
+  },
+  {
+    "scope": "template:239848372",
+    "entity": "1ff232eb-44a9-4954-817f-daf6ffdbe868",
+    "node": "Blue Entry",
+    "script": "buySeedEntry",
+    "enabled": true,
+    "attributes": {
+      "buy_button": "edc241ec-ba27-49be-9239-a75ff432d144",
+      "buy_icon": "4a1b5132-dd76-42ff-8686-b9b656e7692b",
+      "buy_name_text": "0e87ee16-7f3b-4bf5-acc3-f179dee0e957",
+      "buy_price_text": "63e13746-d65d-40d8-8172-b96fb3c142c9",
+      "buy_rarity_text": "12ea87e4-2b96-48c2-b820-12f8948eee86",
+      "buy_circle": "a6fc38ff-f056-4127-91f8-bdf828a2b7b7",
+      "stars": [
+        "f94a5578-440c-4df0-a45e-b71c79401a6e",
+        "17c980b6-db2d-44e1-b663-6644d5014e4d",
+        "67e4747a-3ed5-4451-b0ea-1d6274847ec7",
+        "f8e64c6e-152e-4196-9b29-9c68cfdc4cea",
+        "c1efa2bd-1266-413e-95ff-550644b508dc"
+      ]
+    }
+  },
+  {
+    "scope": "template:239858819",
+    "entity": "f41406e8-b064-48a2-b10b-5b123b7a9bee",
+    "node": "Blue Entry",
+    "script": "plantSeedEntry",
+    "enabled": true,
+    "attributes": {
+      "plant_button": "dfe508cf-044d-451d-bcf5-1ba1bc3e5d24",
+      "plant_icon": "dc563480-ea3e-47fa-89e0-1bfedb5a11d5",
+      "plant_amount_text": "357430c4-389b-4947-882e-b84c9f6f3c52",
+      "plant_name_text": "0ae493ab-aeac-47b6-8c05-948303efe886",
+      "plant_rarity": "0bde24fa-389f-43cf-a1d4-b5af75c37bdf",
+      "plant_circle": "7cc3518b-be8c-4bb2-af51-e398fd517589",
+      "stars": [
+        "870004b6-3b0b-453c-9e36-ae2b1892703a",
+        "e344bf62-0043-41f8-bf40-6b402309645b",
+        "75cb7d81-f5e9-48a6-bb59-c937b2ce07ff",
+        "99c8e55f-8dc5-432a-b547-0af015c07836",
+        "cc9c1f4d-c689-46e4-ae1a-ea7746306ea6"
+      ],
+      "icon_infinite": "0277f5ff-b3f7-482e-952b-b2aa48c29936"
+    }
+  },
+  {
+    "scope": "template:239866809",
+    "entity": "efc3494b-5bd3-4c59-94b5-f1093e52e43b",
+    "node": "plot",
+    "script": "harvest",
+    "enabled": true,
+    "attributes": {
+      "plantModel": 239846419,
+      "plantMaterial": 239846380,
+      "density": 1.25,
+      "bar_color": [
+        0.5882352941176471,
+        0.6588235294117647,
+        0.803921568627451
+      ],
+      "icon": 239846408
+    }
+  },
+  {
+    "scope": "template:240172507",
+    "entity": "3129ef2a-98fe-4920-86df-4fe1666b36bf",
+    "node": "Blue Entry",
+    "script": "buySeedEntry",
+    "enabled": true,
+    "attributes": {
+      "buy_button": "ac61d405-0ddd-42da-9c3d-92aeaf542c92",
+      "buy_icon": "ffe2fbc7-7b84-4f49-ac39-141064ec4d69",
+      "buy_name_text": "eb68aaa5-f626-4035-a087-644474fe24b6",
+      "buy_price_text": "10b9493a-f3bf-4d7c-b2f6-97e5715e9907",
+      "buy_rarity_text": "37afc7ea-16f8-42bc-84eb-d180bbf50db5",
+      "buy_circle": "660c1e81-5c52-44b7-8a82-1694c4601e06",
+      "stars": []
+    }
+  }
+]

@@ -1,0 +1,665 @@
+{
+  "scope": "静态词法候选，不执行原JS；动态参数保留原表达式，拼接前缀不得认作完整资源名",
+  "items": [
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 527490,
+      "byte": 527502,
+      "method": "getEntity",
+      "asset_id": "currency_coin",
+      "raw_arguments": "\"currency_coin\"),this.addChild(this.model))}reset(){this.model&&(this.movable.reset(),this.body.velocity.reset(),this.attractable.reset(),this.body.movable=!1,this.active=!0)}awake(){this.build(),this.model&&(this.movable.reset(),this.attractable.reset(),this.body.velocity.reset(),this.body.movable=!1,this.active=!0)}onCollect(){this.model&&(this.game.stats.coins+=1,this.game.missions.addStat(1,\"mission-pickup-coins\"),this.game.sfx.play(\"pickup-coin\",{volume:.5,rate:1+.05*this.arc}),this.game.he",
+      "snippet": "this.add(Shine_Shine),this.body.width=10,this.body.height=10,this.body.depth=10,this.trigger=0,this.speed=0,this.build()}build(){!this.model&&Coin_Coin.hasNecessaryResources()&&(this.model=n.a.library.getEntity(\"currency_coin\"),this.addChild(this.model))}reset(){this.model&&(this.movable.reset(),this.body.velocity.reset(),this.attractable.reset(),this.body.movable=!1,this.active=!0)}awake(){this.build(),this.model&&(this.movable.reset(),this.attractable.reset(),this.body.velocity.reset(),this.body.movable=!1,this.active=!0)}onCollect(){this.model&&(this.game.stats.coins+=1,this.game.missions.addStat(1,\"mission-pickup-coins\"),this.game.sfx.play(\"pickup-coin\",{volume:.5,rate:1+.05*this.arc}),this.game.hero.pop.play())}static hasNecessaryResources(){return n.a.library.hasGeometry(\"currency_coin\")&&n.a.library.hasMap(\"halo\")}static match(t){return!!t.name.match(/Coin \\(/)||!!t.name.match(/Coins \\(/)}static factory(t,e,i){if(Coin_Coin.hasNecessaryResources())if(e.name.match(/Line/)){const n",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 531276,
+      "byte": 531288,
+      "method": "getEntity",
+      "asset_id": "powBoost",
+      "raw_arguments": "\"powBoost\",{map:\"effects-tex\",opacity:.9,blendMode:1}),this.view.addChild(this.halo),this.view.z=-3,this.view.ry=Math.PI,t.addChild(this.view),this.reset()}reset(){this.respawn()}respawn(){this.scaleStart=0,this.scaleEnd=1,this.maxDistance=500,this.rotationSpeed=-.03,this.hidden=!1,this.view.scale.set(1),this.halo.scale.set(1)}update(t){const e=t.frameTime",
+      "snippet": "d 0),g(this,\"halo\",void 0),g(this,\"scaleStart\",void 0),g(this,\"scaleEnd\",void 0),g(this,\"maxDistance\",void 0),g(this,\"rotationSpeed\",void 0),g(this,\"hidden\",!1),this.view=new n.a,this.halo=a.a.library.getEntity(\"powBoost\",{map:\"effects-tex\",opacity:.9,blendMode:1}),this.view.addChild(this.halo),this.view.z=-3,this.view.ry=Math.PI,t.addChild(this.view),this.reset()}reset(){this.respawn()}respawn(){this.scaleStart=0,this.scaleEnd=1,this.maxDistance=500,this.rotationSpeed=-.03,this.hidden=!1,this.view.scale.set(1),this.halo.scale.set(1)}update(t){const e=t.frameTime;this.hidden||(this.updateHaloScale(),this.updateViewScale(),this.rotationSpeed&&(this.halo.rotation.z+=e*this.rotationSpeed))}updateHaloScale(){const t=this.entity.game.stats.z+20-this.entity.body.z,e=1.5+.5*Math.sin(.03*t);this.halo.scale.set(e)}updateViewScale(){const t=this.entity.game.stats.z-10-this.entity.body.z,e=1-m.a.clamp(t/this.maxDistance),i=f.a.backOut(e),n=this.scaleStart+(this.scaleEnd-this.scaleStart)*i;this.vi",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 534945,
+      "byte": 534957,
+      "method": "getEntity",
+      "asset_id": "powerups_jetpack",
+      "raw_arguments": "\"powerups_jetpack\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupPogo extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"pogo\",this.model=a.a.library.getEntity(\"powerups_rocketPogo\",{map:\"props-tex\"}),this.model.scale.set(1.75)}}class Pickup_PickupMagnet extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"magnet\",this.model=a.a.library.getEntity(\"powerups_coinMagnet\",{map:\"props-tex\"}),this.model.scal",
+      "snippet": "a.a.game.pool.prepopulate(Pickup_PickupSneakers,2)}}class Pickup_PickupJetpack extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"jetpack\",this.model=a.a.library.getEntity(\"powerups_jetpack\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupPogo extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"pogo\",this.model=a.a.library.getEntity(\"powerups_rocketPogo\",{map:\"props-tex\"}),this.model.scale.set(1.75)}}class Pickup_PickupMagnet extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"magnet\",this.model=a.a.library.getEntity(\"powerups_coinMagnet\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupSneakers extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"sneakers\",this.model=a.a.library.getEntity(\"powerups_superSneakers\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupMultiplier extends Pickup_",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 535618,
+      "byte": 535630,
+      "method": "getEntity",
+      "asset_id": "powerups_superSneakers",
+      "raw_arguments": "\"powerups_superSneakers\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupMultiplier extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"multiplier\",this.model=a.a.library.getEntity(\"powerups_2xMultiplier\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupLetter extends Pickup_Pickup{constructor(){super(),v(this,\"letter\",\"\"),v(this,\"letterModel\",void 0),this.add(Bouncing_Bouncing),this.type=\"letter\",this.model=new n.a,h.i.add((",
+      "snippet": "et\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupSneakers extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"sneakers\",this.model=a.a.library.getEntity(\"powerups_superSneakers\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupMultiplier extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"multiplier\",this.model=a.a.library.getEntity(\"powerups_2xMultiplier\",{map:\"props-tex\"}),this.model.scale.set(1.5)}}class Pickup_PickupLetter extends Pickup_Pickup{constructor(){super(),v(this,\"letter\",\"\"),v(this,\"letterModel\",void 0),this.add(Bouncing_Bouncing),this.type=\"letter\",this.model=new n.a,h.i.add(()=>{this.game.removeChild(this)})}awake(){var t;if(!this.model)return;const e=null===(t=Object(h.b)())||void 0===t?void 0:t.toUpperCase();this.letter!==e&&a.a.library.hasGroup(e)&&(this.letterModel&&this.model.removeChild(this.letterModel),this.letterModel=a.a.library.getEntity(e,{map:\"pr",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 536397,
+      "byte": 536409,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "e,{map:\"props-tex\"}),this.letterModel.rotation.y=Math.PI,this.letterModel.scale.set(1.5),this.letter=e,this.model.addChild(this.letterModel),super.awake())}}class Pickup_PickupMysteryBox extends Pickup_Pickup{constructor(){super(),v(this,\"base\",void 0),v(this,\"lid\",void 0),this.add(p.a,{rotationSpeed:-.03}),this.type=\"mysteryBox\",this.model=new n.a,this.base=a.a.library.getEntity(\"mysteryBox_default\",{map:\"props-tex\"}),this.model.addChild(this.base)}async onCollect(){this.game.stats.setPrizes(Ob",
+      "snippet": "n;const e=null===(t=Object(h.b)())||void 0===t?void 0:t.toUpperCase();this.letter!==e&&a.a.library.hasGroup(e)&&(this.letterModel&&this.model.removeChild(this.letterModel),this.letterModel=a.a.library.getEntity(e,{map:\"props-tex\"}),this.letterModel.rotation.y=Math.PI,this.letterModel.scale.set(1.5),this.letter=e,this.model.addChild(this.letterModel),super.awake())}}class Pickup_PickupMysteryBox extends Pickup_Pickup{constructor(){super(),v(this,\"base\",void 0),v(this,\"lid\",void 0),this.add(p.a,{rotationSpeed:-.03}),this.type=\"mysteryBox\",this.model=new n.a,this.base=a.a.library.getEntity(\"mysteryBox_default\",{map:\"props-tex\"}),this.model.addChild(this.base)}async onCollect(){this.game.stats.setPrizes(Object(r.a)()),this.game.missions.addStat(1,\"mission-pickup-mystery\"),super.onCollect()}}const b={jetpack:Pickup_PickupJetpack,pogo:Pickup_PickupPogo,magnet:Pickup_PickupMagnet,sneakers:Pickup_PickupSneakers,multiplier:Pickup_PickupMultiplier,key:class Pickup_PickupKey extends Pickup_Pickup",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 537293,
+      "byte": 537305,
+      "method": "getEntity",
+      "asset_id": "currency_key",
+      "raw_arguments": "\"currency_key\",{map:\"props-tex\"}),this.model.scale.set(1.5)}},mysteryBox:Pickup_PickupMysteryBox},_={Jetpack:Pickup_PickupJetpack,PogoStick:Pickup_PickupPogo,CoinMagnet:Pickup_PickupMagnet,SuperSneakers:Pickup_PickupSneakers,CoinMultiplier:Pickup_PickupMultiplier},w={magnet:29,multiplier:29,sneakers:26,mysteryBox:18,jetpack:14,key:2},x=[]",
+      "snippet": "ickup_PickupSneakers,multiplier:Pickup_PickupMultiplier,key:class Pickup_PickupKey extends Pickup_Pickup{constructor(){super(),this.add(p.a,{rotationSpeed:-.03}),this.type=\"key\",this.model=a.a.library.getEntity(\"currency_key\",{map:\"props-tex\"}),this.model.scale.set(1.5)}},mysteryBox:Pickup_PickupMysteryBox},_={Jetpack:Pickup_PickupJetpack,PogoStick:Pickup_PickupPogo,CoinMagnet:Pickup_PickupMagnet,SuperSneakers:Pickup_PickupSneakers,CoinMultiplier:Pickup_PickupMultiplier},w={magnet:29,multiplier:29,sneakers:26,mysteryBox:18,jetpack:14,key:2},x=[];for(const t in w){let e=w[t];for(;e--;)x.push(t)}},function(t,e,i){\"use strict\";function n(t,e,i){return Math.max(e,Math.min(i,t))}i.d(e,\"a\",(function(){return n}))},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Plane}));var n=i(137),r=i(16);class Plane{constructor(t,e){this.normal=void 0!==t?t:new r.a(1,0,0),this.constant=void 0!==e?e:0}set(t,e){return this.normal.copy(t),this.constant=e,this}setComponents(t,e,i,n){return this.norm",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 587499,
+      "byte": 587511,
+      "method": "getEntity",
+      "asset_id": "epic_start",
+      "raw_arguments": "\"epic_start\")",
+      "snippet": "rt,2),u.a.game.pool.prepopulate(EpicMid,8),u.a.game.pool.prepopulate(EpicEnd,2)}}class EpicStart extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_start\");this.addChild(t),l.a.applyMaterial(t.parts[0],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[1],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_start\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_start\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicMid extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 587981,
+      "byte": 587993,
+      "method": "getEntity",
+      "asset_id": "epic_start",
+      "raw_arguments": "\"epic_start\")",
+      "snippet": "s:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_start\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_start\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicMid extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"e",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 588092,
+      "byte": 588104,
+      "method": "getEntity",
+      "asset_id": "epic_start",
+      "raw_arguments": "\"epic_start\")",
+      "snippet": "celand\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_start\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_start\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicMid extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epi",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 588288,
+      "byte": 588300,
+      "method": "getEntity",
+      "asset_id": "epic_mid",
+      "raw_arguments": "\"epic_mid\")",
+      "snippet": "rary.getEntity(\"epic_start\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicMid extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicEnd extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 588768,
+      "byte": 588780,
+      "method": "getEntity",
+      "asset_id": "epic_mid",
+      "raw_arguments": "\"epic_mid\")",
+      "snippet": "s:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicEnd extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 588877,
+      "byte": 588889,
+      "method": "getEntity",
+      "asset_id": "epic_mid",
+      "raw_arguments": "\"epic_mid\")",
+      "snippet": "-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicEnd extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_end\");\"1106-bali\"===a.a.theme&&p(t.parts[1]),this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.them",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 589071,
+      "byte": 589083,
+      "method": "getEntity",
+      "asset_id": "epic_end",
+      "raw_arguments": "\"epic_end\")",
+      "snippet": "ibrary.getEntity(\"epic_mid\");d(t.parts[2]),this.addChild(t),Epic.createWater(t)}}}}class EpicEnd extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_end\");\"1106-bali\"===a.a.theme&&p(t.parts[1]),this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t);const e=u.a.library.getEntity(\"epic_start\"),i=-720;e.position.z=i,Object.values(e.parts).forEach((t,e)=>{t.active=2===e}),d(e.parts[",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 589551,
+      "byte": 589563,
+      "method": "getEntity",
+      "asset_id": "epic_end",
+      "raw_arguments": "\"epic_end\")",
+      "snippet": "s:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if([\"189-mumbai\",\"191-newyork\",\"177-singapore\",\"1117-iceland\",\"195-marrakesh\",\"184-tokyo\",\"1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_end\");\"1106-bali\"===a.a.theme&&p(t.parts[1]),this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t);const e=u.a.library.getEntity(\"epic_start\"),i=-720;e.position.z=i,Object.values(e.parts).forEach((t,e)=>{t.active=2===e}),d(e.parts[2]),this.addChild(e),Epic.createWater(t)}}}}const d=t=>{const e=u.a.library.getMap(\"atlanta-scroll\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval(()=>{e.frame.y+=.6,e.update()},1e3/60)},p=t=>{const e=u.a.library.getMap(\"waterfall\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 589699,
+      "byte": 589711,
+      "method": "getEntity",
+      "asset_id": "epic_end",
+      "raw_arguments": "\"epic_end\")",
+      "snippet": "1106-bali\"].includes(a.a.theme)){const t=u.a.library.getEntity(\"epic_end\");\"1106-bali\"===a.a.theme&&p(t.parts[1]),this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t);const e=u.a.library.getEntity(\"epic_start\"),i=-720;e.position.z=i,Object.values(e.parts).forEach((t,e)=>{t.active=2===e}),d(e.parts[2]),this.addChild(e),Epic.createWater(t)}}}}const d=t=>{const e=u.a.library.getMap(\"atlanta-scroll\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval(()=>{e.frame.y+=.6,e.update()},1e3/60)},p=t=>{const e=u.a.library.getMap(\"waterfall\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval(()=>{e.frame.y-=1.2,e.update()},1e3/60)},f={EpicStart:EpicStart,EpicMid:EpicMid,EpicEnd:EpicEnd,EpicStartAlt:class EpicStartAlt extends Epic{constr",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 589758,
+      "byte": 589770,
+      "method": "getEntity",
+      "asset_id": "epic_start",
+      "raw_arguments": "\"epic_start\"),i=-720",
+      "snippet": "ity(\"epic_end\");\"1106-bali\"===a.a.theme&&p(t.parts[1]),this.addChild(t),Epic.createWater(t)}if(\"198-atlanta\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t);const e=u.a.library.getEntity(\"epic_start\"),i=-720;e.position.z=i,Object.values(e.parts).forEach((t,e)=>{t.active=2===e}),d(e.parts[2]),this.addChild(e),Epic.createWater(t)}}}}const d=t=>{const e=u.a.library.getMap(\"atlanta-scroll\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval(()=>{e.frame.y+=.6,e.update()},1e3/60)},p=t=>{const e=u.a.library.getMap(\"waterfall\");e.baseTexture.wrapMode=o.WRAP_MODES.REPEAT,l.a.applyMaterial(t,new s.a({customFog:!0,rails:!1,diffuseMap:e})),t.materialUpdateInterval=setInterval(()=>{e.frame.y-=1.2,e.update()},1e3/60)},f={EpicStart:EpicStart,EpicMid:EpicMid,EpicEnd:EpicEnd,EpicStartAlt:class EpicStartAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.t",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 590583,
+      "byte": 590595,
+      "method": "getEntity",
+      "asset_id": "epic_start",
+      "raw_arguments": "\"epic_start\")",
+      "snippet": ",1e3/60)},f={EpicStart:EpicStart,EpicMid:EpicMid,EpicEnd:EpicEnd,EpicStartAlt:class EpicStartAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_start\");this.addChild(t),l.a.applyMaterial(t.parts[0],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[1],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_start\");this.addChild(t)}}}},EpicMidAlt:class EpicMidAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.appl",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 590971,
+      "byte": 590983,
+      "method": "getEntity",
+      "asset_id": "epic_1_start",
+      "raw_arguments": "\"epic_1_start\")",
+      "snippet": "a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_start\");this.addChild(t)}}}},EpicMidAlt:class EpicMidAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_mid\");this.addChild(t)}}}},EpicEndAlt:class EpicEndAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 591150,
+      "byte": 591162,
+      "method": "getEntity",
+      "asset_id": "epic_mid",
+      "raw_arguments": "\"epic_mid\")",
+      "snippet": "){const t=u.a.library.getEntity(\"epic_1_start\");this.addChild(t)}}}},EpicMidAlt:class EpicMidAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_mid\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_mid\");this.addChild(t)}}}},EpicEndAlt:class EpicEndAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMat",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 591536,
+      "byte": 591548,
+      "method": "getEntity",
+      "asset_id": "epic_1_mid",
+      "raw_arguments": "\"epic_1_mid\")",
+      "snippet": ".a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_mid\");this.addChild(t)}}}},EpicEndAlt:class EpicEndAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_end\");this.addChild(t)}}}}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return TubeEnvironment}));var n=i(2),r=i(1),o=i(19),a=i(25),s=i(14);class TubeEnvironmentBlock extends s.a{constructor(){var t,e,i;if(supe",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 591713,
+      "byte": 591725,
+      "method": "getEntity",
+      "asset_id": "epic_end",
+      "raw_arguments": "\"epic_end\")",
+      "snippet": "me){const t=u.a.library.getEntity(\"epic_1_mid\");this.addChild(t)}}}},EpicEndAlt:class EpicEndAlt extends Epic{constructor(){if(super(),a.a.environment){if(\"1103-seoul\"===a.a.theme){const t=u.a.library.getEntity(\"epic_end\");this.addChild(t),l.a.applyMaterial(t.parts[0],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")})),l.a.applyMaterial(t.parts[1],new h.a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_end\");this.addChild(t)}}}}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return TubeEnvironment}));var n=i(2),r=i(1),o=i(19),a=i(25),s=i(14);class TubeEnvironmentBlock extends s.a{constructor(){var t,e,i;if(super(),i=void 0,(e=\"view\")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 592099,
+      "byte": 592111,
+      "method": "getEntity",
+      "asset_id": "epic_1_end",
+      "raw_arguments": "\"epic_1_end\")",
+      "snippet": ".a({map:u.a.library.getMap(\"ocean\")})),l.a.applyMaterial(t.parts[2],new s.a({customFog:!0,rails:!0,diffuseMap:u.a.library.getMap(\"environment-tex\")}))}if(\"191-newyork\"===a.a.theme){const t=u.a.library.getEntity(\"epic_1_end\");this.addChild(t)}}}}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return TubeEnvironment}));var n=i(2),r=i(1),o=i(19),a=i(25),s=i(14);class TubeEnvironmentBlock extends s.a{constructor(){var t,e,i;if(super(),i=void 0,(e=\"view\")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=2*n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"tube\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view),this.view.parts&&\"1103-seoul\"===n.a.theme&&(this.view.parts[0].view3d.state.blend=!0,this.view.parts[0].view3d.material.opacity=.5),\"1106-bali\"===n.a.th",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 592618,
+      "byte": 592630,
+      "method": "getEntity",
+      "asset_id": "tube",
+      "raw_arguments": "\"tube\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view),this.view.parts&&\"1103-seoul\"===n.a.theme&&(this.view.parts[0].view3d.state.blend=!0,this.view.parts[0].view3d.material.opacity=.5),\"1106-bali\"===n.a.theme)){const t=r.a.library.getEntity(\"event_01\")",
+      "snippet": ",configurable:!0,writable:!0}):t[e]=i,this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=2*n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"tube\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view),this.view.parts&&\"1103-seoul\"===n.a.theme&&(this.view.parts[0].view3d.state.blend=!0,this.view.parts[0].view3d.material.opacity=.5),\"1106-bali\"===n.a.theme)){const t=r.a.library.getEntity(\"event_01\");this.view.addChild(t)}}}class TubeEnvironment extends s.a{constructor(){super(),this.add(o.a,{deco:!1}),this.body.width=80,this.body.height=16,this.body.depth=n.a.blockSize,this.body.top=88}awake(t,e){const i=e.components.Transform.position.z;t.game.route.hasTube=!0;let r=t.blocks;e.components.Environment&&(r=e.components.Environment._blockCount),this.body.x=0,this.body.depth=n.a.blockSize*r,this.body.back=t.z-i;const o=.5*r;for(let e=0;e<o;e++){const i=t.game.pool.g",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 594982,
+      "byte": 594994,
+      "method": "getEntity",
+      "asset_id": "station_platforms",
+      "raw_arguments": "\"station_platforms\"),this.view.ry=Math.PI,this.view.z=n.a.blockSize,this.addChild(this.view))}awake(t,e,i){this.body.back=i,this.body.x=0",
+      "snippet": ");i.init(),t.game.addChild(i)}),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=2,this.body.depth=2*n.a.blockSize,this.removableOnCrash=!0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_platforms\"),this.view.ry=Math.PI,this.view.z=n.a.blockSize,this.addChild(this.view))}awake(t,e,i){this.body.back=i,this.body.x=0;const r=t.game.pool.get(StationPlatform_StationPart);r.reset(),r.body.width=20,r.body.height=9,r.body.depth=this.body.depth,r.body.x=-n.a.laneWidth,r.body.bottom=0,r.body.z=this.body.z,t.game.addChild(r);const o=t.game.pool.get(StationPlatform_StationPart);o.reset(),o.body.width=20,o.body.height=9,o.body.depth=this.body.depth,o.body.x=n.a.laneWidth,o.body.bottom=0,o.body.z=this.body.z,t.game.addChild(o)}}function u(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class StationEnvironment_StationStart extends s.a{constructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 595913,
+      "byte": 595925,
+      "method": "getEntity",
+      "asset_id": "station_start",
+      "raw_arguments": "\"station_start\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationMid extends s.a{constructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=2*n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_mid\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationEnd exten",
+      "snippet": "tructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_start\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationMid extends s.a{constructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=2*n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_mid\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationEnd extends s.a{constructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_end\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.heigh",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 596635,
+      "byte": 596647,
+      "method": "getEntity",
+      "asset_id": "station_end",
+      "raw_arguments": "\"station_end\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationEnvironment extends s.a{constructor(){super(),this.add(o.a,{deco:!1}),this.body.width=80,this.body.height=4,this.body.depth=4*n.a.blockSize}awake(t,e,i=!0){const r=e.components.Environment,o=r?r._blockCount:4,s=e.components.Transform.position.z",
+      "snippet": "tructor(){super(),u(this,\"view\",void 0),this.add(o.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=0,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=r.a.library.getEntity(\"station_end\"),this.view.ry=Math.PI,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class StationEnvironment_StationEnvironment extends s.a{constructor(){super(),this.add(o.a,{deco:!1}),this.body.width=80,this.body.height=4,this.body.depth=4*n.a.blockSize}awake(t,e,i=!0){const r=e.components.Environment,o=r?r._blockCount:4,s=e.components.Transform.position.z;let h=t.z-s;t.name.match(\"short\")||(h+=4*n.a.blockSize),this.body.depth=n.a.blockSize*o,this.body.x=0,this.body.top=86,this.body.back=h;const u=t.game.pool.get(StationEnvironment_StationStart);u.body.z=h,t.game.addChild(u);const l=.5*(o-2);for(let e=0;e<l;e++){const i=t.game.pool.get(StationEnvironment_StationMid);i.body.z=h-n.a.blockSize-i.body.depth*e,t.game.addChild(i)}const c=t.game.pool.get(StationEnvironmen",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 601408,
+      "byte": 601420,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "e.file,{map:e.texture}),n=i.getComponent(r.a)",
+      "snippet": "acter?this.character+\"-\"+t:t}reset(){this.currentAction=null,this.stop()}addScene(t){const e=c(c({},f),t);if(this.character=e.file.split(\"-\").shift()||\"\",this.scenes[e.file])return;const i=s.a.library.getScene(e.file,{map:e.texture}),n=i.getComponent(r.a);if(!n)throw new Error(\"[Anim] Scene does not have an animationController: \"+e.file);const a=h.a.findEntity(i,\"Mess\",10);a&&a.parent&&a.parent.removeChild(a),n.autoUpdate=!1,this.scenes[e.file]=i;const u=e.offset,l=e.speed,d=n._animations,p=d[0];for(const t in e.clips){const n=this.getAnimationName(t);this.animations[n]=i;const r=e.clips[t].frames,a={name:n,start:Math.max((r[0]+u)/e.fps,0),end:Math.min((r[1]+u)/e.fps,p.duration),animation:p,speed:l,loop:!1};d[n]=o.a.fromAnimation(a)}}getSceneEntity(t){return this.scenes[t]}updateCurrentAnimation(){this.currentAnimationName&&(this.currentAnimationName=\"\",this.play(this.currentAnimationClipName,{sudden:!0,loop:this.currentAnimationLoop}))}play(t,e={}){Array.isArray(t)&&(t=t[Math.floor(Ma",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 616377,
+      "byte": 616389,
+      "method": "getEntity",
+      "asset_id": "gates_base",
+      "raw_arguments": "\"gates_base\"),this.addChild(this.model))}}class GatePart extends h.a{constructor(){super(),this.add(o.a),this.removableOnCrash=!0}reset(){}}const l={gates_mid_group_place:class GatesMid extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_mid\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}awake(t,e){super.awake(t,e),this.colM.body.width=0,this.colM.body.x=999,this.colL.body.width=60,this.colL.body.right=.5*-n.a.laneWi",
+      "snippet": "h=!0,this.add(o.a,{trigger:!0}),this.body.width=80,this.body.height=50,this.body.depth=160,this.lowCamera=!0}}class GatesBase extends h.a{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_base\"),this.addChild(this.model))}}class GatePart extends h.a{constructor(){super(),this.add(o.a),this.removableOnCrash=!0}reset(){}}const l={gates_mid_group_place:class GatesMid extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_mid\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}awake(t,e){super.awake(t,e),this.colM.body.width=0,this.colM.body.x=999,this.colL.body.width=60,this.colL.body.right=.5*-n.a.laneWidth,this.colR.body.width=60,this.colR.body.left=.5*n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}},gates_left_group_place:class GatesLeft extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_left\"),this.model.ry=Math.PI,this.model.y=.5*-this.b",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 617107,
+      "byte": 617119,
+      "method": "getEntity",
+      "asset_id": "gates_left",
+      "raw_arguments": "\"gates_left\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}awake(t,e){super.awake(t,e),this.colM.body.width=0,this.colM.body.x=999,this.colL.body.width=60,this.colL.body.right=1.5*-n.a.laneWidth,this.colR.body.width=60,this.colR.body.left=.5*-n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}},gates_right_group_place:class GatesRight extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_right\"),this.model.ry=Math.PI,t",
+      "snippet": "width=60,this.colR.body.left=.5*n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}},gates_left_group_place:class GatesLeft extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_left\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}awake(t,e){super.awake(t,e),this.colM.body.width=0,this.colM.body.x=999,this.colL.body.width=60,this.colL.body.right=1.5*-n.a.laneWidth,this.colR.body.width=60,this.colR.body.left=.5*-n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}},gates_right_group_place:class GatesRight extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_right\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}awake(t,e){super.awake(t,e),this.colM.body.width=0,this.colM.body.x=999,this.colL.body.width=60,this.colL.body.right=.5*n.a.laneWidth,this.colR.body.width=60,this.colR.body.left=1.5*n.a.laneWidth,this.scale.set(.9),this.scale.set",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 618030,
+      "byte": 618042,
+      "method": "getEntity",
+      "asset_id": "gates_sides",
+      "raw_arguments": "\"gates_sides\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.model.sx=.9,this.model.x=-1)}awake(t,e){super.awake(t,e),this.colM.body.width=20,this.colM.body.x=0,this.colL.body.width=20,this.colL.body.right=1.5*-n.a.laneWidth,this.colR.body.width=20,this.colR.body.left=1.5*n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}}}},function(t,e,i){\"use strict\"",
+      "snippet": "th=60,this.colR.body.left=1.5*n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}},gates_sides_group_place:class GatesSides extends Gates{constructor(){super(),n.a.environment&&(this.model=r.a.library.getEntity(\"gates_sides\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.model.sx=.9,this.model.x=-1)}awake(t,e){super.awake(t,e),this.colM.body.width=20,this.colM.body.x=0,this.colL.body.width=20,this.colL.body.right=1.5*-n.a.laneWidth,this.colR.body.width=20,this.colR.body.left=1.5*n.a.laneWidth,this.scale.set(.9),this.scale.set(1)}}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return PillarsEnvironment}));var n=i(2),r=i(56),o=i(1),a=i(31),s=i(19),h=i(25),u=i(14);function l(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class PillarsEnvironmentStart extends u.a{constructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 618888,
+      "byte": 618900,
+      "method": "getEntity",
+      "asset_id": "pillars_start",
+      "raw_arguments": "\"pillars_start\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class PillarsEnvironmentMid extends u.a{constructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=o.a.library.getEntity(\"pillars_mid\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(th",
+      "snippet": "tructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=o.a.library.getEntity(\"pillars_start\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class PillarsEnvironmentMid extends u.a{constructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=o.a.library.getEntity(\"pillars_mid\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class PillarsEnvironmentEnd extends u.a{constructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=o.a.library.getEntity(\"pillars_end\"),this.vie",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 619654,
+      "byte": 619666,
+      "method": "getEntity",
+      "asset_id": "pillars_end",
+      "raw_arguments": "\"pillars_end\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class PillarsEnvironment extends u.a{constructor(){super(),this.add(s.a),this.body.width=80,this.body.height=20,this.body.depth=n.a.blockSize,this.body.top=90}awake(t,e){const i=e.components.Transform.position.z,s=e.components.Environment._blockCount",
+      "snippet": "tructor(){super(),l(this,\"view\",void 0),this.add(s.a,{deco:!0,noView:!0}),this.body.width=80,this.body.height=1,this.body.depth=n.a.blockSize,this.body.bottom=0,n.a.environment&&(this.view=o.a.library.getEntity(\"pillars_end\"),this.view.ry=Math.PI,this.view.z=.5*this.body.depth,this.view.y=.5*-this.body.height,this.addChild(this.view))}}class PillarsEnvironment extends u.a{constructor(){super(),this.add(s.a),this.body.width=80,this.body.height=20,this.body.depth=n.a.blockSize,this.body.top=90}awake(t,e){const i=e.components.Transform.position.z,s=e.components.Environment._blockCount;this.body.x=0,this.body.depth=n.a.blockSize*s,this.body.back=t.z-i;const u=t.game.pool.get(PillarsEnvironmentStart);if(u.body.back=this.body.back,t.game.addChild(u),[\"195-marrakesh\",\"1106-bali\"].includes(n.a.theme)){var l;const t=null===(l=u.container.children[0].parts)||void 0===l?void 0:l[1];t&&a.a.applyMaterial(t,new r.a({map:o.a.library.getMap(\"ocean\")}))}h.k.spawn(t,{z:u.body.back,l:h.i,m:h.d,r:h.i});fo",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 767805,
+      "byte": 767849,
+      "method": "getEntity",
+      "asset_id": "lightSignal",
+      "raw_arguments": "\"lightSignal\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}static match(t){return!!t.name.match(/lightSignal/)}}},function(t,e,i){\"use strict\"",
+      "snippet": "form.position.x,i.flip&&(this.body.x*=-1),this.body.bottom=0,this.body.z=t.z-e.components.Transform.position.z}createModel(){this.model||n.a.library.hasGeometry(\"lightSignal\")&&(this.model=n.a.library.getEntity(\"lightSignal\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model))}static match(t){return!!t.name.match(/lightSignal/)}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Obstacle}));i(9);var n=i(1),r=i(13),o=i(19),a=i(14);function s(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}const h=[];class Obstacle extends a.a{constructor(){super(),s(this,\"model\",void 0),this.add(o.a,{ghost:!0}),this.body.width=18,this.body.height=14,this.body.depth=1,this.removableOnCrash=!0}awake(t,e){this.model&&(this.model.ry=Math.PI,this.model.z=-4,this.addChild(this.model))}}s(Obstacle,\"match\",t=>!!t.name.match(/obstacle_group/)),s(Obstacle,\"factory\",(t,e,i)=>{const n=r.a.pick(...h),o=t.game.pool.ge",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 768925,
+      "byte": 768969,
+      "method": "getEntity",
+      "asset_id": "dumpster",
+      "raw_arguments": "\"dumpster\")}init(){super.init(),this.model&&(this.body.height=14,this.model.y=.5*-this.body.height)}})",
+      "snippet": "0,i.offsetX&&(o.body.x=i.offsetX),i.flip&&(o.body.x*=-1),o.awake(t,e),t.game.addChild(o)});h.push(class ObstacleDumpster extends Obstacle{constructor(){super(),this.body.soft=!1,this.model=n.a.library.getEntity(\"dumpster\")}init(){super.init(),this.model&&(this.body.height=14,this.model.y=.5*-this.body.height)}});h.push(class ObstacleBush extends Obstacle{constructor(){super(),this.body.soft=!0,this.model=n.a.library.getEntity(\"bush_1\")}init(){super.init(),this.model&&(this.body.height=12,this.model.y=.5*-this.body.height)}})},function(t,e,i){(function(i){var n;!function(){var r=9007199254740992,o=\"abcdefghijklmnopqrstuvwxyz\",a=o.toUpperCase(),s=\"0123456789abcdef\";function h(t){this.name=\"UnsupportedError\",this.message=t||\"This feature is not supported on this platform\"}h.prototype=new Error,h.prototype.constructor=h;var u=Array.prototype.slice;function l(t){if(!(this instanceof l))return t||(t=null),null===t?new l:new l(t);if(\"function\"==typeof t)return this.random=t,this;arguments.len",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 769144,
+      "byte": 769188,
+      "method": "getEntity",
+      "asset_id": "bush_1",
+      "raw_arguments": "\"bush_1\")}init(){super.init(),this.model&&(this.body.height=12,this.model.y=.5*-this.body.height)}})},function(t,e,i){(function(i){var n",
+      "snippet": "r\")}init(){super.init(),this.model&&(this.body.height=14,this.model.y=.5*-this.body.height)}});h.push(class ObstacleBush extends Obstacle{constructor(){super(),this.body.soft=!0,this.model=n.a.library.getEntity(\"bush_1\")}init(){super.init(),this.model&&(this.body.height=12,this.model.y=.5*-this.body.height)}})},function(t,e,i){(function(i){var n;!function(){var r=9007199254740992,o=\"abcdefghijklmnopqrstuvwxyz\",a=o.toUpperCase(),s=\"0123456789abcdef\";function h(t){this.name=\"UnsupportedError\",this.message=t||\"This feature is not supported on this platform\"}h.prototype=new Error,h.prototype.constructor=h;var u=Array.prototype.slice;function l(t){if(!(this instanceof l))return t||(t=null),null===t?new l:new l(t);if(\"function\"==typeof t)return this.random=t,this;arguments.length&&(this.seed=0);for(var e=0;e<arguments.length;e++){var i=0;if(\"[object String]\"===Object.prototype.toString.call(arguments[e]))for(var n=0;n<arguments[e].length;n++){for(var r=0,o=0;o<arguments[e].length;o++)r=argum",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 979157,
+      "byte": 979592,
+      "method": "getEntity",
+      "asset_id": "pillar",
+      "raw_arguments": "\"pillar\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model),this.removableOnCrash=!0}awake(){this.model&&this.addChild(this.model)}static factory(t,e,i){const n=t.game.pool.get(Pillar),r=e.components.Transform.position.x,o=e.components.Transform.position.z",
+      "snippet": ",\"a\",(function(){return Pillar}));var n=i(1),r=i(19),o=i(14);class Pillar extends o.a{constructor(){super(),this.add(r.a),this.body.width=9,this.body.height=80,this.body.depth=9,this.model=n.a.library.getEntity(\"pillar\"),this.model.ry=Math.PI,this.model.y=.5*-this.body.height,this.addChild(this.model),this.removableOnCrash=!0}awake(){this.model&&this.addChild(this.model)}static factory(t,e,i){const n=t.game.pool.get(Pillar),r=e.components.Transform.position.x,o=e.components.Transform.position.z;n.body.z=t.z-o,n.body.x=r,n.body.bottom=0,i.offsetX&&(n.body.x=i.offsetX),i.flip&&(n.body.x*=-1),n.init(),t.game.addChild(n)}static match(t){return!!t.name.match(/pillar_group_place/)}static prepopulate(){n.a.game.pool.prepopulate(Pillar,8)}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Ramp}));var n=i(1),r=i(19),o=i(14);class Side extends o.a{constructor(){super(),this.add(r.a,{boxColor:7798784}),this.removableOnCrash=!0}reset(){this.body.deco=!1,this.body.box.size.reset(),this.bo",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 980285,
+      "byte": 980720,
+      "method": "getEntity",
+      "asset_id": "train_ramp",
+      "raw_arguments": "\"train_ramp\"),this.model.position.y=.5*-this.body.height,this.model.rotation.y=Math.PI,this.model.z=-8,this.addChild(this.model)}awake(t,e,i){const n=e.components.Transform.position.x,r=e.components.Transform.position.z",
+      "snippet": "e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.add(r.a,{boxColor:5570560}),this.body.width=18,this.body.height=29,this.body.depth=70,this.removableOnCrash=!0,this.model=n.a.library.getEntity(\"train_ramp\"),this.model.position.y=.5*-this.body.height,this.model.rotation.y=Math.PI,this.model.z=-8,this.addChild(this.model)}awake(t,e,i){const n=e.components.Transform.position.x,r=e.components.Transform.position.z;this.body.x=n,this.body.bottom=0,this.body.z=t.z-r+6,i.offsetX&&(this.body.x=i.offsetX),i.flip&&(this.body.x*=-1);const o=t.game.pool.get(Side);o.reset(),o.body.width=.2,o.body.height=this.body.height,o.body.depth=.7*this.body.depth,o.body.x=this.body.left,o.body.y=this.body.y,o.body.z=this.body.z,t.game.addChild(o);const a=t.game.pool.get(Side);a.reset(),a.body.width=.2,a.body.height=this.body.height,a.body.depth=.7*this.body.depth,a.body.x=this.body.right,a.body.y=this.body.y,a.body.z=this.body.z,t.game.addChild(a)}static match(t){return!!t.name.match(/train_ra",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 981467,
+      "byte": 981902,
+      "method": "getEntity",
+      "asset_id": "startScreen_bag_base",
+      "raw_arguments": "\"startScreen_bag_base\",{map:\"props-tex\"}),this.model.ry=Math.PI,this.model.y=-1.3,this.addChild(this.model)}awake(t,e){this.body.x=e.components.Transform.position.x,this.body.bottom=0,this.body.z=t.z-e.components.Transform.position.z}static match(t){return!!t.name.match(/bag_place/)}}},function(t,e,i){\"use strict\"",
+      "snippet": "\")in(t=this)?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,this.add(r.a,{deco:!0}),this.body.width=4,this.body.height=4,this.body.depth=4,this.model=n.a.library.getEntity(\"startScreen_bag_base\",{map:\"props-tex\"}),this.model.ry=Math.PI,this.model.y=-1.3,this.addChild(this.model)}awake(t,e){this.body.x=e.components.Transform.position.x,this.body.bottom=0,this.body.z=t.z-e.components.Transform.position.z}static match(t){return!!t.name.match(/bag_place/)}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Train}));i(9);var n=i(1),r=i(13),o=i(19),a=i(144),s=i(14),h=i(65);function u(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class Train extends s.a{constructor(){super(),u(this,\"wagons\",[]),u(this,\"chunk\",void 0),u(this,\"modelName\",\"\"),this.add(o.a,{boxColor:16711680}),this.add(a.a,{speed:0}),this.body.width=18,this.body.height=29,this.body.depth=58,this.body.deco=!0,this.removab",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 982365,
+      "byte": 982800,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "this.modelName),this.model.y=.5*-this.body.height,this.model.ry=Math.PI,this.body.deco=!1,this.addChild(this.model))}awake(){this.build()}reset(){this.model||this.body.velocity.reset()}clean(t){let e=this.wagons.length",
+      "snippet": ".a,{speed:0}),this.body.width=18,this.body.height=29,this.body.depth=58,this.body.deco=!0,this.removableOnCrash=!0}build(){!this.model&&n.a.library.hasGeometry(this.modelName)&&(this.model=n.a.library.getEntity(this.modelName),this.model.y=.5*-this.body.height,this.model.ry=Math.PI,this.body.deco=!1,this.addChild(this.model))}awake(){this.build()}reset(){this.model||this.body.velocity.reset()}clean(t){let e=this.wagons.length;for(;e--;){const i=this.wagons[e];t.game.pool.return(i),this.removeChild(i)}}static match(t){return!!t.name.match(/trains_(\\d)_/)||!!t.name.match(/train_sub_(\\d)_/)}static factory(t,e,i){let o=TrainSub;e.name.match(\"sub\")?o=TrainSub:e.name.match(\"cargo\")?o=n.a.library.hasGeometry(\"train_sub\")?TrainCargo:TrainSub:e.name.match(\"standard\")?o=n.a.library.hasGeometry(\"train_standard\")?TrainStandard:TrainSub:n.a.library.hasGeometry(\"train_standard\")&&(o=r.a.pick(...l));const a=t.name.match(\"intro\")?\"z\":\"back\",s=e.name.match(/_(\\d)_/),u=s?parseInt(s[1],10):0,c=e.name.mat",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1011339,
+      "byte": 1011774,
+      "method": "getEntity",
+      "asset_id": "train_start",
+      "raw_arguments": "\"train_start\",{map:\"train-start\",opacity:.999}),this.model.ry=Math.PI,this.addChild(this.model),this.scoreText=new o.Text(\"SCORE\",{fontFamily:\"Stencilia\",fontSize:60,fill:16777215,lineHeight:50}),this.scoreContainer=new r.a,this.scoreContainer.ry=.5*Math.PI,this.scoreContainer.x=9.5,this.scoreContainer.y=6.3,this.scoreContainer.z=-4,this.addChild(this.scoreContainer),this.score=s.a.plane(2,2,.99,this.scoreText.texture),this.score.rx=.25,this.scoreContainer.addChild(this.score)}updateScore(){cons",
+      "snippet": "[e]=i,t}class Logo extends h.a{constructor(){super(),u(this,\"model\",void 0),u(this,\"score\",void 0),u(this,\"scoreContainer\",void 0),u(this,\"scoreText\",void 0),this.levelEntity=!1,this.model=a.a.library.getEntity(\"train_start\",{map:\"train-start\",opacity:.999}),this.model.ry=Math.PI,this.addChild(this.model),this.scoreText=new o.Text(\"SCORE\",{fontFamily:\"Stencilia\",fontSize:60,fill:16777215,lineHeight:50}),this.scoreContainer=new r.a,this.scoreContainer.ry=.5*Math.PI,this.scoreContainer.x=9.5,this.scoreContainer.y=6.3,this.scoreContainer.z=-4,this.addChild(this.scoreContainer),this.score=s.a.plane(2,2,.99,this.scoreText.texture),this.score.rx=.25,this.scoreContainer.addChild(this.score)}updateScore(){const t=a.a.user.gameSettings.highscore;this.scoreText.text=t?n.b.translate(\"score\")+\"\\n\"+t:\" \",this.scoreText.updateText(!0),this.score.scale.x=.01*this.scoreText.width,this.score.scale.y=.01*-this.scoreText.height}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return MissionSystem}))",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1079346,
+      "byte": 1079781,
+      "method": "getEntity",
+      "asset_id": "Dizzytrail",
+      "raw_arguments": "\"Dizzytrail\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.view.addChild(this.trail1),this.trail2=r.a.library.getEntity(\"Dizzytrail\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.trail2.ry=Math.PI,this.view.addChild(this.trail2),this.star1=r.a.library.getEntity(\"Dizzystar\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.star1.z=-1.5,this.view.addChild(this.star1),this.star2=r.a.library.getEntity(\"Dizzystar\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.star2.z=1.5,this.view.addChild(th",
+      "snippet": "s,\"trail2\",void 0),l(this,\"star1\",void 0),l(this,\"star2\",void 0)}createView(){!this.view&&r.a.library.hasGeometry(\"Dizzytrail\")&&(this.view=new n.a,this.view.y=4,this.view.x=.5,this.trail1=r.a.library.getEntity(\"Dizzytrail\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.view.addChild(this.trail1),this.trail2=r.a.library.getEntity(\"Dizzytrail\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.trail2.ry=Math.PI,this.view.addChild(this.trail2),this.star1=r.a.library.getEntity(\"Dizzystar\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.star1.z=-1.5,this.view.addChild(this.star1),this.star2=r.a.library.getEntity(\"Dizzystar\",{map:\"effects-tex\",opacity:.5,blendMode:1}),this.star2.z=1.5,this.view.addChild(this.star2),this.view.active=!1,this.view.rx=-.5,this.view.scale.set(1.25))}reset(){this.view&&(this.view.active=!1)}update(t){const e=t.frameTime;this.view&&this.view.active&&(this.view.ry+=.05*e)}turnOn(){if(this.createView(),this.view){if(!this.view.parent){const t=this.entity.gameScene;",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1080809,
+      "byte": 1081244,
+      "method": "getEntity",
+      "asset_id": "grindSpark",
+      "raw_arguments": "\"grindSpark\",{map:\"effects-tex\",opacity:.8,blendMode:1}),this.view.ry=.5*Math.PI,this.view.view3d&&(this.view.view3d.state.blend=!0,this.view.view3d.state.depthTest=!0,this.view.view3d.orderBias=999),this.addChild(this.view),this.view.scale.set(.3)}}var y=i(498)",
+      "snippet": "is.addChild(this.view);const t=a.a.pick(16256769,10287617,12040194);o.a.tint(this.view,t)}}class ParticleSpark_ParticleSpark extends g.a{constructor(){super(),this.levelEntity=!1,this.view=r.a.library.getEntity(\"grindSpark\",{map:\"effects-tex\",opacity:.8,blendMode:1}),this.view.ry=.5*Math.PI,this.view.view3d&&(this.view.view3d.state.blend=!0,this.view.view3d.state.depthTest=!0,this.view.view3d.orderBias=999),this.addChild(this.view),this.view.scale.set(.3)}}var y=i(498);function v(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}const b={EntityClass:null,container:null,rate:5,spawns:1,life:30,color:null,x:0,y:0,z:0,xMod:[0,0],yMod:[0,0],zMod:[0,0],velocityX:0,velocityY:0,velocityZ:0,velocityXMod:[0,0],velocityYMod:[0,0],velocityZMod:[0,0],forceX:0,forceY:0,forceZ:0,forceXMod:[0,0],forceYMod:[0,0],forceZMod:[0,0],scaleX:1,scaleY:1,scaleZ:1,scaleXMod:[0,0],scaleYMod:[0,0],scaleZMod:[0,0],growX:0,growY:0,growZ:0,growXMod:[0,0],gro",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1086025,
+      "byte": 1086460,
+      "method": "getScene",
+      "asset_id": "board-",
+      "raw_arguments": "\"board-\"+t,{map:\"board-\"+t+\"-tex\"})),this.entity.anim){const e=o.a.findEntity(this.entity.gameScene,\"attachPoint1\",5)",
+      "snippet": "&&(this.view.view3d.renderable=!0),null===(t=this.entity.state)||void 0===t||t.set(\"empty\")}hide(){this.view&&o.a.toggleRenderable(this.view,!1)}setBoard(t){if(t!==this.boardId&&(this.view=r.a.library.getScene(\"board-\"+t,{map:\"board-\"+t+\"-tex\"})),this.entity.anim){const e=o.a.findEntity(this.entity.gameScene,\"attachPoint1\",5);e&&(e.scale.set(.01),e.addChild(this.view));const i=r.a.data.getBoardData(t),n=(null==i?void 0:i.features)||[],a=[],s=[];r.a.user.boardPowers.forEach(t=>{const e=null==i?void 0:i.powerups[t-1];0!==t&&e&&(a.push(e),e.features&&s.push(...e.features))});const h=[...n,...s],u=o.a.childrenFlatMap(this.view,{},\"\",4);this.powers=null!=i&&i.powerup?[null==i?void 0:i.powerup]:null==a?void 0:a.map(t=>null==t?void 0:t.id);const l=this.powers.find(t=>\"stay-low\"===t)||this.powers.find(t=>\"zap-sideways\"===t)||\"hoverboard\";this.animations=m.a[t]||m.a[l];for(const t in u){const e=u[t],i=h.includes(e.name);o.a.toggleRenderable(e,i)}}this.visualEntities=o.a.findWithComponent(this.e",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1093061,
+      "byte": 1093496,
+      "method": "getEntity",
+      "asset_id": "jetpackCloud",
+      "raw_arguments": "\"jetpackCloud\",{map:\"jetpack-smoke\",material:A.a})",
+      "snippet": "accumulatedDelta\",0),this.speed=t,this.view=this.getView(e),this.view2=this.getView(e),this.view2.y=-73,this.view2.scale.x=1,this.view2.scale.y=2,this.view2.scale.z=2}getView(t=!1){const e=r.a.library.getEntity(\"jetpackCloud\",{map:\"jetpack-smoke\",material:A.a});if(!e.view3d)throw new Error(\"View3DComponent not found in Smoke entity\");return e.view3d.state.blend=!0,e.view3d.state.culling=!1,e.view3d.material.map.baseTexture.wrapMode=d.WRAP_MODES.REPEAT,this.addChild(e),e.ry=.5*-Math.PI,e.rx=.5*Math.PI,e.scale.set(.25),e.y=-12,e.active=!1,e.view3d.state.depthTest=t,e}animationStep(t=1){var e,i;if(!this.view.active)return;if(this.accumulatedDelta+=t,this.accumulatedDelta<2)return;const n=this.accumulatedDelta*this.speed*.015;(null===(e=this.view.view3d)||void 0===e?void 0:e.material).offset-=n,(null===(i=this.view2.view3d)||void 0===i?void 0:i.material).offset-=n,this.accumulatedDelta=0}turnOn(){this.view.active=!0,this.view2.active=!0}turnOff(){this.view.active=!1,this.view2.active=!1,th",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1094827,
+      "byte": 1095262,
+      "method": "getEntity",
+      "asset_id": "powerups_jetpack",
+      "raw_arguments": "\"powerups_jetpack\",{map:\"props-tex\"})),this.view.ry=Math.PI,this.view.y=.01,this.view.z=.005,this.view.scale.set(.006),this.entity.anim){const t=this.entity.gameScene,e=o.a.findEntity(t,\"LowerSpine_jnt\",10)",
+      "snippet": "ateDistance(){if(this.headstartLevel)return 2e3+1e3*this.headstartLevel;return 1e3+200*Math.abs(this.speed)+600*Math.abs(r.a.user.boosts.permanents.jetpack)}show(){if(this.view||(this.view=r.a.library.getEntity(\"powerups_jetpack\",{map:\"props-tex\"})),this.view.ry=Math.PI,this.view.y=.01,this.view.z=.005,this.view.scale.set(.006),this.entity.anim){const t=this.entity.gameScene,e=o.a.findEntity(t,\"LowerSpine_jnt\",10);e&&e.addChild(this.view)}this.entity.game.sfx.play(\"special-jetpack-start\"),this.entity.game.sfx.play(\"special-jetpack\",{loops:!0}),this.jetpackSmokeOn()}hide(){this.entity.game.hud.removeItemTimer(\"jetpack\"),this.jetpackSmokeOff(),this.entity.game.sfx.stop(\"special-jetpack\"),this.view.parent&&this.view.parent.removeChild(this.view)}get ratio(){return this.distance/this.distanceTotal}update(t){const e=t.frameTime;if(!this.distance)return;this.timer&&(this.timer.ratio=this.ratio);const i=C.a.lerp(this.entity.body.velocity.z,this.speed,.1*e);this.entity.body.velocity.z=i,this.d",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1104095,
+      "byte": 1104530,
+      "method": "getEntity",
+      "asset_id": "powerups_coinMagnet",
+      "raw_arguments": "\"powerups_coinMagnet\",{map:\"props-tex\"}),this.view.rz=.5*Math.PI,this.view.scale.set(.004),this.view.x=-.02,this.view.removeChild(this.view.container.children[1]))",
+      "snippet": "is.count/this.duration}freeze(){this.isOn()&&(this.frozen=!0,this.removeMagnetModel())}unfreeze(){this.isOn()&&(this.frozen=!1,this.addMagnetModel())}addMagnetModel(){this.view||(this.view=r.a.library.getEntity(\"powerups_coinMagnet\",{map:\"props-tex\"}),this.view.rz=.5*Math.PI,this.view.scale.set(.004),this.view.x=-.02,this.view.removeChild(this.view.container.children[1]));const t=this.entity.gameScene;if(t){const e=o.a.findEntity(t,\"R_Hand_jnt\",10);e&&e.addChild(this.view)}}removeMagnetModel(){this.view&&this.view.parent&&this.view.parent.removeChild(this.view)}}function O(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class Multiplier_Multiplier extends u.a{constructor(t,e={}){super(t,e),O(this,\"count\",0),O(this,\"duration\",10),O(this,\"frozen\",!1),this.count=0,this.duration=10}calculateDuration(){return 10+5*Math.abs(r.a.user.boosts.permanents.multiplier)}update(){this.count&&!this.frozen&&(this.count-=this.entity.game.stats",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1113721,
+      "byte": 1114156,
+      "method": "getEntity",
+      "asset_id": "powerups_rocketPogo",
+      "raw_arguments": "\"powerups_rocketPogo\",{map:\"props-tex\"}))",
+      "snippet": "moothCameraXDuration:.05}),this.count=0,this.onTurnOn=new F.a(\"onPogoTurnOn\"),this.onTurnOff=new F.a(\"onPogoTurnOff\"),this.onHangtime=new F.a(\"onPogoHangtime\")}show(){this.view||(this.view=r.a.library.getEntity(\"powerups_rocketPogo\",{map:\"props-tex\"}));const t=this.entity.gameScene;if(t){const e=o.a.findEntity(t,\"attachPoint1\",10);e&&(e.scale.set(.01),e.addChild(this.view))}this.view.active=!0,this.view.view3d&&(this.view.view3d.renderable=!0),this.pogoSmokeOn()}hide(){this.pogoSmokeOff(),this.view&&(this.view.active=!1,this.view.view3d&&(this.view.view3d.renderable=!1),this.view.parent&&this.view.parent.removeChild(this.view))}turnOn(){var t,e,i,n,r,o,a,s;this.hangtime=!1,null===(t=this.entity.sneakers)||void 0===t||t.pause(),null===(e=this.entity.jetpack)||void 0===e||e.turnOff(),null===(i=this.entity.player)||void 0===i||i.dizzyEnd(),null===(n=this.entity.hoverboard)||void 0===n||n.pause(),null===(r=this.entity.roll)||void 0===r||r.cancel(),this.onTurnOn.dispatch(),null===(o=this.en",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1119080,
+      "byte": 1119515,
+      "method": "getEntity",
+      "asset_id": "star7",
+      "raw_arguments": "\"star7\",{map:\"effects-tex\",opacity:.9,blendMode:3}),this.view.rotation.y=Math.PI}this.view.x=this.viewPos.x,this.view.y=this.viewPos.y,this.view.z=this.viewPos.z,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}function W(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class PopPickup_PopPickup extends u.a{constructor(t,e={}){super(t,e",
+      "snippet": "urn;this.count-=e;const i=.5+.75*(1-this.count/this.duration);this.view.scale.set(i),this.count<=0&&this.reset()}play(){if(!this.view){if(!r.a.library.hasGeometry(\"star7\"))return;this.view=r.a.library.getEntity(\"star7\",{map:\"effects-tex\",opacity:.9,blendMode:3}),this.view.rotation.y=Math.PI}this.view.x=this.viewPos.x,this.view.y=this.viewPos.y,this.view.z=this.viewPos.z,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}function W(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class PopPickup_PopPickup extends u.a{constructor(t,e={}){super(t,e),W(this,\"view\",void 0),W(this,\"duration\",13),W(this,\"count\",0),this.reset()}reset(){this.view&&(this.view.parent&&this.entity.removeChild(this.view),this.view.active=!1,this.view.scale.set(0),this.count=0)}update(t){const e=t.frameTime;if(!this.count||!this.view)return;this.count-=e;cons",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1120054,
+      "byte": 1120489,
+      "method": "getEntity",
+      "asset_id": "pow",
+      "raw_arguments": "\"pow\",{map:\"effects-tex\",opacity:.95,blendMode:1}),this.view.rotation.y=Math.PI}this.duration=13,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}var X=i(76)",
+      "snippet": ")return;this.count-=e;const i=1+20*(1-this.count/this.duration);this.view.scale.set(i),this.count<=0&&this.reset()}play(){if(!this.view){if(!r.a.library.hasGeometry(\"pow\"))return;this.view=r.a.library.getEntity(\"pow\",{map:\"effects-tex\",opacity:.95,blendMode:1}),this.view.rotation.y=Math.PI}this.duration=13,this.view.rotation.z=C.a.PI_DOUBLE*Math.random(),this.count=this.duration,this.view.active=!0,this.view.scale.set(.5),this.entity.addChild(this.view)}}var X=i(76);function Y(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class ReviveHalo_ReviveHalo extends u.a{constructor(t,e={}){super(t,e),Y(this,\"view\",void 0),Y(this,\"duration\",13),Y(this,\"time\",0),Y(this,\"scale\",2),Y(this,\"view3d\",void 0),this.entity=t}build(){this.view||r.a.library.hasGeometry(\"powRevive\")&&(this.view=r.a.library.getEntity(\"powRevive\",{map:\"effects-tex\",opacity:.7,blendMode:3}),this.view3d=this.view.getComponent(X.a),this.view3d.state.depthTest=!1,this",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1120712,
+      "byte": 1121147,
+      "method": "getEntity",
+      "asset_id": "powRevive",
+      "raw_arguments": "\"powRevive\",{map:\"effects-tex\",opacity:.7,blendMode:3}),this.view3d=this.view.getComponent(X.a),this.view3d.state.depthTest=!1,this.view.rotation.y=Math.PI,this.view.rotation.x=-.3,this.entity.addChild(this.view),this.scale=2,this.view.scale.set(this.scale),this.view.y=2,this.view.active=!1,this.time=0,this.duration=120)}update(t){if(!this.view)return",
+      "snippet": ",e),Y(this,\"view\",void 0),Y(this,\"duration\",13),Y(this,\"time\",0),Y(this,\"scale\",2),Y(this,\"view3d\",void 0),this.entity=t}build(){this.view||r.a.library.hasGeometry(\"powRevive\")&&(this.view=r.a.library.getEntity(\"powRevive\",{map:\"effects-tex\",opacity:.7,blendMode:3}),this.view3d=this.view.getComponent(X.a),this.view3d.state.depthTest=!1,this.view.rotation.y=Math.PI,this.view.rotation.x=-.3,this.entity.addChild(this.view),this.scale=2,this.view.scale.set(this.scale),this.view.y=2,this.view.active=!1,this.time=0,this.duration=120)}update(t){if(!this.view)return;const e=t.frameTime;if(!this.time)return;this.time-=e,this.scale=.2*Math.sin(.1*this.time)+2,this.view.scale.set(this.scale);const i=.1*this.duration,n=1-(this.time-i)/(this.duration-i),r=this.time/i,o=this.time>i?n:r;this.view3d.material.opacity=.6*o,this.view.rotation.z+=.01*e,this.time<0&&this.stop()}play(){this.build(),this.view&&(this.view.active=!0,this.time=this.duration)}stop(){this.view&&(this.time=0,this.view.active=!1)}}",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1128295,
+      "byte": 1128730,
+      "method": "getEntity",
+      "asset_id": "powerups_superSneakers",
+      "raw_arguments": "\"powerups_superSneakers\",{map:\"props-tex\"}),this.right=r.a.library.getEntity(\"powerups_superSneakers\",{map:\"props-tex\"}),this.left.rx=.5*Math.PI,this.left.ry=.5*Math.PI,this.left.scale.set(.005),this.right.rx=.5*-Math.PI,this.right.ry=.5*Math.PI,this.right.scale.set(.005)",
+      "snippet": "Cancel(),this.hide())}unfreeze(){this.isOn()&&(this.frozen=!1,this.show(),setTimeout(()=>this.entity.anim.play(\"superRun\",{loop:!0,sudden:!0,mixRatio:0}),100))}show(){this.hide(),this.left=r.a.library.getEntity(\"powerups_superSneakers\",{map:\"props-tex\"}),this.right=r.a.library.getEntity(\"powerups_superSneakers\",{map:\"props-tex\"}),this.left.rx=.5*Math.PI,this.left.ry=.5*Math.PI,this.left.scale.set(.005),this.right.rx=.5*-Math.PI,this.right.ry=.5*Math.PI,this.right.scale.set(.005);const t=this.entity.gameScene;if(t){const e=o.a.findEntity(t,\"L_Toes_jnt\",15),i=o.a.findEntity(t,\"R_Toes_jnt\",15);e&&e.addChild(this.left),i&&i.addChild(this.right)}o.a.toggleRenderable(this.left,!0),o.a.toggleRenderable(this.right,!0)}hide(){this.left&&(this.left.parent&&this.left.parent.removeChild(this.left),this.right.parent&&this.right.parent.removeChild(this.right),o.a.toggleRenderable(this.left,!1),o.a.toggleRenderable(this.right,!1))}pause(){this.isOn()&&(this.paused=!0,this._activated=!1,this.entity.ga",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1137165,
+      "byte": 1137600,
+      "method": "getEntity",
+      "asset_id": "sprayCan",
+      "raw_arguments": "\"sprayCan\"),this.sprayCan.x=.002,this.sprayCan.z=-.005,this.sprayCan.y=-.005,this.sprayCan.rz=.5*Math.PI,this.sprayCan.ry=.15*Math.PI,this.sprayCan.scale.set(.01),this.sprayCan.view3d.material.map=r.a.library.getMap(\"props-tex\")",
+      "snippet": "(Jump_Jump),this.add(Roll_Roll),this.add(Player_Player),this.add(Notifier_Notifier),this.body.width=4,this.body.height=this.regularHeight,this.body.depth=4,this.updateModel(),this.sprayCan=r.a.library.getEntity(\"sprayCan\"),this.sprayCan.x=.002,this.sprayCan.z=-.005,this.sprayCan.y=-.005,this.sprayCan.rz=.5*Math.PI,this.sprayCan.ry=.15*Math.PI,this.sprayCan.scale.set(.01),this.sprayCan.view3d.material.map=r.a.library.getMap(\"props-tex\");const t=()=>{const{character:t,outfit:e}=r.a.user;if(this.anim.character!==t||this.outfit!==e){for(const e in Q.a.avatar){const i=Q.a.avatar[e];i.file=t+\"-\"+e,i.texture=t+\"-tex\"}this.outfit=e,this.anim.character=t,this.refreshScenes()}};t(),r.a.user.onCharacterSettingsChange.add(t),this.refreshScenes()}get regularHeight(){return this.height}set regularHeight(t){this.height=t,this.body.height=t}refreshScenes(){const t=Q.a.avatar.idle.file;!this.anim.scenes[t]&&r.a.library.hasScene(t)&&this.anim.addScene(Q.a.avatar.idle);const e=Q.a.avatar.game.file;!this.",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1182634,
+      "byte": 1183069,
+      "method": "whichEntity",
+      "asset_id": "sl_monument_4",
+      "raw_arguments": "\"sl_monument_4\",\"sl_monument_04\"),e=r.a.library.getEntity(t,{color:9490943,fog:!0})",
+      "snippet": "i(25),l=i(121),c=i(122),d=i(14);class Skyline_Skyline extends d.a{constructor(){if(super(),this.levelEntity=!1,this.rotation.y=Math.PI,this.y=100,this.x=100,!n.a.environment)return;const t=r.a.library.whichEntity(\"sl_monument_4\",\"sl_monument_04\"),e=r.a.library.getEntity(t,{color:9490943,fog:!0});this.addChild(e),e.x=100,e.y=-50,e.z=0;const i=r.a.library.whichEntity(\"sl_monument_2\",\"sl_monument_02\"),o=r.a.library.getEntity(i,{color:6533631,fog:!0});this.addChild(o),o.x=0,o.z=-30;const a=r.a.library.whichEntity(\"sl_monument_3\",\"sl_monument_03\"),s=r.a.library.getEntity(a,{color:9490943,fog:!0});this.addChild(s),o.x=0,o.y=-200,s.z=-60;const h=r.a.library.whichEntity(\"sl_monument_1\",\"sl_monument_01\"),u=r.a.library.getEntity(h,{color:6533631,fog:!0});this.addChild(u),o.x=100,u.z=-90}}var p=i(99),f=i(98),m=i(32);function g(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class EnvironmentSystem_EnvironmentSystem extends m.a{construct",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1182789,
+      "byte": 1183224,
+      "method": "whichEntity",
+      "asset_id": "sl_monument_2",
+      "raw_arguments": "\"sl_monument_2\",\"sl_monument_02\"),o=r.a.library.getEntity(i,{color:6533631,fog:!0})",
+      "snippet": "0,!n.a.environment)return;const t=r.a.library.whichEntity(\"sl_monument_4\",\"sl_monument_04\"),e=r.a.library.getEntity(t,{color:9490943,fog:!0});this.addChild(e),e.x=100,e.y=-50,e.z=0;const i=r.a.library.whichEntity(\"sl_monument_2\",\"sl_monument_02\"),o=r.a.library.getEntity(i,{color:6533631,fog:!0});this.addChild(o),o.x=0,o.z=-30;const a=r.a.library.whichEntity(\"sl_monument_3\",\"sl_monument_03\"),s=r.a.library.getEntity(a,{color:9490943,fog:!0});this.addChild(s),o.x=0,o.y=-200,s.z=-60;const h=r.a.library.whichEntity(\"sl_monument_1\",\"sl_monument_01\"),u=r.a.library.getEntity(h,{color:6533631,fog:!0});this.addChild(u),o.x=100,u.z=-90}}var p=i(99),f=i(98),m=i(32);function g(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class EnvironmentSystem_EnvironmentSystem extends m.a{constructor(t){super(t),g(this,\"models\",void 0),g(this,\"skyline\",void 0),this.models=[],this.game.onRun.add({run:this.run.bind(this)})}run(){this.skyline||(this.sky",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1182936,
+      "byte": 1183371,
+      "method": "whichEntity",
+      "asset_id": "sl_monument_3",
+      "raw_arguments": "\"sl_monument_3\",\"sl_monument_03\"),s=r.a.library.getEntity(a,{color:9490943,fog:!0})",
+      "snippet": "addChild(e),e.x=100,e.y=-50,e.z=0;const i=r.a.library.whichEntity(\"sl_monument_2\",\"sl_monument_02\"),o=r.a.library.getEntity(i,{color:6533631,fog:!0});this.addChild(o),o.x=0,o.z=-30;const a=r.a.library.whichEntity(\"sl_monument_3\",\"sl_monument_03\"),s=r.a.library.getEntity(a,{color:9490943,fog:!0});this.addChild(s),o.x=0,o.y=-200,s.z=-60;const h=r.a.library.whichEntity(\"sl_monument_1\",\"sl_monument_01\"),u=r.a.library.getEntity(h,{color:6533631,fog:!0});this.addChild(u),o.x=100,u.z=-90}}var p=i(99),f=i(98),m=i(32);function g(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class EnvironmentSystem_EnvironmentSystem extends m.a{constructor(t){super(t),g(this,\"models\",void 0),g(this,\"skyline\",void 0),this.models=[],this.game.onRun.add({run:this.run.bind(this)})}run(){this.skyline||(this.skyline=new Skyline_Skyline,this.game.addChild(this.skyline))}update(){this.skyline&&(this.skyline.z=this.game.stats.z-.95*n.a.visibleMaxDistance)}can",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1183092,
+      "byte": 1183527,
+      "method": "whichEntity",
+      "asset_id": "sl_monument_1",
+      "raw_arguments": "\"sl_monument_1\",\"sl_monument_01\"),u=r.a.library.getEntity(h,{color:6533631,fog:!0})",
+      "snippet": "ddChild(o),o.x=0,o.z=-30;const a=r.a.library.whichEntity(\"sl_monument_3\",\"sl_monument_03\"),s=r.a.library.getEntity(a,{color:9490943,fog:!0});this.addChild(s),o.x=0,o.y=-200,s.z=-60;const h=r.a.library.whichEntity(\"sl_monument_1\",\"sl_monument_01\"),u=r.a.library.getEntity(h,{color:6533631,fog:!0});this.addChild(u),o.x=100,u.z=-90}}var p=i(99),f=i(98),m=i(32);function g(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class EnvironmentSystem_EnvironmentSystem extends m.a{constructor(t){super(t),g(this,\"models\",void 0),g(this,\"skyline\",void 0),this.models=[],this.game.onRun.add({run:this.run.bind(this)})}run(){this.skyline||(this.skyline=new Skyline_Skyline,this.game.addChild(this.skyline))}update(){this.skyline&&(this.skyline.z=this.game.stats.z-.95*n.a.visibleMaxDistance)}canSpawn(t){const e=a.a.environment(t);let i=e?a.a.environmentType(e):null;if(!i)if(t.name.match(/tunnel/))i=[\"Gates\",\"All\"];else if(t.name.match(/epic/))i=[\"E",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1185994,
+      "byte": 1186429,
+      "method": "getEntity",
+      "asset_id": "event_1",
+      "raw_arguments": "\"event_1\")",
+      "snippet": "e,i=t.game.pool.get(f.a);t.game.addChild(i),i.awake(t,e),this.game.route.setSpawn(\"tube\",t.z-t.length-360);const o=t.length/180;if(\"195-marrakesh\"===n.a.theme)for(let e=0;e<=o;e++){const n=r.a.library.getEntity(\"event_1\");n.y=-80,n.z=0+t.length/2-180*e,i.addChild(n)}}spawnStation(t){const e=a.a.environment(t.node),i=t.game.pool.get(p.a);i.awake(t,e),t.game.addChild(i),u.k.mount(t),h.a.mount(t)}spawnGates(t){}spawnRegular(t){h.a.mount(t),u.k.mount(t)}}},function(t,e,i){\"use strict\";i.d(e,\"a\",(function(){return Blocker_Blocker}));i(9);var n=i(1),r=i(13),o=i(19),a=i(14);class BlockerDodgeDetector_BlockerDodgeDetector extends a.a{constructor(){super(),this.add(o.a,{trigger:!0}),this.body.width=16,this.body.height=100,this.body.depth=1,this.name=\"BlockerDodgeDetector\",this.removableOnCrash=!0}}var s=i(65);function h(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class Blocker_Blocker extends a.a{constructor(){super(),h(this,\"mode",
+      "confidence": "STATIC_LITERAL_PREFIX（若拼接则非完整id）"
+    },
+    {
+      "source": "reference-inputs/js/dependencies.bundle.js",
+      "char": 1187028,
+      "byte": 1187463,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "this.modelName),this.addChild(this.model))}awake(t,e){this.build(),this.model&&(this.model.ry=Math.PI,this.model.z=-5)}hasNecessaryResources(){return n.a.library.hasGeometry(\"blocker_jump\")}static match(t){return!!t.name.match(/blocker/)}static factory(t,e,i){let n=r.a.pick(...Object.keys(u))",
+      "snippet": "void 0),this.add(o.a,{ghost:!0}),this.body.width=16,this.body.height=26,this.body.depth=1,this.removableOnCrash=!0}build(){!this.model&&n.a.library.hasGeometry(this.modelName)&&(this.model=n.a.library.getEntity(this.modelName),this.addChild(this.model))}awake(t,e){this.build(),this.model&&(this.model.ry=Math.PI,this.model.z=-5)}hasNecessaryResources(){return n.a.library.hasGeometry(\"blocker_jump\")}static match(t){return!!t.name.match(/blocker/)}static factory(t,e,i){let n=r.a.pick(...Object.keys(u));e.name.match(\"jump\")&&(n=\"jump\"),e.name.match(\"roll\")&&(n=\"roll\");const o=u[n],a=t.game.pool.get(o),h=t.game.pool.get(BlockerDodgeDetector_BlockerDodgeDetector),l=e.components.Transform.position.x,c=e.components.Transform.position.z;a.body.front=t.z-c,a.body.x=l,i.offsetX&&(a.body.x=i.offsetX),i.flip&&(a.body.x*=-1),a.awake(t,e),t.game.addChild(a),t.game.addChild(h),h.body.x=a.body.x||0,h.body.y=a.body.y||0,h.body.z=a.body.z||0,a.dodgeDetector=h,e.name.match(\"w_coins\")&&(o===u.jump?s.a.spaw",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 151862,
+      "byte": null,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x40267f,{'map':_0xd1d05c})",
+      "snippet": "0x4dcb31=_0x519754[\"scene\"];if(!_0x4dcb31[\"entitiesMa\"+'p'][\"get\"](_0x125b92)&&_0x1fffb9[\"library\"][\"hasScene\"](_0x40267f)){const _0xd1d05c=(_0x5d0f61||_0x125b92)+\"-tex\",_0x5bc328=_0x1fffb9[\"library\"][\"getScene\"](_0x40267f,{'map':_0xd1d05c});_0x125b92['includes']('board')&&_0x5bc328[\"scale\"][\"set\"](0.9),_0x5bc328['rx']=-0.2,_0x4dcb31['addAnimate'+'dScene']({'id':_0x125b92,'size':0x190,'entity':_0x5bc328,'animData':_0x4711b3});}}[\"setBoard\"](_0x18abe7,_0x13f75a=[]){const _0x37b45a=_0x9410d8;_0x519754[\"scene\"][\"attachBoar\"+'d'](this[\"thumbId\"],_0x18abe7,_0x13f75a);}}_0x43941a(_0x519754,'scene',void 0x0);var _0x49d850=_0x2193f6(0x24),_0x2827b=_0x2193f6(0x1b),_0x2693aa=_0x2193f6(0x57),_0x3bc968=_0x2193f6(0x1f4);function _0x257187(_0x4cbf0b,_0x38f6b9,_0x388ffa){const _0x20488f=_0x9410d8;return _0x38f6b9 in _0x4cbf0b?Object[\"defineProp\"+\"erty\"](_0x4cbf0b,_0x38f6b9,{'value':_0x388ffa,'enumerable':!0x0,'configurable':!0x0,'writable':!0x0}):_0x4cbf0b[_0x38f6b9]=_0x388ffa,_0x4cbf0b;}class _0x518",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 247575,
+      "byte": null,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x4187ce),this[\"scene\"][\"addChild\"](this['entity']),this[\"updateChar\"+'acter'](this[\"entity\"],_0x3739c1,_0x286bbd),_0x3327e9['a'][\"ensureAnim\"+'ation'](this[\"entity\"],0x18,{'name':'run','start':0x22,'end':0x2c,'speed':0.003,'loop':!0x0}),_0x3327e9['a'][\"stopAnimat\"+'ion'](this[\"entity\"],\"run\",!0x0),_0x3327e9['a'][\"playAnimat\"+'ion'](this[\"entity\"],\"run\",!0x0),this[\"camera\"]['x']=0.5,this[\"camera\"]['y']=0x0,this['camera']['z']=0.8,this[\"camera\"][\"camera\"][\"lookAtTarg\"+'et']=new _0x31ec14['a'](0x",
+      "snippet": "his['currentOut'+\"fit\"]===_0x286bbd||(this[\"currentId\"]=_0x3739c1,this['currentOut'+\"fit\"]=_0x286bbd,this[\"entity\"]&&this[\"scene\"][\"removeChil\"+'d'](this[\"entity\"]),this[\"entity\"]=_0x1fffb9[\"library\"][\"getScene\"](_0x4187ce),this[\"scene\"][\"addChild\"](this['entity']),this[\"updateChar\"+'acter'](this[\"entity\"],_0x3739c1,_0x286bbd),_0x3327e9['a'][\"ensureAnim\"+'ation'](this[\"entity\"],0x18,{'name':'run','start':0x22,'end':0x2c,'speed':0.003,'loop':!0x0}),_0x3327e9['a'][\"stopAnimat\"+'ion'](this[\"entity\"],\"run\",!0x0),_0x3327e9['a'][\"playAnimat\"+'ion'](this[\"entity\"],\"run\",!0x0),this[\"camera\"]['x']=0.5,this[\"camera\"]['y']=0x0,this['camera']['z']=0.8,this[\"camera\"][\"camera\"][\"lookAtTarg\"+'et']=new _0x31ec14['a'](0x0,0.05,0x0),this[\"camera\"][\"camera\"][\"fov\"]=0.15,this[\"shadow\"]||(this[\"shadow\"]=_0x406496[\"Sprite\"]['from'](\"shadow.png\")),this[\"addChildAt\"](this[\"shadow\"],0x0),this[\"shadow\"][\"anchor\"]['set'](0.5),this[\"shadow\"]['scale'][\"set\"](0x1,0.2),this[\"shadow\"][\"alpha\"]=0.3);}[\"updateChar\"+\"ac",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 281979,
+      "byte": null,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x5d5a5e,{'map':_0x2372bc}),_0x51b0e1=new _0x265db7['a']()",
+      "snippet": "'],_0x5d5a5e=\"board-\"+_0x1f05c9;if(!_0x5e4fa2[\"entitiesMa\"+'p'][\"get\"](_0x1f05c9)&&_0x1fffb9[\"library\"][\"hasScene\"](_0x5d5a5e)){const _0x2372bc=\"board-\"+_0x1f05c9+\"-tex\",_0x2f2072=_0x1fffb9[\"library\"][\"getScene\"](_0x5d5a5e,{'map':_0x2372bc}),_0x51b0e1=new _0x265db7['a']();_0x51b0e1['addChild'](_0x2f2072),_0x51b0e1[\"scale\"][\"set\"](0.01),_0x51b0e1['rotation']['set'](-0.3,1.15,0.35),_0x51b0e1['z']=-0.05,_0x5e4fa2['addScene'](_0x1f05c9,_0x51b0e1,0x190);}this[\"sprite\"][\"texture\"]=_0x580399['scene'][\"getTexture\"](this[\"shopData\"]['id'],this[\"powers\"]),this[\"sprite\"][\"scale\"]['x']=0x1,this[\"sprite\"][\"scale\"]['y']=-0x1,this[\"sprite\"][\"anchor\"][\"set\"](0.5,0x0),this[\"shadow\"]['anchor'][\"set\"](0.5,0x1),this[\"shadow\"]['y']=-0xa;const _0x3d3a3f=0.8*this['sprite'][\"height\"],_0x110b6b=0.5*this['sprite'][\"width\"];this[\"hitArea\"]=new _0x406496[(\"Rectangle\")](-_0x110b6b/0x2,0.9*-this[\"sprite\"][\"height\"],_0x110b6b,_0x3d3a3f),this[\"thumbId\"]=_0x1f05c9,this[\"shadow\"][\"width\"]=0.7*this[\"sprite\"][\"width\"],th",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 329656,
+      "byte": null,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x427472)",
+      "snippet": " _0x4fc476=_0x9410d8;_0x1655e8[\"scene\"]||(_0x1655e8[\"scene\"]=new _0x22bff1());const _0x3e50cf=_0x1655e8[\"scene\"];if(!_0x3e50cf[\"entitiesMa\"+'p'][\"get\"](_0x427472)){const _0x4b4b83=_0x1fffb9[\"library\"][\"getEntity\"](_0x427472);_0x3e50cf[\"addScene\"](_0x427472,_0x4b4b83,0x190);}this[\"entity\"]=_0x3e50cf[\"entitiesMa\"+'p'][\"get\"](_0x427472),this['sprite'][\"texture\"]=this[\"getTexture\"](_0x427472),_0x1655e8[\"scene\"][\"play\"](_0x427472),this[\"sprite\"][\"scale\"]['x']=0x1,this[\"sprite\"][\"scale\"]['y']=-0x1,this[\"sprite\"][\"anchor\"][\"set\"](0.5,0x0);const _0x10a013=0.8*this[\"sprite\"][\"height\"],_0x57534d=0.5*this[\"sprite\"][\"width\"];this['hitArea']=new _0x406496['Rectangle'](-_0x57534d/0x2,0.9*-this[\"sprite\"][\"height\"],_0x57534d,_0x10a013),this[\"thumbId\"]=_0x427472,this[\"shadow\"][\"anchor\"][\"set\"](0.5,0x0),this[\"shadow\"][\"width\"]=0.7*this['sprite']['width'],this[\"shadow\"][\"scale\"]['y']=0.5*this[\"shadow\"]['scale']['x'];}[\"getTexture\"](_0x117dd5){const _0xd88adc=_0x9410d8,_0x16594a=_0x1655e8[\"scene\"][\"entiti",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 350752,
+      "byte": null,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x24174c,{'map':_0x1ee515}),_0x28be7e=new _0x265db7['a']()",
+      "snippet": " _0x14af65=_0x9410d8;_0x4b2ece['scene']||(_0x4b2ece[\"scene\"]=new _0x22bff1());const _0x256250=_0x4b2ece['scene'];if(!_0x256250[\"entitiesMa\"+'p'][\"get\"](_0x24174c)){const _0x477ae0=_0x1fffb9[\"library\"][\"getEntity\"](_0x24174c,{'map':_0x1ee515}),_0x28be7e=new _0x265db7['a']();\"board_defa\"+\"ult_base\"===_0x24174c&&(_0x477ae0['rx']=Math['PI']/2.35,_0x477ae0['ry']=Math['PI']/0x2),_0x28be7e['rx']=-Math['PI']/0x4,_0x28be7e[\"addChild\"](_0x477ae0),_0x256250['addScene'](_0x24174c,_0x28be7e,0x190);}this[\"entity\"]=_0x256250[\"entitiesMa\"+'p'][\"get\"](_0x24174c),this[\"entity\"][\"scale\"][\"set\"](0x0),this[\"sprite\"][\"texture\"]=this[\"getTexture\"](_0x24174c),this[\"sprite\"][\"scale\"]['x']=0x1,this['sprite']['scale']['y']=-0x1,this[\"sprite\"][\"anchor\"][\"set\"](0.5),this[\"sprite\"]['y']=-0x6e,this[\"shadow\"]['y']=0xb4;const _0xe692c8=0.8*this[\"sprite\"]['height'],_0x478f44=0.5*this[\"sprite\"]['width'];this[\"hitArea\"]=new _0x406496[(\"Rectangle\")](-_0x478f44/0x2,0.9*-this['sprite']['height'],_0x478f44,_0xe692c8),this[\"t",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 420423,
+      "byte": null,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0x5abc63,_0xceaf7a={}){const _0x32aefd=_0x9410d8",
+      "snippet": "(const _0x52189a in _0x173663)if(this[\"geometries\"][_0x173663[_0x52189a]])return _0x173663[_0x52189a];return null;}['hasScene'](_0x4d03a6){const _0x547767=_0x9410d8;return!!this[\"scenes\"][_0x4d03a6];}[\"getScene\"](_0x5abc63,_0xceaf7a={}){const _0x32aefd=_0x9410d8;_0xceaf7a[\"map\"]||(_0xceaf7a[\"map\"]=_0x2fb220[_0x5abc63]);const _0x5d0b84=this[\"scenes\"][_0x5abc63][\"getScene\"]();return function _0x182c9a(_0x384d23,_0x11091f){const _0x172807=_0x32aefd,_0x2dac5e=_0x185dbe['a'],_0x47755a=new _0x2dac5e({'diffuseMap':_0x11091f,'color':0xffffff}),_0xa006b7=new _0x2dac5e({'skinning':!0x0,'diffuseMap':_0x11091f,'color':0xffffff,'maxBones':0x1d});if(_0x384d23[\"view3d\"]){if(_0x384d23['view3d']['material']){const _0x4b84f9=_0x384d23[\"view3d\"]['geometry']['attributes'];_0x4b84f9&&_0x4b84f9[\"aBoneWeigh\"+'ts']?_0x384d23['view3d']['material']instanceof _0x2dac5e?_0x384d23[\"view3d\"][\"material\"]['diffuseMap']=_0x11091f:_0x384d23[\"view3d\"][\"material\"]=_0xa006b7:_0x384d23[\"view3d\"]['material']=_0x47755a;}else",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 420585,
+      "byte": null,
+      "method": "getScene",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": ")",
+      "snippet": "d8;return!!this[\"scenes\"][_0x4d03a6];}[\"getScene\"](_0x5abc63,_0xceaf7a={}){const _0x32aefd=_0x9410d8;_0xceaf7a[\"map\"]||(_0xceaf7a[\"map\"]=_0x2fb220[_0x5abc63]);const _0x5d0b84=this[\"scenes\"][_0x5abc63][\"getScene\"]();return function _0x182c9a(_0x384d23,_0x11091f){const _0x172807=_0x32aefd,_0x2dac5e=_0x185dbe['a'],_0x47755a=new _0x2dac5e({'diffuseMap':_0x11091f,'color':0xffffff}),_0xa006b7=new _0x2dac5e({'skinning':!0x0,'diffuseMap':_0x11091f,'color':0xffffff,'maxBones':0x1d});if(_0x384d23[\"view3d\"]){if(_0x384d23['view3d']['material']){const _0x4b84f9=_0x384d23[\"view3d\"]['geometry']['attributes'];_0x4b84f9&&_0x4b84f9[\"aBoneWeigh\"+'ts']?_0x384d23['view3d']['material']instanceof _0x2dac5e?_0x384d23[\"view3d\"][\"material\"]['diffuseMap']=_0x11091f:_0x384d23[\"view3d\"][\"material\"]=_0xa006b7:_0x384d23[\"view3d\"]['material']=_0x47755a;}else _0x384d23[\"view3d\"][\"material\"]=_0x47755a;}const _0x11da83=_0x567776['a'][\"entityChil\"+\"dren\"](_0x384d23);let _0x56dc51=_0x11da83[\"length\"];for(;_0x56dc51--;)_0x",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    },
+    {
+      "source": "evidence/index.static-decoded.txt",
+      "char": 421544,
+      "byte": null,
+      "method": "getEntity",
+      "asset_id": "DYNAMIC_ARGUMENT",
+      "raw_arguments": "_0xca8d14,_0x55f196={}){const _0x3c2869=_0x9410d8",
+      "snippet": "_0x11da83[\"length\"];for(;_0x56dc51--;)_0x182c9a(_0x11da83[_0x56dc51],_0x11091f);}(_0x5d0b84,_0xceaf7a[\"map\"]instanceof _0x406496[\"Texture\"]?_0xceaf7a['map']:this[\"maps\"][_0xceaf7a['map']]),_0x5d0b84;}[\"getEntity\"](_0xca8d14,_0x55f196={}){const _0x3c2869=_0x9410d8;return 0x1===this[\"geometryGr\"+'oups'][_0xca8d14][\"length\"]?this[\"getEntityF\"+\"romGeometr\"+'y'](_0xca8d14,this['geometryGr'+\"oups\"][_0xca8d14][0x0],_0x55f196):this[\"mountEntit\"+'y'](new _0x265db7['a'](),_0xca8d14,_0x55f196);}[\"mountEntit\"+'y'](_0x16f6cf,_0x1eb88a,_0x3de56={}){const _0x1e2be0=_0x9410d8,_0x1f5e74=this[\"geometryGr\"+'oups'][_0x1eb88a];for(const _0x19e7b0 in _0x1f5e74){const _0x25c6aa=this[\"getEntityF\"+'romGeometr'+'y'](_0x1eb88a,_0x1f5e74[_0x19e7b0],_0x3de56);_0x16f6cf[\"addChild\"](_0x25c6aa),_0x16f6cf[\"parts\"]||(_0x16f6cf['parts']={}),_0x16f6cf[\"parts\"][_0x19e7b0]=_0x25c6aa;}return _0x16f6cf;}[\"getEntityF\"+\"romGeometr\"+'y'](_0xfb1f94,_0x2801c7,_0x46fb46={}){const _0x3436ae=_0x9410d8,_0x4573c7=this[\"geometryBy\"+\"Ha",
+      "confidence": "DYNAMIC_UNRESOLVED"
+    }
+  ]
+}

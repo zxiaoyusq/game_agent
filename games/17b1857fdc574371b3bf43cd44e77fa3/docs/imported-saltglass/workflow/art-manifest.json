@@ -1,0 +1,8 @@
+{
+  "mode": "procedural",
+  "assets": [
+    {"path": "src/spray-deck-art.js", "sha256": "31cadf2567e5e193cfbf5c1789521d4e292415d090ab1bae38a36d6985096c7e", "usage": "教程海水、浮台、队员轮廓、装备和湿墨覆盖", "source": "本轮原创程序几何、着色器及 Canvas 辅助贴图"},
+    {"path": "src/spray-deck-fx.js", "sha256": "6a8273981b0f2e411710c73cc4b062f20dc3e1e3831e33bf17f32923be57a119", "usage": "随真实事件生成枪口液束、撞击与飞溅", "source": "本轮原创程序特效"},
+    {"path": "src/r2.css", "sha256": "48a734eea466871306370f838f31073a5c85025680feaf1ac177dd4d0d73037d", "usage": "阶段提示、控件与血条样式", "source": "导入 R2 CSS 上新增本轮原创样式"}
+  ]
+}

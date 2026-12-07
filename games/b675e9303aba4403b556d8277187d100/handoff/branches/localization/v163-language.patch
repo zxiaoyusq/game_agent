@@ -1,0 +1,34 @@
+diff --git a/game/harvest-g4.js b/game/harvest-g4.js
+index 0afe589..09e849e 100644
+--- a/game/harvest-g4.js
++++ b/game/harvest-g4.js
+@@ -475,7 +475,11 @@
+     window.addEventListener("offline", () => { if (activeAd) activeAd.offline(); });
+     window.HarvestG4 = Object.freeze({
+         activeLocale, setHostLocale, setStandaloneLocale, useStandaloneLocale,
+-        isStandaloneLocalePreview: () => !hostManaged && !!previewLocale,
++        // MINIMAL PATCH (localization lane reporting, operations-owned file): a real
++        // in-game pick calls setStandaloneLocale, which sets manualLocale. Keying this on
++        // previewLocale alone left a manual pick reported as the HOST lane, making it
++        // indistinguishable from an AHA host-managed locale. Only this predicate changes.
++        isStandaloneLocalePreview: () => !hostManaged && !!(previewLocale || manualLocale),
+         isHostLocaleManaged: () => hostManaged, configureAds, adAvailability, requestAd,
+         giftProgress: () => dailyGift(false),
+         claimGift: () => dailyGift(true),
+diff --git a/game/harvest-l10n.js b/game/harvest-l10n.js
+index e66a0e6..3776eb4 100644
+--- a/game/harvest-l10n.js
++++ b/game/harvest-l10n.js
+@@ -114,7 +114,11 @@
+     function localeSource() {
+         const api = window.HarvestG4;
+         if (api?.isHostLocaleManaged?.()) return "host";
+-        if (injectedLocale || api?.isStandaloneLocalePreview?.()) return "injected";
++        // The QA injection lane and a real in-game pick are DIFFERENT lanes and must be
++        // reported separately, or evidence cannot say whether the host, the player or QA
++        // set the language. They used to share the "injected" label.
++        if (injectedLocale) return "injected";
++        if (api?.isStandaloneLocalePreview?.()) return "standalone";
+         const stored = readStored(STORAGE_KEY);
+         const host = g4Locale();
+         if (host && (stored === null || hostLocales().includes(stored))) return "host";

@@ -1,0 +1,296 @@
+{
+  "scope": "文件容器预算；不是CPU/GPU/手机RAM实测。compressed_size仅ZIP条目编码字节，不是网络transferSize。",
+  "groups": [
+    {
+      "group": "code-and-shell",
+      "count": 15,
+      "file_bytes": 3796447,
+      "zip_entry_bytes": 1012996,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/audio-basic",
+      "count": 14,
+      "file_bytes": 168571,
+      "zip_entry_bytes": 158200,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/audio-full",
+      "count": 9,
+      "file_bytes": 66782,
+      "zip_entry_bytes": 59899,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/audio-idle",
+      "count": 5,
+      "file_bytes": 59229,
+      "zip_entry_bytes": 55252,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/boards",
+      "count": 32,
+      "file_bytes": 227696,
+      "zip_entry_bytes": 188638,
+      "gb_count": 16,
+      "gb_file_bytes": 224076
+    },
+    {
+      "group": "assets/characters-basic",
+      "count": 9,
+      "file_bytes": 24456040,
+      "zip_entry_bytes": 17557962,
+      "gb_count": 9,
+      "gb_file_bytes": 24456040
+    },
+    {
+      "group": "assets/characters-idle",
+      "count": 36,
+      "file_bytes": 2636706,
+      "zip_entry_bytes": 1873040,
+      "gb_count": 9,
+      "gb_file_bytes": 2340004
+    },
+    {
+      "group": "assets/data",
+      "count": 15,
+      "file_bytes": 1464946,
+      "zip_entry_bytes": 108049,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/font",
+      "count": 3,
+      "file_bytes": 60504,
+      "zip_entry_bytes": 60534,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/game-basic",
+      "count": 13,
+      "file_bytes": 580178,
+      "zip_entry_bytes": 385477,
+      "gb_count": 4,
+      "gb_file_bytes": 528708
+    },
+    {
+      "group": "assets/game-full",
+      "count": 1,
+      "file_bytes": 620836,
+      "zip_entry_bytes": 459828,
+      "gb_count": 1,
+      "gb_file_bytes": 620836
+    },
+    {
+      "group": "assets/game-idle",
+      "count": 3,
+      "file_bytes": 62686,
+      "zip_entry_bytes": 57042,
+      "gb_count": 2,
+      "gb_file_bytes": 44740
+    },
+    {
+      "group": "assets/images",
+      "count": 12,
+      "file_bytes": 18772,
+      "zip_entry_bytes": 18832,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/preload",
+      "count": 2,
+      "file_bytes": 28812,
+      "zip_entry_bytes": 28822,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "assets/ui",
+      "count": 2,
+      "file_bytes": 278049,
+      "zip_entry_bytes": 253280,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/audio-basic/theme.ogg",
+      "count": 1,
+      "file_bytes": 653810,
+      "zip_entry_bytes": 651929,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-basic/environment-basic.gb",
+      "count": 1,
+      "file_bytes": 528212,
+      "zip_entry_bytes": 504039,
+      "gb_count": 1,
+      "gb_file_bytes": 528212
+    },
+    {
+      "group": "bundles/1106-bali/game-basic/trains-basic.gb",
+      "count": 1,
+      "file_bytes": 24028,
+      "zip_entry_bytes": 21613,
+      "gb_count": 1,
+      "gb_file_bytes": 24028
+    },
+    {
+      "group": "bundles/1106-bali/game-full/environment-full.gb",
+      "count": 1,
+      "file_bytes": 2217456,
+      "zip_entry_bytes": 2107157,
+      "gb_count": 1,
+      "gb_file_bytes": 2217456
+    },
+    {
+      "group": "bundles/1106-bali/game-full/trains-full.gb",
+      "count": 1,
+      "file_bytes": 86796,
+      "zip_entry_bytes": 76354,
+      "gb_count": 1,
+      "gb_file_bytes": 86796
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/environment-idle.gb",
+      "count": 1,
+      "file_bytes": 44812,
+      "zip_entry_bytes": 39976,
+      "gb_count": 1,
+      "gb_file_bytes": 44812
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "count": 1,
+      "file_bytes": 23220,
+      "zip_entry_bytes": 23057,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp",
+      "count": 1,
+      "file_bytes": 23220,
+      "zip_entry_bytes": 23057,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp",
+      "count": 1,
+      "file_bytes": 22912,
+      "zip_entry_bytes": 22783,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/train-start.webp",
+      "count": 1,
+      "file_bytes": 22912,
+      "zip_entry_bytes": 22783,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/trains-idle.gb",
+      "count": 1,
+      "file_bytes": 39376,
+      "zip_entry_bytes": 35293,
+      "gb_count": 1,
+      "gb_file_bytes": 39376
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "count": 1,
+      "file_bytes": 3414,
+      "zip_entry_bytes": 3388,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp",
+      "count": 1,
+      "file_bytes": 3414,
+      "zip_entry_bytes": 3388,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    },
+    {
+      "group": "bundles/1106-bali/manifest.json",
+      "count": 1,
+      "file_bytes": 3914,
+      "zip_entry_bytes": 454,
+      "gb_count": 0,
+      "gb_file_bytes": 0
+    }
+  ],
+  "duplicates": [
+    {
+      "sha256": "972c05004f1d7c3a4b099ebaca670bb0ee33c3dc86341c25d58015622d99d728",
+      "paths": [
+        "assets/characters-idle/yutani-tex--2x.webp",
+        "assets/characters-idle/yutani-tex-1--2x.webp",
+        "assets/characters-idle/yutani-tex-2--2x.webp"
+      ],
+      "duplicate_disk_bytes": 17208
+    },
+    {
+      "sha256": "28d958284d4475c7bdf9ebebfc95b5601a57c1ff7cd3a3fb1e41257b67d7bdaf",
+      "paths": [
+        "assets/data/lang-es.json",
+        "assets/data/lang-fr.json",
+        "assets/data/lang-ph.json"
+      ],
+      "duplicate_disk_bytes": 23258
+    },
+    {
+      "sha256": "96ce3e088df08cd65e139d4bd5e1e1f54abb4f4b4e4773889501e5480c6ad933",
+      "paths": [
+        "bundles/1106-bali/game-idle/environment-tex--2x.webp",
+        "bundles/1106-bali/game-idle/environment-tex@2x-62a3259516e1d.webp"
+      ],
+      "duplicate_disk_bytes": 23220
+    },
+    {
+      "sha256": "6ed1f29c278fd1026b710f7064ae43811496f35d467dd37a72a819421f106b9b",
+      "paths": [
+        "bundles/1106-bali/game-idle/train-start-cc3e0b070cf68.webp",
+        "bundles/1106-bali/game-idle/train-start.webp"
+      ],
+      "duplicate_disk_bytes": 22912
+    },
+    {
+      "sha256": "607b29ec1d1e0233525f5a73a5c97d4f15d91f2d8f9614abbe7b104d79c2b707",
+      "paths": [
+        "bundles/1106-bali/game-idle/trains-tex--2x.webp",
+        "bundles/1106-bali/game-idle/trains-tex@2x-c90388cf3de24.webp"
+      ],
+      "duplicate_disk_bytes": 3414
+    },
+    {
+      "sha256": "95ae9980014ca79e2d38a0d1b76f58966f20a76b2829e8236c6eb794435f40ea",
+      "paths": [
+        "cdn-cgi/challenge-platform/h/b/scripts/jsd/7ff8d35b/main.js",
+        "cdn-cgi/challenge-platform/scripts/jsd/main.js"
+      ],
+      "duplicate_disk_bytes": 7352
+    }
+  ],
+  "formulas": {
+    "rgba": "width*height*4；mipmap另计，CPU位图与GPU存储分开",
+    "atlas_rgba_base": 12242992,
+    "bone_texture": "ceil(sqrt(4*bones))^2*4*4 bytes；每骨16 Float32矩阵视图共享此数组",
+    "pcm": "duration_seconds*sample_rate*channels*4；AudioBuffer模式，实际音频时长未知",
+    "geometry": "各typed buffer字节数求和；CPU解码、保留压缩源、GL buffer重复存储分别计量"
+  }
+}

@@ -9,4 +9,6 @@
 统一使用当前工作流接口。创建请求携带 `start_immediately: true`，由后端负责保存并启动。
 
 在本目录运行 `npm run dev` 启动开发服务，运行 `npm run build` 检查并构建生产包。
+
+开发、构建和预览均使用项目直连环境。手工安装依赖请在本目录运行 `python3 ../backend/app/direct_network.py npm ci`；根目录的一键启动脚本在首次安装时也会应用该规则。
 完整启动配置见项目根目录 README。

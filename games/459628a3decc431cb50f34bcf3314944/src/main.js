@@ -1,0 +1,126 @@
+import {create,step,counts,index,HZ,STEPS,TOTAL} from './rules.js';
+import {createBot} from './bot.js';
+import {installInput} from './input.js';
+import {createView} from './view.js';
+import {createTrio,stepTrio,trioCounts,trioSnapshot,TRIO_TOTAL,TEAMS} from './trio.js';
+import {createTrioBots} from './trio-bot.js';
+const $=id=>document.getElementById(id),app=$('app'),field=$('field'),panel=$('panel'),action=$('action');
+const active=['Training','Countdown','Playing'];
+let state='Loading',before,id=0,world=create(id),bot,view,input,raf=0,stamp=0,carry=0,countdown=0,restored=true,displayVersion=-1,displayWorld;
+let feedUntil=0,playerFeedUntil=0;
+const unitName=i=>i===0?'You':`${TEAMS[Math.floor(i/3)].mark} ${TEAMS[Math.floor(i/3)].name} ${i%3+1}`;
+function combatNotice(text,ticks,personal=false){
+  if(!personal&&world.tick<playerFeedUntil)return;
+  $('combatFeed').textContent=text;
+  feedUntil=world.tick+ticks;
+  if(personal)playerFeedUntil=feedUntil;
+}
+const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','3D paint arena');field.prepend(canvas);
+const lessons=['Move the left stick to drive.','Drag the right stick to aim and spray.','Keep moving on your color and hold Dive (or Shift) to refill.'];
+function modal(title,detail,label){
+  $('title').textContent=title;$('description').textContent=detail;action.textContent=label;action.disabled=(state==='Paused'&&(!restored||document.hidden))||state==='Loading';
+  $('summary').hidden=state!=='Results';$('trio').hidden=state!=='Ready';$('modes').hidden=state!=='Results';
+  if(!panel.open)panel.showModal();if(!action.disabled)(state==='Ready'?$('trio'):action).focus();
+}
+function speak(){
+  app.dataset.state=state;$('pause').disabled=!active.includes(state);$('lesson').hidden=state!=='Training';$('count').hidden=state!=='Countdown';
+  if(active.includes(state)){if(panel.open)panel.close();return;}
+  if(state==='Loading')modal('Loading…','','Loading…');
+  $('panelTag').textContent=state==='Ready'?'SELECT A MODE':world.mode==='trio'?'DELTA DOCKS':'SWITCHBACK YARD';
+  if(state==='Ready')modal('Chroma Current','Delta Docks · 3 crews of 3 · 2:54. Cover the most ground. Four quick enemy hits send a unit back to its berth; dive on friendly paint to refill.','Duel Trial');
+  if(state==='Error')modal('Graphics unavailable','This arena needs WebGL 2.','Retry');
+  if(state==='Paused')modal('Paused',restored?'Take a breather. Your round is frozen.':'Waiting for graphics to recover.','Resume');
+  if(state==='Results'){
+    const {teal,coral,neutral,label,scores,leaders}=world.result,trio=world.mode==='trio';
+    const rows=trio?[...TEAMS.map(t=>[`${t.mark} ${t.name}`,scores[t.id],t.key]),['Unpainted',scores[0],'']]:[['◆ Teal',teal,'teal'],['● Coral',coral,'coral'],['Unpainted',neutral,'']];
+    const total=trio?TRIO_TOTAL:TOTAL;
+    $('summary').replaceChildren(...rows.map(([name,n,color])=>{const line=document.createElement('p'),value=document.createElement('b');line.className=color;line.append(name,value);value.textContent=`${n} tiles · ${(n/total*100).toFixed(1)}%`;return line;}));
+    modal(label,trio&&leaders.length>1?`${leaders.map(t=>TEAMS[t-1].name).join(' / ')} tied for the lead. No overtime.`:'Territory at the final buzzer.','Play Again');
+  }
+}
+function update(dt){
+  const car=world.cars[0],live=state==='Playing'||state==='Training',own=world.cells[index(car.x,car.z)]===car.team;
+  if(displayWorld!==world||displayVersion!==world.version||state==='Training'){
+    const [,teal,coral,amber]=world.mode==='trio'?trioCounts(world.cells):counts(world.cells);
+    $('teal').textContent=world.training?'–':teal;$('coral').textContent=world.training?'–':coral;$('amber').textContent=amber??'';
+    displayWorld=world;displayVersion=world.version;
+    if(world.training)$('lessonText').textContent=lessons[world.lesson]??'';
+  }
+  const sec=Math.max(0,Math.ceil(((world.limit??STEPS)-(world.training?0:world.tick))/HZ));$('clock').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+  $('clock').toggleAttribute('data-urgent',sec<=15);
+  $('ink').value=car.ink;const dive=$('dive');dive.disabled=!live||Boolean(car.outUntil);
+  dive.toggleAttribute('data-ready',live&&own);dive.toggleAttribute('data-active',live&&car.dive);
+  $('mode').textContent=!live?'':car.dive?'Diving':car.low?'Low Ink':own?'Dive ready':dive.hasAttribute('data-held')?'Find Teal':'';
+  const trio=world.mode==='trio',traction=$('traction'),coated=car.traction<100,value=trio?(car.outUntil?`Return in ${((car.outUntil-world.tick)/HZ).toFixed(1)}s`:car.shieldUntil?'Shielded':`${car.integrity}%`):`${car.traction}%`;
+  traction.firstElementChild.textContent=trio?'Hull':'Traction';
+  $('combatFeed').hidden=!trio||!live||world.tick>=feedUntil;
+  app.dataset.integrity=car.integrity??'';app.dataset.out=car.outUntil??0;app.dataset.shield=car.shieldUntil??0;
+  traction.hidden=!['Playing','Countdown'].includes(state);traction.toggleAttribute('data-coated',coated);
+  if($('tractionValue').value!==value)$('tractionValue').value=value;
+  $('coated').hidden=!coated;
+  if(state==='Countdown')$('count').textContent=Math.ceil(countdown/HZ);
+  app.dataset.x=car.x.toFixed(4);app.dataset.z=car.z.toFixed(4);app.dataset.tick=world.tick;
+  if(view&&restored)view.draw(world,dt);
+}
+function schedule(){if(!raf&&active.includes(state))raf=requestAnimationFrame(frame);}
+function transition(next){
+  input?.clear();for(const car of world.cars){car.dive=false;car.shot=false;car.low=false;}if(raf)cancelAnimationFrame(raf);raf=0;stamp=performance.now();carry=0;state=next;world.paused=next==='Paused';speak();update(0);schedule();
+}
+function reportTrio(){app.dispatchEvent(new CustomEvent('chroma-round',{detail:trioSnapshot(world)}));}
+function setArena(trio){
+  const name=trio?'Delta Docks':'Switchback Yard';app.dataset.match=trio?'trio':'duel';
+  $('arenaName').textContent=` / ${name.toUpperCase()}`;$('amberScore').hidden=!trio;field.setAttribute('aria-label',`${name} 3D arena`);
+}
+function newRound(training,trio=world.mode==='trio'){
+  input?.clear();feedUntil=playerFeedUntil=0;world=trio?createTrio(++id):create(++id,training);bot=trio?createTrioBots():createBot();
+  setArena(trio);countdown=3*HZ;transition(training?'Training':'Countdown');if(trio)reportTrio();
+}
+function frame(now){
+  raf=0;const delta=Math.max(0,Math.min(100,now-stamp));stamp=now;carry+=delta;
+  while(carry+1e-6>=1000/HZ){
+    carry-=1000/HZ;
+    if(state==='Countdown'){if(--countdown===0){transition('Playing');return;}}
+    else {
+      const trio=world.mode==='trio',intent=input.sample();
+      if(trio)stepTrio(world,[intent,...bot.map(driver=>driver(world))],id);else step(world,[intent,world.training?null:bot(world)],id);
+      if(trio&&world.combat.length){
+        for(const event of world.combat){
+          app.dispatchEvent(new CustomEvent('chroma-combat',{detail:event}));
+          if(event.target===0&&event.type==='out')input.retreat();
+        }
+        const e=world.combat.find(e=>e.target===0||e.source===0)??world.combat.at(-1);
+        combatNotice(e.type==='out'?`${unitName(e.source)} → ${unitName(e.target)} · OUT`:`${unitName(e.target)} · BACK IN`,85,e.target===0||e.source===0);
+      }
+      for(const car of world.cars)if(car.hit?.tick===world.tick){
+        const shooter=world.cars[trio?car.hit.source:2-car.team];
+        if(trio&&car===world.cars[0]&&!car.outUntil)combatNotice(`${unitName(car.hit.source)} hit you · ${car.integrity}% hull`,52,true);
+        app.dispatchEvent(new CustomEvent('chroma-hit',{detail:{...car.hit,target:car.team,slot:world.cars.indexOf(car),integrity:car.integrity,traction:car.traction,targetX:car.x,targetZ:car.z,sourceX:shooter.x,sourceZ:shooter.z}}));
+      }
+      if(world.result){transition('Results');if(trio)reportTrio();return;}
+      if(trio&&world.tick%6===0)reportTrio();
+      if(world.training&&world.lesson===3){newRound(false);return;}
+    }
+  }
+  update(delta/1000);schedule();
+}
+function pause(){input?.clear();if(active.includes(state)){before=state;transition('Paused');}}
+function init(){
+  try{view=createView(field,canvas,$('rival'));restored=true;app.dataset.three=view.revision;}
+  catch(error){console.warn('WebGL initialization failed',error.message);transition('Error');return;}
+  input??=installInput({move:$('move'),aim:$('aim'),dive:$('dive'),canvas,enabled:role=>(state==='Playing'||state==='Training')&&(!world.cars[0].outUntil||role===0),mouseAim:(x,y)=>view.mouseAim(x,y,world.cars[0])});
+  world=createTrio(id);setArena(true);transition('Ready');
+}
+action.addEventListener('click',()=>{
+  if(state==='Error')init();else if(state==='Ready')newRound(true,false);else if(state==='Results')newRound(false);else if(state==='Paused'&&restored&&!document.hidden)transition(before);
+});
+$('trio').addEventListener('click',()=>{if(state==='Ready')newRound(false,true);});
+$('modes').addEventListener('click',()=>{if(state==='Results'){world=createTrio(++id);bot=null;setArena(true);transition('Ready');}});
+$('skip').addEventListener('click',()=>{if(state==='Training')newRound(false);});$('pause').addEventListener('click',pause);
+panel.addEventListener('cancel',e=>e.preventDefault());
+window.addEventListener('blur',pause);window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();if(state==='Paused')speak();});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();restored=false;pause();if(state==='Paused')speak();});
+canvas.addEventListener('webglcontextrestored',()=>{restored=true;queueMicrotask(()=>{if(state==='Paused')speak();update(0);});});
+const resize=()=>{input?.clear();if(!active.includes(state))update(0);};
+new ResizeObserver(resize).observe(field);window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+speak();requestAnimationFrame(init);

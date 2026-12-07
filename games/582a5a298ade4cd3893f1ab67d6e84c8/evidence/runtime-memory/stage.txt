@@ -1,0 +1,26 @@
+class StagePlugin_StagePlugin extends r.a{constructor(t,e){var i,r,a,s,h,u,l,c;
+super(t,e),e.resolution=null!==(i=e.resolution)&&void 0!==i?i:Math.min(window.devicePixelRatio,2),e.antialias=null!==(r=e.antialias)&&void 0!==r?r:o.a.desktop,e.powerPreference=null!==(a=e.powerPreference)&&void 0!==a?a:"high-performance",e.transparent=null!==(s=e.transparent)&&void 0!==s?s:function(){const t=document.createElement("canvas");
+let e,i,n,r=!1;
+try{e=t.getContext("webgl"),i=e.getExtension("WEBGL_debug_renderer_info"),n=e.getParameter(i.UNMASKED_RENDERER_WEBGL);
+const o=n.substring(0,8);
+"Mali-400"!==o&&"Mali-450"!==o||(r=!0)}catch(t){}return r}(),this.canvas=e.view=e.view||this._setupCanvas(),(null===(h=e.autoAddToDocument)||void 0===h||h)&&document.body.appendChild(e.view),this.renderer=new n.Renderer(e),this.renderer.plugins.accessibility.debug=null!==(u=e.accessibilityDebug)&&void 0!==u&&u,this.stage=new n.Container,this.mainContainer=new n.Container,this.overlayContainer=new n.Container,this.stage.addChild(this.mainContainer),this.stage.addChild(this.overlayContainer),this.useHalfFPS=null!==(l=e.useHalfFPS)&&void 0!==l&&l,this._halfTick=0,null!==(c=e.alwaysOnAccessibility)&&void 0!==c&&c&&(this.renderer.plugins.accessibility._isMobileAccessibility=!0,this.renderer.plugins.accessibility.activate(),this.renderer.plugins.accessibility.destroyTouchHook())}_setupCanvas(){const t=document.createElement("canvas");
+return t.id="pixi-canvas",t.style.position="absolute",t.style.left="0px",t.style.right="0px",t.style.top="0px",t.style.bottom="0px",t.style.width="100%",t.style.height="100%",t.style.overflow="visible",t.style.display="block",t}start(){this.app.updateRunner.remove(this.update),this.app.updateRunner.add(this.update)}update(t){(!o.a.ios||t>.8)&&(this._halfTick++,(!this.useHalfFPS||this._halfTick%2)&&this.renderer.render(this.stage))}get view(){return this.renderer.view}set interactive(t){this.stage.interactive=t,this.stage.interactiveChildren=t}get interactive(){return this.stage.interactive}}},,,,,,,,,,,function(t,e,i){"use strict";
+i.d(e,"a",(function(){return n}));
+const n={vertex:{header:"\n            varying float vFogDepth;
+\n        ",end:"\n            vFogDepth = length(worldCameraPosition.xyz);
+\n        "},fragment:{header:"\n            varying float vFogDepth;
+\n            uniform float uFogNear;
+\n            uniform float uFogFar;
+\n            uniform vec3 uFogColor;
+\n        ",end:"\n            float fogFactor = smoothstep( uFogNear, uFogFar, vFogDepth );
+\n            finalColor.rgb = mix(finalColor.rgb, uFogColor * diffuseColor.a, fogFactor);
+\n        "}}},function(t,e,i){"use strict";
+i.d(e,"b",(function(){return n})),i.d(e,"a",(function(){return r}));
+const n={name:"standardNormalMatrix",vertex:{header:"\n            uniform mat3 uNormalMatrix;
+\n        "}},r={vertex:{transform:"\n            mat3 uNormalMatrix = mat3(modelMatrix);
+\n        "}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return n}));
+const n={name:"modelMatrix",vertex:{header:"\n            uniform mat4 uModelMatrix;
+\n        ",transform:"\n            modelMatrix = uModelMatrix;
+        \n        "}}},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return n})),i.d(e,"b",(function(){return r})

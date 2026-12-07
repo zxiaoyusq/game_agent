@@ -1,0 +1,165 @@
+{
+  "stage": "art",
+  "attempt": 4,
+  "game": "Harvest Simulator 93047 甘蔗换皮",
+  "mode": "procedural",
+  "code_files": ["game/harvest-art.js"],
+  "generated_at": "2025-art-stage",
+  "entries": [
+    {
+      "path": "assets/crop-icons-sheet.png",
+      "sha256": "3014e3652309792ac5ae0f30e0981c897cca33c4168457444951c6165fd4ff1c",
+      "usage": "Master 1536×1024 source sheet, 4×3 grid on magenta bg; cropped into 11 individual crop icons",
+      "source": "generate_art_image (openai-image-api / gpt-image-2)",
+      "size_bytes": 1460938
+    },
+    {
+      "path": "public/assets/art/crop-00-sugarcane.png",
+      "sha256": "c0690205432d9a424883b4f36dae2766fadbfcd79a94330053b70aba4a5b6571",
+      "usage": "Icon for crop slot 0 (Sugar Cane). Loaded at runtime by harvest-art.js and assigned to GameManager.crops[0].icon.resource",
+      "source": "process_art_image – crop [21,0,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 28469
+    },
+    {
+      "path": "public/assets/art/crop-01-rice.png",
+      "sha256": "e719a6a1e9bb548e316932ee1e97e1e32921cf086ecbb0cc00496a10e0fe3963",
+      "usage": "Icon for crop slot 1 (Rice, replaces Beet). Assigned to GameManager.crops[1].icon.resource",
+      "source": "process_art_image – crop [405,0,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 31477
+    },
+    {
+      "path": "public/assets/art/crop-02-onion.png",
+      "sha256": "82ba79210b4d6ee4249ddb0ddbc2ed39781570263385dc76d544b482f5c4eb37",
+      "usage": "Icon for crop slot 2 (Red Onion, replaces Cauliflower). Assigned to GameManager.crops[2].icon.resource",
+      "source": "process_art_image – crop [789,0,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 22332
+    },
+    {
+      "path": "public/assets/art/crop-03-cotton.png",
+      "sha256": "ea022f40ceb2888bc5aad4aa09eaf2a14adf48a3072335b934aae3182602bfa6",
+      "usage": "Icon for crop slot 3 (Cotton, replaces Corn). Assigned to GameManager.crops[3].icon.resource",
+      "source": "process_art_image – crop [1150,0,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 25372
+    },
+    {
+      "path": "public/assets/art/crop-04-maize.png",
+      "sha256": "11fbc915b199055b38dcf20f9b050749a34c494ad5433549ad169a55c6762578",
+      "usage": "Icon for crop slot 4 (Maize, replaces Daisy). Assigned to GameManager.crops[4].icon.resource",
+      "source": "process_art_image – crop [40,341,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 26376
+    },
+    {
+      "path": "public/assets/art/crop-05-brinjal.png",
+      "sha256": "21c1e9325e0979ee7400017867faf7ddc7bb8bbb394c9489599f9c7f9f3874f2",
+      "usage": "Icon for crop slot 5 (Brinjal, replaces Eggplant label; same crop, correct name). Assigned to GameManager.crops[5].icon.resource",
+      "source": "process_art_image – crop [400,341,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 22142
+    },
+    {
+      "path": "public/assets/art/crop-06-chili.png",
+      "sha256": "319cc80fb49008c2ee605dc321a5125dd5d0580d4cf00ff371300397a9cf435f",
+      "usage": "Icon for crop slot 6 (Green Chili, replaces Lavender). Assigned to GameManager.crops[6].icon.resource",
+      "source": "process_art_image – crop [775,341,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 23736
+    },
+    {
+      "path": "public/assets/art/crop-07-cabbage.png",
+      "sha256": "7ec4c73a2d4d32f1bd55173b082efc45571b6be8e7b88df02f609bab12f42a9d",
+      "usage": "Icon for crop slot 7 (Cabbage, replaces Lettuce). Assigned to GameManager.crops[7].icon.resource",
+      "source": "process_art_image – crop [1145,341,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 28326
+    },
+    {
+      "path": "public/assets/art/crop-08-pumpkin.png",
+      "sha256": "38c2f28769d9ca333307800ace939ed1987993e81b80119c35b687ac4ec7d6e9",
+      "usage": "Icon for crop slot 8 (Pumpkin, retained). Assigned to GameManager.crops[8].icon.resource",
+      "source": "process_art_image – crop [35,666,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 24588
+    },
+    {
+      "path": "public/assets/art/crop-09-groundnut.png",
+      "sha256": "74a87985d21a2ff2f64ab43eb345022732edabc970a263faa9832240fb3f5ea5",
+      "usage": "Icon for crop slot 9 (Groundnut, replaces Soy). Assigned to GameManager.crops[9].icon.resource",
+      "source": "process_art_image – crop [410,683,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 26031
+    },
+    {
+      "path": "public/assets/art/crop-10-sunflower.png",
+      "sha256": "69e7744c5d78a734bba42e076bd3df9a68434898143236e9e7c62716c38454aa",
+      "usage": "Icon for crop slot 10 (Sunflower, retained). Assigned to GameManager.crops[10].icon.resource",
+      "source": "process_art_image – crop [775,666,341,341] from assets/crop-icons-sheet.png, 128×128",
+      "size_bytes": 28042
+    },
+    {
+      "path": "public/assets/art/sky-horizon-ref.png",
+      "sha256": "d69e58e43f751e0878a142a937dd417086b2fd6321785aa4402cfdd33caa0efd",
+      "usage": "Reference image for sky/fog color palette matching cane-approved.png. Not loaded at runtime; used as visual design reference for harvest-art.js fog and ambient values",
+      "source": "generate_art_image (openai-image-api / gpt-image-2)",
+      "size_bytes": 1852094
+    },
+    {
+      "path": "public/assets/art/preview-current-look.png",
+      "sha256": "a137c6427843fdcf70eca604def825935ead42cd9d9288cd2fe96c6ae420baf8",
+      "usage": "Representative game-camera composite showing teal harvester, green-purple cane, warm-tan open weigh shed, teal sky palette. Generated as a same-camera before/after reference image; not loaded at runtime.",
+      "source": "generate_art_image (openai-image-api / gpt-image-2), reference: handoff/cane-approved.png",
+      "size_bytes": 2246587
+    },
+    {
+      "path": "game/harvest-art.js",
+      "sha256": "67aa42a76ef4f200cf02820887561bff966a615937e4c20583e53c42643f2a4c",
+      "usage": "Procedural reskin layer. Loaded deferred from game/index.html. Waits for pc.Application + GameManager.instance, then: renames 11 crops to market crops, loads 11 icon PNGs with canvas magenta color-key removal, sets icon UI elements to white (bar_color still drives progress bar fill), adjusts fog/ambient to teal-sky palette, clones per-crop tinted materials for crops 1–10 (crop 0 Sugar Cane left at original vertex colors), patches Harvest.prototype.spawnCrop, tints barn to warm tan open weigh-shed. Vehicle bodies NOT tinted (preserves approved teal/cream bake; atlas-locked skin thumbnails frames 28–31 would mismatch).",
+      "source": "AI-authored, art stage attempt 4",
+      "size_bytes": 15053
+    },
+    {
+      "path": "game/index.html",
+      "sha256": "9ae4ac07eda37d427880e8fc6805309457a08bd6a803c2e80b46b293648344a3",
+      "usage": "Inner page entry point. Modified to add <script src='harvest-art.js' defer> after harvest-g4.js",
+      "source": "edited from baseline 31597c9c…",
+      "size_bytes": 715
+    },
+    {
+      "path": "game/files/assets/239846315/1/atlas.png",
+      "sha256": "fb11f47e51a74a287bb14d2d4c86bdcb7255e461c5cd0b46cd8ed0b6b8a2360f",
+      "usage": "Main UI/vehicle skin atlas (37 frames): harvester skin thumbnails (frames 28–31), HUD arrows, ad button, plant/grow icons. Retained unchanged – atlas rects and 9patch borders are contract.",
+      "source": "original imported asset",
+      "size_bytes": 33484
+    },
+    {
+      "path": "game/files/assets/239900001/1/cane-hud.png",
+      "sha256": "45f1a502a57ce1c584d19e183f016d7bd540d4e260f5f9344f3ee14eee2322eb",
+      "usage": "Sugar cane HUD icon, single-frame sprite atlas (asset 239900001, frameKey '4'). Used in RadialBar icon for crop slot 0. Retained unchanged.",
+      "source": "original imported asset",
+      "size_bytes": 1954
+    },
+    {
+      "path": "game/files/assets/239846439/1/harvest_models_fbx.glb",
+      "sha256": "eb3edb433736b72fad939a6b63a3a8373bf5638b1adfad809af139b7f5b43ab0",
+      "usage": "All 3D meshes: vehicle bodies (4 skins), cutter, field plots, barn, cane/crop models. Retained unchanged – GLB binary cannot be edited procedurally.",
+      "source": "original imported asset",
+      "size_bytes": 1671728
+    },
+    {
+      "path": "game/files/assets/239846396/1/dirt.jpg",
+      "sha256": "963cf590776a6b63408eecfe6628d89a9af6f0d253a3ffa4f7e89c638974ae88",
+      "usage": "Ground diffuse texture (mat_ground 239846381, tiling 200). Retained unchanged.",
+      "source": "original imported asset",
+      "size_bytes": 5910
+    },
+    {
+      "path": "game/files/assets/239846389/1/LilitaOne-Regular.png",
+      "sha256": "25dcaa4c0ff9f04c7de5d25f66425fd9deb00f0ee90ae17213d5c42ceb8539f2",
+      "usage": "MSDF bitmap for LilitaOne font (asset 239846389). Used for all in-game numeric and label text. Retained unchanged.",
+      "source": "original imported asset",
+      "size_bytes": 23348
+    }
+  ],
+  "unfinished": [
+    "GLB mesh shapes not replaced (binary; requires separate 3D toolchain pass)",
+    "Real browser screenshots not captured (no headless browser available in this stage)",
+    "Font replacement not done (LilitaOne MSDF retained; replacement would require new bitmap + JSON rebuild)",
+    "Skybox texture (asset 239846399, 94 B placeholder) not replaced",
+    "Real AHA host / real-ad gate: NOT PASSED",
+    "Real device gate: NOT PASSED"
+  ]
+}

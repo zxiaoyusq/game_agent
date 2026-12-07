@@ -1,0 +1,16 @@
+S UTF16 char[442650,443450) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+const _0x5d7165=_0x9410d8;
+return this["_score"];
+}set["score"](_0xc34003){const _0x563922=_0x9410d8;
+_0xc34003!==this[_0x563922(6629)]&&(this._score=_0xc34003,_0xc34003>this.gameSettings.highscore&&(this[_0x563922(3743)+'gs'][_0x563922(5873)]=_0xc34003)),window.parent.postMessage({command:'reportScore',params:{points:_0xc34003,resultType:0}},'*');
+}get["highscore"](){const _0x25b48b=_0x9410d8;
+return this['gameSettin'+'gs']["highscore"];
+}set["highscore"](_0x5b727e){const _0x402b10=_0x9410d8;
+this['gameSettin'+'gs']["highscore"]=_0x5b727e;
+}get["name"](){const _0x58484c=_0x9410d8;
+return this["gameSettin"+'gs']["name"];
+}set["name"](_0x94b8fe){const _0x4ba40e=_0x9410d8;
+this["gameSettin"+'gs']["name"]=_0x94b8fe;
+}get["muted"](){const _0x1c8c36=_0x9410d8;
+return this["gameSettin"+'gs']["muted"];
+}set["m

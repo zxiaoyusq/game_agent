@@ -1,0 +1,22 @@
+{
+  "upload_id": "c0ce7cc9e012404b964308e86d127a9f",
+  "filename": "SSB-D0-build-adapter.zip",
+  "bytes": 25988675,
+  "sha256": "c57fffee337b38303c3417bd17f7a5bd201c073dca0dc4d475e69da5a116c5df",
+  "expanded_bytes": 38250724,
+  "file_count": 188,
+  "skipped_count": 0,
+  "skipped": [],
+  "candidates": [
+    ""
+  ],
+  "project_root": "",
+  "needs_root": false,
+  "engine": "npm-web",
+  "scripts": [
+    "build"
+  ],
+  "suggested_output_dir": "dist",
+  "supported": true,
+  "has_lock": false
+}

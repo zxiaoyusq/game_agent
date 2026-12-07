@@ -1,0 +1,78 @@
+P UTF16 char[195500,198650) 来源 reference-inputs/poki-sdk-core-v2.234.2.js；仅分号换行，非AST
+(n.ads.busy, (function() {
+                        e.callHandler("onFinish", {
+                            type: n.ads.busy,
+                            rewardAllowed: !1
+                        })
+                    })), o.addEventListener(n.ads.completed, (function(t) {
+                        e.callHandler("onFinish", {
+                            type: n.ads.completed,
+                            rewardAllowed: !!t.rewardAllowed
+                        })
+                    })), [n.ads.limit, n.ads.stopped, n.ads.error, n.ads.busy, n.ads.completed].forEach((function(t) {
+                        o.addEventListener(t, (function() {
+                            e.playerSkin && e.playerSkin.hide(), e.adReady = !1
+                        }))
+                    }))
+                }, e.prototype.genericCriteria = function() {
+                    var e = {},
+                        t = encodeURIComponent(_("tag") || ""),
+                        i = encodeURIComponent(_("site_id") || ""),
+                        n = encodeURIComponent(_("experiment") || ""),
+                        r = encodeURIComponent(_("categories") || "");
+
+                    return e.tag = t, e.tag_site = t + "|" + i, e.site_id = i, e.experiment = n, e.categories = r, this.programmaticAdsEnabled || (e.disable_programmatic = 1), e
+                }, e.prototype.setVolume = function(e) {
+                    this.ima && this.ima.setVolume(e)
+                }, e.GetIsPokiIFrame = function() {
+                    return (parseInt(_("site_id"), 10) || 0) > 0
+                }, e.childDirected = !1, e.nonPersonalized = !1, e.consentString = "", e
+            }();
+
+        const nt = it;
+
+        const rt = function() {
+            function e() {}
+            return e.sendMessage = function(e, t) {
+                var i = window.parent;
+
+                if (!s(e, n.message)) {
+                    var r = Object.keys(n.message).map((function(e) {
+                        return "poki.message." + e
+                    }));
+
+                    throw new TypeError("Argument 'type' must be one of " + r.join(", "))
+                }
+                var a = t || {};
+
+                if (a.event === "pokiTrackingScreenGameplayStop"){
+                    window.aaa = true;
+
+                }
+                tt.gameId && tt.versionId && (a.pokifordevs = {
+                    game_id: tt.gameId,
+                    game_version_id: tt.versionId
+                }), i.postMessage({
+                    type: e,
+                    content: a
+                }, "*")
+            }, e
+        }();
+
+        var at = function(e) {
+            var t = new Array;
+
+            return Object.keys(e).forEach((function(i) {
+                "object" == typeof e[i] ? t = t.concat(at(e[i])) : t.push(e[i])
+            })), t
+        };
+
+        var ot = function() {
+                return ot = Object.assign || function(e) {
+                    for (var t, i = 1, n = arguments.length;
+ i < n;
+ i++)
+                        for (var r in t = arguments[i]) Object.prototype.hasOwnProperty.call(t, r) && (e[r] = t[r]);
+
+                    return e
+                }, ot.apply(

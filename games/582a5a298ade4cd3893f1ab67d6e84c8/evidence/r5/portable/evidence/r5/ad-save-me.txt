@@ -1,0 +1,13 @@
+S UTF16 char[368900,370300) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+t _0x332787=_0x9410d8,_0x442ba4=this["viewportWi"+'dth'],_0x1a5db9=this["viewportHe"+"ight"];
+this['x']=0.5*_0x442ba4,this['y']=0.5*_0x1a5db9,this['bg']["resize"](_0x442ba4,_0x1a5db9);
+}["exit"](){const _0x468849=_0x9410d8;
+this["close"](),this["onExitCall"+"back"]();
+}["reviveWith"+'Ad'](){const _0x9fa0e9=_0x9410d8;
+this["close"](),_0x132a77['a']['debug']?_0x1fffb9["game"]["revive"](0x1,!0x1):(_0x1fffb9["sound"]["volume"](0x0),this["btnReviveW"+'atch']['key']=null,this["btnReviveK"+"eys"]["key"]=null,_0x34f114['a']["SDK"]["rewardedBr"+"eak"]({'type':"saveMe"})["then"](_0x25027c=>{const _0x1c49cd=_0x9fa0e9;
+_0x1fffb9["sound"]['volume'](_0x132a77['a']['volume']),_0x25027c?_0x1fffb9["game"]["revive"](0x5,!0x1):(this["btnReviveW"+"atch"]["key"]="Space",this["btnReviveK"+'eys']["key"]='k',this['onExitCall'+"back"]());
+}));
+}['reviveWith'+'Keys'](){const _0x19b20d=_0x9410d8;
+this["close"](),_0x1fffb9["user"]["keys"]>=_0x1fffb9["game"]["paidReviva"+"lCost"]()?_0x1fffb9["game"]['revive'](_0x132a77['a']['debug']?0x1:0x3,!0x0):(_0x1fffb9["notEnoughC"+"urrency"]["setup"](_0x1fffb9['game']["paidReviva"+"lCost"](),this["onExitCall"+"back"],"keys"),_0x1fffb9["notEnoughC"+"urrency"]["open"]());
+}}function _0x23e516(_0x2e7831,_0x517f82,_0x2b4264){const _0x36b043=_0x9410d8;
+return _0x517f82 in _0x2e7831?Object["defineProp"+'erty'](_0x2e7831,_0x517f82,{'value':_0x2b4264,'enumerable':!0x0,'configurable':!0

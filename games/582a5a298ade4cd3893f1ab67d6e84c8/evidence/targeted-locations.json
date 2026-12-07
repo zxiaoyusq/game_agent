@@ -1,0 +1,32 @@
+[
+  {
+    "name": "sound-wrapper",
+    "file": "evidence/index.folded.txt",
+    "char_offset": 420899,
+    "length": 9000
+  },
+  {
+    "name": "input-controls",
+    "file": "evidence/index.folded.txt",
+    "char_offset": 624574,
+    "length": 11000
+  },
+  {
+    "name": "resource-plugin",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "char_offset": 1193900,
+    "length": 2300
+  },
+  {
+    "name": "core-init",
+    "file": "reference-inputs/poki-sdk-core-v2.234.2.js",
+    "char_offset": 178700,
+    "length": 7200
+  },
+  {
+    "name": "main-entry",
+    "file": "evidence/index.folded.txt",
+    "char_offset": 103400,
+    "length": 1600
+  }
+]

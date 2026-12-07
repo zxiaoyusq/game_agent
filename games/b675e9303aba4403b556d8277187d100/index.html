@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html style="height: 100%">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Harvest Simulator</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no"
+    />
+    <meta name="keywords" content="Simulator,Harvest,Farm,Male,All ages" />
+    <meta name="description" content="Harvest Simulator invites you to experience the life of a modern-day farmer. Take the wheel of your trusty tractor to harvest a wide variety of crops across vibrant fields. Manage your resources, upgrade your equipment, and overcome real farming challenges in this engaging, realistic simulation. Are you ready to claim this bountiful harvest?" />
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #08343e;
+      }
+      body {
+        --banner-height: 0px;
+      }
+      body:is([data-banner-state="pending"], [data-banner-state="filled"], [data-banner-state="optimized"], [data-banner-state="provider-frame"]) {
+        --banner-height: 50px;
+      }
+      .game {
+        width: 100%;
+        height: calc(100% - var(--banner-height));
+      }
+      .game iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: all;
+      }
+      .foot {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: var(--banner-height);
+        line-height: 0;
+        overflow: hidden;
+        text-align: center;
+        display: none;
+      }
+      body:is([data-banner-state="pending"], [data-banner-state="filled"], [data-banner-state="optimized"], [data-banner-state="provider-frame"]) .foot {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <iframe
+        id="iframe"
+        frameborder="0"
+        oncontextmenu="event.preventDefault()"
+      ></iframe>
+    </div>
+    <div class="foot">
+      <ins
+        class="adsbygoogle"
+        style="display: inline-block; width: 100%; height: 50px"
+        data-ad-client="ca-pub-3214612466403714"
+        data-ad-slot="4976762373"
+      >
+      </ins>
+    </div>
+  </body>
+  <script>
+    if (!window.a_bridge) {
+      document.getElementById("iframe").src = "./game/index.html";
+    }
+  </script>
+
+  <script>
+    function reportGameLoaded() {
+      window.h5sdk?.gameLoadingCompleted?.();
+    }
+    window.addEventListener("load", reportGameLoaded);
+  </script>
+  <script>
+     function gameInit() {
+      console.log(true);
+       const sdkInit = window.h5sdk.init(5021804, "", "", "", "", {
+         ga: {
+           id: "G-L2NLPJNTLS",
+         },
+         adsence: {
+           client: "ca-pub-3214612466403714",
+           "data-ad-frequency-hint": "45s",
+           // "data-adbreak-test": "on",
+           "data-ad-channel": "8536733430",
+           callback: () => {
+             window.h5sdk.athenaSend("game_start");
+             providerReady = true;
+             startAdsAfterDriving();
+           },
+         },
+       });
+       window.addEventListener("message", (evt) => {
+         if (!sdkReady || !isGameMessage(evt)) return;
+         if (evt && evt.data === "next") {
+           if (!firstDriveSeen) {
+             window.MIAD_NEXT?._failback?.();
+             return;
+           }
+           window.h5sdk.adBreak({
+             type: "next",
+             name: "mynext",
+             adDismissed: () => {
+               console.log("adDismissed");
+             },
+             adViewed: () => {
+               console.log("adViewed");
+             },
+             beforeReward: (showAdFn) => {
+               showAdFn();
+             },
+             adBreakDone: (info) => {
+               const iframe = document.getElementById("iframe").contentWindow;
+               if (info.breakStatus === "viewed") {
+                 window.MIAD_NEXT && window.MIAD_NEXT._callback();
+               } else if (info.breakStatus === "dismissed") {
+                 window.MIAD_NEXT && window.MIAD_NEXT._failback();
+               } else {
+                 window.MIAD_NEXT && window.MIAD_NEXT._failback();
+               }
+             },
+           });
+         } else if (evt && evt.data === "gameLoadingCompleted") {
+           reportGameLoaded();
+         } else if (evt && evt.data === "reward") {
+           window.h5sdk.adBreak({
+             type: "reward",
+             name: "myreward",
+             adDismissed: () => {
+               console.log("adDismissed");
+             },
+             adViewed: () => {
+               console.log("adViewed");
+             },
+             beforeReward: (showAdFn) => {
+               showAdFn();
+             },
+             adBreakDone: (info) => {
+               const iframe = document.getElementById("iframe").contentWindow;
+               if (info.breakStatus === "viewed") {
+                 window.MIAD._callback();
+               } else if (info.breakStatus === "dismissed") {
+                 window.MIAD._failback();
+               } else {
+                 window.MIAD._failback();
+               }
+             },
+           });
+         }
+       });
+       return sdkInit;
+     }
+
+     const gameFrame = document.getElementById("iframe");
+     const bannerSlot = document.querySelector(".foot ins");
+     const bannerResponseLimit = 3000;
+     let bannerEnabled = false;
+     let bannerRequested = false;
+     let bannerTimedOut = false;
+     let bannerTimer;
+     let pendingLayout;
+     let fullscreenBannerHolds = 0;
+
+     function layoutBanner() {
+       pendingLayout = undefined;
+       if (fullscreenBannerHolds) return;
+       const status = bannerSlot.dataset.adStatus;
+       let next = "inactive";
+       if (bannerEnabled) {
+         if (status === "filled") next = "filled";
+         else if (status === "unfill-optimized") next = "optimized";
+         else if (status === "unfilled") next = "unfilled";
+         else if (!bannerTimedOut) next = "pending";
+         // Some embedded providers do not expose data-ad-status. Preserve their live frame.
+         else if (bannerSlot.querySelector("iframe[src]:not([src='']):not([src='about:blank'])")) next = "provider-frame";
+       }
+       if (document.body.dataset.bannerState === next) return;
+
+       // Let the game finish the active press before moving its controls.
+       const controls = gameFrame.contentWindow.Controls?.instance;
+       if (controls && (controls.up || controls.down || controls.left || controls.right)) {
+         requestBannerLayout();
+         return;
+       }
+       document.body.dataset.bannerState = next;
+       if (next !== "pending" || bannerRequested) return;
+
+       // The slot has its original dimensions before the provider receives the request.
+       bannerRequested = true;
+       bannerTimer = window.setTimeout(() => {
+         bannerTimedOut = true;
+         requestBannerLayout();
+       }, bannerResponseLimit);
+       try {
+         (window.adsbygoogle = window.adsbygoogle || []).push({});
+       } catch {
+         stopBanner();
+       }
+     }
+
+     function requestBannerLayout() {
+       if (pendingLayout === undefined) pendingLayout = window.requestAnimationFrame(layoutBanner);
+     }
+
+     function startBanner() {
+       bannerEnabled = true;
+       new MutationObserver(requestBannerLayout).observe(bannerSlot, {
+         attributes: true, attributeFilter: ["data-ad-status", "src"], childList: true, subtree: true
+       });
+       layoutBanner();
+     }
+
+     function stopBanner() {
+       bannerEnabled = false;
+       window.clearTimeout(bannerTimer);
+       requestBannerLayout();
+     }
+
+     let sdkReady = false;
+     let providerReady = false;
+     let firstDriveSeen = false;
+     let startupAdsStarted = false;
+     let rewardTarget;
+
+     function startAdsAfterDriving() {
+       if (!sdkReady || !providerReady || !firstDriveSeen || startupAdsStarted) return;
+       startupAdsStarted = true;
+       const sdk = window.h5sdk;
+       try {
+         sdk.adConfig?.({preloadAdBreaks: "on"});
+       } catch (error) {
+         console.warn("Ad preparation unavailable", error);
+       }
+       startBanner();
+     }
+
+     window.addEventListener("message", function rememberFirstDrive(event) {
+       if (event.data !== "harvest:first-drive" || !isGameMessage(event)) return;
+       window.removeEventListener("message", rememberFirstDrive);
+       firstDriveSeen = true;
+       startAdsAfterDriving();
+     });
+     function wireRewardedVideo() {
+       const sdk = window.h5sdk;
+       if (!window.a_bridge || !sdkReady || typeof sdk?.adBreak !== "function") return;
+       const game = gameFrame.contentWindow.HarvestG4;
+       if (!game || game === rewardTarget) return;
+       rewardTarget = game;
+       game.configureAds({
+         supports: kind => typeof sdk.adBreak === "function" &&
+           (kind === "rewarded" || (kind === "interstitial" && startupAdsStarted)),
+         request({kind, placement, attemptId, signal, onShown, onClosed, onResult}) {
+           let started = false, done = false, holdingBanner = false;
+           function holdBanner() {
+             if (holdingBanner) return;
+             holdingBanner = true;
+             fullscreenBannerHolds++;
+             signal.addEventListener("abort", releaseBanner, {once: true});
+           }
+           function releaseBanner() {
+             if (!holdingBanner) return;
+             holdingBanner = false;
+             fullscreenBannerHolds--;
+             signal.removeEventListener("abort", releaseBanner);
+             requestBannerLayout();
+           }
+           function requestProvider(options) {
+             try { sdk.adBreak(options); }
+             catch (error) { releaseBanner(); throw error; }
+           }
+           if (kind === "interstitial") {
+             requestProvider({
+               type: "next",
+               name: placement,
+               beforeAd() {
+                 if (signal.aborted || done || started) return;
+                 started = true;
+                 holdBanner();
+                 onShown();
+               },
+               afterAd() {
+                 releaseBanner();
+                 if (!signal.aborted && !done && started) onClosed();
+               },
+               adBreakDone(info) {
+                 if (signal.aborted || done) return;
+                 done = true;
+                 releaseBanner();
+                 if (info?.breakStatus === "viewed" && started) {
+                   onResult({status: "shown", receipt: attemptId});
+                 } else if (info?.breakStatus === "dismissed") {
+                   onResult({status: "cancelled"});
+                 } else {
+                   onResult({status: info?.breakStatus === "viewed" ? "error" : "no-fill"});
+                 }
+               }
+             });
+             return;
+           }
+           requestProvider({
+             type: "reward",
+             name: placement,
+             beforeReward(showAd) {
+               if (signal.aborted || done || started || typeof showAd !== "function") return;
+               started = true;
+               holdBanner();
+               onShown();
+               try {
+                 showAd();
+               } catch (error) {
+                 done = true;
+                 releaseBanner();
+                 onResult({status: "error"});
+               }
+             },
+             afterAd: releaseBanner,
+             adBreakDone(info) {
+               if (signal.aborted || done) return;
+               done = true;
+               releaseBanner();
+               const state = info?.breakStatus;
+               if (started && state === "viewed") {
+                 onResult({ status: "earned", receipt: attemptId });
+               } else if (state === "dismissed") {
+                 onResult({ status: "cancelled" });
+               } else {
+                 onResult({ status: state === "viewed" ? "error" : "no-fill" });
+               }
+             }
+           });
+         }
+       });
+     }
+     gameFrame.addEventListener("load", wireRewardedVideo);
+     function isGameMessage(event) {
+       return event.source === gameFrame.contentWindow && event.origin === window.location.origin;
+     }
+
+     function declineUnavailableAd(event) {
+       if (!isGameMessage(event)) return;
+       if (event.data === "next") window.MIAD_NEXT?._failback?.();
+       if (event.data === "reward") window.MIAD?._failback?.();
+     }
+
+     if (window.a_bridge) {
+       window.addEventListener("load", () => {
+         gameFrame.src = "./game/index.html";
+         window.addEventListener("message", declineUnavailableAd);
+         const script = document.createElement("script");
+         script.src = "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js";
+         const timer = window.setTimeout(() => {
+           script.onload = null;
+           script.remove();
+         }, 4000);
+         script.onload = () => {
+           window.clearTimeout(timer);
+           if (typeof window.h5sdk?.init !== "function") return;
+           try {
+             const init = gameInit();
+             Promise.resolve(init).then(() => {
+               sdkReady = typeof window.h5sdk?.adBreak === "function";
+               if (!sdkReady) return;
+               window.removeEventListener("message", declineUnavailableAd);
+               wireRewardedVideo();
+               reportGameLoaded();
+               startAdsAfterDriving();
+             }).catch(stopBanner);
+           } catch {
+             stopBanner();
+           }
+         };
+         script.onerror = () => window.clearTimeout(timer);
+         document.head.append(script);
+       }, { once: true });
+     } else {
+       // Standalone gameplay is available immediately, with ads unavailable.
+       window.addEventListener("message", declineUnavailableAd);
+     }
+  </script>
+</html>

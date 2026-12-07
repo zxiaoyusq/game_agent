@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.APP_URL || 'http://127.0.0.1:24681'
 const root = path.resolve(import.meta.dirname, '../..')
 const ids = ['arrow-out-puzzle-lite', 'crazy-knifes', 'solitaire-klondike-classic']
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const results = []
 const origin = new URL(base).origin
 try {

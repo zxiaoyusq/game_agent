@@ -1,0 +1,31 @@
+S char[294000,298000)
+b6(this,"previousCh"+"aracter",''),this['thumbsMask']=_0x3bcca3['a']["rectColor"]({'w':_0x2023ac-0x14,'h':_0x3c640c,'x':-_0x2023ac/0x2,'alpha':0.4}),this["thumbsMask"]['x']=_0x2023ac/0x2,this['addChild'](this["thumbsMask"]),this["characterC"+"urrencies"]=new _0x435e5a(),this["characterC"+"urrencies"]["onRefresh"]["add"](()=>{const _0x135ca2=_0xd59070;
+this["characterC"+"urrencies"]['x']=_0x2023ac/0x2-this["characterC"+"urrencies"]['width']/0x2-0x14;
+}),this["addChild"](this['characterC'+"urrencies"]),this['characterC'+"urrencies"]['y']=-0x159;
+const _0x1817da=_0x1fffb9["user"]["character"],[_0x82dbc2,_0x12a4ae]=_0x2f2564['a']["idle"]["clips"]['popupIdle']["frames"],_0x31590b={'sceneName':_0x1817da+'-idle','animData':{'start':_0x82dbc2,'end':_0x12a4ae,'loop':!0x0,'name':"uiIdle"},'thumbId':_0x1817da};
+this["profile"]=new _0x45cac1("character",_0x31590b),this["addChild"](this["profile"]),this["profile"]['y']=-0xc8,this["profile"]["onSelectOu"+'tfit']["add"](()=>{const _0x5380b5=_0xd59070;
+this['refreshSel'+"ectedOutfi"+'t']();
+}),this["profile"]["btnSelect"]["onTap"]=()=>this['confirmSel'+"ection"](),this["characterS"+'croller']=this["addChild"](new _0x4a1246({'damp':0.8,'leftBound':_0x2023ac/0x2,'xScrollMax':-_0x2023ac/0x2})),this['buildCharT'+"humbs"]();
+const _0x205f69=this["characterS"+"croller"];
+_0x205f69['x']=-_0x2023ac/0x2,_0x205f69['y']=_0x3c640c/0x2-_0x205f69["height"]/0x2,_0x205f69["mask"]=this["thumbsMask"];
+const _0x3377c6=new _0x406496['Graphics']()["beginFill"](0xff0000,0.001)['drawRect'](0x0,-_0x205f69["height"],_0x205f69["width"],_0x205f69["height"]);
+_0x205f69["addChild"](_0x3377c6),_0x205f69["refresh"](),_0x205f69['setPositio'+'n'](_0x205f69["xScrollMax"],0x0),this["profile"]["outfit"]=_0x1fffb9["user"]["outfit"],this["focussedCh"+"aracter"]=_0x1817da,this['selectedCh'+"aracter"]=_0x1817da,this["previousCh"+"aracter"]=_0x1817da,this["charSelect"+"ionMap"][_0x1817da]["texture"]=_0x406496['Texture']["from"]('icon-selec'+"ted.png"),this['refresh']();
+}['buildCharT'+"humbs"](){const _0x218cb8=_0x9410d8;
+this["characters"+"Map"]={},this["charSelect"+"ionMap"]={};
+const _0x395153=[],_0x18c8d2=_0x1fffb9["shop"]['characters'],[_0x35c7ce,_0x235f7c]=_0x2f2564['a']['idle']['clips']["popupIdle"]["frames"],_0x3c792b={'start':_0x35c7ce,'end':_0x235f7c,'loop':!0x0,'name':"uiIdle"};
+_0x18c8d2["forEach"](_0x26bb74=>{const _0x9847dc=_0x218cb8,_0x573cbf={'sceneName':_0x26bb74['id']+"-idle",'animData':_0x3c792b,'thumbId':_0x26bb74['id']},_0xbc0896=new _0x519754(_0x573cbf);
+_0xbc0896['shopData']=_0x26bb74,this["characterS"+"croller"]["addElement"](_0xbc0896),_0xbc0896['x']=0x82*_0x395153['length']+0x46,_0xbc0896["scale"]["set"](0.45);
+const _0x5717b9=this["characterS"+'croller']["addChild"](_0x406496["Sprite"]["from"]('icon-owned'+".png"));
+_0x5717b9['x']=_0xbc0896['x'],_0x5717b9['y']=-0x3c,_0x5717b9["visible"]=!!_0x26bb74["purchased"],this['charSelect'+"ionMap"][_0xbc0896["thumbId"]]=_0x5717b9,this["characters"+"Map"][_0xbc0896["thumbId"]]=_0xbc0896,_0x395153['push'](_0xbc0896);
+const _0x17a9e8=_0x395153['length'];
+_0xbc0896["onSelect"]=_0x510e8e=>{const _0x4ce8e0=_0x9847dc;
+this['focusChara'+"cter"](_0x510e8e);
+const _0x511034=Math['max'](0x3,_0x17a9e8)-0x3;
+this["characterS"+"croller"]["easeToSlot"](_0x511034);
+};
+}),this['characters'+"List"]=_0x395153;
+}["focusChara"+"cter"](_0x1adc77){const _0x20c0d3=_0x9410d8;
+var _0x2b7a3d;
+_0x1adc77['thumbId']!==this['focussedCh'+"aracter"]&&(_0x1ba025['g']['to'](_0x1adc77["scale"],0.15,{'x':0.55,'y':0.55,'overwrite':!0x0,'ease':_0x1ba025['c']["easeInOut"]}),null===(_0x2b7a3d=this["characters"+"Map"][this['focussedCh'+"aracter"]])||void 0x0===_0x2b7a3d||_0x2b7a3d['deselect'](),this["focussedCh"+"aracter"]=_0x1adc77['thumbId']);
+}["selectChar"+"acter"](){const _0x315706=_0x9410d8;
+this["selectedCh"+"aracter"]!==this["focussedCh"+"aracter"]&&(this["selectedCh"+"aracter"]=this["focussedCh"+'aracter'],this["profile"]["outfit"]=0x0,this["refresh"](),this['refreshSel'+"ectedOutfi"+'t'](),_0x519754['scene']['printEntit'+'y']

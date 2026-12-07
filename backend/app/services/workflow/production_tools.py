@@ -10,6 +10,8 @@ from pathlib import Path
 from langchain_core.tools import tool
 from pydantic import StrictInt
 
+from app.direct_network import DIRECT_ENV
+from app.services.art_image import ImageQuality, ImageSize
 from app.services.workflow.codex_model import stop_process
 from app.services.workflow.model_runtime import safe_error
 from app.services.workflow.workspace import checked_child
@@ -20,7 +22,21 @@ def validation_environment() -> dict:
     allowed = {"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LANGUAGE", "TZ",
                "TERM", "COLORTERM", "TMPDIR", "TMP", "TEMP", "SYSTEMROOT", "COMSPEC", "PATHEXT",
                "LC_ALL", "LC_CTYPE", "LC_NUMERIC", "LC_TIME", "LC_COLLATE", "LC_MONETARY", "LC_MESSAGES"}
-    return {key: value for key, value in os.environ.items() if key.upper() in allowed}
+    return {**{key: value for key, value in os.environ.items() if key.upper() in allowed}, **DIRECT_ENV}
+
+
+async def execute_web_command(workspace: Path, run: dict, args: list[str], timeout: int, *, network: bool = False) -> dict:
+    """独立副本的脚本只能访问副本；普通正式工程保留原有执行环境与退出码。"""
+    if run.get("execution_mode") == "standalone":
+        from app.services.workflow.import_runtime import execute
+        return await execute(workspace, args, timeout=timeout, network=network)
+    process = await asyncio.create_subprocess_exec(*args, cwd=workspace, env=validation_environment(),
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, start_new_session=True)
+    try:
+        output, _ = await asyncio.wait_for(process.communicate(), timeout)
+    finally:
+        await stop_process(process)
+    return {"exit_code": process.returncode, "output": output.decode(errors="replace")[-40000:]}
 
 
 def _workspace_path(workspace: Path, relative: str) -> Path:
@@ -46,6 +62,8 @@ def create_production_tools(workspace: Path, run: dict, emit):
     @tool
     async def prepare_web_runtime() -> str:
         """仅代码或测试阶段可用：为本项目安装锁定的Playwright1.63.0浏览器测试依赖；保留package.json脚本，禁用安装生命周期。之后自行编写真实浏览器测试并运行npm run check。"""
+        if run.get("source_import"):
+            raise ValueError("导入工程使用 prepare_import_browser，不修改原有依赖配置")
         if run.get("stage") not in {"code", "test"}:
             raise ValueError("网页测试依赖只在代码或测试阶段准备")
         package = _workspace_path(workspace, "package.json")
@@ -56,30 +74,29 @@ def create_production_tools(workspace: Path, run: dict, emit):
         # npm会写入锁文件和依赖目录，因此这些入口也不能指向工作区外。
         for name in ("package-lock.json", "npm-shrinkwrap.json", "node_modules"):
             _workspace_path(workspace, name)
-        process = await asyncio.create_subprocess_exec(
-            "npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-dev", "--save-exact", "playwright@1.63.0",
-            cwd=workspace, env=validation_environment(), stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT, start_new_session=True,
-        )
-        try:
-            output, _ = await asyncio.wait_for(process.communicate(), 180)
-        finally:
-            await stop_process(process)
-        result = {"exit_code": process.returncode, "output": output.decode(errors="replace")[-10000:],
-                  "dependency": "playwright@1.63.0", "browser": "使用本机已安装的Chromium；npm run check仍须实际启动验证"}
-        emit("runtime_prepared", "网页测试依赖准备完成" if process.returncode == 0 else "网页测试依赖安装失败", result)
+        args = ["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-dev", "--save-exact", "playwright@1.63.0"]
+        result = await execute_web_command(workspace, run, args, 180, network=True)
+        result.update(output=result["output"][-10000:], dependency="playwright@1.63.0",
+                      browser="使用本机已安装的Chromium；npm run check仍须实际启动验证")
+        emit("runtime_prepared", "网页测试依赖准备完成" if result["exit_code"] == 0 else "网页测试依赖安装失败", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
-    async def generate_art_image(prompt: str, destination: str, size: str = "1536x1024",
-                                 quality: str = "high", reference_paths: list[str] | None = None) -> str:
-        """调用工程配置的图片API生成或参考图编辑，保存WebP/PNG到public/assets或assets。可传当前工作区内参考图片路径；返回真实文件SHA256，可交接资源清单。"""
+    async def generate_art_image(prompt: str, destination: str, size: ImageSize = "1536x1024",
+                                 quality: ImageQuality = "high", reference_paths: list[str] | None = None,
+                                 model: str | None = None, preferred_model: str | None = None) -> str:
+        """用服务器图片 API 生成或编辑参考图，保存 PNG/WebP 并返回哈希与实际型号。通常省略型号自动选择。用户要求特定型号传 model，仅表达偏好传 preferred_model，Skill 默认档无需填写。"""
         from PIL import Image
         from app.services import art_image
         from app.services.workflow.art_processing import IMAGE_FORMATS, FORMAT_SUFFIXES, MAX_IMAGE_BYTES, decode_art_image
 
         if run.get("stage") != "art":
             raise ValueError("AI图片生产属于美术阶段；修改已确认美术须重跑对应阶段")
+        # 制作计划中用户显式选择的型号优先，自动模式不冻结当前默认值。
+        selected = run.get("image_model")
+        if selected and model is not None and selected != model:
+            raise ValueError(f"本次制作计划指定了图片模型 {selected}")
+        candidates = art_image.model_candidates(selected or model, preferred_model)
         raw = Path(destination)
         if not (raw.parts[:2] == ("public", "assets") or raw.parts[:1] == ("assets",)):
             raise ValueError("生成图片仅能写入public/assets或assets目录")
@@ -108,17 +125,24 @@ def create_production_tools(workspace: Path, run: dict, emit):
                                       "size": len(data), "width": decoded.width, "height": decoded.height,
                                       "format": actual_format, "content_type": content_type, "upload_filename": upload_name})
             decoded.close()
-        emit("image_generation_started", "开始通过工程图片API生产美术", {
-            "destination": destination, "size": size, "quality": quality, "prompt": prompt,
-            "references": reference_paths or [], "reference_images": reference_details, **art_image.provider_info(),
-        })
-        try:
-            if references:
-                raw_image = await art_image.edit(prompt=prompt, size=size, quality=quality, references=references)
-            else:
-                raw_image = await art_image.generate(prompt=prompt, size=size, quality=quality)
-        except Exception as error:
-            raise RuntimeError(safe_error(error)) from None
+        for candidate in candidates:
+            route = art_image.provider_info(candidate)
+            emit("image_generation_started", "开始通过工程图片API生产美术", {
+                "destination": destination, "size": size, "quality": quality, "prompt": prompt,
+                "references": reference_paths or [], "reference_images": reference_details, **route,
+            })
+            try:
+                if references:
+                    raw_image = await art_image.edit(prompt=prompt, size=size, quality=quality, references=references, model=candidate)
+                else:
+                    raw_image = await art_image.generate(prompt=prompt, size=size, quality=quality, model=candidate)
+                break
+            except art_image.ImageModelUnavailable as error:
+                if candidate == candidates[-1]:
+                    raise RuntimeError(safe_error(error)) from None
+                emit("image_model_unavailable", "图片网关拒绝此型号，继续尝试已配置的备选型号", route)
+            except Exception as error:
+                raise RuntimeError(safe_error(error)) from None
         # 先完成解码和编码再创建文件；API错误或损坏图片不留下伪成功产物。
         with Image.open(io.BytesIO(raw_image)) as image:
             image.load()
@@ -138,7 +162,11 @@ def create_production_tools(workspace: Path, run: dict, emit):
         result = {"path": target.relative_to(workspace).as_posix(), "size": len(content),
                   "width": width, "height": height,
                   "sha256": hashlib.sha256(content).hexdigest(), "source": "工程图片API真实生成",
-                  "reference_images": reference_details, **art_image.provider_info()}
+                  "reference_images": reference_details, **route}
+        if run_id := run.get("id"):
+            from app.services.workflow.engine import publish_generated_preview
+            # 先归档刚编码的字节，再通知订阅者；不重新打开可能已被替换的工作区文件。
+            publish_generated_preview(run_id, result["path"], content)
         emit("image_generated", "图片API已生成并保存真实资源", result)
         return json.dumps(result, ensure_ascii=False)
 

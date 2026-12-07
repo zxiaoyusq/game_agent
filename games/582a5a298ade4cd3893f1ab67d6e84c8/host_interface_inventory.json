@@ -1,0 +1,298 @@
+{
+  "scope": "R5静态取证或候选设计，非运行验证",
+  "items": [
+    {
+      "id": "H01",
+      "owner": "index/gameInit",
+      "direction": "host→h5sdk",
+      "input": "init(旧业务ID,空字符串×4,ga/adsence)",
+      "output": "callback→athenaSend/adConfig/preroll",
+      "evidence": {
+        "source": "reference-inputs/index.html",
+        "lines": "124–151",
+        "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e"
+      },
+      "risk": "旧ID仅取证不可复制；正式AHA SDK未提供",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H02",
+      "owner": "index bootstrap",
+      "direction": "parent→iframe",
+      "input": "a_bridge存在性、window.load",
+      "output": "iframe.src=game.html",
+      "evidence": {
+        "source": "reference-inputs/index.html",
+        "lines": "118–122,204–211",
+        "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e"
+      },
+      "risk": "不是AHA桥版本或握手证明；h5sdk缺失无catch",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H03",
+      "owner": "index message next",
+      "direction": "iframe→h5sdk",
+      "input": "字符串next",
+      "output": "adBreak type next；500ms解除gate",
+      "evidence": {
+        "source": "reference-inputs/index.html",
+        "lines": "152–165",
+        "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e"
+      },
+      "risk": "无终态回传，500ms不是真实广告间隔",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H04",
+      "owner": "index message reward",
+      "direction": "iframe→h5sdk→iframe",
+      "input": "reward",
+      "output": "viewed→rewardSuccess；dismissed→rewardDismissed；其他→rewardFailed",
+      "evidence": {
+        "source": "reference-inputs/index.html",
+        "lines": "166–189",
+        "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e"
+      },
+      "risk": "未见requestId/source/origin校验及超时；仅代码质量审阅",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H05",
+      "owner": "User.score/index",
+      "direction": "game→host",
+      "input": "reportScore params={points,resultType:0}",
+      "output": "reportGamePointsOrGameResult(params)",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 442650,
+        "char_end": 443450,
+        "slice": "evidence/r5/user-score.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 442651,
+        "byte_end": 443451
+      },
+      "risk": "setter位于S442917；相同setter值也可发送；不是远端接收证明",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H06",
+      "owner": "Poki stub",
+      "direction": "boot→Poki",
+      "input": "init/setDebug/加载事件队列",
+      "output": "script.onload dequeue",
+      "evidence": {
+        "source": "reference-inputs/poki-sdk.js",
+        "lines": "1",
+        "sha256": "45c0d5b49fe4bff2372ccac7ab67870ce21a1da81ddaf3a108cb8efd7ba8c62f"
+      },
+      "risk": "无script.onerror；默认core版本v2.234.2，kids变体包内缺失",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H07",
+      "owner": "initPokiSDK",
+      "direction": "boot→game",
+      "input": "init Promise成功或reject",
+      "output": "adBlockerOn=false/true；两种终态都initApp",
+      "evidence": {
+        "source": "reference-inputs/js/boot.js",
+        "lines": "14–51",
+        "sha256": "3b4f7afca494cd2cabe4a608055e3a1e814e23b20c95b641cabf5c309f9d9b3e"
+      },
+      "risk": "Promise不终结时无超时；缺SDK直接放行",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H08",
+      "owner": "SDK wrapper _0x2a0b17",
+      "direction": "game→Poki",
+      "input": "commercialBreak/rewardedBreak",
+      "output": "onBreakStart、resolved后onBreakComplete",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 482000,
+        "char_end": 486250,
+        "slice": "evidence/r5/sdk-wrapper.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 482001,
+        "byte_end": 486251
+      },
+      "risk": "无catch/finally；fallback thenable同步，不是原生Promise",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H09",
+      "owner": "patched Poki rewardedBreak",
+      "direction": "game→parent→Poki",
+      "input": "reward；结果flag",
+      "output": "rewardResult设置回调，内部requestAd onFinish才resolve(flag)",
+      "evidence": {
+        "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+        "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+        "char_start": 209980,
+        "char_end": 212550,
+        "slice": "evidence/r5/poki-reward.txt",
+        "level": "STATIC_ORIGINAL",
+        "byte_start": 209980,
+        "byte_end": 212550
+      },
+      "risk": "父页结果不是业务最终完成；单全局resolver；内部完成不校验rewardAllowed",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H10",
+      "owner": "Poki result listener",
+      "direction": "parent→game",
+      "input": "rewardSuccess/rewardDismissed/rewardFailed",
+      "output": "true/false/false+英文showMessage",
+      "evidence": {
+        "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+        "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+        "char_start": 215700,
+        "char_end": 216066,
+        "slice": "evidence/r5/poki-result.txt",
+        "level": "STATIC_ORIGINAL",
+        "byte_start": 215700,
+        "byte_end": 216066
+      },
+      "risk": "无resolver存在检查、来源校验、请求关联",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H11",
+      "owner": "SDK customEvent/sendCustomMessage",
+      "direction": "game→Poki/parent",
+      "input": "noun/verb/data",
+      "output": "pokiMessageEvent/pokiTrackingCustom",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 482000,
+        "char_end": 486250,
+        "slice": "evidence/r5/sdk-wrapper.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 482001,
+        "byte_end": 486251
+      },
+      "risk": "rewardedBreak complete表示then解决，不表示true或保存成功",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H12",
+      "owner": "Game lifecycle",
+      "direction": "game→Poki",
+      "input": "run/intro/resume/revive；pause/gameover",
+      "output": "gameplayStart/Stop、game roundStart/End",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 498167,
+        "char_end": 510300,
+        "slice": "evidence/r5/game-lifecycle.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 498168,
+        "byte_end": 510301
+      },
+      "risk": "intro与resume均计start，不能当独立完整局数",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H13",
+      "owner": "VisibilityPlugin/Game",
+      "direction": "document→game",
+      "input": "visibilitychange；onBlur/onFocus",
+      "output": "plugin Signal；Game blur暂停，focus只清标记",
+      "evidence": {
+        "source": "reference-inputs/js/dependencies.bundle.js",
+        "sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+        "char_start": 1487000,
+        "char_end": 1489100,
+        "slice": "evidence/r5/app-visibility.txt",
+        "level": "STATIC_ORIGINAL",
+        "byte_start": 1487445,
+        "byte_end": 1489545
+      },
+      "risk": "Game构造订阅已定位；D hidden=false/visible=true，而Game truthy暂停，静态方向待自然核验；不可称正确恢复",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H14",
+      "owner": "Button/Keyboard",
+      "direction": "SDK→input",
+      "input": "onBreakStart/Complete",
+      "output": "blockEvents/enabled切换",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 488750,
+        "char_end": 489400,
+        "slice": "evidence/r5/button-break.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 488751,
+        "byte_end": 489401
+      },
+      "risk": "拒绝或挂起会阻止恢复候选；keyboard-break补证",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H15",
+      "owner": "Poki store migration",
+      "direction": "local→remote iframe",
+      "input": "site_id判定→_e；gameId条件",
+      "output": "store data；1秒批量；pokiMigrated",
+      "evidence": {
+        "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+        "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+        "char_start": 125801,
+        "char_end": 129501,
+        "slice": "evidence/r5/poki-migration.txt",
+        "level": "STATIC_ORIGINAL",
+        "byte_start": 125801,
+        "byte_end": 129501
+      },
+      "risk": "全origin键候选，postMessage后清队列/标迁移，无服务端ACK证据",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H16",
+      "owner": "DeepStore/User",
+      "direction": "game→storage",
+      "input": "Game/Shop/Character/BoardSettings",
+      "output": "localStorage→sessionStorage→cookie30天",
+      "evidence": {
+        "source": "evidence/index.static-decoded.txt",
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+        "char_start": 432650,
+        "char_end": 437300,
+        "slice": "evidence/r5/storage.txt",
+        "level": "STATIC_DERIVED",
+        "byte_start": 432650,
+        "byte_end": 437300
+      },
+      "risk": "saved/onChange在setItem后；多个store非事务",
+      "status": "STATIC_NOT_RUNTIME"
+    },
+    {
+      "id": "H17",
+      "owner": "Poki leaderboard",
+      "direction": "game→Poki",
+      "input": "getLeaderboard/sendHighscore",
+      "output": "Promise.resolve([])/空函数",
+      "evidence": {
+        "source": "reference-inputs/poki-sdk-core-v2.234.2.js",
+        "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+        "char_start": 214316,
+        "char_end": 214966,
+        "slice": "evidence/r5/poki-leaderboard.txt",
+        "level": "STATIC_ORIGINAL",
+        "byte_start": 214316,
+        "byte_end": 214966
+      },
+      "risk": "game.html leaderboard=mockup；不是线上排名",
+      "status": "STATIC_NOT_RUNTIME"
+    }
+  ]
+}

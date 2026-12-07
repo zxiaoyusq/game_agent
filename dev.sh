@@ -16,6 +16,7 @@ set -u  # 未定义变量直接报错；不开 -e，因为我们要自己处理�
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
+DIRECT_RUNNER="$BACKEND_DIR/app/direct_network.py"
 FRONTEND_DIR="$ROOT_DIR/frontend"
 LOG_DIR="$ROOT_DIR/logs"
 mkdir -p "$LOG_DIR"
@@ -82,7 +83,7 @@ start_backend() {
   # cd 到 backend 目录，让 app.main 的相对路径 / 数据目录都正确
   (
     cd "$BACKEND_DIR" &&
-    exec uvicorn app.main:app --reload --port "$BACKEND_PORT"
+    exec python3 "$DIRECT_RUNNER" uvicorn app.main:app --reload --port "$BACKEND_PORT"
   ) >"$BACKEND_LOG" 2>&1 &
   BACKEND_PID=$!
   echo "$BACKEND_PID" > "$LOG_DIR/backend.pid"
@@ -95,13 +96,13 @@ start_frontend() {
   fi
   if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
     warn "未发现 node_modules，先执行 npm install（首次启动）"
-    (cd "$FRONTEND_DIR" && npm install) || { error "npm install 失败"; return 1; }
+    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm install) || { error "npm install 失败"; return 1; }
   fi
 
   info "启动前端 vite，日志：$(c_dim "$FRONTEND_LOG")"
   (
     cd "$FRONTEND_DIR" &&
-    exec env BACKEND_PORT="$BACKEND_PORT" npm run dev
+    exec env BACKEND_PORT="$BACKEND_PORT" python3 "$DIRECT_RUNNER" npm run dev
   ) >"$FRONTEND_LOG" 2>&1 &
   FRONTEND_PID=$!
   echo "$FRONTEND_PID" > "$LOG_DIR/frontend.pid"

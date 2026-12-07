@@ -1,0 +1,118 @@
+{
+  "scope": "read-only JS WebGL observation; no GLSL source emitted; selected by water-specific source identifier and positive drawCount, not by game-internal scene object ownership",
+  "originalEntry": "http://127.0.0.1:43175/game/index.html",
+  "viewport": [
+    960,
+    540
+  ],
+  "dpr": 1,
+  "pageErrors": [],
+  "samples": [
+    {
+      "contextCount": 1,
+      "programs": [
+        {
+          "hashes": [
+            "e8cd5dfb27ab4d910c607693f2c61a6904cf0a85587213f85223badff83f9bcc"
+          ],
+          "useCount": 130,
+          "drawCount": 653,
+          "linked": true,
+          "uniforms": {
+            "_Time": [
+              0.231004998087883,
+              4.620100021362305,
+              9.24020004272461,
+              13.860300064086914
+            ],
+            "_WaterLightIntensity": 0.33799999952316284,
+            "_DeepColor": [
+              0,
+              0.18431372940540314,
+              0.6901960968971252
+            ],
+            "_HighColor": [
+              0,
+              0.7764706015586853,
+              1
+            ],
+            "_FoamColor": [
+              1,
+              1,
+              1,
+              0.7568627595901489
+            ],
+            "_WaterNormalMap_ST": [
+              0.15000000596046448,
+              0.20000000298023224,
+              0,
+              0
+            ],
+            "_WaterShadowTex_ST": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "_WaterLevel": -6,
+            "_WaterNormalMap": 0,
+            "_WaterShadowTex": 1
+          }
+        }
+      ]
+    },
+    {
+      "contextCount": 1,
+      "programs": [
+        {
+          "hashes": [
+            "e8cd5dfb27ab4d910c607693f2c61a6904cf0a85587213f85223badff83f9bcc"
+          ],
+          "useCount": 142,
+          "drawCount": 713,
+          "linked": true,
+          "uniforms": {
+            "_Time": [
+              0.2560650110244751,
+              5.121300220489502,
+              10.242600440979004,
+              15.363901138305664
+            ],
+            "_WaterLightIntensity": 0.33799999952316284,
+            "_DeepColor": [
+              0,
+              0.18431372940540314,
+              0.6901960968971252
+            ],
+            "_HighColor": [
+              0,
+              0.7764706015586853,
+              1
+            ],
+            "_FoamColor": [
+              1,
+              1,
+              1,
+              0.7568627595901489
+            ],
+            "_WaterNormalMap_ST": [
+              0.15000000596046448,
+              0.20000000298023224,
+              0,
+              0
+            ],
+            "_WaterShadowTex_ST": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "_WaterLevel": -6,
+            "_WaterNormalMap": 0,
+            "_WaterShadowTex": 1
+          }
+        }
+      ]
+    }
+  ]
+}

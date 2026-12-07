@@ -1,0 +1,828 @@
+{
+  "attempt": 1,
+  "status": "PASS",
+  "scope": "09分析ZIP全部条目回读inflate/CRC32/SHA256及central/EOCD核验；非游戏发布",
+  "release": "releases/Subway_Surfers_Bali_88788_runtime_memory_gameplay_analysis.zip",
+  "bytes": 2044849,
+  "sha256": "e83ab3d4c0edcfa0014de02967c4906ef413958a20dcfa9d7f9b27ec7f393e73",
+  "entries": 102,
+  "uncompressed_bytes": 11371704,
+  "files": [
+    {
+      "path": "08_cold_start_chain.md",
+      "size": 22542,
+      "compressed_size": 12714,
+      "sha256": "7bc46c8905a6e74b02d05548d20cb626d7f92a2af1b0e61ea1e5462e8b2550ba",
+      "crc32": 2906851793,
+      "offset": 0
+    },
+    {
+      "path": "09_changes_and_checks.md",
+      "size": 2822,
+      "compressed_size": 2074,
+      "sha256": "9faf738cf8b04bf09d300ba442bd8fa4cacf228d7fdd4ae61b7e278afe816e69",
+      "crc32": 4058724477,
+      "offset": 12766
+    },
+    {
+      "path": "09_runtime_memory_and_gameplay.md",
+      "size": 22857,
+      "compressed_size": 13157,
+      "sha256": "956ef8aeacdb54ab64b2e9ccb6385548b7fdd34a1f7368a55a339a185cdc9b40",
+      "crc32": 1297090284,
+      "offset": 14894
+    },
+    {
+      "path": "09_unknowns-ledger.md",
+      "size": 4559,
+      "compressed_size": 3044,
+      "sha256": "cd56fbb13e5d8a978a35352a5c62b8192257b7e0659495adb76b86acdcb976ac",
+      "crc32": 2778763936,
+      "offset": 28114
+    },
+    {
+      "path": "README_ANALYSIS.md",
+      "size": 1871,
+      "compressed_size": 1279,
+      "sha256": "a8e151a76b99ea6e06c3cf6b2642e0ed12b5e289a95570c28523b691ebce128b",
+      "crc32": 3184208345,
+      "offset": 31209
+    },
+    {
+      "path": "README_RUNTIME_ANALYSIS.md",
+      "size": 2732,
+      "compressed_size": 1745,
+      "sha256": "732bf9b5730e1cdd9db99cfa8b8fce7bfe39c4bbe0159da2db01565ea7598d6c",
+      "crc32": 783718634,
+      "offset": 32536
+    },
+    {
+      "path": "chunk_index.csv",
+      "size": 4995,
+      "compressed_size": 613,
+      "sha256": "bd67ea82f589c1a98d2ce1d9063c9dd2fef0cd88d8c43239f48dd518f9c46a08",
+      "crc32": 3625397679,
+      "offset": 34337
+    },
+    {
+      "path": "code_symbols.json",
+      "size": 3792,
+      "compressed_size": 951,
+      "sha256": "5ac73e802cf088fd44f3ad45874dc97ed8570ff15b3f80a63b2a9d764e5e82bb",
+      "crc32": 4228577629,
+      "offset": 34995
+    },
+    {
+      "path": "cold_start_dependencies.csv",
+      "size": 3882,
+      "compressed_size": 2331,
+      "sha256": "e8d8cdfc106280fff48b63186cc74251452c811a8379a18678ab88bae24e0633",
+      "crc32": 1075066146,
+      "offset": 35993
+    },
+    {
+      "path": "cold_start_dependencies.json",
+      "size": 9205,
+      "compressed_size": 3180,
+      "sha256": "9707235065aa164cb68d0f6a3b7aa0ab2e9ca4011f2366341b16f572f02dc53c",
+      "crc32": 3503326199,
+      "offset": 38381
+    },
+    {
+      "path": "config_index.json",
+      "size": 3773,
+      "compressed_size": 997,
+      "sha256": "685417029d8f5554dc2a2e448de12056db7f47f21307f5b693ace0b9cef790f4",
+      "crc32": 2766176728,
+      "offset": 41619
+    },
+    {
+      "path": "economy_and_missions.json",
+      "size": 53215,
+      "compressed_size": 3885,
+      "sha256": "e938dbd5e5aee80203a3eaf0a2e3681112283cbaa8f408a3dad7f572ddf492fd",
+      "crc32": 1627159453,
+      "offset": 42663
+    },
+    {
+      "path": "evidence/index.static-decoded.txt",
+      "size": 801926,
+      "compressed_size": 223716,
+      "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f",
+      "crc32": 1144397319,
+      "offset": 46603
+    },
+    {
+      "path": "evidence/runtime-memory/analysis-validation.json",
+      "size": 34000,
+      "compressed_size": 8005,
+      "sha256": "82e19b9c34c81c2093a228cf1c6f1692302ef35ab7b6c7d273f512983200ab89",
+      "crc32": 1674962137,
+      "offset": 270382
+    },
+    {
+      "path": "evidence/runtime-memory/atlas-summary.json",
+      "size": 6046,
+      "compressed_size": 1317,
+      "sha256": "9dcf9ec3f305486bf5e87aa40b790dc754c5e106f70808d5044825772a2f0c1c",
+      "crc32": 1303428167,
+      "offset": 278465
+    },
+    {
+      "path": "evidence/runtime-memory/chunks-basic.json.summary.json",
+      "size": 85987,
+      "compressed_size": 4050,
+      "sha256": "3643645b71addf2ad079a1a9720f3c674488dbb03e21dd5f09d40c63c228ec80",
+      "crc32": 4258952363,
+      "offset": 279854
+    },
+    {
+      "path": "evidence/runtime-memory/chunks-full.json.summary.json",
+      "size": 238527,
+      "compressed_size": 9554,
+      "sha256": "6aa554cf60904c97301c5e83f7d479f15c52f2df15791df9bbde482ee7671404",
+      "crc32": 311227048,
+      "offset": 283988
+    },
+    {
+      "path": "evidence/runtime-memory/chunks-idle.json.summary.json",
+      "size": 3697,
+      "compressed_size": 455,
+      "sha256": "1616cc7023219446b8b8284be88f65d9d209f09c5f9d45ab9f5faefa2c9d07e4",
+      "crc32": 3624805424,
+      "offset": 293625
+    },
+    {
+      "path": "evidence/runtime-memory/classes.json",
+      "size": 2552,
+      "compressed_size": 548,
+      "sha256": "061c0914911d383f08e9c1c918d04514e67039313f03bfe8ab4a305acf63615c",
+      "crc32": 569640551,
+      "offset": 294163
+    },
+    {
+      "path": "evidence/runtime-memory/closing-owner-focus.txt",
+      "size": 21774,
+      "compressed_size": 6403,
+      "sha256": "235877a27c966545383b176e42c4d33551e797a8d160a33aab9d98b6f2608e6e",
+      "crc32": 822564412,
+      "offset": 294777
+    },
+    {
+      "path": "evidence/runtime-memory/closing-probes.json",
+      "size": 59269,
+      "compressed_size": 13186,
+      "sha256": "d13a8f734f860b522272705be7fa02cc44c19c2d4c1f742923df4f86bcd75dcf",
+      "crc32": 1370036312,
+      "offset": 301257
+    },
+    {
+      "path": "evidence/runtime-memory/dependency-focus.txt",
+      "size": 10689,
+      "compressed_size": 3337,
+      "sha256": "1ae9674dcd98656986f8624fdcabf31459befa636008bcd86a4af6902c7af5ba",
+      "crc32": 591807193,
+      "offset": 314516
+    },
+    {
+      "path": "evidence/runtime-memory/embedded-configs.json",
+      "size": 160785,
+      "compressed_size": 12977,
+      "sha256": "48f279f7736acce8bb02718753d7698c90fdbb6da660078c5f7f577284655262",
+      "crc32": 3614037510,
+      "offset": 317927
+    },
+    {
+      "path": "evidence/runtime-memory/embedded-summary.json",
+      "size": 29079,
+      "compressed_size": 3347,
+      "sha256": "86bcec06e5aaba6c04f0cdb188792e5d7eb247973181ee59117374265ccb6589",
+      "crc32": 1016884228,
+      "offset": 330979
+    },
+    {
+      "path": "evidence/runtime-memory/final-native-focus.txt",
+      "size": 64754,
+      "compressed_size": 16908,
+      "sha256": "95ac3af79d1f5ae3333d358299cfc78c750e237c447aaac03fb1cee94be6b84c",
+      "crc32": 1635784719,
+      "offset": 334401
+    },
+    {
+      "path": "evidence/runtime-memory/final-native-index.json",
+      "size": 1538,
+      "compressed_size": 417,
+      "sha256": "56dcd8bcc10e19cb35db1edf9c307d235a96693f8df2bd8aa4636a6ed9570a61",
+      "crc32": 3596426360,
+      "offset": 351385
+    },
+    {
+      "path": "evidence/runtime-memory/focus.json",
+      "size": 131268,
+      "compressed_size": 21834,
+      "sha256": "137cab0f02a7b9c5d73e4c755e57a3ae5fc7e46206770881d7330cc2d9f0a14a",
+      "crc32": 1325202090,
+      "offset": 351879
+    },
+    {
+      "path": "evidence/runtime-memory/game-config.txt",
+      "size": 11579,
+      "compressed_size": 3778,
+      "sha256": "7caf23882c3cd9d3a0520cb1dd29300213788d473a7c599165c97b5c94f98c9d",
+      "crc32": 3432417504,
+      "offset": 373777
+    },
+    {
+      "path": "evidence/runtime-memory/game-unfolded.txt",
+      "size": 11385,
+      "compressed_size": 3265,
+      "sha256": "937fe1d7acb2a24c9bdc102742df571c62756a69c7a0e52dfbbbda90a9296139",
+      "crc32": 1579317586,
+      "offset": 377624
+    },
+    {
+      "path": "evidence/runtime-memory/game.txt",
+      "size": 11144,
+      "compressed_size": 3029,
+      "sha256": "1ab701562c15cac0da05a0417d387796b6efe2689788dcb22af4dd16d0c5767b",
+      "crc32": 818486101,
+      "offset": 380960
+    },
+    {
+      "path": "evidence/runtime-memory/gameplay-all-hits.json",
+      "size": 298307,
+      "compressed_size": 36450,
+      "sha256": "97db64b3facaecdadf98e183c06b4bee904fd3af9bc0ee7ae4732ce5a2514407",
+      "crc32": 4042869312,
+      "offset": 384051
+    },
+    {
+      "path": "evidence/runtime-memory/gameplay-tail.txt",
+      "size": 34299,
+      "compressed_size": 6833,
+      "sha256": "1ba25f75ae1188ddea534fade2d4e7d4447c5883e0de897973be0756c4ca9a58",
+      "crc32": 1381049819,
+      "offset": 420577
+    },
+    {
+      "path": "evidence/runtime-memory/hero.txt",
+      "size": 73625,
+      "compressed_size": 9100,
+      "sha256": "7755bafc68c2fc32bf18864da05b28e74340f0ea5f063066d8171d8c334e5059",
+      "crc32": 1592294397,
+      "offset": 427481
+    },
+    {
+      "path": "evidence/runtime-memory/index.safe-folded.txt",
+      "size": 753705,
+      "compressed_size": 195100,
+      "sha256": "7fb99a80c495fa6be539feeface3858e0090d92c519bb4f48dde0431ce982f69",
+      "crc32": 1770792924,
+      "offset": 436643
+    },
+    {
+      "path": "evidence/runtime-memory/level.txt",
+      "size": 21806,
+      "compressed_size": 4111,
+      "sha256": "4206d353bc8757486d425035f63b3ecb25ffbb9de2ab9e214bd73fd0a9b2e874",
+      "crc32": 4236232857,
+      "offset": 631818
+    },
+    {
+      "path": "evidence/runtime-memory/module-layout.txt",
+      "size": 126995,
+      "compressed_size": 27503,
+      "sha256": "3d90ba9dc1588b61517362405205bb23caf0dbbac7d81d5af02a3577de26b99e",
+      "crc32": 3380564711,
+      "offset": 635992
+    },
+    {
+      "path": "evidence/runtime-memory/module-parser-diagnostic.json",
+      "size": 657,
+      "compressed_size": 197,
+      "sha256": "e53d451efcc17615057f888efe11abfd573b0f646dd1f2b3377ff27494a878cf",
+      "crc32": 1346217299,
+      "offset": 663566
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Controller.txt",
+      "size": 4515,
+      "compressed_size": 1408,
+      "sha256": "87d6915cb2f31533682445123fe9bd49de48a83699673f668d3f694b12613050",
+      "crc32": 290550964,
+      "offset": 663846
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Level.txt",
+      "size": 5045,
+      "compressed_size": 1806,
+      "sha256": "ebe5ba34007a3c49b7dccb353f9a8a1428828ae70748b62a428b6d4f656a212e",
+      "crc32": 1146166371,
+      "offset": 665335
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Physics.txt",
+      "size": 4478,
+      "compressed_size": 1615,
+      "sha256": "af9a54dff91e57f87c2ad40c742fd0666089f18ea4c064d2f86671b52e1df5f6",
+      "crc32": 3676403842,
+      "offset": 667217
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Player.txt",
+      "size": 65877,
+      "compressed_size": 15416,
+      "sha256": "2563a0c3c00fbbe411917e57b10ca4a9f8b560a76064cc22d4d023e112bfddf3",
+      "crc32": 2315360893,
+      "offset": 668910
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-PoolSystem.txt",
+      "size": 759,
+      "compressed_size": 490,
+      "sha256": "9775ab3017722aeb6faacb634f34fe4034b2c914ef7f9858e75bfcd20a44b5f7",
+      "crc32": 2563898612,
+      "offset": 684403
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-ResourcePlugin.txt",
+      "size": 2105,
+      "compressed_size": 1022,
+      "sha256": "180defcdc8a410fddbd8f08d5ae6c35c5d5506714e30dbc0b37e4ecee925bac3",
+      "crc32": 3542494954,
+      "offset": 684974
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Route.txt",
+      "size": 4743,
+      "compressed_size": 1716,
+      "sha256": "3e19b305433e0d5384527c151473843a236ef40d48fb9d43abce60485f2399e5",
+      "crc32": 357556242,
+      "offset": 686081
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-Stats.txt",
+      "size": 4537,
+      "compressed_size": 1691,
+      "sha256": "d5c37d104ff3476eedd7ce506de1ad64813a03044b96d06d16f5aebfe194437d",
+      "crc32": 4136906106,
+      "offset": 687873
+    },
+    {
+      "path": "evidence/runtime-memory/native-class-View3D.txt",
+      "size": 3343,
+      "compressed_size": 1482,
+      "sha256": "c7d749a6bd8309274b26b6298bbdb2e59eb7420a510888a6e65abc5292c61384",
+      "crc32": 2039318601,
+      "offset": 689640
+    },
+    {
+      "path": "evidence/runtime-memory/native-drawCalls.txt",
+      "size": 157498,
+      "compressed_size": 41694,
+      "sha256": "a5841cff2d649a2a20926180be69661f37bfdfff958205aabbee76d7285ecac2",
+      "crc32": 1992495736,
+      "offset": 691199
+    },
+    {
+      "path": "evidence/runtime-memory/native-function-vt-.txt",
+      "size": 27548,
+      "compressed_size": 8663,
+      "sha256": "41930271adbe18e4270d275aa9a111878d853c6e9823d136a6dd1c88f17aff69",
+      "crc32": 1135933085,
+      "offset": 732967
+    },
+    {
+      "path": "evidence/runtime-memory/native-queueChunk.txt",
+      "size": 5045,
+      "compressed_size": 1808,
+      "sha256": "309cf5c8abe76313ac724665572c50de9c61fa4a236e26cc32444f52b4dd0783",
+      "crc32": 1135796470,
+      "offset": 741707
+    },
+    {
+      "path": "evidence/runtime-memory/native-removeObstacles.txt",
+      "size": 5045,
+      "compressed_size": 1804,
+      "sha256": "0144cc8e1fecbd6187324b1bb64c3435278bf577618df4092c9a9fb35de9311e",
+      "crc32": 3457328533,
+      "offset": 743590
+    },
+    {
+      "path": "evidence/runtime-memory/owner-_0x3c3093.txt",
+      "size": 11144,
+      "compressed_size": 3029,
+      "sha256": "1ab701562c15cac0da05a0417d387796b6efe2689788dcb22af4dd16d0c5767b",
+      "crc32": 818486101,
+      "offset": 745474
+    },
+    {
+      "path": "evidence/runtime-memory/owner-_0x51dfab.txt",
+      "size": 4121,
+      "compressed_size": 1547,
+      "sha256": "86db14419cca8c62858774e8954e8538456e4311319275102b4a458d95445ed4",
+      "crc32": 2850455582,
+      "offset": 748576
+    },
+    {
+      "path": "evidence/runtime-memory/owner-_0x57398e.txt",
+      "size": 3108,
+      "compressed_size": 1246,
+      "sha256": "db34d65750ab72398570dfd3cad7d7391b37c5598f912a579ff759273b1c3cbf",
+      "crc32": 2001870572,
+      "offset": 750196
+    },
+    {
+      "path": "evidence/runtime-memory/owner-focus.json",
+      "size": 42849,
+      "compressed_size": 6973,
+      "sha256": "30308533196b90b4d007b6ce28c52e25ad34ea8e3daeaf1f2b12afb6b07b8ed2",
+      "crc32": 3520503400,
+      "offset": 751515
+    },
+    {
+      "path": "evidence/runtime-memory/parser-capability.json",
+      "size": 141,
+      "compressed_size": 74,
+      "sha256": "7331871bf917bdf95660673c7d62ac53b8f266994d2ae590b1dae755a1519f16",
+      "crc32": 3553280236,
+      "offset": 758558
+    },
+    {
+      "path": "evidence/runtime-memory/previous-delivery-baseline.json",
+      "size": 617,
+      "compressed_size": 390,
+      "sha256": "b83d77bda3bc7326d496bf887f2c08652070f52ac3771ce52897e11776abf20d",
+      "crc32": 140182289,
+      "offset": 758708
+    },
+    {
+      "path": "evidence/runtime-memory/runtime-probe.json",
+      "size": 176,
+      "compressed_size": 157,
+      "sha256": "0041f3d8cc6b026f046ed3ad751c6f04040ccfcaaa1ee533b6c98747bfd67d34",
+      "crc32": 2346064385,
+      "offset": 759183
+    },
+    {
+      "path": "evidence/runtime-memory/safe-hits.txt",
+      "size": 45703,
+      "compressed_size": 9276,
+      "sha256": "919ce91f95edfe02b59dcbbd5ba450cbd8f469ba07f1ad7569ef476482e76dfe",
+      "crc32": 552059292,
+      "offset": 759412
+    },
+    {
+      "path": "evidence/runtime-memory/scan-summary.json",
+      "size": 61758,
+      "compressed_size": 2876,
+      "sha256": "d0697bc55198bf5c64093b7dcb4659416b8b5e701d89fbe729b0103e25e367f6",
+      "crc32": 3503045479,
+      "offset": 768755
+    },
+    {
+      "path": "evidence/runtime-memory/scan.json",
+      "size": 702113,
+      "compressed_size": 93800,
+      "sha256": "b41b17334826c62f646bce84fb68d7b1ca83bff5926dd52cdfad5b7fa919fab1",
+      "crc32": 1680338522,
+      "offset": 771702
+    },
+    {
+      "path": "evidence/runtime-memory/scene-pool.txt",
+      "size": 3108,
+      "compressed_size": 1246,
+      "sha256": "db34d65750ab72398570dfd3cad7d7391b37c5598f912a579ff759273b1c3cbf",
+      "crc32": 2001870572,
+      "offset": 865565
+    },
+    {
+      "path": "evidence/runtime-memory/selected.txt",
+      "size": 91192,
+      "compressed_size": 14668,
+      "sha256": "d94968a800f8b29877b4ef6687129bcaf84cacaa15362dc52f37569eaca23987",
+      "crc32": 4124186030,
+      "offset": 866879
+    },
+    {
+      "path": "evidence/runtime-memory/stage.txt",
+      "size": 3257,
+      "compressed_size": 1207,
+      "sha256": "983ef427e44c32aa4f8d7099bfe5043f1d4728ca920a55c9fcc7097f7cac8616",
+      "crc32": 2574569238,
+      "offset": 881613
+    },
+    {
+      "path": "evidence/runtime-memory/stats.txt",
+      "size": 9971,
+      "compressed_size": 3005,
+      "sha256": "dcc85a3480c9a295f0a6a674433946953dc5c8e4019b004515232e27719228b0",
+      "crc32": 2361412326,
+      "offset": 882883
+    },
+    {
+      "path": "evidence/runtime-memory/verified-probes.json",
+      "size": 220350,
+      "compressed_size": 43393,
+      "sha256": "28c9171220634454367276d1097fe33110b5cd6f8bf6cf6d345413e43b00776a",
+      "crc32": 1584919099,
+      "offset": 885951
+    },
+    {
+      "path": "evidence/string-map.json",
+      "size": 2252568,
+      "compressed_size": 231152,
+      "sha256": "1452e03c1dbeaf70ebb97747af004927256ef8a5ae1872f9aa4b4f2fe6b8b31f",
+      "crc32": 503056199,
+      "offset": 929418
+    },
+    {
+      "path": "file_manifest.csv",
+      "size": 35215,
+      "compressed_size": 9957,
+      "sha256": "d359bfb3bd339396e0faffbb23f45134aa22ea9de2c771cc0c9f169ea396110e",
+      "crc32": 3371162417,
+      "offset": 1160624
+    },
+    {
+      "path": "file_manifest.json",
+      "size": 73225,
+      "compressed_size": 11694,
+      "sha256": "1b7735a4612182e48f2d0a8b405009efa7d5482a7952d899aebb8c5b7a4a470c",
+      "crc32": 4115282641,
+      "offset": 1170628
+    },
+    {
+      "path": "gameplay_config_index.csv",
+      "size": 7326,
+      "compressed_size": 1070,
+      "sha256": "8a5ac501db33a6ec0a2dde6369b1ae1fd2773301d78253a7c1475b2eee39023f",
+      "crc32": 4146607712,
+      "offset": 1182370
+    },
+    {
+      "path": "gameplay_config_index.json",
+      "size": 169359,
+      "compressed_size": 13669,
+      "sha256": "3a8bc0b6be10418779e88727e56b0de3703625219be2c2c10ae27ca2dad6d701",
+      "crc32": 1438506938,
+      "offset": 1183495
+    },
+    {
+      "path": "gameplay_index.json",
+      "size": 41163,
+      "compressed_size": 4296,
+      "sha256": "b38696990e94e7035046cf1cbd0cb71e61b9b246e79cefc8f83639ff5160c4d6",
+      "crc32": 3245876608,
+      "offset": 1197220
+    },
+    {
+      "path": "memory_budget_summary.json",
+      "size": 7687,
+      "compressed_size": 1564,
+      "sha256": "1227869cbc94f676a5475eb0314c2f9a4cf328e24872964b962b2e18658f745c",
+      "crc32": 566121622,
+      "offset": 1201565
+    },
+    {
+      "path": "reference-inputs/data/awards.json",
+      "size": 1890,
+      "compressed_size": 310,
+      "sha256": "fd42ea4e7100c3268ce57673b608268d208e020b6229feaa7f11c5e8f141f904",
+      "crc32": 1766239578,
+      "offset": 1203185
+    },
+    {
+      "path": "reference-inputs/data/bali-manifest.json",
+      "size": 3914,
+      "compressed_size": 453,
+      "sha256": "ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0",
+      "crc32": 2401111176,
+      "offset": 1203558
+    },
+    {
+      "path": "reference-inputs/data/chunks-basic.json",
+      "size": 35004,
+      "compressed_size": 2820,
+      "sha256": "b82fe8479f10763013ceaa52a38c00135f468b0dac0177446f93d0a7fb7aace0",
+      "crc32": 3861205611,
+      "offset": 1204081
+    },
+    {
+      "path": "reference-inputs/data/chunks-full.json",
+      "size": 1289575,
+      "compressed_size": 62154,
+      "sha256": "c41d3e0138a51308e5c3ba4e3bbaa1b49c30869428dacb1dbd815190397b59d1",
+      "crc32": 3753006965,
+      "offset": 1206970
+    },
+    {
+      "path": "reference-inputs/data/chunks-idle.json",
+      "size": 1296,
+      "compressed_size": 232,
+      "sha256": "f6c77ffeed4967654f066e2e8e33eb7e97679e443d5a9256ecafe5ec910358d7",
+      "crc32": 766404292,
+      "offset": 1269192
+    },
+    {
+      "path": "reference-inputs/data/ui.webp.json",
+      "size": 27945,
+      "compressed_size": 3758,
+      "sha256": "0f1830dfd9765229216cba464fdc6e06937a3b3e77dfced3a805f2b47ccdb2ef",
+      "crc32": 2655081160,
+      "offset": 1269492
+    },
+    {
+      "path": "reference-inputs/game.html",
+      "size": 3282,
+      "compressed_size": 1273,
+      "sha256": "11db21f1717f55be34b65a298031bdcaf70e85df8025da4bd75a80df8097aea0",
+      "crc32": 528240602,
+      "offset": 1273314
+    },
+    {
+      "path": "reference-inputs/index.html",
+      "size": 5978,
+      "compressed_size": 2267,
+      "sha256": "39e788a059e2cad6ede182ebabbdef770aa47c39f7c5d2cb94c21a3a963d477e",
+      "crc32": 1522716502,
+      "offset": 1274643
+    },
+    {
+      "path": "reference-inputs/js/boot.js",
+      "size": 2623,
+      "compressed_size": 922,
+      "sha256": "3b4f7afca494cd2cabe4a608055e3a1e814e23b20c95b641cabf5c309f9d9b3e",
+      "crc32": 3699759846,
+      "offset": 1276967
+    },
+    {
+      "path": "reference-inputs/js/dependencies.bundle.js",
+      "size": 1572524,
+      "compressed_size": 448692,
+      "sha256": "4ff6eee78cff1e4f06a4560320167bf17ec1d7a40a5268556f0a10d673d681e4",
+      "crc32": 2398177408,
+      "offset": 1277946
+    },
+    {
+      "path": "reference-inputs/js/index.js",
+      "size": 932222,
+      "compressed_size": 237683,
+      "sha256": "2be56b23e5f6e7736658380220b010f822570782d6a413acc82d8e32e301ed35",
+      "crc32": 1313440302,
+      "offset": 1726710
+    },
+    {
+      "path": "reference-inputs/js/loading.js",
+      "size": 2824,
+      "compressed_size": 848,
+      "sha256": "c5e99f38b60ab00fe896fc7d60fcf034ce0698119ab0ec215b91946f6665552e",
+      "crc32": 4264792345,
+      "offset": 1964451
+    },
+    {
+      "path": "reference-inputs/poki-sdk-core-v2.234.2.js",
+      "size": 216066,
+      "compressed_size": 37832,
+      "sha256": "173829b2b5cdca5da416389bee476a860249f9c4ff2772baa5ec56fe2fde170d",
+      "crc32": 2268506120,
+      "offset": 1965359
+    },
+    {
+      "path": "reference-inputs/poki-sdk.js",
+      "size": 2454,
+      "compressed_size": 1066,
+      "sha256": "45c0d5b49fe4bff2372ccac7ab67870ce21a1da81ddaf3a108cb8efd7ba8c62f",
+      "crc32": 1146144686,
+      "offset": 2003263
+    },
+    {
+      "path": "resource_budget.csv",
+      "size": 1954,
+      "compressed_size": 612,
+      "sha256": "0ae50052e247d496928330fe1ecc9a394040d2b8fce209f602e260138550a650",
+      "crc32": 523555203,
+      "offset": 2004387
+    },
+    {
+      "path": "resource_budget.json",
+      "size": 7860,
+      "compressed_size": 1768,
+      "sha256": "5fd861c7d64d88f168ae42348688c22a6bb344f99428bfe64c4eae8a1c4abaa6",
+      "crc32": 1350782418,
+      "offset": 2005048
+    },
+    {
+      "path": "resource_lifecycle.csv",
+      "size": 4101,
+      "compressed_size": 2464,
+      "sha256": "d8b0393b9e5f9b749773da7209331e1f6eca5323593ac3624fd6fcbb31abc89a",
+      "crc32": 3149306799,
+      "offset": 2006866
+    },
+    {
+      "path": "resource_lifecycle.json",
+      "size": 6271,
+      "compressed_size": 2680,
+      "sha256": "70e82c0704bb845422cbabd4726da2513ba3085ae0da36bbcf081e2a0161660c",
+      "crc32": 2495963692,
+      "offset": 2009382
+    },
+    {
+      "path": "scripts/build-runtime-tables.mjs",
+      "size": 9556,
+      "compressed_size": 5049,
+      "sha256": "ce87fafff5dcb720a15aa916d18f61e54df941b1ddd43584f42fd91c809e4c56",
+      "crc32": 2237753316,
+      "offset": 2012115
+    },
+    {
+      "path": "scripts/close-runtime-evidence.mjs",
+      "size": 1050,
+      "compressed_size": 654,
+      "sha256": "f71ad1c49214ecbe93356e3928c65cd44bd88a0a27b1a1d3368d464d75ee8a5e",
+      "crc32": 167974700,
+      "offset": 2017226
+    },
+    {
+      "path": "scripts/extract-embedded-configs.mjs",
+      "size": 1550,
+      "compressed_size": 936,
+      "sha256": "bc33875b4a6e34ef1b0a021ecebcf4495475d2a82d9acc69089acb4dc254f9c1",
+      "crc32": 1559324605,
+      "offset": 2017944
+    },
+    {
+      "path": "scripts/extract-native-owners.mjs",
+      "size": 1497,
+      "compressed_size": 906,
+      "sha256": "b9d9b871860546112fafd864540df907bd235779920bd685ad2b406ecbd84297",
+      "crc32": 3819537245,
+      "offset": 2018946
+    },
+    {
+      "path": "scripts/final-runtime-index.mjs",
+      "size": 1877,
+      "compressed_size": 941,
+      "sha256": "8038eefd29b7e8845cf221232ea1f71f0b2ff9892d3b4648638df71c4d2f4499",
+      "crc32": 1221859625,
+      "offset": 2019915
+    },
+    {
+      "path": "scripts/index-dependency-modules.mjs",
+      "size": 2898,
+      "compressed_size": 1497,
+      "sha256": "8d1c850e5e5a7b85b2c3ae33e20b79a085f53bf9d82588cedb9ee9215d6448df",
+      "crc32": 3135662305,
+      "offset": 2020917
+    },
+    {
+      "path": "scripts/probe-parser.mjs",
+      "size": 352,
+      "compressed_size": 236,
+      "sha256": "ab644934c0924a5881e84f125919e5cf4f17cde4ba4967d9e708828beef1a82d",
+      "crc32": 459563832,
+      "offset": 2022480
+    },
+    {
+      "path": "scripts/runtime-evidence-v2.mjs",
+      "size": 4703,
+      "compressed_size": 2414,
+      "sha256": "c0935598a62c54d72b5c0e016c275ca483ac57089c732c8a16f5f626a57c048f",
+      "crc32": 2347344690,
+      "offset": 2022770
+    },
+    {
+      "path": "scripts/summarize-runtime-config.mjs",
+      "size": 873,
+      "compressed_size": 537,
+      "sha256": "c8eff4843c6bba728d10f0d009aed321c2c18c36a4358d0d980b179f2c90e9ec",
+      "crc32": 2757810349,
+      "offset": 2025245
+    },
+    {
+      "path": "scripts/validate-runtime-analysis.mjs",
+      "size": 11865,
+      "compressed_size": 4706,
+      "sha256": "26e74e404500b705654c3d8903adf7701e96b6a38c35b8640322f58c199b5d3a",
+      "crc32": 689416506,
+      "offset": 2025848
+    },
+    {
+      "path": "unknowns-ledger.md",
+      "size": 3726,
+      "compressed_size": 2443,
+      "sha256": "c33a62159e5a92f7b7c7e9048acbeab50d0147eee0b2b92770a1c753fe46d3d2",
+      "crc32": 1625160027,
+      "offset": 2030621
+    },
+    {
+      "path": "workflow/prototype.md",
+      "size": 5647,
+      "compressed_size": 3316,
+      "sha256": "02c55fe9fb67dd3e0633d822730d0f85aff2d316048f2142f6f31b346c832d9f",
+      "crc32": 1225884886,
+      "offset": 2033112
+    }
+  ]
+}

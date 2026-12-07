@@ -1,0 +1,2482 @@
+[
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 402193,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 406921,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 406968,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 407044,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 407121,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "characterLoadPromises",
+    "char_offset": 407169,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadAllIdleCharacters",
+    "char_offset": 405671,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadAllIdleCharacters",
+    "char_offset": 406592,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadAllIdleCharacters",
+    "char_offset": 407544,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadAllIdleCharacters",
+    "char_offset": 417552,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadAllIdleCharacters",
+    "char_offset": 418175,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 243305,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 406626,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 406717,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 407353,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 407504,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "loadCharacter",
+    "char_offset": 407727,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "destroy",
+    "char_offset": 219631,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "destroy",
+    "char_offset": 223296,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "destroy",
+    "char_offset": 443246,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 224197,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 224483,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 225584,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 225836,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 489312,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 491201,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 643946,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 644106,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 644333,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 645409,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 655616,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pool",
+    "char_offset": 657359,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 400860,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 401514,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 401528,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 401543,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 403357,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 403371,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 403386,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 404024,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 404343,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 404358,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 404803,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 405212,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 405504,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 405828,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 405854,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 406425,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 445935,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "chunk",
+    "char_offset": 445996,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 237379,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 238039,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 238093,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 241003,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 241045,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 241087,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 241147,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 242204,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 242840,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 243779,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 446852,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 470353,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 470648,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 470667,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 600770,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 600864,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 600893,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "speed",
+    "char_offset": 601472,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 492775,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 493583,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 494316,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 494711,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 494947,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 496336,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 496412,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 496719,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 497575,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 498094,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "RUNNING",
+    "char_offset": 498982,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 359602,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 360113,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 362309,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 362411,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 362722,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 362846,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 362992,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 460161,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 491024,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 497483,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 497827,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 498181,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 707524,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 707558,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 707605,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "revive",
+    "char_offset": 707652,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 616152,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 616198,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 616243,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 616278,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 616322,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 617327,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 707852,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 707887,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 707935,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "stumble",
+    "char_offset": 707983,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "bindKeyDown",
+    "char_offset": 625904,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 195778,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 195811,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 207908,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209024,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209066,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209095,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209164,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209217,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 209551,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 210067,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 210400,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 210639,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 211219,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 211534,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 211740,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 212107,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 212186,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "hoverboard",
+    "char_offset": 302047,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 318520,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 319116,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 319232,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 319261,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 319342,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 320503,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 320548,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 431352,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 459916,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 583490,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 585184,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 591196,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 633461,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "multiplier",
+    "char_offset": 659233,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 115050,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 115758,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 123082,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 123310,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 132701,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 132802,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 133421,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 133553,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 133685,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 136322,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 318216,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 318258,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 335088,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 335122,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 335327,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 335457,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 335529,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "missions",
+    "char_offset": 336342,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "duration",
+    "char_offset": 395664,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "duration",
+    "char_offset": 470523,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "duration",
+    "char_offset": 470579,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "duration",
+    "char_offset": 634986,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "duration",
+    "char_offset": 635245,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "devicePixelRatio",
+    "char_offset": 354803,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "devicePixelRatio",
+    "char_offset": 444635,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "devicePixelRatio",
+    "char_offset": 444711,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resolution",
+    "char_offset": 145122,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resolution",
+    "char_offset": 235642,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resolution",
+    "char_offset": 439688,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resolution",
+    "char_offset": 439716,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resolution",
+    "char_offset": 445355,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 490883,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 492792,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 493600,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 496349,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 640417,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "pause",
+    "char_offset": 650235,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 231735,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 490928,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 496527,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 496669,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 592489,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 592858,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 593407,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 682011,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 682043,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 682694,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 682710,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "resume",
+    "char_offset": 682795,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "quality",
+    "char_offset": 439832,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "quality",
+    "char_offset": 441804,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "F",
+    "file": "evidence/index.folded.txt",
+    "term": "quality",
+    "char_offset": 445553,
+    "byte_offset": null,
+    "confidence": "派生文本静态，需回查"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "class ResourceManager",
+    "char_offset": 644557,
+    "byte_offset": 644569,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 397734,
+    "byte_offset": 397746,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 397877,
+    "byte_offset": 397889,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 517132,
+    "byte_offset": 517144,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 647764,
+    "byte_offset": 647776,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1043062,
+    "byte_offset": 1043497,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1043139,
+    "byte_offset": 1043574,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1045396,
+    "byte_offset": 1045831,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1048602,
+    "byte_offset": 1049037,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1060010,
+    "byte_offset": 1060445,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1060620,
+    "byte_offset": 1061055,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1557043,
+    "byte_offset": 1557488,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1557071,
+    "byte_offset": 1557516,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload",
+    "char_offset": 1559177,
+    "byte_offset": 1559622,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "TextureGCSystem",
+    "char_offset": 403144,
+    "byte_offset": 403156,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "maxIdle",
+    "char_offset": 397147,
+    "byte_offset": 397159,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "maxIdle",
+    "char_offset": 397596,
+    "byte_offset": 397608,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "checkCountMax",
+    "char_offset": 397173,
+    "byte_offset": 397185,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "checkCountMax",
+    "char_offset": 397390,
+    "byte_offset": 397402,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 75353,
+    "byte_offset": 75353,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 75547,
+    "byte_offset": 75547,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 110987,
+    "byte_offset": 110987,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 152673,
+    "byte_offset": 152675,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 308659,
+    "byte_offset": 308671,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 308751,
+    "byte_offset": 308763,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 309505,
+    "byte_offset": 309517,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 312548,
+    "byte_offset": 312560,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 312639,
+    "byte_offset": 312651,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 312669,
+    "byte_offset": 312681,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 314336,
+    "byte_offset": 314348,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 317272,
+    "byte_offset": 317284,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 320821,
+    "byte_offset": 320833,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 320901,
+    "byte_offset": 320913,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 322629,
+    "byte_offset": 322641,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 322660,
+    "byte_offset": 322672,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 325800,
+    "byte_offset": 325812,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "dispose",
+    "char_offset": 325993,
+    "byte_offset": 326005,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603594,
+    "byte_offset": 603606,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603641,
+    "byte_offset": 603653,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603695,
+    "byte_offset": 603707,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603722,
+    "byte_offset": 603734,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603760,
+    "byte_offset": 603772,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603919,
+    "byte_offset": 603931,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 603968,
+    "byte_offset": 603980,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 604036,
+    "byte_offset": 604048,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 604058,
+    "byte_offset": 604070,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 604108,
+    "byte_offset": 604120,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 604127,
+    "byte_offset": 604139,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 969989,
+    "byte_offset": 970424,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 970152,
+    "byte_offset": 970587,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 1048188,
+    "byte_offset": 1048623,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 1062828,
+    "byte_offset": 1063263,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 1083725,
+    "byte_offset": 1084160,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 1084908,
+    "byte_offset": 1085343,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_pool",
+    "char_offset": 1084921,
+    "byte_offset": 1085356,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "getScene(",
+    "char_offset": 601409,
+    "byte_offset": 601421,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "getScene(",
+    "char_offset": 634169,
+    "byte_offset": 634181,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "getScene(",
+    "char_offset": 1086026,
+    "byte_offset": 1086461,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "Skeleton",
+    "char_offset": 625244,
+    "byte_offset": 625256,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "Skeleton",
+    "char_offset": 625259,
+    "byte_offset": 625271,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "Skeleton",
+    "char_offset": 635590,
+    "byte_offset": 635602,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "Skeleton",
+    "char_offset": 635605,
+    "byte_offset": 635617,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "drawElementsInstanced",
+    "char_offset": 361265,
+    "byte_offset": 361277,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "drawElementsInstanced",
+    "char_offset": 361316,
+    "byte_offset": 361328,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "drawElementsInstanced",
+    "char_offset": 365615,
+    "byte_offset": 365627,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "visibilitychange",
+    "char_offset": 1242291,
+    "byte_offset": 1242726,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "visibilitychange",
+    "char_offset": 1242356,
+    "byte_offset": 1242791,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "visibilitychange",
+    "char_offset": 1242422,
+    "byte_offset": 1242857,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "visibilitychange",
+    "char_offset": 1242496,
+    "byte_offset": 1242931,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "visibilitychange",
+    "char_offset": 1487873,
+    "byte_offset": 1488318,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "devicePixelRatio",
+    "char_offset": 1149772,
+    "byte_offset": 1150207,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "devicePixelRatio",
+    "char_offset": 1156267,
+    "byte_offset": 1156702,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "devicePixelRatio",
+    "char_offset": 1156417,
+    "byte_offset": 1156852,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "devicePixelRatio",
+    "char_offset": 1476425,
+    "byte_offset": 1476870,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "devicePixelRatio",
+    "char_offset": 1515740,
+    "byte_offset": 1516185,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 26907,
+    "byte_offset": 26907,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 36184,
+    "byte_offset": 36184,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 36369,
+    "byte_offset": 36369,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 37207,
+    "byte_offset": 37207,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 42052,
+    "byte_offset": 42052,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 52889,
+    "byte_offset": 52889,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 52957,
+    "byte_offset": 52957,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 53655,
+    "byte_offset": 53655,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 53706,
+    "byte_offset": 53706,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 129132,
+    "byte_offset": 129134,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 129861,
+    "byte_offset": 129863,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 129936,
+    "byte_offset": 129938,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 129962,
+    "byte_offset": 129964,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 129979,
+    "byte_offset": 129981,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 130290,
+    "byte_offset": 130292,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 131884,
+    "byte_offset": 131886,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 131951,
+    "byte_offset": 131953,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "resolution",
+    "char_offset": 132114,
+    "byte_offset": 132116,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1042166,
+    "byte_offset": 1042601,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1043378,
+    "byte_offset": 1043813,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1046850,
+    "byte_offset": 1047285,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1046889,
+    "byte_offset": 1047324,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1047196,
+    "byte_offset": 1047631,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "autoSuspend",
+    "char_offset": 1062199,
+    "byte_offset": 1062634,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload:function",
+    "char_offset": 1043062,
+    "byte_offset": 1043497,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "unload:function",
+    "char_offset": 1060010,
+    "byte_offset": 1060445,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 111779,
+    "byte_offset": 111779,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 112283,
+    "byte_offset": 112283,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 116746,
+    "byte_offset": 116746,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 143599,
+    "byte_offset": 143601,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199182,
+    "byte_offset": 199184,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199212,
+    "byte_offset": 199214,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199635,
+    "byte_offset": 199637,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199678,
+    "byte_offset": 199680,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199704,
+    "byte_offset": 199706,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199729,
+    "byte_offset": 199731,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199747,
+    "byte_offset": 199749,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 199774,
+    "byte_offset": 199776,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200222,
+    "byte_offset": 200224,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200254,
+    "byte_offset": 200256,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200791,
+    "byte_offset": 200793,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200857,
+    "byte_offset": 200859,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200907,
+    "byte_offset": 200909,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "_cache",
+    "char_offset": 200996,
+    "byte_offset": 200998,
+    "confidence": "原始源码静态"
+  },
+  {
+    "source": "D",
+    "file": "reference-inputs/js/dependencies.bundle.js",
+    "term": "class StagePlugin",
+    "char_offset": 1476268,
+    "byte_offset": 1476713,
+    "confidence": "原始源码静态"
+  }
+]

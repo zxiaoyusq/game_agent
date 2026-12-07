@@ -1,0 +1,11 @@
+原文dependencies.bundle.js；char=1484489 byte=1484934；范围char[1484383,1485004)，按构建分隔标记候选切片非AST
+function(t,e,i){"use strict";
+i.d(e,"a",(function(){return PoolSystem}));
+i(9);
+var n=i(110);
+const r=new Map;
+class PoolSystem{constructor(){this._toRemove=[]}prepopulate(t,e){n.a.getPool(t).prepopulate(e)}get(t,e){const i=n.a.get(t),o=i.signals.onDestroyed.connect(t=>this.onEntityDestroyed(t));
+return r.set(i,o),i.init(e),i}onEntityDestroyed(t){r.get(t).disconnect(),setTimeout(()=>{this.return(t)},200)}return(t){t.reset(),this._toRemove.push(t)}postupdate(){for(let t=0;
+t<this._toRemove.length;
+t++){const e=this._toRemove[t];
+n.a.return(e)}this._toRemove.length=0}reset(){this.postupdate()}}PoolSystem.DEFAULT_NAME="pool"}

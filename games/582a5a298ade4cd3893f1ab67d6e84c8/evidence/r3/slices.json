@@ -1,0 +1,72 @@
+[
+  {
+    "id": "mission",
+    "source": "D",
+    "start": 1013800,
+    "end": 1017100,
+    "file": "evidence/r3/mission.txt"
+  },
+  {
+    "id": "tutorial",
+    "source": "D",
+    "start": 1032700,
+    "end": 1034400,
+    "file": "evidence/r3/tutorial.txt"
+  },
+  {
+    "id": "random",
+    "source": "D",
+    "start": 977200,
+    "end": 979400,
+    "file": "evidence/r3/random.txt"
+  },
+  {
+    "id": "locale",
+    "source": "D",
+    "start": 784500,
+    "end": 786800,
+    "file": "evidence/r3/locale.txt"
+  },
+  {
+    "id": "economy",
+    "source": "S",
+    "start": 136800,
+    "end": 143000,
+    "file": "evidence/r3/economy.txt"
+  },
+  {
+    "id": "data",
+    "source": "S",
+    "start": 564000,
+    "end": 582000,
+    "file": "evidence/r3/data.txt"
+  },
+  {
+    "id": "game",
+    "source": "S",
+    "start": 505700,
+    "end": 509700,
+    "file": "evidence/r3/game.txt"
+  },
+  {
+    "id": "storage",
+    "source": "S",
+    "start": 399800,
+    "end": 403000,
+    "file": "evidence/r3/storage.txt"
+  },
+  {
+    "id": "lang",
+    "source": "S",
+    "start": 410500,
+    "end": 414700,
+    "file": "evidence/r3/lang.txt"
+  },
+  {
+    "id": "awards",
+    "source": "S",
+    "start": 600000,
+    "end": 605500,
+    "file": "evidence/r3/awards.txt"
+  }
+]

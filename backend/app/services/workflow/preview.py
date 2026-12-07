@@ -7,7 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, _HTMLResources
+from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, is_build_companion
+from app.services.workflow.web_resources import HTMLResources
 from app.services.workflow.workspace import checked_child
 
 EXCLUDED_DIRECTORIES = {"node_modules", "workflow", "evidence", "tests", "reports", "coverage"}
@@ -18,7 +19,7 @@ def preview_file(base: Path, relative: str) -> Path:
     raw = Path(relative)
     if (raw.is_absolute() or ".." in raw.parts or any(
             part.startswith(".") or part in EXCLUDED_DIRECTORIES for part in raw.parts)
-            or raw.name.lower() in PRIVATE_FILENAMES or raw.suffix.lower() not in STATIC_SUFFIXES):
+            or is_build_companion(raw) or raw.name.lower() in PRIVATE_FILENAMES or raw.suffix.lower() not in STATIC_SUFFIXES):
         raise ValueError("该文件不能作为游戏静态资源预览")
     cursor = base
     for part in raw.parts:
@@ -49,7 +50,7 @@ def describe_preview(project_id: str, base: Path, entry: str) -> dict:
                               and name not in EXCLUDED_DIRECTORIES and not (Path(directory) / name).is_symlink())
             for name in sorted(filenames):
                 file = Path(directory) / name
-                if (file.is_symlink() or name.startswith(".") or name.lower() in PRIVATE_FILENAMES
+                if (is_build_companion(file) or file.is_symlink() or name.startswith(".") or name.lower() in PRIVATE_FILENAMES
                         or file.suffix.lower() not in STATIC_SUFFIXES):
                     continue
                 stat = file.stat()
@@ -59,9 +60,9 @@ def describe_preview(project_id: str, base: Path, entry: str) -> dict:
                     return {**waiting, "reason": "构建文件过多，请检查输出目录"}
         if time.time_ns() - latest < 1_000_000_000:
             return {**waiting, "reason": "构建正在更新，准备好后自动加载"}
-        parser = _HTMLResources()
+        parser = HTMLResources()
         parser.feed(index.read_text(encoding="utf-8"))
-        for reference in parser.paths:
+        for _, reference in parser.references:
             parsed = urlsplit(reference)
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue

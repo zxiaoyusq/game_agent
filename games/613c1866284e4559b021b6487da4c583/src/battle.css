@@ -1,0 +1,33 @@
+/* Full-bleed arena with safe-area-aware, independently hit-tested overlays. */
+#app{--st:max(env(safe-area-inset-top),var(--test-top,0px));--sb:max(env(safe-area-inset-bottom),var(--test-bottom,0px));--sl:max(env(safe-area-inset-left),var(--test-left,0px));--sr:max(env(safe-area-inset-right),var(--test-right,0px));display:block;padding:0}
+#field{position:absolute;inset:0;border-radius:0}
+#hud{position:absolute;z-index:2;top:calc(8px + var(--st));left:calc(9px + var(--sl));right:calc(9px + var(--sr));pointer-events:none}
+#hud .brand{display:none}
+.scores,#app[data-match=trio] .scores{display:flex;gap:4px;align-items:center}
+.scores>div,#app[data-match=trio] .scores>div,#clock{background:#0c1926ec;padding:5px 7px;border:1px solid #57717a;border-radius:7px;line-height:1.15;text-align:center;flex:1;font-size:.69rem}
+.scores b,#app[data-match=trio] .scores b{display:block;font-size:.97rem;font-variant-numeric:tabular-nums}
+#clock{order:1;flex:none;font-size:1.08rem;padding:11px 7px;min-width:55px}
+#clock[data-urgent]{color:#ffd488;border-color:#ffd488}
+#pause{order:2;pointer-events:auto;padding:0 7px;font-size:.73rem;background:#0c1926ec}
+#traction{top:calc(56px + var(--st));left:calc(9px + var(--sl));z-index:1;font-size:.66rem}
+#combatFeed{position:absolute;z-index:1;pointer-events:none;top:calc(57px + var(--st));right:calc(9px + var(--sr));background:#0c1926e8;color:#ffdf9b;border-left:2px solid #ffbd57;border-radius:5px;padding:4px 7px;font-size:.66rem;font-weight:800}
+#traction[data-coated]{outline:1px solid #ffb67f;color:#fff0d8}
+#controls{display:block;height:0;position:absolute;z-index:2;inset:auto 0 calc(13px + var(--sb));pointer-events:none}
+.pad{pointer-events:auto;position:absolute;bottom:0;width:clamp(90px,27vw,130px);height:96px;overflow:visible;background:none;border:0;display:block;padding:0}
+#move{left:calc(7px + var(--sl))}#aim{right:calc(7px + var(--sr))}
+.pad i{left:50%;top:48%;width:54px;height:54px;border:1px solid #b3e7e7c0;background:#0b223749;box-shadow:0 1px 3px #00192577}
+.pad i::after{width:19px;height:19px;background:#c7f7f2bd}
+.pad span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#0b1928b3;font-size:.64rem;white-space:nowrap}
+.ink{pointer-events:none;position:absolute;right:calc(15px + var(--sr));bottom:102px;width:59px;gap:0;text-shadow:0 1px 2px #000}
+.ink>span{display:none}.ink meter{height:9px}.ink b{position:absolute;right:0;bottom:63px;background:#0d2533c7;border-radius:4px;padding:0 4px}.ink b:empty{display:none}
+.ink #dive{pointer-events:auto;min-height:48px;border-radius:24px;font-size:.72rem;padding:0;background:#112a3cce}
+#lesson{position:absolute;z-index:2;top:calc(65px + var(--st));left:calc(9px + var(--sl));right:calc(9px + var(--sr));padding:5px 7px;background:#0c1926ec;border-radius:8px}
+#app[data-match=trio] .car-status{border:0;border-radius:4px;background:#0c1926de;padding:1px 4px;white-space:nowrap;line-height:12px}
+.car-status b{margin-right:3px;letter-spacing:.02em}.car-status[data-hit]{outline:1px solid #ffb67f}.car-status[data-shield]{outline:1px solid #a6fff4}.car-status meter{width:24px;height:8px}
+#rival,#rivalAmber{transform:translate(-50%,-50%)}#rival:after,#rivalAmber:after{right:auto;top:50%;left:50%;width:40px;line-height:20px;transform:translate(-50%,-50%) rotate(var(--turn));text-align:right}
+#panel{background:linear-gradient(156deg,#214250,#112232 62%);border-color:#527783}#panelTag{margin:0 0 5px;color:#b5e6dd}
+#app[data-state=Ready] #trio{background:#8de9d7;color:#102c36;border-color:#a6faec}
+#app[data-state=Ready] #action{background:#152939;color:#d3e3ec;font-weight:700;margin-top:8px}
+#app[data-state=Ready] #hud,#app[data-state=Ready] #controls{visibility:hidden}
+#sluice{position:absolute;z-index:1;top:calc(80px + var(--st));left:calc(9px + var(--sl));max-width:calc(100% - 18px - var(--sl) - var(--sr));pointer-events:none;background:#0c1926ed;color:#e2f0f2;border-left:2px solid #ffbc81;border-radius:5px;padding:4px 7px;font-size:.66rem}
+#sluice b{margin-right:.35rem;letter-spacing:.08em}#sluice[data-owner="1"]{border-color:#81ffe3}#sluice[data-owner="2"]{border-color:#ffaf94}#sluice[data-owner="3"]{border-color:#ffd87d}

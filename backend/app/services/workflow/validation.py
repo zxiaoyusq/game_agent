@@ -15,19 +15,27 @@ PROCEDURAL_SUFFIXES = {".md", ".json", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".p
 
 def required_validations(run: dict) -> list[str]:
     """门禁只采用本次运行冻结的命令，历史运行继续使用原来的两项验证。"""
+    if run.get("runtime_only"):
+        return ["import:runtime"]
     profile = run.get("production_profile")
     return profile["framework"]["required_validations"] if profile else ["npm run build", "npm test"]
 
 
 def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, str] | None = None) -> None:
     """结束及确认都核验当前尝试的命令、指纹和最终工作区，防止测试后再改代码。"""
+    if run.get("runtime_only"):
+        from app.services.workflow.import_runtime import runtime_source_snapshot
+        inputs = runtime_source_snapshot(workspace)
     final_fingerprint = fingerprint_snapshot(source_snapshot(workspace) if inputs is None else inputs)
     validations = {item["data"].get("command"): item["data"] for item in run["events"]
                    if item["type"] == "validation_completed" and item["data"].get("attempt") == run.get("attempt", 1)}
     for command in required_validations(run):
         evidence = validations.get(command, {})
         if evidence.get("exit_code") != 0:
-            raise ValueError("当前恢复尝试必须重新完成真实构建和测试，不能沿用旧成功记录")
+            if run.get("runtime_only"):
+                raise ValueError("本次原包试玩缺少成功的桌面和手机浏览器检查，请查看运行证据")
+            reason = f"{command} 退出码 {evidence['exit_code']}" if "exit_code" in evidence else f"缺少 {command} 的执行记录"
+            raise ValueError(f"当前恢复尝试必须重新完成真实构建和测试，不能沿用旧成功记录。本次{reason}")
         if evidence.get("source_before") != final_fingerprint or evidence.get("source_after") != final_fingerprint:
             raise ValueError("构建或测试后源码/资源已变更，必须对最终文件重新验证")
 

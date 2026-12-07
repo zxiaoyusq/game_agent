@@ -1,0 +1,604 @@
+{
+  "status": "PASS",
+  "candidate": "Harvest_93047_garage_plates_and_locale_v168_local.zip",
+  "candidateSha256": "3ca417f637bd1db82861fedffd4961e0e83f9463fec5a38b415fccdeb4dba9e4",
+  "origin": "http://127.0.0.1:8981",
+  "path": [
+    "1. open the candidate",
+    "2. click the gift tile at the top-left (.hg-entry)",
+    "3. the gift panel opens; its bottom row is the language selector (.hg-lang select)",
+    "4. choose a language; the whole game switches immediately with no reload"
+  ],
+  "lanes": "The in-game manual pick is the standalone lane. The QA injection lane is distinct. The host lane is SIMULATED. Real AHA host evidence is pending.",
+  "locales": [
+    {
+      "locale": "en",
+      "name": "English",
+      "dir": "ltr",
+      "gift": {
+        "source": "standalone",
+        "title": "Daily gift",
+        "cta": "Claim gift",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "en",
+        "overlays": 0,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "Harvest",
+          "Sell a load"
+        ],
+        "cta": "Claim token",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "Reward video",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "en",
+            "source": "standalone",
+            "direction": "ltr"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "en",
+            "source": "standalone",
+            "direction": "ltr"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "en",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-en.png",
+        "hud-en.png",
+        "task-en.png",
+        "ad-en.png"
+      ]
+    },
+    {
+      "locale": "fr",
+      "name": "Français",
+      "dir": "ltr",
+      "gift": {
+        "source": "standalone",
+        "title": "Cadeau du jour",
+        "cta": "Recevoir le cadeau",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "fr",
+        "overlays": 0,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "Récolte",
+          "Vendre un chargement"
+        ],
+        "cta": "Réclamer le jeton",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "Vidéo avec récompense",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "fr",
+            "source": "standalone",
+            "direction": "ltr"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "fr",
+            "source": "standalone",
+            "direction": "ltr"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "fr",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-fr.png",
+        "hud-fr.png",
+        "task-fr.png",
+        "ad-fr.png"
+      ]
+    },
+    {
+      "locale": "hi",
+      "name": "हिन्दी",
+      "dir": "ltr",
+      "gift": {
+        "source": "standalone",
+        "title": "रोज़ का तोहफ़ा",
+        "cta": "तोहफ़ा लें",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "hi",
+        "overlays": 1,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "फसल काटें",
+          "एक खेप बेचें"
+        ],
+        "cta": "टोकन लें",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "इनाम वाला वीडियो",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "hi",
+            "source": "standalone",
+            "direction": "ltr"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "hi",
+            "source": "standalone",
+            "direction": "ltr"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "hi",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-hi.png",
+        "hud-hi.png",
+        "task-hi.png",
+        "ad-hi.png"
+      ]
+    },
+    {
+      "locale": "bn",
+      "name": "বাংলা",
+      "dir": "ltr",
+      "gift": {
+        "source": "standalone",
+        "title": "প্রতিদিনের উপহার",
+        "cta": "উপহার নিন",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "bn",
+        "overlays": 1,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "ফসল কাটুন",
+          "এক বোঝা বিক্রি করুন"
+        ],
+        "cta": "টোকেন নিন",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "পুরস্কারের ভিডিও",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "bn",
+            "source": "standalone",
+            "direction": "ltr"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "bn",
+            "source": "standalone",
+            "direction": "ltr"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "bn",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-bn.png",
+        "hud-bn.png",
+        "task-bn.png",
+        "ad-bn.png"
+      ]
+    },
+    {
+      "locale": "fil",
+      "name": "Filipino",
+      "dir": "ltr",
+      "gift": {
+        "source": "standalone",
+        "title": "Araw-araw na regalo",
+        "cta": "Kunin ang regalo",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "fil",
+        "overlays": 0,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "Mag-ani",
+          "Magbenta ng karga"
+        ],
+        "cta": "Kunin ang token",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "Video na may gantimpala",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "fil",
+            "source": "standalone",
+            "direction": "ltr"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "fil",
+            "source": "standalone",
+            "direction": "ltr"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "fil",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-fil.png",
+        "hud-fil.png",
+        "task-fil.png",
+        "ad-fil.png"
+      ]
+    },
+    {
+      "locale": "ur",
+      "name": "اردو",
+      "dir": "rtl",
+      "gift": {
+        "source": "standalone",
+        "title": "روزانہ کا تحفہ",
+        "cta": "تحفہ حاصل کریں",
+        "selectOptions": [
+          {
+            "value": "en",
+            "label": "English",
+            "dir": "ltr"
+          },
+          {
+            "value": "ur",
+            "label": "اردو",
+            "dir": "rtl"
+          },
+          {
+            "value": "fr",
+            "label": "Français",
+            "dir": "ltr"
+          },
+          {
+            "value": "fil",
+            "label": "Filipino",
+            "dir": "ltr"
+          },
+          {
+            "value": "hi",
+            "label": "हिन्दी",
+            "dir": "ltr"
+          },
+          {
+            "value": "bn",
+            "label": "বাংলা",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "hud": {
+        "source": "standalone",
+        "locale": "ur",
+        "overlays": 1,
+        "overflowing": 0
+      },
+      "task": {
+        "rows": [
+          "کٹائی",
+          "ایک بوجھ بیچیں"
+        ],
+        "cta": "ٹوکن حاصل کریں",
+        "overflowing": 0
+      },
+      "ad": {
+        "title": "انعامی ویڈیو",
+        "overflowing": 0
+      },
+      "resolution": {
+        "steps": [
+          {
+            "label": "standalone-pick",
+            "locale": "ur",
+            "source": "standalone",
+            "direction": "rtl"
+          },
+          {
+            "label": "qa-injected-bn",
+            "locale": "bn",
+            "source": "injected",
+            "direction": "ltr"
+          },
+          {
+            "label": "simulated-host-fr-overrides-injection",
+            "locale": "fr",
+            "source": "host",
+            "direction": "ltr"
+          },
+          {
+            "label": "restored-standalone",
+            "locale": "ur",
+            "source": "standalone",
+            "direction": "rtl"
+          }
+        ]
+      },
+      "persisted": {
+        "locale": "ur",
+        "source": "standalone"
+      },
+      "screenshots": [
+        "gift-ur.png",
+        "hud-ur.png",
+        "task-ur.png",
+        "ad-ur.png"
+      ]
+    }
+  ],
+  "errors": []
+}

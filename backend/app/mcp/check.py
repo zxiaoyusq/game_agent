@@ -2,11 +2,11 @@
 
 import asyncio
 import os
-from urllib.parse import urlsplit
 
 import httpx2
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
+from app.direct_network import configure_direct_network
 
 
 async def check() -> None:
@@ -15,11 +15,11 @@ async def check() -> None:
     token = os.environ.get("GAME_AGENT_MCP_TOKEN", "")
     if not url or not token:
         raise SystemExit("请先加载客户端凭据中的 GAME_AGENT_MCP_URL 和 GAME_AGENT_MCP_TOKEN")
-    # 本机检查不经过环境里的 SOCKS/HTTP 代理；远程地址仍遵循运维代理设置。
-    local = urlsplit(url).hostname in {"localhost", "127.0.0.1", "::1"}
+    # 独立 CLI 不经过 FastAPI 入口；本机和公网都沿用项目直连策略，保留证书配置。
+    configure_direct_network()
     transport = StreamableHttpTransport(
         url, headers={"Authorization": f"Bearer {token}"},
-        httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(trust_env=not local, **kwargs),
+        httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(**kwargs),
     )
     async with Client(transport) as client:
         tools = await client.list_tools()

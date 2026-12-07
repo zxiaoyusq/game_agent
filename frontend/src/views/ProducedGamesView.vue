@@ -193,8 +193,11 @@ onBeforeUnmount(() => { stopGame(); resizeObserver?.disconnect() })
           <p class="game-description">{{ selected.description }}</p>
           <div class="play-actions">
             <button class="primary-button" :disabled="launching || selected.available === false || Boolean(deletingId)" @click="startGame">{{ selected.deletion_pending ? '待清理产出' : selected.available === false ? '待补全运行包' : launching ? '正在打开…' : playing ? '↻ 重新运行' : '▶ 开始游戏' }}</button>
-            <a v-if="selected.play_url" class="outline-button" :href="selected.play_url" target="_blank" rel="noopener noreferrer" @click="stopGame">新窗口打开 ↗</a>
+            <a v-if="selected.play_url" class="outline-button" :href="selected.public_play_url || selected.play_url" target="_blank" rel="noopener noreferrer" @click="stopGame">新窗口打开 ↗</a>
             <button v-if="playing" class="stop-button" @click="stopGame">结束试玩</button>
+          </div>
+          <div v-if="selected.downloads?.length" class="play-actions" role="group" aria-label="版本下载">
+            <a v-for="file in selected.downloads" :key="file.url" class="outline-button" :href="file.url" download>下载{{ file.label }}</a>
           </div>
           <div v-if="playError" class="error-message player-error" role="alert">{{ playError }}</div>
           <p class="play-note">{{ selected.available === false ? '补齐完整游戏包后即可运行。' : playing ? '切换游戏或结束试玩，会关闭当前游戏。' : '支持在中间试玩，也可在新窗口打开。' }}</p>

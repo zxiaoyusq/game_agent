@@ -1,0 +1,130 @@
+{
+  "round": "R6",
+  "attempt": 1,
+  "status": "PASS",
+  "scope": "本次真实Node静态交叉核验，不是浏览器、模型解码、SDK/设备验收",
+  "command": "node scripts/r6-crosscheck.mjs",
+  "node": "v22.23.3",
+  "checks": [
+    {
+      "name": "S按原lookup重建，无eval/VM/原包执行",
+      "status": "PASS",
+      "result": {
+        "sha256": "f7b1e9e4cb22cdbf2bd8700aa2da18eb020155ebb436910c195099e2d63d321f"
+      }
+    },
+    {
+      "name": "重现59纯字面量JSON及7动态parse数量，不执行游戏",
+      "status": "PASS",
+      "result": {
+        "entries": 59,
+        "dynamic_parse": 7
+      }
+    },
+    {
+      "name": "实际配置序号、12角色9可用、16板与Tricky3coins",
+      "status": "PASS",
+      "result": [
+        {
+          "entry": 0,
+          "char_offset": 611668,
+          "end_char": 622254,
+          "kind": "array",
+          "count": 16
+        },
+        {
+          "entry": 15,
+          "char_offset": 679281,
+          "end_char": 679855,
+          "kind": "array",
+          "count": 4
+        },
+        {
+          "entry": 16,
+          "char_offset": 679925,
+          "end_char": 680858,
+          "kind": "array",
+          "count": 4
+        },
+        {
+          "entry": 17,
+          "char_offset": 680928,
+          "end_char": 691259,
+          "kind": "array",
+          "count": 12
+        },
+        {
+          "entry": 18,
+          "char_offset": 691329,
+          "end_char": 698646,
+          "kind": "array",
+          "count": 87
+        },
+        {
+          "entry": 58,
+          "char_offset": 735887,
+          "end_char": 801919,
+          "kind": "object",
+          "count": 18
+        }
+      ]
+    },
+    {
+      "name": "R3/R4格式化切片逐字及SHA、D/S范围核对",
+      "status": "PASS",
+      "result": 48
+    },
+    {
+      "name": "R5切片真实UTF16/UTF8范围及逐行对应",
+      "status": "PASS",
+      "result": 21
+    },
+    {
+      "name": "历史workflow快照均为开工快照字节前缀",
+      "status": "PASS",
+      "result": "行政追加历史非游戏改动"
+    },
+    {
+      "name": "BOM/atlas/manifest映射实际原值及计数",
+      "status": "PASS",
+      "result": {
+        "BOM": 1426,
+        "frames": 138,
+        "branches": 813,
+        "mapped": 155,
+        "unmapped": 658
+      }
+    },
+    {
+      "name": "11语言原键/占位符及es/fr/ph同字节重审",
+      "status": "PASS",
+      "result": {
+        "languages": 11,
+        "keys_each": 260,
+        "mismatches": 44
+      }
+    },
+    {
+      "name": "3真实WebP头复核并与归档SHA对应；不是视觉/UV/渲染测试",
+      "status": "PASS",
+      "result": 3
+    },
+    {
+      "name": "17接口41URL9配置14事件15case以及mock仍未实现",
+      "status": "PASS",
+      "result": {
+        "host_interface_inventory.json": 17,
+        "external_resource_index.json": 41,
+        "live_ops_config_index.json": 9,
+        "live_ops_event_index.json": 14,
+        "monetization_acceptance_matrix.json": 15
+      }
+    }
+  ],
+  "time": "2026-11-19T13:20:36.642Z",
+  "browser": "BLOCKED",
+  "gb": "BLOCKED",
+  "aha": "BLOCKED",
+  "device_2gb": "BLOCKED",
+  "licensing": "NEEDS_CONTEXT"
+}

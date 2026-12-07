@@ -24,6 +24,8 @@ class ProductionPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
     template_id: str = Field(default="custom", max_length=120)
     art_requirements: str = Field(default="", max_length=12000)
+    # 自动模式不保存型号，执行时读取工厂当前图片网关的可用列表。
+    image_model: str | None = Field(default=None, min_length=1, max_length=120)
     stages: dict[Literal["prototype", "art", "code", "test"], StagePlan]
     # 自主决策须由用户明确开启；旧项目和旧模板继续采用人工补充。
     autonomous: StrictBool = False
@@ -65,5 +67,5 @@ class WorkflowTemplate(BaseModel):
 def list_templates() -> list[dict]:
     """模板随工程版本发布，读取时校验，不依赖浏览器写死的重复提示词。"""
     directory = Path(__file__).resolve().parents[4] / "resources" / "workflow-templates"
-    return [WorkflowTemplate.model_validate(json.loads(path.read_text(encoding="utf-8"))).model_dump()
+    return [WorkflowTemplate.model_validate(json.loads(path.read_text(encoding="utf-8"))).model_dump(exclude_none=True)
             for path in sorted(directory.glob("*.json"))]

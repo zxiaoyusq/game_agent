@@ -1,0 +1,3118 @@
+{
+  "scope": "Fresh isolated desktop Chromium. Byte-identical original served on loopback only; all non-loopback page requests blocked; no SDK response substitution, no internal state mutation or production calls. Not AHA or 2 GB device evidence.",
+  "originalSha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+  "origin": "http://127.0.0.1:53553",
+  "preflight": {
+    "path": "/assets/boards/board-bigkahuna.gb",
+    "httpStatus": 200,
+    "contentType": "application/octet-stream",
+    "bytes": 6380,
+    "sha256": "4a7a567e06f13a8418a6668d4824110dea9a8328675f3550ad8ebddbf0e44635",
+    "matchesOriginal": true
+  },
+  "cases": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "blockedExternal": [
+        "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+        "https://unpkg.com/detect-gpu@3.1.13/dist/benchmarks/d-nvidia.json"
+      ],
+      "responses": [
+        {
+          "url": "http://127.0.0.1:53553/index.html",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/game.html",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/poki-sdk.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/loading.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/boot.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/preload/splash.png",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/poki-sdk-core-v2.234.2.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/index.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/dependencies.bundle.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/manifest.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/preload/splash.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/titan-one.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/stencilia.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/lilita-one.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-idle.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/environment-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/props-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/train-start.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/trains-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/environment-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/mystery-box.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/props-start.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/trains-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-basic.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/atlanta-scroll--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/effects-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/enemies--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/halo--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/jetpack-smoke--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/ocean--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/shadow--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/spray-splash--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/waterfall--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-dog-catch.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-basic/environment-basic.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-dog-movement.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-guard-catch.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-basic/trains-basic.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-guard-movement.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/awards.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/lang-en.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/lang-pt-br.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/ui/ui.webp.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bouncer-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bigkahuna-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-daredevil-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-greatwhite-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-basic/jake-game.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hotrod-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hoverboard-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lowrider-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-monster-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lumberjack-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-scoot-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-skullfire-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-starboard-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-sunset-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-superhero-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-teleporter-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-windglider-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bigkahuna.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bouncer.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-daredevil.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-greatwhite.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hotrod.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hoverboard.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lowrider.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lumberjack.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-monster.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-scoot.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-skullfire.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-starboard.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-sunset.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-superhero.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-teleporter.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-windglider.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/ui/ui.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/gui-coin.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/gui-tap.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/mission-notification.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/open-prize.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/ui-button.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-catch.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-proximity.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-start.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-death.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-death-hitcam.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-dodge.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-foot-l.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-foot-r.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-hoverboard-crash.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-revive.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-jump.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-roll.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-stumble.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/audio-basic/theme.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/unlock.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-full/trains-full.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-full.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-full/props.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-full/environment-full.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-foot-l.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-powerdown.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-powerup.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-foot-r.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-coin.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-jump.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-jetpack.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-jetpack-start.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-magnet.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-idle.gb",
+          "status": 200
+        }
+      ],
+      "requestFailed": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "url": "https://unpkg.com/detect-gpu@3.1.13/dist/benchmarks/d-nvidia.json",
+          "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        }
+      ],
+      "pageErrors": [
+        "Cannot read properties of undefined (reading 'init')"
+      ],
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "type": "warning",
+          "text": "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+        }
+      ],
+      "entryStatus": 200,
+      "elapsedMs": 4342,
+      "frames": [
+        {
+          "url": "http://127.0.0.1:53553/index.html",
+          "bodyText": "",
+          "canvasCount": 0
+        },
+        {
+          "url": "http://127.0.0.1:53553/game.html",
+          "bodyText": ".\n.\n.",
+          "canvasCount": 1
+        }
+      ]
+    },
+    {
+      "name": "mobile-viewport",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "blockedExternal": [
+        "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+        "https://unpkg.com/detect-gpu@3.1.13/dist/benchmarks/d-nvidia.json"
+      ],
+      "responses": [
+        {
+          "url": "http://127.0.0.1:53553/index.html",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/game.html",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/poki-sdk.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/boot.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/loading.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/preload/splash.png",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/poki-sdk-core-v2.234.2.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/index.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/dependencies.bundle.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/manifest.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/js/workers/worker.0a8b30d0071f04d38b17.js",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/preload/splash.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/titan-one.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/stencilia.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/font/lilita-one.woff2",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-idle.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/train-start.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/trains-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/environment-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/environment-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/props-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/mystery-box.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-idle/props-start.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-idle/trains-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-basic.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/atlanta-scroll--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/effects-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/enemies--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/halo--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/jetpack-smoke--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/ocean--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/shadow--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/spray-splash--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/waterfall--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-basic/environment-basic.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-dog-catch.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-dog-movement.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-guard-catch.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-basic/model-guard-movement.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-basic/trains-basic.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/awards.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/lang-en.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/lang-pt-br.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/ui/ui.webp.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bigkahuna-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/jake-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-basic/jake-game.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bouncer-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hotrod-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-daredevil-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hoverboard-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-greatwhite-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lowrider-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lumberjack-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-monster-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-scoot-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-skullfire-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-starboard-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-sunset-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-superhero-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-teleporter-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-windglider-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bigkahuna.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-bouncer.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-daredevil.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-greatwhite.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hotrod.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-hoverboard.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lowrider.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-lumberjack.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-monster.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-scoot.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-skullfire.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-starboard.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-sunset.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-superhero.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-teleporter.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/boards/board-windglider.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/ui/ui.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/gui-coin.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/gui-tap.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/ui-button.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/mission-notification.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-catch.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-idle/open-prize.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-start.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/guard-proximity.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-death-hitcam.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-death.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-foot-r.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-dodge.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-hoverboard-crash.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-foot-l.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-jump.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-revive.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-roll.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/hero-stumble.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-basic/unlock.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/audio-basic/theme.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/data/chunks-full.json",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-full/trains-full.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/game-full/props.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/bundles/1106-bali/game-full/environment-full.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-foot-l.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-foot-r.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/hero-sneakers-jump.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-coin.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-powerdown.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/pickup-powerup.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-jetpack-start.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-jetpack.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/audio-full/special-magnet.ogg",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tricky-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/yutani-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/lucy-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tagbot-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/ninja-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/tasha-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/king-idle.gb",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex-1--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-tex-2--2x.webp",
+          "status": 200
+        },
+        {
+          "url": "http://127.0.0.1:53553/assets/characters-idle/brody-idle.gb",
+          "status": 200
+        }
+      ],
+      "requestFailed": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "url": "https://unpkg.com/detect-gpu@3.1.13/dist/benchmarks/d-nvidia.json",
+          "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        }
+      ],
+      "pageErrors": [
+        "Cannot read properties of undefined (reading 'init')"
+      ],
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+        },
+        {
+          "type": "warning",
+          "text": "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+        }
+      ],
+      "entryStatus": 200,
+      "elapsedMs": 3804,
+      "frames": [
+        {
+          "url": "http://127.0.0.1:53553/index.html",
+          "bodyText": "",
+          "canvasCount": 0
+        },
+        {
+          "url": "http://127.0.0.1:53553/game.html",
+          "bodyText": ".\n.\n.",
+          "canvasCount": 1
+        }
+      ]
+    }
+  ],
+  "serverRequests": [
+    {
+      "path": "/assets/boards/board-bigkahuna.gb",
+      "status": 200,
+      "bytes": 6380
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "bytes": 5978
+    },
+    {
+      "path": "/game.html",
+      "status": 200,
+      "bytes": 3282
+    },
+    {
+      "path": "/poki-sdk.js",
+      "status": 200,
+      "bytes": 2454
+    },
+    {
+      "path": "/js/loading.js",
+      "status": 200,
+      "bytes": 2824
+    },
+    {
+      "path": "/js/boot.js",
+      "status": 200,
+      "bytes": 2623
+    },
+    {
+      "path": "/poki-sdk-core-v2.234.2.js",
+      "status": 200,
+      "bytes": 216066
+    },
+    {
+      "path": "/assets/preload/splash.png",
+      "status": 200,
+      "bytes": 13954
+    },
+    {
+      "path": "/js/index.js",
+      "status": 200,
+      "bytes": 932222
+    },
+    {
+      "path": "/js/dependencies.bundle.js",
+      "status": 200,
+      "bytes": 1572524
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/bundles/1106-bali/manifest.json",
+      "status": 200,
+      "bytes": 3914
+    },
+    {
+      "path": "/assets/preload/splash.webp",
+      "status": 200,
+      "bytes": 14858
+    },
+    {
+      "path": "/assets/font/titan-one.woff2",
+      "status": 200,
+      "bytes": 18360
+    },
+    {
+      "path": "/assets/font/stencilia.woff2",
+      "status": 200,
+      "bytes": 22040
+    },
+    {
+      "path": "/assets/font/lilita-one.woff2",
+      "status": 200,
+      "bytes": 20104
+    },
+    {
+      "path": "/assets/data/chunks-idle.json",
+      "status": 200,
+      "bytes": 1296
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "status": 200,
+      "bytes": 23220
+    },
+    {
+      "path": "/assets/game-idle/props-tex--2x.webp",
+      "status": 200,
+      "bytes": 17946
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/train-start.webp",
+      "status": 200,
+      "bytes": 22912
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "status": 200,
+      "bytes": 3414
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/environment-idle.gb",
+      "status": 200,
+      "bytes": 44812
+    },
+    {
+      "path": "/assets/game-idle/mystery-box.gb",
+      "status": 200,
+      "bytes": 6500
+    },
+    {
+      "path": "/assets/game-idle/props-start.gb",
+      "status": 200,
+      "bytes": 38240
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/trains-idle.gb",
+      "status": 200,
+      "bytes": 39376
+    },
+    {
+      "path": "/assets/data/chunks-basic.json",
+      "status": 200,
+      "bytes": 35004
+    },
+    {
+      "path": "/assets/game-basic/atlanta-scroll--2x.webp",
+      "status": 200,
+      "bytes": 2096
+    },
+    {
+      "path": "/assets/game-basic/effects-tex--2x.webp",
+      "status": 200,
+      "bytes": 656
+    },
+    {
+      "path": "/assets/game-basic/enemies--2x.webp",
+      "status": 200,
+      "bytes": 10926
+    },
+    {
+      "path": "/assets/game-basic/halo--2x.webp",
+      "status": 200,
+      "bytes": 1014
+    },
+    {
+      "path": "/assets/game-basic/jetpack-smoke--2x.webp",
+      "status": 200,
+      "bytes": 23056
+    },
+    {
+      "path": "/assets/game-basic/ocean--2x.webp",
+      "status": 200,
+      "bytes": 2928
+    },
+    {
+      "path": "/assets/game-basic/shadow--2x.webp",
+      "status": 200,
+      "bytes": 8522
+    },
+    {
+      "path": "/assets/game-basic/spray-splash--2x.webp",
+      "status": 200,
+      "bytes": 1976
+    },
+    {
+      "path": "/assets/game-basic/waterfall--2x.webp",
+      "status": 200,
+      "bytes": 296
+    },
+    {
+      "path": "/assets/game-basic/model-dog-catch.gb",
+      "status": 200,
+      "bytes": 125952
+    },
+    {
+      "path": "/bundles/1106-bali/game-basic/environment-basic.gb",
+      "status": 200,
+      "bytes": 528212
+    },
+    {
+      "path": "/assets/game-basic/model-dog-movement.gb",
+      "status": 200,
+      "bytes": 82324
+    },
+    {
+      "path": "/assets/game-basic/model-guard-catch.gb",
+      "status": 200,
+      "bytes": 163980
+    },
+    {
+      "path": "/bundles/1106-bali/game-basic/trains-basic.gb",
+      "status": 200,
+      "bytes": 24028
+    },
+    {
+      "path": "/assets/game-basic/model-guard-movement.gb",
+      "status": 200,
+      "bytes": 156452
+    },
+    {
+      "path": "/assets/data/awards.json",
+      "status": 200,
+      "bytes": 1890
+    },
+    {
+      "path": "/assets/data/lang-en.json",
+      "status": 200,
+      "bytes": 10353
+    },
+    {
+      "path": "/assets/data/lang-pt-br.json",
+      "status": 200,
+      "bytes": 10856
+    },
+    {
+      "path": "/assets/ui/ui.webp.json",
+      "status": 200,
+      "bytes": 27945
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex--2x.webp",
+      "status": 200,
+      "bytes": 15688
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 12822
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 15944
+    },
+    {
+      "path": "/assets/characters-idle/jake-idle.gb",
+      "status": 200,
+      "bytes": 263132
+    },
+    {
+      "path": "/assets/boards/board-bouncer-tex--2x.webp",
+      "status": 200,
+      "bytes": 190
+    },
+    {
+      "path": "/assets/boards/board-bigkahuna-tex--2x.webp",
+      "status": 200,
+      "bytes": 258
+    },
+    {
+      "path": "/assets/boards/board-daredevil-tex--2x.webp",
+      "status": 200,
+      "bytes": 222
+    },
+    {
+      "path": "/assets/boards/board-greatwhite-tex--2x.webp",
+      "status": 200,
+      "bytes": 226
+    },
+    {
+      "path": "/assets/characters-basic/jake-game.gb",
+      "status": 200,
+      "bytes": 2826888
+    },
+    {
+      "path": "/assets/boards/board-hotrod-tex--2x.webp",
+      "status": 200,
+      "bytes": 330
+    },
+    {
+      "path": "/assets/boards/board-hoverboard-tex--2x.webp",
+      "status": 200,
+      "bytes": 194
+    },
+    {
+      "path": "/assets/boards/board-lowrider-tex--2x.webp",
+      "status": 200,
+      "bytes": 316
+    },
+    {
+      "path": "/assets/boards/board-monster-tex--2x.webp",
+      "status": 200,
+      "bytes": 238
+    },
+    {
+      "path": "/assets/boards/board-lumberjack-tex--2x.webp",
+      "status": 200,
+      "bytes": 176
+    },
+    {
+      "path": "/assets/boards/board-scoot-tex--2x.webp",
+      "status": 200,
+      "bytes": 186
+    },
+    {
+      "path": "/assets/boards/board-skullfire-tex--2x.webp",
+      "status": 200,
+      "bytes": 200
+    },
+    {
+      "path": "/assets/boards/board-starboard-tex--2x.webp",
+      "status": 200,
+      "bytes": 382
+    },
+    {
+      "path": "/assets/boards/board-sunset-tex--2x.webp",
+      "status": 200,
+      "bytes": 198
+    },
+    {
+      "path": "/assets/boards/board-superhero-tex--2x.webp",
+      "status": 200,
+      "bytes": 222
+    },
+    {
+      "path": "/assets/boards/board-teleporter-tex--2x.webp",
+      "status": 200,
+      "bytes": 114
+    },
+    {
+      "path": "/assets/boards/board-windglider-tex--2x.webp",
+      "status": 200,
+      "bytes": 168
+    },
+    {
+      "path": "/assets/boards/board-bigkahuna.gb",
+      "status": 200,
+      "bytes": 6380
+    },
+    {
+      "path": "/assets/boards/board-bouncer.gb",
+      "status": 200,
+      "bytes": 6124
+    },
+    {
+      "path": "/assets/boards/board-daredevil.gb",
+      "status": 200,
+      "bytes": 12900
+    },
+    {
+      "path": "/assets/boards/board-greatwhite.gb",
+      "status": 200,
+      "bytes": 19424
+    },
+    {
+      "path": "/assets/boards/board-hotrod.gb",
+      "status": 200,
+      "bytes": 18596
+    },
+    {
+      "path": "/assets/boards/board-hoverboard.gb",
+      "status": 200,
+      "bytes": 6344
+    },
+    {
+      "path": "/assets/boards/board-lowrider.gb",
+      "status": 200,
+      "bytes": 8324
+    },
+    {
+      "path": "/assets/boards/board-lumberjack.gb",
+      "status": 200,
+      "bytes": 21460
+    },
+    {
+      "path": "/assets/boards/board-monster.gb",
+      "status": 200,
+      "bytes": 18392
+    },
+    {
+      "path": "/assets/boards/board-scoot.gb",
+      "status": 200,
+      "bytes": 7960
+    },
+    {
+      "path": "/assets/boards/board-skullfire.gb",
+      "status": 200,
+      "bytes": 25408
+    },
+    {
+      "path": "/assets/boards/board-starboard.gb",
+      "status": 200,
+      "bytes": 14928
+    },
+    {
+      "path": "/assets/boards/board-sunset.gb",
+      "status": 200,
+      "bytes": 27252
+    },
+    {
+      "path": "/assets/boards/board-superhero.gb",
+      "status": 200,
+      "bytes": 15748
+    },
+    {
+      "path": "/assets/boards/board-teleporter.gb",
+      "status": 200,
+      "bytes": 5116
+    },
+    {
+      "path": "/assets/boards/board-windglider.gb",
+      "status": 200,
+      "bytes": 9720
+    },
+    {
+      "path": "/assets/ui/ui.webp",
+      "status": 200,
+      "bytes": 250104
+    },
+    {
+      "path": "/assets/audio-idle/gui-coin.ogg",
+      "status": 200,
+      "bytes": 5587
+    },
+    {
+      "path": "/assets/audio-idle/gui-tap.ogg",
+      "status": 200,
+      "bytes": 3930
+    },
+    {
+      "path": "/assets/audio-idle/mission-notification.ogg",
+      "status": 200,
+      "bytes": 13698
+    },
+    {
+      "path": "/assets/audio-idle/open-prize.ogg",
+      "status": 200,
+      "bytes": 31090
+    },
+    {
+      "path": "/assets/audio-idle/ui-button.ogg",
+      "status": 200,
+      "bytes": 4924
+    },
+    {
+      "path": "/assets/audio-basic/guard-catch.ogg",
+      "status": 200,
+      "bytes": 14025
+    },
+    {
+      "path": "/assets/audio-basic/guard-proximity.ogg",
+      "status": 200,
+      "bytes": 41290
+    },
+    {
+      "path": "/assets/audio-basic/guard-start.ogg",
+      "status": 200,
+      "bytes": 17486
+    },
+    {
+      "path": "/assets/audio-basic/hero-death.ogg",
+      "status": 200,
+      "bytes": 7215
+    },
+    {
+      "path": "/assets/audio-basic/hero-death-hitcam.ogg",
+      "status": 200,
+      "bytes": 5504
+    },
+    {
+      "path": "/assets/audio-basic/hero-dodge.ogg",
+      "status": 200,
+      "bytes": 4421
+    },
+    {
+      "path": "/assets/audio-basic/hero-foot-l.ogg",
+      "status": 200,
+      "bytes": 3646
+    },
+    {
+      "path": "/assets/audio-basic/hero-foot-r.ogg",
+      "status": 200,
+      "bytes": 3653
+    },
+    {
+      "path": "/assets/audio-basic/hero-hoverboard-crash.ogg",
+      "status": 200,
+      "bytes": 7524
+    },
+    {
+      "path": "/assets/audio-basic/hero-revive.ogg",
+      "status": 200,
+      "bytes": 16187
+    },
+    {
+      "path": "/assets/audio-basic/hero-jump.ogg",
+      "status": 200,
+      "bytes": 5622
+    },
+    {
+      "path": "/assets/audio-basic/hero-roll.ogg",
+      "status": 200,
+      "bytes": 4916
+    },
+    {
+      "path": "/assets/audio-basic/hero-stumble.ogg",
+      "status": 200,
+      "bytes": 5214
+    },
+    {
+      "path": "/bundles/1106-bali/audio-basic/theme.ogg",
+      "status": 200,
+      "bytes": 653810
+    },
+    {
+      "path": "/assets/audio-basic/unlock.ogg",
+      "status": 200,
+      "bytes": 31868
+    },
+    {
+      "path": "/bundles/1106-bali/game-full/trains-full.gb",
+      "status": 200,
+      "bytes": 86796
+    },
+    {
+      "path": "/assets/data/chunks-full.json",
+      "status": 200,
+      "bytes": 1289575
+    },
+    {
+      "path": "/assets/game-full/props.gb",
+      "status": 200,
+      "bytes": 620836
+    },
+    {
+      "path": "/bundles/1106-bali/game-full/environment-full.gb",
+      "status": 200,
+      "bytes": 2217456
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-foot-l.ogg",
+      "status": 200,
+      "bytes": 3926
+    },
+    {
+      "path": "/assets/audio-full/pickup-powerdown.ogg",
+      "status": 200,
+      "bytes": 5246
+    },
+    {
+      "path": "/assets/audio-full/pickup-powerup.ogg",
+      "status": 200,
+      "bytes": 8524
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-foot-r.ogg",
+      "status": 200,
+      "bytes": 3927
+    },
+    {
+      "path": "/assets/audio-full/pickup-coin.ogg",
+      "status": 200,
+      "bytes": 4395
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-jump.ogg",
+      "status": 200,
+      "bytes": 4643
+    },
+    {
+      "path": "/assets/audio-full/special-jetpack.ogg",
+      "status": 200,
+      "bytes": 17853
+    },
+    {
+      "path": "/assets/audio-full/special-jetpack-start.ogg",
+      "status": 200,
+      "bytes": 12437
+    },
+    {
+      "path": "/assets/audio-full/special-magnet.ogg",
+      "status": 200,
+      "bytes": 5831
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex--2x.webp",
+      "status": 200,
+      "bytes": 11446
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 11262
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 12572
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/tricky-idle.gb",
+      "status": 200,
+      "bytes": 337084
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/yutani-idle.gb",
+      "status": 200,
+      "bytes": 226836
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex--2x.webp",
+      "status": 200,
+      "bytes": 10184
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 9886
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 11028
+    },
+    {
+      "path": "/assets/characters-idle/lucy-idle.gb",
+      "status": 200,
+      "bytes": 239600
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex--2x.webp",
+      "status": 200,
+      "bytes": 12404
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 13318
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 12576
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-idle.gb",
+      "status": 200,
+      "bytes": 234700
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex--2x.webp",
+      "status": 200,
+      "bytes": 6184
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 7296
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 8826
+    },
+    {
+      "path": "/assets/characters-idle/ninja-idle.gb",
+      "status": 200,
+      "bytes": 247272
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex--2x.webp",
+      "status": 200,
+      "bytes": 12010
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 12922
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 11540
+    },
+    {
+      "path": "/assets/characters-idle/tasha-idle.gb",
+      "status": 200,
+      "bytes": 258744
+    },
+    {
+      "path": "/assets/characters-idle/king-tex--2x.webp",
+      "status": 200,
+      "bytes": 9944
+    },
+    {
+      "path": "/assets/characters-idle/king-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 10164
+    },
+    {
+      "path": "/assets/characters-idle/king-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 10086
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex--2x.webp",
+      "status": 200,
+      "bytes": 11316
+    },
+    {
+      "path": "/assets/characters-idle/king-idle.gb",
+      "status": 200,
+      "bytes": 219856
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 10692
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 10780
+    },
+    {
+      "path": "/assets/characters-idle/brody-idle.gb",
+      "status": 200,
+      "bytes": 312780
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "bytes": 5978
+    },
+    {
+      "path": "/game.html",
+      "status": 200,
+      "bytes": 3282
+    },
+    {
+      "path": "/poki-sdk.js",
+      "status": 200,
+      "bytes": 2454
+    },
+    {
+      "path": "/js/loading.js",
+      "status": 200,
+      "bytes": 2824
+    },
+    {
+      "path": "/js/boot.js",
+      "status": 200,
+      "bytes": 2623
+    },
+    {
+      "path": "/poki-sdk-core-v2.234.2.js",
+      "status": 200,
+      "bytes": 216066
+    },
+    {
+      "path": "/assets/preload/splash.png",
+      "status": 200,
+      "bytes": 13954
+    },
+    {
+      "path": "/js/dependencies.bundle.js",
+      "status": 200,
+      "bytes": 1572524
+    },
+    {
+      "path": "/js/index.js",
+      "status": 200,
+      "bytes": 932222
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/js/workers/worker.0a8b30d0071f04d38b17.js",
+      "status": 200,
+      "bytes": 109908
+    },
+    {
+      "path": "/bundles/1106-bali/manifest.json",
+      "status": 200,
+      "bytes": 3914
+    },
+    {
+      "path": "/assets/preload/splash.webp",
+      "status": 200,
+      "bytes": 14858
+    },
+    {
+      "path": "/assets/font/titan-one.woff2",
+      "status": 200,
+      "bytes": 18360
+    },
+    {
+      "path": "/assets/font/stencilia.woff2",
+      "status": 200,
+      "bytes": 22040
+    },
+    {
+      "path": "/assets/font/lilita-one.woff2",
+      "status": 200,
+      "bytes": 20104
+    },
+    {
+      "path": "/assets/data/chunks-idle.json",
+      "status": 200,
+      "bytes": 1296
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/train-start.webp",
+      "status": 200,
+      "bytes": 22912
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/trains-tex--2x.webp",
+      "status": 200,
+      "bytes": 3414
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/environment-idle.gb",
+      "status": 200,
+      "bytes": 44812
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/environment-tex--2x.webp",
+      "status": 200,
+      "bytes": 23220
+    },
+    {
+      "path": "/assets/game-idle/props-tex--2x.webp",
+      "status": 200,
+      "bytes": 17946
+    },
+    {
+      "path": "/assets/game-idle/mystery-box.gb",
+      "status": 200,
+      "bytes": 6500
+    },
+    {
+      "path": "/assets/game-idle/props-start.gb",
+      "status": 200,
+      "bytes": 38240
+    },
+    {
+      "path": "/bundles/1106-bali/game-idle/trains-idle.gb",
+      "status": 200,
+      "bytes": 39376
+    },
+    {
+      "path": "/assets/data/chunks-basic.json",
+      "status": 200,
+      "bytes": 35004
+    },
+    {
+      "path": "/assets/game-basic/atlanta-scroll--2x.webp",
+      "status": 200,
+      "bytes": 2096
+    },
+    {
+      "path": "/assets/game-basic/effects-tex--2x.webp",
+      "status": 200,
+      "bytes": 656
+    },
+    {
+      "path": "/assets/game-basic/enemies--2x.webp",
+      "status": 200,
+      "bytes": 10926
+    },
+    {
+      "path": "/assets/game-basic/halo--2x.webp",
+      "status": 200,
+      "bytes": 1014
+    },
+    {
+      "path": "/assets/game-basic/jetpack-smoke--2x.webp",
+      "status": 200,
+      "bytes": 23056
+    },
+    {
+      "path": "/assets/game-basic/ocean--2x.webp",
+      "status": 200,
+      "bytes": 2928
+    },
+    {
+      "path": "/assets/game-basic/shadow--2x.webp",
+      "status": 200,
+      "bytes": 8522
+    },
+    {
+      "path": "/assets/game-basic/spray-splash--2x.webp",
+      "status": 200,
+      "bytes": 1976
+    },
+    {
+      "path": "/assets/game-basic/waterfall--2x.webp",
+      "status": 200,
+      "bytes": 296
+    },
+    {
+      "path": "/bundles/1106-bali/game-basic/environment-basic.gb",
+      "status": 200,
+      "bytes": 528212
+    },
+    {
+      "path": "/assets/game-basic/model-dog-catch.gb",
+      "status": 200,
+      "bytes": 125952
+    },
+    {
+      "path": "/assets/game-basic/model-dog-movement.gb",
+      "status": 200,
+      "bytes": 82324
+    },
+    {
+      "path": "/assets/game-basic/model-guard-catch.gb",
+      "status": 200,
+      "bytes": 163980
+    },
+    {
+      "path": "/assets/game-basic/model-guard-movement.gb",
+      "status": 200,
+      "bytes": 156452
+    },
+    {
+      "path": "/bundles/1106-bali/game-basic/trains-basic.gb",
+      "status": 200,
+      "bytes": 24028
+    },
+    {
+      "path": "/assets/data/awards.json",
+      "status": 200,
+      "bytes": 1890
+    },
+    {
+      "path": "/assets/data/lang-en.json",
+      "status": 200,
+      "bytes": 10353
+    },
+    {
+      "path": "/assets/data/lang-pt-br.json",
+      "status": 200,
+      "bytes": 10856
+    },
+    {
+      "path": "/assets/ui/ui.webp.json",
+      "status": 200,
+      "bytes": 27945
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex--2x.webp",
+      "status": 200,
+      "bytes": 15688
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 15944
+    },
+    {
+      "path": "/assets/characters-idle/jake-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 12822
+    },
+    {
+      "path": "/assets/boards/board-bigkahuna-tex--2x.webp",
+      "status": 200,
+      "bytes": 258
+    },
+    {
+      "path": "/assets/characters-idle/jake-idle.gb",
+      "status": 200,
+      "bytes": 263132
+    },
+    {
+      "path": "/assets/characters-basic/jake-game.gb",
+      "status": 200,
+      "bytes": 2826888
+    },
+    {
+      "path": "/assets/boards/board-bouncer-tex--2x.webp",
+      "status": 200,
+      "bytes": 190
+    },
+    {
+      "path": "/assets/boards/board-hotrod-tex--2x.webp",
+      "status": 200,
+      "bytes": 330
+    },
+    {
+      "path": "/assets/boards/board-daredevil-tex--2x.webp",
+      "status": 200,
+      "bytes": 222
+    },
+    {
+      "path": "/assets/boards/board-hoverboard-tex--2x.webp",
+      "status": 200,
+      "bytes": 194
+    },
+    {
+      "path": "/assets/boards/board-greatwhite-tex--2x.webp",
+      "status": 200,
+      "bytes": 226
+    },
+    {
+      "path": "/assets/boards/board-lowrider-tex--2x.webp",
+      "status": 200,
+      "bytes": 316
+    },
+    {
+      "path": "/assets/boards/board-lumberjack-tex--2x.webp",
+      "status": 200,
+      "bytes": 176
+    },
+    {
+      "path": "/assets/boards/board-monster-tex--2x.webp",
+      "status": 200,
+      "bytes": 238
+    },
+    {
+      "path": "/assets/boards/board-scoot-tex--2x.webp",
+      "status": 200,
+      "bytes": 186
+    },
+    {
+      "path": "/assets/boards/board-skullfire-tex--2x.webp",
+      "status": 200,
+      "bytes": 200
+    },
+    {
+      "path": "/assets/boards/board-starboard-tex--2x.webp",
+      "status": 200,
+      "bytes": 382
+    },
+    {
+      "path": "/assets/boards/board-sunset-tex--2x.webp",
+      "status": 200,
+      "bytes": 198
+    },
+    {
+      "path": "/assets/boards/board-superhero-tex--2x.webp",
+      "status": 200,
+      "bytes": 222
+    },
+    {
+      "path": "/assets/boards/board-teleporter-tex--2x.webp",
+      "status": 200,
+      "bytes": 114
+    },
+    {
+      "path": "/assets/boards/board-windglider-tex--2x.webp",
+      "status": 200,
+      "bytes": 168
+    },
+    {
+      "path": "/assets/boards/board-bigkahuna.gb",
+      "status": 200,
+      "bytes": 6380
+    },
+    {
+      "path": "/assets/boards/board-bouncer.gb",
+      "status": 200,
+      "bytes": 6124
+    },
+    {
+      "path": "/assets/boards/board-daredevil.gb",
+      "status": 200,
+      "bytes": 12900
+    },
+    {
+      "path": "/assets/boards/board-greatwhite.gb",
+      "status": 200,
+      "bytes": 19424
+    },
+    {
+      "path": "/assets/boards/board-hotrod.gb",
+      "status": 200,
+      "bytes": 18596
+    },
+    {
+      "path": "/assets/boards/board-hoverboard.gb",
+      "status": 200,
+      "bytes": 6344
+    },
+    {
+      "path": "/assets/boards/board-lowrider.gb",
+      "status": 200,
+      "bytes": 8324
+    },
+    {
+      "path": "/assets/boards/board-lumberjack.gb",
+      "status": 200,
+      "bytes": 21460
+    },
+    {
+      "path": "/assets/boards/board-monster.gb",
+      "status": 200,
+      "bytes": 18392
+    },
+    {
+      "path": "/assets/boards/board-scoot.gb",
+      "status": 200,
+      "bytes": 7960
+    },
+    {
+      "path": "/assets/boards/board-skullfire.gb",
+      "status": 200,
+      "bytes": 25408
+    },
+    {
+      "path": "/assets/boards/board-starboard.gb",
+      "status": 200,
+      "bytes": 14928
+    },
+    {
+      "path": "/assets/boards/board-sunset.gb",
+      "status": 200,
+      "bytes": 27252
+    },
+    {
+      "path": "/assets/boards/board-superhero.gb",
+      "status": 200,
+      "bytes": 15748
+    },
+    {
+      "path": "/assets/boards/board-teleporter.gb",
+      "status": 200,
+      "bytes": 5116
+    },
+    {
+      "path": "/assets/boards/board-windglider.gb",
+      "status": 200,
+      "bytes": 9720
+    },
+    {
+      "path": "/assets/ui/ui.webp",
+      "status": 200,
+      "bytes": 250104
+    },
+    {
+      "path": "/assets/audio-idle/gui-coin.ogg",
+      "status": 200,
+      "bytes": 5587
+    },
+    {
+      "path": "/assets/audio-idle/gui-tap.ogg",
+      "status": 200,
+      "bytes": 3930
+    },
+    {
+      "path": "/assets/audio-idle/ui-button.ogg",
+      "status": 200,
+      "bytes": 4924
+    },
+    {
+      "path": "/assets/audio-idle/mission-notification.ogg",
+      "status": 200,
+      "bytes": 13698
+    },
+    {
+      "path": "/assets/audio-basic/guard-catch.ogg",
+      "status": 200,
+      "bytes": 14025
+    },
+    {
+      "path": "/assets/audio-idle/open-prize.ogg",
+      "status": 200,
+      "bytes": 31090
+    },
+    {
+      "path": "/assets/audio-basic/guard-start.ogg",
+      "status": 200,
+      "bytes": 17486
+    },
+    {
+      "path": "/assets/audio-basic/guard-proximity.ogg",
+      "status": 200,
+      "bytes": 41290
+    },
+    {
+      "path": "/assets/audio-basic/hero-death-hitcam.ogg",
+      "status": 200,
+      "bytes": 5504
+    },
+    {
+      "path": "/assets/audio-basic/hero-death.ogg",
+      "status": 200,
+      "bytes": 7215
+    },
+    {
+      "path": "/assets/audio-basic/hero-foot-r.ogg",
+      "status": 200,
+      "bytes": 3653
+    },
+    {
+      "path": "/assets/audio-basic/hero-dodge.ogg",
+      "status": 200,
+      "bytes": 4421
+    },
+    {
+      "path": "/assets/audio-basic/hero-hoverboard-crash.ogg",
+      "status": 200,
+      "bytes": 7524
+    },
+    {
+      "path": "/assets/audio-basic/hero-foot-l.ogg",
+      "status": 200,
+      "bytes": 3646
+    },
+    {
+      "path": "/assets/audio-basic/hero-jump.ogg",
+      "status": 200,
+      "bytes": 5622
+    },
+    {
+      "path": "/assets/audio-basic/hero-revive.ogg",
+      "status": 200,
+      "bytes": 16187
+    },
+    {
+      "path": "/assets/audio-basic/hero-roll.ogg",
+      "status": 200,
+      "bytes": 4916
+    },
+    {
+      "path": "/assets/audio-basic/hero-stumble.ogg",
+      "status": 200,
+      "bytes": 5214
+    },
+    {
+      "path": "/assets/audio-basic/unlock.ogg",
+      "status": 200,
+      "bytes": 31868
+    },
+    {
+      "path": "/bundles/1106-bali/audio-basic/theme.ogg",
+      "status": 200,
+      "bytes": 653810
+    },
+    {
+      "path": "/assets/data/chunks-full.json",
+      "status": 200,
+      "bytes": 1289575
+    },
+    {
+      "path": "/bundles/1106-bali/game-full/trains-full.gb",
+      "status": 200,
+      "bytes": 86796
+    },
+    {
+      "path": "/assets/game-full/props.gb",
+      "status": 200,
+      "bytes": 620836
+    },
+    {
+      "path": "/bundles/1106-bali/game-full/environment-full.gb",
+      "status": 200,
+      "bytes": 2217456
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-foot-l.ogg",
+      "status": 200,
+      "bytes": 3926
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-foot-r.ogg",
+      "status": 200,
+      "bytes": 3927
+    },
+    {
+      "path": "/assets/audio-full/hero-sneakers-jump.ogg",
+      "status": 200,
+      "bytes": 4643
+    },
+    {
+      "path": "/assets/audio-full/pickup-coin.ogg",
+      "status": 200,
+      "bytes": 4395
+    },
+    {
+      "path": "/assets/audio-full/pickup-powerdown.ogg",
+      "status": 200,
+      "bytes": 5246
+    },
+    {
+      "path": "/assets/audio-full/pickup-powerup.ogg",
+      "status": 200,
+      "bytes": 8524
+    },
+    {
+      "path": "/assets/audio-full/special-jetpack-start.ogg",
+      "status": 200,
+      "bytes": 12437
+    },
+    {
+      "path": "/assets/audio-full/special-jetpack.ogg",
+      "status": 200,
+      "bytes": 17853
+    },
+    {
+      "path": "/assets/audio-full/special-magnet.ogg",
+      "status": 200,
+      "bytes": 5831
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex--2x.webp",
+      "status": 200,
+      "bytes": 11446
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 11262
+    },
+    {
+      "path": "/assets/characters-idle/tricky-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 12572
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/tricky-idle.gb",
+      "status": 200,
+      "bytes": 337084
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/yutani-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 8604
+    },
+    {
+      "path": "/assets/characters-idle/yutani-idle.gb",
+      "status": 200,
+      "bytes": 226836
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex--2x.webp",
+      "status": 200,
+      "bytes": 10184
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 9886
+    },
+    {
+      "path": "/assets/characters-idle/lucy-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 11028
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex--2x.webp",
+      "status": 200,
+      "bytes": 12404
+    },
+    {
+      "path": "/assets/characters-idle/lucy-idle.gb",
+      "status": 200,
+      "bytes": 239600
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 13318
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 12576
+    },
+    {
+      "path": "/assets/characters-idle/tagbot-idle.gb",
+      "status": 200,
+      "bytes": 234700
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex--2x.webp",
+      "status": 200,
+      "bytes": 6184
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 7296
+    },
+    {
+      "path": "/assets/characters-idle/ninja-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 8826
+    },
+    {
+      "path": "/assets/characters-idle/ninja-idle.gb",
+      "status": 200,
+      "bytes": 247272
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex--2x.webp",
+      "status": 200,
+      "bytes": 12010
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 12922
+    },
+    {
+      "path": "/assets/characters-idle/tasha-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 11540
+    },
+    {
+      "path": "/assets/characters-idle/king-tex--2x.webp",
+      "status": 200,
+      "bytes": 9944
+    },
+    {
+      "path": "/assets/characters-idle/tasha-idle.gb",
+      "status": 200,
+      "bytes": 258744
+    },
+    {
+      "path": "/assets/characters-idle/king-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 10164
+    },
+    {
+      "path": "/assets/characters-idle/king-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 10086
+    },
+    {
+      "path": "/assets/characters-idle/king-idle.gb",
+      "status": 200,
+      "bytes": 219856
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex--2x.webp",
+      "status": 200,
+      "bytes": 11316
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex-1--2x.webp",
+      "status": 200,
+      "bytes": 10692
+    },
+    {
+      "path": "/assets/characters-idle/brody-tex-2--2x.webp",
+      "status": 200,
+      "bytes": 10780
+    },
+    {
+      "path": "/assets/characters-idle/brody-idle.gb",
+      "status": 200,
+      "bytes": 312780
+    }
+  ]
+}

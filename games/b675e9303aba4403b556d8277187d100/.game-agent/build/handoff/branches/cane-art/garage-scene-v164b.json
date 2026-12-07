@@ -1,0 +1,793 @@
+{
+  "label": "v164b",
+  "stage": "E:\\AIlab\\Harvest_SimulatorRE\\development\\harvest-opus55\\dsh-work\\cane-art\\patch\\garage-plates\\out\\stage",
+  "blockAtlas": false,
+  "origin": "http://127.0.0.1:50797",
+  "date": "2026-11-30T08:28:19.584Z",
+  "viewports": [
+    {
+      "garageOpen": true,
+      "landscapeContEnabled": false,
+      "car": [
+        -35.86,
+        -95.68
+      ],
+      "atlas": {
+        "hasAsset": true,
+        "loaded": true,
+        "hasTexture": true
+      },
+      "panelArtCalls": 70,
+      "tally": {
+        "shop-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "title-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close.webp": {
+          "atlas": 4,
+          "loose": 0
+        },
+        "frame-wide.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame-compact.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame-shallow.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-wide.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-compact.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-shallow.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "row-card.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "price-unavailable.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "price-ready.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "rarity-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "list-inset.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cash-stack.png": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "crop-disc.png": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "track.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "thumb.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "plant-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-frame-tall.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "panel.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "heading.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "plant-title.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-title.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-row.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-row.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-button.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cane-card.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "crop-row-divider.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "infinity.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "sprout.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "growth-track.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "growth-fill.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "warn.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "confirm.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cancel.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skins-heading.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "upgrade-card.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "skin-card.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "selection.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "divider.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "reset-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "selected.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "reset-glyph.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close-glyph.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "upgrade-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "spread.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "capacity.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "speed.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin0.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin1.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin2.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin3.webp": {
+          "atlas": 1,
+          "loose": 0
+        }
+      },
+      "viewport": "390x844",
+      "tag": "portrait"
+    },
+    {
+      "garageOpen": true,
+      "landscapeContEnabled": false,
+      "car": [
+        -35.86,
+        -95.68
+      ],
+      "atlas": {
+        "hasAsset": true,
+        "loaded": true,
+        "hasTexture": true
+      },
+      "panelArtCalls": 70,
+      "tally": {
+        "shop-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "title-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close.webp": {
+          "atlas": 4,
+          "loose": 0
+        },
+        "frame-wide.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame-compact.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame-shallow.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-wide.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-compact.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "inset-shallow.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "row-card.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "price-unavailable.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "price-ready.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "rarity-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "list-inset.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cash-stack.png": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "crop-disc.png": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "track.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "thumb.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "plant-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-frame-tall.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-frame.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "panel.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "heading.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "plant-title.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-title.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-row.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-row.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "plant-button.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cane-card.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "crop-row-divider.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "infinity.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "sprout.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "grow-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "growth-track.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "growth-fill.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "frame.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "warn.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "confirm.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "cancel.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skins-heading.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "upgrade-card.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "skin-card.webp": {
+          "atlas": 2,
+          "loose": 0
+        },
+        "selection.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "divider.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "reset-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close-plate.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "selected.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "reset-glyph.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "close-glyph.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "upgrade-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin-video.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "spread.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "capacity.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "speed.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin0.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin1.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin2.webp": {
+          "atlas": 1,
+          "loose": 0
+        },
+        "skin3.webp": {
+          "atlas": 1,
+          "loose": 0
+        }
+      },
+      "viewport": "560x250",
+      "tag": "560x250"
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "armed": {
+    "armed": true,
+    "hasUpgradeScreen": true
+  },
+  "start": [
+    -40.49,
+    -99.5
+  ],
+  "approachStart": {
+    "garageOpen": true,
+    "landscapeContEnabled": false,
+    "car": [
+      -40.49,
+      -95.89
+    ],
+    "atlas": {
+      "hasAsset": true,
+      "loaded": true,
+      "hasTexture": true
+    },
+    "panelArtCalls": 70,
+    "tally": {
+      "shop-frame.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "title-plate.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "close.webp": {
+        "atlas": 4,
+        "loose": 0
+      },
+      "frame-wide.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "frame-compact.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "frame-shallow.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "inset-wide.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "inset-compact.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "inset-shallow.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "row-card.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "price-unavailable.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "price-ready.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "rarity-plate.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "list-inset.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "cash-stack.png": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "crop-disc.png": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "track.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "thumb.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "plant-frame.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "plant-frame-tall.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "grow-frame.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "panel.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "heading.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "plant-title.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "grow-title.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "plant-row.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "grow-row.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "plant-button.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "cane-card.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "crop-row-divider.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "infinity.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "sprout.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "grow-video.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "growth-track.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "growth-fill.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "frame.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "warn.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "confirm.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "cancel.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skins-heading.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "upgrade-card.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "skin-card.webp": {
+        "atlas": 2,
+        "loose": 0
+      },
+      "selection.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "divider.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "reset-plate.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "close-plate.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "selected.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "reset-glyph.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "close-glyph.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "upgrade-video.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skin-video.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "spread.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "capacity.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "speed.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skin0.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skin1.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skin2.webp": {
+        "atlas": 1,
+        "loose": 0
+      },
+      "skin3.webp": {
+        "atlas": 1,
+        "loose": 0
+      }
+    }
+  },
+  "forward": [
+    -0.999,
+    0,
+    -0.045
+  ],
+  "openedAfterMs": 731,
+  "trail": [
+    {
+      "i": 0,
+      "car": [
+        -36.91,
+        -95.73
+      ],
+      "open": true
+    }
+  ],
+  "lastApproach": {
+    "i": 0,
+    "car": [
+      -36.91,
+      -95.73
+    ],
+    "open": true
+  },
+  "opened": true,
+  "blockedHosts": []
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "entry": "game/index.html",
+    "viewport": "desktop",
+    "actions": [
+      {"action":"observe","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"Space","wait_ms":2200},
+      {"action":"press","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"ArrowUp","wait_ms":150},
+      {"action":"press","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"ArrowUp","wait_ms":150},
+      {"action":"press","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"ArrowRight","wait_ms":150},
+      {"action":"press","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"ArrowUp","wait_ms":150},
+      {"action":"press","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"e","wait_ms":600},
+      {"action":"tap","x":0.098,"y":0.074,"end_x":0.5,"end_y":0.5,"key":"Space","wait_ms":600}
+    ]
+  },
+  {
+    "entry": "game/index.html",
+    "viewport": "mobile",
+    "actions": [
+      {"action":"observe","x":0.5,"y":0.5,"end_x":0.5,"end_y":0.5,"key":"Space","wait_ms":2200},
+      {"action":"swipe","x":0.84,"y":0.887,"end_x":0.86,"end_y":0.9,"key":"Space","wait_ms":300},
+      {"action":"swipe","x":0.84,"y":0.887,"end_x":0.86,"end_y":0.9,"key":"Space","wait_ms":300},
+      {"action":"tap","x":0.132,"y":0.072,"end_x":0.5,"end_y":0.5,"key":"Space","wait_ms":550}
+    ]
+  }
+]

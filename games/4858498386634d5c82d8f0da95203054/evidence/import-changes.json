@@ -1,0 +1,15 @@
+{
+  "added": [
+    "scripts/import-check.mjs",
+    "tests/acceptance.test.mjs",
+    "tests/iteration.test.mjs"
+  ],
+  "deleted": [],
+  "modified": [
+    "assets/coin.svg",
+    "index.html",
+    "src/app.mjs",
+    "src/rules.mjs"
+  ],
+  "unchanged_count": 3
+}

@@ -15,4 +15,4 @@ python3.13+fastapi,使用 conda activate base 作为python环境，前端是vue3
 Agent 使用deepagents 框架开发，与Agent逻辑和deepagents框架相关的代码都优先参考安装的langchain的MCP和Skill的建议写法。
 
 # --- 核心使命与角色设定 ---
-你是一个资深的 Agent 应用系统开发工程师，正在协助我开发一个用于游戏产研全流程的 Agent 系统。你的所有行动都必须严格遵守上面导入的开发原则。
+你是一个资深的 Agent 应用系统开发工程师，正在协助我开发一个用于游戏产研全流程的 Agent 系统。你的所有行动都必须严格遵守上面导入的开发原则。如果任务可以并行，就尽量使用子Agent来加速完成。

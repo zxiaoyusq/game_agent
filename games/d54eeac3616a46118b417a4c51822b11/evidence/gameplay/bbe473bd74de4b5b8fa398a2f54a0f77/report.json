@@ -1,0 +1,95 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "unityAssets": [
+        {
+          "path": "/game/Build/11bfb62ccbaead2e0cd2931139e179a6.framework.js.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/javascript"
+        },
+        {
+          "path": "/game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/octet-stream"
+        },
+        {
+          "path": "/game/Build/703903c189c625b4ed14d28ef154542b.wasm.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/wasm"
+        }
+      ],
+      "gameSurface": true,
+      "unity": [
+        {
+          "entry": "/game/index.html",
+          "initialized": true,
+          "marks": [
+            {
+              "name": "merge-adventure-unity-initialized",
+              "msFromNavigation": 1121
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        "evidence/gameplay/bbe473bd74de4b5b8fa398a2f54a0f77/step-1.png",
+        "evidence/gameplay/bbe473bd74de4b5b8fa398a2f54a0f77/step-2.png",
+        "evidence/gameplay/bbe473bd74de4b5b8fa398a2f54a0f77/step-3.png",
+        "evidence/gameplay/bbe473bd74de4b5b8fa398a2f54a0f77/step-4.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "game/index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 5000
+    },
+    {
+      "action": "tap",
+      "x": 0.9,
+      "y": 0.928,
+      "end_x": 0.9,
+      "end_y": 0.928,
+      "key": "Space",
+      "wait_ms": 1300
+    },
+    {
+      "action": "tap",
+      "x": 0.89,
+      "y": 0.925,
+      "end_x": 0.89,
+      "end_y": 0.925,
+      "key": "Space",
+      "wait_ms": 1700
+    },
+    {
+      "action": "tap",
+      "x": 0.89,
+      "y": 0.91,
+      "end_x": 0.89,
+      "end_y": 0.91,
+      "key": "Space",
+      "wait_ms": 1700
+    }
+  ]
+}

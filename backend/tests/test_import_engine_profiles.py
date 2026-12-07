@@ -1,0 +1,167 @@
+"""上传、历史项目和技能分派共用引擎证据，内层 Web 入口不能替代编辑器源码。"""
+
+import hashlib
+import json
+import unittest
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from app.services.workflow import engine, import_runtime, import_tools, project_engines, project_imports, skill_routing, unity_assets
+from tests.test_project_imports import archive_bytes, chunks
+
+
+class ImportEngineProfileTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    async def inspect(self, files, selected=None):
+        receipt = await project_imports.upload_project(self.root, "alice", "game.zip", "case", chunks(archive_bytes(files)))
+        return project_imports.inspect_project(self.root, "alice", receipt["upload_id"], selected)
+
+    async def test_unity_inside_web_shell_routes_by_source_even_with_cocos_target(self):
+        files = {"game/index.html": "<iframe src='inner/index.html'>", "game/inner/index.html": "Unity",
+                 "game/inner/Build/test.loader.js": "", "game/inner/Build/test.data.unityweb": b"binary"}
+        info = await self.inspect(files, "game")
+        self.assertEqual(info["engine"], "static-web")
+        profile = info["engine_profile"]
+        self.assertEqual((profile["source_engine"], profile["package_form"]), ("unity", "web-export"))
+        self.assertEqual(profile["web_entries"], ["inner/index.html"])
+        # 同一旧项目仍可识别；客户端重试不会更改其原始输入或把目标 Cocos 当来源。
+        old = {key: info[key] for key in ("upload_id", "sha256", "project_root", "engine")}
+        source = project_imports.with_engine_profile(self.root, old)
+        self.assertNotIn("engine_profile", old)
+        self.assertEqual(source["engine_profile"], profile)
+        source["target_engine"] = "cocos"
+        project = {"source_import": source, "framework_id": "native-web"}
+        available = [{"path": p} for p in ("existing-game-iteration/SKILL.md", skill_routing.H5_RESKIN,
+                     skill_routing.SKINNING, skill_routing.COCOS, skill_routing.ART)]
+        for model_skills in (None, [skill_routing.H5_RESKIN, skill_routing.COCOS]):
+            plan = skill_routing.plan_skill_selection(project, "art", "只换加载页 Logo，保留原动画", available,
+                                                      task_skill_paths=model_skills)
+            self.assertEqual(plan["context"]["source_engine"], "unity")
+            self.assertEqual(plan["context"]["target_engine"], "cocos")
+            self.assertIn(skill_routing.SKINNING, plan["selected_paths"])
+            self.assertNotIn(skill_routing.H5_RESKIN, plan["selected_paths"])
+            self.assertNotIn(skill_routing.COCOS, plan["selected_paths"])
+        manual = skill_routing.plan_skill_selection(project, "art", "", available, mode="manual",
+                                                    include_paths=[skill_routing.H5_RESKIN])
+        self.assertEqual(next(s for s in manual["items"] if s["path"] == skill_routing.H5_RESKIN)["usage"], "reference")
+
+    async def test_custom_webgl_data_and_old_profile_get_an_executable_asset_skill(self):
+        files = {"index.html": '<iframe src="game/index.html">', "game/index.html": '<script src="main.js"></script>',
+                 "game/Build/webgl.loader.js": "", "game/Build/payload.bin": b"data", "game/Build/code.bin": b"wasm",
+                 "game/main.js": "createUnityInstance(canvas, {dataUrl: 'Build/payload.bin', codeUrl:'Build/code.bin'})"}
+        info = await self.inspect(files, "")
+        old = {key: info[key] for key in ("upload_id", "sha256", "project_root", "engine")}
+        old["engine_profile"] = {"source_engine": "unknown", "package_form": "web-project"}
+        source = project_imports.with_engine_profile(self.root, old)
+        self.assertEqual(source["engine_profile"]["unity_data_paths"], ["game/Build/payload.bin"])
+        self.assertEqual(source["engine_profile"]["source_engine"], "unity")
+        self.assertEqual(old["engine_profile"]["source_engine"], "unknown")
+        project = {"source_import": source}
+        library = [{"path": path} for path in ("existing-game-iteration/SKILL.md", unity_assets.SKILL)]
+        with patch.object(unity_assets, "available", return_value=True):
+            plan = skill_routing.plan_skill_selection(project, "prototype", "拆出美术，导出贴图分析 JS 复用", library)
+            self.assertEqual(next(item for item in plan["items"] if item["path"] == unity_assets.SKILL)["usage"], "workflow")
+            plan = skill_routing.plan_skill_selection(project, "prototype", "只盘点，不提取素材", library)
+            self.assertNotIn(unity_assets.SKILL, plan["selected_paths"])
+            run = {"source_import": source, "stage": "prototype", "execution_mode": "standalone"}
+            tools = import_tools.create_import_tools(self.root, self.root, run, lambda *_: None)
+            self.assertIn("export_unity_web_assets", [t.name for t in tools])
+        with self.assertRaisesRegex(ValueError, "请选择"):
+            await unity_assets.export(self.root, source["engine_profile"], "game/Build/code.bin")
+
+    async def test_an_unrelated_binary_beside_a_loader_is_not_a_unity_data_file(self):
+        files = {"index.html": "<canvas/>", "Build/test.loader.js": "", "Build/code.bin": b"data",
+                 "main.js": "createUnityInstance(canvas,{dataUrl:'Build/absent.bin'})"}
+        info = await self.inspect(files)
+        self.assertEqual(info["engine_profile"]["source_engine"], "unknown")
+        self.assertEqual(info["engine_profile"]["unity_data_paths"], [])
+
+    def test_export_larger_than_the_workspace_snapshot_is_downloadable_by_its_actual_digest(self):
+        workspace = self.root / "game"
+        releases = workspace / "releases"
+        releases.mkdir(parents=True)
+        source = self.root / "source.zip"
+        with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.writestr("assets/Mesh/1_10.obj", b"v 0 0 0\n" * 630_000)
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        name = f"releases/unity-assets-{digest}.zip"
+        source.rename(workspace / name)
+        event = {"type": "unity_assets_exported", "data": {"sha256": digest, "path": name}}
+        run = {"stage": "prototype", "events": [event]}
+        with patch.object(engine, "STORE", self.root / "state"), patch.object(engine, "load", return_value=run):
+            artifacts = engine.collect_artifacts("run", workspace, {})
+            self.assertEqual([(a["path"], a["sha256"]) for a in artifacts], [(name, digest)])
+            with (workspace / name).open("ab") as changed:
+                changed.write(b"changed")
+            self.assertEqual(engine.collect_artifacts("run", workspace, {}), [])
+
+    async def test_creator_source_with_web_export_can_select_each_root(self):
+        files = {"demo/package.json": json.dumps({"creator": {"version": "3.8.7"}}),
+                 "demo/assets/role.png.meta": "{}", "demo/assets/walk.anim": "{}",
+                 "demo/build/web-mobile/index.html": "Cocos", "demo/build/web-mobile/cocos-js/cc.a1.js": ""}
+        ambiguous = await self.inspect(files)
+        self.assertEqual(ambiguous["candidates"], ["demo", "demo/build/web-mobile"])
+        def select(root):
+            return project_imports.inspect_project(self.root, "alice", ambiguous["upload_id"], root)
+        source, export = select("demo"), select("demo/build/web-mobile")
+        self.assertEqual(source["engine_profile"]["package_form"], "source-and-export")
+        self.assertEqual(source["engine_profile"]["editor_version"], "3.8.7")
+        self.assertTrue(source["importable"])
+        self.assertFalse(source["supported"])
+        self.assertEqual((export["engine_profile"]["package_form"], export["supported"]), ("web-export", True))
+        workspace = self.root / "games" / "sample"
+        workspace.mkdir(parents=True)
+        meta = project_imports.materialize(self.root, "alice", {"upload_id": source["upload_id"], "project_root": "demo"},
+                                          workspace, "sample")
+        for stage in ("art", "prototype"):
+            project_engines.restrict_stage(meta, stage, standalone=True)
+        with self.assertRaisesRegex(ValueError, "重新构建"):
+            project_engines.restrict_stage(meta, "prototype", standalone=False)
+        with self.assertRaisesRegex(ValueError, "重新构建"):
+            project_engines.restrict_stage(meta, "test", standalone=True)
+        run = {"source_import": meta, "stage": "art", "execution_mode": "standalone"}
+        names = {t.name for t in import_tools.create_import_tools(self.root, workspace, run, lambda *_: None)}
+        self.assertIn("replace_imported_texture", names)
+        self.assertNotIn("preview_imported_art", names)
+
+    async def test_changed_creator_source_cannot_validate_the_unchanged_packaged_export(self):
+        files = {"package.json": '{"creator":{"version":"3.8.7"},"scripts":{"build":"node build.js"}}',
+                 "assets/hero.png": b"original", "assets/hero.png.meta": "{}",
+                 "dist/index.html": "<html></html>", "dist/cocos-js/cc.js": "engine", "dist/hero.png": b"original"}
+        source = await self.inspect(files, "")
+        self.assertIn("dist", source["candidates"])
+        workspace = self.root / "games" / "sample"
+        workspace.mkdir(parents=True)
+        settings = project_imports.materialize(self.root, "alice", {"upload_id": source["upload_id"]}, workspace, "sample")
+        import_runtime.stage_build(workspace, settings)
+        (workspace / "assets/hero.png").write_bytes(b"new texture")
+        with self.assertRaisesRegex(ValueError, "仍与上传包相同"):
+            import_runtime.stage_build(workspace, settings)
+        (workspace / "dist/hero.png").write_bytes(b"new texture")
+        import_runtime.stage_build(workspace, settings)
+        self.assertEqual((workspace / ".game-agent/build/hero.png").read_bytes(), b"new texture")
+
+    async def test_pure_unity_editor_source_is_discoverable_without_html(self):
+        info = await self.inspect({"wrapped/ProjectSettings/ProjectVersion.txt": "m_EditorVersion: 2022.3.19f1",
+                                   "wrapped/Packages/manifest.json": "{}", "wrapped/Assets/Art.png.meta": ""})
+        self.assertEqual(info["project_root"], "wrapped")
+        self.assertEqual(info["engine_profile"]["source_engine"], "unity")
+        self.assertEqual(info["engine_profile"]["editor_version"], "2022.3.19f1")
+
+    async def test_generic_wasm_and_metadata_do_not_imply_unity_or_creator(self):
+        info = await self.inspect({"package.json": '{"scripts":{"build":"vite build"},"creator":{"name":"A"}}',
+                                   "index.html": "<canvas/>", "core.wasm": b"wasm", "assets/art.png": ""})
+        self.assertEqual(info["engine"], "npm-web")
+        self.assertEqual(info["engine_profile"]["source_engine"], "unknown")
+        self.assertEqual(info["engine_profile"]["evidence"], [])
+
+    async def test_canvas_evidence_allows_native_reskin(self):
+        info = await self.inspect({"index.html": "<canvas/>", "src/game.js": "canvas.getContext('2d')"})
+        self.assertEqual(info["engine_profile"]["source_engine"], "native-web")
+        self.assertEqual(info["engine_profile"]["evidence"][0]["path"], "src/game.js")

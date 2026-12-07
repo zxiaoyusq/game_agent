@@ -3,6 +3,7 @@ import { workflowSteps } from '../data/gameWorkflow.js'
 const props = defineProps({
   modelValue: Object,
   skills: { type: Array, default: () => [] },
+  imageService: Object,
   section: { type: String, default: 'all' },
 })
 const emit = defineEmits(['update:modelValue'])
@@ -21,6 +22,19 @@ function changeStage(id, key, value) {
   <section v-if="modelValue" class="plan-editor" aria-label="统一制作需求">
     <template v-if="section === 'all' || section === 'art'">
       <h3>让游戏有自己的样子</h3>
+      <label v-if="imageService?.configured || modelValue.image_model">
+        生图模型
+        <select
+          :value="modelValue.image_model || ''"
+          @change="change('image_model', $event.target.value || null)"
+        >
+          <option value="">自动选择{{ imageService?.gateway ? ' · ' + imageService.gateway : '' }}</option>
+          <option v-for="model in imageService?.models || []" :key="model" :value="model">{{ model }}</option>
+          <option v-if="modelValue.image_model && !imageService?.models?.includes(modelValue.image_model)" :value="modelValue.image_model">
+            {{ modelValue.image_model }}（当前未列出）
+          </option>
+        </select>
+      </label>
       <label>
         美术需求与修改范围
         <textarea

@@ -1,0 +1,264 @@
+{
+  "meta": {
+    "app": "http://github.com/odrick/free-tex-packer-core",
+    "version": "0.1.9",
+    "image": "ui.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1751,
+      "h": 1748
+    },
+    "scale": 1
+  },
+  "frame_count": 138,
+  "frames": [
+    "notepad-panel.png",
+    "doubleup-module-panel.png",
+    "freestuff-module-panel.png",
+    "upgrade-panel-bottom.png",
+    "upgrade-panel-middle.png",
+    "upgrade-panel-top.png",
+    "xl-navigation-button-light-green.png",
+    "highscorescreen-bg.png",
+    "prizescreen-bg.png",
+    "base-blurry.png",
+    "celebration-stripe.png",
+    "consent-characters-header.png",
+    "large-navigation-button-light-green.png",
+    "scoreboard.png",
+    "base-long.png",
+    "upgrades-slot.png",
+    "tutorial-arrow.png",
+    "front-icon-top-run.png",
+    "background-stripes-hq.png",
+    "background-splat.png",
+    "hoverboard-large.png",
+    "front-icon-mytour.png",
+    "item-duration-full-bar.png",
+    "boost-multiplier.png",
+    "jackpot-coins-1.png",
+    "boost-headstart.png",
+    "missions-splat.png",
+    "front-icon-shop.png",
+    "jackpot-coins-2.png",
+    "front-icon-me.png",
+    "navigation-button-blu.png",
+    "navigation-button-green.png",
+    "navigation-button-grey.png",
+    "navigation-button-red.png",
+    "shine-effect.png",
+    "abc-graffiti-icon.png",
+    "mystery-box-icon.png",
+    "icon-king.png",
+    "base-item-flat.png",
+    "icon-key-large.png",
+    "base-item-large.png",
+    "clock-base.png",
+    "splash-new.png",
+    "spraycan-big-bronze.png",
+    "spraycan-big-gold.png",
+    "spraycan-big-silver.png",
+    "spraycan-big-diamond.png",
+    "coin-pouch-icon.png",
+    "arrow-down-hint.png",
+    "icon-tv.png",
+    "base-short.png",
+    "btn-base.png",
+    "background-superglow.png",
+    "stars.png",
+    "button-arrow-down.png",
+    "box-fill-blue.png",
+    "box-fill-green.png",
+    "thumb-generic.png",
+    "btn-close.png",
+    "checkmark-icon.png",
+    "clock-fill.png",
+    "icon-white-piggy.png",
+    "coin-pouches-stroke.png",
+    "trophy-headphones-stroke.png",
+    "trophy-spike-token.png",
+    "base-slice.png",
+    "box-border-grey.png",
+    "icon-white-high-scores.png",
+    "coin-pouch-stroke.png",
+    "diagonal.png",
+    "word-hunt-icon.png",
+    "box-border-white.png",
+    "icon-board-powerup.png",
+    "base-blue.png",
+    "box-fill-orange.png",
+    "icon-white-awards.png",
+    "icon-white-back.png",
+    "icon-white-top-run.png",
+    "base-item.png",
+    "box-border-grey-small.png",
+    "icon-item-headstart.png",
+    "icon-white-coins.png",
+    "icon-white-upgrades.png",
+    "trophy-fresh-token.png",
+    "trophy-tricky-token.png",
+    "trophy-yutani-token.png",
+    "icon-boards.png",
+    "icon-item-jetpack.png",
+    "icon-item-multiplier.png",
+    "icon-item-scorebooster.png",
+    "icon-white-weekly-hunt.png",
+    "icon-user.png",
+    "icon-white-house.png",
+    "mission-multiplier-reward.png",
+    "icon-item-hoverboard.png",
+    "icon-white-collect-coins.png",
+    "icon-white-missions.png",
+    "icon-info.png",
+    "notification-icon.png",
+    "icon-coin-large.png",
+    "icon-item-mystery-box.png",
+    "icon-item-sneakers.png",
+    "icon-settings.png",
+    "icon-item-magnet.png",
+    "icon-sound.png",
+    "spraycan-outline.png",
+    "icon-item-mini-mystery-box.png",
+    "base-grey.png",
+    "btn-base-small.png",
+    "icon-item-super-mystery-box.png",
+    "icon-key.png",
+    "spraycan-bronze.png",
+    "spraycan-diamond.png",
+    "spraycan-empty.png",
+    "spraycan-gold.png",
+    "spraycan-silver.png",
+    "icon-lock-outfit.png",
+    "mission-completed-checkmark.png",
+    "icon-coin.png",
+    "icon-zap-sideways.png",
+    "icon-board.png",
+    "icon-smooth-drift.png",
+    "icon-pink-trail.png",
+    "icon-double-jump.png",
+    "icon-key-white.png",
+    "icon-owned.png",
+    "icon-pause.png",
+    "icon-selected.png",
+    "icon-star-trail.png",
+    "icon-outfit.png",
+    "icon-character.png",
+    "icon-speed-up.png",
+    "icon-super-jump.png",
+    "timer-empty-icon.png",
+    "icon-stay-low.png",
+    "icon-star.png",
+    "icon-triangle.png",
+    "icon-item-mysterybox.png"
+  ],
+  "sample": [
+    [
+      "notepad-panel.png",
+      {
+        "frame": {
+          "x": 2,
+          "y": 2,
+          "w": 654,
+          "h": 834
+        },
+        "rotated": false,
+        "trimmed": false,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 654,
+          "h": 834
+        },
+        "sourceSize": {
+          "w": 654,
+          "h": 834
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    ],
+    [
+      "doubleup-module-panel.png",
+      {
+        "frame": {
+          "x": 660,
+          "y": 2,
+          "w": 614,
+          "h": 110
+        },
+        "rotated": false,
+        "trimmed": false,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 614,
+          "h": 110
+        },
+        "sourceSize": {
+          "w": 614,
+          "h": 110
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    ],
+    [
+      "freestuff-module-panel.png",
+      {
+        "frame": {
+          "x": 660,
+          "y": 116,
+          "w": 614,
+          "h": 122
+        },
+        "rotated": false,
+        "trimmed": false,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 614,
+          "h": 122
+        },
+        "sourceSize": {
+          "w": 614,
+          "h": 122
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    ],
+    [
+      "upgrade-panel-bottom.png",
+      {
+        "frame": {
+          "x": 660,
+          "y": 242,
+          "w": 614,
+          "h": 34
+        },
+        "rotated": false,
+        "trimmed": false,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 614,
+          "h": 34
+        },
+        "sourceSize": {
+          "w": 614,
+          "h": 34
+        },
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      }
+    ]
+  ]
+}

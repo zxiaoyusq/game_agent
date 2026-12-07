@@ -1,0 +1,10 @@
+{
+  "status": "draft; verify regional names and native RTL/overflow before integration",
+  "slots": {
+    "1": {"en":"Sorghum","ur":"جوار","fr":"Sorgho","fil":"Sorgo","hi":"ज्वार","bn":"জোয়ার"},
+    "4": {"en":"Cowpea","ur":"لوبیا","fr":"Niébé","fil":"Paayap","hi":"लोबिया","bn":"বরবটি"},
+    "5": {"en":"Ginger","ur":"ادرک","fr":"Gingembre","fil":"Luya","hi":"अदरक","bn":"আদা"},
+    "8": {"en":"Okra","ur":"بھنڈی","fr":"Gombo","fil":"Okra","hi":"भिंडी","bn":"ঢেঁড়স"},
+    "10": {"en":"Cassava","ur":"کساوا","fr":"Manioc","fil":"Kamoteng kahoy","hi":"कसावा","bn":"কাসাভা"}
+  }
+}

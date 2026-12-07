@@ -1,0 +1,19 @@
+D UTF16 char[602000,604000)，原文仅分号换行，非AST
+rrentAnimation(){this.currentAnimationName&&(this.currentAnimationName="",this.play(this.currentAnimationClipName,{sudden:!0,loop:this.currentAnimationLoop}))}play(t,e={}){Array.isArray(t)&&(t=t[Math.floor(Math.random()*t.length)]);
+const i=this.getAnimationName(t),n=this.animations[i];
+if(!n)throw new Error("[Anim] Animation not available: '"+i+"'");
+if(this.currentAnimationName===i)return;
+this.currentAnimationName=i;
+const o=c(c({},p),e);
+n!==this.currentScene&&(this.nextScene=n);
+const a=n.getComponent(r.a),s=a._animations[i];
+s.loop=o.loop,a.play(i,o.restart),this.speed=o.speed,this.currentAnimation=s,this.currentController=a,o.sudden?(a._mixRatio=1,a.lastAnimation=null,a._mixing=!1,this.swapScene(n),a.updateAnimation(.1),a.render()):(a.allowMixing=!0,a.mixAmount=o.mixRatio),this.currentAnimationClipName=t,this.currentAnimationLoop=o.loop}swapScene(t,e=null){this.currentScene!==t&&(e||(e=this.currentScene),this.currentScene=t,this.nextScene=null,t.scale.set(1),t.active=!0,this.container.addChild(t),e&&(e.scale.set(1e-6),e.active=!1))}stop(){}update(t){if(!this.active)return;
+const e=t.frameTime,i=a.a.baseAnimSpeed*this.speed;
+this.nextScene&&this.nextScene!==this.currentScene&&this.swapScene(this.nextScene),this.currentController&&e&&this.currentController.updateAnimation(e),this.currentAnimation&&e&&(this.currentAnimation.speed=i)}getCurrentAnimationName(){return this.currentAnimationName}}},,,,function(t,e,i){"use strict";
+function n(){}i.d(e,"a",(function(){return n}))},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return Pool}));
+i(9);
+class Pool{constructor(t){this._pool=[],this._debug=!1,this._classType=t,this._pool=[],this._debug=!1}static getPool(t){return this._poolsByClass.has(t)||this._poolsByClass.set(t,new Pool(t)),this._poolsByClass.get(t)}static get(t){return this.getPool(t).get()}static return(t){this.getPool(t.constructor).return(t)}prepopulate(t){for(let e=0;
+e<t;
+e++)this._pool.push(new this._classType)}get(){let t=this._pool.pop();
+return t||(t=new thi

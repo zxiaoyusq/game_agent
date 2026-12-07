@@ -1,0 +1,411 @@
+body .hg .hg-task-entry {
+    left: var(--harvest-task-left, calc(var(--harvest-gift-left, 21px) + var(--harvest-gift-size, 54px) + 4px));
+    top: var(--harvest-task-top, var(--harvest-gift-top, 34px));
+    width: var(--harvest-gift-size, 54px);
+    height: var(--harvest-task-height, var(--harvest-gift-height, 52px));
+}
+
+body .hg .hg-task-overlay {
+    --task-safe-top: env(safe-area-inset-top, 0px);
+    --task-safe-right: env(safe-area-inset-right, 0px);
+    --task-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --task-safe-left: env(safe-area-inset-left, 0px);
+    inset: var(--task-safe-top) var(--task-safe-right) var(--task-safe-bottom) var(--task-safe-left);
+    container: farm-task / size;
+}
+
+body .hg .hg-task-scrim {
+    inset: calc(-1 * var(--task-safe-top)) calc(-1 * var(--task-safe-right))
+        calc(-1 * var(--task-safe-bottom)) calc(-1 * var(--task-safe-left));
+}
+
+body .hg .hg-task-panel {
+    --task-row-height: 103px;
+    --task-thumb: 91px;
+    --task-cover-top: 69px;
+    --task-gap: 5px;
+    --task-progress-height: 28px;
+    --task-check-gutter: 31px;
+    top: 56.7%;
+    left: calc(50% - 9px);
+    width: min(284px, 78vw, calc(100% - 24px));
+    padding: var(--task-cover-top) 15px 19px;
+    max-height: min(calc(98dvh - 20px), calc(100% - 46px));
+    isolation: isolate;
+    overflow: visible;
+    border-image: url("ui/task-panel-frame.webp") 122 110 62 110 fill / 68px 60px 30px 60px / 0 stretch;
+}
+
+body .hg .hg-task-title {
+    position: absolute;
+    inset-block-start: -17px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: center;
+    width: min(194px, calc(100% - 84px));
+    height: 68px;
+    margin: 0;
+    padding: 5px 14px 9px;
+    background: url("ui/farm-tasks/v42/heading.webp") center / contain no-repeat;
+    font-size: clamp(20px, 7.2vw, 29px);
+    line-height: 1.05;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+body .hg[dir="rtl"] .hg-task-title { transform: translateX(50%); }
+body .hg-task:not([lang="en"]) .hg-task-title { font-size: 21px; }
+
+body .hg .hg-task-close {
+    z-index: 2;
+    inset-inline-end: 6px;
+    top: -17px;
+    width: 45px;
+    height: 51px;
+    background-image: url("ui/farm-tasks/v42/close.webp");
+}
+
+body .hg .hg-row {
+    position: relative;
+    min-height: var(--task-row-height);
+    margin: 0;
+    padding: 4px 8px 4px 6px;
+    background: transparent;
+    border-image: url("ui/task-row-card.webp") 40 fill / 18px / 0 stretch;
+    gap: 12px;
+}
+
+body .hg .hg-row + .hg-row { margin-block-start: var(--task-gap); }
+
+body .hg .hg-thumb {
+    position: relative;
+    flex-basis: var(--task-thumb);
+    width: var(--task-thumb);
+    height: calc(var(--task-row-height) - 12px);
+}
+
+body .hg .hg-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 1px auto 1px auto;
+    inset-inline-start: calc(100% + 1px);
+    width: 7px;
+    background: url("ui/farm-tasks/v42/row-divider.webp") center / 100% 100% no-repeat;
+}
+
+body .hg .hg-row-body { min-width: 0; transform: translateY(-1px); }
+
+body .hg .hg-row-label {
+    padding-inline: 3px 27px;
+    color: #fff2d0;
+    font-size: clamp(15px, 5.1vw, 21px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+body .hg .hg-row-value {
+    margin-block: 3px 2px;
+    padding-inline: 3px var(--task-check-gutter);
+    color: #fff2d0;
+    overflow-wrap: anywhere;
+    font-size: clamp(14px, 4.6vw, 19px);
+    line-height: 1.12;
+}
+
+body .hg .hg-bar {
+    height: var(--task-progress-height);
+}
+
+body .hg .hg-check {
+    position: absolute;
+    inset-block-start: 13px;
+    inset-inline-end: 4px;
+    width: 36px;
+    height: 41px;
+}
+
+body .hg .hg-check[hidden] { display: block; visibility: hidden; }
+
+body .hg .hg-bar i {
+    display: grid;
+    place-items: center;
+    padding-block-end: 2px;
+    color: #183711;
+    overflow: hidden;
+    font: 800 13px/1 system-ui, sans-serif;
+}
+
+body .hg .hg-token {
+    position: relative;
+    min-height: 71px;
+    margin: 10px 0 0;
+    padding-block-start: 8px;
+    gap: 8px;
+}
+
+body .hg .hg-token::before {
+    content: "";
+    position: absolute;
+    inset: 0 5px auto;
+    height: 8px;
+    background: url("ui/farm-tasks/v42/reward-divider.webp") center / 100% 100% no-repeat;
+}
+
+body .hg .hg-token-img { flex: 0 0 61px; width: 61px; height: 64px; }
+body .hg .hg-token-details {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 166px;
+}
+body .hg .hg-token-text { display: block; font-size: clamp(17px, 5.9vw, 23px); line-height: 1.12; }
+body .hg .hg-token-balance { display: block; color: #f0e7ca; font-size: 12px; line-height: 1.17; }
+body .hg .hg-task-feedback { display: flex; align-items: center; gap: 4px; }
+body .hg .hg-task-status { min-width: 0; min-height: 0; margin: 0; font-size: 11px; line-height: 1.18; text-align: start; }
+body .hg .hg-task-feedback-icon { flex: 0 0 20px; height: 20px; background: center / contain no-repeat; }
+
+body .hg .hg-task-cta {
+    width: min(238px, 100%);
+    min-height: 67px;
+    margin: 0 auto;
+    padding: 5px 12px 9px;
+    color: #173718;
+    font-size: clamp(17px, 6vw, 25px);
+    line-height: 1.12;
+    background: url("ui/farm-tasks/v42/claim-ready.webp") center / contain no-repeat;
+}
+
+body .hg .hg-task-cta[disabled] {
+    filter: none;
+    color: #a7cebd;
+    background-image: url("ui/farm-tasks/v42/claim-disabled.webp");
+}
+
+/* Use the approved tall portrait anchors. Compact screens keep their
+   separate layout for localized labels and the touch controls. */
+@media (min-width: 360px) and (min-height: 720px) and (max-aspect-ratio: 13/20) {
+    body .hg .hg-task-panel { top: calc(56.45% + 2px); }
+    body .hg .hg-task-close { inset-inline-end: 10px; }
+    body .hg .hg-bar { transform: translateY(3px); }
+    body .hg .hg-token { justify-content: flex-start; padding-inline: 41px 5px; gap: 5px; }
+    body .hg .hg-token-img { flex-basis: 64px; width: 64px; height: 67px; transform: translateY(3px); }
+    body .hg .hg-token::before { inset-inline: 8px; }
+    body .hg .hg-token-details { gap: 1px; padding-block-start: 9px; transform: translateY(8px); }
+    body .hg .hg-task-cta { width: min(242px, 100%); margin-block-start: 4px; }
+}
+
+@media (max-width: 359px) {
+    body .hg .hg-task-panel {
+        --task-row-height: 89px;
+        --task-thumb: 66px;
+        --task-cover-top: 64px;
+        --task-progress-height: 23px;
+        top: 52%;
+        width: min(267px, 83vw, calc(100% - 24px));
+        padding-inline: 12px;
+    }
+    body .hg .hg-task-title { height: 59px; inset-block-start: -6px; }
+    body .hg-task:not([lang="en"]) .hg-task-title { font-size: 19px; }
+    body .hg .hg-task-close { top: -8px; }
+    body .hg .hg-task-cta { min-height: 53px; }
+}
+
+@media (max-height: 560px) {
+    body .hg .hg-task-panel {
+        --task-row-height: 67px;
+        --task-check-gutter: 25px;
+        --task-thumb: 58px;
+        --task-cover-top: 57px;
+        --task-progress-height: 20px;
+        left: 50%;
+        top: 50%;
+        width: min(284px, 85vw, calc(100% - 16px));
+        padding: var(--task-cover-top) 14px 12px;
+        max-height: calc(100% - 16px);
+        overflow: auto;
+    }
+    body .hg .hg-task-title { height: 52px; inset-block-start: 0; font-size: clamp(17px, 5vw, 24px); }
+    body .hg-task:not([lang="en"]) .hg-task-title { font-size: 17px; }
+    body .hg .hg-task-close { top: 1px; height: 45px; }
+    body .hg .hg-row-label { font-size: 16px; }
+    body .hg .hg-row-value { font-size: 14px; margin-block: 2px; }
+    body .hg .hg-check { width: 29px; height: 33px; inset-block-start: 5px; }
+    body .hg .hg-token { min-height: 55px; margin-block-start: 6px; }
+    body .hg .hg-token-img { flex-basis: 39px; width: 39px; height: 45px; }
+    body .hg .hg-token-text { font-size: 17px; }
+    body .hg .hg-task-cta { min-height: 46px; font-size: 19px; }
+}
+
+/* Both tasks and the reward fit above the edge in shallow landscape viewports. */
+@container farm-task (min-width: 430px) and (max-height: 430px) {
+    body .hg .hg-task-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        width: min(460px, 90vw, calc(100% - 16px));
+        gap: 6px 8px;
+        --task-thumb: 48px;
+        --task-row-height: 78px;
+        --task-check-gutter: 19px;
+    }
+    body .hg .hg-row { gap: 8px; }
+    body .hg .hg-row + .hg-row { margin-block-start: 0; }
+    body .hg .hg-row-label { padding-inline-end: 19px; }
+    body .hg .hg-check { width: 21px; height: 26px; inset-inline-end: 3px; }
+    body .hg .hg-token { margin: 0; }
+    body .hg .hg-task-cta { width: 100%; }
+}
+
+
+/* Size the panel from the usable area, including an inset change while open. */
+@container farm-task (max-width: 310px) and (max-height: 470px) {
+    body .hg .hg-task-panel {
+        --task-row-height: 76px;
+        --task-thumb: 56px;
+        --task-cover-top: 53px;
+        --task-progress-height: 20px;
+        --task-check-gutter: 25px;
+        top: 50%;
+        left: 50%;
+        max-height: calc(100% - 12px);
+        padding-block-end: 12px;
+        overflow: auto;
+    }
+    body .hg .hg-task-title { inset-block-start: 0; height: 46px; }
+    body .hg .hg-task-close { top: 1px; height: 45px; }
+    body .hg .hg-row-label { font-size: 15px; }
+    body .hg .hg-row-value { font-size: 14px; }
+    body .hg .hg-check { width: 29px; height: 34px; inset-block-start: 7px; }
+    body .hg .hg-token { min-height: 58px; margin-block-start: 8px; }
+    body .hg .hg-token-img { flex-basis: 49px; width: 49px; height: 54px; }
+    body .hg .hg-task-cta { min-height: 47px; }
+}
+
+@container farm-task (min-width: 430px) and (max-height: 225px) {
+    body .hg .hg-task-panel {
+        --task-row-height: 58px;
+        --task-thumb: 42px;
+        --task-cover-top: 47px;
+        --task-progress-height: 16px;
+        max-height: calc(100% - 2px);
+        padding-block-end: 4px;
+        row-gap: 2px;
+    }
+    body .hg .hg-task-title { height: 45px; }
+    body .hg .hg-task-close { height: 44px; }
+    body .hg .hg-row { padding-block: 3px; }
+    body .hg .hg-row-body { transform: none; }
+    body .hg .hg-row-label { font-size: 14px; }
+    body .hg .hg-row-value { font-size: 12px; margin-block: 1px; }
+    body .hg .hg-bar i { font-size: 11px; }
+    body .hg .hg-token { min-height: 44px; padding-block-start: 4px; gap: 5px; }
+    body .hg .hg-token::before { height: 4px; }
+    body .hg .hg-token-img { flex-basis: 34px; width: 34px; height: 38px; }
+    body .hg .hg-token-details { gap: 1px; max-width: none; }
+    body .hg .hg-token-text { font-size: 14px; }
+    body .hg .hg-token-balance, body .hg .hg-task-status { font-size: 10px; }
+    body .hg .hg-task-cta { min-height: 44px; font-size: 17px; }
+}
+
+/* Keep both tasks, the reward detail, and the original 44 px CTA in the usable height. */
+@container farm-task (min-width: 430px) and (max-height: 163px) {
+    body .hg .hg-task-panel {
+        --task-progress-height: 14px;
+        width: min(532px, calc(100% - 12px));
+        max-height: calc(100% - 4px);
+        grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(140px, .94fr);
+        grid-template-rows: auto minmax(44px, auto);
+        padding: 45px 9px 4px;
+        gap: 2px 7px;
+    }
+    body .hg .hg-task-title { width: min(166px, calc(100% - 296px)); height: 44px; padding: 2px 8px 5px; font-size: 18px; }
+    body .hg-task:not([lang="en"]) .hg-task-title { font-size: 16px; }
+    body .hg .hg-task-close { top: 0; inset-inline-end: 7px; }
+    body .hg .hg-row {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        display: grid;
+        grid-template-columns: 29px minmax(0, 1fr);
+        grid-template-rows: auto auto 14px;
+        align-items: center;
+        align-self: stretch;
+        min-height: 0;
+        padding: 3px 6px;
+        gap: 1px 4px;
+    }
+    body .hg .hg-row + .hg-row { grid-column: 2; }
+    body .hg .hg-row-body, body .hg .hg-token, body .hg .hg-token-details { display: contents; }
+    body .hg .hg-thumb { grid-column: 1; grid-row: 1 / span 2; width: 29px; height: 31px; }
+    body .hg .hg-thumb::after { display: none; }
+    body .hg .hg-row-label { grid-column: 2; grid-row: 1; padding: 0; font-size: 12px; }
+    body .hg .hg-row-value { grid-column: 2; grid-row: 2; margin: 0; padding: 0; font-size: 11px; }
+    body .hg .hg-bar { grid-column: 1 / -1; grid-row: 3; transform: none; }
+    body .hg .hg-bar i { font-size: 10px; }
+    body .hg .hg-check {
+        inset-block-start: 3px;
+        inset-inline-start: 3px;
+        inset-inline-end: auto;
+        width: 14px;
+        height: 16px;
+    }
+    body .hg .hg-token::before { display: none; }
+    body .hg .hg-token-img { position: absolute; inset-inline-start: 9px; top: 6px; width: 29px; height: 32px; }
+    body .hg .hg-token-text, body .hg .hg-token-balance {
+        position: absolute;
+        inset-inline-start: 43px;
+        max-width: 101px;
+        overflow-wrap: anywhere;
+    }
+    body .hg .hg-token-text { top: 7px; font-size: 13px; }
+    body .hg .hg-token-balance { top: 22px; font-size: 10px; line-height: 1.05; }
+    body .hg .hg-task-feedback { grid-column: 3; grid-row: 1; min-width: 0; align-self: end; }
+    body .hg .hg-task-feedback-icon { flex-basis: 15px; height: 15px; }
+    body .hg .hg-task-status { font-size: 10px; line-height: 1.12; }
+    body .hg .hg-task-cta {
+        grid-column: 3;
+        grid-row: 2;
+        width: 100%;
+        min-height: 44px;
+        padding: 3px 8px 6px;
+        font-size: 15px;
+    }
+}
+
+/* A device-date message can be longer than both ordinary task outcomes. */
+@container farm-task (min-width: 430px) and (max-height: 163px) {
+    body .hg .hg-task-panel[data-status="clock"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(164px, 1.1fr);
+    }
+}
+
+/* Progress, CTA and balance already convey the normal states. Keep the live
+   announcement in the accessibility tree without letting its length move the art. */
+body .hg .hg-task-panel:is([data-status="inProgress"], [data-status="available"], [data-status="granted"], [data-status="claimed"]) .hg-task-feedback {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+@container farm-task (min-width: 430px) and (max-height: 163px) {
+    body .hg .hg-task-panel:is([data-status="inProgress"], [data-status="available"], [data-status="granted"], [data-status="claimed"]) {
+        grid-template-rows: 14px minmax(44px, auto);
+    }
+}
+
+@container farm-task (max-height: 225px) {
+    body .hg .hg-task-panel { border-image-width: 48.8px 44px 24.8px; }
+    body .hg .hg-task-cta {
+        background: url("ui/operations/v130/claim-ready.webp") center / contain no-repeat;
+    }
+    body .hg .hg-task-cta[disabled] {
+        background-image: url("ui/operations/v130/claim-disabled.webp");
+    }
+}

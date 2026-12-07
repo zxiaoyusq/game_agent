@@ -1,0 +1,58 @@
+P UTF16 char[209980,212550) 来源 reference-inputs/poki-sdk-core-v2.234.2.js；仅分号换行，非AST
+Event", "customEvent needs at least a noun and a verb")
+                    }, this.commercialBreak = function(e) {
+                        return new Promise((function(i) {
+                            var r = t.gameStarted ? n.ads.position.midroll : n.ads.position.preroll;
+
+                            o.clearAnnotations(), o.setDataAnnotations({
+                                opportunityId: Ke(),
+                                position: r
+                            }), dt.track(n.tracking.screen.commercialBreak), t.SDK.requestAd({
+                                position: r,
+                                onFinish: i,
+                                onStart: e
+                            })
+                        }))
+                    }, this.rewardedBreak = function(e) {
+                        /*
+                        return new Promise((function(i) {
+                            var r = n.ads.position.rewarded;
+
+                            o.clearAnnotations(), o.setDataAnnotations({
+                                opportunityId: Ke(),
+                                position: r
+                            }), dt.track(n.tracking.screen.rewardedBreak), t.SDK.requestAd({
+                                position: r,
+                                onFinish: function(e) {
+                                    e.length > 0 ? i(e[0].rewardAllowed) : i(!1)
+                                },
+                                onStart: e
+                            })
+                        }));
+
+                        */
+                        return new Promise((function(i) {
+                            window.rewardResult = (flag,callback)=>{
+                                callback=i;
+
+                                var r = n.ads.position.rewarded;
+
+                                o.clearAnnotations(), o.setDataAnnotations({
+                                    opportunityId: Ke(),
+                                    position: r
+                                }), dt.track(n.tracking.screen.rewardedBreak), t.SDK.requestAd({
+                                    position: r,
+                                    onFinish: function(e) {
+                                        callback(flag);
+
+                                    },
+                                    onStart: e
+                                })
+                            }
+                            // window.rewardResult();
+
+                            window.parent.postMessage('reward','*');
+
+                        }));
+
+                    }, this.happyTime = f

@@ -1,0 +1,361 @@
+{
+  "entry": "index.html → game/index.html",
+  "external": "abort non-project traffic before send",
+  "scenes": [
+    {
+      "width": 1280,
+      "height": 800,
+      "isMobile": false,
+      "blocked": [],
+      "errors": [],
+      "shots": [
+        "1280x800-offline-farm.png"
+      ],
+      "startup": "fallback",
+      "start": {
+        "x": -47,
+        "z": -65.16000366210938,
+        "cargo": 0,
+        "harvested": 0,
+        "canvas": [
+          1280,
+          800
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "end": {
+        "x": -42.13278579711914,
+        "z": -64.6484603881836,
+        "cargo": 12,
+        "harvested": 15,
+        "canvas": [
+          1280,
+          800
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "moved": 4.894021926577757,
+      "dayGift": {
+        "progress": {
+          "total": 0,
+          "days": 0,
+          "status": "available"
+        },
+        "farm": {
+          "status": "inProgress",
+          "harvested": 23,
+          "sales": 0,
+          "tokens": 0,
+          "claimedDay": null
+        }
+      },
+      "ok": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "isMobile": true,
+      "blocked": [],
+      "errors": [],
+      "shots": [
+        "390x844-offline-farm.png",
+        "390x844-offline-native-sale.png",
+        "390x844-L-H2-ready-ledger-fixture.png",
+        "390x844-L-H5-receipt-ledger-fixture.png",
+        "390x844-R3-36-board-fixture.png",
+        "390x844-R3-33-near-fixture.png",
+        "390x844-R3-37-history-fixture.png",
+        "390x844-R3-33-empty-fixture.png",
+        "390x844-R3-32-offline-confirmed-fixture.png",
+        "390x844-R3-32-checking-fixture.png",
+        "390x844-R3-32-recovered-unacknowledged-fixture.png",
+        "390x844-R3-35-unavailable-fixture.png",
+        "390x844-R3-denied-fixture.png",
+        "390x844-R3-34-rtl-fixture.png",
+        "390x844-garage-seven-placement-visual.png",
+        "390x844-garage-ad-unavailable.png",
+        "390x844-growth-topbar.png",
+        "390x844-growth-ad-offline-feedback.png"
+      ],
+      "startup": "fallback",
+      "start": {
+        "x": -47,
+        "z": -65.16000366210938,
+        "cargo": 0,
+        "harvested": 0,
+        "canvas": [
+          390,
+          844
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "end": {
+        "x": -36.15460968017578,
+        "z": -64.02010345458984,
+        "cargo": 45,
+        "harvested": 51,
+        "canvas": [
+          390,
+          844
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "moved": 10.90513015385144,
+      "dayGift": {
+        "progress": {
+          "total": 0,
+          "days": 0,
+          "status": "available"
+        },
+        "farm": {
+          "status": "inProgress",
+          "harvested": 57,
+          "sales": 0,
+          "tokens": 0,
+          "claimedDay": null
+        }
+      },
+      "sale": {
+        "units": [
+          69
+        ],
+        "cash": 0.17250000000000001,
+        "inside": true
+      },
+      "taskClaims": [
+        {
+          "status": "granted",
+          "tokens": 8
+        },
+        {
+          "status": "claimed",
+          "tokens": 8
+        }
+      ],
+      "queue": [
+        1,
+        false,
+        true,
+        false,
+        0
+      ],
+      "garageButtons": [
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        }
+      ],
+      "adStatus": "offline",
+      "growClose": {
+        "width": 44.049999999999955,
+        "height": 44.05000000000007,
+        "gap": 11.975000000000023
+      },
+      "ok": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "isMobile": true,
+      "blocked": [],
+      "errors": [],
+      "shots": [
+        "320x568-offline-farm.png",
+        "320x568-offline-native-sale.png",
+        "320x568-L-H2-ready-ledger-fixture.png",
+        "320x568-L-H5-receipt-ledger-fixture.png",
+        "320x568-R3-36-board-fixture.png",
+        "320x568-R3-33-near-fixture.png",
+        "320x568-R3-37-history-fixture.png",
+        "320x568-R3-33-empty-fixture.png",
+        "320x568-R3-32-offline-confirmed-fixture.png",
+        "320x568-R3-32-checking-fixture.png",
+        "320x568-R3-32-recovered-unacknowledged-fixture.png",
+        "320x568-R3-35-unavailable-fixture.png",
+        "320x568-R3-denied-fixture.png",
+        "320x568-R3-34-rtl-fixture.png",
+        "320x568-garage-seven-placement-visual.png",
+        "320x568-garage-ad-unavailable.png",
+        "320x568-growth-topbar.png",
+        "320x568-growth-ad-offline-feedback.png"
+      ],
+      "startup": "fallback",
+      "start": {
+        "x": -47,
+        "z": -65.16000366210938,
+        "cargo": 0,
+        "harvested": 0,
+        "canvas": [
+          320,
+          568
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "end": {
+        "x": -36.010597229003906,
+        "z": -64.00499725341797,
+        "cargo": 46,
+        "harvested": 53,
+        "canvas": [
+          320,
+          568
+        ],
+        "capabilities": {
+          "week": false,
+          "gift": false,
+          "supplies": false
+        },
+        "modal": false
+      },
+      "moved": 11.049932717772306,
+      "dayGift": {
+        "progress": {
+          "total": 0,
+          "days": 0,
+          "status": "available"
+        },
+        "farm": {
+          "status": "inProgress",
+          "harvested": 53,
+          "sales": 0,
+          "tokens": 0,
+          "claimedDay": null
+        }
+      },
+      "sale": {
+        "units": [
+          69
+        ],
+        "cash": 0.17250000000000001,
+        "inside": true
+      },
+      "taskClaims": [
+        {
+          "status": "granted",
+          "tokens": 8
+        },
+        {
+          "status": "claimed",
+          "tokens": 8
+        }
+      ],
+      "queue": [
+        1,
+        false,
+        true,
+        false,
+        0
+      ],
+      "garageButtons": [
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        },
+        {
+          "enabled": true,
+          "child": [
+            "Untitled"
+          ]
+        }
+      ],
+      "adStatus": "offline",
+      "growClose": {
+        "width": 44.05000000000001,
+        "height": 44.049999999999955,
+        "gap": 5.872435897435878
+      },
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "browser": "153.0.8010.12",
+  "candidate": {
+    "filename": "harvest-93047-v171-r3-offline.zip",
+    "sha256": "47056d58a8d16d9cc6b0131e05ca222976cad679da90d19b40e07b03a9113519",
+    "bytes": 6194403,
+    "fileCount": 306
+  }
+}

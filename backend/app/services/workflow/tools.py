@@ -12,11 +12,10 @@ from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool, tool
 from langgraph.errors import GraphBubbleUp
 
-from app.services.workflow.codex_model import stop_process
 from app.services.workflow.skill_inputs import read_frozen_skill
 from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge, successful_file_result
 from app.services.workflow.workspace import checked_child, normalize_reference, snapshot, source_fingerprint
-from app.services.workflow.production_tools import create_production_tools, validation_environment
+from app.services.workflow.production_tools import create_production_tools, execute_web_command
 from app.services.workflow.model_runtime import safe_error
 
 
@@ -28,8 +27,8 @@ def create_tool_guard(workspace: Path, emit: Callable[[str, str, dict], None]):
     越过下一次写入。不同参考资料读取仍可并行。
     """
     file_io_lock = asyncio.Lock()
-    file_io_tools = {"read_file", "write_file", "edit_file", "ls", "glob", "grep", "inspect_assets", "run_validation",
-                     "prepare_web_runtime", "generate_art_image", "process_art_image", "extract_reference_asset"}
+    file_io_tools = {"probe_import_gameplay", "inspect_import_runtime", "preview_imported_art", "prepare_project_environment", "prepare_import_browser", "validate_imported_project", "get_project_changes", "read_file", "write_file", "edit_file", "ls", "glob", "grep", "inspect_assets", "run_validation",
+                     "prepare_web_runtime", "generate_art_image", "process_art_image", "replace_imported_texture", "extract_reference_asset"}
 
     async def call_and_record(request, handler):
         result = await handler(request)
@@ -149,11 +148,15 @@ def create_workflow_tools(
         """清点真实图像、音频、字体、模型、动画和配置。程序化视觉可传设计或生成文件 paths，返回路径、字节数、SHA256。"""
         suffixes = ASSET_SUFFIXES | {".json"}
         candidates = [checked_child(workspace, path) for path in paths] if paths is not None else workspace.rglob("*")
+        # 导入包本身可以沿用 build/、dist/ 作为真实素材路径；显式点选仍需取得原图哈希。
+        excluded = {"node_modules", ".git", ".game-agent"}
+        if paths is None or not run.get("source_import"):
+            excluded.update({"dist", "build"})
         inventory = [{"path": path.relative_to(workspace).as_posix(), "size": path.stat().st_size,
                       "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
                      for path in candidates if path.is_file() and not path.is_symlink()
                      and (paths is not None or path.suffix.lower() in suffixes)
-                     and not {"node_modules", ".git", "dist", "build"}.intersection(path.relative_to(workspace).parts)]
+                     and not excluded.intersection(path.relative_to(workspace).parts)]
         emit("assets_inspected", "已核验当前项目实际资源文件", {"count": len(inventory), "assets": inventory})
         return json.dumps(inventory, ensure_ascii=False)
 
@@ -182,6 +185,8 @@ def create_workflow_tools(
     @tool
     async def run_validation(command: str, timeout_seconds: int = 180) -> str:
         """在当前游戏工作区运行真实验证。仅允许 npm run build/test/check、npm test、node --test、node scripts/ 下脚本；禁止 shell 拼接。"""
+        if run.get("source_import"):
+            raise ValueError("导入工程请使用隔离工具 validate_imported_project")
         args = shlex.split(command)
         allowed = (args[:2] == ["npm", "test"] and len(args) == 2) or (args[:2] == ["npm", "run"] and len(args) == 3 and args[2] in {"build", "test", "check"})
         allowed = allowed or (len(args) >= 2 and args[0] == "node" and (args[1] == "--test" or args[1].startswith("scripts/")))
@@ -190,27 +195,33 @@ def create_workflow_tools(
         emit("validation_started", "开始执行真实项目验证", {"command": command})
         before_validation = snapshot(workspace)
         source_before = source_fingerprint(workspace)
-        process = await asyncio.create_subprocess_exec(*args, cwd=workspace, env=validation_environment(), stdout=asyncio.subprocess.PIPE,
-                                                      stderr=asyncio.subprocess.STDOUT, start_new_session=True)
-        try:
-            output, _ = await asyncio.wait_for(process.communicate(), min(max(timeout_seconds, 1), 300))
-        finally:
-            await stop_process(process)
+        result = await execute_web_command(workspace, run, args, min(max(timeout_seconds, 1), 300))
         after_validation = snapshot(workspace)
-        result = {"command": command, "exit_code": process.returncode, "output": output.decode(errors="replace")[-40000:],
-                  "attempt": load_run().get("attempt", 1), "source_before": source_before,
-                  "source_after": source_fingerprint(workspace),
-                  "changed_paths": [name for name, digest in after_validation.items() if before_validation.get(name) != digest]}
+        result.update(command=command, attempt=load_run().get("attempt", 1), source_before=source_before,
+                      source_after=source_fingerprint(workspace),
+                      changed_paths=[name for name, digest in after_validation.items() if before_validation.get(name) != digest])
         if (workspace / "dist/index.html").is_file():
             from app.services.workflow.publishing import build_manifest
             try:
                 result["build_sha256"] = build_manifest(workspace)["sha256"]
             except (ValueError, OSError) as error:
                 result["build_error"] = str(error)
-        emit("validation_completed", "真实验证完成" if process.returncode == 0 else "真实验证失败", result)
+        emit("validation_completed", "真实验证完成" if result["exit_code"] == 0 else "真实验证失败", result)
         return json.dumps(result, ensure_ascii=False)
 
     from app.services.workflow.reference_tools import create_reference_tools
     from app.services.workflow.human_input import create_user_input_tool
-    return [create_user_input_tool(run, emit), read_reference, read_skill, read_skill_resource, read_game_knowledge, inspect_assets, save_skill, run_validation,
-            *create_reference_tools(root, workspace, emit), *create_production_tools(workspace, run, emit)]
+    from app.services.workflow.import_tools import create_import_tools
+    import_tools = create_import_tools(root, workspace, run, emit) if run.get("source_import") else []
+    reads = [create_user_input_tool(run, emit), read_reference, read_skill, read_skill_resource, read_game_knowledge, inspect_assets]
+    if run.get("runtime_only"):
+        return [*import_tools, *reads]
+    skill_writes = [] if run.get("execution_mode") == "standalone" else [save_skill]
+    production = create_production_tools(workspace, run, emit)
+    validators = [run_validation]
+    if run.get("source_import"):
+        # 导入工程走自身运行时。避免让模型误用新建 Web 工程的构建工具。
+        validators = []
+        production = [tool for tool in production if tool.name != "prepare_web_runtime"]
+    return [*import_tools, *reads, *skill_writes, *validators,
+            *create_reference_tools(root, workspace, emit), *production]

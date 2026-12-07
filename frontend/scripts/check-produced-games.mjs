@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.APP_URL || 'http://127.0.0.1:24681'
 const evidence = path.resolve(import.meta.dirname, '../../docs/produced-games')
 await fs.mkdir(evidence, { recursive: true })
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } })
 const page = await context.newPage()
 const errors = []

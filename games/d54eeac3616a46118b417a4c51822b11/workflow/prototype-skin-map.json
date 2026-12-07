@@ -1,0 +1,30 @@
+{
+  "phase": "prototype",
+  "runtimeReplaced": 0,
+  "source": {
+    "manifest": "reskin_inputs/input-manifest.json",
+    "inventory": "reskin_inputs/original_art/art-baseline.json",
+    "inventorySha256": "125318502c56b2db27f9c4e5529876def710b58d8accf35ffd15d02f3aa90508",
+    "csv": "reskin_inputs/original_art/art-index.csv",
+    "batches": "workflow/prototype-batches.csv",
+    "styleOnly": "reskin_inputs/style/india-africa-loading-reference.webp",
+    "unityVersionFromInput": "6000.0.59f2",
+    "dataCarrier": "game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb"
+  },
+  "mappingRules": {
+    "nativeKey": "实际 serialized file identity + Texture2D pathId 的十进制字符串；本导出用 container::pathId，回写时再确认 UnityWebData 成员及 CAB/serialized 文件身份",
+    "spriteKey": "container::Sprite pathId；通过 texture PPtr 关联；file_id=0 用同容器，非零从 externals 解析；null 不猜测；单独查 spriteAtlas、alphaTexture 和实际材质/帧引用",
+    "counting": "逐行登记 Sprite 覆盖，底层写位按父 Texture ID 去重；不同 ID 即使 PNG 哈希一致也保留各自运行身份；同底图多个 Sprite 各记录 region/source/generated/candidate/status，但只提交一次底图",
+    "metadataInvariant": ["rect", "textureRect", "textureRectOffset", "atlasRectOffset", "pivot", "offset", "border", "pixelsToUnits", "packingFlags", "RGBA/alpha semantic", "material and animation references"],
+    "rowOutputFields": ["batch", "assetId", "spriteOrFrameId", "textureId", "atlasPage", "runtimeUseEvidence", "referencePath", "referenceSha256", "generationReceipt", "generatedPath", "generatedSha256", "integrationTarget", "afterByteSha256", "status", "reason"],
+    "unresolved": "未能证实用途或功能项挂起查证，不按文件名永久排除；未生成、已生成但未接入、已接入未验及已验通过为不同状态。"
+  },
+  "calibration": [
+    {"batch": "B00", "textureId": null, "spriteOrFrameId": null, "assetId": "game/logo.png", "referencePath": "game/logo.png", "referenceSha256": "93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0", "targetSize": [800, 800], "status": "planned-not-generated", "integrationTarget": "game/logo.png；VP8 WebP + 同原 ALPH；原扩展名不变"},
+    {"batch": "B03", "textureId": "sharedassets0.assets::41", "spriteOrFrameId": "sharedassets0.assets::116", "referencePath": "reskin_inputs/original_art/textures/sharedassets0_assets/41_game_backgound_zone_1.png", "referenceSha256": "54afb239e6b6df88a901861323ab42ad58e21dc8490dc97d03278a299c31b726", "targetSize": [576, 1024], "status": "planned-writeback-blocked", "usage": "保持庭院背景地平线、投影、前景空地及可装修叠层"},
+    {"batch": "B06", "textureId": "sharedassets1.assets::42", "spriteOrFrameId": "sharedassets1.assets::209", "referencePath": "reskin_inputs/original_art/textures/sharedassets1_assets/42_dialogs_0_1.png", "referenceSha256": "f2aa7a6d507388fa1ac1192dc3bea89f43b4653cba070781e45ba2c22dc5c184", "targetSize": [512, 256], "status": "planned-writeback-blocked", "usage": "第一章打开时的钥匙、书、旧居相片；可作为明确可见的原生首验图"},
+    {"batch": "B01", "textureId": "sharedassets0.assets::5", "spriteOrFrameId": "sharedassets0.assets::81", "referencePath": "reskin_inputs/original_art/sprites/sharedassets0_assets/81_game_character_main_full.png", "referenceSha256": "c449650807a75460bf6c45fc36b4ea3ca278a294185139133559f04461501795", "targetSize": [1024, 1024], "status": "planned-writeback-blocked", "usage": "原版全身角色；原 Sprite 302×1018 仅为生成语义参考，需按实际 rect 在纹理页复位"},
+    {"batch": "B05", "textureId": "sharedassets1.assets::147", "spriteOrFrameId": "sharedassets1.assets::307", "referencePath": "reskin_inputs/original_art/sprites/sharedassets1_assets/307_game_kettle_1.png", "referenceSha256": "6c46081f57d020fef0f189b21c601df18988d41aecebff0666982c2500a652eb", "targetSize": [256, 256], "status": "planned-writeback-blocked", "usage": "第一步教程所见浅色茶壶造型；禁止和下一阶红色茶壶混淆"},
+    {"batch": "B07", "textureId": "sharedassets1.assets::140", "spriteOrFrameId": null, "referencePath": "reskin_inputs/original_art/textures/sharedassets1_assets/140_particle_ceramics.png", "referenceSha256": "e806855f79e4a6ee3546011899ee8ba5b14370557ebe19549790f245feb3d680", "targetSize": [256, 256], "status": "frame-and-material-link-unverified", "usage": "九块陶片视觉排布已确认；行列、有效帧索引/UV、alpha blend 与实际发射节点仍待证实"}
+  ]
+}

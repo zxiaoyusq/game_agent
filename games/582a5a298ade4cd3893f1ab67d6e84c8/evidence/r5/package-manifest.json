@@ -1,0 +1,280 @@
+{
+  "scope": "独立R5分析；清单不自包含；不分发完整JS/原纹理/GB/历史ZIP；完整源自检需上游输入",
+  "files": [
+    {
+      "path": "R5_changes_and_checks.md",
+      "size": 3444,
+      "sha256": "5b365a7f5301f2c9adf4cf11336e4ce042389b87493b684af801e751cbb992d3"
+    },
+    {
+      "path": "R5_unknowns-ledger.md",
+      "size": 3902,
+      "sha256": "e2b28cb76314c7e33dfedece2738e68507a317e43eed422be7de3b5cab9ea1ce"
+    },
+    {
+      "path": "README_R5_ANALYSIS.md",
+      "size": 2913,
+      "sha256": "a7ab63a46826643a42bd1167faf04174e4acebcad5c061feb683da1c11bf2715"
+    },
+    {
+      "path": "evidence/r3/user-final.txt",
+      "size": 9422,
+      "sha256": "ffc985fb2a88fe9144503ee057e2175243c506e480f405fb045fe2bbe0e82986"
+    },
+    {
+      "path": "evidence/r5/ad-double-up.txt",
+      "size": 1103,
+      "sha256": "b9ce663792377bc5c52c0934c4cc96d546647b6bec7f39c0e590d2d0241596d1"
+    },
+    {
+      "path": "evidence/r5/ad-free-shop.txt",
+      "size": 901,
+      "sha256": "1ba5c04c65046bd8b756d7f0bcba8ab25168a5da11f440e93c3baec2c034e9e1"
+    },
+    {
+      "path": "evidence/r5/ad-free-stuff.txt",
+      "size": 2308,
+      "sha256": "04b61ebef62dc80ccdd22f42713b16e4eb8b01cd38b38ffd34231f90d16a75c7"
+    },
+    {
+      "path": "evidence/r5/ad-save-me.txt",
+      "size": 1507,
+      "sha256": "185e86c1f9decf0dcc2a90625deb2aea8a72bad42d043e50f88b818a0058c275"
+    },
+    {
+      "path": "evidence/r5/analysis-validation.json",
+      "size": 1284,
+      "sha256": "e6d39e70a236438d84998115289328ae4f6e6453442a2afd28947447a62509ac"
+    },
+    {
+      "path": "evidence/r5/app-visibility.txt",
+      "size": 2247,
+      "sha256": "5210e2beb5968ff4f588ff83dc4510c760a9afd949a5a7e1efbc71250c146cef"
+    },
+    {
+      "path": "evidence/r5/baseline.json",
+      "size": 31516,
+      "sha256": "519c39fd38c3ab4547b58ce73cf5e9ce8f185bec5a05f1caa1f2bac3fd939ddd"
+    },
+    {
+      "path": "evidence/r5/business-callers.json",
+      "size": 10566,
+      "sha256": "a0fc33101babac9ca566088ff7a3e489d7a0ab8841d2f03ced82f1452e4d77fb"
+    },
+    {
+      "path": "evidence/r5/button-break.txt",
+      "size": 751,
+      "sha256": "3a36be45003ead2d72e5a53d3715a10432dd7b7535326a7c5c3847c7174f5d36"
+    },
+    {
+      "path": "evidence/r5/closed-owner-findings.json",
+      "size": 1914,
+      "sha256": "07a6a3d45ac8defc97cba4aaa8f3014200492cc734f71b6f827effccd47017ce"
+    },
+    {
+      "path": "evidence/r5/commercial-callers.txt",
+      "size": 1254,
+      "sha256": "05f9e85c8b4d9df18335c98ddaf9d24bab6ee60a0328a2aecd4f61e0d6c127f3"
+    },
+    {
+      "path": "evidence/r5/config-evidence-anchors.json",
+      "size": 944,
+      "sha256": "be223b75df588815cfaa413753949dae0f7e76f76640edf2b404ae803151266e"
+    },
+    {
+      "path": "evidence/r5/device-visibility.txt",
+      "size": 2212,
+      "sha256": "e3cf9c14fe84ba370a2f62e20340590799508d39dcfdf5da01c4d71aded4b677"
+    },
+    {
+      "path": "evidence/r5/game-lifecycle.txt",
+      "size": 12305,
+      "sha256": "d9f904480b3d3f33f972ddd47ac569403c7302975ff6b48c92c39f748ffb6bbf"
+    },
+    {
+      "path": "evidence/r5/keyboard-break.txt",
+      "size": 1361,
+      "sha256": "1b4f8fc2ae36f7db67ccebc4be6cc08ca95e0517f51e57cfe37b06daa32839b1"
+    },
+    {
+      "path": "evidence/r5/loading-ready.txt",
+      "size": 1500,
+      "sha256": "29c5111e42cd69f80ed64869cfc9dc1506cdb0aad7df1ae80c9128ca24f8a1be"
+    },
+    {
+      "path": "evidence/r5/original-identity.json",
+      "size": 276,
+      "sha256": "9101b9b8de4ce405eaa1d0f4ede62c500755259ef7e1bb72efa608e18a7db48f"
+    },
+    {
+      "path": "evidence/r5/poki-leaderboard.txt",
+      "size": 755,
+      "sha256": "2f7b37008d37d7af543c984de06ca98f0cf02013988569d9fc539636d339d202"
+    },
+    {
+      "path": "evidence/r5/poki-migration.txt",
+      "size": 3826,
+      "sha256": "24b0256262e1c170a8473a5d108341fca8975dbfeabd9772859eaa6fab980558"
+    },
+    {
+      "path": "evidence/r5/poki-result.txt",
+      "size": 474,
+      "sha256": "5681fa5bac008c6ea8da6e199859e46a51be9d1c9cd6cfa468fe92efc6b94858"
+    },
+    {
+      "path": "evidence/r5/poki-reward.txt",
+      "size": 2684,
+      "sha256": "8cb07b078d8ae331d5743c45c7d6e5ffaefd3d5564ec818698a9bd3461217ab4"
+    },
+    {
+      "path": "evidence/r5/poki-storage-helper.txt",
+      "size": 5737,
+      "sha256": "b8db760e68c236ecac72a39274ab4fd8b93fbd350354e7d933f3bac88b3d12f3"
+    },
+    {
+      "path": "evidence/r5/poki-tracking.txt",
+      "size": 3268,
+      "sha256": "c52c0018ee1f670f15f01f4d8881dfb9cdacb7a9e2c91937e06367abcb0c9f5e"
+    },
+    {
+      "path": "evidence/r5/prize-screen.txt",
+      "size": 14672,
+      "sha256": "a9baee6d70291b4a1a9c0eeb0053f4b8bd752d63c43c33952343ddf2cfd8ba4f"
+    },
+    {
+      "path": "evidence/r5/runtime-capability-attempt2.json",
+      "size": 307,
+      "sha256": "e03830262941945801eed3e36299312de4e48f30b7fd34aa87c6fb128effc9f2"
+    },
+    {
+      "path": "evidence/r5/sdk-wrapper.txt",
+      "size": 4397,
+      "sha256": "12e45323d4f17aeeac8efba8f35aba0e4e5323187d816aca4003fa4ed9a966c5"
+    },
+    {
+      "path": "evidence/r5/slices.json",
+      "size": 88247,
+      "sha256": "4180b931e315a8d2c3871578d4352afd8d2aef8757d5736a76ac00d412a3c50c"
+    },
+    {
+      "path": "evidence/r5/storage.txt",
+      "size": 4798,
+      "sha256": "39cacdcc75a86fb30f09a6354d80f2d9b08841eae8f3e8b2351126087aae1223"
+    },
+    {
+      "path": "evidence/r5/user-score.txt",
+      "size": 910,
+      "sha256": "a70f4b9a829e39856d66b2f752362e420e91c3f191d1517e5e8fbbe86e29ffea"
+    },
+    {
+      "path": "evidence/r5/workflow-before-R5.md",
+      "size": 12736,
+      "sha256": "1c0cbf59a66f849e27f0a911f97b6e5125a500e99ce77e175c64bd6e0a83b052"
+    },
+    {
+      "path": "external_resource_index.csv",
+      "size": 51646,
+      "sha256": "e716ee76e7d9b81bf7fc696a8ef16c7d2c7490f31d36018f487f635a4e28af05"
+    },
+    {
+      "path": "external_resource_index.json",
+      "size": 57875,
+      "sha256": "52c74533d000e669dca925b0b598ea30412fac97a3f9dabb3cfeefd4b57b12ab"
+    },
+    {
+      "path": "file_manifest.csv",
+      "size": 35215,
+      "sha256": "d359bfb3bd339396e0faffbb23f45134aa22ea9de2c771cc0c9f169ea396110e"
+    },
+    {
+      "path": "file_manifest.json",
+      "size": 73225,
+      "sha256": "1b7735a4612182e48f2d0a8b405009efa7d5482a7952d899aebb8c5b7a4a470c"
+    },
+    {
+      "path": "host_adapter_contract.proposed.json",
+      "size": 1631,
+      "sha256": "ac33728276cd2962ea209b6b58638e49a40aa2bdf9111cc675663b07a38bf553"
+    },
+    {
+      "path": "host_interface_inventory.csv",
+      "size": 7729,
+      "sha256": "a581b5b185c1b19196fb605f9200c35854bc3ff1529ba0ebf7e3a3daa1b97169"
+    },
+    {
+      "path": "host_interface_inventory.json",
+      "size": 11031,
+      "sha256": "1394988e502d94091f44f97aa916b25ead82819b0ea808ee85f3041fc834302c"
+    },
+    {
+      "path": "host_sdk_storage_and_porting.md",
+      "size": 10649,
+      "sha256": "7855ade9af5d4f367247b4d04645b47c6e1febf621a9cb0c6cf507355a132600"
+    },
+    {
+      "path": "live_ops_config_and_events.md",
+      "size": 9516,
+      "sha256": "382d8f0d45afa2ceea45271ad6aa3472d9357c744ac45170738055985310b4d8"
+    },
+    {
+      "path": "live_ops_config_index.csv",
+      "size": 4303,
+      "sha256": "481b9453662a3c0952296f303a1ea27c3a25f644888cf72fb4ed6266e837b117"
+    },
+    {
+      "path": "live_ops_config_index.json",
+      "size": 6110,
+      "sha256": "94d43bd9bbabebd27c08771c1b477ee368d1e0495b33204275408657320e0428"
+    },
+    {
+      "path": "live_ops_event_index.csv",
+      "size": 3521,
+      "sha256": "e018663b128102f4fd36e8597311728992b3bd3bdbf0f2c1f7b635ee4d8dd1b9"
+    },
+    {
+      "path": "live_ops_event_index.json",
+      "size": 5554,
+      "sha256": "92468772c382d15b488943499ad2537613a5f15c73e715d166165f35d7996718"
+    },
+    {
+      "path": "monetization_acceptance_matrix.csv",
+      "size": 3231,
+      "sha256": "a3a9173f3f66e17ee81935525ce37be0e734f1d8937dcbc859c78829ea2ca3fe"
+    },
+    {
+      "path": "monetization_acceptance_matrix.json",
+      "size": 5358,
+      "sha256": "25357223174b339174af87a954fe36f0203bc2f2ebec61d7b29b2d7a65f9bf0e"
+    },
+    {
+      "path": "monetization_reliability_plan.md",
+      "size": 7520,
+      "sha256": "70be6508ceeaac293619573b58b4c816d089d02f52f6cc88bd7e47a1f3e9e76d"
+    },
+    {
+      "path": "reference-inputs/data/awards.json",
+      "size": 1890,
+      "sha256": "fd42ea4e7100c3268ce57673b608268d208e020b6229feaa7f11c5e8f141f904"
+    },
+    {
+      "path": "scripts/r5-portable-check.mjs",
+      "size": 2819,
+      "sha256": "b33d8e3868ea5f7b603bcfa7017725f538ca3c7a9a7b6196c5800982bd20aeac"
+    },
+    {
+      "path": "scripts/validate-r5-analysis.mjs",
+      "size": 11908,
+      "sha256": "af1c0edb654459bab5f9d53919e3fbcb123e52316e67a49bef8d7ae6b3faabc5"
+    },
+    {
+      "path": "storage_lifecycle_contract.md",
+      "size": 7747,
+      "sha256": "66ebc2b080c3ebf7fe13667b206c43fa80e9a2f95aa87db226f6db29f06ab4c7"
+    },
+    {
+      "path": "workflow/prototype.md",
+      "size": 15395,
+      "sha256": "c2ad165c0a144d705a16fc17d20c1d56ed74cadb3bf74205e75a9a38f5fbfea4"
+    }
+  ]
+}

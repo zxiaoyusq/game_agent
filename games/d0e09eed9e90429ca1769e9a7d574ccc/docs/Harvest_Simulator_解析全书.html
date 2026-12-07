@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harvest Simulator · G0审阅（不是试玩）</title><style>body{font:16px/1.6 system-ui;margin:0;background:#f2f5f4;color:#20352b}header,main{max-width:1080px;margin:auto;padding:24px}header{background:#173b2a;color:white}section,aside{background:white;padding:20px;margin:16px 0;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 system-ui}input,select,textarea,button{font:inherit;padding:10px;max-width:100%;box-sizing:border-box}textarea{width:100%;height:100px}a{color:inherit}nav{display:flex;gap:10px;flex-wrap:wrap}</style><header><h1>Harvest Simulator · G0原版基线</h1><p>BLOCKED · 无正式导入 · 无视觉批准 · 非游戏试玩</p><nav><a href="#s0">G0 — Harvest Simulator 原版基线与可开发性门禁</a><a href="#s1">1. 执行卡与裁决</a><a href="#s2">2. 来源与证据层</a><a href="#s3">3. 入口、依赖与宿主实际 owner</a><a href="#s4">4. 真实核心循环、规则状态与成功失败</a><a href="#s5">5. UI全状态与布局契约</a><a href="#s6">6. UI/3D换皮和关键模型合同（只定义、不执行）</a><a href="#s7">7. 独立G0清单（每项闭合证据）</a><a href="#s8">8. 导入与后续两轨计划（尚未实施）</a><a href="#s9">9. 首版范围与验收</a><a href="#s10">10. 真实验证与限制</a></nav></header><main><label>搜索证据与门禁 <input id="query" type="search" placeholder="输入owner、存档、UI或门禁"></label><aside><h2>下一阶段讨论入参（不是确认）</h2><p>当前入参：原版PlayCanvas1.77.0；拟花田农场全UI/3D；美术与功能两轨。没有效果图，目录未选择。所有项无默认批准；下载记录不等于确认。</p><label>市场/人群 <input id="market" placeholder="待用户提供"></label><label>讨论轨道 <select id="track"><option value="">尚未选择</option><option value="art">A 美术代表屏评审</option><option value="feature">B 真实目录筛选</option><option value="baseline">先补基线/导入门禁</option></select></label><label>意见<textarea id="notes" placeholder="记录差异、补证路径或候选；需平台真实回答才可推进"></textarea></label><button id="export">导出讨论记录（非批准）</button></aside><section id="s0"><h2>G0 — Harvest Simulator 原版基线与可开发性门禁</h2><pre>
+</pre></section><section id="s1"><h2>1. 执行卡与裁决</h2><pre>
+- 当前只做 prototype/G0：核对基线、静态 owner、保护清单、UI/模型契约、导入条件与后续计划。
+- 执行者：工厂工具负责归档与静态解析；用户 Windows 浏览器负责自然操作补证；真实 AHA 与低内存设备验收仍无执行者证据。
+- 真实路径：平台 read_reference_archive / extract_reference_asset → reference-inputs/g0 研究副本 → Node 只读取证 → docs/evidence。没有运行原游戏、正式导入、安装浏览器、联网采集或调用 Creator/ADB。
+- 定位→执行卡→第一步→按需参考→收口均记录于本报告和 prototype.md。当前总门禁 **BLOCKED**，不是 G0 全通过；静态结构核验 **PASS**。
+- `source_import=null`。保留 PlayCanvas 1.77.0，不迁移原生 Web/Phaser/Cocos，不创建新占位游戏或 package.json。
+- 当前无视觉批准、无功能选中批准、无下一阶段授权。不得换图、改数值、修源码或发布试玩。
+
+</pre></section><section id="s2"><h2>2. 来源与证据层</h2><pre>
+原包 ref 相对路径：
+`mcp-inputs/mac-codex/46705bc42e84e70e608483440ccb29fcd81a3e4c778f859b2dd4694664468c7a/Harvest_Simulator.zip`
+
+| 口径 | 本轮结果 | 证据/限制 |
+|---|---|---|
+| ZIP SHA256 | `46705bc42e84e70e608483440ccb29fcd81a3e4c778f859b2dd4694664468c7a` | 归档工具读取，匹配输入 |
+| 普通文件 | 30 | 清单完整，has_more=false；zip_entries.csv |
+| 展开字节 | 5,259,444 B | 清单之和与归档工具值一致；不是运行内存 |
+| ZIP 实际归档字节 | 用户提供 1,546,630 B | 工厂未直接 stat 原 ZIP；不可用条目压缩尺寸之和替代 |
+| MD5 | 用户提供 `f8b230e0e483cca2bc61cb58360a7d63` | 未独立计算 |
+| CRC 完整性 | BLOCKED | 未做独立 ZIP CRC 测试；成功列出不等于此项通过 |
+| 配置资产 | 149 | 本轮完整 JSON.parse，assets.csv |
+| 主场景实体 | 252 | 不含模板实例与动态作物；nodes.csv |
+| 内嵌模板实体 | 143 | 20 template 条目中有文件型、data=null；不等于运行实体数 |
+| 业务/工具注册 | 34 个 pc.createScript | 含 scroll 等工具注册，不是34个商业功能 |
+| 加载列表 | 36 ID | 34 注册对应条目 + loader.js、tween.js |
+| config script 条目 | 38 | 上述36 + ammo.js、ammo.wasm.js；非重复业务数量 |
+| render 资产 | 38 | config 派生映射，不能当 GLB meshes 独立解析或 draw calls |
+| GLB 内部 | BLOCKED | 平台拒绝 .glb 提取，未落盘、未解析 |
+
+GLB 原条目：`www.excellenth5game.com/Harvest_Simulator/game/files/assets/239846439/1/harvest_models_fbx.glb`；1,617,032 B，SHA256 `5ebec9d803292bafa06d73aee6085dffde2acb2dc7e88d9b90a3bb7ed2e50213`。用户提供39 nodes、38 meshes/primitives、1 scene、0 materials/animations/skins仅列作用户层，triangles/顶点布局/内部变换仍待真实解析。
+
+### 2.1 本轮方法资料与版本差
+
+实际完整读取冻结的 general.md、web-common.md、native-web.md，以及7个选中 Skill 入口；按需读 execution-protocol、global-rules、scope-map、unknowns-ledger-template、hosted-game-lifecycle、hosted-h5-restoration、h5-package-runtime-optimization、intake-and-direction、html-workbench、collection-boundaries 正文。
+
+工厂冻结总集10.5.0、H5换皮2.0.0；用户本机10.7.0/2.1.0不是工厂读取版本。用户追加的真实 owner、五步执行、来源分层、双轨、未知闭合与真实选择义务已作为本轮要求执行，未伪称读取新版。原生 Web 文档只用于证据/HTML承载，不授权更换 PlayCanvas。
+
+</pre></section><section id="s3"><h2>3. 入口、依赖与宿主实际 owner</h2><pre>
+1. 包根 `www.excellenth5game.com/Harvest_Simulator/`，外层 index.html；内层 game/index.html。
+2. 内层 head：sdk.js → playcanvas-stable.min.js → __settings__.js；body：__modules__.js → __start__.js → __loading__.js。canvas由启动脚本创建，HTML没有index.js引用。
+3. 引擎库头：PlayCanvas Engine v1.77.0 revision f90da0d RELEASE；库1,766,329 B，SHA256见zip_entries.csv。MIT说明只针对引擎，不推断整包素材授权。
+4. __start__ 创建 AppBase/AppOptions，图形设备 options `[webgl2,webgl1,webgl]`，antialias/alpha/preserveDrawingBuffer=false；加载模块→configure config→preload→scene2277227→start。没有旧报告所称 createDevice 递归实现。
+5. __modules__ 仅将 glue/wasm/fallback URL交给 pc.WasmModule，再getInstance。enableSharedArrayBuffer=false且此loader未检测 SharedArrayBuffer；不能宣称默认Ammo必需COOP/COEP，实际WebAssembly兼容性另验。
+6. config缺失文件：Ammo asm fallback（preload=false）与 harvest_models_fbx.json 文件型template（preload=false、静态消费者未检出）。HTML声明manifest.json也缺失。不能把声明尺寸算原包已有文件，亦不能凭preload=false证明从不需要。
+7. sdk.js实际动态注入的是**本地core.js**，并非必然远程拉取核心脚本。config仍声明Poki externalScripts；外层声明hippoobox adsdk远程依赖。断网自然运行是否完整必须实测，不能沿用旧“Poki init卡死必然”断言。
+8. 广告真正链：AdsManager → PokiSDK（初始队列，core载入后dequeue）→ **core.js被改写的 commercialBreak/rewardedBreak** → parent postMessage next/reward → 外层 h5sdk.adBreak → MIAD_NEXT/MIAD 回调 → Promise → AdsManager恢复timeScale、音量 → caller决定发奖励。game/index.js只是示例文本，不是该链owner。
+9. core.js字符103000–105900：commercialBreak首次数控分支可直接resolve，后续请求next；success和fail均resolve；reward success=true/fail=false。**URL包含127.0.0时reward直接resolve(true)**，这是本地奖励捷径，不代表观看广告、计费或真实AHA成功。
+10. AdsManager仅有.then，未见该方法的reject/超时兜底；广告暂停timeScale=0、sound.volume=0，恢复写1而非旧值。原型只登记暂停风险，不修复。
+11. 外层message静态未见origin/source检查；parent回调对象是单槽，reward无空值守卫；并发、跨源、迟到回调、宿主异常保持BLOCKED。
+12. 外层onload与消息gameLoadingCompleted两处可触发加载完成；实际次数和宿主去重未测。__loading__ preload:end通知Poki完成，start移除splash，不能混称一个时点。
+13. 所有广告/分析标识仅记键名与脱敏形态，当前交付不含原始值、网络体、密钥、账号或真实玩家存档。
+
+</pre></section><section id="s4"><h2>4. 真实核心循环、规则状态与成功失败</h2><pre>
+### 4.1 核心循环
+
+进入首块预种Wheat → WASD/方向键或触屏驾驶（E切镜头、M静音）→成熟作物落入割台旋转矩形 → Harvest逐格收割 → Trunk按11类累计货物 →满载自动抬割台与箭头引导回粮仓 → Barn触发区每帧调用removeCargo →货物变金币 →购种/升级 →空田播种 →生长 →再收割。
+
+不是排序或消除；驾驶/收割、物理、播种、生长、出售、成长与存档为保护玩法。
+
+### 4.2 状态转移（分实体状态，不编造统一状态机）
+
+| 状态/owner | 入边 | 出边与条件 | 成功/拒绝 |
+|---|---|---|---|
+| loading/__loading__ | 页面加载、Poki队列init | preload:end通知；app.start移除splash | 启动实测BLOCKED |
+| driving/CarMovement | 每帧输入、allow_input | 应用力/扭矩；碰撞currentSpeed=0；blur清方向键 | 不存在已证实生命值死亡 |
+| empty plot/PlotField | 无current_harvest或onComplete | triggerenter→PlantScreen；选种→spawnHarvest | 无库存种子不进入生成列表 |
+| growing/Harvest | spawnHarvest网格矩阵缩放0 | 每帧grow_progress推进，达到1成熟；GrowScreen隐藏 | 激励true可设1；false不加速 |
+| mature/cutting/Harvest | grow_progress&gt;=1且cutter.is_down | 旋转矩形harvestInRect逐格；已收格拒绝重复 | 满载抬割台；不是关卡失败 |
+| hauling/Trunk | current_crops_harvested增加 | capacity阈值控制割台/箭头；Barn内逐批卸货 | 卸空时插屏，金币先写入 |
+| replant/PlotField.onComplete | harvestedCount&gt;=instanceCount | 清田存档；current_harvest=null；**打开PlantScreen** | 不调用普通advanceLevel |
+| menus | upgradeArea/buySeedArea/plot触发 | 按钮关闭、离开区域；升级有ESC | 并非所有菜单都停timeScale；记录原行为 |
+| adActive/AdsManager | 广告请求 | core Promise resolve恢复timeScale=1；奖励由业务caller判true | reject/永不回调风险待测 |
+| reset/UpgradeScreen | 确认popup Yes | 清localStorage→恢复解锁标志→destroy root→changeScene | No/close返回升级，不清存档 |
+| level templates/GameManager | level资源数组含8项 | spawnLevel按(level_number-1)%8实例化 | **普通推进不可达未闭合** |
+
+### 4.3 八关与成功失败边界
+
+配置levels依次239846430、431、432、433、310、320、382、378，对应8模板。源码advanceLevel唯一静态调用位于debug_mode的L键分支（URL包含launch.playcanvas.com）；spawnLevel唯一调用位于advanceLevel；showMessage亦见debug分支。普通PlotField完成回到播种。不能把8份模板当自然可玩8关闭环。
+
+GameManager.spawnLevel先saveString旧level_number，再赋新值；初始默认level=0。首版保护范围含八模板数据，但“八关自然推进如何触发”是 NEEDS_CONTEXT，需已知良好构建自然录制/补充真实入口链，不得自行补逻辑。未检出统一最终胜利/失败页面；货仓满、购种钱不足、激励取消是局部受限，不是Game Over。没有证据时不宣称无限关卡或永无失败。
+
+### 4.4 数值和存档保护
+
+- 11作物：Wheat, Beet, Cauliflower, Corn, Daisy, Eggplant, Lavander（原拼法）, Lettuce, Pumpkin, Soy, Sunflower。
+- 场景购种价0,10,20…100是初值；ShopScreen.initialize实际覆盖前11为0,10,30,60,140,240,720,1400,2300,3000,4500；数组还有未使用尾值，不新增作物。
+- 生长duration=15*2^floor(i/2)，售卖单位价=.0025*2^i；不改价格或经济节奏。
+- 升级费用5*level，割台段数5+spread_level，容量2000+1000*(capacity_level-1)，速度倍率1+speed_level/6。
+- money小数存档，显示Math.floor；卸货算法每次ceil(total/40)，小批量尾货一次清空，售卖收益立即addMoney保存。
+- 业务键：money、level、skin、spread_level、capacity_level、speed_level、seed_inventory（逗号11项）、skin_02/03/04、plot_index_N、**plot_porgress_N**、first_plot。键拼写不能“纠错”导致旧档失效。
+- 田块分8个收割阈值保存三位小数；成熟时progress=0；恢复按百分比重建顺序格，而不是每格bitset。生长中的时间、车厢货物、车位、镜头、静音未见对应完整持久化。不能把本机money刷新成功扩成全状态原样恢复。
+- clearSaves实际localStorage.clear()，重置随后只恢复skin_02/03/04解锁标志；不是保留全部皮肤选择/全部游戏键，且可能影响同origin SDK键。多标签并发、异常档、配额异常待测。
+- 对应方法偏移见methods.csv：GameManager 646–3187；Harvest 4677–10863；Trunk 27095–28241；UpgradeScreen 41801–46855；PlotField 61504–63611；ShopScreen 68737–70370。偏移为字符，不是压缩字节。
+
+</pre></section><section id="s5"><h2>5. UI全状态与布局契约</h2><pre>
+全量nodes.csv包含主场景和内嵌模板实体、parent、enabled、text、sprite/font ID、anchor/pivot/width/height/useInput；script-bindings.json含owner实体ID及attributes。**这是静态节点表，不是所有节点真实呈现PASS。**
+
+| UI族 | owner/触发 | 必保状态与布局 | 验收证据 |
+|---|---|---|---|
+| Splash | __loading__和loader登记 | logo、渐变、进度条、preload/start两个时点 | 启动录屏/资源错误 |
+| HUD | Controls/Trunk/GameManager | money右上、容量条/FULL、左右方向与油门/刹车；横竖两套Hud | 桌面/触屏多指/横竖截图 |
+| Camera/Mute | changeCamera/muteButton | E/M提示、图标开关、touch隐藏键提示 | 点击+键盘+音量证据 |
+| Arrow | arrow/Trunk | 粮仓目标、距离20/22滞回；showToUpgrades为空方法 | 不编造升级指引；自然操作 |
+| Harvest bars | BarCont→radialBar模板 | 作物icon、rarity、百分比、mask和颜色、成熟背景 | 种植/成熟/收完前后 |
+| PlantScreen | PlotField/PlantSeedEntry | 空田/收完打开；库存&gt;0列表；Wheat infinite；非mobile横屏用第二cont | 可选/无库存/滚动/关闭/再进入 |
+| GrowScreen | PlotField/Harvest | 作物、rarity、334px进度、激励、0.25s防点；成熟自动关闭 | true/false/超时；enable拼写风险 |
+| ShopScreen | buySeedArea/BuySeedEntry | 10可买种条目，足钱/不足钱颜色；扣金币加库存 | 阈值前后，非真实支付 |
+| UpgradeScreen | upgradeArea | spread/capacity/speed价格/等级、金币/激励两态，每次show重置广告标志 | 足钱/不足/已激励/ESC/离开 |
+| Skins | UpgradeScreen/CarMovement | 4皮肤，锁定/已解锁/选中/奖励false；割台段重生 | 切皮肤不破碰撞/货物/存档 |
+| Reset popup | UpgradeScreen | Yes、No、close，popup/cont互斥 | 原档保护；确认后重进 |
+| Complete/Fade | completeMessage/fade | 文本动画、淡入淡出、输入遮罩 | 普通入口未闭合；不删残留 |
+| Scroll templates | scrollController/entry等 | 原注册/模板/滚动布局边界 | 不当商业功能；列表重建测 |
+| Outer banner | index.html/h5sdk | iframe剩余高度、50px底栏、宿主安全区 | 真AHA横竖/返回键 |
+
+游戏默认语言保持English；原拼写保留基线，后续品牌标题暂记Harvest Simulator，花田方向工作名Flowerfield Farm（未确认）。后续菜单/HUD/教程/奖励/报错与文字素材均英文，不随中文浏览器切换；中文仅审阅报告与工作台，工作台lang=zh-CN不是游戏页。当前未修改原包html语言。
+
+</pre></section><section id="s6"><h2>6. UI/3D换皮和关键模型合同（只定义、不执行）</h2><pre>
+资源实际类型：38 render、38 sprite、1 textureatlas、2 material、2 texture、1 cubemap、1 font、6 audio、1 container、20 template、38 script、1 wasm。assets.csv列每项ID→file→类型→preload→消费者JSON路径；model-contracts.json含场景/模板render/collision/rigidbody与local transforms。路径扫描是静态引用，不是动态消费者完整证明。
+
+- GLB render派生必须维持containerAsset239846439、renderIndex、资源ID映射，不能用文件名猜对应网格。GLB内部primitive/triangles/颜色属性/原点/坐标系未验，替换前阻断。
+- 车辆：car dynamic、linearFactor[1,0,1]、angularFactor[0,1,0]、damping .25/.9、compound collision；speed8/turnSpeed40/acceleration5。皮肤body、两侧割台、segment模板保持children/镜像scale与碰撞关系。
+- Harvest.spawnCrop取plantModel.resource.meshes[0]，统一plantMaterial，用默认instancing格式、16浮点每实例矩阵、动态VertexBuffer；grid cells与割台矩形绑定。替换植物不能破mesh0、矩阵布局、地面高度与实例化；原crop sprite/color/rarity映射同步。
+- mat_vertexcolor239846380启用diffuseVertexColor；239846381真实name是**mat_ground**（旧mat_dirt纠正），diffuseMap239846396 tiling[200,200]。需要视觉验收平铺接缝，不能只换图片。
+- 原图集37 frames有rect/pivot/border，sprite有pixelsPerUnit/renderMode/frameKeys。原图实际33,484B而config声明174,340B；字体PNG实际23,348B vs声明97,256B；以实际ZIP为预算，不假定原像素尺寸或压缩节省率。
+- 字体为PNG字体图+config chars，不是ZIP里有TTF。atlas/font需兼容元数据、九宫格边框、透明与可读性；英文字符覆盖待视觉检验。
+- 粮仓/卖货区、车库/升级区、种子商店区、田块、地面、围墙、轮胎、货堆、风机/风叶、箭头有独立节点和碰撞，替换只改变美术不改触发范围。
+- cutting_loop真实音量owner：Harvest.harvestCell成功计入货物设CarMovement.volume_to=1 → CarMovement.update衰减/插值 → SoundManager.setVolume。不是素材存在即可认为已播放。
+- HarvestCircle.update为空、harvestInArea静态未检出调用；旧“障碍自动圆形预消除”不成立为已启用机制。
+- batchGroup props定义dynamic=true、maxAabbSize100，只适用参与节点。GPU instancing与batch不证明“全物体一个draw call”。draw calls、triangles/frame、内存、帧时间全部待测。
+
+</pre></section><section id="s7"><h2>7. 独立G0清单（每项闭合证据）</h2><pre>
+| ID | 义务/owner与边界 | 状态 | 规定闭合证据/当前路径与未闭合原因 |
+|---|---|---|---|
+| G01 | 原包身份/工厂archive | PASS | g0-archive.json、zip_entries.csv；仅SHA与展开条目口径 |
+| G02 | 配置/脚本/节点结构/Node | PASS | g0-static-summary、assets、registrations、scripts_index、nodes；实际exit0 |
+| G03 | 自然玩法闭环/用户浏览器 | BLOCKED | 本机录屏、控制台摘要、基线哈希；目前仅用户陈述 |
+| G04 | 八关推进/真实业务owner | NEEDS_CONTEXT | 普通入口→complete→advance静态与运行同时闭合；只见debug分支 |
+| G05 | 存档与重置/业务owner | BLOCKED | 自然保存恢复、异常档/多标签、测试前后恢复记录；局部money不等完整 |
+| G06 | UI状态覆盖/浏览器与宿主 | BLOCKED | 上表每态桌面/触屏截图与点击日志；静态契约已生成 |
+| G07 | GLB内部/允许解析执行器 | BLOCKED | 原GLB解析JSON、triangles/属性/变换；平台拒绝提取 |
+| G08 | 奖励链/core→h5sdk→caller | BLOCKED | 真AHA success/fail/取消/超时/重复事件；127.0.0捷径不算成功 |
+| G09 | 断网/外部依赖 | BLOCKED | 在线/离线冷启网络元数据与控制台；声明与本地core不同 |
+| G10 | 包体/性能/目标设备 | BLOCKED | 最终离线包≤10MB、可操作≤7s、1–2GB RAM设备帧时间/内存；未测 |
+| G11 | 正式导入/平台 | BLOCKED | project_root、ready、source_import非null、原版HTTP入口、构建桥接；无工具 |
+| G12 | 市场/花田方向/用户 | NEEDS_CONTEXT | 小量代表屏效果图真实回答；尚未生成/批准 |
+| G13 | 功能目录筛选/用户 | NEEDS_CONTEXT | 真实38目录正文+逐功能选择；本轮未读目录，不冒充官方列表 |
+| G14 | 安全与证据完整/工厂 | PASS（静态范围） | 交付白名单、旧敏感标识脱敏、研究副本排除；不代表宿主安全验收 |
+| G15 | 原版已知良好基线/用户 | BLOCKED | 自然截图/视频、原日志与哈希；无人工确认基线落盘 |
+
+PASS仅局部验证器通过；FAIL是实际错误（如旧缺清单、解析初次data=null错误）；BLOCKED是缺执行能力/证据；NEEDS_CONTEXT是输入语义/用户选择未闭合。不把未知升级为PASS，不删除历史矛盾。
+
+</pre></section><section id="s8"><h2>8. 导入与后续两轨计划（尚未实施）</h2><pre>
+### 导入先决
+
+申请正式原版PlayCanvas静态导出工程根（不是附件分析路径），保留外/内两入口和assets相对路径；确认source_import状态及prepare_project_environment ready。当前未暴露该工具、不伪造ready；原包无npm构建工程，需平台提供可保留静态export的构建/HTTP桥接，不强塞原生Web模板。需已知良好原版、可合法用素材与宿主契约。基线跑通、保护链闭合后才授权改动。
+
+### A轨：花田农场视觉
+
+市场/人群/风格参数 → 少量HUD+播种/升级+代表3D花田概念 → 用户真实效果图评审 → 独立资源预算、atlas/GLB合同 → 授权后逐批资源替换 → 原玩法回归。没有concept文件、选中方向或批准，不开展批量生图。全UI/3D范围不可降为仅背景换皮。
+
+### B轨：运营/商业化功能
+
+先取得真实38功能目录，按驾驶/收割/花田经营匹配筛选。可讨论的通用候选：引导、目标反馈、存档可靠性、成长可视化、奖励入口、宿主埋点；这些是项目建议而非官方目录或已选功能。逐功能独立：需求/owner→状态与存档→宿主契约→实现计划→本地QA→真AHA QA→用户确认，不默认实现全部38。离线核心不能被新登录/广告锁住；真实支付、服务端和广告接入不凭UI推断。
+
+两轨评审互不代替，视觉确认不授权玩法变更，功能确认不批准视觉。普通实现细节自行处理；八关入口、源工程、重大方向与商业化契约缺口要真实询问，不编造默认确认。
+
+</pre></section><section id="s9"><h2>9. 首版范围与验收</h2><pre>
+**本次首版是G0证据交付，不是游戏原型重建**：原包身份、全量静态清单、真实owner、保护与模型/UI合同、冲突历史、导入/预算/双轨计划、离线中文审阅HTML。原游戏源码、美术与数值零改动。
+
+后续可开发首版验收候选：自然启动/驾驶/成熟收割/满载回仓/出售/钱不足购种拒绝/有库存播种/三升级四皮肤/取消奖励不发放/重复奖励不多发/重置取消与确认/刷新数据边界/八关真实链；桌面+手机横竖、英文且中文locale不切换、无控制台阻断；≤10MB完整离线交付、≤7s可操作；1–2GB真机与原版同场景对标，记录p50/p95帧时间、长帧、CPU/GPU适用性、JS heap与进程内存、加载阶段时间。预算是用户目标，不是已达标值。
+
+</pre></section><section id="s10"><h2>10. 真实验证与限制</h2><pre>
+1. `node scripts/g0-static-audit.mjs` 第一次exit1：文件型template.data=null触发TypeError；仅修取证脚本optional chaining，原游戏未动。
+2. 同命令重跑exit0：149资产、36 loader、38 config scripts、34注册、252 scene实体、143内嵌模板实体；三个研究副本SHA/字节与归档清单一致。source_before=source_after（验证期间输入源码未变）。
+3. `node scripts/g0-owner-probe.mjs` exit0：真实定位core广告桥和127.0.0奖励捷径；不是执行广告。
+4. 最终文档/离线HTML/白名单ZIP验证记录见 docs/evidence/g0-delivery-check.json 与 evidence/g0-validation-record.json；若未生成不得声称通过。
+5. 原型阶段不运行npm build/test/check：原包未正式导入、无package.json，未授权代码/测试阶段。只执行本轮Node只读检查，不能以它替代游戏浏览器QA。
+6. 本轮无浏览器启动、真AHA、真机、GLB内部解析、素材生成、正式工程导入、游戏dist或试玩ZIP。审阅ZIP不是试玩发布。
+</pre></section></main><script>document.querySelector('#query').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('section').forEach(s=>s.hidden=!s.textContent.toLowerCase().includes(q));});document.querySelector('#export').addEventListener('click',()=>{const value={kind:'讨论记录，不是用户批准',market:document.querySelector('#market').value,track:document.querySelector('#track').value,notes:document.querySelector('#notes').value,approval:null};const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='g0-discussion.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);});</script></html>

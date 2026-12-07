@@ -1,0 +1,29 @@
+{
+  "project": "Merge Adventure / AHA 96676",
+  "mode": "partial-calibration-only",
+  "receiptDateUTC": "2026-12-01",
+  "gateway": "HiModels",
+  "provider": "openai-image-api",
+  "model": "gpt-image-2.5-flare",
+  "runtimeReplaced": 0,
+  "autoPublish": false,
+  "skinMap": "workflow/skin_map.json",
+  "assets": [
+    {"path":"public/assets/calibration/B00-loading-hi-flare.png","sha256":"ed94b4ad6266dc5e8f0455935a2398f3c3298200e74c980777a6ec4cb9a66224","usage":"独立加载图美术样张，1024×1024，未接入","source":"HiModels/gpt-image-2.5-flare"},
+    {"path":"public/assets/calibration/B00-loading-800-rgb-input.png","sha256":"de7af39d25b7e741b566c8a7baf1794c12a6f805a9ec63021738e01d887d9f37","usage":"加载图 800×800 VP8 色彩编码中间件，尚不具备原 ALPH","source":"B00 生图经等比缩放"},
+    {"path":"public/assets/calibration/B01-heroine-hi-flare.png","sha256":"f1d114121d0f56324b0c6e269ad3488957110e28f74658e61327513835b63408","usage":"角色服饰材质样张；假透明，拒绝回写","source":"HiModels/gpt-image-2.5-flare"},
+    {"path":"public/assets/calibration/B03-zone1-hi-flare.png","sha256":"5cad1bd7e8ab0a93bd8808f9620bdc42598cae44f0601f3fb325822a25644212","usage":"庭院风格样张；不视为已锁定装修叠层坐标","source":"HiModels/gpt-image-2.5-flare"},
+    {"path":"public/assets/calibration/B03-zone1-editor-draft.png","sha256":"0cc57f0360ff0978d8a9d5b3b16373580b2d5bc535579dd2b1cbd3f6a0c30980","usage":"庭院 576×1024 构图检查稿，未接入","source":"B03 生图裁切 [80,0,864,1536] 并等比缩放"},
+    {"path":"public/assets/calibration/B05-kettle1-hi-flare.png","sha256":"1b6528e39470582273ab38c733333089cb62e93cae6c0d973dccf2371f1d64f9","usage":"一级茶壶材质样张；假透明，拒绝回写","source":"HiModels/gpt-image-2.5-flare"},
+    {"path":"public/assets/calibration/B06-first-chapter-hi-flare.png","sha256":"4ad58969a08864dcc4d4ba4833eac54b13710f01c45954dc19aab8c39c5e1fa8","usage":"首章开场插画样张，1536×1024，未接入","source":"HiModels/gpt-image-2.5-flare"},
+    {"path":"public/assets/calibration/B06-first-chapter-editor-draft.png","sha256":"f37353b647a26ed96cd72df910a947187ad504a24f7ce81828921e8108a7e6fe","usage":"首章 512×256 编辑用 PNG；不是 Unity 原生纹理","source":"B06 生图裁切 [0,64,1536,768] 并等比缩放"},
+    {"path":"public/assets/calibration/B00-original-alpha-control.png","sha256":"ef9c19d5ae01b015988c575a59589d7799f9a3d56f19985667c1b4fb81fa6e52","usage":"仅原图解码 Alpha 对照，禁止作为生成品或打进 ZIP","source":"由原 game/logo.png 解码，非生图"},
+    {"path":"public/assets/calibration/B01-heroine-alpha-check.png","sha256":"d01fe560b2e5a136d513ec8bae62ea95e997930a3a757a07fa4a6ca4dd832d82","usage":"仅角色假透明诊断，不做成品","source":"B01 生图解码复验"},
+    {"path":"public/assets/calibration/B05-kettle-alpha-check.png","sha256":"047c9b5e023bf52cebf42256d9529402d8246c8fdbd08bb4d7e55cf341dcba14","usage":"仅茶壶假透明诊断，不做成品","source":"B05 生图解码复验"},
+    {"path":"game/logo.png","sha256":"93d136f41f52a1cd4abd3c17e046b3e0362871cac8ac17e17afe212cc7adafb0","usage":"运行仍沿用原独立加载图，桌面手机已见","source":"用户上传原包，未修改"},
+    {"path":"game/Build/5f65a0787ea60ef267658a330ccb7588.data.unityweb","sha256":"488ca2ee7ec34f4139e5853c9b820c883aadc8c749b47949edd3815407fae059","usage":"仍承载原 Unity 内嵌美术及其他原数据（完整美术逐件索引见 skin_map）","source":"用户上传原包，未修改"},
+    {"path":"reskin_inputs/style/india-africa-loading-reference.webp","sha256":"9795ec7838541fa0ed9bc649d0a56202fa25d84e1858ead93830bb8ac175a2b4","usage":"只作单一融合风格参考，不集成","source":"用户上传参考，非本轮生成"},
+    {"path":"reskin_inputs/original_art/art-index.csv","sha256":"cc090000c6aa26f3542684f599fde815ef2cd5bb362ab87ed18a5fb125de3163","usage":"沿用逐件图片路径、导出哈希及父纹理指针；不是替换结果","source":"用户上传资产索引"},
+    {"path":"reskin_inputs/original_art/art-baseline.json","sha256":"125318502c56b2db27f9c4e5529876def710b58d8accf35ffd15d02f3aa90508","usage":"沿用原生对象及 Sprite 几何索引和空对象表","source":"用户上传资产主账"}
+  ]
+}

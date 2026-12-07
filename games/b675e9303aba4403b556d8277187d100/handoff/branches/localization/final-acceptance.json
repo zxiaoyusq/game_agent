@@ -1,0 +1,102 @@
+{
+  "packageSha256": "1f503a73ac6d6821cf3568797c810c4a5a25f2599fd917427151ce33be9537b4",
+  "rows": [
+    {
+      "deliverable": 1,
+      "criterion": "four evidence pages exist and are linked from the entry",
+      "ok": true,
+      "evidence": "index.html 19502B, plants.html 4635B, ad-states.html 5633B, hud-copy.html 4069B"
+    },
+    {
+      "deliverable": 1,
+      "criterion": "six languages switch through the real path (gift tile -> panel -> selector)",
+      "ok": true,
+      "evidence": "language-acceptance.json: en=standalone, fr=standalone, hi=standalone, bn=standalone, fil=standalone, ur=standalone"
+    },
+    {
+      "deliverable": 1,
+      "criterion": "surfaces covered: HUD, gift, farm task, plant, grow, seed shop, garage, reset, ad",
+      "ok": true,
+      "evidence": "gift/HUD/task/ad 6 each, shop+garage 44, reset 11, plant/grow 8, ad states 14, HUD copy 6"
+    },
+    {
+      "deliverable": 1,
+      "criterion": "host lane distinguished from the standalone pick, and labelled as simulated",
+      "ok": true,
+      "evidence": "resolution steps show pick -> standalone, simulated host -> host, restore -> standalone"
+    },
+    {
+      "deliverable": 1,
+      "criterion": "RTL and no clipping",
+      "ok": true,
+      "evidence": "urdu rtl; zero overflowing overlays in every language cell"
+    },
+    {
+      "deliverable": 2,
+      "criterion": "percentage does not touch the ring at 67 / 99 / 100",
+      "ok": true,
+      "evidence": "min pixel clearance 5 px across 9 states"
+    },
+    {
+      "deliverable": 2,
+      "criterion": "numbers stay crisp",
+      "ok": true,
+      "evidence": "glyph heights 10.38-25.03 px"
+    },
+    {
+      "deliverable": 2,
+      "criterion": "nothing is stretched",
+      "ok": true,
+      "evidence": "ring aspect 1.100 in all states"
+    },
+    {
+      "deliverable": 3,
+      "criterion": "the reproduced lane defect is fixed with the smallest possible patch",
+      "ok": true,
+      "evidence": "two files, +291 B: harvest-g4.js (operations, language predicate only) and harvest-l10n.js"
+    },
+    {
+      "deliverable": 3,
+      "criterion": "no English leakage remains on the HUD or the panels",
+      "ok": true,
+      "evidence": "HUD rarity differs from English in all five non-English languages; panels PASS"
+    },
+    {
+      "deliverable": 3,
+      "criterion": "operations file touched only for the language predicate, with a conflict note",
+      "ok": true,
+      "evidence": "handoff/v163-language-status.md carries the conflict note"
+    },
+    {
+      "deliverable": 4,
+      "criterion": "independent port and isolated save; supervisor untouched",
+      "ok": true,
+      "evidence": "origin http://127.0.0.1:8931; supervisor on 8976 recorded as untouched"
+    },
+    {
+      "deliverable": 4,
+      "criterion": "replayable minimal patch, proven",
+      "ok": true,
+      "evidence": "handoff/v163-language.patch 1997B, applied cleanly to a fresh v163 checkout, hashes match the manifest"
+    },
+    {
+      "deliverable": 4,
+      "criterion": "fixed package SHA and byte delta recorded",
+      "ok": true,
+      "evidence": "Harvest_93047_localization_language_v163.zip 1f503a73ac6d6821 delta +291 B over v163"
+    },
+    {
+      "deliverable": 4,
+      "criterion": "screenshots present",
+      "ok": true,
+      "evidence": "95 screenshots in handoff/language-qa/shots"
+    },
+    {
+      "deliverable": 4,
+      "criterion": "statuses recorded separately (reproduced / fixed / measured / pending)",
+      "ok": true,
+      "evidence": "handoff/v163-language-status.md sections 一 to 六"
+    }
+  ],
+  "failed": 0
+}

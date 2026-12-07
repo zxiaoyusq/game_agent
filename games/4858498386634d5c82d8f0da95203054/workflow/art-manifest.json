@@ -1,0 +1,53 @@
+{
+  "stage": "art",
+  "mode": "svg-recolor",
+  "direction_source": "用户本轮明确美术需求：仅将原金币 SVG 改为琥珀橙色，保留96x96、星形及按压动画；logo逐字节不变。",
+  "external_assets": false,
+  "image_generation_used": false,
+  "assets": [
+    {
+      "path": "assets/coin.svg",
+      "sha256": "44b221d79cc224b394b60a88feaee01ee09e2eef2a7f0a73c2bce5dbe9ded49b",
+      "usage": "原金币点击按钮图像及页面 favicon；96x96透明背景SVG，保留原圆形与星形",
+      "source": "上传原工程 assets/coin.svg；仅替换三个颜色值，无外部素材或生图",
+      "bytes": 252,
+      "original_sha256": "81c87fc1f5318926ce7e683e88d12e111bb0bb7d129d58526f07f2953b946c4b",
+      "original_backup": "workflow/art-original-coin.svg",
+      "colors": {"face": "#f59e0b", "rim": "#b45309", "star": "#78350f"},
+      "contract": {
+        "width": 96,
+        "height": 96,
+        "viewBox": "0 0 96 96",
+        "circle": {"cx": 48, "cy": 48, "r": 44, "stroke_width": 7},
+        "star": {"text": "★", "x": 48, "y": 63, "text_anchor": "middle", "font_size": 40}
+      },
+      "verification": "已读取最终SVG并核对尺寸、几何、星形和真实哈希；最终浏览器装配与视觉检查待代码/测试阶段执行"
+    },
+    {
+      "path": "assets/logo.svg",
+      "sha256": "2639c0699a2c94a0402bffe00baa223b90587b534acef7ce5e0f4f3d3f330f56",
+      "usage": "原页面顶部 Coin Trail 菱形logo，原40x40 viewBox及CSS显示宽度40px",
+      "source": "上传原工程原素材，逐字节沿用",
+      "bytes": 117,
+      "verification": "本阶段最终inspect_assets哈希与原型记录的原版SHA256完全一致"
+    }
+  ],
+  "animation": {
+    "path": "style.css",
+    "sha256": "424ff3c8087800b54c3c498922b88f24311f91d0822e1c8b9b405c2453b4e8e4",
+    "source": "上传原工程样式，未修改",
+    "usage": "保留#coin:active transform:scale(.9)及transform .15s过渡，#coin img宽度96px",
+    "verification": "源文件与哈希已核验；未宣称本阶段执行浏览器动画测试"
+  },
+  "backup": {
+    "path": "workflow/art-original-coin.svg",
+    "sha256": "81c87fc1f5318926ce7e683e88d12e111bb0bb7d129d58526f07f2953b946c4b",
+    "bytes": 252,
+    "usage": "换色前的原金币逐字节备份，不作为游戏运行素材引用"
+  },
+  "protected_files": [
+    {"path": "assets/logo.svg", "sha256": "2639c0699a2c94a0402bffe00baa223b90587b534acef7ce5e0f4f3d3f330f56", "unchanged": true},
+    {"path": "tests/rules.test.mjs", "sha256": "6d1fb4867e94e6d8680f7d3378bc029fe90033a1324a86313f74320e0eee8503", "unchanged": true}
+  ],
+  "validation_boundary": "本阶段读取原素材、界面代码及原版桌面截图，并完成静态契约和哈希核验。原版截图不代表换色后的画面；当前阶段不能执行隔离build/test/check。代码及测试阶段须在最终修改后全部执行，并以真实桌面/手机浏览器验收最终构建。"
+}

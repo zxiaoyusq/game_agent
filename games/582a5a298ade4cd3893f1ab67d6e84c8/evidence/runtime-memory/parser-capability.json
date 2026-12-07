@@ -1,0 +1,6 @@
+{
+  "acorn": "MODULE_NOT_FOUND",
+  "@babel/parser": "MODULE_NOT_FOUND",
+  "typescript": "MODULE_NOT_FOUND",
+  "esprima": "MODULE_NOT_FOUND"
+}

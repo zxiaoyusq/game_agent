@@ -1,0 +1,84 @@
+{
+  "phase": "code",
+  "scope": "coin-trail-incremental-iteration",
+  "browser": "chromium",
+  "buildRoot": ".game-agent/build",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "23f254dd2a03cb55c29a595aab5fc21aa3ab8b40961368acc9878bfa6dc81407"
+    },
+    {
+      "path": "style.css",
+      "sha256": "424ff3c8087800b54c3c498922b88f24311f91d0822e1c8b9b405c2453b4e8e4"
+    },
+    {
+      "path": "src/app.mjs",
+      "sha256": "1286ef35d6fa028bc784f52b9da1322e9ddc005559ff3f89487eb7a0e71286d3"
+    },
+    {
+      "path": "src/rules.mjs",
+      "sha256": "fe8d32f92db036d460cc03769fe4420598d6155620c3af9fd4dbce90148ac66b"
+    },
+    {
+      "path": "assets/coin.svg",
+      "sha256": "44b221d79cc224b394b60a88feaee01ee09e2eef2a7f0a73c2bce5dbe9ded49b"
+    },
+    {
+      "path": "assets/logo.svg",
+      "sha256": "2639c0699a2c94a0402bffe00baa223b90587b534acef7ce5e0f4f3d3f330f56"
+    }
+  ],
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "input": "mouse and keyboard",
+      "errors": [],
+      "checks": [
+        "English UI and original labels; initial state; final amber SVG and favicon load; 96x96; controls fit viewport",
+        "Mouse-held press in this viewport: scale(.9), 0.15s animation and release recovery; first click adds 2",
+        "0→2→4→6→8→10; paused physical touch/click and keyboard cannot score; Resume preserves score; repeated toggles; win locks coin and pause; synthetic guard diagnostic",
+        "New game during play, pause and win clears score/pause; immediate scoring; second full win cycle; Enter/Space coin and pause controls"
+      ],
+      "screenshots": [
+        "evidence/import-desktop-initial.png",
+        "evidence/import-desktop-pressed.png",
+        "evidence/import-desktop-paused.png",
+        "evidence/import-desktop-resumed.png",
+        "evidence/import-desktop-won.png",
+        "evidence/import-desktop-reset.png",
+        "evidence/import-desktop-reset-from-paused.png",
+        "evidence/import-desktop-final.png"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "input": "Chromium emulated touch gameplay; mouse-held animation; keyboard",
+      "errors": [],
+      "checks": [
+        "English UI and original labels; initial state; final amber SVG and favicon load; 96x96; controls fit viewport",
+        "Mouse-held press in this viewport: scale(.9), 0.15s animation and release recovery; first click adds 2",
+        "0→2→4→6→8→10; paused physical touch/click and keyboard cannot score; Resume preserves score; repeated toggles; win locks coin and pause; synthetic guard diagnostic",
+        "New game during play, pause and win clears score/pause; immediate scoring; second full win cycle; Enter/Space coin and pause controls"
+      ],
+      "screenshots": [
+        "evidence/import-mobile-initial.png",
+        "evidence/import-mobile-pressed.png",
+        "evidence/import-mobile-paused.png",
+        "evidence/import-mobile-resumed.png",
+        "evidence/import-mobile-won.png",
+        "evidence/import-mobile-reset.png",
+        "evidence/import-mobile-reset-from-paused.png",
+        "evidence/import-mobile-final.png"
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "browserVersion": "153.0.8010.12"
+}

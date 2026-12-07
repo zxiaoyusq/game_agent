@@ -1,0 +1,13 @@
+[
+  {"name":"icon_512x512.png","width":512,"height":512},
+  {"name":"banner_720x404.webp","width":720,"height":404},
+  {"name":"banner_1080x422.webp","width":1080,"height":422},
+  {"name":"banner_972x390.webp","width":972,"height":390},
+  {"name":"banner_164x260.webp","width":164,"height":260},
+  {"name":"float_540x300_1.webp","width":540,"height":300},
+  {"name":"float_540x300_2.webp","width":540,"height":300},
+  {"name":"float_540x300_3.webp","width":540,"height":300},
+  {"name":"hotgame_360x480.webp","width":360,"height":480},
+  {"name":"gif_164x260.gif","width":164,"height":260,"max_bytes":500000},
+  {"name":"hd_gif_328x520.gif","width":328,"height":520,"max_bytes":2000000}
+]

@@ -1,0 +1,32 @@
+来源S，UTF16 char[505700,509700)，非AST，不执行
+]['currentChu'+'nk']["fillerList"])_0x469953["build"]();
+}null===(_0x1b3b19=this["guard"])||void 0x0===_0x1b3b19||_0x1b3b19["scale"]['set'](0.01),await Object(_0x7e8577['a'])(),this["hero"]["playIntro"](),this["guard"]&&this["guard"]["playIntro"](),this["intro"]["play"](),null===(_0x5bcfc8=this["guard"])||void 0x0===_0x5bcfc8||_0x5bcfc8['scale']["set"](0x1),this["tutorial"]["enabled"]?this['level']['queueTutor'+"ial"]():(this['level']["queueChunk"](),this["level"]['queueChunk'](),this["level"]["queueChunk"]());
+}["runFromInt"+'ro'](){const _0x3ed014=_0xabd17f;
+this["reseted"]=!0x1,this["hud"]&&this["hud"]["build"](),this['guard']&&this['guard']["run"](),this["hero"]['run'](),this["camera"]["run"](),this['onRun']['run'](),this["state"]=_0x3c3093["RUNNING"];
+}['pause'](){const _0x831506=_0xabd17f;
+this["state"]===_0x3c3093["RUNNING"]&&(this["state"]=_0x3c3093["PAUSED"],this["onPause"]["run"](),_0x3bc802['a']["SDK"]["gameplaySt"+'op']());
+}["resume"](_0x2d05dc=0x0){const _0x12f599=_0xabd17f;
+this["state"]===_0x3c3093["PAUSED"]&&(_0x2d05dc?this["hud"]["runCountdo"+'wn'](_0x2d05dc,this['resume']['bind'](this)):(this["state"]=_0x3c3093["RUNNING"],this['onResume']["run"](),_0x3bc802['a']["SDK"]['gameplaySt'+'art']()));
+}async["gameover"](){const _0x442064=_0xabd17f;
+this['state']!==_0x3c3093["GAMEOVER"]&&(this["app"]["user"]["keys"]+=this["stats"]["keys"],this["app"]["user"]["save"](),this['stats']["keys"]=0x0,this['app']['sound']['volume'](0x0),_0x3bc802['a']["SDK"]["gameplaySt"+'op'](),this["app"]["sound"]["volume"](_0x17f00f['a']['volume']),this["camera"]["exitTunnel"](),this['app']["user"]['save'](),this["state"]=_0x3c3093["GAMEOVER"],this["hero"]['player']["stop"](),this['guard']&&this["guard"]["catchHero"](),this["onGameover"]["run"](),_0x3bc802['a']["sendCustom"+"Message"]("game","roundEnd",{}));
+}["paidReviva"+"lCost"](){const _0x1d68d2=_0xabd17f;
+return Math['pow'](0x2,this["paidReviva"+'ls']);
+}["revive"](_0xdc5f7f=0x0,_0x4aaae7=!0x1){const _0x3cc80c=_0xabd17f;
+this['state']!==_0x3c3093["RUNNING"]&&(this["hero"]["player"]["reset"](this["hero"]["body"]['z'],this["hero"]["body"]['x'],this['hero']["body"]['lane']),this["hero"]["active"]=!0x1,this["guard"]&&this["guard"]['reset'](),_0xdc5f7f?this["hud"]["runCountdo"+'wn'](_0xdc5f7f,()=>this["revive"](0x0,_0x4aaae7)):(_0x4aaae7?(this["app"]["user"]["keys"]-=this["paidReviva"+"lCost"](),this["app"]["user"]['keys']<0x0&&(this["app"]["user"]["keys"]=0x0),this["app"]["user"]["save"](),this["paidReviva"+'ls']+=0x1):this["freeReviva"+'ls']+=0x1,this['state']=_0x3c3093['RUNNING'],this['level']["removeObst"+"acles"](),this["hero"]["active"]=!0x0,this["hero"]["revive"](),this["onRevive"]["run"](),this["hero"]["player"]["run"](0x0),this["controller"]["show"](),this["guard"]&&this["guard"]["run"](),_0x3bc802['a']["SDK"]["gameplaySt"+"art"]()));
+}['playTheme'](){const _0x3108f4=_0xabd17f;
+this['playingThe'+'me']||(this["playingThe"+'me']=!0x0,this["sfx"]["volume"](_0x17f00f['a']["volume"]),this["sfx"]["playMusic"]("theme",{'loops':!0x0}));
+}["enterTunne"+'l'](){const _0x2da3f0=_0xabd17f;
+this["onEnterTun"+"nel"]["run"]();
+}['exitTunnel'](){this['onExitTunn'+'el']['run']();
+}get["profile"](){const _0x3ce49d=_0xabd17f;
+return{'deltaStep':this['delta'],'deltaSecs':this["deltaSecs"],'objects':this["allEntitie"+'s']["length"],'entities':this["level"]['entities']['length']};
+}["onLoadComp"+'lete'](){_0x51ee84['a']['refreshCac'+'he']();
+}}_0x1e367d(_0x3c3093,"IDLE",0x0),_0x1e367d(_0x3c3093,'RUNNING',0x1),_0x1e367d(_0x3c3093,"PAUSED",0x2),_0x1e367d(_0x3c3093,'GAMEOVER',0x3);
+},,,function(_0x48c425,_0x567ce0,_0x3026e7){'use strict';
+const _0x4d43f2=a0_0x4ca5;
+_0x3026e7['d'](_0x567ce0,'a',function(){return _0x1e03ac;
+}),_0x3026e7(0x9);
+var _0x10441d=_0x3026e7(0x4c);
+class _0x1e03ac{static["scaleGeome"+'try'](_0x63dc80,_0x1d0394=0x64){const _0x1c3052=_0x4d43f2,_0x4d5502=_0x63dc80["geometry"]?_0x63dc80["geometry"]['buffers'][0x0]:_0x63dc80['buffers'][0x0];
+if(!_0x4d5502["__scaled"]){_0x4d5502["__scaled"]=!0x0;
+for(const _0x2a2348 i

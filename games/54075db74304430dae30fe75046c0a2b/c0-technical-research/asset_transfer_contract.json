@@ -1,0 +1,607 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-11-20",
+  "scope": "Conversion contract from PixiJS/Odie GB-format assets (Subway Surfers Bali web build) to Cocos Creator 3.8.7 native assets. Defines source inventory, target types, conversion chains, risk levels, evidence grades, and special handling for every asset category.",
+  "source": {
+    "package": "Subway_Surfers_Bali.zip",
+    "sha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+    "totalFiles": 185,
+    "totalBytes": 25858646,
+    "breakdown": {
+      "gb": { "count": 47, "description": "Custom 3D binary containers (mesh + skeleton + animation + material)" },
+      "ogg": { "count": 29, "description": "Vorbis audio clips" },
+      "png": { "count": 13, "description": "UI sprites and atlas textures" },
+      "webp": { "count": 50, "description": "Runtime texture overrides (character skins, boards, environment)" },
+      "woff2": { "count": 3, "description": "Web fonts" },
+      "js": { "count": 7, "description": "PixiJS/Odie runtime scripts (discarded in conversion)" },
+      "json": { "count": 17, "description": "Chunk manifests, awards config, language packs, UI atlas descriptors" },
+      "html": { "count": 3, "description": "Entry points (discarded in conversion)" }
+    }
+  },
+  "target": {
+    "engine": "Cocos Creator 3.8.7",
+    "format": "Web-mobile",
+    "editableProject": true,
+    "notes": "Editor: standard asset import pipeline. Build: web-mobile with optional ASTC/ETC2 texture compression."
+  },
+
+  "assets": [
+
+    {
+      "_comment": "=== CHARACTER GAME GB (group: 9 files) ===",
+      "groupId": "character-game",
+      "groupDescription": "9 large GB containers — each holds a full rigged character with skeleton, skinned mesh, materials, and a 349.29 s animation timeline at 24 fps. Shared bone hierarchy across characters; joint counts vary (47-76 tracks).",
+      "sourceFormat": "GB binary container",
+      "category": "character-game",
+      "targetType": "cc.Mesh + cc.Skeleton + cc.AnimationClip + cc.Material",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .prefab"
+      ],
+      "risk": "critical",
+      "evidenceLevel": "proven-sample",
+      "evidenceNotes": "Jake glTF sample exported and structurally verified (51 nodes, 48 joints, 6 primitives, 3321 vertices, 3685 triangles, 76 tracks, 349.29 s). No Cocos Creator import executed yet.",
+      "editRunSeparation": "Editor: standard .gltf import → .prefab/.scene; Build: web-mobile compressed",
+      "validationMethod": "Creator import → visual/skeleton/animation comparison with PixiJS original → Web build playback",
+      "members": [
+        {
+          "sourcePath": "assets/characters-basic/jake-game.gb",
+          "sourceSha256": "8f30537c1eff50fd7cf22b56e65034c0f34d475557db83b3309b9f784dd36502",
+          "sourceBytes": 2826888,
+          "details": { "primitives": 6, "vertices": 3321, "triangles": 3685, "nodes": 51, "joints": 48, "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/brody-game.gb",
+          "sourceSha256": "d36e23ed3d0a5578d451518c148ef3aa7bf6b1ef0557eae7bef49d92a5e1064d",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/king-game.gb",
+          "sourceSha256": "a8914c91e61a01663634a51ac608900c4979044e3c0d785773d549b1f1d5d6fd",
+          "details": { "tracks": 47, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/lucy-game.gb",
+          "sourceSha256": "f1eefb60fb6166d64ec2f077568d1650aa99d3672834898aa8d92c5a9ed08891",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/ninja-game.gb",
+          "sourceSha256": "d4b0a8cf44862fe06c0751e6c12f891449a696cc7197afb386026f4cf394ebde",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tagbot-game.gb",
+          "sourceSha256": "f85e2b1b731b5cd2ac55e8ac9b49889b9be1c0670219808ca36c74c7712c8773",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tasha-game.gb",
+          "sourceSha256": "8e780a748dd253284c61711c5be90d54c0810f8a74d8a95cd64aa8e6d08d5ed1",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tricky-game.gb",
+          "sourceSha256": "c6a0cf8e30ad5a116f2506fde8a86a941f7a9fc3545c86bf7c16720dd40c3b98",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/yutani-game.gb",
+          "sourceSha256": "92fa24baa748128dfaaf42f74bfb33c1e60c3cdbb1691a13c217e3bc1187b958",
+          "details": { "tracks": 76, "timelineSeconds": 349.29 }
+        }
+      ]
+    },
+
+    {
+      "_comment": "=== CHARACTER IDLE GB (group: 9 files) ===",
+      "groupId": "character-idle",
+      "groupDescription": "9 medium GB containers — skeleton + animation only, 28.5 s timeline. Used for menu/selection screen idle poses. Shares bone names with character-game but separate clip data.",
+      "sourceFormat": "GB binary container",
+      "category": "character-idle",
+      "targetType": "cc.Skeleton + cc.AnimationClip",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .anim"
+      ],
+      "risk": "high",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "Structure parsed; track counts and timeline durations extracted. No glTF export sample yet for idle set.",
+      "editRunSeparation": "Editor: import as animation-only glTF; attach to character prefab skeleton; Build: web-mobile",
+      "validationMethod": "Creator import → verify skeleton binding matches game rig → idle playback comparison",
+      "members": [
+        {
+          "sourcePath": "assets/characters-basic/brody-idle.gb",
+          "sourceSha256": "172c1554868bee3ad00aa4c6174ff27d191a7597e1dc9f164992db8341989421",
+          "details": { "tracks": 59, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/jake-idle.gb",
+          "sourceSha256": "cc903cadc4a037bc945a83f03fbbda3c0a4ac2b0877d78bdfd06b2049a29634a",
+          "details": { "tracks": 41, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/king-idle.gb",
+          "sourceSha256": "f4f1b409117f265a419daca1c3df4fdc1ce70ee71251baedf242019ecca007b6",
+          "details": { "tracks": 33, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/lucy-idle.gb",
+          "sourceSha256": "14d5375861d92452f92c843d7db9bfbd6ac5e49664e4d88fd0b17318831e4c60",
+          "details": { "tracks": 42, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/ninja-idle.gb",
+          "sourceSha256": "69248cfab15cafe389fe5b8b9164ca27e555c6bd394f7c83600d89a8c625caa7",
+          "details": { "tracks": 43, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tagbot-idle.gb",
+          "sourceSha256": "336f750489de4629f25996822cda852d8c21664723bfdbe56a52d10e76bfeae2",
+          "details": { "tracks": 42, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tasha-idle.gb",
+          "sourceSha256": "cffa64e69e28611bec8c4bd270dce9bf81c7e67719f6dd7bf4b80fbda67a7901",
+          "details": { "tracks": 42, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/tricky-idle.gb",
+          "sourceSha256": "c03a05d8da47dc719c9e876ea5ce62ff64f118d38072288d71800967093b3a8c",
+          "details": { "tracks": 41, "timelineSeconds": 28.5 }
+        },
+        {
+          "sourcePath": "assets/characters-basic/yutani-idle.gb",
+          "sourceSha256": "2069e0bcc8a06264c3b3d2e5bc0da9204c0c83df7309ec69b0b6c81cdc66d498",
+          "details": { "tracks": 42, "timelineSeconds": 28.5 }
+        }
+      ]
+    },
+
+    {
+      "_comment": "=== PURSUER GB (group: 4 files) ===",
+      "groupId": "pursuer",
+      "groupDescription": "4 GB containers for guard and dog NPCs — 2 catch animations and 2 movement animations. Separate rigs from player characters.",
+      "sourceFormat": "GB binary container",
+      "category": "pursuer",
+      "targetType": "cc.Mesh + cc.Skeleton + cc.AnimationClip + cc.Material",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .prefab"
+      ],
+      "risk": "critical",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "Structure parsed; track counts and timeline durations extracted. Dog_Bite_After anomaly detected in dog-movement (see specialHandling). No glTF export sample yet.",
+      "editRunSeparation": "Editor: standard .gltf import → .prefab/.scene; Build: web-mobile compressed",
+      "validationMethod": "Creator import → visual/skeleton/animation comparison → verify Dog_Bite_After clip handling",
+      "members": [
+        {
+          "sourcePath": "assets/game-basic/model-dog-catch.gb",
+          "sourceSha256": "87b874bf738ec6181ca5ea67319a19e38fc5f3b4e37b1f6ef1ef7dbc83de83c0",
+          "details": { "tracks": 34, "timelineSeconds": 29.92 }
+        },
+        {
+          "sourcePath": "assets/game-basic/model-dog-movement.gb",
+          "sourceSha256": "e3b15c021c0d58383a96906fc002ac4e9a055d11e5d1431a3fc38eee5b34eeca",
+          "details": { "tracks": 34, "timelineSeconds": 10.46 }
+        },
+        {
+          "sourcePath": "assets/game-basic/model-guard-catch.gb",
+          "sourceSha256": "2b228f2a5a15750bc47e5634925f1889f1691501c17ab9e30658481bbe45031a",
+          "details": { "tracks": 30, "timelineSeconds": 33.17 }
+        },
+        {
+          "sourcePath": "assets/game-basic/model-guard-movement.gb",
+          "sourceSha256": "cc0204f20269fa056bc30cb40e57f4c45a576417683f4a64d333e27fd1de055f",
+          "details": { "tracks": 30, "timelineSeconds": 33.58 }
+        }
+      ]
+    },
+
+    {
+      "_comment": "=== GUARD & DOG GAME GB (group: 2 files) ===",
+      "groupId": "pursuer-game",
+      "groupDescription": "Full game-state GB containers for guard and dog, analogous to character-game. Likely contain mesh + skeleton + extended animation timelines.",
+      "sourceFormat": "GB binary container",
+      "category": "pursuer-game",
+      "targetType": "cc.Mesh + cc.Skeleton + cc.AnimationClip + cc.Material",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .prefab"
+      ],
+      "risk": "high",
+      "evidenceLevel": "unverified",
+      "evidenceNotes": "Presence confirmed in ZIP manifest; internal structure not yet parsed.",
+      "editRunSeparation": "Editor: standard .gltf import → .prefab/.scene; Build: web-mobile compressed",
+      "validationMethod": "Creator import → visual comparison with PixiJS original",
+      "members": [
+        {
+          "sourcePath": "assets/game-basic/model-guard-game.gb",
+          "sourceSha256": "pending",
+          "details": {}
+        },
+        {
+          "sourcePath": "assets/game-basic/model-dog-game.gb",
+          "sourceSha256": "pending",
+          "details": {}
+        }
+      ]
+    },
+
+    {
+      "_comment": "=== BOARDS GB (group: 16 files) ===",
+      "groupId": "board",
+      "groupDescription": "16 small static GB containers (6-12 KB each) — skateboard/hoverboard/go-kart meshes with embedded 1px placeholder textures. No skeleton, no animation. Runtime appearance driven by external WebP texture override.",
+      "sourceFormat": "GB binary container",
+      "category": "board",
+      "targetType": "cc.Mesh + cc.Material",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .prefab",
+        "Replace 1px placeholder texture with external WebP asset"
+      ],
+      "risk": "medium",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "Structure confirmed as static mesh + embedded 1px texture. Small file sizes (6-12 KB) consistent with low-poly models.",
+      "editRunSeparation": "Editor: import .gltf → .prefab; assign external texture to material slot; Build: web-mobile",
+      "validationMethod": "Creator import → verify mesh renders correctly with external texture applied",
+      "members": [
+        { "sourcePath": "assets/game-basic/board-bigkahuna.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-bouncer.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-boombox.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-starboard.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-daredevil.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-flame.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-fresh.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-lowrider.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-lumberjack.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-monster.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-skull.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-spike.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-telekinesis.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-viking.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-hoverboard.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/board-gocart.gb", "sourceSha256": "pending" }
+      ]
+    },
+
+    {
+      "_comment": "=== BALI ENVIRONMENT GB (group: 6 files) ===",
+      "groupId": "environment-bali",
+      "groupDescription": "6 GB containers for the Bali themed environment — basic/full/idle variants for environment pieces and trains. Likely contain static or lightly animated meshes (train movement, environment dressing).",
+      "sourceFormat": "GB binary container",
+      "category": "environment",
+      "targetType": "cc.Mesh + cc.Material + cc.AnimationClip (if animated)",
+      "conversionChain": [
+        "GB → glTF 2.0 (gb-model-tools 4.3.0)",
+        "glTF → Cocos Creator import pipeline → .prefab/.scene"
+      ],
+      "risk": "high",
+      "evidenceLevel": "unverified",
+      "evidenceNotes": "Presence confirmed in ZIP; internal structure not yet parsed. Expected to be largest mesh payloads after characters.",
+      "editRunSeparation": "Editor: import .gltf → .prefab/.scene; Build: web-mobile with draw call batching",
+      "validationMethod": "Creator import → visual match against PixiJS original → performance profiling on target",
+      "members": [
+        { "sourcePath": "assets/game-basic/environment-basic.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/environment-full.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/environment-idle.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/trains-basic.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/trains-full.gb", "sourceSha256": "pending" },
+        { "sourcePath": "assets/game-basic/trains-idle.gb", "sourceSha256": "pending" }
+      ]
+    },
+
+    {
+      "_comment": "=== WEBP TEXTURES (group: ~50 files) ===",
+      "groupId": "textures-webp",
+      "groupDescription": "~50 WebP textures — character skins (3 per idle character: body, face, outfit), board skins (1 per board), game runtime textures (~8), and UI atlas sheets (2). These override the embedded 1px placeholders in GB materials at runtime.",
+      "sourceFormat": "WebP image",
+      "category": "texture",
+      "targetType": "cc.Texture2D",
+      "conversionChain": [
+        "WebP → Cocos Creator direct import (auto-generates .meta)",
+        "Optional: ASTC 4×4 / ETC2 compressed texture for mobile builds"
+      ],
+      "risk": "low",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "WebP files confirmed present and loadable. Cocos Creator 3.8 natively supports WebP import. Texture assignment to materials requires manual or scripted wiring.",
+      "editRunSeparation": "Editor: drag-and-drop or batch import into assets/textures/; Build: auto-compress per platform profile",
+      "validationMethod": "Import → verify dimensions and format → assign to material → visual comparison",
+      "subgroups": [
+        {
+          "name": "character-idle-skins",
+          "count": 27,
+          "pattern": "assets/characters-basic/{name}-idle-{slot}.webp",
+          "description": "3 textures per character × 9 characters (body, face, outfit variants)"
+        },
+        {
+          "name": "board-skins",
+          "count": 16,
+          "pattern": "assets/game-basic/board-{name}.webp",
+          "description": "1 texture per board × 16 boards"
+        },
+        {
+          "name": "game-textures",
+          "count": 8,
+          "pattern": "assets/game-basic/*.webp",
+          "description": "Shared runtime textures (guard, dog, environment details)"
+        },
+        {
+          "name": "ui-atlas",
+          "count": 2,
+          "pattern": "assets/ui/*.webp",
+          "description": "UI sprite atlas sheets; paired with ui.webp.json atlas descriptor"
+        }
+      ]
+    },
+
+    {
+      "_comment": "=== PNG IMAGES (group: 13 files) ===",
+      "groupId": "images-png",
+      "groupDescription": "13 PNG images — UI sprites, splash screens, icons. Some may be atlas sheets paired with JSON descriptors.",
+      "sourceFormat": "PNG image",
+      "category": "image",
+      "targetType": "cc.SpriteFrame (or cc.Texture2D for non-atlas usage)",
+      "conversionChain": [
+        "PNG → Cocos Creator direct import → auto SpriteFrame",
+        "If atlas: pair with JSON descriptor → cc.SpriteAtlas"
+      ],
+      "risk": "low",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "Standard image format; Cocos Creator handles PNG natively.",
+      "editRunSeparation": "Editor: import into assets/images/; Build: auto-compress per platform profile",
+      "validationMethod": "Import → verify dimensions → visual comparison"
+    },
+
+    {
+      "_comment": "=== OGG AUDIO (group: 29 files) ===",
+      "groupId": "audio-ogg",
+      "groupDescription": "29 OGG Vorbis audio files across 4 loading tiers: audio-basic (14 clips — core SFX), audio-full (9 clips — extended SFX), audio-idle (5 clips — menu ambience), and 1 theme track.",
+      "sourceFormat": "OGG Vorbis audio",
+      "category": "audio",
+      "targetType": "cc.AudioClip",
+      "conversionChain": [
+        "OGG → Cocos Creator direct import (supported natively on Web)",
+        "Optional: transcode to MP3 for iOS Safari fallback"
+      ],
+      "risk": "low",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "OGG Vorbis is natively supported in Cocos Creator web builds. iOS requires MP3 fallback which Creator can handle via platform-specific audio settings.",
+      "editRunSeparation": "Editor: import into assets/audio/{tier}/; Build: per-platform codec selection",
+      "validationMethod": "Import → playback test → volume/latency check in Web build",
+      "subgroups": [
+        { "name": "audio-basic", "count": 14, "pattern": "assets/audio-basic/*.ogg", "description": "Core gameplay SFX — loaded at startup" },
+        { "name": "audio-full", "count": 9, "pattern": "assets/audio-full/*.ogg", "description": "Extended gameplay SFX — loaded on demand" },
+        { "name": "audio-idle", "count": 5, "pattern": "assets/audio-idle/*.ogg", "description": "Menu/idle screen ambience" },
+        { "name": "theme", "count": 1, "pattern": "assets/audio-basic/theme.ogg", "description": "Main theme music track" }
+      ]
+    },
+
+    {
+      "_comment": "=== WOFF2 FONTS (group: 3 files) ===",
+      "groupId": "fonts-woff2",
+      "groupDescription": "3 WOFF2 web fonts used for UI text rendering: Lilita One (headings), Stencilia (score/numbers), Titan One (body text).",
+      "sourceFormat": "WOFF2 web font",
+      "category": "font",
+      "targetType": "cc.Font (TTF/BMFont or Label system font)",
+      "conversionChain": [
+        "WOFF2 → decompress to TTF (woff2_decompress or equivalent)",
+        "TTF → Cocos Creator import as cc.TTFFont",
+        "Alternative: generate BMFont atlas for fixed character sets (performance)"
+      ],
+      "risk": "medium",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "WOFF2 is a compressed TTF wrapper. Cocos Creator requires TTF for native font import. Decompression is lossless. BMFont alternative offers better rendering performance for fixed glyph sets.",
+      "editRunSeparation": "Editor: import .ttf into assets/fonts/; Build: embed in web-mobile bundle",
+      "validationMethod": "Import TTF → create Label with each font → visual comparison with original web rendering",
+      "members": [
+        { "sourcePath": "assets/fonts/lilita-one.woff2", "sourceSha256": "pending" },
+        { "sourcePath": "assets/fonts/stencilia.woff2", "sourceSha256": "pending" },
+        { "sourcePath": "assets/fonts/titan-one.woff2", "sourceSha256": "pending" }
+      ]
+    },
+
+    {
+      "_comment": "=== JSON CONFIG & DATA (group: 17 files) ===",
+      "groupId": "json-config",
+      "groupDescription": "17 JSON files: 3 chunk manifests (chunks-basic.json, chunks-full.json, chunks-idle.json), 1 awards config, 1 embedded data bundle (embedded-0.json), 11 language packs (i18n), and 1 UI atlas descriptor (ui.webp.json).",
+      "sourceFormat": "JSON",
+      "category": "config",
+      "targetType": "TypeScript schemas + static data files",
+      "conversionChain": [
+        "JSON → analyze schema and purpose",
+        "Chunk manifests → Cocos Creator bundle configuration (cc.AssetManager bundles)",
+        "Awards config → TypeScript interface + JSON data asset",
+        "Language packs → cc.i18n plugin or custom localization system",
+        "UI atlas descriptor → cc.SpriteAtlas (pair with WebP atlas image)",
+        "Embedded data → TypeScript typed data module"
+      ],
+      "risk": "medium",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "JSON files are human-readable and structurally analyzed. Chunk manifests define the original lazy-loading tiers (basic/full/idle). Schema translation to TypeScript is mechanical.",
+      "editRunSeparation": "Editor: JSON files in assets/data/; TypeScript interfaces in assets/scripts/types/; Build: bundled as project assets",
+      "validationMethod": "Schema validation → runtime data loading test → i18n string coverage check",
+      "subgroups": [
+        { "name": "chunk-manifests", "count": 3, "description": "Asset loading tier definitions — map to Cocos AssetBundle config" },
+        { "name": "awards", "count": 1, "description": "Achievement/award definitions" },
+        { "name": "embedded-data", "count": 1, "description": "Inline data bundle (embedded-0.json)" },
+        { "name": "language-packs", "count": 11, "description": "i18n translation strings for 11 locales" },
+        { "name": "ui-atlas-descriptor", "count": 1, "description": "Sprite atlas frame definitions for ui.webp" }
+      ]
+    },
+
+    {
+      "_comment": "=== HTML & JS (group: 10 files — discarded) ===",
+      "groupId": "html-js-discard",
+      "groupDescription": "3 HTML entry points and 7 JavaScript runtime scripts (PixiJS/Odie engine, game logic). These are entirely discarded — game logic is rebuilt natively in Cocos Creator TypeScript. The JS files are read-only references for reverse engineering game behavior.",
+      "sourceFormat": "HTML + JavaScript",
+      "category": "runtime-discard",
+      "targetType": "N/A — rebuilt as Cocos Creator TypeScript components",
+      "conversionChain": [
+        "JS → reverse-engineer game logic, state machines, physics parameters",
+        "Extract configuration constants and magic numbers",
+        "Rebuild as Cocos Creator TypeScript components and systems"
+      ],
+      "risk": "critical",
+      "evidenceLevel": "proven-structure",
+      "evidenceNotes": "JS modules analyzed (module 288 refreshScenes, animation scheduling, chunk loading). Logic must be manually reimplemented — no automated conversion possible.",
+      "editRunSeparation": "Editor: TypeScript source in assets/scripts/; Build: compiled to JS by Creator",
+      "validationMethod": "Behavioral comparison with original PixiJS build → integration testing → playtest"
+    },
+
+    {
+      "_comment": "=== GB EMBEDDED TEXTURES (virtual group) ===",
+      "groupId": "gb-embedded-textures",
+      "groupDescription": "Every GB container embeds 1×1 pixel placeholder textures in material slots. These are not real assets — the original PixiJS runtime overwrites them with external WebP textures at load time. In the Cocos pipeline, these placeholders are discarded during glTF export and replaced by proper texture references.",
+      "sourceFormat": "Embedded 1px PNG in GB binary",
+      "category": "texture-placeholder",
+      "targetType": "Discarded — replaced by external cc.Texture2D from WebP assets",
+      "conversionChain": [
+        "GB export → glTF material references 1px image",
+        "Post-import: replace material texture slot with actual WebP-derived cc.Texture2D"
+      ],
+      "risk": "medium",
+      "evidenceLevel": "proven-sample",
+      "evidenceNotes": "Jake sample confirmed: all material texture slots contain 1×1 pixel white PNG. Runtime texture override mechanism verified in PixiJS source (module 288).",
+      "editRunSeparation": "Editor: automated script reassigns material texture slots after import; Build: no placeholder data shipped",
+      "validationMethod": "Verify no 1px textures remain in final build → material visual check"
+    }
+  ],
+
+  "conversionPipeline": {
+    "description": "Ordered stages for the full asset conversion workflow",
+    "stages": [
+      {
+        "stage": 1,
+        "name": "GB Export",
+        "tool": "gb-model-tools 4.3.0",
+        "input": "47 .gb files",
+        "output": "47 .gltf + .bin bundles",
+        "risk": "critical",
+        "notes": "Custom binary format; tool must handle skeleton, skinned mesh, animation tracks, and embedded material data."
+      },
+      {
+        "stage": 2,
+        "name": "glTF Validation",
+        "tool": "Khronos glTF-Validator",
+        "input": "47 .gltf files",
+        "output": "Validation reports",
+        "risk": "medium",
+        "notes": "Verify spec compliance before Creator import to catch export errors early."
+      },
+      {
+        "stage": 3,
+        "name": "Cocos Creator Import",
+        "tool": "Cocos Creator 3.8.7 asset pipeline",
+        "input": ".gltf + .webp + .png + .ogg + .ttf + .json",
+        "output": "Native Cocos assets (.prefab, .scene, .anim, .material, .texture, etc.)",
+        "risk": "high",
+        "notes": "Bulk import; verify each asset type generates expected meta and native formats."
+      },
+      {
+        "stage": 4,
+        "name": "Texture Wiring",
+        "tool": "Custom Editor script or manual",
+        "input": "Imported materials + imported WebP textures",
+        "output": "Materials with correct texture assignments",
+        "risk": "medium",
+        "notes": "Replace all 1px placeholder references with actual texture assets. Naming convention must map GB material slots to WebP file names."
+      },
+      {
+        "stage": 5,
+        "name": "Animation Pool Setup",
+        "tool": "Custom TypeScript animation manager",
+        "input": "All imported AnimationClips",
+        "output": "Shared animation pool with 24fps clips, proper naming, and cross-reference table",
+        "risk": "high",
+        "notes": "524 unique arrays shared across 2336 references. Pool strategy saves ~66.8% bandwidth."
+      },
+      {
+        "stage": 6,
+        "name": "Scene Assembly & Logic Rebuild",
+        "tool": "Cocos Creator Editor + TypeScript",
+        "input": "All imported assets + reverse-engineered game logic",
+        "output": "Playable Cocos Creator project",
+        "risk": "critical",
+        "notes": "Game logic, state machines, UI, and chunk loading must be rebuilt from scratch in TypeScript."
+      }
+    ]
+  },
+
+  "specialHandling": {
+    "introRun": {
+      "description": "Both idle and game GB timelines contain a clip named 'introRun'. Module 288 refreshScenes registers idle clips first, then game clips. Because both sets contribute to the same animation pool, loading order determines which 'introRun' is active. In the Cocos port, both clips must be preserved with disambiguated names (e.g., 'introRun_idle' and 'introRun_game') and the original registration order must be replicated in the animation controller to maintain correct behavior.",
+      "affectedAssets": [
+        "assets/characters-basic/*-idle.gb",
+        "assets/characters-basic/*-game.gb"
+      ],
+      "originalBehavior": "idle registered first → game overwrites in pool → game 'introRun' is the active version at gameplay start",
+      "requiredAction": "Disambiguate clip names during glTF export; replicate registration order in Cocos AnimationController; test both idle-screen and gameplay transitions",
+      "status": "NEEDS_CONTEXT",
+      "risk": "high"
+    },
+    "Dog_Bite_After": {
+      "description": "In model-dog-movement.gb, the clip 'Dog_Bite_After' is defined at fps=25, offset=50, frames=[220,228]. This computes to a start time of (220-50)/25 = 6.8s and end time of (228-50)/25 = 7.12s at the clip's local frame rate. However, the original runtime scheduling applies an absolute offset that places the clip at start=10.8s, which exceeds the container's total timeline of 10.458s (10.46s). This produces a negative effective duration when the clip boundaries are clipped to the timeline range, causing all 34 tracks to produce empty/zero-length slices. The result is a static pose (last valid frame held) rather than an animated sequence.",
+      "affectedAssets": [
+        "assets/game-basic/model-dog-movement.gb"
+      ],
+      "observedAnomaly": "start(10.8s) > timeline_duration(10.458s) → negative clip range → 34 tracks produce empty slices → static pose",
+      "possibleExplanations": [
+        "Intentional: 'Dog_Bite_After' is a placeholder/disabled clip that was never meant to play from this container",
+        "Bug in original: scheduling error inherited from source data, masked by runtime fallback to last pose",
+        "Cross-container reference: clip data may exist in model-dog-catch.gb (29.92s timeline) where 10.8s is valid"
+      ],
+      "requiredAction": "Verify if Dog_Bite_After plays from model-dog-catch.gb instead; if so, remove from model-dog-movement export; if intentional static pose, convert to explicit pose clip",
+      "status": "NEEDS_CONTEXT",
+      "risk": "medium"
+    }
+  },
+
+  "animationPool": {
+    "description": "Shared animation data pool statistics — GB files reuse identical typed array buffers across characters and clips. A shared pool strategy deduplicates these arrays at the binary level.",
+    "totalAssets": 22,
+    "totalReferences": 2336,
+    "uniqueArrays": 524,
+    "deduplicationRatio": "524 unique / 2336 total = 22.4% unique",
+    "baselineZipBytes": 18392086,
+    "sharedPoolZipBytes": 7566364,
+    "predictedPoolZipBytes": 6107214,
+    "savedBytes": 12284872,
+    "savedPercent": 66.79,
+    "strategy": "Export all animation typed arrays into a single shared binary pool indexed by content hash. Each AnimationClip references pool entries by hash rather than embedding duplicate data. Predicted final size includes glTF overhead and Cocos .anim metadata.",
+    "cocosImplementation": "Custom cc.AnimationClip subclass or post-import script that redirects track data to shared ArrayBuffer pool loaded as cc.BufferAsset."
+  },
+
+  "riskSummary": {
+    "critical": [
+      "GB → glTF export fidelity (skeleton, skinned mesh, animation tracks)",
+      "Game logic rebuild from reverse-engineered JS (no automated path)",
+      "Character-game containers: largest/most complex assets, 349.29s timelines"
+    ],
+    "high": [
+      "introRun clip name collision between idle and game timelines",
+      "Cocos Creator glTF import compatibility (joint limits, track count)",
+      "Environment GB containers (unverified structure, potentially large)",
+      "Animation pool shared-buffer strategy (custom runtime code needed)"
+    ],
+    "medium": [
+      "Dog_Bite_After anomalous clip timing in dog-movement",
+      "1px placeholder texture replacement automation",
+      "WOFF2 → TTF decompression and font rendering fidelity",
+      "JSON config schema translation accuracy",
+      "Board mesh + external texture wiring"
+    ],
+    "low": [
+      "WebP texture import (native Cocos support)",
+      "PNG sprite import (native Cocos support)",
+      "OGG audio import (native Cocos support, iOS MP3 fallback)",
+      "Language pack migration to i18n system"
+    ]
+  },
+
+  "evidenceLegend": {
+    "proven-sample": "A representative sample has been exported and structurally verified end-to-end (e.g., Jake glTF with mesh/skeleton/animation data confirmed correct)",
+    "proven-structure": "The internal binary structure has been parsed and key metrics extracted (node counts, track counts, timeline durations) but no full export/import cycle completed",
+    "unverified": "Asset presence confirmed in source package but internal structure has not been analyzed"
+  }
+}

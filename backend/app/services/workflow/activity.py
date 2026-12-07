@@ -1,7 +1,7 @@
 """把持久运行日志投影为网页活动记录，不重放模型或复制图片/推理负载。"""
 
 RUN_FIELDS = ("id", "stage", "status", "created_at", "updated_at", "summary", "error", "model",
-              "provider", "attempt", "interrupts", "artifacts", "skill_paths", "autonomous")
+              "provider", "attempt", "interrupts", "artifacts", "skill_paths", "autonomous", "execution_mode")
 TOOL_ARGUMENT_FIELDS = ("file_path", "path", "member", "destination", "command", "pattern", "query", "directory", "output_path", "todos")
 EVENT_DATA_FIELDS = ("path", "member", "command", "exit_code", "error", "count", "url", "model", "provider", "call_id", "tool", "arguments")
 

@@ -1,0 +1,14 @@
+S UTF16 char[387900,390100) 来源 evidence/index.static-decoded.txt；仅分号换行，非AST
+rowIcon"]=this["addChild"](_0x406496["Sprite"]["from"]("icon-stay-"+"low.png")),this["arrowIcon"]["anchor"]['set'](0.5),this["arrowIcon"]["rotation"]=-Math['PI']/0x2,this['itemIcon']=this["addChild"](_0x406496["Sprite"]["from"]("coin-pouch"+"-icon.png")),this["itemIcon"]['anchor']["set"](0.5),this["itemIcon"]["scale"]["set"](0x44/this['itemIcon']["height"]),this["itemIcon"]['x']=0x3c,this["itemShine"]=this["itemIcon"]["addChild"](_0x406496["Sprite"]["from"]("shine-effe"+"ct.png"));
+const _0x12cf87=this["itemIcon"]['addChild'](_0x406496["Sprite"]['from']("coin-pouch"+"-icon.png"));
+_0x12cf87['anchor']["set"](0.5),this['itemShine']["anchor"]["set"](0.5),this["itemShine"]['mask']=_0x12cf87,this["timeline"]=new _0x1ba025['f']({'repeat':-0x1}),this['onTap']=async()=>{const _0x1cc2c8=_0x43e9d6,_0x31c66e=_0x4e1e41[this["prizeNumbe"+'r']];
+await _0x34f114['a']['SDK']['rewardedBr'+"eak"]({'type':"freeStuff",'prize':_0x31c66e["type"]})&&(_0x31c66e["type"]["includes"]('mystery-bo'+'x')?_0x1fffb9['nav']["toPrizeScr"+"een"](_0x31c66e["type"]):(_0x1fffb9["prizeScree"+'n']["open"]({'prizes':[_0x31c66e]}),_0x1fffb9["user"][_0x31c66e['type']]+=_0x31c66e["amount"]||0x0),this["prizeNumbe"+'r']++,this["prizeNumbe"+'r']%=_0x4e1e41["length"],_0x1fffb9["user"]["gameSettin"+'gs']["rewardedBr"+'eakPrize']=this["prizeNumbe"+'r'],this['setPrize'](),_0x1fffb9['user']["save"]());
+},this["prizeNumbe"+'r']=_0x1fffb9["user"]["gameSettin"+'gs']["rewardedBr"+'eakPrize'],this["setPrize"]();
+}['setPrize'](){const _0x597cbd=_0x9410d8;
+this["timeline"]["time"](0x0),this["timeline"]["kill"](),this['timeline']['clear']();
+const _0x4bb384=_0x4e1e41[this["prizeNumbe"+'r']]["icon"],_0x41efd1=_0x406496["Texture"]['from'](_0x4bb384);
+this["itemIcon"]["scale"]["set"](0x1),this["itemIcon"]["texture"]=_0x41efd1,this["itemIcon"]['removeChil'+'d'](this['itemShine']["mask"]);
+const _0x39355a=this['itemIcon']["addChild"](_0x406496['Sprite']['from'](_0x41efd1));
+_0x39355a["anchor"]["set"](0.5),this['itemShine']['mask']=_0x39355a,this["itemIcon"]['scale']["set"](0x44/this["itemIcon"]['height']);
+const {x:_0x3434a8,y:_0x4755c6}=this["itemIcon"]["scale"];
+this["timeline"]["delay"](0.5),this['timeline']['to'](this["tvIcon"]["scal

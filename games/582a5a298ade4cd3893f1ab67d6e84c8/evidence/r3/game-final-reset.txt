@@ -1,0 +1,21 @@
+S char[503000,504200)
+6d956=_0xabd17f;
+this["container"]["root"]['removeChil'+'d'](_0xbb5419);
+}get["timeScale"](){const _0x1f5b0d=_0xabd17f;
+return this["time"]["timeScale"];
+}set['timeScale'](_0x2221b6){const _0x28baa4=_0xabd17f;
+this['time']["timeScale"]=_0x2221b6;
+}get["delta"](){const _0x24248f=_0xabd17f;
+return this["time"]["frameTime"];
+}get["deltaSecs"](){const _0x541bfa=_0xabd17f;
+return this["time"]["deltaTime"]/0x3e8;
+}['update'](){const _0x593e69=_0xabd17f;
+this["state"]!==_0x3c3093["PAUSED"]&&super["update"]();
+}["onFocus"](){const _0x424cb5=_0xabd17f;
+this["blurred"]=!0x1;
+}["onBlur"](){const _0x3b5c7f=_0xabd17f;
+this["blurred"]=!0x0,this["state"]===_0x3c3093['RUNNING']&&this["pause"]();
+}["reset"](){const _0x5c74ab=_0xabd17f;
+this["reseted"]||(this["reseted"]=!0x0,this['hero']&&(this['timeScale']=_0x17f00f['a']["timeScale"],this["bendX"]=0x0,this["bendY"]=0x0,this["freeReviva"+'ls']=0x0,this["paidReviva"+'ls']=0x0,this["hero"]["reset"](),this["guard"]&&this['guard']["reset"](),this["onReset"]['run']()));
+}["updateWorl"+"dBend"](){const _0x26da27=_0xabd17f;
+_0x17f00f['a']['bend']&&(this["bendX"]=_0x17f00f['a']["bendX"]*this['aspectRati'+'o'],this["bendY"]=_0x17f00f['a']['bendY'],_0x15401c['a']["group"]["uBen

@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.services.workflow import engine, pipeline
+from app.services.workflow import engine, pipeline, skill_routing
 from app.services import knowledge, production_library
 from app.services.skill_library import import_skill_library
 from app.services.workflow.templates import ProductionPlan, WorkflowTemplate, list_templates
@@ -177,7 +177,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         records = engine.project_runs(self.project["id"])
         self.assertEqual(len(records), 4)
         for run in records:
-            self.assertEqual(run["skill_selection"]["version"], "1.1.0")
+            self.assertEqual(run["skill_selection"]["version"], skill_routing.VERSION)
             self.assertTrue(any(path.endswith("h5-canvas-reskin/SKILL.md") for path in run["skill_paths"]))
             engine.verify_skill_reads(run, engine.STORE / "inputs" / run["id"] / "skills")
             self.assertTrue(any(item["type"] == "skill_resource_read" for item in run["events"]))
@@ -518,6 +518,11 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(first["pipeline"], again["pipeline"])
         explicit_manual = engine.create_project("幂等计划", "", None, [], production_plan=simple_plan(autonomous=False), request_id="same-plan")
         self.assertEqual(first["id"], explicit_manual["id"], "旧请求未携带开关与显式关闭应视为相同提交")
+        automatic_image = engine.create_project("幂等计划", "", None, [], production_plan=simple_plan(image_model=None), request_id="same-plan")
+        self.assertEqual(first["id"], automatic_image["id"])
+        with self.assertRaisesRegex(ValueError, "不同参数"):
+            engine.create_project("幂等计划", "", None, [], production_plan=simple_plan(image_model="gpt-image-2.5-flare"),
+                                  request_id="same-plan")
         with self.assertRaisesRegex(ValueError, "不同参数"):
             engine.create_project("幂等计划", "", None, [], production_plan=simple_plan(autonomous=True), request_id="same-plan")
         with self.assertRaisesRegex(ValueError, "不同参数"):

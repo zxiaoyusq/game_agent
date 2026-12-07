@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PROJECTS_DIR = DATA_DIR / "workflow" / "projects"
 IDENTIFIER = re.compile(r"[a-zA-Z0-9_-]{1,100}\Z")
 # 运行接口只暴露构建资源，不把工程、密钥或源码包作为公开文件。
-WEB_SUFFIXES = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".wasm", ".bin",
+WEB_SUFFIXES = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".wasm", ".bin", ".unityweb",
                 ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg", ".ico",
                 ".mp3", ".ogg", ".wav", ".m4a", ".aac", ".mp4", ".webm",
                 ".woff", ".woff2", ".ttf", ".otf", ".atlas", ".skel", ".cconb", ".fnt",
@@ -120,6 +120,21 @@ def cover_file(identifier: str) -> Path:
     raise FileNotFoundError("该游戏暂无封面")
 
 
+def _published_downloads(base: Path, identifier: str) -> list[dict]:
+    """只展示已放进该游戏公开 downloads 目录的两类交付包。"""
+    downloads = []
+    for kind, label in (("web", "试玩 ZIP"), ("art-source", "美术源包")):
+        filename = f"{identifier}-{kind}.zip"
+        try:
+            asset = _child(base, f"downloads/{filename}")
+        except ValueError:
+            # 无效下载项不影响这个游戏的正常试玩和其他附件。
+            continue
+        if asset.is_file():
+            downloads.append({"label": label, "url": f"/games/{identifier}/downloads/{filename}"})
+    return downloads
+
+
 def _pending_deletions() -> dict:
     """保留清理失败的入口，刷新页面后仍可重试，且不会误启动残缺的运行包。"""
     directory = _child(PROJECTS_DIR.parent, "deletions")
@@ -184,6 +199,8 @@ def list_games() -> dict:
                 cover_url = f"/api/produced-games/{identifier}/cover"
             except (FileNotFoundError, ValueError):
                 cover_url = None
+            # 只有已公开分发的作品有免登录链接，工作区构建继续使用鉴权试玩入口。
+            published = base == ROOT / "frontend/public/games" / identifier
             items.append({
                 "id": identifier, "name": name,
                 "description": imported.get("description") or metadata.description or "选择游戏，开启一段新的游玩体验。",
@@ -194,6 +211,8 @@ def list_games() -> dict:
                 "unavailable_reason": "删除尚未完成，请点击删除按钮继续清理剩余产出。" if identifier in pending
                 else None if base else imported.get("unavailable_reason", "尚未提供完整的 H5 运行包。"),
                 "play_url": f"/api/produced-games/{identifier}/play/index.html" if base else None,
+                "public_play_url": f"/games/{identifier}/index.html" if published else None,
+                "downloads": _published_downloads(base, identifier) if published else [],
                 "cover_url": cover_url,
             })
         except (OSError, ValueError):

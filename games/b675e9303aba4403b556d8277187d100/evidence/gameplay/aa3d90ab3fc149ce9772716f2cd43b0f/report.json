@@ -1,0 +1,55 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "unityAssets": [],
+      "gameSurface": true,
+      "unity": [],
+      "screenshots": [
+        "evidence/gameplay/aa3d90ab3fc149ce9772716f2cd43b0f/step-1.png",
+        "evidence/gameplay/aa3d90ab3fc149ce9772716f2cd43b0f/step-2.png",
+        "evidence/gameplay/aa3d90ab3fc149ce9772716f2cd43b0f/step-3.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 4000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 500
+    },
+    {
+      "action": "swipe",
+      "x": 0.49,
+      "y": 0.68,
+      "end_x": 0.49,
+      "end_y": 0.37,
+      "key": "Space",
+      "wait_ms": 500
+    }
+  ]
+}

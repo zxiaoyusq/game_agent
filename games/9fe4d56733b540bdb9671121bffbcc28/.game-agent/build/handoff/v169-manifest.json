@@ -1,0 +1,49 @@
+{
+  "package": "Harvest_93047_plant_title_parity_v169_local.zip",
+  "sha256": "0e3843f9e0c6ba59e085acf9aae916f2f7df8be343756d424433ec03fbcee1a0",
+  "bytes": 6283597,
+  "byteDelta": 18852,
+  "baselineSha256": "3ca417f637bd1db82861fedffd4961e0e83f9463fec5a38b415fccdeb4dba9e4",
+  "changedEntries": [
+    "game/config.json",
+    "game/files/assets/240319480/1/native-panel-art.webp",
+    "game/harvest-plant-grow-skin.js",
+    "game/ui/plant-grow/v41/plant-title.webp"
+  ],
+  "asset": "game/ui/plant-grow/v41/plant-title.webp",
+  "assetSha256": "18d159caaa0d7e2b60318b09626f19fae241f153ca59ada266a8ec7e4b2037a1",
+  "artistReference": "E:\\AIlab\\Harvest_SimulatorRE\\development\\harvest-opus55\\working\\reskin\\generated\\20261127-ui-all\\plant-title-parity-v169\\artwork\\approved-plant-title.png",
+  "donorSha256": "6505cb491c816edcdad63a24da0ad32722bee66732e18f1a78557817fa0a9386",
+  "atlas": {
+    "id": "240319480",
+    "frame": 34,
+    "rect": [
+      466,
+      1774,
+      818,
+      1874
+    ],
+    "padded": [
+      464,
+      1772,
+      820,
+      1876
+    ],
+    "md5": "24c3324cb0aa63b0a5e44c8674686e0c",
+    "path": "game/files/assets/240319480/1/native-panel-art.webp"
+  },
+  "production": {
+    "donorBounds": [
+      40,
+      123,
+      2130,
+      595
+    ],
+    "outputAlphaBounds": [
+      6,
+      6,
+      346,
+      92
+    ]
+  }
+}

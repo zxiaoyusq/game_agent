@@ -8,9 +8,14 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastmcp.server.auth import AccessToken, TokenVerifier
+from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,128}$")]
+
+
+class MCPPermissionDenied(ToolError):
+    """保留工具的错误响应契约，并让监控识别项目权限拒绝。"""
 
 
 class MCPClient(BaseModel):

@@ -1,0 +1,29 @@
+id,check,current_factory_status,current_evidence,external_history_status,limitation
+N01,原ZIP身份与185原文件不变,PASS,archive两页与inspect及changes185unchanged,PASS,静态工具与人工比对非新增自动CSV测试
+N02,prepare实际调用,PASS,一次真实返回且端口和报告SHA变化,NEEDS_CONTEXT,未提供调用UTC审计与cache内部字段
+N03,隔离依赖准备,PASS,bubblewrap步骤exit0,NEEDS_CONTEXT,锁文件Playwright1.63.0不代表浏览器通过
+N04,原版浏览器检查,FAIL,bubblewrap步骤exit1与passed=false,NEEDS_CONTEXT,本次独立于旧ready=false
+N05,1280x800入口HTTP,PASS,42253报告status200,PASS,不等于首页可玩
+N06,390x844入口HTTP,PASS,42253报告status200,PASS,PC小视口非真机
+N07,两视口真实首页,FAIL,实际读取两截图加载失败页,PASS,截图同旧SHA且缺生成时标
+N08,真实自然开跑,BLOCKED,首页未到达,PASS,外部通过不代工厂
+N09,左右三轨与边界,BLOCKED,未到达,NEEDS_CONTEXT,外部动作和提示不证明轨道成功
+N10,跳跃与翻滚,BLOCKED,未到达,PASS,外部仅部分教程表现
+N11,金币道具收集,BLOCKED,未到达,BLOCKED,外部代表截图金币0
+N12,暂停与Resume,BLOCKED,未到达,PASS,外部图与说明范围不等于本轮
+N13,完整教程,BLOCKED,未到达,BLOCKED,不得注入状态跳过
+N14,自然非教程失败,BLOCKED,未到达,BLOCKED,教程倒地不等于局终
+N15,自然结算奖励,BLOCKED,未到达,BLOCKED,余额提交未证
+N16,自然重开,BLOCKED,未到达,BLOCKED,全循环未闭合
+N17,菜单设置角色板商店,BLOCKED,未到达,NEEDS_CONTEXT,禁止支付与生产广告
+N18,原GB物理文件,PASS,显式inspect47项同原ZIPSHA,PASS,存在不等于HTTP可达
+N19,build保留GB,FAIL,build glob0项及样本read not found,NEEDS_CONTEXT,平台复制实现与HTTP根待证
+N20,本地GB HTTP可达,FAIL,每视口28个404错误记录,PASS,外部39GB200非工厂总网络
+N21,无console错误,FAIL,init undefined及加载错误,FAIL,原错误保留不注入SDK响应
+N22,HTTP根MIME解析合同,NEEDS_CONTEXT,工具未提供服务器日志,PASS,外部样本octet-stream不证明工厂
+N23,非本地请求隔离,NEEDS_CONTEXT,工具无全量阻断日志,PASS,不声称工厂生产请求0
+N24,冷暖首屏首输入,BLOCKED,无新性能测量,BLOCKED,不复用人为等待elapsedMs
+N25,长局帧间隔内存重开释放,BLOCKED,无采样,BLOCKED,未完整自然局
+N26,真实手机触摸与AHA2GB,BLOCKED,仅PC两视口,BLOCKED,未覆盖合法目标设备宿主
+N27,商业权利与D1审批,NEEDS_CONTEXT,无实际许可或阶段确认,NEEDS_CONTEXT,技术重验授权不替代许可
+N28,生产广告账号付款发布,BLOCKED,D0明确禁止,BLOCKED,不作为本轮应通过的执行任务

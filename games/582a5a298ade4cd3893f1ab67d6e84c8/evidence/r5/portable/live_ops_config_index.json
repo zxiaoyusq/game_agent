@@ -1,0 +1,113 @@
+{
+  "scope": "独立候选开发设计，不是原包已实现配置/事件",
+  "items": [
+    {
+      "id": "CFG1",
+      "group": "difficulty",
+      "owner": "Route/Stats",
+      "original_evidence": "gameplay_config_index.json；R3 route/stats-owner",
+      "fields": "速度/难度/route段",
+      "validation": "保留原手感基线；非负有界；chunk/section引用；不许据表声称全路可解",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG2",
+      "group": "economy",
+      "owner": "Shop/User",
+      "original_evidence": "progression_economy_config.json；R3 economy.txt",
+      "fields": "货币/价格/升级/道具",
+      "validation": "有限数/非负价格/库存整数/等级界；角色板feature texture引用完整",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG3",
+      "group": "missions",
+      "owner": "MissionSystem",
+      "original_evidence": "evidence/r3/mission.txt；progression_economy_config.json",
+      "fields": "任务id/amount/组",
+      "validation": "id稳定且唯一；amount正；onerun/cumulative口径；迁移不得按新顺序错配",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG4",
+      "group": "awards",
+      "owner": "Awards",
+      "original_evidence": "reference-inputs/data/awards.json；R3 award-owner",
+      "fields": "tier目标/奖励",
+      "validation": "单调目标/已领receipt稳定/变更不重复发放",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG5",
+      "group": "ad_policy",
+      "owner": "HostAdapter候选",
+      "original_evidence": "host_interface_inventory.json H03–H10",
+      "fields": "format/placement/频控/超时",
+      "validation": "正式SDK能力门禁；无SDK默认关闭；不复制旧项目ID或45s/500ms",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG6",
+      "group": "activities",
+      "owner": "LiveOps候选",
+      "original_evidence": "本包wordHunt字段，不证明活动调度存在",
+      "fields": "activityId/revision/start/end/时区/reward",
+      "validation": "UTC窗口/可信时间来源/离线默认关闭限时额外奖/claim幂等",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG7",
+      "group": "locales",
+      "owner": "Language/UI",
+      "original_evidence": "localization_contract.md；11语言原JSON",
+      "fields": "en/ur RTL/hi候选",
+      "validation": "260键基线及占位符审计；字体shaping/双向布局；无自动市场偏好推断",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG8",
+      "group": "assets",
+      "owner": "Odie/Pixi loader",
+      "original_evidence": "art_asset_bill_of_materials.json；R4报告",
+      "fields": "资源版本/模型/贴图/UI",
+      "validation": "许可先验；新合法3D试点优先，失败回退合法现有资源，不把2D生图当3D",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CFG9",
+      "group": "host",
+      "owner": "HostAdapter候选",
+      "original_evidence": "index/boot/Poki实际代码",
+      "fields": "协议/供应商/存档能力",
+      "validation": "environment/provider/gameId由正式授权注入；默认mock且外部网络关闭",
+      "versioning": "schemaVersion/configVersion/minBuild/saveSchemaVersion/resourceVersion/previousVersion/contentHash",
+      "activation": "下载验证后在标题/新局稳定边界激活，局内固定快照",
+      "offline": "使用随包已验证默认或lastKnownGood；不等待远程才能跑",
+      "status": "PROPOSED_NOT_IMPLEMENTED"
+    }
+  ]
+}

@@ -19,7 +19,8 @@ const currentName = computed(() => workflowSteps.find(item => item.id === pipeli
     <details><summary>查看已确认的制作要求</summary><p class="saved-art">{{ project.production_plan.art_requirements }}</p><p>完成后：{{ project.production_plan.auto_publish ? '测试通过自动发布独立试玩地址' : '保留预览，手动发布' }}</p></details>
     <p v-if="pipeline.error" class="error-text" role="alert">{{ pipeline.error }}</p>
     <WorkflowHumanInput v-if="pipeline.status === 'awaiting_input'" :run="pending" :busy="busy" @answer="emit('answer', pending.id, $event)" />
-    <div v-if="pipeline.status === 'draft'" class="start-confirmation">
+    <p v-if="pipeline.status === 'draft' && project.source_import?.engine_profile?.requires_editor_build">源工程已保存。可通过 MCP 执行独立美术或原型分析，项目 ID 为 <code>{{ project.id }}</code>。</p>
+    <div v-else-if="pipeline.status === 'draft'" class="start-confirmation">
       <label><input v-model="approved" type="checkbox" />我已确认需求、模型、美术与交付设置，开始执行全流程。</label>
       <button class="button primary" :disabled="!approved || busy" @click="emit('start')">确认并开始全流程</button>
     </div>

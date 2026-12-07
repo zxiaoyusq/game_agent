@@ -1,0 +1,6 @@
+{
+  "attempt": 1,
+  "playwright": "ERR_MODULE_NOT_FOUND",
+  "chromium": "not_launched",
+  "reason": "原型分析阶段prepare_web_runtime仅允许代码/测试阶段；无浏览器执行通道"
+}

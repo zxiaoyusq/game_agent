@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>Chroma Current · Lobby</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./reference-lobby.css">
+</head>
+<body>
+  <main id="ref-lobby" data-view="lobby" aria-label="Chroma Current lobby">
+    <canvas id="lobby-stage" aria-hidden="true"></canvas>
+    <p id="stage-error" role="status" hidden>3D preview unavailable. Menu controls are still available.</p>
+    <section id="lobby" class="frame" aria-label="Lobby">
+      <div class="trophy pod" aria-label="Trophies: not connected"><i data-icon="trophy"></i><span>— <small>TROPHIES</small></span></div>
+      <div class="wallet"><span class="pod" aria-label="Coins: not connected"><i data-icon="coin"></i> —</span><button class="pod icon-button" type="button" disabled aria-label="Settings (not connected)"><i data-icon="gear"></i></button></div>
+      <button id="shop" class="side" type="button" disabled><i data-icon="shop"></i><b>Shop</b><small>Not connected</small></button>
+      <div class="kit" aria-label="Equipment preview only">
+        <button id="inventory" class="side" type="button" disabled><i data-icon="case"></i><b>Inventory</b><small>Not connected</small></button>
+        <div class="slots" aria-hidden="true"><span><i data-icon="blaster"></i></span><span>—</span><span>—</span></div>
+      </div>
+      <button id="battle" class="gold" type="button">Battle <span aria-hidden="true">›</span></button>
+    </section>
+    <section id="select" class="frame" aria-labelledby="mode-title" hidden>
+      <header class="mode-header"><button id="back" class="back" type="button"><i data-icon="arrow"></i>Back</button><h1 id="mode-title">Select Mode</h1></header>
+      <div class="mode-grid">
+        <a class="mode-card active" id="team-brawl" href="./modes.html?mode=team-brawl" aria-describedby="legacy-note"><span class="card-label">Team Brawl</span><span class="art trio-faces" aria-hidden="true"><i></i><i></i><i></i></span><span class="card-foot">Play <b aria-hidden="true">›</b></span></a>
+        <button class="mode-card locked" type="button" disabled><span class="card-label">Battle Royale</span><span class="art royale" aria-hidden="true"><i data-icon="target"></i></span><span class="card-foot"><i data-icon="lock"></i> 50 <i data-icon="trophy"></i><span class="sr">trophies required</span></span></button>
+        <button class="mode-card locked" type="button" disabled><span class="card-label">Takedown</span><span class="art takedown" aria-hidden="true"><i data-icon="splash"></i></span><span class="card-foot"><i data-icon="lock"></i> 150 <i data-icon="trophy"></i><span class="sr">trophies required</span></span></button>
+      </div>
+      <p id="legacy-note">Opens the existing mode page. Select <strong>Three-Team Battle</strong> there to start.</p>
+    </section>
+    <section id="victory" class="frame" aria-labelledby="victory-title" hidden>
+      <header class="victory-head"><h1 id="victory-title" tabindex="-1">VICTORY!</h1><div class="pod reward"><i data-icon="trophy"></i><output id="trophy-delta" aria-label="Trophy change"></output></div></header>
+      <div id="roster" aria-label="Winning players"></div>
+      <a id="next" class="gold">Next <span aria-hidden="true">›</span></a>
+    </section>
+  </main>
+  <script type="module" src="./reference-lobby.js"></script>
+</body>
+</html>

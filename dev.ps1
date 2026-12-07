@@ -31,6 +31,7 @@ param(
 # ---- 路径常量 -------------------------------------------------------------
 
 $RootDir     = $PSScriptRoot
+$DirectPolicy = Get-Content -Raw -LiteralPath (Join-Path $RootDir 'resources\direct-network.json') | ConvertFrom-Json
 $BackendDir  = Join-Path $RootDir 'backend'
 $FrontendDir = Join-Path $RootDir 'frontend'
 $LogDir      = Join-Path $RootDir 'logs'
@@ -48,6 +49,20 @@ $CondaEnv    = if ($env:CONDA_ENV)    { $env:CONDA_ENV }         else { '313' }
 function Write-Info { param([string]$Msg) Write-Host "[dev] $Msg" -ForegroundColor Blue }
 function Write-Warn { param([string]$Msg) Write-Host "[dev] $Msg" -ForegroundColor Yellow }
 function Write-Err  { param([string]$Msg) Write-Host "[dev] $Msg" -ForegroundColor Red }
+
+function Start-DirectCommand([string]$Command, [string]$Directory) {
+    # 只清理即将启动的子进程，不修改调用者的 PowerShell 会话或系统代理。
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $env:ComSpec
+    $info.Arguments = "/d /c $Command"
+    $info.WorkingDirectory = $Directory
+    $info.UseShellExecute = $false
+    foreach ($rule in $DirectPolicy.PSObject.Properties) {
+        if ($null -eq $rule.Value) { $info.EnvironmentVariables.Remove($rule.Name) }
+        else { $info.EnvironmentVariables[$rule.Name] = [string]$rule.Value }
+    }
+    return [System.Diagnostics.Process]::Start($info)
+}
 
 # 端口是否被监听（仅检查 Listen 状态，等价于 lsof -sTCP:LISTEN）
 function Test-PortInUse {
@@ -95,10 +110,7 @@ function Start-Backend {
     # 不允许把 stdout 和 stderr 同时重定向到同一个文件，借 cmd 来做合并是最干净的写法）。
     # 用 conda run 直接在指定 env 中执行命令，无需先 activate，跨 shell 通用。
     $cmdLine = "conda run --no-capture-output -n $CondaEnv uvicorn app.main:app --reload --port $BackendPort > `"$BackendLog`" 2>&1"
-    $script:BackendProc = Start-Process -FilePath 'cmd.exe' `
-        -ArgumentList @('/c', $cmdLine) `
-        -WorkingDirectory $BackendDir `
-        -NoNewWindow -PassThru
+    $script:BackendProc = Start-DirectCommand $cmdLine $BackendDir
     Set-Content -Path (Join-Path $LogDir 'backend.pid') -Value $script:BackendProc.Id
     return $true
 }
@@ -113,15 +125,11 @@ function Start-Frontend {
     # 2) 首次启动自动 npm install
     if (-not (Test-Path (Join-Path $FrontendDir 'node_modules'))) {
         Write-Warn "未发现 node_modules，先执行 npm install（首次启动）"
-        Push-Location $FrontendDir
-        try {
-            & npm install
-            if ($LASTEXITCODE -ne 0) {
-                Write-Err "npm install 失败"
-                return $false
-            }
-        } finally {
-            Pop-Location
+        $install = Start-DirectCommand 'npm install' $FrontendDir
+        $install.WaitForExit()
+        if ($install.ExitCode -ne 0) {
+            Write-Err "npm install 失败"
+            return $false
         }
     }
 
@@ -130,10 +138,7 @@ function Start-Frontend {
 
     # 同样借 cmd 做 stdout+stderr 合并；npm 在 Windows 上是 npm.cmd，必须由 cmd 解析
     $cmdLine = "npm run dev > `"$FrontendLog`" 2>&1"
-    $script:FrontendProc = Start-Process -FilePath 'cmd.exe' `
-        -ArgumentList @('/c', $cmdLine) `
-        -WorkingDirectory $FrontendDir `
-        -NoNewWindow -PassThru
+    $script:FrontendProc = Start-DirectCommand $cmdLine $FrontendDir
     Set-Content -Path (Join-Path $LogDir 'frontend.pid') -Value $script:FrontendProc.Id
     return $true
 }

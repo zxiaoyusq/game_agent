@@ -1,11 +1,15 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import LoginView from './views/LoginView.vue'
 import { auth, expireSession, restoreSession } from './data/auth.js'
 import HomeView from './views/HomeView.vue'
 import KnowledgeBaseView from './views/KnowledgeBaseView.vue'
 import GameWorkflowView from './views/GameWorkflowView.vue'
 import ProducedGamesView from './views/ProducedGamesView.vue'
+
+// 只有管理员打开监控时才加载图表、目录和记录表。
+const McpMonitorView = defineAsyncComponent(() => import('./views/McpMonitorView.vue'))
+const GameReportsView = defineAsyncComponent(() => import('./views/GameReportsView.vue'))
 
 const currentView = ref('home')
 
@@ -33,10 +37,13 @@ onBeforeUnmount(() => {
     <HomeView v-else-if="currentView === 'home'" @navigate="navigate" />
     <GameWorkflowView v-else-if="currentView === 'workflow'" @navigate="navigate" />
     <ProducedGamesView v-else-if="currentView === 'produced-games'" @navigate="navigate" />
+    <GameReportsView v-else-if="currentView === 'game-reports'" @navigate="navigate" />
+    <McpMonitorView v-else-if="currentView === 'mcp-monitor' && auth.user.role === 'admin'" @navigate="navigate" />
     <KnowledgeBaseView
       v-else-if="currentView === 'knowledge'"
       @navigate="navigate"
     />
+    <HomeView v-else @navigate="navigate" />
   </div>
 </template>
 

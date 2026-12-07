@@ -1,0 +1,72 @@
+[
+  {
+    "id": "award-owner",
+    "source": "S",
+    "start": 112000,
+    "end": 121000,
+    "file": "evidence/r3/award-owner.txt"
+  },
+  {
+    "id": "user-owner",
+    "source": "S",
+    "start": 121000,
+    "end": 136900,
+    "file": "evidence/r3/user-owner.txt"
+  },
+  {
+    "id": "weighted",
+    "source": "D",
+    "start": 775800,
+    "end": 778100,
+    "file": "evidence/r3/weighted.txt"
+  },
+  {
+    "id": "item",
+    "source": "D",
+    "start": 602000,
+    "end": 604000,
+    "file": "evidence/r3/item.txt"
+  },
+  {
+    "id": "translation",
+    "source": "D",
+    "start": 502800,
+    "end": 505000,
+    "file": "evidence/r3/translation.txt"
+  },
+  {
+    "id": "tutorial-triggers",
+    "source": "D",
+    "start": 765500,
+    "end": 767500,
+    "file": "evidence/r3/tutorial-triggers.txt"
+  },
+  {
+    "id": "revive-ui",
+    "source": "S",
+    "start": 365400,
+    "end": 370600,
+    "file": "evidence/r3/revive-ui.txt"
+  },
+  {
+    "id": "game-reset",
+    "source": "S",
+    "start": 499800,
+    "end": 502500,
+    "file": "evidence/r3/game-reset.txt"
+  },
+  {
+    "id": "store-full",
+    "source": "S",
+    "start": 432000,
+    "end": 436500,
+    "file": "evidence/r3/store-full.txt"
+  },
+  {
+    "id": "locale-config",
+    "source": "S",
+    "start": 455800,
+    "end": 457150,
+    "file": "evidence/r3/locale-config.txt"
+  }
+]

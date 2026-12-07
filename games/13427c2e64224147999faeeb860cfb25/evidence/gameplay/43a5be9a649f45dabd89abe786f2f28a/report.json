@@ -1,0 +1,59 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/43a5be9a649f45dabd89abe786f2f28a/step-1.png",
+        "evidence/gameplay/43a5be9a649f45dabd89abe786f2f28a/step-2.png",
+        "evidence/gameplay/43a5be9a649f45dabd89abe786f2f28a/step-3.png",
+        "evidence/gameplay/43a5be9a649f45dabd89abe786f2f28a/step-4.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.6,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 300
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "ArrowUp",
+      "wait_ms": 1000
+    },
+    {
+      "action": "press",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "e",
+      "wait_ms": 500
+    }
+  ],
+  "entry": "scripts/qa-baseline.html"
+}

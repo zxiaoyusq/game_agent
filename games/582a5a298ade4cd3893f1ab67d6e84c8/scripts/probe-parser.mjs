@@ -1,0 +1,1 @@
+import {createRequire} from 'node:module';import fs from 'node:fs';const req=createRequire(import.meta.url);const r={};for(const p of ['acorn','@babel/parser','typescript','esprima'])try{r[p]=req.resolve(p)}catch(e){r[p]=e.code}fs.writeFileSync('evidence/runtime-memory/parser-capability.json',JSON.stringify(r,null,2));console.log(JSON.stringify(r));

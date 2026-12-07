@@ -15,11 +15,11 @@ from pathlib import Path
 from PIL import Image
 
 from app.services import reference_games
+from app.services.workflow import upload_quota
 from app.services.workflow.reference_tools import _open_archive, _read_member
 from app.services.workflow.submissions import describe_submission
 
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
-MAX_CLIENT_BYTES = 256 * 1024 * 1024
 MAX_TEXT_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
@@ -108,6 +108,48 @@ def _upload_records(root: Path, client_id: str) -> list[dict]:
             raise ValueError("上传收据损坏，请检查服务端记录") from None
         records.append(record)
     return records
+
+
+def iter_uploaded_game_files(root: Path):
+    """从已提交的 MCP 收据定位可能包含游戏的输入，只供管理员汇总。"""
+    receipts = _plain_child(_private_root(root), Path("receipts"))
+    if not receipts.is_dir():
+        return
+    for directory in receipts.iterdir():
+        if not directory.is_dir() or directory.is_symlink():
+            continue
+        client_id = _client_id(directory.name)
+        for record in _upload_records(root, client_id):
+            item = record["reference"]
+            if Path(item["name"]).suffix.lower() not in {".zip", ".html"}:
+                continue
+            # 历史收据也必须指向该客户端自己已提交的内容地址。
+            relative = _relative(item["reference_path"])
+            if relative.parts != (UPLOAD_DIRECTORY, client_id, item["sha256"], item["name"]):
+                raise ValueError("游戏参考文件的收据与上传位置不一致")
+            yield client_id, item, _plain_child(root / "ref", relative)
+
+
+def uploaded_zip_resolver(root: Path, client_id: str):
+    """只接收本次调用身份实际签收的 ZIP，回写清单里的间接引用也逐份验证。"""
+    client_id = _client_id(client_id)
+    receipts = {item["reference_path"]: item for record in _upload_records(root, client_id)
+                if (item := record["reference"])["name"].lower().endswith(".zip")}
+
+    def resolve(value: str) -> Path:
+        relative = _relative(value)
+        receipt = receipts.get(relative.as_posix())
+        if not receipt or relative.parts != (UPLOAD_DIRECTORY, client_id, receipt["sha256"], receipt["name"]):
+            raise PermissionError("回写只能引用本客户端已经上传并签收的 ZIP")
+        file = _plain_child(root / "ref", relative)
+        if not file.is_file() or file.stat().st_size != receipt["bytes"]:
+            raise ValueError("参考 ZIP 与上传回执的大小不符")
+        with file.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != receipt["sha256"]:
+                raise ValueError("参考 ZIP 与上传回执的哈希不符")
+        return file
+
+    return resolve
 
 
 def list_references(root: Path, client_id: str, query: str = "", offset: int = 0, limit: int = 20) -> dict:
@@ -251,8 +293,8 @@ def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, s
 
         # 只统计已提交文件的唯一引用，同内容的网络重试不重复占用额度。
         existing = {item["reference"]["reference_path"]: item["reference"]["bytes"] for item in records}
-        if relative.as_posix() not in existing and sum(existing.values()) + size > MAX_CLIENT_BYTES:
-            raise ValueError("本客户端上传资料总量已达到 256MB 上限")
+        if relative.as_posix() not in existing:
+            upload_quota.check_quota("参考资料", sum(existing.values()), size)
         target.parent.mkdir(parents=True, exist_ok=True)
         target = _plain_child(root / "ref", relative)
         created = False

@@ -92,7 +92,7 @@ assert.equal(currentActivity(run), '正在分析需求与执行结果')
 
 const browser = await chromium.launch({
   headless: true,
-  args: ['--no-sandbox'],
+  args: ['--no-sandbox', '--no-proxy-server'],
 })
 const page = await browser.newPage({
   viewport: { width: 1440, height: 960 },

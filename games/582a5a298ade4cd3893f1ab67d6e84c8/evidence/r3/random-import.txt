@@ -1,0 +1,8 @@
+char[1021700,1022600)
+()=>{this.timedPickups.splice(this.timedPickups.indexOf(t),1)})}}update(){if(this.game.state===n.a.RUNNING)for(const t in this.timedPickups)this.timedPickups[t].timer+=this.game.deltaSecs}entityAddedToScene(t){"letter"===t.type&&this.letters++}entityRemovedFromScene(t){"letter"===t.type&&this.letters--}getNextPickup(){this.timedPickups.sort((t,e)=>e.timer-t.timer);
+for(const t in this.timedPickups){const e=this.timedPickups[t];
+if(e.timer>=e.targetTime&&0===this.letters)return e.timer=0,e.Class}return null}}s(PickupSystem,"DEFAULT_NAME","pickup")},function(t,e,i){"use strict";
+i.d(e,"a",(function(){return RouteSystem}));
+i(57);
+var n=i(2),r=i(1),o=i(10),a=i(13),s=i(54),h=i(181),u=i(32);
+function l(t,e,i){return e in t?Object.defineProperty(t,e,{value:i,enumerable:!0,configurable:!0,writable:!0}):t[e]=i,t}class RouteBuilder{constructor(t){l(this,"game",void 0),l(this,"minDistanceBetweenRepeats"

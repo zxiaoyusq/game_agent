@@ -1,0 +1,10 @@
+{
+  "scope":"STATIC_DERIVED，不是自然运行或故障复现",
+  "items":[
+    {"id":"C01","owner":"Game/VisibilityPlugin","evidence":["evidence/r5/game-lifecycle.txt:5,8–9","evidence/r5/app-visibility.txt"],"finding":"Game构造订阅app.visibility.onVisibilityChange；Game onVisibilityChange参数为truthy且RUNNING才pause。D插件hidden发false、visible发true。静态方向看起来在变为可见时暂停，而非hidden分支；需核对App插件注册及真实浏览器事件，不能称正确后台恢复已验收。"},
+    {"id":"C02","owner":"FreeStuff→PrizeScreen→User","evidence":["evidence/r5/ad-free-stuff.txt","evidence/r5/prize-screen.txt","evidence/r3/user-final.txt:92–99"],"finding":"普通奖励分支调用PrizeScreen.open并直接user[type]+=amount。PrizeScreen.setup无boxType时调用onPointerTap→openPrize→User.openMysteryBox，无boxType门禁；User按coins/keys增加并save。静态路径中存在两处加款owner，是否完整open扩展同步进入、当前配置普通奖及最终存档量需隔离候选正常流程验证。不能宣布已复现双发奖。"},
+    {"id":"C03","owner":"Device→DeepStore","evidence":["reference-inputs/js/dependencies.bundle.js UTF16 1150457附近","evidence/r5/storage.txt"],"finding":"Device探测写入/删除__storage_test__，QuotaExceededError且已有非空storage可判可用；DeepStore采用Device本地/会话许可。可用不代表下一次save容量充分。"},
+    {"id":"C04","owner":"User.score","evidence":["evidence/r5/user-score.txt","evidence/r3/user-final.txt:45–46"],"finding":"reportScore发送在setter差值条件之外，同值setter也可能发送；不是平台收分确认。"}
+  ],
+  "excluded_slice":"wordhunt-config.txt原为字符串表误定位片段，已删除本轮误选切片且不收入下载包；运营证据改用GameSettings默认及User访问器，未证明活动调度。"
+}

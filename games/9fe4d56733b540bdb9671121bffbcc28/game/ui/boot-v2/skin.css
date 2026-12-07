@@ -1,0 +1,56 @@
+html[data-harvest-startup="loading"] .hg :is(.hg-entry, .hg-task-entry) {
+    visibility: hidden;
+    pointer-events: none;
+}
+html[data-harvest-startup="loading"], html[data-harvest-startup="loading"] body {
+    background-color: #043236;
+}
+body #application-splash-wrapper {
+    --boot-safe-width: calc(100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    --boot-safe-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    z-index: 30;
+    background: #043236 url("./backdrop.webp") center / cover no-repeat;
+    background-blend-mode: normal;
+}
+body #application-splash {
+    position: relative;
+    inset: auto;
+    transform: translateY(2.5px);
+    width: min(120px, 25vw, 55vh);
+    width: min(120px, calc(var(--boot-safe-width) * .2497), calc(var(--boot-safe-height) * .55));
+}
+body #application-splash img {
+    display: block;
+    margin: auto;
+    width: 63.85%;
+    aspect-ratio: 136 / 253;
+    object-fit: contain;
+}
+body #application-splash #progress-bar-container {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 213 / 21;
+    margin: 20.6% auto 0;
+    padding: 1px;
+    box-sizing: border-box;
+    background: url("./load-track.png") center / 100% 100% no-repeat;
+    overflow: hidden;
+}
+body #application-splash #progress-bar {
+    box-sizing: border-box;
+    height: 100%;
+    border: 1px solid transparent;
+    /* Slice the two horizontal caps only to avoid seams between stacked rows. */
+    border-image: url("./load-fill.png") 0 7 fill / 0 3px stretch;
+    background: none;
+    min-width: 0;
+}
+body #application-splash #progress-bar:not([style*="width"]),
+body #application-splash #progress-bar[style^="width: 0%"] {
+    visibility: hidden;
+}

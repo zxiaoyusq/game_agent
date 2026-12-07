@@ -1,0 +1,50 @@
+{
+  "attempt": 2,
+  "status": "PASS_STATIC_DELIVERY",
+  "command": "node scripts/validate-r5-analysis.mjs",
+  "time": "2026-11-19T12:42:15.225Z",
+  "node": "v22.23.3",
+  "checks": [
+    {
+      "name": "299历史文件SHA与workflow旧字节前缀",
+      "status": "PASS"
+    },
+    {
+      "name": "原HTML/JS/Poki与archive身份SHA配对",
+      "status": "PASS"
+    },
+    {
+      "name": "静态S按历史lookup逐字重建，不执行包内JS",
+      "status": "PASS"
+    },
+    {
+      "name": "切片原文、UTF16/UTF8与真正换行逐件相等",
+      "status": "PASS"
+    },
+    {
+      "name": "5组JSON/CSV逐列、计数与唯一id",
+      "status": "PASS"
+    },
+    {
+      "name": "接口证据定位与URL真实source前缀/哈希",
+      "status": "PASS"
+    },
+    {
+      "name": "配置JSON Pointer锚点真实存在及来源SHA",
+      "status": "PASS"
+    },
+    {
+      "name": "候选mock外网/广告/支付关闭且全部case未运行",
+      "status": "PASS"
+    },
+    {
+      "name": "中文报告完整/未知与最新3D取舍、纯分析无生产dist",
+      "status": "PASS"
+    }
+  ],
+  "baseline_files": 299,
+  "browser": "NOT_RUN",
+  "aha_device": "NOT_RUN",
+  "mock_behavior": "NOT_RUN_PLAN_ONLY",
+  "npm": "NOT_APPLICABLE_PROTOTYPE_ANALYSIS"
+}

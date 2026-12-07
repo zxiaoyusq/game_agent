@@ -1,0 +1,5073 @@
+{
+  "bundleSha256": "777f4ed01cb7ad99cc197cb39576ed826b669e867b6b2b3bb4611a5e4c99ea1b",
+  "scope": "static Unity scene space, no runtime movement or prefab activation inferred; Unity units, Y up, left-handed (coordinate conversion required for Three.js)",
+  "unityPyVersion": "1.25.3",
+  "scenes": {
+    "level5": {
+      "platformDescendants": 8,
+      "nodes": [
+        {
+          "gameObject": 20,
+          "name": "TutorialStep4TurretEnemy",
+          "activeSelf": true,
+          "transform": 414,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 633,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -7.060001373291016,
+            0.0,
+            -66.05000305175781
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -6.760464,
+            8.5,
+            -33.719697
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -6.760464
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -33.719697
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 41,
+          "name": "Towers",
+          "activeSelf": true,
+          "transform": 435,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 445,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 56,
+          "name": "Collider (4)",
+          "activeSelf": true,
+          "transform": 450,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 652,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -6.387569904327393,
+            794.5849609375,
+            94.0
+          ],
+          "localScale": [
+            12.239095687866211,
+            50.73978805541992,
+            11.853549003601074
+          ],
+          "worldPosition": [
+            0.63001,
+            12.259998,
+            24.32159
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              0.63001
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259998
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              24.32159
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 889,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                30.5
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 62,
+          "name": "TutorialStep4TurretEnemy",
+          "activeSelf": true,
+          "transform": 456,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 632,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -7.060001373291016,
+            0.0,
+            -66.05000305175781
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -6.760464,
+            8.5,
+            -33.719697
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -6.760464
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -33.719697
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 68,
+          "name": "ElevatorHandler",
+          "activeSelf": true,
+          "transform": 462,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 633,
+            "type": "Transform"
+          },
+          "directChildCount": 2,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.299927,
+            8.5,
+            32.330264
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              0.299927
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              32.330264
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 70,
+          "name": "TowerKilledHandler",
+          "activeSelf": true,
+          "transform": 464,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 632,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.299927,
+            8.5,
+            32.330264
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              0.299927
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              32.330264
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 74,
+          "name": "Turrets",
+          "activeSelf": true,
+          "transform": 468,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 445,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 75,
+          "name": "TutorialStep3TurretEnemy",
+          "activeSelf": true,
+          "transform": 469,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 635,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.04000091552734375,
+            0.0,
+            -44.70000076293945
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -6.760464,
+            8.5,
+            -33.719695
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -6.760464
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -33.719695
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 107,
+          "name": "Bridge",
+          "activeSelf": true,
+          "transform": 652,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 677,
+            "type": "Transform"
+          },
+          "directChildCount": 3,
+          "underPlatforms": true,
+          "localPosition": [
+            -45.0087890625,
+            21.600000381469727,
+            -12.498369216918945
+          ],
+          "localScale": [
+            0.0843629240989685,
+            0.01970839872956276,
+            0.08170539140701294
+          ],
+          "worldPosition": [
+            0.091136,
+            -3.4,
+            32.001896
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.084363,
+              0.0,
+              -0.0,
+              0.091136
+            ],
+            [
+              0.0,
+              0.019708,
+              0.0,
+              -3.4
+            ],
+            [
+              0.0,
+              0.0,
+              -0.081705,
+              32.001896
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                867
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 20,
+                "type": "Mesh",
+                "name": "Cube.007"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                885
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 20,
+                "type": "Mesh",
+                "name": "Cube.007"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                801
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 109,
+          "name": "Collider (5)",
+          "activeSelf": true,
+          "transform": 531,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 537,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -18.09000015258789,
+            9.359999656677246,
+            7.260000228881836
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            11.960002,
+            12.259999,
+            24.620001
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              11.960002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              24.620001
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 894,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                8.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 110,
+          "name": "PlayerPoint",
+          "activeSelf": true,
+          "transform": 532,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 541,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            67.06999969482422,
+            -0.30000001192092896,
+            -4.789999961853027
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -0.09,
+            7.9,
+            -60.539999
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.09
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              7.9
+            ],
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -60.539999
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 111,
+          "name": "Collider (2)",
+          "activeSelf": true,
+          "transform": 533,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 537,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            30.889999389648438,
+            9.359999656677246,
+            -18.899999618530273
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -14.199998,
+            12.259999,
+            -24.359999
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -14.199998
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              -24.359999
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 895,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                99.0999984741211,
+                10.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 112,
+          "name": "Bridge",
+          "activeSelf": true,
+          "transform": 534,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 652,
+            "type": "Transform"
+          },
+          "directChildCount": 2,
+          "underPlatforms": true,
+          "localPosition": [
+            -54.63141632080078,
+            -286.0,
+            311.7528991699219
+          ],
+          "localScale": [
+            12.239095687866211,
+            50.73978805541992,
+            11.853549003601074
+          ],
+          "worldPosition": [
+            4.700002,
+            -9.036602,
+            6.530004
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              4.700002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -9.036602
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              6.530004
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 114,
+          "name": "Collider (7)",
+          "activeSelf": true,
+          "transform": 535,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 547,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -33.31999969482422,
+            9.359999656677246,
+            7.260000228881836
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            11.960002,
+            12.259999,
+            39.85
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              11.960002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              39.85
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 896,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                8.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 117,
+          "name": "Collider (3)",
+          "activeSelf": true,
+          "transform": 538,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 547,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -47.54999923706055,
+            9.359999656677246,
+            -18.899999618530273
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -14.199998,
+            12.259999,
+            54.08
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -14.199998
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              54.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 897,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                30.0,
+                10.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 118,
+          "name": "Collider (3)",
+          "activeSelf": true,
+          "transform": 539,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 537,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            80.0199966430664,
+            9.359999656677246,
+            -4.070000171661377
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.630002,
+            12.259999,
+            -73.489996
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              0.630002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              -73.489996
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 898,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                30.5
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 120,
+          "name": "Collider (2)",
+          "activeSelf": true,
+          "transform": 540,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 534,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -25.700000762939453,
+            9.359999656677246,
+            -12.119999885559082
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -7.419999,
+            0.323398,
+            32.230007
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -7.419999
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.323398
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              32.230007
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 899,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                7.0,
+                0.0
+              ],
+              "size": [
+                16.0,
+                24.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 121,
+          "name": "SpawnPoints",
+          "activeSelf": true,
+          "transform": 541,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 552,
+            "type": "Transform"
+          },
+          "directChildCount": 5,
+          "underPlatforms": false,
+          "localPosition": [
+            -4.699999809265137,
+            8.199999809265137,
+            -6.53000020980835
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            4.7,
+            8.2,
+            6.53
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              4.7
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.2
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              6.53
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 122,
+          "name": "Collider (1)",
+          "activeSelf": true,
+          "transform": 542,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 534,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -25.700000762939453,
+            9.359999656677246,
+            3.8499999046325684
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            8.550002,
+            0.323398,
+            32.230007
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              8.550002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.323398
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              32.230007
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 900,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                7.0,
+                0.0
+              ],
+              "size": [
+                16.0,
+                24.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 124,
+          "name": "Bot2Point",
+          "activeSelf": true,
+          "transform": 546,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 541,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -35.0099983215332,
+            -0.30000001192092896,
+            -4.699999809265137
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            7.9,
+            41.539999
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              7.9
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              41.539999
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 125,
+          "name": "Collider (2)",
+          "activeSelf": true,
+          "transform": 543,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 547,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -47.55000305175781,
+            9.359999656677246,
+            10.800000190734863
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            15.500002,
+            12.259999,
+            54.080004
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              15.500002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              54.080004
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 901,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                30.0,
+                10.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 126,
+          "name": "Collider (1)",
+          "activeSelf": true,
+          "transform": 544,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 547,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -62.06999969482422,
+            9.359999656677246,
+            -4.070000171661377
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.630002,
+            12.259999,
+            68.6
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              0.630002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              68.6
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 902,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                30.5
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 127,
+          "name": "Bot1Point",
+          "activeSelf": true,
+          "transform": 545,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 541,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            21.100000381469727,
+            -0.30000001192092896,
+            -4.78000020980835
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -0.08,
+            7.9,
+            -14.57
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              -0.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              7.9
+            ],
+            [
+              0.0,
+              0.0,
+              -1.0,
+              -14.57
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 129,
+          "name": "Collider (6)",
+          "activeSelf": true,
+          "transform": 548,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 547,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -33.31999969482422,
+            9.359999656677246,
+            -15.569999694824219
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -10.869998,
+            12.259999,
+            39.85
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -10.869998
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              39.85
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 903,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                8.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 130,
+          "name": "Collider (1)",
+          "activeSelf": true,
+          "transform": 549,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 537,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            30.889999389648438,
+            9.359999656677246,
+            10.800000190734863
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            15.500002,
+            12.259999,
+            -24.359999
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              15.500002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              -24.359999
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 904,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                99.0999984741211,
+                10.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 133,
+          "name": "MapColliders",
+          "activeSelf": true,
+          "transform": 550,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 713,
+            "type": "Transform"
+          },
+          "directChildCount": 2,
+          "underPlatforms": false,
+          "localPosition": [
+            -40.39977264404297,
+            27.899999618530273,
+            -37.970237731933594
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            4.700002,
+            2.9,
+            6.530001
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              4.700002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              2.9
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              6.530001
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 134,
+          "name": "Collider (4)",
+          "activeSelf": true,
+          "transform": 551,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 537,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -18.09000015258789,
+            9.359999656677246,
+            -15.569999694824219
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -10.869998,
+            12.259999,
+            24.620001
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              1.0,
+              -10.869998
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              12.259999
+            ],
+            [
+              -1.0,
+              0.0,
+              -0.0,
+              24.620001
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 905,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                10.0,
+                8.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 166,
+          "name": "FloorRight.001",
+          "activeSelf": true,
+          "transform": 584,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 677,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -43.67316818237305,
+            32.068603515625,
+            -71.41140747070312
+          ],
+          "localScale": [
+            -0.02539999783039093,
+            -0.02539999783039093,
+            -0.02539999783039093
+          ],
+          "worldPosition": [
+            1.426409,
+            7.068604,
+            -26.91115
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.0254,
+              -0.0,
+              0.0,
+              1.426409
+            ],
+            [
+              0.0,
+              0.0254,
+              0.0,
+              7.068604
+            ],
+            [
+              0.0,
+              0.0,
+              -0.0254,
+              -26.91115
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                863
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 23,
+                "type": "Mesh",
+                "name": "FloorRight.001"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                878
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 23,
+                "type": "Mesh",
+                "name": "FloorRight.001"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                791
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 239,
+          "name": "GameplayVirtualCamera",
+          "activeSelf": true,
+          "transform": 730,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 417,
+            "type": "Transform"
+          },
+          "directChildCount": 1,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            15.0,
+            -10.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            15.0,
+            -10.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.642788,
+              -0.766044,
+              15.0
+            ],
+            [
+              0.0,
+              0.766044,
+              0.642788,
+              -10.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 247,
+          "name": "TurretPoint",
+          "activeSelf": true,
+          "transform": 780,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 541,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -14.289999961853027,
+            -0.30000001192092896,
+            -4.75
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -0.05,
+            7.9,
+            20.82
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.642788,
+              0.0,
+              0.766045,
+              -0.05
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              7.9
+            ],
+            [
+              -0.766045,
+              0.0,
+              -0.642788,
+              20.82
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 269,
+          "name": "FloorRight.002",
+          "activeSelf": true,
+          "transform": 747,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 677,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -44.98587417602539,
+            32.172752380371094,
+            42.7257194519043
+          ],
+          "localScale": [
+            -0.02539999783039093,
+            -0.02539999783039093,
+            -0.02539999783039093
+          ],
+          "worldPosition": [
+            0.114376,
+            7.172752,
+            87.225985
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0254,
+              0.0,
+              -0.0,
+              0.114376
+            ],
+            [
+              0.0,
+              0.0254,
+              0.0,
+              7.172752
+            ],
+            [
+              -0.0,
+              -0.0,
+              0.0254,
+              87.225985
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                840
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 24,
+                "type": "Mesh",
+                "name": "FloorRight.002"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                884
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 24,
+                "type": "Mesh",
+                "name": "FloorRight.002"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                789
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 275,
+          "name": "TowerSensor",
+          "activeSelf": true,
+          "transform": 602,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 466,
+            "type": "Transform"
+          },
+          "directChildCount": 1,
+          "underPlatforms": false,
+          "localPosition": [
+            -44.79999923706055,
+            33.5,
+            -12.170000076293945
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.299927,
+            8.5,
+            32.330264
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              0.299927
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              32.330264
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 276,
+          "name": "ElevatorSensor",
+          "activeSelf": true,
+          "transform": 601,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 466,
+            "type": "Transform"
+          },
+          "directChildCount": 1,
+          "underPlatforms": false,
+          "localPosition": [
+            -44.79999923706055,
+            33.5,
+            -12.170000076293945
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.299927,
+            8.5,
+            32.330264
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              0.299927
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              8.5
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              32.330264
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 308,
+          "name": "PipeCurved.007",
+          "activeSelf": true,
+          "transform": 529,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 733,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -44.3962287902832,
+            37.40999984741211,
+            -47.99647903442383
+          ],
+          "localScale": [
+            0.10949882864952087,
+            0.10949882864952087,
+            0.10949882864952087
+          ],
+          "worldPosition": [
+            0.703486,
+            12.41,
+            -3.496217
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.109499,
+              -0.0,
+              0.703486
+            ],
+            [
+              -0.0,
+              -0.0,
+              -0.109499,
+              12.41
+            ],
+            [
+              -0.109499,
+              -0.0,
+              0.0,
+              -3.496217
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                861
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 29,
+                "type": "Mesh",
+                "name": "PipeCurved.007"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                880
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 30,
+                "type": "Mesh",
+                "name": "Cylinder001"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                788
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 327,
+          "name": "Platforms",
+          "activeSelf": true,
+          "transform": 677,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 713,
+            "type": "Transform"
+          },
+          "directChildCount": 3,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            45.099998,
+            -25.0,
+            44.5
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              6e-06,
+              45.099998
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -25.0
+            ],
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              44.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 328,
+          "name": "Cube",
+          "activeSelf": true,
+          "transform": 723,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 652,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -0.8276144862174988,
+            -110.65165710449219,
+            0.8765337467193604
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.160956,
+            -5.580767,
+            31.930279
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.084363,
+              0.0,
+              -0.0,
+              0.160956
+            ],
+            [
+              0.0,
+              0.019708,
+              0.0,
+              -5.580767
+            ],
+            [
+              0.0,
+              0.0,
+              -0.081705,
+              31.930279
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                854
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets5.assets",
+                "pathID": 21,
+                "type": "Mesh",
+                "name": "Cube"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                816
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 6,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 369,
+          "name": "Water",
+          "activeSelf": true,
+          "transform": 666,
+          "parent": {
+            "serializedFile": "level5",
+            "pathID": 552,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            -22.5,
+            0.0
+          ],
+          "localScale": [
+            40.0,
+            1.0,
+            40.0
+          ],
+          "worldPosition": [
+            0.0,
+            -22.5,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              0.0,
+              -40.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -22.5
+            ],
+            [
+              40.0,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                866
+              ],
+              "mesh": {
+                "fileID": 4,
+                "pathID": 10209,
+                "error": "File unity default resources not found in C:\\Users\\NENGHO~1.ZHA\\AppData\\Local\\Temp\\colorwar-ref-7f839b1185754526aa3913ed0e951f92\\decoded"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                809
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 6,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "level8": {
+      "platformDescendants": 13,
+      "nodes": [
+        {
+          "gameObject": 2,
+          "name": "Turrets",
+          "activeSelf": true,
+          "transform": 1746,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 1757,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 10,
+          "name": "Towers",
+          "activeSelf": true,
+          "transform": 1754,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 1757,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 26,
+          "name": "Ramp5",
+          "activeSelf": true,
+          "transform": 1856,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -30.944223403930664,
+            11.820588111877441,
+            -68.9917221069336
+          ],
+          "localScale": [
+            0.0009311145986430347,
+            0.0010035933228209615,
+            0.0008440662641078234
+          ],
+          "worldPosition": [
+            30.598692,
+            -3.879411,
+            20.917431
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000931,
+              -0.0,
+              0.0,
+              30.598692
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000844,
+              -3.879411
+            ],
+            [
+              0.0,
+              -0.001004,
+              0.0,
+              20.917431
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3929
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 75,
+                "type": "Mesh",
+                "name": "Ramp5"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4170
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 75,
+                "type": "Mesh",
+                "name": "Ramp5"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3671
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 95,
+          "name": "Ramp2",
+          "activeSelf": true,
+          "transform": 2875,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -22.939220428466797,
+            11.76298713684082,
+            26.905014038085938
+          ],
+          "localScale": [
+            0.0008440662641078234,
+            0.0008440662641078234,
+            0.0008440662641078234
+          ],
+          "worldPosition": [
+            22.593123,
+            -3.937012,
+            -74.979258
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000844,
+              -0.0,
+              0.0,
+              22.593123
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000844,
+              -3.937012
+            ],
+            [
+              0.0,
+              -0.000844,
+              0.0,
+              -74.979258
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4073
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 72,
+                "type": "Mesh",
+                "name": "Ramp2"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4165
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 72,
+                "type": "Mesh",
+                "name": "Ramp2"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3537
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 179,
+          "name": "TurretPoint1",
+          "activeSelf": true,
+          "transform": 2629,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2500,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            83.384052,
+            -0.6,
+            -48.274463
+          ],
+          "worldMatrixRowMajor": [
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              83.384052
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -48.274463
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 257,
+          "name": "TurretPoint1",
+          "activeSelf": true,
+          "transform": 2059,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2209,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -82.776065,
+            -0.6,
+            -70.373765
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -82.776065
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -70.373765
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 401,
+          "name": "FloorMid",
+          "activeSelf": true,
+          "transform": 2367,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -0.07060989737510681,
+            14.997682571411133,
+            -32.87867736816406
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            -0.275135,
+            -0.702316,
+            -15.195431
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000254,
+              -0.0,
+              0.0,
+              -0.275135
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -0.702316
+            ],
+            [
+              0.0,
+              -0.000254,
+              0.0,
+              -15.195431
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4087
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 64,
+                "type": "Mesh",
+                "name": "FloorMid"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4171
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 64,
+                "type": "Mesh",
+                "name": "FloorMid"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3647
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 458,
+          "name": "TurretPoint2",
+          "activeSelf": true,
+          "transform": 2498,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2209,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -82.775939,
+            -0.6,
+            -48.373765
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -82.775939
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -48.373765
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 682,
+          "name": "GameplayVirtualCamera",
+          "activeSelf": true,
+          "transform": 3101,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 1750,
+            "type": "Transform"
+          },
+          "directChildCount": 1,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            15.0,
+            -10.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            15.0,
+            -10.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.642788,
+              -0.766044,
+              15.0
+            ],
+            [
+              0.0,
+              0.766044,
+              0.642788,
+              -10.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 687,
+          "name": "TurretPoint2",
+          "activeSelf": true,
+          "transform": 3349,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 3093,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            10.754655,
+            -0.6,
+            86.355832
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              10.754655
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              86.355832
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 712,
+          "name": "Collider",
+          "activeSelf": false,
+          "transform": 2705,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2853,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            30874.0,
+            1341.0,
+            126.0
+          ],
+          "localScale": [
+            8167.5,
+            10660.0,
+            700.0
+          ],
+          "worldPosition": [
+            -46.595716,
+            -1.4454,
+            5.728486
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -12.216647,
+              -9.9e-05,
+              0.0,
+              -46.595716
+            ],
+            [
+              0.0,
+              -3e-06,
+              -1.150745,
+              -1.4454
+            ],
+            [
+              7.2e-05,
+              -16.786062,
+              0.0,
+              5.728486
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 4267,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 807,
+          "name": "MetalFence",
+          "activeSelf": true,
+          "transform": 2838,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 3296,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            18.588911056518555,
+            13.144709587097168,
+            42.130577087402344
+          ],
+          "localScale": [
+            0.001129332697018981,
+            0.0011293328134343028,
+            0.001129332697018981
+          ],
+          "worldPosition": [
+            -18.935098,
+            -2.555289,
+            -90.204576
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0,
+              -0.0,
+              -0.001129,
+              -18.935098
+            ],
+            [
+              0.0,
+              -0.001129,
+              0.0,
+              -2.555289
+            ],
+            [
+              -0.001129,
+              0.0,
+              0.0,
+              -90.204576
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3941
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 69,
+                "type": "Mesh",
+                "name": "MetalFence"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4156
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 69,
+                "type": "Mesh",
+                "name": "MetalFence"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3562
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 834,
+          "name": "FloorMain",
+          "activeSelf": true,
+          "transform": 2559,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -0.0694100633263588,
+            10.965705871582031,
+            -22.08582305908203
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            -0.276398,
+            -4.734293,
+            -25.988285
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000254,
+              -0.0,
+              0.0,
+              -0.276398
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -4.734293
+            ],
+            [
+              0.0,
+              -0.000254,
+              0.0,
+              -25.988285
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3953
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 63,
+                "type": "Mesh",
+                "name": "FloorMain"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4173
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 63,
+                "type": "Mesh",
+                "name": "FloorMain"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3667
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 880,
+          "name": "Floor2",
+          "activeSelf": true,
+          "transform": 2454,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            4.170675277709961,
+            15.021016120910645,
+            -127.92607879638672
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            -4.515859,
+            -0.678983,
+            79.851995
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.000254,
+              0.0,
+              0.0,
+              -4.515859
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -0.678983
+            ],
+            [
+              -0.0,
+              0.000254,
+              -0.0,
+              79.851995
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4132
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 58,
+                "type": "Mesh",
+                "name": "Floor2"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4163
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 58,
+                "type": "Mesh",
+                "name": "Floor2"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3569
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1009,
+          "name": "TowerPoint",
+          "activeSelf": true,
+          "transform": 3299,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2500,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            -0.6000000238418579,
+            -13.550000190734863
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            94.403989,
+            -0.6,
+            -59.274526
+          ],
+          "worldMatrixRowMajor": [
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              94.403989
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -59.274526
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1024,
+          "name": "Collider",
+          "activeSelf": false,
+          "transform": 2526,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2853,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -39.5,
+            -2841.89990234375,
+            126.19999694824219
+          ],
+          "localScale": [
+            7425.0,
+            10660.0,
+            700.0
+          ],
+          "worldPosition": [
+            -0.356398,
+            -1.445727,
+            12.314931
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -11.106043,
+              -9.9e-05,
+              0.0,
+              -0.356398
+            ],
+            [
+              0.0,
+              -3e-06,
+              -1.150745,
+              -1.445727
+            ],
+            [
+              6.6e-05,
+              -16.786062,
+              0.0,
+              12.314931
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 4340,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1099,
+          "name": "Ramp",
+          "activeSelf": true,
+          "transform": 2756,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            22.813175201416016,
+            11.76298713684082,
+            26.887561798095703
+          ],
+          "localScale": [
+            0.0008440662641078234,
+            0.0008440662641078234,
+            0.0008440662641078234
+          ],
+          "worldPosition": [
+            -23.159272,
+            -3.937012,
+            -74.961535
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000844,
+              -0.0,
+              0.0,
+              -23.159272
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000844,
+              -3.937012
+            ],
+            [
+              0.0,
+              -0.000844,
+              0.0,
+              -74.961535
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3957
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 71,
+                "type": "Mesh",
+                "name": "Ramp"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4158
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 71,
+                "type": "Mesh",
+                "name": "Ramp"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3586
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1113,
+          "name": "TurretPoint2",
+          "activeSelf": true,
+          "transform": 2508,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2500,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            83.383926,
+            -0.6,
+            -70.274463
+          ],
+          "worldMatrixRowMajor": [
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              83.383926
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              1.0,
+              0.0,
+              6e-06,
+              -70.274463
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1166,
+          "name": "FloorRight",
+          "activeSelf": true,
+          "transform": 1983,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -42.834102630615234,
+            14.139586448669434,
+            6.036154747009277
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            42.488129,
+            -1.560412,
+            -54.110516
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000254,
+              -0.0,
+              0.0,
+              42.488129
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -1.560412
+            ],
+            [
+              0.0,
+              -0.000254,
+              0.0,
+              -54.110516
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3884
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 66,
+                "type": "Mesh",
+                "name": "FloorRight"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4178
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 66,
+                "type": "Mesh",
+                "name": "FloorRight"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3472
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1256,
+          "name": "Water",
+          "activeSelf": true,
+          "transform": 3181,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 1916,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            -22.5,
+            0.0
+          ],
+          "localScale": [
+            40.0,
+            1.0,
+            40.0
+          ],
+          "worldPosition": [
+            0.0,
+            -22.5,
+            0.0
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.0,
+              0.0,
+              40.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -22.5
+            ],
+            [
+              -40.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4009
+              ],
+              "mesh": {
+                "fileID": 7,
+                "pathID": 10209,
+                "error": "File unity default resources not found in C:\\Users\\NENGHO~1.ZHA\\AppData\\Local\\Temp\\colorwar-ref-7f839b1185754526aa3913ed0e951f92\\decoded"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3759
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 6,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1271,
+          "name": "Pipe",
+          "activeSelf": true,
+          "transform": 3246,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 3296,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            10.649056434631348,
+            13.27420425415039,
+            -114.62014770507812
+          ],
+          "localScale": [
+            0.001644086791202426,
+            0.001644086791202426,
+            0.001644086791202426
+          ],
+          "worldPosition": [
+            -10.994319,
+            -2.425795,
+            66.546102
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.0,
+              0.0,
+              0.001644,
+              -10.994319
+            ],
+            [
+              -0.0,
+              -0.001644,
+              0.0,
+              -2.425795
+            ],
+            [
+              0.001644,
+              -0.0,
+              -0.0,
+              66.546102
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4140
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 70,
+                "type": "Mesh",
+                "name": "Pipe"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4185
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 70,
+                "type": "Mesh",
+                "name": "Pipe"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3468
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1272,
+          "name": "Ramp3",
+          "activeSelf": true,
+          "transform": 2594,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -0.7990460395812988,
+            11.76298713684082,
+            -9.734429359436035
+          ],
+          "localScale": [
+            0.000876333680935204,
+            0.0008440662641078234,
+            0.0008440662641078234
+          ],
+          "worldPosition": [
+            0.453165,
+            -3.937012,
+            -38.339683
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000876,
+              -0.0,
+              0.0,
+              0.453165
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000844,
+              -3.937012
+            ],
+            [
+              0.0,
+              -0.000844,
+              0.0,
+              -38.339683
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4147
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 73,
+                "type": "Mesh",
+                "name": "Ramp3"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4166
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 73,
+                "type": "Mesh",
+                "name": "Ramp3"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3471
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1387,
+          "name": "FloorLeft",
+          "activeSelf": true,
+          "transform": 1925,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            43.10227966308594,
+            14.006421089172363,
+            5.953344345092773
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            -43.448253,
+            -1.693578,
+            -54.027198
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000254,
+              -0.0,
+              0.0,
+              -43.448253
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -1.693578
+            ],
+            [
+              0.0,
+              -0.000254,
+              0.0,
+              -54.027198
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3831
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 80,
+                "type": "Mesh",
+                "name": "FloorLeft"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4186
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 62,
+                "type": "Mesh",
+                "name": "FloorLeft"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3726
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1407,
+          "name": "Collider",
+          "activeSelf": false,
+          "transform": 2844,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2853,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            -30588.19921875,
+            1341.0,
+            126.0
+          ],
+          "localScale": [
+            8167.5,
+            10660.0,
+            700.0
+          ],
+          "worldPosition": [
+            45.337187,
+            -1.4454,
+            5.727943
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -12.216647,
+              -9.9e-05,
+              0.0,
+              45.337187
+            ],
+            [
+              0.0,
+              -3e-06,
+              -1.150745,
+              -1.4454
+            ],
+            [
+              7.2e-05,
+              -16.786062,
+              0.0,
+              5.727943
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [
+            {
+              "pathID": 4235,
+              "enabled": true,
+              "trigger": false,
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "size": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1435,
+          "name": "FloorFront",
+          "activeSelf": true,
+          "transform": 1975,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -0.05947446450591087,
+            13.694879531860352,
+            -83.85301208496094
+          ],
+          "localScale": [
+            0.02539999969303608,
+            0.02539999969303608,
+            0.02539999969303608
+          ],
+          "worldPosition": [
+            -0.285969,
+            -2.005119,
+            35.778904
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.0254,
+              -0.0,
+              0.0,
+              -0.285969
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.0254,
+              -2.005119
+            ],
+            [
+              0.0,
+              -0.0254,
+              0.0,
+              35.778904
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4057
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 60,
+                "type": "Mesh",
+                "name": "FloorFront"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4180
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 60,
+                "type": "Mesh",
+                "name": "FloorFront"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3491
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1468,
+          "name": "Ramp4",
+          "activeSelf": true,
+          "transform": 2677,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            29.148387908935547,
+            11.76298713684082,
+            -68.99764251708984
+          ],
+          "localScale": [
+            0.0009311145986430347,
+            0.0010035933228209615,
+            0.0008440662641078234
+          ],
+          "worldPosition": [
+            -29.493919,
+            -3.937012,
+            20.923706
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -0.000931,
+              -0.0,
+              0.0,
+              -29.493919
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000844,
+              -3.937012
+            ],
+            [
+              0.0,
+              -0.001004,
+              0.0,
+              20.923706
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4006
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 74,
+                "type": "Mesh",
+                "name": "Ramp4"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4189
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 74,
+                "type": "Mesh",
+                "name": "Ramp4"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3661
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                },
+                {
+                  "serializedFile": "sharedassets8.assets",
+                  "pathID": 2,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1515,
+          "name": "TurretPoint1",
+          "activeSelf": true,
+          "transform": 3410,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 3093,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            11.0,
+            -0.6000000238418579,
+            -2.5299999713897705
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -11.245345,
+            -0.6,
+            86.355962
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -11.245345
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              86.355962
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1631,
+          "name": "Floor3",
+          "activeSelf": true,
+          "transform": 3157,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            -73.92567443847656,
+            15.021016120910645,
+            10.55060863494873
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            73.579674,
+            -0.678983,
+            -58.625153
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.000254,
+              0.0,
+              0.0,
+              73.579674
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -0.678983
+            ],
+            [
+              -0.0,
+              0.000254,
+              -0.0,
+              -58.625153
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                3999
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 59,
+                "type": "Mesh",
+                "name": "Floor3"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4176
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 59,
+                "type": "Mesh",
+                "name": "Floor3"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3571
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1646,
+          "name": "Floor1",
+          "activeSelf": true,
+          "transform": 2907,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2829,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": true,
+          "localPosition": [
+            81.6606216430664,
+            15.021016120910645,
+            10.573299407958984
+          ],
+          "localScale": [
+            0.0002539999841246754,
+            0.0002539999259170145,
+            0.0002539999259170145
+          ],
+          "worldPosition": [
+            -82.006623,
+            -0.678983,
+            -58.646926
+          ],
+          "worldMatrixRowMajor": [
+            [
+              0.000254,
+              0.0,
+              0.0,
+              -82.006623
+            ],
+            [
+              0.0,
+              -0.0,
+              -0.000254,
+              -0.678983
+            ],
+            [
+              -0.0,
+              0.000254,
+              -0.0,
+              -58.646926
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [
+            {
+              "owner": [
+                "MeshFilter",
+                4145
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 57,
+                "type": "Mesh",
+                "name": "Floor1"
+              }
+            },
+            {
+              "owner": [
+                "MeshCollider",
+                4167
+              ],
+              "mesh": {
+                "serializedFile": "sharedassets8.assets",
+                "pathID": 57,
+                "type": "Mesh",
+                "name": "Floor1"
+              }
+            }
+          ],
+          "boxColliders": [],
+          "materialOwners": [
+            {
+              "owner": [
+                "MeshRenderer",
+                3710
+              ],
+              "refs": [
+                {
+                  "serializedFile": "sharedassets5.assets",
+                  "pathID": 3,
+                  "type": "Material"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gameObject": 1671,
+          "name": "Platforms",
+          "activeSelf": true,
+          "transform": 2829,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2710,
+            "type": "Transform"
+          },
+          "directChildCount": 13,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -0.345939,
+            -15.699999,
+            -48.074108
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -0.345939
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -15.699999
+            ],
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              -48.074108
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1699,
+          "name": "TowerPoint",
+          "activeSelf": true,
+          "transform": 2198,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 3093,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            -0.6000000238418579,
+            -13.079999923706055
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -0.245282,
+            -0.6,
+            96.905897
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -0.245282
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              6e-06,
+              0.0,
+              -1.0,
+              96.905897
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        },
+        {
+          "gameObject": 1705,
+          "name": "TowerPoint",
+          "activeSelf": true,
+          "transform": 2552,
+          "parent": {
+            "serializedFile": "level8",
+            "pathID": 2209,
+            "type": "Transform"
+          },
+          "directChildCount": 0,
+          "underPlatforms": false,
+          "localPosition": [
+            0.0,
+            -0.6000000238418579,
+            -14.079999923706055
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            -94.326002,
+            -0.6,
+            -59.373699
+          ],
+          "worldMatrixRowMajor": [
+            [
+              -6e-06,
+              0.0,
+              1.0,
+              -94.326002
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.6
+            ],
+            [
+              -1.0,
+              0.0,
+              -6e-06,
+              -59.373699
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "meshOwners": [],
+          "boxColliders": [],
+          "materialOwners": []
+        }
+      ],
+      "errors": []
+    }
+  }
+}

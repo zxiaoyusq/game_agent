@@ -1,6 +1,7 @@
 """生产工具边界验证：真实图片字节、资产保护、阶段权限与子进程环境。"""
 
 import asyncio
+import base64
 import hashlib
 import io
 import json
@@ -11,9 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from PIL import Image
 
 from app.services import art_image
+from app.direct_network import DIRECT_ENV
 from app.services.workflow.production_tools import create_production_tools, validation_environment
 
 
@@ -63,9 +66,52 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result["size"], len(content))
                 self.assertEqual((result["width"], result["height"]), (12, 8))
                 self.assertEqual(result["sha256"], hashlib.sha256(content).hexdigest())
-                provider.assert_awaited_once_with(prompt="生成原创棋盘背景", size="1536x1024", quality="high")
+                provider.assert_awaited_once_with(prompt="生成原创棋盘背景", size="1536x1024", quality="high",
+                                                  model=art_image.model_catalog()["default_model"])
                 edit.assert_not_awaited()
                 self.assertEqual(self.events[-1], ("image_generated", "图片API已生成并保存真实资源", result))
+
+    async def test_automatic_model_fallback_records_actual_model_and_keeps_reference(self):
+        """默认型号被明确拒绝时，沿用参考图、操作和网关，只改变型号。"""
+        first, second = "gpt-image-2", "gpt-image-2.5-flare"
+        reference = self.write("assets/original.png", image_bytes())
+        missing = httpx.Response(404, json={"error": {"code": "model_not_found"}})
+        success = httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(image_bytes()).decode()}]})
+        with patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://api.himodels.ai/v1",
+                            IMAGE_API_KEY="fixture", IMAGE_MODEL=first, IMAGE_AVAILABLE_MODELS=(first, second)), \
+                patch.object(art_image, "_post_with_retry", AsyncMock(side_effect=[missing, success])) as post:
+            result = await self.generate(reference_paths=["assets/original.png"])
+        self.assertEqual([call.kwargs["data"]["model"] for call in post.await_args_list], [first, second])
+        for call in post.await_args_list:
+            self.assertEqual(call.args[0], "https://api.himodels.ai/v1/images/edits")
+            self.assertEqual(call.kwargs["files"][0][1][1], reference.read_bytes())
+        self.assertEqual((result["gateway"], result["model"]), ("HiModels", second))
+        self.assertEqual([event[0] for event in self.events],
+                         ["image_generation_started", "image_model_unavailable", "image_generation_started", "image_generated"])
+
+    async def test_explicit_model_and_auth_errors_do_not_fall_back(self):
+        """指定型号、凭据失败和未知型号分别处理，避免发送多份参考图或替换用户约束。"""
+        first, second = "gpt-image-2", "gpt-image-2.5-flare"
+        with patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://image.invalid/v1",
+                            IMAGE_API_KEY="fixture", IMAGE_MODEL=first, IMAGE_AVAILABLE_MODELS=(second,)):
+            for requested, status, code in [(second, 404, "model_not_found"), (None, 401, "invalid_api_key")]:
+                error = httpx.Response(status, json={"error": {"code": code}})
+                with patch.object(art_image, "_post_with_retry", AsyncMock(return_value=error)) as post:
+                    with self.assertRaises(RuntimeError):
+                        await self.generate(model=requested)
+                    self.assertEqual(post.await_count, 1)
+                    self.assertEqual(post.await_args.kwargs["json"]["model"], requested or first)
+            with patch.object(art_image, "_post_with_retry", AsyncMock()) as post:
+                with self.assertRaisesRegex(ValueError, "可选型号"):
+                    await self.generate(model="unknown-model")
+                post.assert_not_awaited()
+            self.run["image_model"] = second
+            with patch.object(art_image, "generate", AsyncMock(return_value=image_bytes())) as generate:
+                with self.assertRaisesRegex(ValueError, "制作计划指定"):
+                    await self.generate(model=first)
+                result = await self.generate()
+                self.assertEqual(generate.await_args.kwargs["model"], second)
+                self.assertEqual(result["model"], second)
 
     async def test_reference_images_use_real_provider_contract_and_matching_mime_types(self):
         names = ["reference-assets/a.PNG", "reference-assets/b.jpeg", "reference-assets/c.webp", "assets/d.jpeg"]
@@ -233,7 +279,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
             "DATABASE_URL", "NPM_TOKEN", "npm_config_auth", "NODE_OPTIONS", "LC_SERVICE_SECRET",
         ]}
         with patch.dict(os.environ, {**runtime, **secrets}, clear=True):
-            self.assertEqual(validation_environment(), runtime)
+            self.assertEqual(validation_environment(), {**runtime, **DIRECT_ENV})
 
     async def test_npm_preparation_is_fixed_and_has_no_service_credentials_or_lifecycle_scripts(self):
         package = self.write("package.json", b'{"scripts":{"check":"node scripts/check.cjs"}}')
@@ -254,7 +300,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("--save-exact", arguments)
                 self.assertEqual(arguments[-1], "playwright@1.63.0")
                 self.assertEqual(spawn.call_args.kwargs["cwd"], self.workspace)
-                self.assertEqual(spawn.call_args.kwargs["env"], {"PATH": "/usr/bin"})
+                self.assertEqual(spawn.call_args.kwargs["env"], {"PATH": "/usr/bin", **DIRECT_ENV})
                 self.assertNotIn("shell", spawn.call_args.kwargs)
                 stop.assert_awaited_once_with(process)
                 self.assertEqual(self.events[-1][2], result)

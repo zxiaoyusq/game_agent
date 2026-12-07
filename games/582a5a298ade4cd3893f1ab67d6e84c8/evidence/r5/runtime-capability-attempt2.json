@@ -1,0 +1,12 @@
+{
+  "attempt": 2,
+  "node": "v22.23.3",
+  "browser": {
+    "status": "BLOCKED",
+    "code": "ERR_MODULE_NOT_FOUND",
+    "reason": "未启动Chromium；本轮为纯分析，不安装生产测试依赖"
+  },
+  "aha_sdk": "NOT_PROVIDED",
+  "external_requests": "NONE",
+  "payment_account_ads": "NOT_EXECUTED"
+}

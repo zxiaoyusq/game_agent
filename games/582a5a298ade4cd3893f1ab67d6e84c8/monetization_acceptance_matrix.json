@@ -1,0 +1,125 @@
+{
+  "scope": "独立候选开发设计，不是原包已实现配置/事件",
+  "items": [
+    {
+      "id": "M01",
+      "module": "存储",
+      "normal_or_abnormal_case": "正常setItem",
+      "expected": "提交后saved/onChange，重启一致",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M02",
+      "module": "存储",
+      "normal_or_abnormal_case": "quota/security/write错误",
+      "expected": "保留已确认版本和dirty，持续可见反馈，不宣称已到账；真正写成功清错",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M03",
+      "module": "交易",
+      "normal_or_abnormal_case": "正常买商品/消耗keys",
+      "expected": "扣款+权益+receipt同提交，成功一次",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M04",
+      "module": "交易",
+      "normal_or_abnormal_case": "业务校验或保存失败",
+      "expected": "失败不扣款不解锁；pending可恢复；任务不重复计算",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M05",
+      "module": "广告",
+      "normal_or_abnormal_case": "供应商正常completed",
+      "expected": "一request一receipt，奖励到账事件在durable提交后",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M06",
+      "module": "广告",
+      "normal_or_abnormal_case": "取消/无填充/error/reject",
+      "expected": "无奖励无扣款；输入音频暂停恢复一次；明确提示",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M07",
+      "module": "广告",
+      "normal_or_abnormal_case": "超时/迟到/重复回调",
+      "expected": "终态只一次；旧epoch不改新局；迟到记录不自动新授奖",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M08",
+      "module": "广告",
+      "normal_or_abnormal_case": "切后台/返回/退出",
+      "expected": "独立pause reason，手动暂停不被恢复；pending依正式SDK规则关闭",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M09",
+      "module": "奖励",
+      "normal_or_abnormal_case": "双倍/免费物品/复活正常路径",
+      "expected": "同局或offer receipt唯一；库存/轮转/coins一致",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M10",
+      "module": "Awards",
+      "normal_or_abnormal_case": "达标领取与关页恢复",
+      "expected": "tier与奖励同提交，动画延迟不决定到账",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M11",
+      "module": "任务/活动",
+      "normal_or_abnormal_case": "重开/跨UTC窗口/离线",
+      "expected": "onerun重置与累计保留有契约；无时间证据不开放额外限时奖",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M12",
+      "module": "版本",
+      "normal_or_abnormal_case": "旧档/坏档/配置回滚",
+      "expected": "备份迁移、按id映射；不可逆存档变更不靠回滚配置降级",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M13",
+      "module": "宿主",
+      "normal_or_abnormal_case": "mock握手/能力缺失/bridge未准备",
+      "expected": "schema校验与超时，游戏可跑；禁止真实广告外链支付",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M14",
+      "module": "资源",
+      "normal_or_abnormal_case": "离线首次/缓存/缺动态变体",
+      "expected": "本地默认资源引用齐；缺必需资源可见失败；不声称SW完整离线",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    },
+    {
+      "id": "M15",
+      "module": "事件",
+      "normal_or_abnormal_case": "取消广告与恢复多次",
+      "expected": "完整局/广告完成/奖励到账分离去重；无虚假增长统计",
+      "evidence_required": "独立候选mock单测+浏览器自然流程；正式AHA/2GB真机另验",
+      "result": "NOT_RUN_PLAN_ONLY"
+    }
+  ]
+}

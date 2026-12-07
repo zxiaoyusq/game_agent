@@ -1,0 +1,44 @@
+/* Service pontoon — original CSS symbols and instrument surfaces. */
+:root{--instrument:#102d43;--instrument-deep:#0a2236;--instrument-rule:#a8c8d6;--porcelain:#eaf6f4;--signal:#ffd382}
+#opening .pad,#sea .pad{background:#0f2d46cc;border-color:#b3d4e0;box-shadow:inset 0 0 0 3px #0a223687,0 2px 0 #07213566}
+#opening[data-stage='move'] #aim{pointer-events:auto;opacity:.78}
+#opening #move i,#opening #aim i{background:var(--porcelain);color:var(--instrument);box-shadow:inset 0 -3px 0 #99c3ce}
+#opening #move i::after{content:'';width:22px;height:22px;background:currentColor;clip-path:polygon(50% 0,69% 22%,57% 22%,57% 43%,78% 43%,78% 31%,100% 50%,78% 69%,78% 57%,57% 57%,57% 78%,69% 78%,50% 100%,31% 78%,43% 78%,43% 57%,22% 57%,22% 69%,0 50%,22% 31%,22% 43%,43% 43%,43% 22%,31% 22%)}
+#opening #aim i::after{box-shadow:inset 0 0 0 4px var(--porcelain);border-radius:5px;rotate:45deg}
+#opening #cue{border-radius:7px;background:var(--instrument);border:1px solid #78a1b3;border-left:3px solid var(--signal)}
+#opening #cue::after{border-top-color:var(--instrument)}
+#opening #target{background:#5e192c;border-color:#a7213f;border-radius:2px}
+#opening #target i{background:#ff5c70}
+#opening .actions{background:var(--instrument);border:1px solid var(--instrument-rule);border-radius:9px}
+#opening .actions p{color:var(--signal)}
+#opening .actions a{background:var(--porcelain);color:var(--instrument);border-radius:7px}
+#sea .hud,#sea .readouts,#sea .plate,#sea #cue{background:#102d43ef;border-color:#a8c8d6a3}
+#sea{--blue:#9dd1ff;--red:#ff8e9c}
+#sea .plate[data-hit]{outline:1px solid var(--signal);color:var(--signal)}
+#sea .balance i{background:#4589ff}#sea .balance i+i{background:#ff455e}
+#sea #sheet{background:var(--instrument);border-color:var(--instrument-rule)}
+#app[data-state='Ready'] #panel{border:1px solid #88afc1;border-radius:12px;background:linear-gradient(155deg,#193b53,var(--instrument-deep) 70%);box-shadow:0 9px 0 -5px #051525,0 20px 60px #061728a8}
+#app[data-state='Ready'] #panelTag{color:#aecbd6;letter-spacing:.16em}
+#app[data-state='Ready'] #title{color:var(--porcelain);margin-bottom:18px}
+#app[data-state='Ready'] #description:empty{display:none}
+#app[data-state='Ready'] #trio,#app[data-state='Ready'] #action{margin-top:8px;background:#183850;color:var(--porcelain);text-align:left;border-color:#6a8fa4;font-weight:750;padding-inline:13px}
+#app[data-state='Ready'] #trio::after,#app[data-state='Ready'] #action::after{float:right;color:#b1cbd7;font-size:.75em;margin-top:.20em}
+#app[data-state='Ready'] #trio::after{content:'3 × 3' / ''}#app[data-state='Ready'] #action::after{content:'1 × 1' / ''}
+#app[data-state='Ready'] .sea-entry:not(#retrain){margin-top:0;min-height:58px;background:var(--porcelain);color:var(--instrument);border:1px solid #f6ffff;border-left:5px solid #4b9de9}
+#app[data-state='Ready'] .sea-entry small{color:#3b566b}
+#app[data-state='Ready'] #retrain{background:none;padding-left:0;border:0;color:#c7e7f1;text-decoration:underline;text-underline-offset:.23em;font-size:.86rem}
+#app[data-state='Ready'] :is(a,button):focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media (pointer:coarse){#app[data-state='Ready']:not([data-keyboard]) .sea-entry:focus-visible{outline:none}}
+#app[data-state='Ready'][data-keyboard] #panel:has(button:focus-visible) .sea-entry:not(#retrain){background:#183850;color:var(--porcelain);border-color:#6a8fa4;border-left-color:#4b9de9}
+#app[data-state='Ready'][data-keyboard] #panel:has(button:focus-visible) .sea-entry:not(#retrain) small{color:#c7e7f1}
+#app #panel,#sea #sheet{border:1px solid var(--instrument-rule);border-radius:12px;background:linear-gradient(155deg,#193b53,var(--instrument-deep) 70%);color:var(--porcelain)}
+#app #panel::backdrop,#sea #sheet::backdrop{background:#061b2ca8}
+#app #panelTag,#sea .series{color:#aecbd6;letter-spacing:.16em}
+#app:not([data-state='Ready']) #action,#sea #proceed{background:var(--porcelain);color:var(--instrument);border-color:#fff;border-radius:7px}
+#app :is(#traction,#combatFeed,#lesson,#sluice,#clock,#pause,.scores>div),#app[data-match=trio] :is(.scores>div,.car-status){background:#102d43ef;border-color:#a8c8d6a3}
+#app #sluice[data-owner='1']{border-left-color:var(--teal)}#app #sluice[data-owner='2']{border-left-color:var(--coral)}#app #sluice[data-owner='3']{border-left-color:var(--amber)}
+#app #controls .pad i,#sea .pad i{background:#102d43de;border-color:var(--instrument-rule)}
+#app #controls #aim i::after,#sea #aim i::after{border-radius:4px;rotate:45deg}
+#app #controls .pad span,#sea .pad b{background:var(--instrument)}
+#app #controls .pad[data-held] i,#sea .pad[data-held] i{border-color:var(--signal)}
+#opening #inactive{background:var(--instrument);color:var(--porcelain);border:1px solid var(--instrument-rule)}

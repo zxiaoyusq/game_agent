@@ -1,0 +1,69 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "screenshots": [
+        "evidence/gameplay/915972a0e179480c854398d9e45285be/step-1.png",
+        "evidence/gameplay/915972a0e179480c854398d9e45285be/step-2.png",
+        "evidence/gameplay/915972a0e179480c854398d9e45285be/step-3.png",
+        "evidence/gameplay/915972a0e179480c854398d9e45285be/step-4.png",
+        "evidence/gameplay/915972a0e179480c854398d9e45285be/step-5.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "tap",
+      "x": 0.84,
+      "y": 0.84,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1000
+    },
+    {
+      "action": "swipe",
+      "x": 0.84,
+      "y": 0.84,
+      "end_x": 0.84,
+      "end_y": 0.84,
+      "key": "Space",
+      "wait_ms": 3000
+    },
+    {
+      "action": "tap",
+      "x": 0.11,
+      "y": 0.22,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 700
+    },
+    {
+      "action": "tap",
+      "x": 0.11,
+      "y": 0.16,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 500
+    }
+  ],
+  "entry": "scripts/qa-baseline.html"
+}

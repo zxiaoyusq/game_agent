@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "A01",
+      "source": "evidence/runtime-memory/embedded-configs.json",
+      "pointer": "/entries/0/data",
+      "usage": "16行原配置数组，只证明数据存在",
+      "sha256": "48f279f7736acce8bb02718753d7698c90fdbb6da660078c5f7f577284655262",
+      "level": "STATIC_DERIVED"
+    },
+    {
+      "id": "A02",
+      "source": "progression_economy_config.json",
+      "pointer": "/chance_tables/0/rows/0",
+      "usage": "R3原概率表与数量，不当实际掉落频率",
+      "sha256": "d680b78529c9ec7cfde4f9cbde5bdb1b3b9e0a477e09abd5f15c936af8b493f4",
+      "level": "STATIC_DERIVED"
+    },
+    {
+      "id": "A03",
+      "source": "gameplay_config_index.json",
+      "pointer": "/items/0/data",
+      "usage": "已有原值配置索引引用，不是新远端系统",
+      "sha256": "3a8bc0b6be10418779e88727e56b0de3703625219be2c2c10ae27ca2dad6d701",
+      "level": "STATIC_DERIVED"
+    }
+  ]
+}

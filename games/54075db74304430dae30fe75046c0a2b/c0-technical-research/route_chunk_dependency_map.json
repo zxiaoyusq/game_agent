@@ -1,0 +1,63 @@
+{
+  "description": "Route chunk configuration to asset dependency mapping for Subway Surfers Bali 88788. Based on source ZIP evidence; chunk content not fully parsed in this pass.",
+  "sourceZipSha256": "2761fa4fbb66ceaa51a38d21d69324fad3cf2b18a141e70057ff622360f45bf2",
+  "chunkConfigs": [
+    {
+      "path": "assets/data/chunks-idle.json",
+      "sha256": "f6c77ffeed4967654f066e2e8e33eb7e97679e443d5a9256ecafe5ec910358d7",
+      "sourceBytes": 1296,
+      "zipBytes": 231,
+      "mode": "idle",
+      "sceneRole": "Title/idle screen: fixed start area, no random generation",
+      "requiredEnvironment": ["bundles/1106-bali/game-idle/environment-idle.gb"],
+      "requiredTrains": ["bundles/1106-bali/game-idle/trains-idle.gb"],
+      "requiredTextures": ["bundles/1106-bali/game-idle/environment-tex--2x.webp", "bundles/1106-bali/game-idle/trains-tex--2x.webp", "bundles/1106-bali/game-idle/train-start.webp"],
+      "requiredProps": ["assets/game-idle/props-start.gb", "assets/game-idle/mystery-box.gb"],
+      "requiredPropTextures": ["assets/game-idle/props-tex--2x.webp"],
+      "evidenceBasis": "Path inference from asset directory naming convention; chunks-idle.json content not parsed",
+      "parseStatus": "NEEDS_CONTEXT"
+    },
+    {
+      "path": "assets/data/chunks-basic.json",
+      "sha256": "b82fe8479f10763013ceaa52a38c00135f468b0dac0177446f93d0a7fb7aace0",
+      "sourceBytes": 35004,
+      "zipBytes": 2822,
+      "mode": "basic",
+      "sceneRole": "Tutorial/early gameplay: limited route segments for first-time players",
+      "requiredEnvironment": ["bundles/1106-bali/game-basic/environment-basic.gb"],
+      "requiredTrains": ["bundles/1106-bali/game-basic/trains-basic.gb"],
+      "requiredTextures": ["assets/game-basic/effects-tex--2x.webp", "assets/game-basic/waterfall--2x.webp", "assets/game-basic/ocean--2x.webp", "assets/game-basic/spray-splash--2x.webp", "assets/game-basic/halo--2x.webp", "assets/game-basic/enemies--2x.webp", "assets/game-basic/atlanta-scroll--2x.webp", "assets/game-basic/shadow--2x.webp", "assets/game-basic/jetpack-smoke--2x.webp"],
+      "requiredProps": [],
+      "evidenceBasis": "Path inference; 35KB suggests moderate chunk count",
+      "parseStatus": "NEEDS_CONTEXT"
+    },
+    {
+      "path": "assets/data/chunks-full.json",
+      "sha256": "c41d3e0138a51308e5c3ba4e3bbaa1b49c30869428dacb1dbd815190397b59d1",
+      "sourceBytes": 1289575,
+      "zipBytes": 62635,
+      "mode": "full",
+      "sceneRole": "Full gameplay: complete route generation with all obstacle types, route segments, and variants",
+      "requiredEnvironment": ["bundles/1106-bali/game-full/environment-full.gb"],
+      "requiredTrains": ["bundles/1106-bali/game-full/trains-full.gb"],
+      "requiredProps": ["assets/game-full/props.gb"],
+      "evidenceBasis": "Path inference; 1.29MB suggests hundreds of route segment definitions",
+      "parseStatus": "NEEDS_CONTEXT"
+    }
+  ],
+  "bundleManifest": {
+    "path": "bundles/1106-bali/manifest.json",
+    "sha256": "ea11c57fcf780ec77c1d2e789d9868d4e4b44dbea56b29d72991dba0059d94d0",
+    "sourceBytes": 3914,
+    "zipBytes": 454,
+    "role": "Bali theme bundle manifest: maps asset keys to bundle-local paths. Content not parsed.",
+    "parseStatus": "NEEDS_CONTEXT"
+  },
+  "loadingProgression": "idle → basic → full. Progressive loading replaces geometry and adds complexity.",
+  "unknowns": [
+    "Chunk JSON internal structure not parsed - need to determine exact segment references, obstacle placement rules, mirror/randomize patterns",
+    "bundle manifest.json internal key mapping not parsed",
+    "Relationship between basic→full environment (LOD superset? separate scenes?) not confirmed",
+    "Props referenced by chunk segments: which specific meshes from props.gb's 223 nodes are placed by which chunk definition"
+  ]
+}
