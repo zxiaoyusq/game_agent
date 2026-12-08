@@ -10,8 +10,8 @@
 
 | 档位 | 后端 / 模型 | 何时使用 |
 |---|---|---|
-| **标准档（默认）** | HiModels `gpt-image-2.5-flare` | 日常素材、批量出图、草图探索、UI 稿、图标 —— 一切常规生图 |
-| **进阶档** | HiModels `gpt-image-2.5-sunburst` | 用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图 / 关键视觉」等进阶需求 |
+| **标准档（默认）** | HiModels `gpt-image-2.6-flare` | 日常素材、批量出图、草图探索、UI 稿、图标 —— 一切常规生图 |
+| **进阶档** | HiModels `gpt-image-2.6-sunburst` | 用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图 / 关键视觉」等进阶需求 |
 | **备用档** | Azure OpenAI `gpt-image-2` | **仅当 HiModels 不可用**（网关故障/额度问题）时显式 `--backend azure` 回退 |
 
 **切换判据（必须遵守）：**
@@ -253,8 +253,8 @@ python3 scripts/gpt_image.py --backend azure \
 
 - 认证头：`Authorization: Bearer <HIMODELS_API_KEY>`
 - 响应：`{"data":[{"b64_json":"..."}], "background":..., "size":..., "quality":..., "output_format":..., "usage":...}`；也兼容 `data[0].url`
-- 实测耗时：flare 约 15–20s；sunburst 约 35s+（1024×1024 单次）
-- 可用模型（`GET /v1/models` 实测）：`gpt-image-2`、`gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gemini-3-pro-image`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`
+- 实测耗时（2026-12-01，1024×1024 单次，benlian2）：`flare` 约 50–75s；`sunburst` 约 70–80s（2.6 档整体比 2.5 慢，批量出图请按 1 张/分钟估时）
+- 可用模型（`GET /v1/models` 实测）：`gpt-image-2`、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gemini-3-pro-image`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`
 - 参考图模式的 prompt 由脚本自动包装：`参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。用户需求：{user_prompt}`
 
 ### 备用后端：Azure OpenAI
@@ -332,7 +332,7 @@ python scripts/postprocess.py --input gen_2880.png --output out_4096.png \
 | UI 元素风格不统一 | 缺少风格约束 | prompt 明确"休闲游戏原画手绘风格/扁平简约卡通/与图X UI风格统一" |
 | 该用 sunburst 却用了 flare | 没传 `--tier advanced` | 用户说"大图/精修/高清"时必须显式传 |
 | 请求了透明背景但输出是 RGB | 模型/网关忽略了 `background` | 看脚本打印的 WARN 与 manifest 的 `background_effective`；兜底 `postprocess.py --remove-bg` |
-| `background` 字段报 400 | 该模型/网关不支持该字段 | 脚本已自动去掉它重试一次；换用 `gpt-image-2.5-flare` / `gpt-image-2.5-sunburst` |
+| `background` 字段报 400 | 该模型/网关不支持该字段 | 脚本已自动去掉它重试一次；换用 `gpt-image-2.6-flare` / `gpt-image-2.6-sunburst` |
 | 透明图边缘有灰/白描边光晕 | prompt 没提透明，或还写着"白底/黑底" | prompt 明确"背景完全透明、不要黑底也不要白底、边缘不要背景色描边"后重跑 |
 | `4096x4096` / `3840x3840` 报 400 | 超最长边 3840 或超像素预算 | 方形用 `2880x2880`，横图 `3584x2016`，竖图 `2016x3584` |
 | 换皮/重绘后图片内出现成片纯黑像素或黑环 | `reskin_align.py` 默认 0.96 缩放 + 15px bleed：参考 alpha 超出 AI 主体 15px 以上的区域会露出 AI 透明区 RGB(0,0,0) | 先对 AI 做全量邻域填色（不透明真实内容为源，排除真黑），再做内容框 1:1 贴合 + `putalpha(原alpha)`；或 `--bleed` 加大并复检 |

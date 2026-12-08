@@ -117,14 +117,26 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_discovery_submission_retry_and_reconnection(self):
         async with self.client() as client:
             tools = {tool.name: tool for tool in await client.list_tools()}
-            self.assertIn("start_stage", tools)
-            self.assertIn("preview_skill_selection", tools)
-            self.assertIn("confirm_stage", tools)
+            self.assertEqual(set(tools), {
+                "get_capabilities", "query_catalog", "get_upload_info", "inspect_project_import",
+                "list_projects", "create_project", "get_project", "preview_skill_selection",
+                "start_stage", "start_standalone_task", "start_pipeline", "start_image_job",
+                "get_image_job", "apply_unity_web_replacements", "confirm_stage", "publish_project",
+                "cancel_pipeline", "resume_pipeline", "get_run", "get_run_events",
+                "get_pending_questions", "answer_questions", "list_artifacts", "read_artifact",
+                "cancel_run", "resume_run",
+            })
             self.assertIn("run_id", tools["confirm_stage"].input_schema["required"])
-            for name in ("list_templates", "get_template", "list_references", "get_reference_upload_info",
-                         "start_pipeline", "resume_pipeline", "cancel_pipeline", "get_pending_questions",
-                         "answer_questions", "publish_project"):
-                self.assertIn(name, tools)
+            for name in ("query_catalog", "get_upload_info"):
+                self.assertEqual(tools[name].input_schema["required"], ["kind"])
+                self.assertTrue(tools[name].annotations.read_only_hint)
+            # 旧脚本即使持有已缓存的名称和合法参数，也不能继续调用已删除的入口。
+            for name in ("list_templates", "get_template", "list_skills", "list_references",
+                         "get_reference_upload_info", "get_project_upload_info"):
+                arguments = {"template_id": "web-game"} if name == "get_template" else {}
+                retired = await client.call_tool(name, arguments, raise_on_error=False)
+                self.assertTrue(retired.is_error, name)
+                self.assertIn(name, retired.content[0].text)
             self.assertTrue(tools["get_run"].annotations.read_only_hint)
             self.assertTrue(tools["preview_skill_selection"].annotations.read_only_hint)
             project_schema = tools["create_project"].input_schema["properties"]
@@ -173,9 +185,10 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_template_and_reference_inputs_preserve_full_plan_and_reject_invalid_paths(self):
         """模板配置通过真实协议创建项目，不因默认参数覆盖美术、Skill 或模型选择。"""
         async with self.client() as client:
-            page = await self.call(client, "list_templates", limit=1)
+            page = await self.call(client, "query_catalog", kind="templates", limit=1)
             self.assertTrue(page["items"])
-            template = await self.call(client, "get_template", template_id=page["items"][0]["id"])
+            self.assertNotIn("production_plan", page["items"][0])
+            template = await self.call(client, "query_catalog", kind="templates", id=page["items"][0]["id"])
             self.assertEqual(set(template["production_plan"]["stages"]), {name for name, _ in engine.STAGES})
             # 此夹具只导入小型 Skill；正式模板仍保留原内容，调用者可按需求修改后提交。
             self.skill_fixture()
@@ -198,16 +211,67 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(stored["model_provider"], "api-key")
             self.assertFalse(engine.project_runs(project["id"]))
             self.assertEqual((await self.call(client, "create_project", **arguments))["id"], project["id"])
-            references = await self.call(client, "list_references", query="设计说明")
+            references = await self.call(client, "query_catalog", kind="references", query="设计说明")
             self.assertEqual(references["items"][0]["reference_path"], "设计说明.md")
             for index, value in enumerate(("/Users/mac/design.png", "../backend/.env", "不存在.zip")):
                 invalid = await client.call_tool("create_project", {**arguments, "request_id": f"bad-ref-{index}",
                                                                     "references": [value]}, raise_on_error=False)
                 self.assertTrue(invalid.is_error)
 
+    async def test_catalog_search_pagination_and_kind_specific_arguments(self):
+        """统一入口先筛选再分页，特殊参数只对相应的目录和上传类别生效。"""
+        paths = self.skill_fixture()
+        async with self.client() as client:
+            templates = await self.call(client, "query_catalog", kind="templates", query="LUDO")
+            self.assertIn("ludo-classic", [item["id"] for item in templates["items"]])
+            self.assertNotEqual(templates["total"], (await self.call(client, "query_catalog", kind="templates"))["total"])
+            arguments = {"kind": "skills", "query": "GAME-PRODUCTION", "limit": 1}
+            first = await self.call(client, "query_catalog", **arguments)
+            self.assertEqual(first["total"], 2)
+            self.assertTrue(first["has_more"])
+            second = await self.call(client, "query_catalog", **arguments, offset=first["next_offset"])
+            self.assertFalse(second["has_more"])
+            skills = first["items"] + second["items"]
+            self.assertCountEqual([item["path"] for item in skills], paths)
+            for item in skills:
+                self.assertRegex(item["sha256"], "^[0-9a-f]{64}$")
+            for args in (
+                {"kind": "skills", "id": "web-game"}, {"kind": "references", "id": "web-game"},
+                {"kind": "templates", "id": "web-game", "query": "棋盘"},
+                {"kind": "templates", "id": "web-game", "offset": 1},
+                {"kind": "templates", "id": "web-game", "limit": 1},
+            ):
+                rejected = await client.call_tool("query_catalog", args, raise_on_error=False)
+                self.assertTrue(rejected.is_error, args)
+            rejected = await client.call_tool("get_upload_info", {"kind": "reference", "sha256": "0" * 64},
+                                              raise_on_error=False)
+            self.assertTrue(rejected.is_error)
+
+    async def test_public_catalog_resources_match_tool_results_for_restricted_client(self):
+        """仅有单个项目读取权的调用方也可从资源或工具取得相同的公共目录。"""
+        self.skill_fixture()
+        async with self.client(self.restricted_token) as client:
+            resources = await client.list_resources()
+            self.assertEqual({str(item.uri) for item in resources}, {"game://catalog/templates", "game://catalog/skills"})
+            resource_templates = await client.list_resource_templates()
+            self.assertIn("game://catalog/templates/{template_id}", [item.uri_template for item in resource_templates])
+            for kind in ("templates", "skills"):
+                content, = await client.read_resource(f"game://catalog/{kind}")
+                page = await self.call(client, "query_catalog", kind=kind)
+                self.assertEqual(json.loads(content.text), page)
+            detail, = await client.read_resource("game://catalog/templates/web-game")
+            template = await self.call(client, "query_catalog", kind="templates", id="web-game")
+            self.assertEqual(json.loads(detail.text), template)
+
     async def test_authenticated_reference_upload_and_client_scoping(self):
         """二进制上传走同一 Bearer 和项目创建权限；超过普通 MCP 消息大小的文件也能提交。"""
-        url = "/mcp/references/upload"
+        async with self.client() as client:
+            info = await self.call(client, "get_upload_info", kind="reference")
+        url = info["url"]
+        self.assertEqual(url, "http://127.0.0.1:8003/mcp/references/upload")
+        self.assertEqual(info["receipt_field"], "reference_path")
+        self.assertEqual(info["max_client_bytes"], 10 * 1024**3)
+        self.assertIn(".png", info["allowed_suffixes"])
         parameters = {"filename": "美术需求.md", "request_id": "reference-1"}
         content = ("真实设计输入\n" * 30000).encode()
         headers = {"Authorization": f"Bearer {self.token}", "Content-Type": "application/octet-stream"}
@@ -227,18 +291,16 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(oversized.status_code, 413)
         uploaded = first.json()
         async with self.client() as client:
-            info = await self.call(client, "get_reference_upload_info")
-            self.assertEqual(info["max_client_bytes"], 10 * 1024**3)
-            self.assertEqual(info["url"], "http://127.0.0.1:8003/mcp/references/upload")
-            references = await self.call(client, "list_references", query="美术需求")
+            references = await self.call(client, "query_catalog", kind="references", query="美术需求")
             self.assertEqual(references["items"][0]["reference_path"], uploaded["reference_path"])
             created = await self.call(client, "create_project", request_id="uploaded-project", name="附件项目",
                                       references=[uploaded["reference_path"]], framework_id="canvas-web")
             self.assertEqual(created["references"], [uploaded["reference_path"]])
         async with self.client(self.restricted_token) as client:
-            references = await self.call(client, "list_references", query="美术需求")
+            references = await self.call(client, "query_catalog", kind="references", query="美术需求")
             self.assertEqual(references["items"], [])
-            self.assertTrue((await client.call_tool("get_reference_upload_info", {}, raise_on_error=False)).is_error)
+            denied = await client.call_tool("get_upload_info", {"kind": "reference"}, raise_on_error=False)
+            self.assertTrue(denied.is_error)
 
     async def test_pipeline_controls_retry_without_cancelling_a_later_resume(self):
         """成功操作的标识持久保存；晚到的取消重试不能取消用户随后恢复的任务。"""

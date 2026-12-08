@@ -1,0 +1,57 @@
+{
+  "version": "153.0.8010.12",
+  "results": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 720,
+      "engine": {
+        "version": "Cocos2d-JS v3.12",
+        "scene": "Substation",
+        "drawNode": true,
+        "buffer": 362
+      },
+      "dropBox": {
+        "x": 1051.171875,
+        "y": 514.984375,
+        "width": 173.828125,
+        "height": 45
+      }
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "engine": {
+        "version": "Cocos2d-JS v3.12",
+        "scene": "Substation",
+        "drawNode": true,
+        "buffer": 362
+      },
+      "dropBox": {
+        "x": 197.484375,
+        "y": 794,
+        "width": 180.5,
+        "height": 44
+      }
+    },
+    {
+      "name": "landscape",
+      "width": 740,
+      "height": 360,
+      "engine": {
+        "version": "Cocos2d-JS v3.12",
+        "scene": "Substation",
+        "drawNode": true,
+        "buffer": 362
+      },
+      "dropBox": {
+        "x": 572.53125,
+        "y": 284.25,
+        "width": 155.46875,
+        "height": 44
+      }
+    }
+  ],
+  "errors": []
+}

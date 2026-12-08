@@ -34,7 +34,7 @@
 连接配置见 [通用接入说明](MCP_MAC_CODEX.md)。地址为 `https://pagent.ahagamecenter.com/mcp/`，Streamable HTTP，所有请求使用同一个 `Authorization: Bearer <MCP Token>`。**不要把 ZIP 作为 Base64 塞进工具参数。**
 
 1. `get_capabilities` 确认 `workflow_features.project_import=true`。
-2. `get_project_upload_info()` 获取专用地址、大小和认证要求。若拿着已冻结的 ZIP，给工具传 `{"sha256":"<该 ZIP 的 64 位 SHA-256>"}`。命中时 `matched_upload.upload_id` 即为同一 MCP 身份的有效回执，可直接进行第 4 步。若返回 `null` 且本机脚本遇到 TLS 重置，请在能打开工厂的系统浏览器打开工具返回的 `browser_upload_url`。[正式工作台的工程上传入口](https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind=projects&check=1) 会自动检查实际上传接口；显示「连接成功」后，选择文件、使用同一 MCP Token 上传，重试时填回原上传标识。上传后也可再按 SHA-256 找回回执。
+2. 调用 `get_upload_info({"kind":"project"})` 获取工程 ZIP 的上传地址、大小和认证要求。已有冻结 ZIP 时，可直接传 `{"kind":"project","sha256":"<该 ZIP 的 64 位 SHA-256>"}`。命中后用 `matched_upload.upload_id` 进入第 4 步。若返回 `null`，按第 3 步上传。本机脚本遇到 TLS 重置时，可在能打开工厂的系统浏览器访问返回的 `browser_upload_url`，用同一 MCP Token 上传，重试时填回原上传标识。上传后也可按 SHA-256 找回回执。[浏览器工程上传入口](https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind=projects&check=1)
 3. 客户端通过 HTTP 将 ZIP **原始字节**上传：
 
    ```text
@@ -55,7 +55,7 @@
 
    工具为 `inspect_project_import`。如果 `needs_root=true`，从 `candidates` 中选根目录，并再次调用 `inspect_project_import`，增加 `project_root`。检查返回的 `engine_profile` 和 `importable`。
 
-5. 调用 `get_template({"template_id":"existing-game-project"})`，取返回的完整 `production_plan`。按用户需求调整统一美术要求、`auto_publish`、`publish_slug`。不要把下例占位符作为实际参数：
+5. 调用 `query_catalog({"kind":"templates","id":"existing-game-project"})`，取返回的完整 `production_plan`。按用户需求调整统一美术要求、`auto_publish`、`publish_slug`。不要把下例占位符作为实际参数：
 
    ```json
    {
@@ -71,7 +71,7 @@
        "entry":"index.html",
        "preserve_paths":["assets/logo.png"]
      },
-     "production_plan":"此字段实际传 get_template 返回的完整对象，不是这个说明字符串"
+     "production_plan":"用上一步模板中的 production_plan 对象替换此占位文本"
    }
    ```
 

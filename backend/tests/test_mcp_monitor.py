@@ -101,8 +101,9 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((before["total"], before["success_rate"]), (0, None))
         async with self.client() as client:
             discovered = {item.name for item in await client.list_tools()}
-            await client.call_tool("list_templates", {"limit": 1})
-            bad = await client.call_tool("get_template", {"template_id": "private-argument"}, raise_on_error=False)
+            await client.call_tool("get_upload_info", {"kind": "reference"})
+            bad = await client.call_tool("query_catalog", {"kind": "templates", "id": "private-argument"},
+                                         raise_on_error=False)
             self.assertTrue(bad.is_error)
         # HTTP 下载走实际路由；未经验证的令牌和 URL 中的标识均不可出现在记录里。
         for headers, status in (({}, 401), ({"Authorization": f"Bearer {self.token}"}, 404)):
@@ -113,14 +114,15 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
         catalog = (await self.web.get("/api/mcp-monitor/interfaces")).json()["items"]
         self.assertEqual({item["name"] for item in catalog if item["kind"] == "tool"}, discovered)
         self.assertIn("POST /mcp/projects/upload", {item["name"] for item in catalog})
-        self.assertIn({"name": "template_id", "required": True},
-                      next(item for item in catalog if item["name"] == "get_template")["parameters"])
+        catalog_params = next(item for item in catalog if item["name"] == "query_catalog")["parameters"]
+        self.assertIn({"name": "kind", "required": True}, catalog_params)
+        self.assertIn({"name": "id", "required": False}, catalog_params)
         all_calls = (await self.web.get("/api/mcp-monitor/events")).json()["items"]
         self.assertCountEqual([item["operation"] for item in all_calls if item["kind"] == "protocol"],
                               ["server/discover", "tools/list"])
         tool_calls = [item for item in all_calls if item["kind"] == "tool"]
         self.assertCountEqual([(item["operation"], item["status"], item["client"]) for item in tool_calls],
-                              [("list_templates", "ok", "admin"), ("get_template", "error", "admin")])
+                              [("get_upload_info", "ok", "admin"), ("query_catalog", "error", "admin")])
         self.assertIn(("GET /mcp/artifacts/{run_id}/{artifact_id}", "admin", "HTTP 404"),
                       [(item["operation"], item["client"], item["detail"]) for item in all_calls])
         self.assertNotIn("private-", json.dumps(all_calls))
@@ -129,10 +131,10 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((summary["total"], summary["failed"], summary["clients"]), (len(all_calls), 4, 1))
         self.assertEqual(sum(item["total"] for item in summary["trend"]), len(all_calls))
         self.assertEqual(summary["last_handshake"]["client"], "admin")
-        failures = (await self.web.get("/api/mcp-monitor/events?status=error&kind=tool&q=template")).json()
-        self.assertEqual([item["operation"] for item in failures["items"]], ["get_template"])
-        self.assertEqual((await self.web.get("/api/mcp-monitor/events?operation=template")).json()["items"], [])
-        exact = (await self.web.get("/api/mcp-monitor/events?operation=get_template")).json()
+        failures = (await self.web.get("/api/mcp-monitor/events?status=error&kind=tool&q=catalog")).json()
+        self.assertEqual([item["operation"] for item in failures["items"]], ["query_catalog"])
+        self.assertEqual((await self.web.get("/api/mcp-monitor/events?operation=catalog")).json()["items"], [])
+        exact = (await self.web.get("/api/mcp-monitor/events?operation=query_catalog")).json()
         self.assertEqual(exact["items"], failures["items"])
         page = (await self.web.get("/api/mcp-monitor/events?limit=2")).json()
         older = (await self.web.get("/api/mcp-monitor/events", params={"before": page["next_cursor"]})).json()

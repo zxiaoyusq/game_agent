@@ -14,8 +14,8 @@ const identityColumns = [
 const durationNote = '接口未说明时长是否包含加载时间，也未说明人均时长的分母。'
 const metricGroups = [
   { label: '曝光', columns: [
-    { label: 'H5曝光_pv', field: 'h5ShowPv' },
-    { label: 'H5曝光_uv', field: 'h5ShowUv' },
+    { label: 'H5曝光_pv', shortLabel: '曝光 PV', field: 'h5ShowPv' },
+    { label: 'H5曝光_uv', shortLabel: '曝光 UV', field: 'h5ShowUv' },
     { label: 'H5有网曝光_pv' },
     { label: 'H5有网曝光_uv' },
     { label: 'H5无网曝光_pv' },
@@ -34,10 +34,10 @@ const metricGroups = [
     { label: 'UCTR', field: 'uctr', percent: true },
   ] },
   { label: 'dau\n加载性能', columns: [
-    { label: 'H5play_uv', field: 'h5PlayUv' },
+    { label: 'H5play_uv', shortLabel: '总游玩 UV', field: 'h5PlayUv' },
     { label: 'H5play_uv有时长' },
-    { label: '有网H5play_uv', field: 'networkPlayUv' },
-    { label: '无网H5play_uv', field: 'noNetworkPlayUv' },
+    { label: '有网H5play_uv', shortLabel: '有网游玩 UV', field: 'networkPlayUv' },
+    { label: '无网H5play_uv', shortLabel: '无网游玩 UV', field: 'noNetworkPlayUv' },
   ] },
   { label: '加载性能', columns: [
     { label: '次均加载时长(s)' },
@@ -48,45 +48,23 @@ const metricGroups = [
     { label: '无网加载成功率(pv)' },
   ] },
   { label: '总时长', columns: [{ label: 'H5play总时长_不含加载(hour)' }] },
-  { label: '人均时长', columns: [{ label: '人均play时长_不含加载(min)', field: 'avgPlayDur', title: durationNote }] },
+  { label: '人均时长', columns: [
+    { label: '人均play时长_不含加载(min)', shortLabel: '人均游玩时长（分钟）', field: 'avgPlayDur', title: durationNote },
+  ] },
   { label: '时长有网无网颗粒度', columns: [
     { label: '人均play时长playuv版本_不含加载(min)' },
-    { label: '有网人均play时长_不含加载(min)', field: 'networkAvgPlayDur', title: durationNote },
-    { label: '无网人均play时长_不含加载(min)', field: 'noNetworkAvgPlayDur', title: durationNote },
+    { label: '有网人均play时长_不含加载(min)', shortLabel: '有网人均时长（分钟）', field: 'networkAvgPlayDur', title: durationNote },
+    { label: '无网人均play时长_不含加载(min)', shortLabel: '无网人均时长（分钟）', field: 'noNetworkAvgPlayDur', title: durationNote },
   ] },
-  { label: '人均次数', columns: [{ label: '人均play次数', field: 'avgPlayCnt' }] },
-  { label: '次留', columns: [{ label: 'play次留率', field: 'playRet1Rate', percent: true }] },
+  { label: '人均次数', columns: [{ label: '人均play次数', shortLabel: '人均游玩次数', field: 'avgPlayCnt' }] },
+  { label: '次留', columns: [{ label: 'play次留率', shortLabel: '次留率', field: 'playRet1Rate', percent: true }] },
   { label: '新用户维度', columns: [
     { label: '首次玩游戏人均play时长min' },
     { label: '首次玩游戏次留' },
   ] },
 ]
 const metricColumns = metricGroups.flatMap(({ columns }) => columns)
-const columns = [...identityColumns, ...metricColumns]
-// 紧凑视图复用模板列的字段、数值格式和口径，只调整列名与顺序。
-function selectMetrics(fields) {
-  return fields.map(([field, label]) => ({ ...metricColumns.find((column) => column.field === field), label }))
-}
-
-const reportViews = {
-  core: { label: '核心指标', metrics: selectMetrics([
-    ['h5PlayUv', '总游玩 UV'],
-    ['uctr', 'UCTR'],
-    ['avgPlayDur', '人均游玩时长（分钟）'],
-    ['avgPlayCnt', '人均游玩次数'],
-    ['playRet1Rate', '次留率'],
-  ]) },
-  network: { label: '曝光与网络', metrics: selectMetrics([
-    ['h5ShowPv', '曝光 PV'],
-    ['h5ShowUv', '曝光 UV'],
-    ['pctr', 'PCTR'],
-    ['networkPlayUv', '有网游玩 UV'],
-    ['noNetworkPlayUv', '无网游玩 UV'],
-    ['networkAvgPlayDur', '有网人均游玩时长（分钟）'],
-    ['noNetworkAvgPlayDur', '无网人均游玩时长（分钟）'],
-  ]) },
-  template: { label: '模板全列' },
-}
+const templateColumns = [...identityColumns, ...metricColumns]
 const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
 const percentFormat = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 4 })
 const timeFormat = new Intl.DateTimeFormat('zh-CN', {
@@ -103,7 +81,7 @@ const emptyFilters = () => ({ name: '', gameId: '', from: '', to: '' })
 const filters = ref(emptyFilters())
 const appliedFilters = ref(emptyFilters())
 const report = shallowRef(null)
-const reportView = ref('core')
+const fullTable = ref(false)
 const registrationId = ref('')
 const pending = ref('')
 const expired = ref(false)
@@ -114,15 +92,23 @@ const registrationNotice = ref('')
 let controller
 
 const locked = computed(() => Boolean(pending.value) || expired.value)
-const rows = computed(() => report.value?.rows ?? [])
-const compactMetrics = computed(() => reportViews[reportView.value].metrics)
-const fullTable = computed(() => !compactMetrics.value)
-const visibleMetrics = computed(() => compactMetrics.value ?? metricColumns)
-const visibleColumns = computed(() => compactMetrics.value ?? columns)
+const reportRows = computed(() => report.value?.rows ?? [])
+// 默认只比较同一统计日。具体日期取自已返回的日报，不假定昨天有数据。
+const latestDay = computed(() => appliedFilters.value.from
+  ? ''
+  : reportRows.value.reduce((day, row) => row.dwDate > day ? row.dwDate : day, ''))
+const rows = computed(() => latestDay.value
+  ? reportRows.value.filter((row) => row.dwDate === latestDay.value)
+  : reportRows.value)
+// 当前结果任一行有数值就显示该指标；零仍是有效数据。
+const visibleMetrics = computed(() => fullTable.value ? metricColumns : metricColumns
+  .filter(({ field }) => field && rows.value.some((row) => Number.isFinite(row[field])))
+  .map((column) => column.shortLabel ? { ...column, label: column.shortLabel } : column))
+const visibleColumns = computed(() => fullTable.value ? templateColumns : visibleMetrics.value)
 const hasFilters = computed(() => Object.values(appliedFilters.value).some(Boolean))
 const period = computed(() => {
   const { from, to } = appliedFilters.value
-  if (!from) return '每款游戏最近一条'
+  if (!from) return latestDay.value ? `最新日报 · ${latestDay.value}` : '最新可用日报'
   return from === to ? from : `${from} 至 ${to}`
 })
 const syncTime = computed(() => {
@@ -326,8 +312,8 @@ onBeforeUnmount(() => controller?.abort())
             <div class="report-title">
               <h2 id="daily-report-title">游戏日报</h2>
               <div class="report-modes" role="group" aria-label="日报列视图">
-                <button v-for="(view, key) in reportViews" :key="key" type="button"
-                        :aria-pressed="reportView === key" @click="reportView = key">{{ view.label }}</button>
+                <button type="button" :aria-pressed="!fullTable" @click="fullTable = false">核心指标</button>
+                <button type="button" :aria-pressed="fullTable" @click="fullTable = true">模板全列</button>
               </div>
               <span v-if="report" class="report-period">{{ period }}</span>
             </div>
@@ -353,7 +339,7 @@ onBeforeUnmount(() => controller?.abort())
           </details>
           <p v-if="pending && rows.length" class="work-status" role="status">{{ pendingText }}</p>
 
-          <div v-if="rows.length" :key="reportView" class="report-scroll" tabindex="0" role="region" aria-label="日报明细"
+          <div v-if="rows.length" :key="fullTable" class="report-scroll" tabindex="0" role="region" aria-label="日报明细"
                :aria-busy="Boolean(pending)">
             <table class="report-table" :class="{ 'compact-table': !fullTable }"
                    :style="{ '--metric-count': visibleMetrics.length }" aria-labelledby="daily-report-title">
@@ -367,7 +353,7 @@ onBeforeUnmount(() => controller?.abort())
               </template>
               <colgroup v-else>
                 <col class="pin-game">
-                <col class="metric-col" :span="visibleMetrics.length">
+                <col v-if="visibleMetrics.length" class="metric-col" :span="visibleMetrics.length">
               </colgroup>
               <thead>
                 <tr v-if="fullTable">
@@ -492,7 +478,7 @@ onBeforeUnmount(() => controller?.abort())
 .report-table col.pin-date { width: var(--date-width); }
 .report-table col.pin-id { width: var(--id-width); }
 .report-table col.pin-name { width: var(--name-width); }
-.compact-table { --game-width: 212px; width: max(100%, calc(var(--game-width) + var(--metric-width) * var(--metric-count))); }
+.compact-table { --game-width: 212px; --metric-width: 96px; width: max(100%, calc(var(--game-width) + var(--metric-width) * var(--metric-count))); }
 .compact-table col.pin-game { width: var(--game-width); }
 .report-table .metric-col { width: var(--metric-width); }
 .report-table thead { position: sticky; top: 0; z-index: 3; }

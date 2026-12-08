@@ -88,7 +88,7 @@ def open_reference_zip(archive_path: Path, relative: Path) -> Iterator[tuple[zip
                         canonical = _relative(info.filename, directory=info.is_dir()).as_posix()
                     except ValueError:
                         if any(part.startswith(".") and part not in {".", ".."} for part in info.filename.split("/")):
-                            raise ValueError("参考 ZIP 不接受 .htaccess 等隐藏条目；完整游戏原包请使用 get_project_upload_info 的工程上传入口。") from None
+                            raise ValueError("参考 ZIP 不接受 .htaccess 等隐藏条目。完整游戏原包请用 get_upload_info(kind='project') 查询工程上传入口。") from None
                         raise
                     if canonical in members:
                         raise ValueError("参考 ZIP 包含重复或冲突的条目名称")

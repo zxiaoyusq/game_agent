@@ -1,27 +1,30 @@
 ---
 name: game-build-engine-identification
-description: Use when 用户要逆向、解包或检查未知游戏构建，需要先识别 Cocos Creator、Unity IL2CPP 或其他引擎；也适用于 Cocos 检测返回 unknown，或发现 libil2cpp.so、global-metadata.dat、data.unity3d 等 Unity 指纹时；也适用于 HTML5 web 游戏识别 Phaser 3/4 指纹（phaser.min.js、dist VERSION 字符串、Capacitor/Cordova 打包壳）时。
-version: 1.1.0
-created: "2026-08-01"
-author: bai-lian
-tags: [reverse-engineering, engine-detection, cocos, unity, il2cpp, game-build, phaser, html5, web-game, capacitor, cordova]
-triggers: [识别引擎, 什么引擎, 游戏逆向, 逆向工具链, unity il2cpp, libil2cpp, global-metadata, 解包游戏, 不是 cocos, engine detection, phaser, phaser 3, phaser 4, html5 游戏, web 游戏]
+description: Use when 用户要逆向、解包或检查未知游戏构建，需要先识别 Cocos Creator、Unity IL2CPP 或其他引擎；也适用于 Cocos 检测返回 unknown，或发现 libil2cpp.so、global-metadata.dat、data.unity3d 等 Unity 指纹时；也适用于 HTML5 web 游戏识别 Phaser 3/4 指纹（phaser.min.js、dist VERSION 字符串、Capacitor/Cordova 打包壳）时。 也适用于 Three.js、PixiJS/Planck/Odie、Construct 2、PlayCanvas 的运行时、候选与造模工具身份分流。
+metadata:
+  version: "1.2.0"
+  updated: "2026-11-30"
+  created: "2026-08-01"
+  author: bai-lian
+  tags: [reverse-engineering, engine-detection, cocos, unity, il2cpp, game-build, phaser, html5, web-game, capacitor, cordova, threejs, pixijs, planck, odie, construct2, playcanvas]
+  triggers: [识别引擎, 什么引擎, 游戏逆向, 逆向工具链, unity il2cpp, libil2cpp, global-metadata, 解包游戏, 不是 cocos, engine detection, phaser, phaser 3, phaser 4, html5 游戏, web 游戏, Three.js, PixiJS, Planck.js, Odie, Construct 2, PlayCanvas]
 ---
 
 # 游戏构建引擎识别
 
 ## 执行卡（先用这张卡，再读正文）
 
-**我管什么**：判断一个游戏构建是哪个引擎做的（Cocos 2.3.x / 2.4.x / 3.x、Cocos 加密、Unity IL2CPP），并据此指定下一条工具链。不管解包、解密和资源提取本身。
+**我管什么**：判断游戏实际运行引擎及渲染/物理扩展、候选目标、造模工具（Cocos、Unity、Phaser、Three.js、PixiJS/Planck/Odie、Construct 2、PlayCanvas 等），据此指定下一条工具链；不处理解包、解密和资源提取本身。
 
-**第一步做什么**：宿主内嵌功能先按「宿主 App 内嵌功能」章节确认前台归属；独立构建则打开目标构建目录，对照本文件「指纹对照表」逐行实测——先查 Cocos 四类指纹（`src/settings.js` + `src/project.js` + `res/`、`main.js` + `settings.js` + `assets/`、`index.html` + `data/` + `assets/main/config.json` + `cocos-js/`、`.jsc` + XXTEA 标记），再查 Unity 指纹（`lib/arm64-v8a/libil2cpp.so` + `libunity.so`、`assets/bin/Data/global-metadata.dat`、`assets/bin/Data/data.unity3d`），web/混合包最后查 Phaser/HTML5 指纹（`phaser.min.js`、dist 内 `VERSION:"x.y.z"` 字符串、Capacitor/Cordova 打包壳）。
+**第一步做什么**：宿主内嵌功能先按「宿主 App 内嵌功能」章节确认前台归属；独立构建则打开目标构建目录，对照本文件「指纹对照表」逐行实测——先查 Cocos 四类指纹（`src/settings.js` + `src/project.js` + `res/`、`main.js` + `settings.js` + `assets/`、`index.html` + `data/` + `assets/main/config.json` + `cocos-js/`、`.jsc` + XXTEA 标记），再查 Unity 指纹（`lib/arm64-v8a/libil2cpp.so` + `libunity.so`、`assets/bin/Data/global-metadata.dat`、`assets/bin/Data/data.unity3d`），web/混合包最后查 Phaser/HTML5 指纹（`phaser.min.js`、dist 内 `VERSION:"x.y.z"` 字符串、Capacitor/Cordova 打包壳）。 对 H5 继续查 Three.js Scene/Renderer、PixiJS renderer/ticker 及 Planck World/Odie 消费者、Construct 2 runtime 与 layout/project data、PlayCanvas Application/Entity/registry；结合真实入口、当前版本与消费链人工核对，旧脚本不保证覆盖。分别记录原版、候选与资产生产工具。
 
 **做完怎么算完成**：
 - [ ] 给出受证据支持的引擎/渲染层结论（Cocos / Unity / 宿主自研渲染层等）；宿主页面技术与渲染引擎分开记录，不能确定时明确 unknown 与缺失证据
 - [ ] 结论可追溯到目标构建决定性指纹，或宿主目标 Activity/组件与 loader 证据；后台其他应用的视图不算目标证据
 - [ ] Unity 命中时已记录 metadata 是否加密，以及 `data.unity3d` 的版本串（如 `6000.3.16f1`）
-- [ ] Cocos 三项指纹全空时如实记 `unknown`，不硬凑成 Cocos
+- [ ] Cocos 指纹全空时只记 Cocos 未识别，继续核查其他引擎；无真实消费者证据才记整体 `NEEDS_CONTEXT`
 - [ ] 命中 Phaser 时已区分 3 与 4（依据 dist/运行时 `VERSION` 主版本号）与打包壳（裸 web / Capacitor / Cordova），并写明下游走哪条工具链
+- [ ] 命中其他 H5 引擎时已记录实际版本、启动和消费链、物理/渲染扩展及候选/资产工具身份，并路由相应专项；不要把原作引擎等同于当前分发版本
 - [ ] 已写明下一步交给哪个技能 / 哪条工具链
 
 **红线（不可违反）**
@@ -31,7 +34,7 @@ triggers: [识别引擎, 什么引擎, 游戏逆向, 逆向工具链, unity il2c
 - Java/Kotlin 外壳（广告 SDK / 内购）不决定本体引擎，别被外层壳误导。
 - 静态字符串不足时不许仅凭字符串判引擎，必须用原生 loader / 组件证据补证。
 - Phaser 版本结论必须来自 dist 或运行时的 `VERSION` 字符串；"Beam" 等渲染器名在压缩 dist 中不出现（2026-10-12 实测 4.2.1 dist 0 命中），不能当静态指纹。
-- 三项指纹全空是正确结果，不许为了「有个结论」而猜。
+- Cocos 指纹全空不代表无其他引擎；不能确认整体身份时如实记 unknown/NEEDS_CONTEXT，不猜。
 
 **卡住时按顺序读**：
 - 指纹对不上 / 不知道查哪些文件 → 本文件「指纹对照表」
@@ -78,8 +81,16 @@ triggers: [识别引擎, 什么引擎, 游戏逆向, 逆向工具链, unity il2c
 | **Phaser 3（HTML5 web）** | 页面引 `phaser.min.js` / `phaser-arcade-physics.min.js`（npm `phaser@3`）；dist 内 `VERSION:"3.x.y"`（实测 3.90.0）；运行时 `window.Phaser.VERSION` |
 | **Phaser 4（HTML5 web）** | 页面引 `phaser.min.js`（npm `phaser@4`，2026-10 实测 dist 含 `VERSION:"4.2.1"`）；脚手架工程有 `npm create @phaserjs/create-game` 痕迹（package.json + Vite + `moduleResolution: "bundler"`）；运行时 `window.Phaser.VERSION` 4.x |
 | **Phaser 打包 APK 壳** | Capacitor：`assets/capacitor.config.json` + `assets/public/`（web 资产）；Cordova：`assets/www/` + `cordova.js`；内核仍是 WebView + Phaser dist 指纹 |
+| **Three.js** | 依赖/实际 bundle 版本与游戏入口调用 Scene/Camera/WebGLRenderer 等真实消费链；静态 THREE 或 GLB 查看器不是本体指纹；记录是否仅离线建模 |
+| **PixiJS / Planck** | 实际 PIXI version/renderer/stage/ticker 启动与业务消费者；Planck 另验证 World/step/body/fixture 的游戏调用，不以同包存在推定 |
+| **PixiJS + Odie** | PixiJS 入口之外，实际 Odie 场景/几何、GB 资源消费者及自然游戏画面，不能用 Unity 原作身份或 GB 后缀单独推断 |
+| **Construct 2** | cr/runtime 启动、实际导出 project data/事件与 layout 消费者组合；区分 Construct 3 与是否具有原编辑源 |
+| **PlayCanvas** | 实际 pc/version、Application/Engine 启动及 Entity、组件、registry、场景资源消费；GLB 造模库不是本体指纹 |
 
 ## 路由规则
+
+- 对 H5 新建、重建、换皮：分别记录原版运行引擎、候选实际/指定引擎、渲染/物理扩展、资产生产/查看工具。未有消费者证据即 `NEEDS_CONTEXT`，不可凭 WebGL 或文件名强认；本表为手动取证分流，不声称旧检测脚本已覆盖这些 H5 指纹。
+- Three.js → `modules/threejs-development/SKILL.md`；PixiJS（含真实 Planck/Odie）→ `modules/pixijs-development/SKILL.md`；Construct 2 → `modules/construct2-development/SKILL.md`；PlayCanvas → `modules/playcanvas-development/SKILL.md`。仅使用 Three.js 造模时，保留目标引擎，再加载 Three.js 的模型导出参考。AHA 公共流程走 `modules/hosted-minigame-harvest/SKILL.md`，不因选引擎扩大任务。
 
 - Cocos 指纹命中 → `cocos-reverse-engineering` skill（按实际格式选择 cc-reverse、XXTEA 或 HEK 变体处理）。
 

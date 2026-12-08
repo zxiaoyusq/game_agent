@@ -1,0 +1,595 @@
+{
+ "results": [
+  {
+   "name": "day0 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 32,
+    "seconds": 150
+   }
+  },
+  {
+   "name": "day0 原生 game 布局",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day0 无 DOM 棋盘格",
+   "status": "pass",
+   "observed": {
+    "domGrid": 0
+   }
+  },
+  {
+   "name": "day0 无 config.board_error",
+   "status": "pass",
+   "observed": {
+    "boardError": 0
+   }
+  },
+  {
+   "name": "day0 tileCount 三方一致",
+   "status": "pass",
+   "observed": {
+    "boardConfiguredTileCount": 44,
+    "tilesNonEmpty": 44,
+    "arrNonZero": 44
+   }
+  },
+  {
+   "name": "day0 主线 raw storage 不变",
+   "status": "pass",
+   "observed": {
+    "changed": []
+   }
+  },
+  {
+   "name": "day0 无 pageerror",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day5 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 176,
+    "seconds": 150
+   }
+  },
+  {
+   "name": "day5 原生 game 布局",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day5 无 DOM 棋盘格",
+   "status": "pass",
+   "observed": {
+    "domGrid": 0
+   }
+  },
+  {
+   "name": "day5 无 config.board_error",
+   "status": "pass",
+   "observed": {
+    "boardError": 0
+   }
+  },
+  {
+   "name": "day5 tileCount 三方一致",
+   "status": "pass",
+   "observed": {
+    "boardConfiguredTileCount": 50,
+    "tilesNonEmpty": 50,
+    "arrNonZero": 50
+   }
+  },
+  {
+   "name": "day5 主线 raw storage 不变",
+   "status": "pass",
+   "observed": {
+    "changed": []
+   }
+  },
+  {
+   "name": "day5 无 pageerror",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day11 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 15,
+    "seconds": 150
+   }
+  },
+  {
+   "name": "day11 原生 game 布局",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day11 无 DOM 棋盘格",
+   "status": "pass",
+   "observed": {
+    "domGrid": 0
+   }
+  },
+  {
+   "name": "day11 无 config.board_error",
+   "status": "pass",
+   "observed": {
+    "boardError": 0
+   }
+  },
+  {
+   "name": "day11 tileCount 三方一致",
+   "status": "pass",
+   "observed": {
+    "boardConfiguredTileCount": 42,
+    "tilesNonEmpty": 42,
+    "arrNonZero": 42
+   }
+  },
+  {
+   "name": "day11 主线 raw storage 不变",
+   "status": "pass",
+   "observed": {
+    "changed": []
+   }
+  },
+  {
+   "name": "day11 无 pageerror",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day19 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 166,
+    "seconds": 150
+   }
+  },
+  {
+   "name": "day19 原生 game 布局",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day19 无 DOM 棋盘格",
+   "status": "pass",
+   "observed": {
+    "domGrid": 0
+   }
+  },
+  {
+   "name": "day19 无 config.board_error",
+   "status": "pass",
+   "observed": {
+    "boardError": 0
+   }
+  },
+  {
+   "name": "day19 tileCount 三方一致",
+   "status": "pass",
+   "observed": {
+    "boardConfiguredTileCount": 50,
+    "tilesNonEmpty": 50,
+    "arrNonZero": 50
+   }
+  },
+  {
+   "name": "day19 主线 raw storage 不变",
+   "status": "pass",
+   "observed": {
+    "changed": []
+   }
+  },
+  {
+   "name": "day19 无 pageerror",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "≥4 种差异盘面（维度/格子不同）",
+   "status": "pass",
+   "observed": {
+    "sigs": [
+     {
+      "day": 0,
+      "sourceLevel": 32,
+      "dims": "6x12",
+      "tiles": 44
+     },
+     {
+      "day": 5,
+      "sourceLevel": 176,
+      "dims": "8x12",
+      "tiles": 50
+     },
+     {
+      "day": 11,
+      "sourceLevel": 15,
+      "dims": "8x10",
+      "tiles": 42
+     },
+     {
+      "day": 19,
+      "sourceLevel": 166,
+      "dims": "8x12",
+      "tiles": 50
+     }
+    ],
+    "distinctDims": 3
+   }
+  }
+ ],
+ "out": {
+  "root": "E:\\AIlab\\OneConnectRe\\analysis\\v232_online_candidate\\game",
+  "cases": [
+   {
+    "day": 0,
+    "entered": {
+     "r": {
+      "ok": true,
+      "levelId": 32,
+      "seconds": 150
+     },
+     "cfg": {
+      "sourceLevel": 32,
+      "typeCount": 11,
+      "maskRows": 9,
+      "maskCols": 6,
+      "cells": 44
+     }
+    },
+    "inGame": {
+     "layout": "game",
+     "globals": {
+      "ROWS_COUNT": 6,
+      "COLUMNS_COUNT": 12,
+      "ITEM_SIZE": 96,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 32
+     },
+     "tilesTotal": 44,
+     "tilesNonEmpty": 44,
+     "arrNonZero": 44,
+     "boardConfigured": {
+      "level": 32,
+      "tileCount": 44
+     },
+     "boardGenerated": {
+      "level": 32,
+      "seed": 1000,
+      "strategy": "shuffled",
+      "candidatePool": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "selectedTileIds": [
+       10,
+       2,
+       4,
+       18,
+       12,
+       3,
+       15,
+       5,
+       7,
+       6,
+       14
+      ]
+     },
+     "boardError": 0,
+     "roundSource": {
+      "level": 32,
+      "resumed": false,
+      "configured": true
+     },
+     "domGrid": 0
+    },
+    "changed": [],
+    "errs": []
+   },
+   {
+    "day": 5,
+    "entered": {
+     "r": {
+      "ok": true,
+      "levelId": 176,
+      "seconds": 150
+     },
+     "cfg": {
+      "sourceLevel": 176,
+      "typeCount": 12,
+      "maskRows": 11,
+      "maskCols": 7,
+      "cells": 50
+     }
+    },
+    "inGame": {
+     "layout": "game",
+     "globals": {
+      "ROWS_COUNT": 8,
+      "COLUMNS_COUNT": 12,
+      "ITEM_SIZE": 65,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 176
+     },
+     "tilesTotal": 50,
+     "tilesNonEmpty": 50,
+     "arrNonZero": 50,
+     "boardConfigured": {
+      "level": 176,
+      "tileCount": 50
+     },
+     "boardGenerated": {
+      "level": 176,
+      "seed": 1005,
+      "strategy": "shuffled",
+      "candidatePool": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "selectedTileIds": [
+       19,
+       16,
+       14,
+       5,
+       7,
+       1,
+       2,
+       17,
+       11,
+       3,
+       4,
+       20
+      ]
+     },
+     "boardError": 0,
+     "roundSource": {
+      "level": 176,
+      "resumed": false,
+      "configured": true
+     },
+     "domGrid": 0
+    },
+    "changed": [],
+    "errs": []
+   },
+   {
+    "day": 11,
+    "entered": {
+     "r": {
+      "ok": true,
+      "levelId": 15,
+      "seconds": 150
+     },
+     "cfg": {
+      "sourceLevel": 15,
+      "typeCount": 10,
+      "maskRows": 10,
+      "maskCols": 7,
+      "cells": 42
+     }
+    },
+    "inGame": {
+     "layout": "game",
+     "globals": {
+      "ROWS_COUNT": 8,
+      "COLUMNS_COUNT": 10,
+      "ITEM_SIZE": 75,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 15
+     },
+     "tilesTotal": 42,
+     "tilesNonEmpty": 42,
+     "arrNonZero": 42,
+     "boardConfigured": {
+      "level": 15,
+      "tileCount": 42
+     },
+     "boardGenerated": {
+      "level": 15,
+      "seed": 1011,
+      "strategy": "shuffled",
+      "candidatePool": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "selectedTileIds": [
+       19,
+       18,
+       9,
+       16,
+       14,
+       6,
+       17,
+       11,
+       2,
+       3
+      ]
+     },
+     "boardError": 0,
+     "roundSource": {
+      "level": 15,
+      "resumed": false,
+      "configured": true
+     },
+     "domGrid": 0
+    },
+    "changed": [],
+    "errs": []
+   },
+   {
+    "day": 19,
+    "entered": {
+     "r": {
+      "ok": true,
+      "levelId": 166,
+      "seconds": 150
+     },
+     "cfg": {
+      "sourceLevel": 166,
+      "typeCount": 12,
+      "maskRows": 10,
+      "maskCols": 7,
+      "cells": 50
+     }
+    },
+    "inGame": {
+     "layout": "game",
+     "globals": {
+      "ROWS_COUNT": 8,
+      "COLUMNS_COUNT": 12,
+      "ITEM_SIZE": 65,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 166
+     },
+     "tilesTotal": 50,
+     "tilesNonEmpty": 50,
+     "arrNonZero": 50,
+     "boardConfigured": {
+      "level": 166,
+      "tileCount": 50
+     },
+     "boardGenerated": {
+      "level": 166,
+      "seed": 1019,
+      "strategy": "shuffled",
+      "candidatePool": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "selectedTileIds": [
+       12,
+       13,
+       15,
+       9,
+       18,
+       1,
+       11,
+       16,
+       14,
+       4,
+       6,
+       20
+      ]
+     },
+     "boardError": 0,
+     "roundSource": {
+      "level": 166,
+      "resumed": false,
+      "configured": true
+     },
+     "domGrid": 0
+    },
+    "changed": [],
+    "errs": []
+   }
+  ]
+ }
+}

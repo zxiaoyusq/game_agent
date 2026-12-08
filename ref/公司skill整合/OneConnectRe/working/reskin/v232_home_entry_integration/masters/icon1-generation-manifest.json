@@ -1,0 +1,38 @@
+{
+  "backend": "himodels",
+  "model": "gpt-image-2.5-flare",
+  "tier": "standard",
+  "tier_trigger": "显式指定",
+  "mode": "generation",
+  "prompt": "单个独立的 3D 立体游戏 UI 图标，透明背景贴图。内容只有两件物体组合：一枚蓝色糖果质感的圆角立体日历（顶部有金色挂环，日历面板浅蓝，带明显内高光与深蓝描边），日历面板中央嵌着一个可爱的卡通动物棋子（圆角方形棋子造型，动物脸为明黄橙色，圆眼、浅笑）。厚实 3D 塑料糖果质感，蓝色渐变配金色配件，强高光、干净边缘。只要图案本体：不要文字、不要底板、不要锁、不要外框、不要背景、不要投影。正视角、居中、透明背景。",
+  "size": "1024x1024",
+  "quality": "medium",
+  "background_requested": "transparent",
+  "background_effective": "transparent",
+  "alpha": {
+    "mode": "RGBA",
+    "has_alpha": true,
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "transparent_pct": 38.64
+  },
+  "response_echo": {
+    "size": "1024x1024",
+    "quality": "medium",
+    "output_format": "png",
+    "background": "transparent"
+  },
+  "reference_images": [],
+  "endpoint": "https://api.himodels.ai/v1",
+  "deployment": "gpt-image-2.5-flare",
+  "output_path": "C:\\Users\\nenghong.zhao\\.codex\\tmp\\v232_art\\icon1_challenge\\icon1_raw.png.png",
+  "elapsed_seconds": 39.97,
+  "sha256": "dbdb9e4f41d9267fd7a63a3b98a6edc0e2d69cb59c0b5c974025407a9d446643",
+  "width": 1024,
+  "height": 1024,
+  "status": "ok"
+}

@@ -5,19 +5,20 @@ from contextlib import contextmanager
 from typing import Annotated, Literal
 
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import ResourceError, ToolError
 from fastmcp.server.dependencies import get_access_token
 from pydantic import Field
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse
 
+from app.mcp import catalog
 from app.mcp.auth import ClientTokenVerifier, Identifier, MCPClient, MCPPermissionDenied, MCPSettings
 from app.services import art_image, production_library
 from app.services.image_jobs import ImageJobs
 from app.services.workflow import engine, model_runtime, pipeline, remote, remote_actions, reference_inputs
 from app.services.workflow import project_imports, task_routing, unity_assets, upload_quota, writeback_checks, writeback_store
 from app.services.workflow.project_imports import ProjectImport
-from app.services.workflow.templates import ProductionPlan, list_templates as workflow_templates
+from app.services.workflow.templates import ProductionPlan
 
 RequestId = Annotated[str, Field(
     pattern=r"^[A-Za-z0-9_.:-]{1,128}$",
@@ -57,6 +58,13 @@ UNITY_WRITEBACK_GUIDANCE = (
     "applied 表示已回写并通过移动和桌面视口的启动检查，业务操作与存档以实际验收记录为准。"
 )
 
+ENTRY_GUIDANCE = (
+    "仅生成或编辑一张图用 start_image_job，随后用 get_image_job 下载。"
+    "对工程单做策划、换皮、编码或测试用 start_standalone_task，原样传需求，由工厂在副本中选择阶段与 Skill。"
+    "显式指定阶段用 start_stage，独立工作指定 execution_mode=standalone。"
+    "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
+)
+
 
 def create_mcp_app(settings: MCPSettings):
     """挂载工作流与独立单图入口；MCP 会话的断线不会取消后台作业。"""
@@ -65,31 +73,18 @@ def create_mcp_app(settings: MCPSettings):
     standalone_tasks = task_routing.StandaloneTasks()
     image_jobs = ImageJobs(engine.ROOT, engine.STORE / "image_jobs")
     server = FastMCP(
-        "游戏研发工作流", version="1.9.0", auth=verifier, mask_error_details=True,
+        "游戏研发工作流", version="2.0.0", auth=verifier, mask_error_details=True,
         instructions=(
-            "先查看能力和项目状态，再提交研发阶段。创建、启动、恢复均须提供 request_id；"
-            "网络重试复用原标识。手动阶段启动返回run_id；全流程启动返回项目，先get_project取得pipeline.run_id，每3秒查询状态。"
-            "完整流程先用get_template读取配置，再create_project传入references与production_plan，确认需求后start_pipeline。"
-            "只生成或编辑一张图片，不要求改动游戏时，直接 start_image_job，再用 get_image_job 取下载地址，不要启动研发阶段。"
-            "用户要求对工程执行独立工作（如‘这个项目只换皮，保留原玩法和动画’）时，首选 start_standalone_task。"
-            "从当前对话取项目ID，必要时用 list_projects 匹配项目，若仍有多个可能才问用户。客户端自行生成 request_id，原样传 prompt，"
-            "服务端自动选择策划、美术、编码或测试以及对应 Skill，不让用户填写阶段和模式。"
-            "只读试玩静态原包可自动选 runtime_only，运行报告由平台真实浏览器生成，外壳和内层页可分别验证。"
-            "routing 表示正在分派，按 poll_after_seconds 用同一参数再次调用该工具。"
-            "回执 started=true 时按 id 跟进；美术图片生成后即可 list_artifacts 下载预览，不等 completed，预览不替代验收。"
-            "needs_clarification 时转述问题，收到补充后用新标识提交完整需求；"
-            "requires_pipeline 时说明完整流程或发布入口，先核对用户意图再启动。"
-            "awaiting_input 时把get_run的interrupts展示给用户；问题多时分页get_pending_questions，收到全部回答后answer_questions。"
-            "awaiting_confirmation 表示手动阶段等待确认，核对产物后confirm_stage，不能当作 completed；"
-            "resume_run只恢复手动阶段，完整流程用resume_pipeline；二者都不能代替人工回答。客户端断开不会取消后台任务。"
-            "产物通过 read_artifact 或带相同 Bearer 认证的下载地址读取。"
-            f"创建项目默认model_provider=api-key、model_id={model_runtime.DEFAULT_MODEL}；"
-            "api-key直接复用服务器backend/.env中已配置的模型凭据，调用方无需提供自己的API Key，也不需要配置本机模型密钥；不要向用户索要模型API Key。"
-            "只有显式选择model_provider=codex-login才使用Codex登录；启动阶段省略参数继承项目配置，已有项目及恢复任务保留原模型来源。"
-            "已有工程开发必须在brief明确表达基于上传工程开发；工程ZIP走get_project_upload_info上传，inspect_project_import检查后给create_project.source_import传upload_id和project_root，限500MB。仅参考附件不触发导入。"
-            "本地文件须先通过get_reference_upload_info提供的认证HTTP地址上传，再使用返回的reference_path；不要把本地绝对路径或密钥写入配置。"
+            ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
+            + "从对话取项目 ID，必要时用 list_projects 匹配。上传用 get_upload_info：project 走工程 ZIP，reference 走附件。"
+            "明确要求基于上传工程开发时，用 inspect_project_import 检查 upload_id，再给 create_project 传 source_import；附件使用 reference_path。"
+            "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
+            "needs_clarification 时询问并用新标识提交补全的需求，requires_pipeline 时核对完整流程或发布意图。"
+            "已启动运行用 get_run 查询；全流程用 get_project 取得 pipeline.run_id。awaiting_input 时按 interrupts 向用户提问，"
+            "必要时用 get_pending_questions 翻页，再用 answer_questions 提交。awaiting_confirmation 时核对产物后用 confirm_stage。"
+            "运行中的美术预览可从 list_artifacts 取得，最终产物用 read_artifact 或相同 Bearer 下载。"
+            f"新项目默认使用服务端 API Key 和 {model_runtime.DEFAULT_MODEL}；已有项目继承自己的模型配置。"
             + DEFAULTS_GUIDANCE
-            + UNITY_WRITEBACK_GUIDANCE
         ),
     )
 
@@ -199,59 +194,44 @@ def create_mcp_app(settings: MCPSettings):
             "editor_integrations": {"cocos_creator_editor": False, "creator_web_mobile_builder": False, "unity_editor": False},
             "reference_upload": {"allowed": client.can_create_projects, "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
                                  "max_client_bytes": upload_quota.MAX_CLIENT_BYTES},
-            "instructions": "单张图片直接用 start_image_job；需修改游戏工程的单项任务用 start_standalone_task。技能索引通过 list_skills 获取，美术运行中也可用 list_artifacts 查看已生成预览。创建项目默认model_provider=api-key，直接使用服务器已配置的API Key，调用方无需提供或在本机配置模型密钥，不向用户索要API Key。启动阶段继承项目配置，模型检查不改变项目默认，恢复保留原模型来源、技能选择及版本。" + DEFAULTS_GUIDANCE + UNITY_WRITEBACK_GUIDANCE,
+            "catalog": {"tool": "query_catalog", "template_index": "game://catalog/templates", "skill_index": "game://catalog/skills"},
+            "instructions": ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + DEFAULTS_GUIDANCE,
         }
 
     @server.tool(annotations=READ_ONLY)
-    async def list_templates(offset: Offset = 0, limit: Limit = 20) -> dict:
-        """分页列出可用模板；get_template取得完整四阶段配置后可按需求修改并传给create_project。"""
-        current_client()
-        with business_errors():
-            templates = workflow_templates()
-            items = [{key: value[key] for key in ("id", "name", "description", "schema_version", "genre_id", "framework_id", "model_provider", "model_id")}
-                     for value in templates[offset:offset + limit]]
-            return {"items": items, "total": len(templates), "next_offset": offset + len(items), "has_more": offset + len(items) < len(templates)}
-
-    @server.tool(annotations=READ_ONLY)
-    async def get_template(template_id: Annotated[str, Field(min_length=1, max_length=120)]) -> dict:
-        """读取完整模板，包含references、美术需求、四阶段提示词及Skill；只读，不启动模型。"""
-        current_client()
-        with business_errors():
-            template = next((item for item in workflow_templates() if item["id"] == template_id), None)
-            if template is None:
-                raise ValueError("模板不存在，请先调用list_templates")
-            return template
-
-    @server.tool(annotations=READ_ONLY)
-    async def list_references(query: Annotated[str, Field(max_length=200)] = "", offset: Offset = 0, limit: Limit = 20) -> dict:
-        """查询公共参考资料和本客户端上传内容，返回可用于create_project.references的服务端相对路径。"""
-        with business_errors():
-            return reference_inputs.list_references(engine.ROOT, current_client().client_id, query=query, offset=offset, limit=limit)
-
-    @server.tool(annotations=READ_ONLY)
-    async def get_reference_upload_info() -> dict:
-        """取得附件上传方法和限制；文件字节走认证HTTP，不需要模型生成base64。"""
+    async def query_catalog(
+        kind: catalog.CatalogKind,
+        id: Annotated[str, Field(min_length=1, max_length=120, description="仅读取完整模板时提供其 id")] | None = None,
+        query: Annotated[str, Field(max_length=200)] = "", offset: Offset = 0, limit: Limit = catalog.PAGE_SIZE,
+    ) -> dict:
+        """按关键词分页查模板、Skill 或可见参考资料。templates 加 id 返回可用于 create_project 的完整模板。"""
         client = current_client()
-        if not client.can_create_projects:
-            raise MCPPermissionDenied("当前客户端没有上传项目参考资料的权限")
-        return {**browser_upload_info("references"), "url": f"{settings.public_url.rstrip('/')}/references/upload", "method": "POST",
-                "query_parameters": ["filename", "request_id"], "body": "本机文件的原始字节，Content-Type: application/octet-stream",
-                "authentication": "携带与 MCP 相同的 Authorization: Bearer 令牌",
-                "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
-                "max_text_bytes": reference_inputs.MAX_TEXT_BYTES,
-                "max_image_bytes": reference_inputs.MAX_IMAGE_BYTES,
-                "max_client_bytes": upload_quota.MAX_CLIENT_BYTES,
-                "allowed_suffixes": sorted(reference_inputs.ALLOWED_UPLOAD_SUFFIXES),
-                "result_usage": "返回的reference_path填入create_project.references；单图编辑将上传的图片填入start_image_job.reference_paths。上传重试复用同一request_id和文件"}
+        with business_errors():
+            if id is not None:
+                if kind != "templates" or query or offset or limit != catalog.PAGE_SIZE:
+                    raise ValueError("id 仅用于 templates 详情，不能与搜索或分页条件混用")
+                return await asyncio.to_thread(catalog.template_detail, id)
+            return await asyncio.to_thread(catalog.catalog_page, kind, client.client_id, query, offset, limit)
 
-    @server.tool(annotations=READ_ONLY)
-    async def list_skills(offset: Offset = 0, limit: Limit = 20) -> dict:
-        """分页查看可选 Skill 路径、摘要和版本哈希，供 start_stage 的 skill_paths 使用。"""
+    # 可用 Resources 的宿主能直接读取公共目录；只支持 Tools 的客户端能查到相同内容。
+    @server.resource("game://catalog/templates", mime_type="application/json")
+    async def template_index() -> dict:
+        """生产模板目录首页，可通过 query_catalog 继续分页。"""
+        return await asyncio.to_thread(catalog.catalog_page, "templates", current_client().client_id)
+
+    @server.resource("game://catalog/skills", mime_type="application/json")
+    async def skill_index() -> dict:
+        """Skill 路径、摘要与版本哈希首页，可通过 query_catalog 继续分页。"""
+        return await asyncio.to_thread(catalog.catalog_page, "skills", current_client().client_id)
+
+    @server.resource("game://catalog/templates/{template_id}", mime_type="application/json")
+    async def template_resource(template_id: str) -> dict:
+        """取得指定生产模板的完整配置。"""
         current_client()
-        skills = engine.list_skills()
-        items = [{**item, "description": item["description"][:1000]} for item in skills[offset:offset + limit]]
-        return {"items": items, "total": len(skills), "next_offset": offset + len(items),
-                "has_more": offset + len(items) < len(skills)}
+        try:
+            return await asyncio.to_thread(catalog.template_detail, template_id)
+        except ValueError as error:
+            raise ResourceError(model_runtime.safe_error(error)) from None
 
     @server.tool(annotations=READ_ONLY)
     async def list_projects(offset: Offset = 0, limit: Limit = 20) -> dict:
@@ -264,21 +244,37 @@ def create_mcp_app(settings: MCPSettings):
                 "has_more": offset + len(items) < len(projects)}
 
     @server.tool(annotations=READ_ONLY)
-    async def get_project_upload_info(
-        sha256: Annotated[str, Field(pattern=r"^[0-9a-fA-F]{64}$", description="可选，本机冻结 ZIP 的 SHA-256，用来找回已有回执")] | None = None,
+    async def get_upload_info(
+        kind: Literal["project", "reference"],
+        sha256: Annotated[str, Field(pattern=r"^[0-9a-fA-F]{64}$", description="仅工程 ZIP 可按 SHA-256 找回已有回执")] | None = None,
     ) -> dict:
-        """取得工程 ZIP 上传方式。可按本地 ZIP 的 SHA-256 查询本身份的已有回执。脚本 TLS 失败时查看 browser_upload_url。"""
+        """查认证 HTTP 上传方法。工程 ZIP 选 project 得 upload_id；图片、文档或交接包选 reference 得 reference_path。"""
         client = current_client()
         if not client.can_create_projects:
-            raise MCPPermissionDenied("当前客户端无权上传工程")
-        info = {**browser_upload_info("projects"), "url": settings.public_url.rstrip("/") + "/projects/upload", "method": "POST",
-                "query_parameters": ["filename", "request_id"], "allowed_suffixes": [".zip"],
-                "max_bytes": project_imports.MAX_UPLOAD_BYTES, "max_expanded_bytes": project_imports.MAX_EXPANDED_BYTES,
-                "max_client_bytes": upload_quota.MAX_CLIENT_BYTES,
-                "body": "原始ZIP字节，Content-Type: application/octet-stream",
-                "authentication": "与MCP相同的Authorization: Bearer令牌",
-                "instructions": "先上传取得upload_id，再inspect_project_import选择工程根目录；仅当用户需求明确要求基于上传工程开发，才给create_project传source_import。"}
-        if sha256:
+            raise MCPPermissionDenied("当前客户端没有上传权限")
+        route = "projects" if kind == "project" else "references"
+        info = {
+            **browser_upload_info(route), "kind": kind, "url": f"{settings.public_url.rstrip('/')}/{route}/upload",
+            "method": "POST", "query_parameters": ["filename", "request_id"],
+            "body": "本机文件的原始字节，Content-Type: application/octet-stream",
+            "authentication": "携带与 MCP 相同的 Authorization: Bearer 令牌",
+            "max_client_bytes": upload_quota.MAX_CLIENT_BYTES,
+        }
+        if kind == "reference":
+            if sha256 is not None:
+                raise ToolError("sha256 仅支持 kind=project 的工程 ZIP")
+            return {
+                **info, "receipt_field": "reference_path", "allowed_suffixes": sorted(reference_inputs.ALLOWED_UPLOAD_SUFFIXES),
+                "max_bytes": reference_inputs.MAX_UPLOAD_BYTES, "max_text_bytes": reference_inputs.MAX_TEXT_BYTES,
+                "max_image_bytes": reference_inputs.MAX_IMAGE_BYTES,
+                "result_usage": "reference_path 用于 create_project.references、start_image_job.reference_paths，或最终回写清单。重试复用同一 request_id 和文件。",
+            }
+
+        # 只有工程上传产生可按内容指纹找回的 upload_id，查找时沿用上传身份。
+        info.update(receipt_field="upload_id", allowed_suffixes=[".zip"], max_bytes=project_imports.MAX_UPLOAD_BYTES,
+                    max_expanded_bytes=project_imports.MAX_EXPANDED_BYTES,
+                    instructions="上传后用 inspect_project_import 选择工程根目录。明确基于上传工程开发时将 upload_id 填入 create_project.source_import。")
+        if sha256 is not None:
             with business_errors():
                 info["matched_upload"] = await asyncio.to_thread(
                     project_imports.find_upload_by_digest, engine.ROOT, "mcp:" + client.client_id, sha256

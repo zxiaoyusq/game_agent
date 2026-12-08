@@ -3,7 +3,8 @@ import argparse,hashlib,json,os,tempfile
 
 def build(game_dir):
  game_dir=Path(game_dir);worker=game_dir/'offline-worker.js'; files=sorted(p for p in game_dir.rglob('*') if p.is_file() and p!=worker)
- if not (game_dir/'game.html').is_file():raise ValueError('game.html missing')
+ wrapper=(game_dir/'game'/'game.html').is_file() and (game_dir/'index.html').is_file()
+ if not wrapper and not (game_dir/'game.html').is_file():raise ValueError('game.html missing')
  manifest={'./'+p.relative_to(game_dir).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
  body="""// Generated. Local files only; existing host registrations take precedence.
 const PREFIX='oneconnect-offline-'+encodeURIComponent(self.registration.scope)+'-';
@@ -25,7 +26,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  }catch(e){await caches.delete(NAME);throw e}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==NAME)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.pathname.endsWith('/html5games/gameapi/v1.js'))url.search='';if(!allowed.has(url.href))return;event.respondWith((async()=>{const cache=await caches.open(NAME);return(await cache.match(url.href))||fetch(event.request)})())});
+self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.pathname.endsWith('/html5games/gameapi/v1.js'))url.search='';if(event.request.mode==='navigate'){const candidate=new URL(url.href);candidate.search='';if(candidate.href===self.registration.scope)candidate.pathname+='index.html';if(allowed.has(candidate.href))url.href=candidate.href}if(!allowed.has(url.href))return;event.respondWith((async()=>{const cache=await caches.open(NAME);return(await cache.match(url.href))||fetch(event.request)})())});
 """
  # The worker itself is not a manifest entry. Include its template so a
  # changed installer never writes to (or deletes) the active version's cache.

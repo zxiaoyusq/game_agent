@@ -2,8 +2,8 @@
 name: hosted-minigame-harvest
 description: Use when 用户要采集宿主小游戏原包及物料，或对现成 AHA/H5 游戏做原版还原、持续迭代、留存/联网权益/商业化优化、每日礼物/挑战/周赛/成就、新功能选型、运营配置、关卡编辑、平台语言同步与 QA；也适用于 H5 包体、AHA 点击至可操作、低内存优化、上线交付及批量出库。
 metadata:
-  version: "1.7.0"
-  updated: "2026-11-26"
+  version: "1.10.0"
+  updated: "2026-12-03"
   created: "2026-10-20"
   author: bai-lian
   tags: [reverse-engineering, host-app-embedded, minigame, h5game, zipgame, storefront, api-contract, bulk-harvest, asset-catalog, adb, root, md5-verify, index-page, h5-restoration, lifecycle, live-ops, package-optimization, loading, low-memory, iteration-editor, delegation, ad-integration, combimons, bubble, retention, feature-planning, daily-challenge, feature-runtime, host-language, release-lifecycle]
@@ -16,13 +16,15 @@ metadata:
 
 **我管什么**：宿主小游戏从**采集、拆解、原版运行到后续迭代的路由与交付闭环**。批量采集仍是本模块的专门执行流程；引擎识别、各引擎解包、玩法和 H5 美术由对应模块负责，不把采集产物当成玩法分析。完整任务读 [端到端生命周期](references/hosted-game-lifecycle.md)；已有包的 H5 原码路线读 [原版还原与持续迭代](references/hosted-h5-restoration.md)。
 
-**现成游戏做长线功能**：已有可玩基线时直接读 [功能选型与运营配置](references/aha-feature-planning.md)，使用同一 HTML 工作台取得功能范围和计划；只对选定功能按目录联动 [运行契约](references/aha-feature-integration.md)、H5 新 UI、关卡编辑、商业化与性能等现有专项。仅美术走原换皮流程；不得要求重复采集、全量解码或全库生图。
+**新游戏或现成游戏做商业运营**：直走 [玩法与商业化位置](references/aha-feature-planning.md)，先实走首局、自然结算与下一局，设计更有趣的可继续目标，再挑一个最匹配的自愿激励位置。用同一 HTML 工作台确认玩法卡和位置卡；按已选功能联动 [运行契约](references/aha-feature-integration.md)、UI、关卡、广告和性能。手工实走即可验收本地体验，无需埋点、A/B 或收入报表；真实广告另按宿主契约验证。只换美术走原流程。
 
 **宿主语言与正式交付分流**：平台多语言/默认英文/已有手选冲突读 [宿主语言契约](references/aha-platform-language.md)，不重复全量美术；官方 SDK 模板获取、建档和正式发包分别按 [生命周期](references/hosted-game-lifecycle.md) 联动 `aha-game-release`，只在对应明确授权与真实工具可用时执行。
 
 包体、加载或低内存优化读 [H5 包体与运行优化](references/h5-package-runtime-optimization.md)：先保护当前有效修改并区分成本，再按引用证据裁剪、按目标平台复测；无需重复采集或套用 Cocos 构建。
 
 **范围边界**：Cocos/Unity/Construct/Phaser 等依实际指纹路由；`gameplay-logic-reverse` 的 Cocos 专属方法不能原样套到其他引擎。
+
+确认实际 H5 引擎身份后，仅为对应技术阶段联动 `modules/threejs-development/SKILL.md`、`modules/pixijs-development/SKILL.md`（按真实 Planck/Odie）、`modules/construct2-development/SKILL.md`、`modules/playcanvas-development/SKILL.md`。资产生产工具与游戏运行引擎分别记录；仅 Three.js 造模不意味着游戏改用 Three.js。公共运营、广告、语言与发布仍用本模块已有专项，不重复选型或采集。
 
 **第一步做什么**：先确认用户目标、交付路径、已有输入及授权。**已取得包体**或已有解包时先核验身份、版本、哈希、只读基线与引擎，不重复采集；从 [端到端生命周期](references/hosted-game-lifecycle.md) 的阶段 0/2 进入。缺包且需要采集时才执行采集 S0：确认宿主归属、下载解压/流式形态和包体落点，再按现有采集链路操作。
 
@@ -151,7 +153,8 @@ metadata:
 |---|---|
 | [hosted-game-lifecycle.md](references/hosted-game-lifecycle.md) | 采集、拆解、原版自然运行、路线决策、持续迭代到验收的端到端分阶段路由 |
 | [hosted-h5-restoration.md](references/hosted-h5-restoration.md) | 现有 H5 包的原码开发、关卡/埋点/宿主接口、美术替换及证据交接；含 Construct 2 案例边界 |
-| [aha-feature-planning.md](references/aha-feature-planning.md) · [aha-feature-catalog.json](references/aha-feature-catalog.json) | 产品/平台能力、保护项、可选功能及参数、成本与 HTML 选型/计划/发布复盘；只做选定范围 |
+| [aha-feature-planning.md](references/aha-feature-planning.md) · [aha-feature-catalog.json](references/aha-feature-catalog.json) | 按品类设计第一局、下一局、多局目标及自然广告位置；用玩法卡/位置卡、一局实玩和逐入口验收落地。无数据系统也可执行 |
+| [aha-live-ops-benchmark-evidence.md](references/aha-live-ops-benchmark-evidence.md) | 需要对照标杆时读：样本证据与逆向代理指标边界、可迁移与明确不采用做法 |
 | [aha-feature-integration.md](references/aha-feature-integration.md) | 功能契约、实际引擎 owner、挑战及奖励原生复用、独立存档、跨期与网络、组合功能 QA |
 | [aha-platform-language.md](references/aha-platform-language.md) | 真实宿主语言契约、支持语言映射、优先级与回退、运行中安全动态同步、SDK 初始化及分层实测 |
 | [h5-package-runtime-optimization.md](references/h5-package-runtime-optimization.md) | 可迁移的当前版本保护、资源可达性、发布裁剪、加载对照、低内存与生命周期证据；项目数值不作通用预算 |

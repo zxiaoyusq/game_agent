@@ -7,8 +7,8 @@
   - 图生图/改图  POST /images/edits         multipart（单图字段 image，多图字段 image[]）
 
 模型分档：
-  标准档 gpt-image-2.5-flare     —— 默认，日常素材/批量出图
-  进阶档 gpt-image-2.5-sunburst  —— 用户说「生成大图 / 精修 / 高清化 / 高精度」等进阶需求时切换
+  标准档 gpt-image-2.6-flare     —— 默认，日常素材/批量出图
+  进阶档 gpt-image-2.6-sunburst  —— 用户说「生成大图 / 精修 / 高清化 / 高精度」等进阶需求时切换
   可用 --tier advanced 显式指定，或 --model 直接写完整模型名
 
 Key 解析顺序：--key > 环境变量 HIMODELS_API_KEY > ~/.dsh/.credentials.yaml
@@ -42,8 +42,8 @@ from urllib import error as urlerror
 from urllib import request as urlrequest
 
 BASE_URL = "https://api.himodels.ai/v1"
-MODEL_STANDARD = "gpt-image-2.5-flare"
-MODEL_ADVANCED = "gpt-image-2.5-sunburst"
+MODEL_STANDARD = "gpt-image-2.6-flare"
+MODEL_ADVANCED = "gpt-image-2.6-sunburst"
 
 # background 参数（2026-09-22 实测：gpt-image-2.5 已支持直接生成透明背景）
 #   "transparent" -> 直接返回 RGBA + alpha 的透明背景贴图，不再需要本地 flood-fill 抠图
@@ -276,7 +276,7 @@ def main():
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--backend", choices=["himodels", "azure"], default="himodels")
     ap.add_argument("--tier", choices=["standard", "advanced"], default=None,
-                    help="standard=gpt-image-2.5-flare（默认）；advanced=gpt-image-2.5-sunburst（大图/精修）")
+                    help="standard=gpt-image-2.6-flare（默认）；advanced=gpt-image-2.6-sunburst（大图/精修）")
     ap.add_argument("--model", default=None, help="直接指定模型名，覆盖 --tier")
     ap.add_argument("--size", default="1024x1024")
     ap.add_argument("--quality", default=None, choices=["low", "medium", "high", "auto"])

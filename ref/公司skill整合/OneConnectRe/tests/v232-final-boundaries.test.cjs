@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {create:race,weekFor}=require('../analysis/v232_online_candidate/game/weekly-race-model.js');
+const {create:challenge}=require('../analysis/v232_online_candidate/game/online-challenge-model.js');
+const store=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)};};
+const DAY=86400000;
+(async()=>{
+ let now=21000*DAY+1000,week=weekFor(now);const raceStore=store();
+ const rp={status:async()=>({connected:true,weekId:week.id,seed:123,endsAtMs:week.end}),join:async id=>({joined:true,weekId:id,seed:123,endsAtMs:week.end}),claim:async(id,m)=>({verified:true,kind:'race_milestone',weekId:id,milestone:m,id:id+'-'+m})};
+ const r=race({storage:raceStore,provider:rp,now:()=>now,credit:()=>true,credited:()=>false});await r.check();await r.join();for(let i=0;i<40;i++){const id=r.beginRound(false);r.settle(id,{outcome:'win',matched:12,total:12,duration:150,remaining:150});}assert(r.state().earned.length>0);await r.claim(10);now=week.end+1000;week=weekFor(now);await r.check();let state=r.state();assert.equal(state.phase,'ready');assert.equal(state.weekId,week.id,'new week UI must not show last week');assert.equal(state.end,week.end);assert.deepEqual(state.earned,[]);assert.deepEqual(state.claimed,[]);assert.deepEqual(state.rows,[]);assert.equal(state.points,0);assert(await r.join());assert.equal(r.state().rank,20);
+ let day=21000;now=day*DAY+1000;const cp={status:async()=>({connected:true,day,challengeId:'daily-'+day,seed:day,seconds:150,endsAtMs:(day+1)*DAY}),start:async id=>({challengeId:id,attemptId:id+'-1'}),submit:async x=>({accepted:true,completed:x.outcome==='win'}),claim:async id=>({verified:true,kind:'online_challenge',day:Number(id.slice(6)),id:id+'-grant'})};const c=challenge({provider:cp,storage:store(),now:()=>now,generate:()=>({board:[[1,1]]}),credit:()=>true,credited:()=>false});await c.check();day++;now=day*DAY+1000;assert(await c.start(),'open ready panel over midnight must start current day without reopening');assert.equal(c.state().day,day);assert.equal(c.state().phase,'playing');console.log('V232 race rollover view and challenge midnight activation PASS');
+})().catch(e=>{console.error(e);process.exitCode=1});

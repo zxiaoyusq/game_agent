@@ -1,0 +1,414 @@
+{
+ "browser": "C:\\Users\\nenghong.zhao\\AppData\\Local\\ms-playwright\\chromium-1228\\chrome-win64\\chrome.exe",
+ "ranAt": "2026-11-24T10:57:28.671Z",
+ "cases": [
+  {
+   "name": "i18n+layout en iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout zh iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout es iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout pt iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout fr iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ur iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout hi iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ru iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ar iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout id iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout th iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout tr iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout bn iphone-390x844",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout en small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout zh small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout es small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout pt small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout fr small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ur small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout hi small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ru small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ar small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout id small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout th small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout tr small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout bn small-320x568",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout en tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout zh tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout es tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout pt tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout fr tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ur tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout hi tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ru tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ar tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout id tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout th tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout tr tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout bn tall-412x915",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout en landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout zh landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout es landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout pt landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout fr landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ur landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout hi landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ru landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout ar landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout id landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout th landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout tr landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "i18n+layout bn landscape-844x390",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "level 1",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "level 3",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "level 5",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "level 8",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "locked-toast en",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "locked-toast zh",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "locked-toast ar",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "hidden in game layout",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "hidden while daily modal open",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "no authorized service ⇒ hidden",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "only challenge available",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "only weekly available",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "daily entry absent (anchor=0)",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "notice shared (oneConnectCommonNotice preferred)",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "notice fallback (ui-tutorial-card, top)",
+   "error": null,
+   "failures": [],
+   "extra": []
+  },
+  {
+   "name": "notice fallback zh (tutorial-card, top)",
+   "error": null,
+   "failures": [],
+   "extra": []
+  }
+ ]
+}

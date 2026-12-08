@@ -1,0 +1,1 @@
+{"name":"neon-substation","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.mjs","check":"node scripts/check.mjs"},"devDependencies":{"playwright":"1.63.0"}}

@@ -1,0 +1,2500 @@
+{
+ "ranAt": "2026-11-24T11:04:50.401Z",
+ "results": [
+  {
+   "name": "L1 module present",
+   "status": "pass",
+   "observed": {
+    "menu": true,
+    "level": 1
+   }
+  },
+  {
+   "name": "L1 entries visible",
+   "status": "pass",
+   "observed": {
+    "ch": true,
+    "wk": true
+   }
+  },
+  {
+   "name": "L1 lock state",
+   "status": "pass",
+   "observed": {
+    "chLocked": true,
+    "expCh": true,
+    "wkLocked": true,
+    "expWk": true
+   }
+  },
+  {
+   "name": "L1 plate is real art",
+   "status": "pass",
+   "observed": {
+    "bi": "url(\"http://127.0.0.1:60172/game/images/ui-blue-button.webp\"",
+    "bg": "none"
+   }
+  },
+  {
+   "name": "L1 lock uses ui-lock.webp",
+   "status": "pass",
+   "observed": {
+    "src": "images/ui-lock.webp"
+   }
+  },
+  {
+   "name": "L1 icons are GPT controls",
+   "status": "pass",
+   "observed": {
+    "ch": "images/ui-challenge-entry.webp",
+    "wk": "images/ui-weekly-entry.webp"
+   }
+  },
+  {
+   "name": "L1 same row as daily (or t18 band)",
+   "status": "pass",
+   "observed": {
+    "dailyCy": 0,
+    "chCy": 380,
+    "band": [
+     285.84,
+     444.64000000000004
+    ]
+   }
+  },
+  {
+   "name": "L1 z below modals",
+   "status": "pass",
+   "observed": {
+    "z": "21"
+   }
+  },
+  {
+   "name": "L1 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "L1 locked click shows notice",
+   "status": "pass",
+   "observed": {
+    "show": "1",
+    "text": "Unlocks at level 5"
+   }
+  },
+  {
+   "name": "L3 module present",
+   "status": "pass",
+   "observed": {
+    "menu": true,
+    "level": 3
+   }
+  },
+  {
+   "name": "L3 entries visible",
+   "status": "pass",
+   "observed": {
+    "ch": true,
+    "wk": true
+   }
+  },
+  {
+   "name": "L3 lock state",
+   "status": "pass",
+   "observed": {
+    "chLocked": true,
+    "expCh": true,
+    "wkLocked": true,
+    "expWk": true
+   }
+  },
+  {
+   "name": "L3 plate is real art",
+   "status": "pass",
+   "observed": {
+    "bi": "url(\"http://127.0.0.1:60172/game/images/ui-blue-button.webp\"",
+    "bg": "none"
+   }
+  },
+  {
+   "name": "L3 lock uses ui-lock.webp",
+   "status": "pass",
+   "observed": {
+    "src": "images/ui-lock.webp"
+   }
+  },
+  {
+   "name": "L3 icons are GPT controls",
+   "status": "pass",
+   "observed": {
+    "ch": "images/ui-challenge-entry.webp",
+    "wk": "images/ui-weekly-entry.webp"
+   }
+  },
+  {
+   "name": "L3 same row as daily (or t18 band)",
+   "status": "pass",
+   "observed": {
+    "dailyCy": 379.765625,
+    "chCy": 380,
+    "band": [
+     285.84,
+     444.64000000000004
+    ]
+   }
+  },
+  {
+   "name": "L3 z below modals",
+   "status": "pass",
+   "observed": {
+    "z": "21"
+   }
+  },
+  {
+   "name": "L3 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "L3 locked click shows notice",
+   "status": "pass",
+   "observed": {
+    "show": "1",
+    "text": "Unlocks at level 5"
+   }
+  },
+  {
+   "name": "L5 module present",
+   "status": "pass",
+   "observed": {
+    "menu": true,
+    "level": 5
+   }
+  },
+  {
+   "name": "L5 entries visible",
+   "status": "pass",
+   "observed": {
+    "ch": true,
+    "wk": true
+   }
+  },
+  {
+   "name": "L5 lock state",
+   "status": "pass",
+   "observed": {
+    "chLocked": false,
+    "expCh": false,
+    "wkLocked": true,
+    "expWk": true
+   }
+  },
+  {
+   "name": "L5 plate is real art",
+   "status": "pass",
+   "observed": {
+    "bi": "url(\"http://127.0.0.1:60172/game/images/ui-blue-button.webp\"",
+    "bg": "none"
+   }
+  },
+  {
+   "name": "L5 lock uses ui-lock.webp",
+   "status": "pass",
+   "observed": {
+    "src": "images/ui-lock.webp"
+   }
+  },
+  {
+   "name": "L5 icons are GPT controls",
+   "status": "pass",
+   "observed": {
+    "ch": "images/ui-challenge-entry.webp",
+    "wk": "images/ui-weekly-entry.webp"
+   }
+  },
+  {
+   "name": "L5 same row as daily (or t18 band)",
+   "status": "pass",
+   "observed": {
+    "dailyCy": 380.90625,
+    "chCy": 381,
+    "band": [
+     285.84,
+     444.64000000000004
+    ]
+   }
+  },
+  {
+   "name": "L5 z below modals",
+   "status": "pass",
+   "observed": {
+    "z": "21"
+   }
+  },
+  {
+   "name": "L5 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "L5 unlocked click acts",
+   "status": "pass",
+   "observed": {
+    "before": {
+     "ch": false,
+     "wk": false
+    },
+    "afterCh": true,
+    "state": "hasState"
+   }
+  },
+  {
+   "name": "L8 module present",
+   "status": "pass",
+   "observed": {
+    "menu": true,
+    "level": 8
+   }
+  },
+  {
+   "name": "L8 entries visible",
+   "status": "pass",
+   "observed": {
+    "ch": true,
+    "wk": true
+   }
+  },
+  {
+   "name": "L8 lock state",
+   "status": "pass",
+   "observed": {
+    "chLocked": false,
+    "expCh": false,
+    "wkLocked": false,
+    "expWk": false
+   }
+  },
+  {
+   "name": "L8 plate is real art",
+   "status": "pass",
+   "observed": {
+    "bi": "url(\"http://127.0.0.1:60172/game/images/ui-blue-button.webp\"",
+    "bg": "none"
+   }
+  },
+  {
+   "name": "L8 lock uses ui-lock.webp",
+   "status": "pass",
+   "observed": {
+    "src": "images/ui-lock.webp"
+   }
+  },
+  {
+   "name": "L8 icons are GPT controls",
+   "status": "pass",
+   "observed": {
+    "ch": "images/ui-challenge-entry.webp",
+    "wk": "images/ui-weekly-entry.webp"
+   }
+  },
+  {
+   "name": "L8 same row as daily (or t18 band)",
+   "status": "pass",
+   "observed": {
+    "dailyCy": 383.3125,
+    "chCy": 383,
+    "band": [
+     285.84,
+     444.64000000000004
+    ]
+   }
+  },
+  {
+   "name": "L8 z below modals",
+   "status": "pass",
+   "observed": {
+    "z": "21"
+   }
+  },
+  {
+   "name": "L8 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "L8 unlocked click acts",
+   "status": "pass",
+   "observed": {
+    "before": {
+     "ch": false,
+     "wk": false
+    },
+    "afterCh": true,
+    "state": "hasState"
+   }
+  },
+  {
+   "name": "i18n en 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Challenge",
+    "want": "Challenge",
+    "got2": "Weekly",
+    "want2": "Weekly"
+   }
+  },
+  {
+   "name": "layout en 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 324
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 324
+    }
+   }
+  },
+  {
+   "name": "rtl en 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n zh 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "每日挑战",
+    "want": "每日挑战",
+    "got2": "周赛",
+    "want2": "周赛"
+   }
+  },
+  {
+   "name": "layout zh 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 322
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 322
+    }
+   }
+  },
+  {
+   "name": "rtl zh 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n es 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafío",
+    "want": "Desafío",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout es 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 324
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 324
+    }
+   }
+  },
+  {
+   "name": "rtl es 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n pt 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafio",
+    "want": "Desafio",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout pt 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 297.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 325
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 297.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 325
+    }
+   }
+  },
+  {
+   "name": "rtl pt 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n fr 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Défi",
+    "want": "Défi",
+    "got2": "Hebdo",
+    "want2": "Hebdo"
+   }
+  },
+  {
+   "name": "layout fr 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 292.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 320
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 292.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 320
+    }
+   }
+  },
+  {
+   "name": "rtl fr 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ur 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "چیلنج",
+    "want": "چیلنج",
+    "got2": "ہفتہ وار",
+    "want2": "ہفتہ وار"
+   }
+  },
+  {
+   "name": "layout ur 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 199.8046875,
+     "y": 297.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 325
+    },
+    "wk": {
+     "x": 65.8046875,
+     "y": 297.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 325
+    }
+   }
+  },
+  {
+   "name": "rtl ur 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 227,
+    "wkCx": 93,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n hi 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "चुनौती",
+    "want": "चुनौती",
+    "got2": "साप्ताहिक",
+    "want2": "साप्ताहिक"
+   }
+  },
+  {
+   "name": "layout hi 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 293.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 321
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 293.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 321
+    }
+   }
+  },
+  {
+   "name": "rtl hi 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ru 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Челлендж",
+    "want": "Челлендж",
+    "got2": "Неделя",
+    "want2": "Неделя"
+   }
+  },
+  {
+   "name": "layout ru 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 324
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 296.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 324
+    }
+   }
+  },
+  {
+   "name": "rtl ru 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ar 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "تحدٍّ",
+    "want": "تحدٍّ",
+    "got2": "أسبوعي",
+    "want2": "أسبوعي"
+   }
+  },
+  {
+   "name": "layout ar 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 199.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 322
+    },
+    "wk": {
+     "x": 65.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 322
+    }
+   }
+  },
+  {
+   "name": "rtl ar 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 227,
+    "wkCx": 93,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n id 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Tantangan",
+    "want": "Tantangan",
+    "got2": "Mingguan",
+    "want2": "Mingguan"
+   }
+  },
+  {
+   "name": "layout id 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 295.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 323
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 295.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 323
+    }
+   }
+  },
+  {
+   "name": "rtl id 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n th 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "ท้าทาย",
+    "want": "ท้าทาย",
+    "got2": "รายสัปดาห์",
+    "want2": "รายสัปดาห์"
+   }
+  },
+  {
+   "name": "layout th 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 322
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 322
+    }
+   }
+  },
+  {
+   "name": "rtl th 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n tr 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Görev",
+    "want": "Görev",
+    "got2": "Haftalık",
+    "want2": "Haftalık"
+   }
+  },
+  {
+   "name": "layout tr 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 295.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 323
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 295.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 323
+    }
+   }
+  },
+  {
+   "name": "rtl tr 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n bn 320x720 labels",
+   "status": "pass",
+   "observed": {
+    "got": "চ্যালেঞ্জ",
+    "want": "চ্যালেঞ্জ",
+    "got2": "সাপ্তাহিক",
+    "want2": "সাপ্তাহিক"
+   }
+  },
+  {
+   "name": "layout bn 320x720 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 65.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 93,
+     "cy": 322
+    },
+    "wk": {
+     "x": 199.8046875,
+     "y": 294.8046875,
+     "w": 54.390625,
+     "h": 54.390625,
+     "cx": 227,
+     "cy": 322
+    }
+   }
+  },
+  {
+   "name": "rtl bn 320x720",
+   "status": "pass",
+   "observed": {
+    "chCx": 93,
+    "wkCx": 227,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n en 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Challenge",
+    "want": "Challenge",
+    "got2": "Weekly",
+    "want2": "Weekly"
+   }
+  },
+  {
+   "name": "layout en 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 350.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 384
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 350.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 384
+    }
+   }
+  },
+  {
+   "name": "rtl en 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n zh 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "每日挑战",
+    "want": "每日挑战",
+    "got2": "周赛",
+    "want2": "周赛"
+   }
+  },
+  {
+   "name": "layout zh 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 346.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 380
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 346.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 380
+    }
+   }
+  },
+  {
+   "name": "rtl zh 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n es 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafío",
+    "want": "Desafío",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout es 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 350.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 384
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 350.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 384
+    }
+   }
+  },
+  {
+   "name": "rtl es 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n pt 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafio",
+    "want": "Desafio",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout pt 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 381
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 381
+    }
+   }
+  },
+  {
+   "name": "rtl pt 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n fr 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Défi",
+    "want": "Défi",
+    "got2": "Hebdo",
+    "want2": "Hebdo"
+   }
+  },
+  {
+   "name": "layout fr 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 383
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 383
+    }
+   }
+  },
+  {
+   "name": "rtl fr 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ur 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "چیلنج",
+    "want": "چیلنج",
+    "got2": "ہفتہ وار",
+    "want2": "ہفتہ وار"
+   }
+  },
+  {
+   "name": "layout ur 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 243.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 381
+    },
+    "wk": {
+     "x": 79.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 381
+    }
+   }
+  },
+  {
+   "name": "rtl ur 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 277,
+    "wkCx": 113,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n hi 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "चुनौती",
+    "want": "चुनौती",
+    "got2": "साप्ताहिक",
+    "want2": "साप्ताहिक"
+   }
+  },
+  {
+   "name": "layout hi 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 383
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 383
+    }
+   }
+  },
+  {
+   "name": "rtl hi 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ru 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Челлендж",
+    "want": "Челлендж",
+    "got2": "Неделя",
+    "want2": "Неделя"
+   }
+  },
+  {
+   "name": "layout ru 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 381
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 381
+    }
+   }
+  },
+  {
+   "name": "rtl ru 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ar 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "تحدٍّ",
+    "want": "تحدٍّ",
+    "got2": "أسبوعي",
+    "want2": "أسبوعي"
+   }
+  },
+  {
+   "name": "layout ar 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 243.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 383
+    },
+    "wk": {
+     "x": 79.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 383
+    }
+   }
+  },
+  {
+   "name": "rtl ar 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 277,
+    "wkCx": 113,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n id 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Tantangan",
+    "want": "Tantangan",
+    "got2": "Mingguan",
+    "want2": "Mingguan"
+   }
+  },
+  {
+   "name": "layout id 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 381
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 381
+    }
+   }
+  },
+  {
+   "name": "rtl id 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n th 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "ท้าทาย",
+    "want": "ท้าทาย",
+    "got2": "รายสัปดาห์",
+    "want2": "รายสัปดาห์"
+   }
+  },
+  {
+   "name": "layout th 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 383
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 349.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 383
+    }
+   }
+  },
+  {
+   "name": "rtl th 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n tr 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Görev",
+    "want": "Görev",
+    "got2": "Haftalık",
+    "want2": "Haftalık"
+   }
+  },
+  {
+   "name": "layout tr 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 381
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 347.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 381
+    }
+   }
+  },
+  {
+   "name": "rtl tr 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n bn 390x844 labels",
+   "status": "pass",
+   "observed": {
+    "got": "চ্যালেঞ্জ",
+    "want": "চ্যালেঞ্জ",
+    "got2": "সাপ্তাহিক",
+    "want2": "সাপ্তাহিক"
+   }
+  },
+  {
+   "name": "layout bn 390x844 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 79.8515625,
+     "y": 345.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 113,
+     "cy": 379
+    },
+    "wk": {
+     "x": 243.8515625,
+     "y": 345.8515625,
+     "w": 66.296875,
+     "h": 66.296875,
+     "cx": 277,
+     "cy": 379
+    }
+   }
+  },
+  {
+   "name": "rtl bn 390x844",
+   "status": "pass",
+   "observed": {
+    "chCx": 113,
+    "wkCx": 277,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n en 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Challenge",
+    "want": "Challenge",
+    "got2": "Weekly",
+    "want2": "Weekly"
+   }
+  },
+  {
+   "name": "layout en 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 424
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 424
+    }
+   }
+  },
+  {
+   "name": "rtl en 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n zh 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "每日挑战",
+    "want": "每日挑战",
+    "got2": "周赛",
+    "want2": "周赛"
+   }
+  },
+  {
+   "name": "layout zh 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 425
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 425
+    }
+   }
+  },
+  {
+   "name": "rtl zh 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n es 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafío",
+    "want": "Desafío",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout es 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 424
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 424
+    }
+   }
+  },
+  {
+   "name": "rtl es 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n pt 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafio",
+    "want": "Desafio",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout pt 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 425
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 425
+    }
+   }
+  },
+  {
+   "name": "rtl pt 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n fr 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Défi",
+    "want": "Défi",
+    "got2": "Hebdo",
+    "want2": "Hebdo"
+   }
+  },
+  {
+   "name": "layout fr 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 424
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 387.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 424
+    }
+   }
+  },
+  {
+   "name": "rtl fr 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ur 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "چیلنج",
+    "want": "چیلنج",
+    "got2": "ہفتہ وار",
+    "want2": "ہفتہ وار"
+   }
+  },
+  {
+   "name": "layout ur 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 269.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 425
+    },
+    "wk": {
+     "x": 87.453125,
+     "y": 388.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 425
+    }
+   }
+  },
+  {
+   "name": "rtl ur 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 306,
+    "wkCx": 124,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n hi 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "चुनौती",
+    "want": "चुनौती",
+    "got2": "साप्ताहिक",
+    "want2": "साप्ताहिक"
+   }
+  },
+  {
+   "name": "layout hi 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 427
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 427
+    }
+   }
+  },
+  {
+   "name": "rtl hi 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ru 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Челлендж",
+    "want": "Челлендж",
+    "got2": "Неделя",
+    "want2": "Неделя"
+   }
+  },
+  {
+   "name": "layout ru 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 384.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 421
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 384.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 421
+    }
+   }
+  },
+  {
+   "name": "rtl ru 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ar 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "تحدٍّ",
+    "want": "تحدٍّ",
+    "got2": "أسبوعي",
+    "want2": "أسبوعي"
+   }
+  },
+  {
+   "name": "layout ar 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 269.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 427
+    },
+    "wk": {
+     "x": 87.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 427
+    }
+   }
+  },
+  {
+   "name": "rtl ar 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 306,
+    "wkCx": 124,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n id 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Tantangan",
+    "want": "Tantangan",
+    "got2": "Mingguan",
+    "want2": "Mingguan"
+   }
+  },
+  {
+   "name": "layout id 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 385.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 422
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 385.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 422
+    }
+   }
+  },
+  {
+   "name": "rtl id 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n th 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "ท้าทาย",
+    "want": "ท้าทาย",
+    "got2": "รายสัปดาห์",
+    "want2": "รายสัปดาห์"
+   }
+  },
+  {
+   "name": "layout th 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 427
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 390.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 427
+    }
+   }
+  },
+  {
+   "name": "rtl th 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n tr 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "Görev",
+    "want": "Görev",
+    "got2": "Haftalık",
+    "want2": "Haftalık"
+   }
+  },
+  {
+   "name": "layout tr 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 385.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 422
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 385.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 422
+    }
+   }
+  },
+  {
+   "name": "rtl tr 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n bn 430x932 labels",
+   "status": "pass",
+   "observed": {
+    "got": "চ্যালেঞ্জ",
+    "want": "চ্যালেঞ্জ",
+    "got2": "সাপ্তাহিক",
+    "want2": "সাপ্তাহিক"
+   }
+  },
+  {
+   "name": "layout bn 430x932 inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 87.453125,
+     "y": 389.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 124,
+     "cy": 426
+    },
+    "wk": {
+     "x": 269.453125,
+     "y": 389.453125,
+     "w": 73.09375,
+     "h": 73.09375,
+     "cx": 306,
+     "cy": 426
+    }
+   }
+  },
+  {
+   "name": "rtl bn 430x932",
+   "status": "pass",
+   "observed": {
+    "chCx": 124,
+    "wkCx": 306,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n en 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Challenge",
+    "want": "Challenge",
+    "got2": "Weekly",
+    "want2": "Weekly"
+   }
+  },
+  {
+   "name": "layout en 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 182
+    },
+    "wk": {
+     "x": 396,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 182
+    }
+   }
+  },
+  {
+   "name": "rtl en 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n zh 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "每日挑战",
+    "want": "每日挑战",
+    "got2": "周赛",
+    "want2": "周赛"
+   }
+  },
+  {
+   "name": "layout zh 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 163,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 187
+    },
+    "wk": {
+     "x": 396,
+     "y": 163,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 187
+    }
+   }
+  },
+  {
+   "name": "rtl zh 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n es 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafío",
+    "want": "Desafío",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout es 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 182
+    },
+    "wk": {
+     "x": 396,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 182
+    }
+   }
+  },
+  {
+   "name": "rtl es 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n pt 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Desafio",
+    "want": "Desafio",
+    "got2": "Semanal",
+    "want2": "Semanal"
+   }
+  },
+  {
+   "name": "layout pt 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 163,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 187
+    },
+    "wk": {
+     "x": 396,
+     "y": 163,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 187
+    }
+   }
+  },
+  {
+   "name": "rtl pt 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n fr 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Défi",
+    "want": "Défi",
+    "got2": "Hebdo",
+    "want2": "Hebdo"
+   }
+  },
+  {
+   "name": "layout fr 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 182
+    },
+    "wk": {
+     "x": 396,
+     "y": 158,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 182
+    }
+   }
+  },
+  {
+   "name": "rtl fr 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ur 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "چیلنج",
+    "want": "چیلنج",
+    "got2": "ہفتہ وار",
+    "want2": "ہفتہ وار"
+   }
+  },
+  {
+   "name": "layout ur 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 396,
+     "y": 162,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 186
+    },
+    "wk": {
+     "x": 276,
+     "y": 162,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 186
+    }
+   }
+  },
+  {
+   "name": "rtl ur 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 420,
+    "wkCx": 300,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n hi 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "चुनौती",
+    "want": "चुनौती",
+    "got2": "साप्ताहिक",
+    "want2": "साप्ताहिक"
+   }
+  },
+  {
+   "name": "layout hi 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 159,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 183
+    },
+    "wk": {
+     "x": 396,
+     "y": 159,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 183
+    }
+   }
+  },
+  {
+   "name": "rtl hi 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ru 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Челлендж",
+    "want": "Челлендж",
+    "got2": "Неделя",
+    "want2": "Неделя"
+   }
+  },
+  {
+   "name": "layout ru 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 185
+    },
+    "wk": {
+     "x": 396,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 185
+    }
+   }
+  },
+  {
+   "name": "rtl ru 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n ar 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "تحدٍّ",
+    "want": "تحدٍّ",
+    "got2": "أسبوعي",
+    "want2": "أسبوعي"
+   }
+  },
+  {
+   "name": "layout ar 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 396,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 184
+    },
+    "wk": {
+     "x": 276,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 184
+    }
+   }
+  },
+  {
+   "name": "rtl ar 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 420,
+    "wkCx": 300,
+    "rtl": true
+   }
+  },
+  {
+   "name": "i18n id 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Tantangan",
+    "want": "Tantangan",
+    "got2": "Mingguan",
+    "want2": "Mingguan"
+   }
+  },
+  {
+   "name": "layout id 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 185
+    },
+    "wk": {
+     "x": 396,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 185
+    }
+   }
+  },
+  {
+   "name": "rtl id 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n th 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "ท้าทาย",
+    "want": "ท้าทาย",
+    "got2": "รายสัปดาห์",
+    "want2": "รายสัปดาห์"
+   }
+  },
+  {
+   "name": "layout th 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 184
+    },
+    "wk": {
+     "x": 396,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 184
+    }
+   }
+  },
+  {
+   "name": "rtl th 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n tr 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "Görev",
+    "want": "Görev",
+    "got2": "Haftalık",
+    "want2": "Haftalık"
+   }
+  },
+  {
+   "name": "layout tr 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 185
+    },
+    "wk": {
+     "x": 396,
+     "y": 161,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 185
+    }
+   }
+  },
+  {
+   "name": "rtl tr 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "i18n bn 720x480-landscape labels",
+   "status": "pass",
+   "observed": {
+    "got": "চ্যালেঞ্জ",
+    "want": "চ্যালেঞ্জ",
+    "got2": "সাপ্তাহিক",
+    "want2": "সাপ্তাহিক"
+   }
+  },
+  {
+   "name": "layout bn 720x480-landscape inside+touch",
+   "status": "pass",
+   "observed": {
+    "ch": {
+     "x": 276,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 300,
+     "cy": 184
+    },
+    "wk": {
+     "x": 396,
+     "y": 160,
+     "w": 48,
+     "h": 48,
+     "cx": 420,
+     "cy": 184
+    }
+   }
+  },
+  {
+   "name": "rtl bn 720x480-landscape",
+   "status": "pass",
+   "observed": {
+    "chCx": 300,
+    "wkCx": 420,
+    "rtl": false
+   }
+  },
+  {
+   "name": "matrix no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "no-service hides new entries",
+   "status": "pass",
+   "observed": {
+    "ch": false,
+    "wk": false,
+    "avail": {
+     "challenge": false,
+     "weekly": false
+    },
+    "controllers": {
+     "challenge": true,
+     "weekly": true
+    }
+   }
+  }
+ ]
+}

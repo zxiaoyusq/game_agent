@@ -1,0 +1,1719 @@
+{
+ "at": "2026-11-25T07:01:19.151Z",
+ "results": [
+  {
+   "name": "day0 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 32,
+    "seconds": 150,
+    "globals": {
+     "tip": 1,
+     "shuffle": 1,
+     "timer": 150,
+     "level": 32
+    }
+   }
+  },
+  {
+   "name": "day0 challenge globals",
+   "status": "pass",
+   "observed": {
+    "tip": 1,
+    "shuffle": 1,
+    "timer": 150,
+    "level": 32
+   }
+  },
+  {
+   "name": "day0 native game layout",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day0 native board built (t5>0)",
+   "status": "pass",
+   "observed": {
+    "tiles": 72,
+    "occupied": 72,
+    "expectCells": 44
+   }
+  },
+  {
+   "name": "day0 no DOM grid",
+   "status": "pass",
+   "observed": {
+    "domChallenge": false,
+    "domCells": 0
+   }
+  },
+  {
+   "name": "day0 challenge level/timer",
+   "status": "pass",
+   "observed": {
+    "sourceLevel": 32,
+    "level": 32,
+    "timer": 150,
+    "tip": 1,
+    "shuffle": 1
+   }
+  },
+  {
+   "name": "day0 tool diag captured",
+   "status": "pass",
+   "observed": {
+    "uiCount": 9,
+    "byType": {
+     "t21": 1,
+     "t24": 3,
+     "t25": 3,
+     "t36": 2
+    },
+    "sample": [
+     {
+      "type": "t21",
+      "iv": [],
+      "css": {
+       "x": 364.65,
+       "y": 22.000000000000007
+      },
+      "w": 100,
+      "h": 100
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 191.1,
+       "y": 22.000000000000007
+      },
+      "w": 49,
+      "h": 48
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 21.450000000000006,
+       "y": 22.000000000000007
+      },
+      "w": 57,
+      "h": 57
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 79.94999999999997,
+       "y": 22.000000000000007
+      },
+      "w": 69,
+      "h": 56
+     },
+     {
+      "type": "t25",
+      "iv": [
+       2
+      ],
+      "css": {
+       "x": 208.64999999999995,
+       "y": 22.000000000000007
+      },
+      "w": 143,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       0
+      ],
+      "css": {
+       "x": 20.475,
+       "y": 21.512499999999978
+      },
+      "w": 58,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       1
+      ],
+      "css": {
+       "x": 99.93749999999999,
+       "y": 22.000000000000007
+      },
+      "w": 85,
+      "h": 47
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 206.21249999999995,
+       "y": 11.762499999999978
+      },
+      "w": 153,
+      "h": 44
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 96.525,
+       "y": 11.274999999999979
+      },
+      "w": 93,
+      "h": 44
+     }
+    ],
+    "bottom": 0,
+    "layers": {
+     "Game": 73,
+     "Top": 5,
+     "UI": 13,
+     "BG": 2
+    },
+    "vh": 844,
+    "vw": 390
+   }
+  },
+  {
+   "name": "day0 native tools clickable",
+   "status": "fail",
+   "observed": {
+    "targets": []
+   }
+  },
+  {
+   "name": "day0 tool effect observed",
+   "status": "fail",
+   "observed": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   }
+  },
+  {
+   "name": "day0 exit clean (mainline untouched)",
+   "status": "pass",
+   "observed": {
+    "changed": [],
+    "clean": true
+   }
+  },
+  {
+   "name": "day0 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day5 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 176,
+    "seconds": 150,
+    "globals": {
+     "tip": 1,
+     "shuffle": 1,
+     "timer": 150,
+     "level": 176
+    }
+   }
+  },
+  {
+   "name": "day5 challenge globals",
+   "status": "pass",
+   "observed": {
+    "tip": 1,
+    "shuffle": 1,
+    "timer": 150,
+    "level": 176
+   }
+  },
+  {
+   "name": "day5 native game layout",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day5 native board built (t5>0)",
+   "status": "pass",
+   "observed": {
+    "tiles": 96,
+    "occupied": 96,
+    "expectCells": 50
+   }
+  },
+  {
+   "name": "day5 no DOM grid",
+   "status": "pass",
+   "observed": {
+    "domChallenge": false,
+    "domCells": 0
+   }
+  },
+  {
+   "name": "day5 challenge level/timer",
+   "status": "pass",
+   "observed": {
+    "sourceLevel": 176,
+    "level": 176,
+    "timer": 150,
+    "tip": 1,
+    "shuffle": 1
+   }
+  },
+  {
+   "name": "day5 tool diag captured",
+   "status": "pass",
+   "observed": {
+    "uiCount": 9,
+    "byType": {
+     "t21": 1,
+     "t24": 3,
+     "t25": 3,
+     "t36": 2
+    },
+    "sample": [
+     {
+      "type": "t21",
+      "iv": [],
+      "css": {
+       "x": 364.65,
+       "y": 22.000000000000007
+      },
+      "w": 100,
+      "h": 100
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 191.1,
+       "y": 22.000000000000007
+      },
+      "w": 49,
+      "h": 48
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 21.450000000000006,
+       "y": 22.000000000000007
+      },
+      "w": 57,
+      "h": 57
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 79.94999999999997,
+       "y": 22.000000000000007
+      },
+      "w": 69,
+      "h": 56
+     },
+     {
+      "type": "t25",
+      "iv": [
+       2
+      ],
+      "css": {
+       "x": 208.64999999999995,
+       "y": 22.000000000000007
+      },
+      "w": 143,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       0
+      ],
+      "css": {
+       "x": 20.475,
+       "y": 21.512499999999978
+      },
+      "w": 58,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       1
+      ],
+      "css": {
+       "x": 99.93749999999999,
+       "y": 22.000000000000007
+      },
+      "w": 85,
+      "h": 47
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 206.21249999999995,
+       "y": 11.762499999999978
+      },
+      "w": 153,
+      "h": 44
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 96.525,
+       "y": 11.274999999999979
+      },
+      "w": 93,
+      "h": 44
+     }
+    ],
+    "bottom": 0,
+    "layers": {
+     "Game": 97,
+     "Top": 5,
+     "UI": 13,
+     "BG": 2
+    },
+    "vh": 844,
+    "vw": 390
+   }
+  },
+  {
+   "name": "day5 native tools clickable",
+   "status": "fail",
+   "observed": {
+    "targets": []
+   }
+  },
+  {
+   "name": "day5 tool effect observed",
+   "status": "fail",
+   "observed": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   }
+  },
+  {
+   "name": "day5 exit clean (mainline untouched)",
+   "status": "pass",
+   "observed": {
+    "changed": [],
+    "clean": true
+   }
+  },
+  {
+   "name": "day5 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day11 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 15,
+    "seconds": 150,
+    "globals": {
+     "tip": 1,
+     "shuffle": 1,
+     "timer": 150,
+     "level": 15
+    }
+   }
+  },
+  {
+   "name": "day11 challenge globals",
+   "status": "pass",
+   "observed": {
+    "tip": 1,
+    "shuffle": 1,
+    "timer": 150,
+    "level": 15
+   }
+  },
+  {
+   "name": "day11 native game layout",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day11 native board built (t5>0)",
+   "status": "pass",
+   "observed": {
+    "tiles": 80,
+    "occupied": 80,
+    "expectCells": 42
+   }
+  },
+  {
+   "name": "day11 no DOM grid",
+   "status": "pass",
+   "observed": {
+    "domChallenge": false,
+    "domCells": 0
+   }
+  },
+  {
+   "name": "day11 challenge level/timer",
+   "status": "pass",
+   "observed": {
+    "sourceLevel": 15,
+    "level": 15,
+    "timer": 150,
+    "tip": 1,
+    "shuffle": 1
+   }
+  },
+  {
+   "name": "day11 tool diag captured",
+   "status": "pass",
+   "observed": {
+    "uiCount": 9,
+    "byType": {
+     "t21": 1,
+     "t24": 3,
+     "t25": 3,
+     "t36": 2
+    },
+    "sample": [
+     {
+      "type": "t21",
+      "iv": [],
+      "css": {
+       "x": 364.65,
+       "y": 22.000000000000007
+      },
+      "w": 100,
+      "h": 100
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 191.1,
+       "y": 22.000000000000007
+      },
+      "w": 49,
+      "h": 48
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 21.450000000000006,
+       "y": 22.000000000000007
+      },
+      "w": 57,
+      "h": 57
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 79.94999999999997,
+       "y": 22.000000000000007
+      },
+      "w": 69,
+      "h": 56
+     },
+     {
+      "type": "t25",
+      "iv": [
+       2
+      ],
+      "css": {
+       "x": 208.64999999999995,
+       "y": 22.000000000000007
+      },
+      "w": 143,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       0
+      ],
+      "css": {
+       "x": 20.475,
+       "y": 21.512499999999978
+      },
+      "w": 58,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       1
+      ],
+      "css": {
+       "x": 99.93749999999999,
+       "y": 22.000000000000007
+      },
+      "w": 85,
+      "h": 47
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 206.21249999999995,
+       "y": 11.762499999999978
+      },
+      "w": 153,
+      "h": 44
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 96.525,
+       "y": 11.274999999999979
+      },
+      "w": 93,
+      "h": 44
+     }
+    ],
+    "bottom": 0,
+    "layers": {
+     "Game": 81,
+     "Top": 5,
+     "UI": 13,
+     "BG": 2
+    },
+    "vh": 844,
+    "vw": 390
+   }
+  },
+  {
+   "name": "day11 native tools clickable",
+   "status": "fail",
+   "observed": {
+    "targets": []
+   }
+  },
+  {
+   "name": "day11 tool effect observed",
+   "status": "fail",
+   "observed": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   }
+  },
+  {
+   "name": "day11 exit clean (mainline untouched)",
+   "status": "pass",
+   "observed": {
+    "changed": [],
+    "clean": true
+   }
+  },
+  {
+   "name": "day11 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  },
+  {
+   "name": "day19 enter ok",
+   "status": "pass",
+   "observed": {
+    "ok": true,
+    "levelId": 166,
+    "seconds": 150,
+    "globals": {
+     "tip": 1,
+     "shuffle": 1,
+     "timer": 150,
+     "level": 166
+    }
+   }
+  },
+  {
+   "name": "day19 challenge globals",
+   "status": "pass",
+   "observed": {
+    "tip": 1,
+    "shuffle": 1,
+    "timer": 150,
+    "level": 166
+   }
+  },
+  {
+   "name": "day19 native game layout",
+   "status": "pass",
+   "observed": {
+    "layout": "game"
+   }
+  },
+  {
+   "name": "day19 native board built (t5>0)",
+   "status": "pass",
+   "observed": {
+    "tiles": 96,
+    "occupied": 96,
+    "expectCells": 50
+   }
+  },
+  {
+   "name": "day19 no DOM grid",
+   "status": "pass",
+   "observed": {
+    "domChallenge": false,
+    "domCells": 0
+   }
+  },
+  {
+   "name": "day19 challenge level/timer",
+   "status": "pass",
+   "observed": {
+    "sourceLevel": 166,
+    "level": 166,
+    "timer": 150,
+    "tip": 1,
+    "shuffle": 1
+   }
+  },
+  {
+   "name": "day19 tool diag captured",
+   "status": "pass",
+   "observed": {
+    "uiCount": 9,
+    "byType": {
+     "t21": 1,
+     "t24": 3,
+     "t25": 3,
+     "t36": 2
+    },
+    "sample": [
+     {
+      "type": "t21",
+      "iv": [],
+      "css": {
+       "x": 364.65,
+       "y": 22.000000000000007
+      },
+      "w": 100,
+      "h": 100
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 191.1,
+       "y": 22.000000000000007
+      },
+      "w": 49,
+      "h": 48
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 21.450000000000006,
+       "y": 22.000000000000007
+      },
+      "w": 57,
+      "h": 57
+     },
+     {
+      "type": "t24",
+      "iv": [],
+      "css": {
+       "x": 79.94999999999997,
+       "y": 22.000000000000007
+      },
+      "w": 69,
+      "h": 56
+     },
+     {
+      "type": "t25",
+      "iv": [
+       2
+      ],
+      "css": {
+       "x": 208.64999999999995,
+       "y": 22.000000000000007
+      },
+      "w": 143,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       0
+      ],
+      "css": {
+       "x": 20.475,
+       "y": 21.512499999999978
+      },
+      "w": 58,
+      "h": 47
+     },
+     {
+      "type": "t25",
+      "iv": [
+       1
+      ],
+      "css": {
+       "x": 99.93749999999999,
+       "y": 22.000000000000007
+      },
+      "w": 85,
+      "h": 47
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 206.21249999999995,
+       "y": 11.762499999999978
+      },
+      "w": 153,
+      "h": 44
+     },
+     {
+      "type": "t36",
+      "iv": [],
+      "css": {
+       "x": 96.525,
+       "y": 11.274999999999979
+      },
+      "w": 93,
+      "h": 44
+     }
+    ],
+    "bottom": 0,
+    "layers": {
+     "Game": 97,
+     "Top": 5,
+     "UI": 13,
+     "BG": 2
+    },
+    "vh": 844,
+    "vw": 390
+   }
+  },
+  {
+   "name": "day19 native tools clickable",
+   "status": "fail",
+   "observed": {
+    "targets": []
+   }
+  },
+  {
+   "name": "day19 tool effect observed",
+   "status": "fail",
+   "observed": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   }
+  },
+  {
+   "name": "day19 exit clean (mainline untouched)",
+   "status": "pass",
+   "observed": {
+    "changed": [],
+    "clean": true
+   }
+  },
+  {
+   "name": "day19 no page errors",
+   "status": "pass",
+   "observed": {
+    "errors": []
+   }
+  }
+ ],
+ "cases": [
+  {
+   "day": 0,
+   "entered": {
+    "cfg": {
+     "sourceLevel": 32,
+     "count": 44
+    },
+    "r": {
+     "ok": true,
+     "levelId": 32,
+     "seconds": 150,
+     "globals": {
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 32
+     }
+    },
+    "after": {
+     "at": 1795590062523,
+     "layout": "menu",
+     "progress": 3,
+     "globals": {
+      "level": 32,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 0,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 0
+    },
+    "sourceLevel": 32
+   },
+   "inGame": {
+    "layout": "game",
+    "tiles": 72,
+    "visibleTiles": 72,
+    "occupied": 72,
+    "rows": 6,
+    "cols": 12,
+    "domChallenge": false,
+    "domCells": 0,
+    "rt": {
+     "active": true,
+     "layout": "game",
+     "levelId": 32,
+     "day": 0,
+     "challengeId": "qa-0",
+     "seconds": 150,
+     "toolCounts": {
+      "tip": 1,
+      "shuffle": 1
+     },
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "events": 0,
+     "exitReason": null,
+     "nativeTools": []
+    },
+    "globals": {
+     "level": 32,
+     "timer": 150,
+     "tip": 1,
+     "shuffle": 1
+    }
+   },
+   "toolProbe": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   },
+   "exited": {
+    "res": {
+     "ok": true,
+     "reason": "qa",
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "mainline": {
+      "changed": [
+       {
+        "path": "globals.level",
+        "before": 32,
+        "after": 3
+       },
+       {
+        "path": "globals.theme",
+        "before": 0,
+        "after": 2
+       }
+      ],
+      "clean": false
+     }
+    },
+    "after": {
+     "at": 1795590065598,
+     "layout": "game",
+     "progress": 3,
+     "globals": {
+      "level": 3,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 2,
+      "tip": 3,
+      "shuffle": 5,
+      "timer": 180,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 72
+    },
+    "diff": {
+     "changed": [],
+     "clean": true
+    }
+   },
+   "errors": []
+  },
+  {
+   "day": 5,
+   "entered": {
+    "cfg": {
+     "sourceLevel": 176,
+     "count": 50
+    },
+    "r": {
+     "ok": true,
+     "levelId": 176,
+     "seconds": 150,
+     "globals": {
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 176
+     }
+    },
+    "after": {
+     "at": 1795590066933,
+     "layout": "menu",
+     "progress": 3,
+     "globals": {
+      "level": 176,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 0,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 0
+    },
+    "sourceLevel": 176
+   },
+   "inGame": {
+    "layout": "game",
+    "tiles": 96,
+    "visibleTiles": 96,
+    "occupied": 96,
+    "rows": 8,
+    "cols": 12,
+    "domChallenge": false,
+    "domCells": 0,
+    "rt": {
+     "active": true,
+     "layout": "game",
+     "levelId": 176,
+     "day": 5,
+     "challengeId": "qa-5",
+     "seconds": 150,
+     "toolCounts": {
+      "tip": 1,
+      "shuffle": 1
+     },
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "events": 0,
+     "exitReason": null,
+     "nativeTools": []
+    },
+    "globals": {
+     "level": 176,
+     "timer": 150,
+     "tip": 1,
+     "shuffle": 1
+    }
+   },
+   "toolProbe": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   },
+   "exited": {
+    "res": {
+     "ok": true,
+     "reason": "qa",
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "mainline": {
+      "changed": [
+       {
+        "path": "globals.level",
+        "before": 176,
+        "after": 3
+       },
+       {
+        "path": "globals.theme",
+        "before": 0,
+        "after": 2
+       }
+      ],
+      "clean": false
+     }
+    },
+    "after": {
+     "at": 1795590070003,
+     "layout": "game",
+     "progress": 3,
+     "globals": {
+      "level": 3,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 2,
+      "tip": 3,
+      "shuffle": 5,
+      "timer": 180,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 96
+    },
+    "diff": {
+     "changed": [],
+     "clean": true
+    }
+   },
+   "errors": []
+  },
+  {
+   "day": 11,
+   "entered": {
+    "cfg": {
+     "sourceLevel": 15,
+     "count": 42
+    },
+    "r": {
+     "ok": true,
+     "levelId": 15,
+     "seconds": 150,
+     "globals": {
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 15
+     }
+    },
+    "after": {
+     "at": 1795590071377,
+     "layout": "menu",
+     "progress": 3,
+     "globals": {
+      "level": 15,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 0,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 0
+    },
+    "sourceLevel": 15
+   },
+   "inGame": {
+    "layout": "game",
+    "tiles": 80,
+    "visibleTiles": 80,
+    "occupied": 80,
+    "rows": 8,
+    "cols": 10,
+    "domChallenge": false,
+    "domCells": 0,
+    "rt": {
+     "active": true,
+     "layout": "game",
+     "levelId": 15,
+     "day": 11,
+     "challengeId": "qa-11",
+     "seconds": 150,
+     "toolCounts": {
+      "tip": 1,
+      "shuffle": 1
+     },
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "events": 0,
+     "exitReason": null,
+     "nativeTools": []
+    },
+    "globals": {
+     "level": 15,
+     "timer": 150,
+     "tip": 1,
+     "shuffle": 1
+    }
+   },
+   "toolProbe": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   },
+   "exited": {
+    "res": {
+     "ok": true,
+     "reason": "qa",
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "mainline": {
+      "changed": [
+       {
+        "path": "globals.level",
+        "before": 15,
+        "after": 3
+       },
+       {
+        "path": "globals.theme",
+        "before": 0,
+        "after": 2
+       }
+      ],
+      "clean": false
+     }
+    },
+    "after": {
+     "at": 1795590074469,
+     "layout": "game",
+     "progress": 3,
+     "globals": {
+      "level": 3,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 2,
+      "tip": 3,
+      "shuffle": 5,
+      "timer": 180,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 80
+    },
+    "diff": {
+     "changed": [],
+     "clean": true
+    }
+   },
+   "errors": []
+  },
+  {
+   "day": 19,
+   "entered": {
+    "cfg": {
+     "sourceLevel": 166,
+     "count": 50
+    },
+    "r": {
+     "ok": true,
+     "levelId": 166,
+     "seconds": 150,
+     "globals": {
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "level": 166
+     }
+    },
+    "after": {
+     "at": 1795590075837,
+     "layout": "menu",
+     "progress": 3,
+     "globals": {
+      "level": 166,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 0,
+      "tip": 1,
+      "shuffle": 1,
+      "timer": 150,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 0
+    },
+    "sourceLevel": 166
+   },
+   "inGame": {
+    "layout": "game",
+    "tiles": 96,
+    "visibleTiles": 96,
+    "occupied": 96,
+    "rows": 8,
+    "cols": 12,
+    "domChallenge": false,
+    "domCells": 0,
+    "rt": {
+     "active": true,
+     "layout": "game",
+     "levelId": 166,
+     "day": 19,
+     "challengeId": "qa-19",
+     "seconds": 150,
+     "toolCounts": {
+      "tip": 1,
+      "shuffle": 1
+     },
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "events": 0,
+     "exitReason": null,
+     "nativeTools": []
+    },
+    "globals": {
+     "level": 166,
+     "timer": 150,
+     "tip": 1,
+     "shuffle": 1
+    }
+   },
+   "toolProbe": {
+    "before": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "mid": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "after": {
+     "tip": 1,
+     "shuffle": 1
+    },
+    "targets": [],
+    "rHint": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "hint",
+     "available": []
+    },
+    "rShuffle": {
+     "ok": false,
+     "reason": "target_not_found",
+     "kind": "shuffle",
+     "available": []
+    }
+   },
+   "exited": {
+    "res": {
+     "ok": true,
+     "reason": "qa",
+     "counts": {
+      "match": 0,
+      "hint": 0,
+      "shuffle": 0,
+      "tools": {}
+     },
+     "mainline": {
+      "changed": [
+       {
+        "path": "globals.level",
+        "before": 166,
+        "after": 3
+       },
+       {
+        "path": "globals.theme",
+        "before": 0,
+        "after": 2
+       }
+      ],
+      "clean": false
+     }
+    },
+    "after": {
+     "at": 1795590078901,
+     "layout": "game",
+     "progress": 3,
+     "globals": {
+      "level": 3,
+      "score": 0,
+      "liveScore": 0,
+      "tmpScore": 0,
+      "theme": 2,
+      "tip": 3,
+      "shuffle": 5,
+      "timer": 180,
+      "pause": 0
+     },
+     "daily": {
+      "available": true,
+      "tokens": 0,
+      "wins": 0,
+      "daily": false,
+      "challenge": false,
+      "bonus": false,
+      "winBonus": false,
+      "collection": 0,
+      "collectionClaimed": false,
+      "day": 20782
+     },
+     "weekly": null,
+     "storage": {
+      "oneconnect.currentLevel.candidate.v1": "3",
+      "oneconnect.round.score-candidate.v1": null,
+      "oneconnect.online.challenge.round.v1": null,
+      "oneconnect.theme-tool.candidate.v1": null,
+      "oneconnect.hammer.candidate.v1": null,
+      "oneconnect.daily.v1": null,
+      "oneconnect.online.weekly.race.v1": null
+     },
+     "tiles": 96
+    },
+    "diff": {
+     "changed": [],
+     "clean": true
+    }
+   },
+   "errors": []
+  }
+ ]
+}

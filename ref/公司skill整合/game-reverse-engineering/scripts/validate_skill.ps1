@@ -79,6 +79,10 @@ foreach ($variable in @('HARNESS_WORKBUDDY','HARNESS_AGENTS','HARNESS_CODEX','HA
 
 $modules = @(
     'engine-identification',
+    'threejs-development',
+    'pixijs-development',
+    'construct2-development',
+    'playcanvas-development',
     'cocos-reverse-engineering',
     'cocos-creator-repair',
     'unity-extract',

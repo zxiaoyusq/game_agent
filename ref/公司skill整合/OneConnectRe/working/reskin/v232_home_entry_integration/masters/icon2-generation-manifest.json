@@ -1,0 +1,38 @@
+{
+  "backend": "himodels",
+  "model": "gpt-image-2.5-flare",
+  "tier": "standard",
+  "tier_trigger": "显式指定",
+  "mode": "generation",
+  "prompt": "一枚金色 3D 立体奖杯图标，透明背景贴图。奖杯带两只把手、杯身高光、厚实金属糖果质感，杯座前叠放一枚圆形金牌（带绶带与星形浮雕）。金色为主（#ffd54a 到 #f5a300），少量蓝色点缀。只要图案本体：不要文字/数字/底板/锁/外框/背景/投影，正视角居中，背景完全透明。",
+  "size": "1024x1024",
+  "quality": "medium",
+  "background_requested": "transparent",
+  "background_effective": "transparent",
+  "alpha": {
+    "mode": "RGBA",
+    "has_alpha": true,
+    "corner_alpha": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "transparent_pct": 53.37
+  },
+  "response_echo": {
+    "size": "1024x1024",
+    "quality": "medium",
+    "output_format": "png",
+    "background": "transparent"
+  },
+  "reference_images": [],
+  "endpoint": "https://api.himodels.ai/v1",
+  "deployment": "gpt-image-2.5-flare",
+  "output_path": "C:\\Users\\nenghong.zhao\\.codex\\tmp\\v232_art\\icon2_weekly\\icon2_raw.png.png",
+  "elapsed_seconds": 39.19,
+  "sha256": "b52ae5eb91cbe7f471404dcdca2ef88e1826a1d941ae7106dafead4c90aac858",
+  "width": 1024,
+  "height": 1024,
+  "status": "ok"
+}

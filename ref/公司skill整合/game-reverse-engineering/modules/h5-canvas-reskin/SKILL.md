@@ -2,8 +2,8 @@
 name: game-h5-canvas-reskin
 description: Use when 用户要给成品 AHA / H5 / canvas 游戏换皮、长线迭代选型或新增 UI，包括尚无效果图、目标市场或风格未定、纯美术与功能混合范围未定；也适用于 3D H5 外观、界面修改后的实景截图、保持资源契约、平铺接缝、功能辨识及输入停摆。
 metadata:
-  version: "2.2.0"
-  updated: "2026-11-26"
+  version: "2.4.0"
+  updated: "2026-12-03"
   created: "2026-10-23"
   author: bai-lian
   tags: [reskin, skinning, h5, html5, canvas, phaser, webview, apk, atlas, tiling, alpha, luminance, visual-hierarchy, runtime-diagnosis, cdp, freeze, feature-planning, live-ops, ui-first-frame, 3d-runtime-appearance]
@@ -15,6 +15,10 @@ metadata:
 ## 执行卡（先用这张卡，再读正文）
 
 **我管什么**：通过 HTML 引导成品 **AHA / H5 / canvas 游戏**从市场与产品方向、概念图选定、GPT 素材生产走到实际合入和 QA。保持原尺寸、命名、实际 alpha 语义和图集契约，并按用户指定平台逐屏对照。不处理引擎解密或 Cocos/Unity 预制体；引擎未知先做必要识别后路由。
+
+**引擎专项自动联动**：实际确认身份、设计范围批准后再读相应 `modules/threejs-development/SKILL.md`、`modules/pixijs-development/SKILL.md`、`modules/construct2-development/SKILL.md` 或 `modules/playcanvas-development/SKILL.md`。仅用 Three.js 造模时读取其资产参考及实际目标引擎的专项；代表模型真实功能验证后才批量替换，展示预览不等于实际合入。该联动不改变 HTML 审批、纯美术保护项及公共 QA。
+
+**有 3D 模型或场景换皮**：从 [3D 换皮生产](references/3d-reskin-production.md) 做批准主题、资产族/代表件、三视图/低模、原引擎合入、量产及最终预算 QA；视觉效果图不替真实功能绑定与验收。
 
 **先分流研发范围**：明确用户已授权的纯美术 / 仅功能 / 美术+功能。目标未定时在同一 HTML 工作台选择范围；`art_only` 继续原流程，不能自动增加功能。涉及留存、联网权益、广告/玩法/运营新增时，先读 [功能选型与配置](../hosted-minigame-harvest/references/aha-feature-planning.md)，按已选功能 ID 自动读取对应专项；旧工作台用现行目录补充路由，不改变已批准选项与参数；有新界面再读 [H5 新功能 UI](../ui-feature-pipeline/references/h5-ui-feature.md)。纯功能没有美术需求时不强制全局风格、概念图或代表素材门禁；有新 UI 仍需独立视觉基准。功能与美术审批/QA 分开记录，不能用改版授权自动扩大到未选功能或发布。
 
@@ -104,6 +108,7 @@ metadata:
 | [render_workbench.py](scripts/render_workbench.py) | 标准库 CLI：init / render / import / validate；读取当前风格来源 |
 | [workbench.html](assets/workbench.html) | 渲染器使用的自包含页面模板；不直接打开未渲染模板 |
 | [component-restoration.md](references/component-restoration.md) | 轻索引、按风险定位、目标样式提取与新资源装配回归 |
+| [3d-reskin-production.md](references/3d-reskin-production.md) | 3D 模型/场景换皮，从三视图、低模、GLB 到真实动作、预算与最终包 |
 | [pipeline.md](references/pipeline.md) | 四类分流判据、按类执行、按类门禁、容器契约、打包与真机 QA |
 | [complaint-to-metric.md](references/complaint-to-metric.md) | 把"太花 / 不明显 / 看不清 / 拖不动"翻译成可测量 |
 | [runtime-diagnosis.md](references/runtime-diagnosis.md) | 「能跑但拖不动」、逻辑停摆 vs 画面停摆、取证纪律 |

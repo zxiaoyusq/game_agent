@@ -66,6 +66,10 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | 模块 | 范围 | 使用说明 | 执行卡第一步 |
 |---|---|---|---|
 | `engine-identification` | `GENERAL_DEFAULT` | 引擎指纹与工具路由通用；Sudoku.com 的路径、版本和产物是 `CASE_ONLY_SUDOKU` | 跑引擎指纹检测，写出引擎 + 版本 + 是否加密 |
+| `threejs-development` | `GENERALIZED_PATTERN` | 实际 3D H5 runtime、独立移植与离线建模分别路由；规则/渲染/输入、资源与 GLB 合同及目标运行 QA | 确定实际消费者、原版与目标引擎、建模工具身份，冻结基线 |
+| `pixijs-development` | `GENERALIZED_PATTERN` | 2D 显示和输入、实际 Planck 物理及 Odie 3D 消费者；案例版本、场景和物理阈值不可照搬 | 核实运行版本/owner 与真实物理或模型消费链 |
+| `construct2-development` | `GENERALIZED_PATTERN` | 原生事件/对象身份、稳定提交与配置编译；旧实例编号、事件 SID、关卡数值为案例 | 确认编辑源或导出 runtime，先作自然基线 |
+| `playcanvas-development` | `GENERALIZED_PATTERN` | 实际 Entity/Component、资产 slot、动态部件合同、场景合入与真实姿态；模型编号和材质数据为案例 | 核实目标引擎实际绑定，验证代表资产再量产 |
 | `cocos-reverse-engineering` | `GENERAL_DEFAULT` + `GENERALIZED_PATTERN` | 格式识别、解密分流、资产完整性通用；Android BlockMaster 参考按下表单独分类 | 先读文件头/版本字节确认真实加载器，再决定解密链 |
 | `cocos-creator-repair` | `GENERAL_DEFAULT` + 案例片段 | `.fire`、引用、黑屏诊断通用；Sudux 文件路径、坐标和窗口状态不可照搬 | 跑 `check_fire_refs.py` 查引用悬空 |
 | `unity-extract` | `GENERAL_DEFAULT` + `GENERALIZED_PATTERN` | AssetRipper/UnityPy 思路通用；TextAsset/Spine/远程 manifest/配置挖掘方法可迁移（见 jigsawcard 全案）；本机工具路径和 Sudoku/jigsawcard 产物是案例值 | 用 AssetRipper/UnityPy 提取并核对产物可反查回原文件 |
@@ -244,7 +248,9 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | `modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md` | `GENERALIZED_PATTERN`：当前磁盘版本保护、包/传输/加载/内存分口径、资源可达性、构建和缓存、输入与低 RAM 验证；跨 H5 引擎重新取证，案例字节、数量、设备和收益只留项目日志 |
 | `modules/hosted-minigame-harvest/references/hosted-h5-restoration.md` | `GENERALIZED_PATTERN` + One Connect 案例专属：资源/参数/UI 实验、关卡与宿主接口、自然交互和证据交接；案例 SID/尺寸/规则不得外借 |
 | `modules/hosted-minigame-harvest/references/iteration-editor-and-delegation.md` | `GENERALIZED_PATTERN`：宿主 H5 关卡可视化编辑器分层（数据/视图/提交）、跨会话解码委派与技能回写纪律；引擎/牌面/存档 key/SDK/路径均需重新取证，不复制案例值 |
-| `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`：可选功能、目标与玩法适用性、产品/平台/保护清单、成本估算、HTML 选择、参数草稿及联动；目录不是默认实施或增长证明，实际参数按项目确认 |
+| `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`：按品类把首局、重开、多局目标做顺，再选择自然自愿广告位置；玩法卡/位置卡与实际操作验收不依赖分析系统，目录不是默认实施或增长证明 |
+| `modules/hosted-minigame-harvest/references/aha-live-ops-benchmark-evidence.md` | `GENERALIZED_PATTERN` + `CASE_ONLY_AHA`：样本静态结构只能用于提出假设；具体榜组、数字、语言、频控以及项目配置不外推为推流规则或因果 |
+| `modules/h5-canvas-reskin/references/3d-reskin-production.md` | `GENERALIZED_PATTERN`：三视图/低模、真实资产合同、代表动态件、原引擎量产及包体/画质/启动合成门禁；Harvest 资源占比和预算是案例 |
 | `modules/hosted-minigame-harvest/references/aha-feature-integration.md` | `GENERALIZED_PATTERN`：原生对局/道具/领奖的 owner 和适配边界、活动隔离、跨期/联网资格/事务与功能 QA；不复制项目 ID/奖励/时间/排名数值 |
 | `modules/hosted-minigame-harvest/references/aha-platform-language.md` | `GENERALIZED_PATTERN`：仅在目标实际合同匹配时采用已核对的宿主读语言方法；语言来源/优先级、回退、安全同步及分层 UI 与 SDK 验收，不复制私有 headers、项目标识或其它接口 |
 | `modules/ui-feature-pipeline/references/h5-ui-feature.md` | `GENERALIZED_PATTERN`：现有游戏截图、状态组件、动效和 H5 坐标/多语言/低端机验收；Cocos prefab 专属步骤不外推 |

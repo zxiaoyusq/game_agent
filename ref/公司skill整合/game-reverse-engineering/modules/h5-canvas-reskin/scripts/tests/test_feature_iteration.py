@@ -76,6 +76,22 @@ class FeatureIterationTests(unittest.TestCase):
         self.assertTrue(any(p.endswith("ad-fallback-and-reward-lifecycle.md")
                             for p in wb.feature_routes(catalog, ["host-adapter"])))
 
+    def test_simulation_wait_and_trial_are_opt_in_with_operational_routes(self):
+        self.assertFalse(self.state["iteration"]["selected"])
+        ids = ["timed-bonus", "rewarded-trial"]
+        params = {"timed-bonus": {"free_path": "free when the existing timer expires"},
+                  "rewarded-trial": {"trial_scope": "one non-ranked session"}}
+        chosen = self.submit(self.state, "save_iteration", self.selection(
+            game_type="simulation", goals=["engagement", "monetization"],
+            selected=ids, parameters=params))
+        self.assertEqual(chosen["iteration"]["selected"], ids)
+        self.assertEqual(chosen["iteration"]["parameters"], params)
+        self.assertIsNone(chosen["iteration"]["approval"])
+        routes = wb.feature_routes(chosen["feature_catalog"], ids)
+        for ref in ("aha-feature-planning.md", "aha-feature-integration.md",
+                    "aha-commercialization-policy.md", "ad-fallback-and-reward-lifecycle.md"):
+            self.assertTrue(any(p.endswith(ref) for p in routes), routes)
+
     def test_stale_approved_catalog_render_adds_live_routes_without_changing_approval(self):
         old = self.old_locale_state(approved=True)
         original = copy.deepcopy(old)

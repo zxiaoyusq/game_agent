@@ -1,0 +1,2 @@
+// 查询官方引擎发行标记，避免引用案例工程。
+const u='https://api.github.com/repos/cocos2d/cocos2d-html5/tags?per_page=30'; const r=await fetch(u,{signal:AbortSignal.timeout(25000)}); if(!r.ok)throw Error(r.status); console.log((await r.json()).map(t=>[t.name,t.commit.sha]));

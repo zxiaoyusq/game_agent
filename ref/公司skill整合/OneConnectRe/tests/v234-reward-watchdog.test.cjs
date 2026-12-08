@@ -1,0 +1,11 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const root='analysis/v232_online_candidate/';
+function setup(){
+ let ms=0,seq=0,events=[],timers=new Map(),calls=[],provider;const p={document:{getElementById:()=>({})},oneConnectWrapperCache:true,h5sdk:{adBreak(){}},postMessage:k=>calls.push(k)};
+ const window={parent:p,navigator:{onLine:true},location:{origin:'https://game.example'},addEventListener(){},oneConnectHost:{noteAdDisplayed:(...x)=>events.push(x),emit:(...x)=>events.push(x),setAdProvider(){}},oneConnectToolRewardCandidate:{setProvider:x=>provider=x}};
+ vm.runInNewContext(fs.readFileSync(root+'game/combi-sdk-adapter.js','utf8'),{window,setTimeout:(fn,delay)=>{timers.set(++seq,{at:ms+delay,fn});return seq},clearTimeout:id=>timers.delete(id)});
+ const a=window.oneConnectCombiSdkAdapter;a.install();function tick(n){ms+=n;for(const [id,t] of timers){if(t.at<=ms){timers.delete(id);t.fn();}}}return {a,p,tick,events,calls,provider};
+}
+test('reward with no SDK show or result returns failure in eight seconds and releases busy token',()=>{const q=setup(),results=[];q.a.requestReward(ok=>results.push(ok));const stale=q.p.MIAD;q.tick(8000);assert.deepEqual(results,[false]);assert(q.a.rewardAvailable());assert.equal(q.events.length,0);q.a.requestReward(ok=>results.push(ok));const latest=q.p.MIAD;stale._beforeAd();stale._callback();assert.equal(q.p.MIAD,latest);assert.deepEqual(results,[false]);latest._callback();latest._callback();assert.deepEqual(results,[false,true]);assert.equal(q.events.length,2);});
+test('actual beforeAd extends deadline and legacy shown fires only then',()=>{const q=setup(),results=[];q.provider.show({shown:()=>results.push('shown'),earned:()=>results.push('earned'),closed:()=>results.push('closed'),error:()=>results.push('error')});assert.deepEqual(results,[]);q.tick(7000);q.p.MIAD._beforeAd();q.tick(30000);assert.deepEqual(results,['shown']);q.p.MIAD._callback();assert.deepEqual(results,['shown','earned','closed']);});
+test('wrapper forwards the SDK actual beforeAd callback for official reward placement',()=>{const s=fs.readFileSync(root+'index.html','utf8');assert.match(s,/type: "reward",\s*name: "myreward",\s*beforeAd: \(\) => \{[\s\S]*?callback\._beforeAd\(\)/);});

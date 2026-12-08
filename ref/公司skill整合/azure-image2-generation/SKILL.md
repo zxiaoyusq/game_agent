@@ -5,8 +5,8 @@ license: MIT
 metadata:
   hermes:
     tags:
-    - gpt-image-2.5-flare
-    - gpt-image-2.5-sunburst
+    - gpt-image-2.6-flare
+    - gpt-image-2.6-sunburst
     - himodels
     - gpt-image-gen
     - azure-image2-generation
@@ -38,8 +38,8 @@ metadata:
     - comfyui
     - spine-animation-pipeline
     category: creative
-  version: 2.2.0
-  updated: "2026-11-25"
+  version: 2.3.0
+  updated: "2026-12-01"
   author: Hermes Agent
   platforms:
   - linux

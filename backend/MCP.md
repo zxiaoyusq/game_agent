@@ -8,7 +8,7 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQ
 
 服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
 
-只需要一张图时用 `start_image_job`。针对现有项目的一项工程需求，使用 `start_standalone_task` 传入用户原话。完整制作使用 `start_pipeline`。
+只需要一张图时用 `start_image_job`。针对现有项目的一项工程需求，使用 `start_standalone_task` 传入用户原话。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。完整制作使用 `start_pipeline`。
 
 同事接入请从可直接转发的 [MCP 1 分钟接入速查](MCP_MAC_CODEX.md#1-分钟接入速查) 开始，无需执行下文的服务器启动步骤。
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
@@ -45,7 +45,7 @@ set +a
 python -m app.mcp.check
 ```
 
-检查会完成真实 HTTP 握手、工具发现和 `get_capabilities`，不会启动模型或创建项目。
+脚本完成真实 HTTP 握手和工具发现，调用 `get_capabilities`、`query_catalog` 读取权限和模板首页。有创建项目权限时还会调用 `get_upload_info({"kind":"project"})` 核对上传参数。全程只读。
 其他 Harness 填写 URL `http://127.0.0.1:8003/mcp/`，并通过它支持的密钥配置方式发送
 `Authorization: Bearer <客户端令牌>`。环境变量是否自动展开取决于客户端，不能把
 `${GAME_AGENT_MCP_TOKEN}` 当作所有客户端都支持的配置语法。
@@ -81,7 +81,7 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 保存返回的 `id`，用 `get_image_job({"job_id":"<id>"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
 
-省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先通过 `get_reference_upload_info` 上传，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
+省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先通过 `get_upload_info({"kind":"reference"})` 返回的地址上传，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
 
 **改游戏美术**：仍用独立任务或完整流程；从 `get_run_events` 看到 `image_generated` 后，就能用 `list_artifacts` 获取带认证的图片预览，不必等整个运行结束。预览是当时生成字节的快照，不代表工程已验收，也不代替最终 ZIP 或阶段报告。
 
@@ -93,7 +93,7 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 - `GET /api/health` 只检查后端是否存活；即使未挂载 MCP，也可返回 `{"status":"ok"}`。
 - 「检测连通性」并行做两件事：对外入口的匿名 POST 应返回 `401` 和 `WWW-Authenticate: Bearer`；进程内客户端应能协商协议并列出工具。自检不使用外部客户端令牌，不创建项目或调用模型。
-- 「客户端握手」显示最近一次通过 Bearer 认证的成功协商（新版 `server/discover`，旧版 `initialize`）及时间。验证实际接入时，用客户端自己的令牌通过对外地址完成协商，再调用 `tools/list`；上文的 `app.mcp.check` 还会调用只读的 `get_capabilities`。
+- 「客户端握手」显示最近一次通过 Bearer 认证的成功协商（新版 `server/discover`，旧版 `initialize`）及时间。验证实际接入时，可用客户端自己的令牌运行 `app.mcp.check`，通过对外地址确认握手、工具目录、当前权限、模板读取及有创建权限时的工程上传方式。
 
 「已上传游戏」汇总 MCP 工程上传和参考资料上传中可识别的游戏，包含监控启用前的历史收据。游戏按标题归并，文件包按内容去重。展开游戏可查看各次上传的文件名、来源、客户端、大小和时间。
 
@@ -191,16 +191,14 @@ location / {
 
 ## 工具与调用流程
 
-工具 Schema 以连接时的 `tools/list` 为准。下表区分全流程和兼容的手动阶段操作；
-远程调用复用网页的执行器、DeepAgents 图和持久检查点，用户可以在网页查看同一个项目。
+服务版本 2.0.0 在同一 `/mcp/` 地址提供 26 个工具，参数以 `tools/list` 返回为准。已有客户端可重连并按六项对照更新自动化。远程调用复用网页的执行器、DeepAgents 图和持久检查点。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 | 工具 | 用途与关键参数 |
 | --- | --- |
 | `get_capabilities` | 查询阶段、品类、框架、模型来源及当前令牌权限；可传 `model_provider`、`model_id` 检查选定来源 |
-| `list_templates` / `get_template` | 分页列出模板；按 `template_id` 读取完整需求、模型设置和四阶段计划 |
-| `list_references` | 按 `query` 检索服务器参考资料，返回可用于项目的引用路径 |
-| `get_reference_upload_info` | 取得当前客户端的二进制上传地址、方法和大小等限制 |
-| `list_skills` | 分页获取 Skill 路径、摘要和哈希 |
+| `query_catalog` | `kind` 取 `templates`、`skills` 或 `references` 查相应目录，可传 `query`、`offset`、`limit`。读取完整模板时传 `kind="templates"` 和 `id`。 |
+| `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
+| `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制 |
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
 | `create_project` | 保存需求、`references`、模型设置和可选 `production_plan`，创建独立工作区；要求创建权限和 `request_id` |
@@ -214,23 +212,22 @@ location / {
 | `start_standalone_task` | 用用户原话提交独立任务，服务端按交付目标选择阶段和 Skill，在当前工程副本上执行 |
 | `start_stage` | 提交一个阶段。默认按生产顺序，`execution_mode="standalone"` 可直接在副本中运行专项任务 |
 | `confirm_stage` | 手动阶段验收；要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note` |
-| `cancel_run` / `resume_run` | 兼容手动运行的取消与检查点恢复；恢复要求 `request_id` |
+| `cancel_run` / `resume_run` | 取消指定运行或从检查点恢复独立、手动阶段。恢复要求 `request_id`，取消流水线当前的活动运行会联动整条流水线。 |
 | `publish_project` | 发布通过验收的构建；要求 `project_id`、`slug`、`request_id` |
 | `apply_unity_web_replacements` | 将备妥的 Unity 原生贴图和网页文件写入清单指定的隔离项目，返回技术验收与回滚包 |
 
 ### 1. 准备模板、资料与模型设置
 
-先只读调用 `get_capabilities`、`list_templates`、`list_references`、`list_skills`。
-全流程推荐 `get_template({"template_id":"web-game"})`；保留原游戏表现的 LUDO 改造
-可选 `ludo-classic`，仍需先用实际模板列表核对 ID，并确认原游戏参考包在服务器存在。
+按需调用 `get_capabilities` 查看当前权限，`query_catalog({"kind":"templates"})` 查看可用模板。通用 H5 的完整需求及四阶段计划可用 `query_catalog({"kind":"templates","id":"web-game"})` 读取。要保留原游戏表现可选模板 `ludo-classic`，并用 `query_catalog({"kind":"references","query":"LUDO"})` 核对可用参考包。
+
+支持 MCP Resources 的客户端可从 `game://catalog/templates` 和 `game://catalog/skills` 读取模板、Skill 的目录首页，或用 `game://catalog/templates/{template_id}` 读取一个完整模板。列表返回 `has_more=true` 时，用 `query_catalog` 和 `next_offset` 翻页。所有目录操作也都可以直接调用工具完成。
 
 从模板中只取 `name`、`brief`、`genre_id`、`framework_id`、`knowledge_paths`、
 `references`、`model_provider`、`model_id`、`production_plan`，补充用户需求和新的
 `request_id` 后调用 `create_project`。不要将模板顶层的 `id`、`schema_version`、
 `description` 当作创建参数。`production_plan.template_id` 可以保留，顶层没有
 “传一个 template_id 自动合并模板”的快捷参数；重试应使用之前保存的完整提交内容。
-`get_project.production_plan` 是配置摘要，不回传完整阶段提示词；完整输入应从
-`get_template` 或调用方保存的原始创建参数取得。
+`get_project.production_plan` 提供配置摘要。需要完整阶段提示词时，从 `query_catalog` 读取模板详情，或使用调用方保存的原始创建参数。
 
 `brief` 既兼容文本，也接受对象。对象使用 `name`、`genre`、`platform`、`engine`、
 `audience`、`cycle`、`idea`、`scope` 字段。统一美术需求写进
@@ -241,9 +238,9 @@ location / {
 
 | 输入 | 内容与取得方式 |
 | --- | --- |
-| `references` | 参考游戏、图片、说明或素材包的服务器引用路径；从 `list_references` 或上传结果取得 |
+| `references` | 参考游戏、图片、说明或素材包的服务器引用路径，由 `query_catalog({"kind":"references"})` 或上传结果返回 |
 | `knowledge_paths` | 服务器公开知识库中的有效路径；可保留模板提供的值，不能传 Mac 绝对路径 |
-| `production_plan.stages.<阶段>.skill_paths` | `list_skills` 返回的真实 Skill 路径；`auto` 模式为补充，`manual` 模式只采用显式列表 |
+| `production_plan.stages.<阶段>.skill_paths` | `query_catalog({"kind":"skills"})` 返回的服务器 Skill 路径。`auto` 模式为补充，`manual` 模式只采用显式列表。 |
 | `model_provider` / `model_id` | 本任务模型来源与模型 ID，与 MCP 令牌分开管理 |
 
 创建项目默认使用用户在 `backend/.env` 配置的模型，也可显式传入
@@ -253,7 +250,7 @@ location / {
 
 ### 2. 上传调用方本地文件
 
-调用方的 `/Users/...`、`/home/...` 或 `C:\Users\...` 路径对服务器不可见。先调用 `get_reference_upload_info`，然后用
+调用方的 `/Users/...`、`/home/...` 或 `C:\Users\...` 路径对服务器不可见。先调用 `get_upload_info({"kind":"reference"})`，然后用
 相同 Bearer 令牌向返回的 HTTPS 上传地址发送普通 HTTP POST；这是配套的文件传输接口，
 无需把二进制或 Base64 塞进模型上下文。
 
@@ -267,10 +264,10 @@ Content-Type: application/octet-stream
 
 上传需创建项目权限（`can_create_projects:true`）。上传成功后，将结果中的 `reference_path` 添加到 `create_project.references`。
 保存原文件、上传标识和结果；网络中断重试使用同一个标识、文件名与原始字节。
-多个文件分别上传并分别记录引用。文件大小、类型等限制以 `get_reference_upload_info`
+多个文件分别上传并分别记录引用。文件大小、类型等限制以 `get_upload_info({"kind":"reference"})`
 返回值为准。目前单文件总上限 64 MiB，UTF-8 文本上限 2 MiB，图片上限 10 MiB，
 每个客户端已提交的参考资料累计上限为 10 GiB，支持 ZIP、指定文本后缀和 PNG/JPEG/WebP/GIF。
-工程 ZIP 单独累计，每个客户端同样有 10 GiB。两个上传信息接口均通过 `max_client_bytes` 返回各自的累计上限。
+工程 ZIP 单独累计，每个客户端同样有 10 GiB。`get_upload_info` 根据所传的 `kind` 通过 `max_client_bytes` 返回该类额度。
 ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受任意二进制后缀。
 上传完成不代表其中所有文件都会进入模型上下文。
 引用文件不会自动变成 Skill，上传压缩包也不会立即执行其中的程序。

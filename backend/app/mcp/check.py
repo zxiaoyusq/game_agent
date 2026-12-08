@@ -1,4 +1,4 @@
-"""使用真实 HTTP MCP 客户端检查接入；仅查询能力，不创建项目或调用模型。"""
+"""使用真实 HTTP MCP 客户端只读验证能力、目录和已授权的上传入口。"""
 
 import asyncio
 import os
@@ -10,7 +10,7 @@ from app.direct_network import configure_direct_network
 
 
 async def check() -> None:
-    """从环境读取凭据，完成握手、工具发现和一次经过认证的工具调用。"""
+    """实际读取模板和上传方法，使自检也能发现客户端仍连到旧服务。"""
     url = os.environ.get("GAME_AGENT_MCP_URL", "")
     token = os.environ.get("GAME_AGENT_MCP_TOKEN", "")
     if not url or not token:
@@ -21,10 +21,18 @@ async def check() -> None:
         url, headers={"Authorization": f"Bearer {token}"},
         httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(**kwargs),
     )
-    async with Client(transport) as client:
+    async with Client(transport, timeout=120) as client:
         tools = await client.list_tools()
+        names = {tool.name for tool in tools}
+        missing = {"query_catalog", "get_upload_info"} - names
+        if missing:
+            raise SystemExit("当前服务缺少新版目录工具，请核对地址并重新连接：" + "、".join(sorted(missing)))
         result = await client.call_tool("get_capabilities", {})
+        page = (await client.call_tool("query_catalog", {"kind": "templates", "limit": 1})).data
+        if result.data["can_create_projects"]:
+            await client.call_tool("get_upload_info", {"kind": "project"})
     print(f"MCP 连接正常，可发现 {len(tools)} 个工具。")
+    print(f"模板目录可读，共 {page['total']} 个模板。")
     print(f"可访问项目：{result.data['project_ids']}")
     print(f"可创建项目：{'是' if result.data['can_create_projects'] else '否'}")
 

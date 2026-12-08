@@ -1,0 +1,250 @@
+{
+ "pageShapes": {
+  "index.html": {
+   "oneConnectDailyChallenge": "MISSING",
+   "oneConnectWeeklyRace": "MISSING",
+   "oneConnectHomeFeatureEntries": "MISSING",
+   "oneConnectDaily": "present",
+   "oneConnectRoundSave": "present",
+   "oneConnectLevelCycle": "present"
+  },
+  "game.html": {
+   "oneConnectDailyChallenge": "present",
+   "oneConnectWeeklyRace": "present",
+   "oneConnectHomeFeatureEntries": "present",
+   "oneConnectDaily": "present",
+   "oneConnectRoundSave": "present",
+   "oneConnectLevelCycle": "present"
+  }
+ },
+ "shapesAtMenu": {
+  "oneConnectLevelCycle": [
+   "entry",
+   "movement"
+  ],
+  "oneConnectLevels": [
+   "levels",
+   "fallbackAutoShuffle"
+  ],
+  "oneConnectProgress": [
+   "get",
+   "install",
+   "recordCleared"
+  ],
+  "oneConnectRoundSave": [
+   "install",
+   "restore",
+   "capture",
+   "clear",
+   "checkpointRewardCounter",
+   "canRevive",
+   "prepareRevive"
+  ],
+  "oneConnectDaily": [
+   "install",
+   "state",
+   "claim",
+   "recordWin",
+   "spend",
+   "creditVerifiedBonus",
+   "creditWinBonus",
+   "collectTheme",
+   "creditOnlineGift",
+   "onlineGiftDay",
+   "creditOnlineChallenge",
+   "hasOnlineChallenge",
+   "creditRaceMilestone",
+   "hasRaceMilestone"
+  ],
+  "oneConnectDailyChallenge": [
+   "available",
+   "open",
+   "close",
+   "state",
+   "label",
+   "visible"
+  ],
+  "oneConnectWeeklyRace": [
+   "available",
+   "open",
+   "close",
+   "state",
+   "visible"
+  ],
+  "oneConnectHammer": [
+   "install",
+   "use",
+   "credit",
+   "rewardPersisted",
+   "rewardRevision",
+   "retryRewardSave",
+   "state"
+  ],
+  "oneConnectToolReward": "MISSING",
+  "oneConnectHomeFeatureEntries": [
+   "install",
+   "uninstall",
+   "state",
+   "toast",
+   "notify",
+   "_copy",
+   "_langs"
+  ]
+ },
+ "inGame": {
+  "globals": [
+   {
+    "n": "TYPES_COUNT",
+    "t": "number",
+    "v": 20
+   },
+   {
+    "n": "BOARD_OFFSET_X",
+    "t": "number",
+    "v": 317.5
+   },
+   {
+    "n": "BOARD_OFFSET_Y",
+    "t": "number",
+    "v": 102.5
+   },
+   {
+    "n": "ROWS_COUNT",
+    "t": "number",
+    "v": 8
+   },
+   {
+    "n": "COLUMNS_COUNT",
+    "t": "number",
+    "v": 8
+   },
+   {
+    "n": "ITEM_SIZE",
+    "t": "number",
+    "v": 75
+   },
+   {
+    "n": "ITEM_SPACING",
+    "t": "number",
+    "v": 5
+   },
+   {
+    "n": "isGameRunning",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "isDraw",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "tmpScore",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "pause",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "tip",
+    "t": "number",
+    "v": 3
+   },
+   {
+    "n": "shuffle",
+    "t": "number",
+    "v": 5
+   },
+   {
+    "n": "timerInit",
+    "t": "number",
+    "v": 180
+   },
+   {
+    "n": "timer",
+    "t": "number",
+    "v": 196
+   },
+   {
+    "n": "sound",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "level",
+    "t": "number",
+    "v": 8
+   },
+   {
+    "n": "score",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "best",
+    "t": "number",
+    "v": 0
+   },
+   {
+    "n": "theme",
+    "t": "number",
+    "v": 2
+   },
+   {
+    "n": "liveScore",
+    "t": "number",
+    "v": 0
+   }
+  ],
+  "shapes": {
+   "oneConnectLevelCycle": [
+    "entry",
+    "movement"
+   ],
+   "oneConnectProgress": [
+    "get",
+    "install",
+    "recordCleared"
+   ],
+   "oneConnectRoundSave": [
+    "install",
+    "restore",
+    "capture",
+    "clear",
+    "checkpointRewardCounter",
+    "canRevive",
+    "prepareRevive"
+   ],
+   "oneConnectDaily": [
+    "install",
+    "state",
+    "claim",
+    "recordWin",
+    "spend",
+    "creditVerifiedBonus",
+    "creditWinBonus",
+    "collectTheme",
+    "creditOnlineGift",
+    "onlineGiftDay",
+    "creditOnlineChallenge",
+    "hasOnlineChallenge",
+    "creditRaceMilestone",
+    "hasRaceMilestone"
+   ],
+   "oneConnectHammer": [
+    "install",
+    "use",
+    "credit",
+    "rewardPersisted",
+    "rewardRevision",
+    "retryRewardSave",
+    "state"
+   ],
+   "oneConnectToolReward": "MISSING"
+  },
+  "layout": "game"
+ }
+}

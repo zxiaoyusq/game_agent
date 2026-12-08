@@ -1,0 +1,37 @@
+{
+ "root": "C:\\Users\\nenghong.zhao\\.codex\\worktrees\\oneconnect-v232-challenge-runtime\\AIlab\\OneConnectRe\\analysis\\v232_online_candidate\\game",
+ "cases": [
+  {
+   "name": "menu→game by native Play click",
+   "layoutAfter": "game",
+   "board": {
+    "layout": "game",
+    "arrInfo": {
+     "cols": 9,
+     "occupied": 81,
+     "sample": {
+      "col": 1,
+      "row": 1,
+      "v": 0
+     }
+    },
+    "counts": {
+     "t5": 32,
+     "t26": 2,
+     "t38": 1,
+     "t18": 0,
+     "t24": 3,
+     "t25": 5,
+     "t36": 2
+    },
+    "domChallenge": false,
+    "domGridCells": 0,
+    "challengeMode": false,
+    "levels": 292
+   },
+   "errors": [],
+   "sidCounts": {},
+   "sidFirstOrder": []
+  }
+ ]
+}

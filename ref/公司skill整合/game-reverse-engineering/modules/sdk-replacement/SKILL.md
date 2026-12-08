@@ -2,8 +2,8 @@
 name: sdk-replacement
 description: Use when 用户要替换或切断游戏联网与 SDK、接入替代 SDK，或调整现成游戏的 AHA/H5 IAA 广告策略（激励补给、续关、Banner、首次插屏/积分频控、预加载、无回调、跨期及重复领奖、行为埋点）；按任务选择实际专项，非 SDK 替换任务不进入完整替换流程。
 metadata:
-  version: "1.4.0"
-  updated: "2026-11-26"
+  version: "1.6.0"
+  updated: "2026-12-03"
 ---
 
 # 完全替换 SDK 一条龙工作流

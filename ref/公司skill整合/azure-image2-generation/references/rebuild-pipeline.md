@@ -238,7 +238,7 @@ def probe(path, payload=None, timeout=150):
         return r.status, round(time.time() - t, 1), len(r.read())
 print(probe("/models", timeout=60))
 print(probe("/images/generations",
-            {"model": "gpt-image-2.5-flare", "prompt": "a red apple",
+            {"model": "gpt-image-2.6-flare", "prompt": "a red apple",
              "size": "1024x1024", "n": 1}, timeout=150))
 ```
 

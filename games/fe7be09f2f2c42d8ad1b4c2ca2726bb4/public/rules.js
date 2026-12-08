@@ -1,0 +1,15 @@
+export const shapes={I:['....','IIII','....','....'],T:['.T.','TTT','...'],O:['OO','OO'],L:['..L','LLL','...'],J:['J..','JJJ','...'],S:['.SS','SS.','...'],Z:['ZZ.','.ZZ','...']},ids=Object.keys(shapes),row=()=>Array(10).fill('');
+export function cells(p){let m=shapes[p.id],n=m.length,out=[];m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.')return;let a=x,b=y;for(let i=0;i<p.r;i++)[a,b]=[n-1-b,a];out.push([p.x+a,p.y+b])}));return out}
+export const valid=(s,p)=>cells(p).every(([x,y])=>x>=0&&x<10&&y>=-2&&y<20&&!s.board[y+2][x]);
+function spawn(id){return {id,x:Math.floor((10-shapes[id].length)/2),y:0,r:0}}
+// 队列只保留当前袋余量；随机源状态随存档保存。
+function fill(s){if(s.q.length)return;let a=[...ids];for(let i=6;i>0;i--){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;let j=Math.floor(s.seed/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}s.q=a}
+function next(s){fill(s);s.p=spawn(s.q.shift());fill(s);s.g=0;s.lock=0}
+export function fresh(seed,training=false){let s={board:Array.from({length:22},row),seed:seed>>>0,q:[],p:null,g:0,lock:0,score:0,lines:0,over:false};next(s);if(training){s.board[21]=['S','S','J','','','','','L','Z','Z'];s.p=spawn('I')}return s}
+export const level=s=>1+Math.floor(s.lines/10),interval=s=>Math.max(120,800-70*(level(s)-1));export function move(s,dx,dy){if(s.over)return false;let p={...s.p,x:s.p.x+dx,y:s.p.y+dy};if(!valid(s,p))return false;s.p=p;return true}
+export function rotate(s){if(s.over||s.p.id==='O')return false;for(let [dx,dy] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]]){let p={...s.p,r:(s.p.r+1)%4,x:s.p.x+dx,y:s.p.y+dy};if(valid(s,p)){s.p=p;return true}}return false}
+export function landing(s){let p={...s.p};while(valid(s,{...p,y:p.y+1}))p.y++;return p}
+// 锁定和消行同步提交一次，动画仅读取返回的快照。
+export function settle(s,hard=false){if(s.over)return null;if(hard)s.p=landing(s);let marks=cells(s.p),rows=[];for(let [x,y] of marks)s.board[y+2][x]=s.p.id;let before=level(s);s.board=s.board.filter((r,i)=>{if(r.every(Boolean)){rows.push(i-2);return false}return true});while(s.board.length<22)s.board.unshift(row());s.score+=[0,100,300,500,800][rows.length]*before;s.lines+=rows.length;next(s);s.over=s.board.slice(0,2).some(r=>r.some(Boolean))||!valid(s,s.p);return {marks,rows,hard}}
+export function tick(s,dt,soft=false){if(s.over)return;let step=soft?50:interval(s);while(dt>0){let d=Math.min(dt,step-Math.min(s.g,step));if(!valid(s,{...s.p,y:s.p.y+1})){s.lock+=d;if(s.lock>=400)return settle(s)}s.g+=d;dt-=d;if(s.g>=step){s.g=0;move(s,0,1)}}}
+export function sane(s){let nat=v=>Number.isSafeInteger(v)&&v>=0;try{return s.over===false&&nat(s.seed)&&s.seed<=4294967295&&nat(s.lines)&&nat(s.score)&&s.score%100===0&&s.board.length===22&&s.board.every((r,i)=>Array.isArray(r)&&r.length===10&&r.every(v=>v===''||ids.includes(v))&&!r.every(Boolean)&&(i>1||!r.some(Boolean)))&&s.q.length>=1&&s.q.length<=7&&new Set(s.q).size===s.q.length&&s.q.every(v=>ids.includes(v))&&ids.includes(s.p.id)&&[s.p.x,s.p.y,s.p.r].every(Number.isInteger)&&s.p.r>=0&&s.p.r<4&&valid(s,s.p)&&Number.isFinite(s.g)&&s.g>=0&&s.g<interval(s)&&Number.isFinite(s.lock)&&s.lock>=0&&s.lock<400}catch{return false}}

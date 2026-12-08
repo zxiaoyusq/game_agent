@@ -1,0 +1,1 @@
+let r=await fetch('https://api.github.com/repos/cocos2d/cocos2d-html5/contents/moduleConfig.json?ref=4e9596e72a389b8f0502fffbd4cd75d397bdeb2c');let m=JSON.parse(Buffer.from((await r.json()).content,'base64'));console.log(Object.keys(m.module));console.log(Object.entries(m.module).filter(([k,v])=>v.some(p=>p.includes('DrawNode'))));

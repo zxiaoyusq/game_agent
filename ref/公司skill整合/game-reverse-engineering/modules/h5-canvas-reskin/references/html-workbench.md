@@ -34,6 +34,8 @@ python <module>/scripts/render_workbench.py import --state <project>/review/resk
 
 ## 3. 状态约定
 
+用户无运营数据系统时，功能轨直接在约束记录本轮不做埋点/A/B，在平台事实写实际广告能力；实施卡的验收写自然完整一局、免费继续、广告资格/退出/到账和恢复操作。录屏、截图、构建和存档差分是可用的本地证据，真实宿主不能测则单列原因。不改 schema，也不为了填写进度新增分析服务。
+
 脚本 `new_state()` 是唯一初始模板；不要另复制一份易漂移的初始 JSON。`reskin-state.json` 主要字段：
 
 | 字段 | 内容 |

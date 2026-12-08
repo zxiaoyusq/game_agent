@@ -1,0 +1,17 @@
+{
+  "mode": "procedural",
+  "assets": [
+    {
+      "path": "public/assets/substation-plates.js",
+      "sha256": "92d4254ad5bdaba5cc5a19a3197ce7c0886fa96c00090ca9944905a71ad6ec33",
+      "usage": "游戏表现层的几何真源：七色模块、活动与固定表面、分段落点、棋盘、堆顶刻度、馈线徽记及动效参数。",
+      "source": "按本工程 workflow/prototype.md 原创编写的无外部依赖矢量指令母版。"
+    },
+    {
+      "path": "workflow/art-preview.html",
+      "sha256": "b57baf577a535a35240f3222dba9bd739acbd3303d19cec7dd905446858f9d3c",
+      "usage": "美术对照用静态样板；引用同一母版展示局面、空盘、高负载、灰度及模块表面，不进入发布包。",
+      "source": "本轮原创排版与手工布局样例，非引擎截图。"
+    }
+  ]
+}

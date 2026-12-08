@@ -1,0 +1,13 @@
+const {chromium}=require('C:/Users/nenghong.zhao/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const assert=require('node:assert/strict'),path=require('node:path');
+// Real DOM/browser with a deterministic menu and adapter fixture; no ads sent.
+(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
+const page=await browser.newPage({viewport:{width:390,height:844}});await page.route('http://127.0.0.1:54321/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body><canvas width="390" height="844"></canvas></body></html>'}));await page.goto('http://127.0.0.1:54321/');
+await page.evaluate(()=>{const day=Math.floor(Date.now()/864e5);localStorage.setItem('oneconnect.daily.v1',JSON.stringify({v:1,day,tokens:999,daily:true,challenge:false,bonus:false,levels:[]}));window.cr_getC2Runtime=()=>({running_layout:{name:'menu'},canvas:document.querySelector('canvas'),types:{}});window.oneConnectProgress={get:()=>6};window.requests=0;window.oneConnectCombiSdkAdapter={rewardAvailable:()=>true,requestReward(cb){requests++;window.reply=cb;return true;}};});
+for(const file of ['daily-wallet.js','daily-panel.js'])await page.addScriptTag({path:path.resolve('analysis/v232_online_candidate/game',file)});
+await page.evaluate(()=>{window.oneConnectHomeFeatureEntries={anchor:()=>({size:66,cx:195,cy:390})};oneConnectDaily.install();oneConnectDailyPanel.install();document.getElementById('oc-daily-entry').click();});
+const bonus=page.locator('[data-action="ad-bonus"]');await bonus.waitFor({state:'visible'});assert.equal(await bonus.isDisabled(),true);await bonus.evaluate(el=>el.onclick());assert.equal(await page.evaluate(()=>requests),0);
+await page.evaluate(()=>{oneConnectDaily.spend();window.dispatchEvent(new Event('resize'));});assert.equal(await bonus.isDisabled(),false);await bonus.click();assert.equal(await page.evaluate(()=>requests),1);assert.equal(await bonus.isDisabled(),true);await page.evaluate(()=>reply(false));assert.equal(await bonus.isDisabled(),false);assert.equal(await page.evaluate(()=>oneConnectDaily.state().tokens),998);
+await bonus.click();await page.evaluate(()=>{reply(true);reply(true);});assert.equal(await page.evaluate(()=>oneConnectDaily.state().tokens),999);assert.equal(await page.evaluate(()=>oneConnectDaily.state().bonus),true);assert.equal(await bonus.isHidden(),true);assert.equal(await page.locator('#oc-daily-received').isVisible(),true);assert.equal(await page.evaluate(()=>requests),2);
+console.log('Legacy daily +1 source browser: 999 capacity blocks SDK; at 998 cancel/retry/success and duplicate callback pass');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

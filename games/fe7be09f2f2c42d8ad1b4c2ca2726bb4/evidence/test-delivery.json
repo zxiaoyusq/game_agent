@@ -1,0 +1,19 @@
+{
+  "archives": {
+    "source": "117528a1689b036cff29785990acb230c6a3178689ddaaf626ea10333580e384",
+    "play": "1efba82cf382c08a0abd3d7829c1ed12660f8513ae40e82574d9c79ac8d68fb2"
+  },
+  "fingerprint": "1c73c2b038a732c14b1f2db5d1c0294ee041ea198585af9d0318c3313d002f09",
+  "files": {
+    "app.js": "6dd2c019f5e04e5564b839e5ba0d65b0dca7c5643da0aa72cf915f66defe3956",
+    "assets/substation-plates.js": "92d4254ad5bdaba5cc5a19a3197ce7c0886fa96c00090ca9944905a71ad6ec33",
+    "cocos.js": "80201cf655a554c33e1836e8cac3dc573ab2180846db6682e83949c9ac81ae9c",
+    "index.html": "d5e83c2725e8fc70b22ea02d3cbaa1d9becb22d05b9edbf72d247a0567bf3f87",
+    "input.js": "486a9a2aaa13205ecebafed50df7c1da7d789260e58fc71b4f5ed56560c289bd",
+    "rules.js": "71e6c7b6958fa1b214a22a632483dc03f8422a00aa79effd30021eadb15a5d99",
+    "storage.js": "03ae1a05e7acdaae6cbcad56ce2fa2758873db00fd0203c504b8af6fe779379e",
+    "style.css": "13a63ffaaf638ac151c7ce903b52981238ecdddc64a21ff753c8b4856c5dfd26",
+    "view.js": "2793fd1b834bbf9df1436e0650d4f4da1c6a7d5c64c2eb231f635872a997becc"
+  },
+  "build": "离线构建完成 1182138 字节 80201cf655a554c33e1836e8cac3dc573ab2180846db6682e83949c9ac81ae9c\n"
+}

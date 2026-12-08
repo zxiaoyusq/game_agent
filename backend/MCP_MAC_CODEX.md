@@ -16,15 +16,31 @@
    ```
 
    若终端已注入本人的 `GAME_AGENT_MCP_TOKEN`，从该终端启动 `codex`。若凭据在 `./env` 目录，且已装 `python-dotenv` 的 CLI，可用 `dotenv -f "./env/<本人获发的文件>" run -- codex` 启动；若 `./env` 本身是凭据文件，直接用它作 `-f` 参数。不必改名，不执行文件内容，也不要把令牌放进命令、日志或聊天。桌面端和其他客户端见[各客户端配置](#各客户端配置)。
-3. **刷新工具，只做只读验收。** 在客户端重连原 `game_agent` 并刷新工具列表；必要时从已注入变量的环境新开会话。Codex CLI 会话内用 `/mcp` 查看当前工具，不需要重启后端。告诉 Agent：「只调用 `game_agent` 的 `get_capabilities`，参数 `{}`，返回当前身份的权限就停。」拿到能力和权限才算该客户端接通；此次检查不建项目、不生成图片，不触发服务端模型或生图计费。
+3. **刷新工具并做只读验证。** 在客户端重连原 `game_agent` 并刷新工具列表，必要时从已加载令牌的环境新开会话。Codex CLI 会话内可用 `/mcp` 查看。可以直接告诉 Agent：「刷新游戏工厂 MCP 的工具，调用 `get_capabilities` 查看当前权限，再用 `query_catalog` 传 `{"kind":"templates","limit":1}`，告诉我读到的模板 ID。」这两项检查均可用现有连接完成，无需付费推理。
 
 接通后，按实际交付选择工具，不用下面的任务测试连接：
 
 | 同事要什么 | 用哪个工具 |
 | --- | --- |
 | [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份下载。 |
-| 给现有项目换皮，先看图 | 新任务用 `start_standalone_task` 提交换皮要求；已有运行就复用 `run_id`。`get_run_events` 出现 `image_generated` 后，用 `list_artifacts` 下载预览，不代表工程已回写或验收。 |
+| “这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。已有运行凭 `run_id` 继续查询。出现 `image_generated` 事件后，`list_artifacts` 可领取预览。 |
 | [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
+| [基于上传工程改玩法、测试并发布](PROJECT_IMPORT.md#mcp-接入与完整调用顺序) | 用 `get_upload_info({"kind":"project"})` 取得工程上传地址，上传后用 `inspect_project_import` 检查。按需求创建项目、设置发布选项，调用 `start_pipeline`。 |
+
+## 已接入客户端怎样更新
+
+服务版本 2.0.0 沿用已配置的地址和令牌。重新连接并执行 `tools/list`，看到 `query_catalog` 和 `get_upload_info` 后即可按下表更新脚本、定时任务和保存的提示词。之前的项目、运行或单图作业仍用原 ID 查询。
+
+| 脚本中的旧调用 | 替换为 |
+| --- | --- |
+| `list_templates` | `query_catalog({"kind":"templates"})` |
+| `get_template({"template_id":"web-game"})` | `query_catalog({"kind":"templates","id":"web-game"})` |
+| `list_skills` | `query_catalog({"kind":"skills"})` |
+| `list_references` | `query_catalog({"kind":"references"})`，可继续传 `query` |
+| `get_reference_upload_info` | `get_upload_info({"kind":"reference"})`，上传后取 `reference_path` |
+| `get_project_upload_info` | `get_upload_info({"kind":"project"})`，上传后取 `upload_id`；查询已有回执可继续传 ZIP 的 `sha256` |
+
+三个目录都支持 `query` 筛选，分页的 `offset` 和 `limit` 可沿用。取模板详情时只传 `kind` 和 `id`。本表六个旧工具名已移除。脚本遇到“未知工具”时，按表替换名称与参数再调用。
 
 ## 给接收本说明的 Agent
 
@@ -232,14 +248,15 @@ async def main():
         raise ValueError("请检查凭据文件中的 MCP 地址与令牌")
     transport = StreamableHttpTransport(url + "/", headers={"Authorization": "Bearer " + token},
         httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(trust_env=False, **kwargs))
-    async with Client(transport) as client:
+    # 120 秒是客户端等待单次工具响应的时间，后台任务的运行时限由服务端管理。
+    async with Client(transport, timeout=120) as client:
         tools = await client.list_tools()
         capabilities = await client.call_tool("get_capabilities", {
             "model_provider": "api-key", "model_id": "gpt-6.1-sol"})
-        projects = await client.call_tool("list_projects", {})
+        templates = await client.call_tool("query_catalog", {"kind": "templates", "limit": 1})
         print(json.dumps({"工具数": len(tools),
                           "服务器API已配置": capabilities.data["model_runtime"]["configured"],
-                          "可见项目数": projects.data["total"]}, ensure_ascii=False))
+                          "可用模板数": templates.data["total"]}, ensure_ascii=False))
 
 if __name__ == "__main__":
     asyncio.run(main())
@@ -264,12 +281,12 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 通过目标 Agent 的 MCP 管理界面重新连接或重新加载配置，必要时开启新会话；
 不要强制终止用户其他任务。最小验收只需发现工具并调用 `get_capabilities`；项目和技能列表按需检查：
 
-1. 完成 MCP 初始化及 `tools/list`。检查 `get_capabilities`、`list_templates`、`get_template`、
-   `start_pipeline`、`get_run`、`get_pending_questions`、`answer_questions`、`get_reference_upload_info` 等工具。
+1. 完成 MCP 初始化及 `tools/list`。检查 `get_capabilities`、`query_catalog`、`get_upload_info`、
+   `start_standalone_task`、`start_pipeline`、`get_run`、`answer_questions` 等工具。
 2. 调用 `get_capabilities`，检查阶段、框架、项目权限和 `can_create_projects`；
    选择 `model_provider:"api-key"`、`model_id:"gpt-6.1-sol"` 只检查服务器配置，不发起付费推理。
 3. 需要核对可见项目时调用 `list_projects`。空列表也可以表示接入成功，不要为测试创建项目。
-4. 按需 `list_skills`；技能在服务器执行，不需要在调用方再安装一套。
+4. 按需调用 `query_catalog({"kind":"skills"})` 获取工厂可用的 Skill。
 
 工具名称可能带客户端自己的服务前缀，以实际发现的名称和 Schema 为准；不按固定工具数量判断成功。
 
@@ -295,11 +312,9 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | 工具 | 必填参数 | 用途 |
 | --- | --- | --- |
 | `get_capabilities` | 无 | 能力、模型来源、当前身份权限；可选 `model_provider`、`model_id` |
-| `list_templates` / `get_template` | 后者 `template_id` | 获取全流程模板列表／完整内容 |
-| `list_references` | 无 | 用可选 `query` 查询服务器参考资料，取得引用路径 |
-| `get_reference_upload_info` | 无 | 获得本机文件上传地址和限制 |
-| `get_project_upload_info` | 可选 `sha256` | 查询已有工程 ZIP 回执；正式工作台同时返回可用系统浏览器打开的 `browser_upload_url` |
-| `list_skills` | 无 | 获取远程 Skill 路径、摘要、版本哈希 |
+| `query_catalog` | `kind` | `templates` 查模板，加 `id` 读完整模板。用 `skills` 查 Skill 路径、摘要和哈希，用 `references` 查授权资料路径。 |
+| `get_upload_info` | `kind` | `project` 取工程 ZIP 上传地址，也可传 `sha256` 查已有回执。`reference` 取参考文件上传地址。正式工作台另提供 `browser_upload_url`。 |
+| `inspect_project_import` | `upload_id` | 检查已上传工程的根目录、引擎和可编辑范围，有多个候选时加 `project_root`。 |
 | `list_projects` / `get_project` | 后者 `project_id` | 授权项目，计划摘要、全流程状态与发布结果 |
 | `create_project` | `request_id`、`name` | 保存需求、引用、模型配置及可选完整 `production_plan` |
 | `start_pipeline` | `project_id`、`request_id` | 一次开始原型、美术、代码、测试四阶段 |
@@ -314,13 +329,16 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `preview_skill_selection` | `project_id`、`stage` | 只读预览建议技能和能力限制 |
 | `start_standalone_task` | `project_id`、`prompt`、`request_id` | 用户用自然语言交代一项工作，平台自动选择阶段和 Skill |
 | `start_stage` | `project_id`、`stage`、`request_id`，可选 `execution_mode` | 在工程副本中独立执行一个环节，或在正式流程中手动推进 |
+| `apply_unity_web_replacements` | `project_id`、`request_id`、`plan_reference` | 把交接清单指定的资源写回已授权的 Unity 验收项目。多个数据入口时再指定 `data_path`。 |
 | `confirm_stage` | `project_id`、`stage`、`run_id`、`request_id` | 确认当前手动阶段产物；可选 `note` |
-| `cancel_run` / `resume_run` | `run_id`；恢复还有 `request_id` | 兼容手动运行的取消／恢复 |
+| `cancel_run` / `resume_run` | `run_id`；恢复还有 `request_id` | 取消运行或恢复独立、手动阶段。取消流水线当前的活动运行会联动整条流水线。 |
 
 阶段固定为 `prototype`（原型定义）、`art`（美术资源）、`code`（代码与集成）、
 `test`（测试验收）。品类、框架、Skill 与模板从服务器查询，不能根据名字猜测可用值。
 列表通常使用 `offset`、`limit`，每页最多 50 项；以 `next_offset` 和 `has_more` 翻页。
 事件用 `next_cursor` 作为下一次 `after`；文本正文按字符分页，每次最多 16000 字。
+
+支持 MCP Resources 的客户端也可以读取 `game://catalog/templates` 和 `game://catalog/skills` 查看目录首页，通过 `game://catalog/templates/web-game` 读取该模板全文。返回 `has_more=true` 时用 `query_catalog` 翻页。仅支持 Tools 的客户端可用 `query_catalog` 完成相同操作。
 
 ## 用 API Key 模型完成一次完整制作
 
@@ -332,11 +350,10 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 
 ### 1. 读取模板并整理输入
 
-先调用 `list_templates`，然后按返回的真实 ID 调用 `get_template`。通用 H5 模板为
-`web-game`；要保留原游戏表现制作 LUDO 时可选择 `ludo-classic`，并核对其中参考资料真实可用。
+先调用 `query_catalog({"kind":"templates"})` 列出可选模板，再把选中的 ID 传给同一工具。通用 H5 模板可按下例读取。要保留原游戏表现制作 LUDO，可选 `ludo-classic` 并核对模板的参考资料。
 
 ```json
-{"template_id":"web-game"}
+{"kind":"templates","id":"web-game"}
 ```
 
 从返回模板复制以下字段作为 `create_project` 的参数基础：
@@ -383,25 +400,25 @@ model_provider, model_id, production_plan
 
 统一美术要求写在 `production_plan.art_requirements`，例如明确：保留哪些原棋盘、棋子、
 布局和动画，只替换哪些贴图，必须使用哪些参考素材。四阶段 `prompt` 沿用模板并按需求调整，
-保留构建、测试、交付和美术证据要求。需要额外美术 Skill 时先 `list_skills`，
+保留构建、测试、交付和美术证据要求。需要额外美术 Skill 时先调用 `query_catalog({"kind":"skills"})`，
 把真实路径加入 `production_plan.stages.art.skill_paths`；`skill_mode:auto` 表示在自动路由上补充。
 `manual` 只使用显式列表，空列表不会自动选技能。可以在启动前 `preview_skill_selection`。
 
 参考文件、知识与 Skill 的路径含义不同：
 
-- `references`：从 `list_references` 或上传结果取得的服务器资料引用。
+- `references` 填 `query_catalog({"kind":"references"})` 或上传结果返回的服务器资料引用。
 - `knowledge_paths`：服务器知识库路径；保留模板值或使用实际发现的路径。
-- `skill_paths`：`list_skills` 返回的技能入口；不能填调用方本机的 Skill 路径。
+- `skill_paths` 填 `query_catalog({"kind":"skills"})` 返回的服务器 Skill 路径。
 
 若文件仅在调用方电脑上，先上传再填写 `references`；`/Users/...`、`/home/...` 或 `C:\Users\...` 都只是本机路径，无法传递文件内容。
 
 ### 上传本机参考文件
 
-上传需 `can_create_projects:true`。先调用 `get_reference_upload_info`，检查地址、最大文件大小和允许类型。
+上传需 `can_create_projects:true`。先调用 `get_upload_info({"kind":"reference"})`，检查地址、最大文件大小和允许类型。
 向其返回的 `/mcp/references/upload` 发出携带相同 Bearer 的 HTTP POST：
 `filename` 与 `request_id` 放查询参数，正文是原始文件字节，不是 JSON 或 multipart。
 当前 ZIP 上限 64 MiB，UTF-8 文本 2 MiB，PNG/JPEG/WebP/GIF 图片 10 MiB，
-每个客户端的参考资料和工程 ZIP 分别有 10 GiB 累计额度。各上传信息接口的 `max_client_bytes` 给出该类额度，`max_bytes` 给出单文件上限。
+每个客户端的参考资料和工程 ZIP 分别有 10 GiB 累计额度。返回的 `max_client_bytes` 给出该类额度，`max_bytes` 给出该类单文件总上限。
 
 MCP 工具和本机上传脚本可能使用不同的网络出口。遇到 HTTPS 握手重置时，在同一台电脑打开[浏览器上传页](https://pagent.ahagamecenter.com/tools/game-upload/index.html)，选择文件用途并点击「只检查连接」。显示 Bearer 认证响应后，在页面输入已配置的 MCP Token、选择文件并上传。工程 ZIP 的回执含 `upload_id`，参考资料的回执含 `reference_path`。依据已有任务决定后续操作。使用相同文件重试时沿用原 `request_id`。
 
@@ -667,7 +684,7 @@ value.options         可选答案（可能为空）
    保留原站点路由，不用独立 MCP 域名的 `location / { return 404; }` 覆盖现有工作台。
    同域名使用也仍需控制现有 `/api/` 的访问权限。
 5. 为 `/mcp/references/upload` 单独配置 `client_max_body_size 64m` 和上传超时，外层与内层代理都要检查；
-   普通 MCP 请求的 `256k` 限制不能用于游戏参考包。上传大小以 `get_reference_upload_info`
+   普通 MCP 请求的 `256k` 限制不能用于游戏参考包。参考资料的上传大小以 `get_upload_info({"kind":"reference"})`
    为准，上传与下载路由都需要保留 Authorization。
 6. 通过实际 HTTPS 域名完成 MCP 初始化、工具发现和 `get_capabilities` 验证。
    在服务器本地测试成功，不等于从调用方环境已经可达。

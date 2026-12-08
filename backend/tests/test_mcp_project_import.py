@@ -26,25 +26,27 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
     client = test_mcp.MCPTests.client
     call = test_mcp.MCPTests.call
 
-    async def upload(self, token=None, filename='original.zip', content=None, **headers):
+    async def upload(self, token=None, filename='original.zip', content=None, url='/mcp/projects/upload', **headers):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url='http://testserver') as client:
-            return await client.post('/mcp/projects/upload', params={'filename': filename, 'request_id': 'original-upload'},
+            return await client.post(url, params={'filename': filename, 'request_id': 'original-upload'},
                 headers={'Authorization': f'Bearer {token or self.token}', 'Content-Type': 'application/octet-stream', **headers},
                 content=content if content is not None else archive_bytes())
 
     async def test_upload_discovery_import_and_same_request_retry(self):
-        response = await self.upload()
-        self.assertEqual(response.status_code, 200, response.text)
-        uploaded = response.json()
-        self.assertEqual((await self.upload()).json()['upload_id'], uploaded['upload_id'])
         async with self.client() as client:
-            info = await self.call(client, 'get_project_upload_info')
+            info = await self.call(client, 'get_upload_info', kind='project')
             self.assertEqual(info['max_client_bytes'], 10 * 1024**3)
             self.assertEqual(info['max_bytes'], 500_000_000)
             self.assertEqual(info['allowed_suffixes'], ['.zip'])
+            self.assertEqual(info['url'], 'http://127.0.0.1:8003/mcp/projects/upload')
+            self.assertEqual(info['receipt_field'], 'upload_id')
+            response = await self.upload(url=info['url'])
+            self.assertEqual(response.status_code, 200, response.text)
+            uploaded = response.json()
+            self.assertEqual((await self.upload(url=info['url'])).json()['upload_id'], uploaded['upload_id'])
             inspection = await self.call(client, 'inspect_project_import', upload_id=uploaded['upload_id'])
             self.assertEqual(inspection['project_root'], 'demo')
-            template = await self.call(client, 'get_template', template_id='existing-game-project')
+            template = await self.call(client, 'query_catalog', kind='templates', id='existing-game-project')
             args = dict(request_id='import-project', name='原工程修改', brief='基于上传工程来开发，保留结构并增加计分',
                         source_import={'upload_id': uploaded['upload_id'], 'project_root': 'demo'},
                         production_plan=template['production_plan'])
@@ -83,13 +85,13 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
         receipt = (await self.upload()).json()
         digest = receipt['sha256']
         async with self.client() as client:
-            found = await self.call(client, 'get_project_upload_info', sha256=digest.upper())
+            found = await self.call(client, 'get_upload_info', kind='project', sha256=digest.upper())
             self.assertEqual(found['matched_upload'], receipt)
-            missing = await self.call(client, 'get_project_upload_info', sha256='0' * 64)
+            missing = await self.call(client, 'get_upload_info', kind='project', sha256='0' * 64)
             self.assertIsNone(missing['matched_upload'])
         self.assertIsNone(project_imports.find_upload_by_digest(self.root, 'mcp:another', digest))
         async with self.client(self.restricted_token) as client:
-            denied = await client.call_tool('get_project_upload_info', {'sha256': digest}, raise_on_error=False)
+            denied = await client.call_tool('get_upload_info', {'kind': 'project', 'sha256': digest}, raise_on_error=False)
             self.assertTrue(denied.is_error)
 
     async def test_readonly_playtest_discovery_routing_and_scope(self):
@@ -184,7 +186,12 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(done['requires_confirmation'])
                 artifacts = await self.call(client, 'list_artifacts', run_id=run['id'])
                 archive = next(item for item in artifacts['items'] if item['path'] == 'releases/modified-project.zip')
-                with zipfile.ZipFile(engine.artifact_file(run['id'], archive['id'])) as game:
+                # 外部同事只能使用结果里的认证链接，按真实交接过程下载并核对压缩包。
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app)) as http:
+                    download = await http.get(archive['download_url'], headers={'Authorization': f'Bearer {self.token}'})
+                self.assertEqual(download.status_code, 200)
+                self.assertEqual(hashlib.sha256(download.content).hexdigest(), archive['sha256'])
+                with zipfile.ZipFile(io.BytesIO(download.content)) as game:
                     self.assertEqual(game.read('crop.png'), candidate)
                 self.assertEqual((self.root / parent['workspace'] / 'crop.png').read_bytes(), original)
                 updated = engine.load('projects', project['id'])
