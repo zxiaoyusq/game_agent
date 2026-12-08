@@ -456,7 +456,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status_code, 202, response.text)
                 restored = await self.wait_pipeline()
                 self.assertEqual(restored["pipeline"]["status"], "awaiting_input")
-                self.assertEqual(engine.load("runs", run_id)["interrupts"], questions)
+                # 旧页面重放首次取消必须得到冲突，恢复后的同一检查点继续保留原问题。
+                replay = await client.post(f"/api/workflow/runs/{run_id}/cancel")
+                self.assertEqual(replay.status_code, 409, replay.text)
+                self.assertIn("expected_attempt", replay.json()["detail"])
+                active = (await client.get(f"/api/workflow/runs/{run_id}")).json()
+                self.assertEqual((active["attempt"], active["status"], active["interrupts"]), (2, "awaiting_input", questions))
+                self.assertEqual(engine.load("projects", self.project["id"])["pipeline"]["status"], "awaiting_input")
                 self.assertFalse(restored.get("human_answers"))
                 answers = {item["id"]: item["value"]["options"][0] for item in questions}
                 response = await client.post(f"/api/workflow/runs/{run_id}/answers", json={"answers": answers})

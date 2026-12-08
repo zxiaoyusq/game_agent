@@ -529,8 +529,9 @@ async function pipelineAction(action) {
 async function controlGeneration({ action, runId }) {
   if (submitting.value || !project.value || !['stop', 'resume'].includes(action)) return
   const projectId = project.value.id
+  const stopRun = id => cancelWorkflowRun(id, runs.value.find(item => item.id === id)?.attempt)
   const request = runId
-    ? (action === 'stop' ? cancelWorkflowRun : resumeWorkflowRun)
+    ? (action === 'stop' ? stopRun : resumeWorkflowRun)
     : (action === 'stop' ? cancelWorkflowPipeline : resumeWorkflowPipeline)
   // 停止与继续复用真实任务接口；先使旧轮询失效，再等待后端确认，避免提前显示已停止。
   stopPolling()
@@ -669,7 +670,7 @@ async function cancelRun() {
   if (!run.value || submitting.value) return
   stopPolling()
   submitting.value = true; error.value = ''
-  try { await cancelWorkflowRun(run.value.id); await refreshProject(); toast('取消请求已提交，最终状态以服务端记录为准。') }
+  try { await cancelWorkflowRun(run.value.id, run.value.attempt); await refreshProject(); toast('取消请求已提交，最终状态以服务端记录为准。') }
   catch (cause) { error.value = `取消失败：${cause.message}`; pollTimer = setTimeout(() => refreshProject(), 4000) } finally { submitting.value = false }
 }
 async function resumeRun() {

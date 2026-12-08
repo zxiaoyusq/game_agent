@@ -53,9 +53,8 @@ python -m app.mcp.check
 MCP 能连通不代表模型已就绪。实际执行依赖所选来源下的服务器 API Key 或 Codex 登录、
 指定模型可用，以及项目工具环境；模型不可用时运行如实进入 `failed`，不切换身份。
 
-`api-key` 直接使用服务器 `backend/.env` 已配置的模型凭据，所有获准调用任务的客户端共用这份配置。
-调用方无需拥有、提供或在本机配置自己的模型 API Key；外部 Agent 不应向用户索要模型密钥。
-MCP Bearer Token 只用于连接本服务，与模型 API Key 分开。
+客户端连接时只需管理员分配的 **MCP Bearer Token**，用于识别调用方和校验项目权限。
+选择 `model_provider="api-key"` 时，工厂使用服务器 `backend/.env` 中的模型 API Key 调用模型。客户端无需配置个人模型密钥，也不要向用户索取或随工具参数发送模型 API Key。
 
 MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模型参数等同于
 `model_provider="api-key"`、`model_id="gpt-6.1-sol"`；选择其他模型时再显式传入参数。
@@ -191,12 +190,12 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 2.0.0 在同一 `/mcp/` 地址提供 26 个工具，参数以 `tools/list` 返回为准。已有客户端可重连并按六项对照更新自动化。远程调用复用网页的执行器、DeepAgents 图和持久检查点。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 2.0.1 在同一 `/mcp/` 地址提供 26 个工具，参数以 `tools/list` 返回为准。已接入 2.0.0 的客户端可用原地址和令牌重新连接、刷新工具。更早的客户端可按六项对照更新自动化。远程调用复用网页的执行器、DeepAgents 图和持久检查点。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 | 工具 | 用途与关键参数 |
 | --- | --- |
 | `get_capabilities` | 查询阶段、品类、框架、模型来源及当前令牌权限；可传 `model_provider`、`model_id` 检查选定来源 |
-| `query_catalog` | `kind` 取 `templates`、`skills` 或 `references` 查相应目录，可传 `query`、`offset`、`limit`。读取完整模板时传 `kind="templates"` 和 `id`。 |
+| `query_catalog` | `kind` 取 `templates`、`skills` 或 `references`，可按 `query` 搜索、分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。此时可沿用合法的分页参数（`offset ≥ 0`、`1 ≤ limit ≤ 50`），详情不分页。 |
 | `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制 |
@@ -211,8 +210,8 @@ location / {
 | `list_artifacts` / `read_artifact` | 查询产物、运行中的美术预览、文本或需要认证的下载链接 |
 | `start_standalone_task` | 用用户原话提交独立任务，服务端按交付目标选择阶段和 Skill，在当前工程副本上执行 |
 | `start_stage` | 提交一个阶段。默认按生产顺序，`execution_mode="standalone"` 可直接在副本中运行专项任务 |
-| `confirm_stage` | 手动阶段验收；要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note` |
-| `cancel_run` / `resume_run` | 取消指定运行或从检查点恢复独立、手动阶段。恢复要求 `request_id`，取消流水线当前的活动运行会联动整条流水线。 |
+| `confirm_stage` | 验收 `get_run.requires_confirmation=true` 的手动正式阶段，要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note`。 |
+| `cancel_run` / `resume_run` | 取消指定运行或从检查点恢复独立、手动阶段。取消可传 `request_id` 和 `expected_attempt`，恢复后的新取消必须指定当前轮次。恢复要求 `request_id`。取消流水线当前活动的运行会联动整条流水线。 |
 | `publish_project` | 发布通过验收的构建；要求 `project_id`、`slug`、`request_id` |
 | `apply_unity_web_replacements` | 将备妥的 Unity 原生贴图和网页文件写入清单指定的隔离项目，返回技术验收与回滚包 |
 
@@ -328,9 +327,9 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 | 状态 | 外部 Agent 的处理 |
 | --- | --- |
 | `queued` / `running` | 后台执行中，保存标识并继续轮询 |
-| `awaiting_input` | 停止空转轮询，读取待答问题，按已有授权回答或转给用户补充 |
-| `awaiting_confirmation` | 阶段产物待验收；全流程由调度器校验衔接，手动阶段调用 `confirm_stage` |
-| `completed` | 当前阶段已经确认；全流程是否完成以项目的 `pipeline.status` 为准 |
+| `awaiting_input` | 任何模式都要读取真实待答问题，按用户已给的信息回答或请用户补充，再用 `answer_questions` 提交。 |
+| `awaiting_confirmation` | 只有 `requires_confirmation=true` 的手动正式阶段需要人工验收并调用 `confirm_stage`。由 `start_pipeline` 启动的阶段由工厂自动验收，按 `poll_after_seconds` 回查 `get_project` 即可。 |
+| `completed` | 当前运行已完成。全流程是否结束以项目的 `pipeline.status` 为准。 |
 | `failed` / `interrupted` / `cancelled` | 查询错误、修复原因；需要继续时按归属恢复，不能当作验收通过 |
 
 待答问题位于 `get_run.interrupts`，每项有 `id` 和
@@ -357,8 +356,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 服务端将答案写入原 DeepAgents 检查点，通过 `Command(resume=...)` 继续同一个运行；
 全流程也继续自动衔接，不需要另调 `start_stage`、`resume_run` 或重新创建项目。
-浏览器和 MCP 使用同一份待答状态。`awaiting_confirmation` 是验收状态，
-不能用 `answer_questions` 当作“同意通过”来替代阶段确认。
+浏览器和 MCP 使用同一份待答状态。`get_capabilities` 返回 `requires_human_confirmation=false`，表示平台没有全局的逐阶段人工验收要求。各模式的验收规则见同一响应的 `stage_confirmation`。独立任务执行成功后直接读取产物。
 
 ### 5. 交付、发布、取消与恢复
 
@@ -446,14 +444,14 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 调用方要精确指定阶段、增减 Skill 时，仍可用 `start_stage` 并传 `execution_mode="standalone"`。
 
-未交给全流程管理的项目，仍可 `start_stage` → 轮询／回答问题 → 查看产物 →
-`confirm_stage` → 下一阶段。阶段固定为 `prototype`、`art`、`code`、`test`。
-`confirm_stage` 必须指向当前真正处于 `awaiting_confirmation` 的 `run_id`，
+手动推进正式阶段时，用默认模式调用 `start_stage`，轮询并回答实际问题。仅当 `get_run.requires_confirmation=true` 时，核对产物并调用 `confirm_stage`，再启动下一阶段。阶段固定为 `prototype`、`art`、`code`、`test`。
+`confirm_stage` 必须指向当前待验收的手动正式阶段 `run_id`，
 代表根据用户已有授权对这一份产物确认，不能替代测试证据。
 重跑上游会使下游确认失效。
 
-手动运行的取消和恢复用 `cancel_run`、`resume_run`；全流程管理中的阶段应操作整个流程，
-不能直接混用 `start_stage` / `resume_run` 来抢占同一工作区。
+取消独立或手动运行前，先读 `get_run.attempt`，作为 `expected_attempt`，并为这次取消生成 `request_id`。例如当前轮次为 2 时调用 `cancel_run({"run_id":"<运行ID>","expected_attempt":2,"request_id":"cancel-art-002"})`。网络超时后用同一标识和原参数重试。若原请求已受理，重放返回当前运行状态。首次执行仍兼容只传 `run_id`。
+
+用 `resume_run` 从检查点恢复后，若旧取消首次到达，或客户端重发只含 `run_id` 的旧请求，服务会拒绝取消当前轮次。用户再次要求停止时，重新读当前 `attempt`，为这次意图创建新的取消标识。全流程启停使用 `cancel_pipeline`、`resume_pipeline`。
 `start_stage` 省略模型参数会继承项目；显式 `model_provider`、`model_id` 只选择本次运行。
 `skill_mode:auto` 下 `skill_paths` 是补充，`excluded_skill_paths` 是排除项；
 `manual` 只采用显式列表，空列表保持为空。

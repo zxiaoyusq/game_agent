@@ -250,9 +250,8 @@ onBeforeUnmount(() => controller?.abort())
   <div class="report-page">
     <header class="report-header">
       <div class="report-header-inner">
-        <button type="button" class="report-button back-button" aria-label="返回首页" title="返回首页"
-                @click="emit('navigate', 'home')">
-          <StudioIcon name="back" :size="18" />
+        <button type="button" class="report-button back-button" @click="emit('navigate', 'home')">
+          <StudioIcon name="back" :size="18" />返回首页
         </button>
         <h1>数据看板</h1>
         <button type="button" class="report-button refresh-button" :disabled="locked" @click="runAction('refresh')">
@@ -397,8 +396,11 @@ onBeforeUnmount(() => controller?.abort())
 .report-page { min-height: 100vh; background: var(--bg-primary); font-size: 13px; }
 .report-header { background: var(--bg-secondary); border-bottom: 2px solid var(--border-color); }
 .report-header-inner, .report-main { width: 100%; max-width: 1800px; margin-inline: auto; padding-inline: 24px; }
-.report-header-inner { min-height: 66px; display: flex; align-items: center; gap: 12px; }
-.report-header h1 { font-size: 22px; line-height: 1.3; font-weight: 900; }
+.report-header-inner {
+  min-height: 66px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 12px;
+}
+.report-header h1 { font-size: 22px; line-height: 1.3; font-weight: 900; text-align: center; }
 .report-main { padding-block: 18px 24px; }
 
 .report-button {
@@ -414,8 +416,8 @@ onBeforeUnmount(() => controller?.abort())
 .report-modes button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--accent-blue); outline-offset: 2px;
 }
-.back-button { width: 36px; flex-shrink: 0; padding: 0; }
-.refresh-button { margin-inline-start: auto; }
+.back-button { justify-self: start; }
+.refresh-button { justify-self: end; }
 .primary-button { background: var(--shadow-blue); border-color: var(--shadow-blue); color: white; }
 .primary-button:hover:not(:disabled) { background: var(--accent-blue); color: white; }
 .register-button { min-width: 79px; }
@@ -510,7 +512,9 @@ onBeforeUnmount(() => controller?.abort())
 }
 @media (max-width: 720px) {
   .report-header-inner, .report-main { padding-inline: 12px; }
+  .report-header-inner { gap: 6px; }
   .report-header h1 { font-size: 20px; }
+  .report-header .report-button { padding-inline: 8px; gap: 4px; font-size: 12px; }
   .report-main { padding-top: 12px; }
   .report-table { --date-width: 102px; --id-width: 92px; --name-width: 148px; }
   .compact-table { --game-width: 136px; --metric-width: 116px; }

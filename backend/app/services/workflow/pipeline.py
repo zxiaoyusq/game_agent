@@ -75,6 +75,7 @@ def stage_prompt(project: dict, stage_id: str) -> str:
 
 async def drive_pipeline(project_id: str) -> None:
     """逐阶段运行并校验；失败最多自动恢复一次，人工中断绝不自动回答。"""
+    scheduler = asyncio.current_task()
     try:
         while True:
             project = engine.load("projects", project_id)
@@ -103,6 +104,8 @@ async def drive_pipeline(project_id: str) -> None:
                     raise ValueError("执行进程已中断，请从检查点继续")
                 # 取消调度器与取消阶段分别处理，防止正在写检查点时提前发布状态。
                 await asyncio.shield(worker)
+                if PIPELINES.get(project_id) is not scheduler:
+                    return
                 run = engine.load("runs", run["id"])
             if run["status"] == "awaiting_input":
                 update_pipeline(project_id, status="awaiting_input", error=None)
@@ -135,9 +138,12 @@ async def drive_pipeline(project_id: str) -> None:
         # 显式取消与服务关闭由调用方落盘，不在这里覆盖其决定。
         raise
     except Exception as error:
-        update_pipeline(project_id, status="failed", error=engine.model_runtime.safe_error(error))
+        if PIPELINES.get(project_id) is scheduler:
+            update_pipeline(project_id, status="failed", error=engine.model_runtime.safe_error(error))
     finally:
-        PIPELINES.pop(project_id, None)
+        # 旧调度器退出期间，恢复可能已经登记了同一项目的新调度器。
+        if PIPELINES.get(project_id) is scheduler:
+            PIPELINES.pop(project_id)
 
 
 def resume_pipeline(project_id: str) -> dict:
@@ -220,18 +226,34 @@ def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None =
         return engine.load("runs", run_id)
 
 
-async def cancel_pipeline(project_id: str) -> dict:
-    project = engine.load("projects", project_id)
-    if project.get("pipeline", {}).get("status") not in OWNED:
-        raise ValueError("当前全流程没有可取消的任务")
-    update_pipeline(project_id, status="cancelled", error="用户取消了全流程")
-    task = PIPELINES.get(project_id)
+async def cancel_pipeline(project_id: str, *, target_run: dict | None = None) -> dict:
+    """冻结当前流程拥有的运行与执行次数，等待旧调度器退出时不再发现新任务。"""
+    with engine.LOCK:
+        state = engine.load("projects", project_id).get("pipeline", {})
+        if state.get("status") not in OWNED:
+            raise ValueError("当前全流程没有可取消的任务")
+        if target_run is not None:
+            # 阶段入口只允许停止仍以此运行为当前步骤的流程，包括接管既有手动阶段的情况。
+            if state.get("run_id") != target_run["id"] or target_run.get("pipeline_id") not in {None, state["id"]}:
+                raise ValueError("该运行已不是当前全流程的执行步骤，请用 get_project 读取最新流程")
+            current = engine.load("runs", target_run["id"])
+            if current.get("attempt", 1) != target_run.get("attempt", 1) or current["status"] not in engine.ACTIVE | {"awaiting_input"}:
+                return engine.get_project(project_id)
+            runs = [target_run]
+        else:
+            runs = [run for run in engine.project_runs(project_id)
+                    if run.get("execution_mode") != "standalone" and run["status"] in engine.ACTIVE | {"awaiting_input"}
+                    and (run.get("pipeline_id") == state["id"]
+                         or (not run.get("pipeline_id") and run["id"] == state.get("run_id")))]
+        update_pipeline(project_id, status="cancelled", error="用户取消了全流程")
+        task = PIPELINES.pop(project_id, None)
     if task:
         task.cancel()
+    # 冻结后立即向原 worker 发信号，避免等待调度器退出期间遗漏实际取消。
+    for run in runs:
+        await engine.stop_run_attempt(run)
+    if task:
         await asyncio.gather(task, return_exceptions=True)
-    for run in engine.project_runs(project_id):
-        if run.get("execution_mode") != "standalone" and run["status"] in engine.ACTIVE | {"awaiting_input"}:
-            await engine.cancel_run(run["id"])
     return engine.get_project(project_id)
 
 

@@ -11,21 +11,38 @@ import ProducedGamesView from './views/ProducedGamesView.vue'
 const McpMonitorView = defineAsyncComponent(() => import('./views/McpMonitorView.vue'))
 const GameReportsView = defineAsyncComponent(() => import('./views/GameReportsView.vue'))
 
-const currentView = ref('home')
+const dashboardPath = '/dashboard'
+
+function viewFromPath() {
+  return window.location.pathname.replace(/\/$/, '') === dashboardPath ? 'game-reports' : 'home'
+}
+
+const currentView = ref(viewFromPath())
 
 function navigate(view) {
+  // 只给数据看板绑定地址，其他模块沿用首页内导航。
+  const isDashboard = view === 'game-reports'
+  if (isDashboard !== (viewFromPath() === 'game-reports')) {
+    window.history.pushState(null, '', isDashboard ? dashboardPath : '/')
+  }
   currentView.value = view
+}
+
+function syncViewWithPath() {
+  currentView.value = viewFromPath()
 }
 
 function syncLogout(event) {
   if (event.key === 'game-agent-logout') expireSession()
 }
 onMounted(() => {
+  window.addEventListener('popstate', syncViewWithPath)
   window.addEventListener('auth-expired', expireSession)
   window.addEventListener('storage', syncLogout)
   restoreSession()
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('popstate', syncViewWithPath)
   window.removeEventListener('auth-expired', expireSession)
   window.removeEventListener('storage', syncLogout)
 })

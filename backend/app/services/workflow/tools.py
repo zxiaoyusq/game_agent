@@ -164,6 +164,7 @@ def create_workflow_tools(
     def save_skill(path: str, content: str, reason: str) -> str:
         """创建或修订工程 skills/ 的 SKILL.md，并显式发布同路径知识库副本；保留源/库前后版本、理由及校验记录。"""
         import yaml
+        from app.services.skill_library import is_ignored_skill_path, sync_skill_revision
         if not content.startswith("---") or len(content.split("---", 2)) != 3:
             raise ValueError("Skill 必须包含 YAML 元数据区")
         metadata = yaml.safe_load(content.split("---", 2)[1])
@@ -173,10 +174,11 @@ def create_workflow_tools(
         target = checked_child(knowledge_dir / "skill" / "docs", path)
         if target.name != "SKILL.md" or len(Path(path).parts) < 2:
             raise ValueError("Skill 路径必须为技能目录/SKILL.md")
+        if is_ignored_skill_path(Path(path)):
+            raise ValueError("隐藏项、缓存和备份不能发布为技能资料")
         previous_source = source.read_text(encoding="utf-8") if source.exists() else None
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(content, encoding="utf-8")
-        from app.services.skill_library import sync_skill_revision
         revision = sync_skill_revision(path, reason, run_id, project_root=root)
         revision["previous_source"] = previous_source
         emit("skill_updated", "工程技能修订已显式发布到知识库并归档", revision)

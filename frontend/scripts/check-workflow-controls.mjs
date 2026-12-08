@@ -20,7 +20,7 @@ const projects = ['pipeline-control', 'manual-control'].map((id, index) => ({
   preview: { status: 'ready', revision: 'v1', url: `/api/workflow/projects/${id}/preview/index.html` },
 }))
 const runs = projects.map(project => ({
-  id: `${project.id}-run`, stage: 'code', status: 'running',
+  id: `${project.id}-run`, stage: 'code', status: 'running', attempt: 2,
   created_at: new Date().toISOString(), updated_at: new Date().toISOString(), events: [], artifacts: [],
 }))
 let failNext = false, holdNext = false, release, frameLoads = 0
@@ -32,8 +32,19 @@ function setStatus(index, status) {
   projects[index].stages[2].status = status
   if (projects[index].pipeline) projects[index].pipeline.status = status
 }
-await page.route('**/api/workflow/**', async route => {
-  const request = route.request(), pathname = new URL(request.url()).pathname
+await page.route(url => url.pathname.startsWith('/api/'), async route => {
+  const request = route.request(), url = new URL(request.url()), pathname = url.pathname
+  // 控制验收从已登录的测试会话开始，首页和工作台初始化均不读取正式项目。
+  if (request.method() === 'GET') {
+    const fixtures = {
+      '/api/auth/session': { user: { username: 'tester' } },
+      '/api/produced-games': { items: [] },
+      '/api/workflow/catalog': { genres: [], frameworks: [], documents: [] },
+      '/api/workflow/runtime': { ready: true },
+      '/api/workflow/templates': [], '/api/workflow/skills': [],
+    }
+    if (pathname in fixtures) return route.fulfill({ json: fixtures[pathname] })
+  }
   const index = pathname.includes('manual-control') ? 1 : 0
   if (pathname.endsWith('/skill-selection')) return route.fulfill({ json: { items: [], recommended_items: [], selected_paths: [] } })
   if (request.method() === 'POST') {
@@ -41,7 +52,7 @@ await page.route('**/api/workflow/**', async route => {
       unexpectedWrites.push(pathname)
       return route.abort()
     }
-    requests.push(pathname)
+    requests.push(pathname + url.search)
     if (holdNext) {
       holdNext = false
       await new Promise(resolve => { release = resolve })
@@ -51,6 +62,7 @@ await page.route('**/api/workflow/**', async route => {
       failNext = false
       return route.fulfill({ status: 409, json: { detail: '验收用错误：请稍后重试' } })
     }
+    if (pathname.endsWith('/resume')) runs[index].attempt++
     setStatus(index, pathname.endsWith('/cancel') ? 'cancelled' : 'running')
     return route.fulfill({ json: pathname.includes('/pipeline/') ? projects[index] : runs[index] })
   }
@@ -58,12 +70,12 @@ await page.route('**/api/workflow/**', async route => {
   if (pathname.endsWith('/projects')) return route.fulfill({ json: projects })
   if (pathname.endsWith('/activity')) return route.fulfill({ json: { project: projects[index], runs: [runs[index]] } })
   if (pathname.includes('/projects/')) return route.fulfill({ json: projects[index] })
-  return route.continue()
+  return route.fulfill({ json: {} })
 })
 const stop = () => page.getByRole('button', { name: '停止生成', exact: true })
 const resume = () => page.getByRole('button', { name: '继续任务', exact: true })
 async function openProject(index) {
-  await page.locator('.project-card').filter({ hasText: projects[index].name }).click()
+  await page.locator('.project-card').filter({ hasText: projects[index].name }).locator('.project-open').click()
   await page.locator('.task-controls').waitFor()
 }
 
@@ -111,7 +123,7 @@ try {
   await openProject(1)
   await stop().click()
   await resume().waitFor()
-  assert.equal(requests.at(-1), '/api/workflow/runs/manual-control-run/cancel')
+  assert.equal(requests.at(-1), '/api/workflow/runs/manual-control-run/cancel?expected_attempt=2')
   failNext = true
   await resume().click()
   await page.locator('.task-control-error').waitFor()
@@ -133,6 +145,7 @@ try {
   holdNext = true
   await stop().click()
   await page.getByRole('button', { name: '正在停止…', exact: true }).waitFor()
+  assert.equal(requests.at(-1), '/api/workflow/runs/manual-control-run/cancel?expected_attempt=3')
   await page.getByRole('button', { name: '返回我的项目', exact: true }).click()
   await openProject(0)
   release()

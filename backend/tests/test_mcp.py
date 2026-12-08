@@ -80,7 +80,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         """隔离付费模型调用；任务创建、状态、取消和产物操作均走真实服务代码。"""
         await asyncio.Event().wait()
 
-    def client(self, token=None):
+    def client(self, token=None, *, mode="auto"):
         """使用 FastMCP 提供的流式 ASGI 传输执行完整握手和 HTTP 工具请求。"""
         def http_client_factory(**kwargs):
             return httpx2.AsyncClient(transport=StreamingASGITransport(self.app), **kwargs)
@@ -88,7 +88,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         return Client(StreamableHttpTransport(
             "http://testserver/mcp/", headers={"Authorization": f"Bearer {token or self.token}"},
             httpx_client_factory=http_client_factory,
-        ))
+        ), mode=mode)
 
     async def call(self, client, tool_name, **arguments):
         result = await client.call_tool(tool_name, arguments)
@@ -235,11 +235,15 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertCountEqual([item["path"] for item in skills], paths)
             for item in skills:
                 self.assertRegex(item["sha256"], "^[0-9a-f]{64}$")
+            detail = await self.call(client, "query_catalog", kind="templates", id="web-game")
+            for paging in ({"offset": 1}, {"limit": 1}, {"query": "  ", "offset": 300, "limit": 50}):
+                with self.subTest(paging=paging):
+                    self.assertEqual(await self.call(client, "query_catalog", kind="templates", id="web-game", **paging), detail)
             for args in (
                 {"kind": "skills", "id": "web-game"}, {"kind": "references", "id": "web-game"},
                 {"kind": "templates", "id": "web-game", "query": "棋盘"},
-                {"kind": "templates", "id": "web-game", "offset": 1},
-                {"kind": "templates", "id": "web-game", "limit": 1},
+                {"kind": "templates", "id": "web-game", "offset": -1},
+                {"kind": "templates", "id": "web-game", "limit": 51},
             ):
                 rejected = await client.call_tool("query_catalog", args, raise_on_error=False)
                 self.assertTrue(rejected.is_error, args)
@@ -497,8 +501,17 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://api.himodels.ai/v1",
                             IMAGE_API_KEY=secret, IMAGE_MODEL="gpt-image-2", IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare",)), \
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
-            async with self.client() as client:
+            async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
+                self.assertFalse(capabilities["requires_human_confirmation"])
+                self.assertEqual(capabilities["stage_confirmation"], {
+                    "manual_workflow": "confirm_stage", "pipeline": "automatic", "standalone": "none",
+                })
+                for guidance in (client.initialize_result.instructions, capabilities["instructions"]):
+                    self.assertIn("无需提供模型 API Key", guidance)
+                    self.assertIn("MCP Bearer Token", guidance)
+                    self.assertIn("requires_confirmation", guidance)
+                    self.assertIn("get_project", guidance)
                 runtime = capabilities["model_runtime"]
                 self.assertEqual(runtime["provider"], "api-key")
                 self.assertEqual(runtime["model"], "gpt-6.1-sol")

@@ -27,7 +27,7 @@ PLAYWRIGHT_MODULE="$PWD/games/ludo-classic-reskin/node_modules/playwright/index.
 
 ## AHA 上架物料
 
-上传包按 Rail Dash Africa 样包的文件名交付 11 件素材。4 张横竖幅、3 张浮窗和 Hotgame 海报采用定稿头巾棋。两张 GIF 从新版同屏四人局和人机快速局分别录制，游戏图标沿用指南针字标。运营预览页可播放动图并逐张下载原尺寸文件。[下载上架物料 ZIP](https://pagent.ahagamecenter.com/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip) · [查看运营预览](https://pagent.ahagamecenter.com/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html) · [规格与制作记录](01上架物料/尺寸清单.md)
+上传包按 Rail Dash Africa 样包的文件名交付 11 件素材。4 张横竖幅、3 张浮窗和 Hotgame 海报采用定稿头巾棋。两张 GIF 从新版同屏四人局和人机快速局分别录制，商店图标上半部展示四色棋盘、骰子和蓝色月牙头巾棋，下半部展示象牙白 OASIS 和金色 LUDO 双行字标。运营预览页可播放动图并逐张下载原尺寸文件。[下载 512 像素图标](https://pagent.ahagamecenter.com/games/oasis-ludo/downloads/oasis-ludo-icon-512.png) · [下载上架物料 ZIP](https://pagent.ahagamecenter.com/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip) · [查看运营预览](https://pagent.ahagamecenter.com/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html) · [规格与制作记录](01上架物料/尺寸清单.md)
 
 ## 发布包大小
 
@@ -37,7 +37,7 @@ PLAYWRIGHT_MODULE="$PWD/games/ludo-classic-reskin/node_modules/playwright/index.
 | --- | ---: | ---: |
 | 作者提供的 Just Ludo | 3.33 MB | 5.53 MB |
 | Oasis Ludo 优化前 | 10.93 MB | 13.14 MB |
-| Oasis Ludo 商队头巾版 | 3.95 MB | 6.16 MB |
+| Oasis Ludo 商队头巾版（带标题图标） | 3.95 MB | 6.16 MB |
 
 2026 年 11 月的压缩优化将 8 张换皮图集在 ZIP 中的体积从 8.18 MB 降到 1.34 MB。发布时按用途压缩 WebP 的颜色，棋子和小箭头采用更高质量。该次压缩保留了图集和启动图的尺寸与每个像素的透明度。母图及透明散件随独立的美术源包交付，源包中的装配脚本可从作者原包重建当前试玩内容。[装配脚本](repack.py) · [逐项核验与包哈希](verification.json)
 
@@ -72,4 +72,4 @@ PLAYWRIGHT_MODULE="$PWD/games/ludo-classic-reskin/node_modules/playwright/index.
 
 美术源包含头巾版实机截图、九张母图、53 张正向散件、图集映射、网页入口和回填工具。包内 `prepare_pawns.py` 可从透明头巾母图重新导出四色棋子。可以用作者原始 ZIP 重建当前版本。[下载美术源包](skin-kit.zip)
 
-本次使用内置 imagegen 编辑字标和图标，按已有 game-h5-canvas-reskin 流程装配和验收。字标提示要求将顶行改为五个大写字母 OASIS，沿用底行金色切面 LUDO、海军蓝描边、黄铜罗盘与翡翠指针，输出透明背景。方形图标提示要求沿用海蓝色圆角底板，上方放同款字标，底部用清晰的白字写 Oasis Ludo。
+本次使用内置 imagegen 编辑字标和图标，按已有 game-h5-canvas-reskin 流程装配和验收。字标提示要求将顶行改为五个大写字母 OASIS，沿用底行金色切面 LUDO、海军蓝描边、黄铜罗盘与翡翠指针，输出透明背景。2026 年 12 月 8 日重新绘制了方形图标，用四色营地和十字赛道表现 Ludo 玩法，前景放置骰子和靛蓝月牙头巾棋。商店图、手机桌面图、浏览器图标和游戏内添加到桌面引导使用同一套原画。

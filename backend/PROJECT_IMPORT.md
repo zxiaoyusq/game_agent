@@ -78,8 +78,8 @@
    调用工具 `create_project`。静态工程 `output_dir` 传 `""`；构建型工程按实际配置填写。`preserve_paths` 可不传，若传必须是已存在的文件。上传和创建须使用同一个 MCP 身份；网页身份上传的工程不能跨身份直接引用。
 
 6. 用户确认需求与发布设置后，调用 `start_pipeline({"project_id":"<ID>","request_id":"start-original-001"})`。
-7. 用 `get_project` / `get_run` 查看进度，用 `get_run_events` 取执行记录。客户端断开不会取消任务。
-8. 遇到 `awaiting_input`，用 `get_pending_questions` 取全部问题，向用户展示，再调用：
+7. 用 `get_project` / `get_run` 查看进度，用 `get_run_events` 取执行记录。客户端断开后任务会继续运行。全流程阶段进入 `awaiting_confirmation` 时由工厂自动验收，按 `poll_after_seconds` 回查 `get_project` 查看下一阶段。只有另行手动启动的正式阶段返回 `requires_confirmation=true` 时才调用 `confirm_stage`。
+8. 任何模式遇到 `awaiting_input`，用 `get_pending_questions` 取全部真实问题。对用户已明确的信息可直接回答，需要补充的内容交给用户。使用当前问题 ID 提交答案。
 
    ```json
    {"run_id":"<当前运行ID>","request_id":"answer-original-001","answers":{"<问题ID>":"用户的真实答复"}}

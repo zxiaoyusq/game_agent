@@ -28,6 +28,40 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
         if task:
             await asyncio.wait_for(asyncio.shield(task), 30)
 
+    async def test_confirmation_follows_current_run_and_pipeline_ownership(self):
+        """手动重做或将阶段交给全流程时，旧状态不能触发无效的人工确认。"""
+        async with self.client() as client:
+            project = await self.call(client, "create_project", request_id="review-project", name="阶段验收",
+                                      production_plan=test_workflow_pipeline.simple_plan())
+            arguments = {"project_id": project["id"], "stage": "prototype"}
+            previous = await self.call(client, "start_stage", **arguments, request_id="first")
+            engine.set_status(previous["id"], "awaiting_confirmation")
+            current = await self.call(client, "start_stage", **arguments, request_id="redo")
+            engine.set_status(current["id"], "awaiting_confirmation")
+            stale = await self.call(client, "get_run", run_id=previous["id"])
+            self.assertFalse(stale["requires_confirmation"])
+            manual = await self.call(client, "get_run", run_id=current["id"])
+            self.assertTrue(manual["requires_confirmation"])
+            self.assertIsNone(manual["poll_after_seconds"])
+
+            # 暂缓调度，让客户端稳定观察到启动全流程后、调度器接手已有手动产物的短暂窗口。
+            with patch.object(pipeline, "launch"):
+                await self.call(client, "start_pipeline", project_id=project["id"], request_id="take-over")
+                automatic = await self.call(client, "get_run", run_id=current["id"])
+                self.assertEqual(automatic["status"], "awaiting_confirmation")
+                self.assertFalse(automatic["requires_confirmation"])
+                self.assertFalse(automatic["requires_input"])
+                self.assertGreater(automatic["poll_after_seconds"], 0)
+                result = await client.call_tool("confirm_stage", {
+                    **arguments, "run_id": current["id"], "request_id": "manual-confirm",
+                }, raise_on_error=False)
+                self.assertTrue(result.is_error)
+                # 调度器停在失败状态时，客户端应看到项目错误，而非继续轮询或转人工验收。
+                pipeline.update_pipeline(project["id"], status="failed")
+                paused = await self.call(client, "get_run", run_id=current["id"])
+                self.assertFalse(paused["requires_confirmation"])
+                self.assertIsNone(paused["poll_after_seconds"])
+
     def scripted_api_model(self):
         """模型先真实读取所选框架和品类资料，再复用阶段工具调用脚本。"""
         normal = self.scripted_model()
@@ -85,6 +119,7 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                 run_id = paused["pipeline"]["run_id"]
                 run = await self.call(client, "get_run", run_id=run_id)
                 self.assertTrue(run["requires_input"])
+                self.assertFalse(run["requires_confirmation"])
                 self.assertEqual(run["interrupt_count"], 2)
                 self.assertFalse(run["autonomous"])
                 self.assertEqual(run["model_provider"], "api-key")

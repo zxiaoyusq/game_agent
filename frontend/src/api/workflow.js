@@ -32,7 +32,10 @@ export const fetchWorkflowRuns = (id) => request(`${base}/projects/${segment(id)
 export const fetchWorkflowSkillSelection = (id, body) => request(`${base}/projects/${segment(id)}/skill-selection`, { method: 'POST', body })
 export const fetchWorkflowRun = (id) => request(`${base}/runs/${segment(id)}`)
 export const startWorkflowRun = (id, body) => request(`${base}/projects/${segment(id)}/runs`, { method: 'POST', body })
-export const cancelWorkflowRun = (id) => request(`${base}/runs/${segment(id)}/cancel`, { method: 'POST' })
+// 用点击停止时看到的轮次约束请求，兼容没有 attempt 字段的首次运行。
+export const cancelWorkflowRun = (id, attempt = 1) => request(
+  `${base}/runs/${segment(id)}/cancel?expected_attempt=${segment(attempt)}`, { method: 'POST' },
+)
 export const resumeWorkflowRun = (id) => request(`${base}/runs/${segment(id)}/resume`, { method: 'POST' })
 export const confirmWorkflowStage = (id, stage, note = '') => request(`${base}/projects/${segment(id)}/stages/${segment(stage)}/confirm`, { method: 'POST', body: { note } })
 export const publishWorkflowProject = (id, slug) => request(`${base}/projects/${segment(id)}/publish`, { method: 'POST', body: { slug } })

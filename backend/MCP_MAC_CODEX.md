@@ -29,7 +29,7 @@
 
 ## 已接入客户端怎样更新
 
-服务版本 2.0.0 沿用已配置的地址和令牌。重新连接并执行 `tools/list`，看到 `query_catalog` 和 `get_upload_info` 后即可按下表更新脚本、定时任务和保存的提示词。之前的项目、运行或单图作业仍用原 ID 查询。
+服务版本 2.0.1 沿用已配置的地址和令牌，重新连接并执行 `tools/list` 可发现 26 个工具。已接入 2.0.0 的客户端沿用现有工具名。脚本、定时任务或保存的提示词若使用下表旧名，按表更新即可。已有项目、运行和单图作业仍用原 ID 查询。
 
 | 脚本中的旧调用 | 替换为 |
 | --- | --- |
@@ -40,7 +40,7 @@
 | `get_reference_upload_info` | `get_upload_info({"kind":"reference"})`，上传后取 `reference_path` |
 | `get_project_upload_info` | `get_upload_info({"kind":"project"})`，上传后取 `upload_id`；查询已有回执可继续传 ZIP 的 `sha256` |
 
-三个目录都支持 `query` 筛选，分页的 `offset` 和 `limit` 可沿用。取模板详情时只传 `kind` 和 `id`。本表六个旧工具名已移除。脚本遇到“未知工具”时，按表替换名称与参数再调用。
+三个目录的列表都支持 `query` 筛选和分页。要读完整模板，传 `kind="templates"` 和 `id`，`query` 省略或传空字符串。客户端自动带上的合法分页参数（`offset ≥ 0`、`1 ≤ limit ≤ 50`）会被忽略。例如 `query_catalog({"kind":"templates","id":"web-game","offset":20,"limit":1})` 仍返回整个 `web-game` 模板。
 
 ## 给接收本说明的 Agent
 
@@ -48,9 +48,8 @@
 Cursor、VS Code 的相应 Agent 模式，以及使用 MCP SDK 开发的自建 Agent。
 文件名 `MCP_MAC_CODEX.md` 为兼容旧链接保留，内容已不限定 Mac 或 Codex；可以整份转交给其他 Agent。
 
-**选择 `model_provider:"api-key"` 就直接使用服务器已配置的模型 API Key。
-调用方无需提供自己的模型 Key，也不需要在本机配置模型密钥。不要向用户索要模型 API Key。**
-连接服务所需的 **MCP Token** 由管理员提供，与模型 API Key 是两种不同凭据。
+**客户端连接时只需管理员分配的 MCP Bearer Token。** 工厂通过该令牌校验可访问的项目。
+选择 `model_provider:"api-key"` 时，模型调用使用工厂服务器已配置的 **模型 API Key**。客户端无需配置或提交个人模型密钥，接入 Agent 不应向用户索要模型 API Key。
 
 用户要求接入时，请识别当前操作系统、客户端、版本和实际执行主机，完成配置及只读验证。
 保留已有模型、项目与其他 MCP 配置，仅添加或更新 `game_agent`；不修改全局审批策略。
@@ -330,8 +329,8 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `start_standalone_task` | `project_id`、`prompt`、`request_id` | 用户用自然语言交代一项工作，平台自动选择阶段和 Skill |
 | `start_stage` | `project_id`、`stage`、`request_id`，可选 `execution_mode` | 在工程副本中独立执行一个环节，或在正式流程中手动推进 |
 | `apply_unity_web_replacements` | `project_id`、`request_id`、`plan_reference` | 把交接清单指定的资源写回已授权的 Unity 验收项目。多个数据入口时再指定 `data_path`。 |
-| `confirm_stage` | `project_id`、`stage`、`run_id`、`request_id` | 确认当前手动阶段产物；可选 `note` |
-| `cancel_run` / `resume_run` | `run_id`；恢复还有 `request_id` | 取消运行或恢复独立、手动阶段。取消流水线当前的活动运行会联动整条流水线。 |
+| `confirm_stage` | `project_id`、`stage`、`run_id`、`request_id` | 验收 `requires_confirmation=true` 的手动正式阶段，可选 `note`。 |
+| `cancel_run` / `resume_run` | `run_id`。取消支持 `request_id`、`expected_attempt`。恢复要求 `request_id`。 | 取消运行或恢复独立、手动阶段。恢复后发起新的取消须传当前轮次。取消流水线当前的活动运行会联动整条流水线。 |
 
 阶段固定为 `prototype`（原型定义）、`art`（美术资源）、`code`（代码与集成）、
 `test`（测试验收）。品类、框架、Skill 与模板从服务器查询，不能根据名字猜测可用值。
@@ -544,14 +543,14 @@ py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$e
 | 状态 | 含义与后续操作 |
 | --- | --- |
 | `queued` / `running` | 后台执行中，继续查询 |
-| `awaiting_input` | 查看问题并补充答案，未回答前不反复轮询消耗资源 |
-| `awaiting_confirmation` | 真实阶段产物待验收，全流程会自动校验并衔接；手动模式需要 `confirm_stage` |
-| `completed` | 当前阶段已确认，全流程结束以 `get_project.pipeline.status` 为准 |
+| `awaiting_input` | 所有模式都按实际问题补充信息，收齐答案后调用 `answer_questions`。 |
+| `awaiting_confirmation` | 查看 `get_run.requires_confirmation`。只有它为 `true` 的手动正式阶段需要人工验收并调用 `confirm_stage`。全流程会自动验收，客户端按 `poll_after_seconds` 回查 `get_project` 查看下一阶段。 |
+| `completed` | 当前运行已完成，全流程结束以 `get_project.pipeline.status` 为准。 |
 | `failed` | 查看错误与事件，修复原因后恢复 |
 | `cancelled` | 已取消，不能当作通过验收 |
 | `interrupted` | 服务中断留下的运行，需要显式恢复 |
 
-`awaiting_input` 时 `get_run.requires_input` 为真，`interrupts` 的每项包含：
+`get_capabilities` 返回 `requires_human_confirmation=false`，表示没有全局的逐阶段人工验收要求，各模式的验收规则见同一响应中的 `stage_confirmation`。`awaiting_input` 时 `get_run.requires_input` 为真，包括全流程中确实需要补充资料或决定的情况。`interrupts` 的每项字段如下。
 
 ```text
 id                    当前待答问题的原始标识
@@ -630,9 +629,13 @@ value.options         可选答案（可能为空）
 以返回的 `id` 调用 `get_run`；遇到 `awaiting_input` 用 `answer_questions` 补充。美术图片生成后即可通过 `list_artifacts` 领取预览，不必等阶段完成；最终产物按原流程获取。
 对已导入的 ZIP 工程，独立美术、编码和常规测试还交付 `releases/modified-project.zip` 和 `evidence/import-changes.json`。只读试玩交付报告。需要合入原项目时使用改后的工程 ZIP。独立任务可用 `cancel_run`、`resume_run` 控制。
 
-调用方需要精确指定阶段或手选 Skill 时可使用 `start_stage` 加 `execution_mode="standalone"`。正式生产使用 `start_pipeline`，手动推进正式阶段使用 `start_stage` 的默认模式。正式手动阶段达到 `awaiting_confirmation` 后核对产物并调用 `confirm_stage`。
+调用方需要精确指定阶段或手选 Skill 时可使用 `start_stage` 加 `execution_mode="standalone"`，独立任务完成后直接领取产物。正式生产使用 `start_pipeline`。需要逐阶段审核时，用 `start_stage` 的默认模式启动正式阶段，等 `get_run.requires_confirmation=true` 后核对产物并调用 `confirm_stage`。
 
 ## 重试规则
+
+取消独立任务或手动阶段时，先读 `get_run.attempt`，把该值原样传给 `cancel_run.expected_attempt`，再为这次取消生成 `request_id`。例如当前轮次为 2 时可调用 `cancel_run({"run_id":"<运行ID>","expected_attempt":2,"request_id":"cancel-art-002"})`。
+
+首次执行仍可调用 `cancel_run({"run_id":"<运行ID>"})`。从检查点恢复后发起新的取消，必须显式指定当前轮次。旧取消超时后，携带已受理的 `request_id` 和原参数重试会返回当前运行状态。若旧请求在恢复后才首次到达，或重试只含 `run_id`，服务会拒绝取消当前轮次。只有用户再次要求取消时才重新读取轮次、生成新的取消标识。取消整个全流程用 `cancel_pipeline`。
 
 每次业务操作保存 `request_id` 与完整参数。网络超时、重连后复用原标识和同一参数，
 服务会返回原操作对应的当前结果；相同标识配不同参数会报错。

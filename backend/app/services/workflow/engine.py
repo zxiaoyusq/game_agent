@@ -238,11 +238,11 @@ def _create_project(name: str, brief: str | dict, workspace: str | None, referen
 def list_skills() -> list[dict]:
     """动态发现知识库中的 Skill 元数据；新增包通过既有导入入口归档。"""
     import yaml
-    from app.services.skill_library import SKILL_DESCRIPTIONS
+    from app.services.skill_library import SKILL_DESCRIPTIONS, is_ignored_skill_path
     result = []
     base = KNOWLEDGE_DIR / "skill" / "docs"
     for path in sorted(base.rglob("SKILL.md")):
-        if any(part.startswith(".") for part in path.relative_to(base).parts) or any(
+        if is_ignored_skill_path(path.relative_to(base)) or any(
                 parent.is_symlink() for parent in (path, *path.parents)):
             continue
         content = path.read_text(encoding="utf-8", errors="replace")
@@ -466,24 +466,51 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
         return load("runs", run["id"])
 
 
-async def cancel_run(run_id: str) -> dict:
+async def cancel_run(run_id: str, *, expected_attempt: int | None = None) -> dict:
+    """按执行次数取消；远程重试允许读取终态，过期请求不能跟随检查点恢复。"""
     run = load("runs", run_id)
+    attempt = run.get("attempt", 1)
+    if expected_attempt is not None and expected_attempt != attempt:
+        raise ValueError(f"取消请求指定第 {expected_attempt} 次执行，当前为第 {attempt} 次。"
+                         "请刷新运行状态，确认要取消当前执行后再传入对应的 expected_attempt")
     if run["status"] not in ACTIVE | {"awaiting_input"}:
+        if expected_attempt is not None:
+            return run
         raise ValueError("只有排队或运行中的任务可以取消")
-    task = WORKERS.get(run_id)
+    if run.get("execution_mode") != "standalone":
+        from app.services.workflow import pipeline
+        owner = load("projects", run["project_id"]).get("pipeline", {})
+        if owner.get("status") in pipeline.OWNED and (run.get("pipeline_id") or owner.get("run_id") == run_id):
+            await pipeline.cancel_pipeline(run["project_id"], target_run=run)
+            return load("runs", run_id)
+    return await stop_run_attempt(run)
+
+
+async def stop_run_attempt(run: dict) -> dict:
+    """只终止快照指向的 worker；等待其清理期间，其他入口可能已经恢复同一 run_id。"""
+    run_id, attempt = run["id"], run.get("attempt", 1)
+    with LOCK:
+        current = load("runs", run_id)
+        if current.get("attempt", 1) != attempt or current["status"] not in ACTIVE | {"awaiting_input"}:
+            return current
+        task = WORKERS.get(run_id)
+        # 并发取消共用第一次信号，让正在释放的模型连接或临时文件完成清理。
+        if not task or not task.cancelling():
+            event(run_id, "cancelled", "用户已请求取消本次执行", {"attempt": attempt})
+            if task:
+                task.cancel()
     if task:
-        task.cancel()
         try:
             await task
         except asyncio.CancelledError:
             pass
-    event(run_id, "cancelled", "用户取消了任务，已终止实际执行进程")
-    result = set_status(run_id, "cancelled", error="用户取消")
-    if run.get("pipeline_id"):
-        # MCP 等旧入口也能取消阶段；必须同步停止所属全流程，防止界面一直显示运行中。
-        from app.services.workflow.pipeline import update_pipeline
-        update_pipeline(run["project_id"], status="cancelled", error="用户取消了全流程中的任务")
-    return result
+    with LOCK:
+        current = load("runs", run_id)
+        # 已退出的真实 worker 会写下自己的终态。即便同轮答复的新 worker 也已退出，也不要代写。
+        if (current.get("attempt", 1) != attempt or WORKERS.get(run_id) is not task
+                or current["status"] not in ACTIVE | {"awaiting_input", "cancelled"}):
+            return current
+        return set_status(run_id, "cancelled", error="用户取消")
 
 
 def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str = "rest",
@@ -742,6 +769,9 @@ def collect_artifacts(run_id: str, workspace: Path, before: dict) -> list[dict]:
 
 async def execute_run(run_id: str, resume: bool = False) -> None:
     """实际主链：官方建图→指定身份模型推理→工具执行→产物证据→等待确认。"""
+    worker = WORKERS.get(run_id)
+    if worker is not None and worker is not asyncio.current_task():
+        return
     run = load("runs", run_id)
     project = load("projects", run["project_id"])
     workspace = resolve_workspace(project["workspace"])
@@ -857,9 +887,18 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         set_status(run_id, "completed" if standalone else "awaiting_confirmation", progress=100, summary=summary, artifacts=artifacts,
                    interrupts=[], pending_answers={})
     except asyncio.CancelledError:
-        set_status(run_id, "cancelled", error="执行已取消")
+        # 用户答复或恢复检查点后可能已有新的 worker；旧协程只能回写自己的退出状态。
+        with LOCK:
+            if WORKERS.get(run_id) is worker:
+                set_status(run_id, "cancelled", error="执行已取消")
         raise
     except Exception as error:
+        # 清理模型连接或检查点时也可能抛普通异常，不能让旧异常覆盖已接手运行的状态及产物。
+        if WORKERS.get(run_id) is not worker:
+            return
+        if worker is not None and worker.cancelling():
+            set_status(run_id, "cancelled", error="执行已取消")
+            return
         message = model_runtime.safe_error(error)
         event(run_id, "failed", "阶段执行失败", {"error": message})
         # 副本初始化失败时尚无运行产物，不能归档原工程中的文件。
@@ -873,7 +912,9 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         # 即使副本丢失或失败现场也无法收集，原图下载仍有效，且运行可以再次恢复。
         set_status(run_id, "failed", error=message, artifacts=artifacts or [])
     finally:
-        WORKERS.pop(run_id, None)
+        with LOCK:
+            if worker is not None and WORKERS.get(run_id) is worker:
+                WORKERS.pop(run_id)
 
 
 def recover_interrupted_runs() -> None:

@@ -18,6 +18,29 @@ def find_operation(submission: dict) -> dict | None:
     return None
 
 
+def record_operation(project_id: str, submission: dict, operation: str) -> None:
+    """在最新项目记录上追加收据，保留执行期间其他入口写入的状态。"""
+    with engine.LOCK:
+        project = engine.load("projects", project_id)
+        project.setdefault("remote_operations", []).append({**submission, "operation": operation})
+        engine.save("projects", project)
+
+
+async def cancel_run(run_id: str, expected_attempt: int, request_id: str | None, scope: str) -> dict:
+    """持久记录取消目标；重放已完成请求直接读取当前状态，首次迟到由执行次数拦截。"""
+    submission = describe_submission(request_id, scope, {
+        "operation": "cancel_run", "run_id": run_id, "expected_attempt": expected_attempt,
+    })
+    if submission:
+        with engine.LOCK:
+            if find_operation(submission):
+                return engine.load("runs", run_id)
+    run = await engine.cancel_run(run_id, expected_attempt=expected_attempt)
+    if submission:
+        record_operation(run["project_id"], submission, "cancel_run")
+    return run
+
+
 async def perform_project_action(project_id: str, operation: str, request_id: str, scope: str,
                                  **parameters) -> dict:
     """由 MCP 应用的异步锁串行调用，取消时不持有跨 await 的线程锁。
@@ -51,8 +74,5 @@ async def perform_project_action(project_id: str, operation: str, request_id: st
         elif state not in {"cancelled", "completed"}:
             raise ValueError("当前没有可取消的全流程")
 
-    with engine.LOCK:
-        project = engine.load("projects", project_id)
-        project.setdefault("remote_operations", []).append({**submission, "operation": operation})
-        engine.save("projects", project)
-        return engine.get_project(project_id)
+    record_operation(project_id, submission, operation)
+    return engine.get_project(project_id)

@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.api.routes.knowledge import router
 from app.services import knowledge
-from app.services.skill_library import (import_skill_library, sync_skill_revision,
+from app.services.skill_library import (import_skill_library, is_ignored_skill_path, sync_skill_revision,
     plan_company_skill_sync, apply_company_skill_sync, LEGACY_REVERSE_SUMMARY,
     LEGACY_SKILL_DESCRIPTIONS, SKILL_DESCRIPTIONS)
 
@@ -60,11 +60,11 @@ class SkillLibraryTests(unittest.TestCase):
         expected = {}
         for source_root in (project_root / "skills", project_root / "ref" / "公司skill整合"):
             for source in source_root.iterdir():
-                if source.is_symlink() or source.name.startswith("."):
+                if source.is_symlink() or is_ignored_skill_path(Path(source.name)):
                     continue
                 if source.is_dir() and (source / "SKILL.md").is_file():
                     for path in source.rglob("*"):
-                        if path.is_file() and not path.is_symlink() and not any(part.startswith(".") or part in {"__pycache__", "node_modules"} for part in path.relative_to(source).parts):
+                        if path.is_file() and not path.is_symlink() and not is_ignored_skill_path(path.relative_to(source)):
                             expected[Path(source.name) / path.relative_to(source)] = path
                 elif source.is_file() and source_root.name == "公司skill整合":
                     expected[Path("公司资料") / source.name] = source
@@ -109,6 +109,36 @@ class SkillLibraryTests(unittest.TestCase):
         archives = list((self.knowledge_root / "skill" / "docs" / ".skill-revisions").glob("*.json"))
         self.assertEqual(len(archives), 1)
         self.assertFalse(any(".skill-revisions" in entry.folder for entry in knowledge.list_items("skill", "docs")))
+
+    def test_skill_backups_skip_import_restore_sync_and_explicit_publication(self):
+        """工程和公司备份均不发布，命名相近的普通参考资料仍可使用。"""
+        root = self._fixture_source()
+        package = root / "skills" / "apk-engineering-analysis"
+        backup = package / "SKILL.md.bak-20261201-img26"
+        backup.write_text("旧版说明", encoding="utf-8")
+        company = root / "ref" / "公司skill整合"
+        (company / "README.md.bak").write_text("旧版资料", encoding="utf-8")
+        old_folder = package / "references.bak-20261201"
+        old_folder.mkdir()
+        (old_folder / "guide.md").write_text("旧版目录", encoding="utf-8")
+        guide = package / "references" / "data.bak-format.md"
+        guide.write_text("介绍备份格式", encoding="utf-8")
+
+        plan = plan_company_skill_sync(root)
+        paths = {item["path"] for item in plan["files"]}
+        public_guide = guide.relative_to(root / "skills").as_posix()
+        self.assertIn(public_guide, paths)
+        self.assertNotIn("公司资料/README.md.bak", paths)
+        self.assertNotIn("apk-engineering-analysis/references.bak-20261201/guide.md", paths)
+        self.assertNotIn(backup.relative_to(root / "skills").as_posix(), paths)
+
+        for restore in (False, True):
+            import_skill_library(root, restore_deleted=restore)
+            indexed = {str(Path(i.folder) / i.stored_name) for i in knowledge.list_items("skill", "docs")}
+            self.assertEqual(indexed, paths)
+        with self.assertRaisesRegex(ValueError, "备份"):
+            sync_skill_revision(backup.relative_to(root / "skills").as_posix(), "核验过滤", "test", root)
+        self.assertFalse((self.knowledge_root / "skill/docs/.skill-revisions").exists())
 
     def test_repeat_import_preserves_user_files_metadata_and_deletions(self) -> None:
         """重复启动不覆盖内容、用户元数据，也不复原被删除的文件夹。"""

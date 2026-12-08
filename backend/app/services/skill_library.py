@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import shutil
 import hashlib
 import os
@@ -71,9 +72,13 @@ LEGACY_SKILL_DESCRIPTIONS = {
 }
 
 
-def _excluded_source(path: Path) -> bool:
-    """隐藏配置、版本控制和缓存不是技能资料，避免进入界面和复制清单。"""
-    return any(part.startswith(".") or part in {"__pycache__", "node_modules"} for part in path.parts)
+_BACKUP_SUFFIX = re.compile(r"\.bak(?:-[0-9]{8}.*)?\Z")
+
+
+def is_ignored_skill_path(path: Path) -> bool:
+    """导入、发布与运行快照共用同一规则，排除隐藏项、缓存和显式备份名。"""
+    return any(part.startswith(".") or part in {"__pycache__", "node_modules"}
+               or _BACKUP_SUFFIX.search(part) for part in path.parts)
 
 
 def _checked_path(root: Path, relative: Path) -> Path:
@@ -124,7 +129,7 @@ def _source_entries(project_root: Path) -> list[tuple[Path, Path, str]]:
         if not source_dir.is_dir():
             continue
         for source in sorted(source_dir.iterdir()):
-            if source.is_symlink() or _excluded_source(Path(source.name)):
+            if source.is_symlink() or is_ignored_skill_path(Path(source.name)):
                 continue
             if source.is_dir() and (source / "SKILL.md").is_file() and not (source / "SKILL.md").is_symlink():
                 # 工程技能是显式维护的本地版本，公司同名来源不能混入它的目录。
@@ -259,7 +264,7 @@ def _import_skill_library(project_root: Path | None = None, *, restore_deleted: 
     for source, relative, source_label in entries:
         paths = [source, *sorted(source.rglob("*"))] if source.is_dir() else [source]
         for path in paths:
-            if path.is_symlink() or _excluded_source(path.relative_to(source.parent)):
+            if path.is_symlink() or is_ignored_skill_path(path.relative_to(source.parent)):
                 continue
             _checked_path(project_root, path.relative_to(project_root))
             target_relative = relative / path.relative_to(source) if source.is_dir() else relative
@@ -300,7 +305,7 @@ def _source_sync_inputs(project_root: Path) -> list[tuple[Path, Path, str | None
         if not source_root.exists():
             continue
         for source in sorted(source_root.iterdir()):
-            if _excluded_source(Path(source.name)):
+            if is_ignored_skill_path(Path(source.name)):
                 continue
             if source.is_symlink():
                 result.append((source, Path(source.name), "技能来源是符号链接，未读取"))
@@ -310,14 +315,14 @@ def _source_sync_inputs(project_root: Path) -> list[tuple[Path, Path, str | None
                 collision = company_source and ((project_root / "skills" / source.name).exists() or (project_root / "skills" / source.name).is_symlink())
                 for directory, names, files in os.walk(source, followlinks=False):
                     # 链接目录只报冲突，不跟随；普通隐藏和缓存目录不参与同步。
-                    names[:] = sorted(name for name in names if not _excluded_source(Path(name)))
+                    names[:] = sorted(name for name in names if not is_ignored_skill_path(Path(name)))
                     for name in list(names):
                         path = Path(directory) / name
                         if path.is_symlink():
                             result.append((path, path.relative_to(source_root), "技能资料目录是符号链接，未读取"))
                             names.remove(name)
                     for name in sorted(files):
-                        if _excluded_source(Path(name)):
+                        if is_ignored_skill_path(Path(name)):
                             continue
                         path = Path(directory) / name
                         problem = "工程 skills/ 已维护同名技能包，请先明确来源" if collision else None
@@ -492,6 +497,8 @@ def _sync_skill_revision(relative_path: str, reason: str, run_id: str, project_r
     project_root = project_root or Path(__file__).resolve().parents[3]
     source_root = _checked_path(project_root, Path("skills"))
     source = _checked_path(source_root, Path(relative_path))
+    if is_ignored_skill_path(Path(relative_path)):
+        raise ValueError("隐藏项、缓存和备份不能发布为技能资料")
     if not source.is_file():
         raise ValueError("只能发布工程 skills/ 内明确指定的文件")
     if not reason.strip() or not run_id.strip():

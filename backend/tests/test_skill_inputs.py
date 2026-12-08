@@ -98,6 +98,29 @@ class SkillInputTests(unittest.TestCase):
         self.assertNotIn("linked", listing)
         self.assertEqual(evidence["kind"], "directory")
 
+    def test_new_snapshots_skip_backups_and_historical_resources_remain_readable(self):
+        """新运行过滤知识库里的遗留副本，旧运行仍能按归档哈希复读。"""
+        backup = "sample/scripts/check.py.bak-20261201-img26"
+        source = self._write(backup, "历史脚本")
+        nested_copy = "sample/references.bak-20261201/guide.md"
+        self._write(nested_copy, "旧版目录")
+        guide = "sample/references/guide.bak-format.md"
+        self._write(guide, "备份格式说明")
+        run = self._freeze()
+        paths = {item["path"] for item in run["skill_resources"]}
+        self.assertIn(guide, paths)
+        for excluded in (backup, nested_copy):
+            self.assertNotIn(excluded, paths)
+            self.assertFalse((self.destination / excluded).exists())
+
+        history = self.root / "historical-inputs"
+        (history / backup).parent.mkdir(parents=True)
+        shutil.copyfile(source, history / backup)
+        raw = source.read_bytes()
+        old_run = {"skill_resources": [{"path": backup, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}]}
+        content, _ = skill_inputs.read_frozen_skill(old_run, backup, history)
+        self.assertEqual(content, "历史脚本")
+
     def test_unselected_entry_cannot_be_read_through_resource_tool(self):
         """未选入口即使位于同包，也不能借支持资料读取绕过人工排除。"""
         run = self._freeze()

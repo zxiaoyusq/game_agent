@@ -5,7 +5,7 @@ import asyncio
 import logging
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -273,14 +273,9 @@ async def events(run_id: str, after: int = 0):
 
 
 @router.post("/runs/{run_id}/cancel")
-async def cancel(run_id: str):
+async def cancel(run_id: str, expected_attempt: int = Query(1, ge=1)):
     try:
-        run = engine.load("runs", run_id)
-        project = engine.load("projects", run["project_id"])
-        if run.get("pipeline_id") and project.get("pipeline", {}).get("status") in pipeline.OWNED:
-            await pipeline.cancel_pipeline(run["project_id"])
-            return engine.load("runs", run_id)
-        return await engine.cancel_run(run_id)
+        return await engine.cancel_run(run_id, expected_attempt=expected_attempt)
     except FileNotFoundError as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:

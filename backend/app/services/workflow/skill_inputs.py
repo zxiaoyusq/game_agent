@@ -9,9 +9,10 @@ import os
 import shutil
 from pathlib import Path
 
+from app.services.skill_library import is_ignored_skill_path
+
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 16 * 1024 * 1024
-EXCLUDED_DIRS = {"__pycache__", "node_modules"}
 NON_TEXT_SUFFIXES = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg", ".ico", ".tga",
     ".zip", ".gz", ".bz2", ".xz", ".7z", ".rar", ".pdf", ".woff", ".woff2", ".ttf",
@@ -88,7 +89,7 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
     snapshots = []
     for relative in selected:
         path = _relative_path(relative)
-        if len(path.parts) < 2 or path.name != "SKILL.md" or relative not in available:
+        if len(path.parts) < 2 or path.name != "SKILL.md" or relative not in available or is_ignored_skill_path(path):
             raise ValueError("选中的 Skill 不在当前技能目录中")
         source = _child(source_root, relative)
         content, text = _text_bytes(source, required=True)
@@ -117,11 +118,11 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
             if not package_root.is_dir():
                 raise ValueError("选中 Skill 的来源包已不存在")
             for directory, directories, files in os.walk(package_root, followlinks=False):
-                directories[:] = sorted(name for name in directories if not name.startswith(".")
-                                        and name not in EXCLUDED_DIRS and not (Path(directory) / name).is_symlink())
+                directories[:] = sorted(name for name in directories if not is_ignored_skill_path(Path(name))
+                                        and not (Path(directory) / name).is_symlink())
                 for filename in sorted(files):
                     source = Path(directory) / filename
-                    if filename.startswith(".") or source.is_symlink():
+                    if is_ignored_skill_path(Path(filename)) or source.is_symlink():
                         continue
                     relative = source.relative_to(source_root).as_posix()
                     source = _child(source_root, relative)

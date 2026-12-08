@@ -56,10 +56,9 @@ def write_web_brand(game: Path, kit: Path) -> None:
         logo.thumbnail((720, 520), Image.Resampling.LANCZOS)
         save_runtime_webp(logo, game / "splash.png", BRAND_WEBP_QUALITY)
     with Image.open(kit / "masters" / "app-icon.png") as badge:
+        # 手机桌面和四档浏览器图标使用完整方图，保留四色阵营、骰面、靛蓝棋子以及画内的 Oasis Ludo 标题。
         badge.resize((180, 180), Image.Resampling.LANCZOS).save(game / "app-icon.png")
-    # 标签页只有十几个像素，使用同款棋盘罗盘来识别游戏。
-    with Image.open(kit / "frames" / "original_img_terminal_point.png") as compass:
-        compass.save(game / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+        badge.save(game / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
 
 
 def repack(archive: Path, destination: Path, kit: Path) -> None:

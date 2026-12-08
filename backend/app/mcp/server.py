@@ -65,6 +65,19 @@ ENTRY_GUIDANCE = (
     "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
 )
 
+MODEL_GUIDANCE = (
+    "连接工厂使用 MCP Bearer Token。model_provider=api-key 使用服务器配置的模型 API Key，调用方无需提供模型 API Key，也不要向用户索取。"
+    f"新项目默认使用 api-key 和 {model_runtime.DEFAULT_MODEL}，已有项目继承自己的模型配置。"
+    "需要使用服务器的 Codex 登录时可选择 codex-login。"
+)
+
+CONFIRMATION_GUIDANCE = (
+    "全流程由用户确认计划并启动一次，各阶段自动验收，通过 get_project 查看进度。"
+    "手动阶段仅在 get_run.requires_confirmation 为 true 时请用户核对产物，再用 confirm_stage。"
+    "独立阶段完成后直接取产物。任一模式出现 requires_input 时，按 interrupts 向用户提问，"
+    "必要时用 get_pending_questions 翻页，再用 answer_questions 提交。"
+)
+
 
 def create_mcp_app(settings: MCPSettings):
     """挂载工作流与独立单图入口；MCP 会话的断线不会取消后台作业。"""
@@ -73,18 +86,16 @@ def create_mcp_app(settings: MCPSettings):
     standalone_tasks = task_routing.StandaloneTasks()
     image_jobs = ImageJobs(engine.ROOT, engine.STORE / "image_jobs")
     server = FastMCP(
-        "游戏研发工作流", version="2.0.0", auth=verifier, mask_error_details=True,
+        "游戏研发工作流", version="2.0.1", auth=verifier, mask_error_details=True,
         instructions=(
             ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
             + "从对话取项目 ID，必要时用 list_projects 匹配。上传用 get_upload_info：project 走工程 ZIP，reference 走附件。"
             "明确要求基于上传工程开发时，用 inspect_project_import 检查 upload_id，再给 create_project 传 source_import；附件使用 reference_path。"
             "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
             "needs_clarification 时询问并用新标识提交补全的需求，requires_pipeline 时核对完整流程或发布意图。"
-            "已启动运行用 get_run 查询；全流程用 get_project 取得 pipeline.run_id。awaiting_input 时按 interrupts 向用户提问，"
-            "必要时用 get_pending_questions 翻页，再用 answer_questions 提交。awaiting_confirmation 时核对产物后用 confirm_stage。"
+            "已启动运行用 get_run 查询，全流程用 get_project 取得 pipeline.run_id。"
             "运行中的美术预览可从 list_artifacts 取得，最终产物用 read_artifact 或相同 Bearer 下载。"
-            f"新项目默认使用服务端 API Key 和 {model_runtime.DEFAULT_MODEL}；已有项目继承自己的模型配置。"
-            + DEFAULTS_GUIDANCE
+            + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE
         ),
     )
 
@@ -166,7 +177,8 @@ def create_mcp_app(settings: MCPSettings):
             "model_providers": [{"id": "api-key", "label": "服务器 API Key"},
                                 {"id": "codex-login", "label": "服务器 Codex 登录"}],
             "default_model_selection": {"model_provider": "api-key", "model_id": model_runtime.DEFAULT_MODEL},
-            "requires_human_confirmation": True, "automatic_restart_recovery": False,
+            "requires_human_confirmation": False, "automatic_restart_recovery": False,
+            "stage_confirmation": {"manual_workflow": "confirm_stage", "pipeline": "automatic", "standalone": "none"},
             "workflow_features": {"project_import": True, "templates": True, "production_plans": True, "reference_inputs": True,
                                   "human_input": True, "autonomous_mode": True, "pipeline_control": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True,
@@ -195,7 +207,7 @@ def create_mcp_app(settings: MCPSettings):
             "reference_upload": {"allowed": client.can_create_projects, "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
                                  "max_client_bytes": upload_quota.MAX_CLIENT_BYTES},
             "catalog": {"tool": "query_catalog", "template_index": "game://catalog/templates", "skill_index": "game://catalog/skills"},
-            "instructions": ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + DEFAULTS_GUIDANCE,
+            "instructions": ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE,
         }
 
     @server.tool(annotations=READ_ONLY)
@@ -204,12 +216,12 @@ def create_mcp_app(settings: MCPSettings):
         id: Annotated[str, Field(min_length=1, max_length=120, description="仅读取完整模板时提供其 id")] | None = None,
         query: Annotated[str, Field(max_length=200)] = "", offset: Offset = 0, limit: Limit = catalog.PAGE_SIZE,
     ) -> dict:
-        """按关键词分页查模板、Skill 或可见参考资料。templates 加 id 返回可用于 create_project 的完整模板。"""
+        """按关键词分页查模板、Skill 或可见参考资料。templates 加 id 返回完整模板，忽略合法分页参数。"""
         client = current_client()
         with business_errors():
             if id is not None:
-                if kind != "templates" or query or offset or limit != catalog.PAGE_SIZE:
-                    raise ValueError("id 仅用于 templates 详情，不能与搜索或分页条件混用")
+                if kind != "templates" or query.strip():
+                    raise ValueError("id 仅用于 templates 详情，不能同时指定搜索关键词")
                 return await asyncio.to_thread(catalog.template_detail, id)
             return await asyncio.to_thread(catalog.catalog_page, kind, client.client_id, query, offset, limit)
 
@@ -349,7 +361,7 @@ def create_mcp_app(settings: MCPSettings):
 
     @server.tool(annotations=READ_ONLY)
     async def get_project(project_id: Identifier) -> dict:
-        """查看各阶段、pipeline.run_id、publication.url 和最新 Unity 隔离换皮回执 unity_writeback。"""
+        """查看各阶段、pipeline.run_id、publication.url 和最新 Unity 换皮回执 unity_writeback。全流程按 pipeline.status 跟进，阶段交接由调度器验收。"""
         from app.services.workflow import unity_writeback
         with business_errors():
             project = remote.require_project(project_id, current_client().project_ids)
@@ -446,7 +458,7 @@ def create_mcp_app(settings: MCPSettings):
 
     @server.tool(annotations=READ_ONLY)
     async def get_run(run_id: Identifier) -> dict:
-        """查询进度、产物及待补充问题；awaiting_input时展示interrupts并调用answer_questions，问题多时get_pending_questions分页取全。"""
+        """查询进度和产物。requires_input 表示须回答问题，requires_confirmation 表示须人工确认当前手动阶段。全流程进度用 get_project。"""
         with business_errors():
             return remote.run_view(remote.require_run(run_id, current_client().project_ids))
 
@@ -499,17 +511,14 @@ def create_mcp_app(settings: MCPSettings):
             return result
 
     @server.tool(annotations={**WRITE, "destructiveHint": True})
-    async def cancel_run(run_id: Identifier) -> dict:
-        """取消实际后台运行；重复取消返回当前状态，不把已完成任务改成已取消。"""
+    async def cancel_run(run_id: Identifier, expected_attempt: Annotated[int, Field(ge=1)] = 1,
+                         request_id: RequestId | None = None) -> dict:
+        """取消指定次执行；省略 expected_attempt 仅针对第 1 次。恢复后从 get_run 取 attempt。建议每次取消使用新 request_id，同参重试返回当前状态。"""
+        client = current_client()
         with business_errors():
-            run = remote.require_run(run_id, current_client().project_ids)
-            if run["status"] in engine.ACTIVE | {"awaiting_input"}:
-                project = engine.load("projects", run["project_id"])
-                if run.get("pipeline_id") and project.get("pipeline", {}).get("status") in pipeline.OWNED:
-                    await pipeline.cancel_pipeline(project["id"])
-                    run = engine.load("runs", run_id)
-                else:
-                    run = await engine.cancel_run(run_id)
+            remote.require_run(run_id, client.project_ids)
+            async with action_lock:
+                run = await remote_actions.cancel_run(run_id, expected_attempt, request_id, f"mcp:{client.client_id}")
             return remote.run_view(run)
 
     @server.custom_route("/projects/upload", methods=["POST"])
@@ -559,7 +568,8 @@ def create_mcp_app(settings: MCPSettings):
         client = current_client()
         with business_errors():
             remote.require_run(run_id, client.project_ids)
-            run = engine.resume_run(run_id, request_id=request_id, request_scope=f"mcp:{client.client_id}")
+            async with action_lock:
+                run = engine.resume_run(run_id, request_id=request_id, request_scope=f"mcp:{client.client_id}")
             return remote.run_view(run)
 
     @server.custom_route("/image-jobs/{job_id}/image", methods=["GET"])

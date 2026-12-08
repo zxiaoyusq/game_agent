@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Collection
 
-from app.services.workflow import engine, model_runtime, writeback_store
+from app.services.workflow import engine, model_runtime, pipeline, writeback_store
 
 
 def _text(value, limit: int) -> str:
@@ -134,20 +134,39 @@ async def runtime_view(provider: str, model_id: str) -> dict:
     return result
 
 
+def _stage_reviewer(run: dict) -> str | None:
+    """按项目当前的阶段及调度权确定谁负责验收，兼容全流程接手已有手动产物。"""
+    if run["status"] != "awaiting_confirmation" or run.get("execution_mode") == "standalone":
+        return None
+    project = engine.load("projects", run["project_id"])
+    stage = next((item for item in project["stages"] if item["id"] == run["stage"]), None)
+    if not stage or stage.get("run_id") != run["id"] or stage["status"] != "awaiting_confirmation":
+        return None
+    pipeline_status = (project.get("pipeline") or {}).get("status")
+    if pipeline_status == "running":
+        return "pipeline"
+    # 暂停或失败的流水线须先处理项目状态，不能把它的阶段转成客户端的人工待办。
+    if pipeline_status in pipeline.OWNED or run.get("pipeline_id"):
+        return None
+    return "user"
+
+
 def run_view(run: dict) -> dict:
-    """状态与正文分开获取；等待确认不等于已通过验收，恢复也不会替代确认。"""
+    """根据验收归属提示下一步，图中向用户提问的中断另由 requires_input 表示。"""
+    reviewer = _stage_reviewer(run)
     result = {key: run.get(key) for key in (
-        "id", "project_id", "stage", "status", "progress", "attempt", "created_at", "updated_at",
+        "id", "project_id", "stage", "status", "progress", "created_at", "updated_at",
     )}
     result.update(
+        attempt=run.get("attempt", 1),
         execution_mode=run.get("execution_mode", "workflow"),
         runtime_only=run.get("runtime_only", False),
         summary=_text(run.get("summary"), 4000),
         error=model_runtime.safe_error(ValueError(run["error"]))[:2000] if run.get("error") else None,
         event_cursor=run["events"][-1]["seq"] if run["events"] else 0,
         artifact_count=len(run["artifacts"]),
-        requires_confirmation=run["status"] == "awaiting_confirmation",
-        poll_after_seconds=3 if run["status"] in engine.ACTIVE else None,
+        requires_confirmation=reviewer == "user",
+        poll_after_seconds=3 if run["status"] in engine.ACTIVE or reviewer == "pipeline" else None,
         skill_paths=run.get("skill_paths", []), skill_selection=run.get("skill_selection"),
         skill_snapshot=run.get("skill_snapshot", []),
         model_provider=run.get("provider", "codex-login"),

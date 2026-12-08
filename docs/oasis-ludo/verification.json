@@ -93,8 +93,8 @@
       ],
       "format": "WebP",
       "source_sha256": "7daaa841018f57dd1622696d12b76e21855fc1bcfe256d61a99a007122af7d06",
-      "new_sha256": "6bdcba66514615d1c6374a25db5f9ac3ad9948f7fbe022851921b5a2c454ccc1",
-      "changed_pixels": 1847749,
+      "new_sha256": "8e09f66e3791fb58359df4a2c25746dff7cbd6cf03faaea266e2e233309ce5be",
+      "changed_pixels": 1848104,
       "frames": 2
     },
     {
@@ -110,7 +110,7 @@
       "frames": 7
     }
   ],
-  "pixels_outside_selected_frames": 8356030,
+  "pixels_outside_selected_frames": 8356379,
   "total_files": 196,
   "identical_files": 182,
   "sprite_frames": 424,
@@ -132,8 +132,8 @@
     "host": "pagent.ahagamecenter.com",
     "path": "/games/oasis-ludo/index.html",
     "files_returning_200_and_matching_bytes": 197,
-    "public_https": "本环境直连域名 443 端口超时。成都、新加坡两处公网探测建立 TCP 连接超时。",
-    "checked_on": "2026-12-03",
+    "public_https": "2026-12-08 本机直连公网 HTTPS 超时。所附成都、新加坡探测记录为 2026-12-03。",
+    "checked_on": "2026-12-08",
     "public_probes": {
       "url": "https://api.globalping.io/v1/measurements/2s844nWGPBVexT0QY00021cAI",
       "when_utc": "2026-12-03T01:50:16.246Z",
@@ -240,16 +240,16 @@
     "Cannot read properties of undefined (reading 'gameLoadingCompleted')"
   ],
   "game_download": {
-    "bytes": 3946105,
-    "unpacked_bytes": 6156163,
+    "bytes": 3952728,
+    "unpacked_bytes": 6162810,
     "files": 197,
-    "sha256": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb"
+    "sha256": "8d1ab5b1c8c75d8684099e15792017ad06511dfcec7d3f15dd5371bc59518777"
   },
   "art_download": {
-    "bytes": 15736450,
-    "unpacked_bytes": 17780131,
+    "bytes": 15744693,
+    "unpacked_bytes": 17628505,
     "files": 70,
-    "sha256": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5"
+    "sha256": "cfd12dce89153d1350c2220cca1aa3c3274d21da3932e0b9e2d90b2f221a3c57"
   },
   "changed_runtime": [
     {
@@ -309,8 +309,8 @@
     },
     {
       "path": "favicon.ico",
-      "purpose": "棋盘罗盘浏览器图标",
-      "sha256": "c19ec49b79898efe73cdaed7b6da6663a32489a79c478f1cd7f3d76d577f0dae"
+      "purpose": "四色棋盘、骰子与头巾棋浏览器图标",
+      "sha256": "d4c72233e93a2cda5bda813bee28a05ed5f833c1a5b46148eeed98815c0bbe5c"
     },
     {
       "path": "splash.png",
@@ -320,7 +320,7 @@
     {
       "path": "app-icon.png",
       "purpose": "手机桌面图标",
-      "sha256": "55a6078257be7f3945037a5b4337d0972f46278c484e905c4acae660f264e39c"
+      "sha256": "6a7e084d981149c628d28470789f14c87ba96e64fb278aa5b5458d6e5f48cc2c"
     }
   ],
   "branding": {
@@ -377,47 +377,61 @@
     "public_url": "https://pagent.ahagamecenter.com/games/oasis-ludo/index.html",
     "downloads_checked_at_origin": [
       {
-        "path": "/games/oasis-ludo/downloads/oasis-ludo-channel.zip",
-        "bytes": 3949385,
-        "hash": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6",
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-manifest.md",
+        "bytes": 20498,
+        "hash": "be608ab72f24b155a940d36fe9f87899c98ccb6c16f56a192dff1ddf4a6c9556",
         "status": 200,
-        "mime": "application/zip",
-        "files": 199
-      },
-      {
-        "path": "/games/oasis-ludo/downloads/oasis-ludo-art-source.zip",
-        "bytes": 15736450,
-        "hash": "9b4fac4e7e43fb791332546af33a3024279c0bcb2130b6f16c23883a73226bc5",
-        "status": 200,
-        "mime": "application/zip",
-        "files": 70
+        "mime": "text/markdown"
       },
       {
         "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-materials.zip",
-        "bytes": 1951603,
-        "hash": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24",
+        "bytes": 1970793,
+        "hash": "bf20ddb2176fc3ef0a93891fc6e350d4a640b6ed23fd831dfe9760401cf0c3f7",
         "status": 200,
         "mime": "application/zip",
         "files": 11
       },
       {
-        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html",
-        "bytes": 2662994,
-        "hash": "1ca5f636bacbab33d97a65ed2c4df8319c2fc7acc32c6230537d0ab4f94f6dfc",
-        "status": 200,
-        "mime": "text/html;charset=utf-8"
-      },
-      {
         "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-overview.jpg",
-        "bytes": 594299,
-        "hash": "92bbbe1419ce7a88f61ad03a4a1d671526e0235c263080381bef4d7679e39f87",
+        "bytes": 604617,
+        "hash": "fcf65fd6b82cda9baf14dca7bae7a9b5db803f9f5305bdb01c302dbf3f7f396a",
         "status": 200,
         "mime": "image/jpeg"
       },
       {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-aha-store-preview.html",
+        "bytes": 2688974,
+        "hash": "39842de32e010a42351818ab6a1d620a3f47212c8483dff22552e1cf36322109",
+        "status": 200,
+        "mime": "text/html;charset=utf-8"
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-art-source.zip",
+        "bytes": 15744693,
+        "hash": "cfd12dce89153d1350c2220cca1aa3c3274d21da3932e0b9e2d90b2f221a3c57",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 70
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-channel.zip",
+        "bytes": 3956008,
+        "hash": "66b50b36cb216d110dc418ab2af6578b9dcaec83c02a4ec9bc6eab6660313bcf",
+        "status": 200,
+        "mime": "application/zip",
+        "files": 199
+      },
+      {
+        "path": "/games/oasis-ludo/downloads/oasis-ludo-icon-512.png",
+        "bytes": 374113,
+        "hash": "3edac2dd54de27c94e96a7441439a7bf1c8be2088a8209d946ad1377195ef77d",
+        "status": 200,
+        "mime": "image/png"
+      },
+      {
         "path": "/games/oasis-ludo/downloads/oasis-ludo-web.zip",
-        "bytes": 3946105,
-        "hash": "f7317302704e5f70b1808da3e0371323c09025c4f856a068e957cbc9caa9fccb",
+        "bytes": 3952728,
+        "hash": "8d1ab5b1c8c75d8684099e15792017ad06511dfcec7d3f15dd5371bc59518777",
         "status": 200,
         "mime": "application/zip",
         "files": 197
@@ -690,16 +704,16 @@
     }
   },
   "channel_download": {
-    "bytes": 3949385,
-    "unpacked_bytes": 6156721,
+    "bytes": 3956008,
+    "unpacked_bytes": 6163368,
     "files": 199,
-    "sha256": "571ebec4ba8612d7498c7980be9850ae694cc930f6f4de35854eb621ed185ac6"
+    "sha256": "66b50b36cb216d110dc418ab2af6578b9dcaec83c02a4ec9bc6eab6660313bcf"
   },
   "store_download": {
-    "bytes": 1951603,
-    "unpacked_bytes": 1972051,
+    "bytes": 1970793,
+    "unpacked_bytes": 1991236,
     "files": 11,
-    "sha256": "d6f69184dee2fd9f64120f43fd47d653988be5b93c891c332b51a8d3c3048a24"
+    "sha256": "bf20ddb2176fc3ef0a93891fc6e350d4a640b6ed23fd831dfe9760401cf0c3f7"
   },
   "caravan_headwrap": {
     "date": "2026-12-03",
@@ -1134,6 +1148,36 @@
         "实测加载的赛事海报预制体": "Prefab/Hall/prefab/activity/cupPoster",
         "绑定的海报帧": "组 103"
       }
+    }
+  },
+  "icon_refresh": {
+    "date": "2026-12-08",
+    "reference_apps": {
+      "Ludo King": "https://apps.apple.com/ci/app/ludo-king/id993090598",
+      "Ludo Club": "https://apps.apple.com/gh/app/ludo-club-fun-dice-board-game/id1267900294"
+    },
+    "art": "四色棋盘、骰子、月牙头巾棋，下方为象牙白 OASIS 和金色 LUDO 双行标题",
+    "store_512_sha256": "3edac2dd54de27c94e96a7441439a7bf1c8be2088a8209d946ad1377195ef77d",
+    "browser": "favicon.ico",
+    "home_screen": "app-icon.png",
+    "in_game": "131 像素引导图沿用原有 Oasis Ludo 名牌",
+    "origin_files_per_entry": 197,
+    "previous_headwrap_release": "2026-12-03",
+    "public_https_probe": {
+      "url": "https://api.globalping.io/v1/measurements/2pWqWj3fR03ef1b2t00021e35",
+      "tested_path": "/games/oasis-ludo/downloads/oasis-ludo-icon-512.png",
+      "results": [
+        {
+          "city": "Beijing",
+          "status": "failed",
+          "detail": "Request timed out while establishing the TCP connection."
+        },
+        {
+          "city": "Singapore",
+          "status": "failed",
+          "detail": "Request timed out while establishing the TCP connection."
+        }
+      ]
     }
   }
 }
