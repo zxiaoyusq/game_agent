@@ -122,9 +122,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 "list_projects", "create_project", "get_project", "preview_skill_selection",
                 "start_stage", "start_standalone_task", "start_pipeline", "start_image_job",
                 "get_image_job", "apply_unity_web_replacements", "confirm_stage", "publish_project",
-                "cancel_pipeline", "resume_pipeline", "get_run", "get_run_events",
-                "get_pending_questions", "answer_questions", "list_artifacts", "read_artifact",
-                "cancel_run", "resume_run",
+                "cancel_task", "resume_task", "get_run", "answer_questions", "query_artifacts",
             })
             self.assertIn("run_id", tools["confirm_stage"].input_schema["required"])
             for name in ("query_catalog", "get_upload_info"):
@@ -132,18 +130,27 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(tools[name].annotations.read_only_hint)
             # 旧脚本即使持有已缓存的名称和合法参数，也不能继续调用已删除的入口。
             for name in ("list_templates", "get_template", "list_skills", "list_references",
-                         "get_reference_upload_info", "get_project_upload_info"):
+                         "get_reference_upload_info", "get_project_upload_info", "cancel_run", "resume_run",
+                         "cancel_pipeline", "resume_pipeline", "get_run_events", "get_pending_questions",
+                         "list_artifacts", "read_artifact"):
                 arguments = {"template_id": "web-game"} if name == "get_template" else {}
                 retired = await client.call_tool(name, arguments, raise_on_error=False)
                 self.assertTrue(retired.is_error, name)
                 self.assertIn(name, retired.content[0].text)
             self.assertTrue(tools["get_run"].annotations.read_only_hint)
+            self.assertTrue(tools["query_artifacts"].annotations.read_only_hint)
+            self.assertTrue(tools["cancel_task"].annotations.destructive_hint)
+            self.assertFalse(tools["resume_task"].annotations.destructive_hint)
+            self.assertFalse(tools["start_standalone_task"].annotations.destructive_hint)
+            self.assertTrue(tools["start_stage"].annotations.destructive_hint)
             self.assertTrue(tools["preview_skill_selection"].annotations.read_only_hint)
             project_schema = tools["create_project"].input_schema["properties"]
             self.assertEqual(project_schema["model_provider"]["default"], "api-key")
             self.assertEqual(project_schema["model_id"]["default"], "gpt-6.1-sol")
             schema = tools["start_stage"].input_schema
             self.assertIn("request_id", schema["required"])
+            self.assertNotIn("execution_mode", schema["properties"])
+            self.assertNotIn("runtime_only", schema["properties"])
             self.assertEqual(schema["properties"]["stage"]["enum"], ["prototype", "art", "code", "test"])
             first, duplicate = await asyncio.gather(self.start(client), self.start(client))
             self.assertEqual(first["id"], duplicate["id"])
@@ -323,24 +330,26 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(runs), 1)
             duplicate = await self.call(client, "start_pipeline", project_id=project_id, request_id="pipeline-start")
             self.assertEqual(duplicate["pipeline"]["status"], "running")
-            conflict = await client.call_tool("cancel_pipeline", {"project_id": project_id, "request_id": "pipeline-start"},
-                                               raise_on_error=False)
+            target = duplicate["control_target"]
+            conflict = await client.call_tool("cancel_task", {"target": target, "request_id": "pipeline-start"},
+                                              raise_on_error=False)
             self.assertTrue(conflict.is_error)
-            cancelled = await self.call(client, "cancel_pipeline", project_id=project_id, request_id="pipeline-cancel")
+            cancelled = await self.call(client, "cancel_task", target=target, request_id="pipeline-cancel")
             self.assertEqual(cancelled["pipeline"]["status"], "cancelled")
-            resumed = await self.call(client, "resume_pipeline", project_id=project_id, request_id="pipeline-resume")
+            resumed = await self.call(client, "resume_task", target=cancelled["control_target"], request_id="pipeline-resume")
             self.assertEqual(resumed["pipeline"]["status"], "running")
-            replay = await self.call(client, "cancel_pipeline", project_id=project_id, request_id="pipeline-cancel")
+            replay = await self.call(client, "cancel_task", target=target, request_id="pipeline-cancel")
             self.assertEqual(replay["pipeline"]["status"], "running")
             self.assertEqual(len(engine.project_runs(project_id)), 1)
             self.assertEqual(engine.load("runs", runs[0]["id"])["attempt"], 2)
         # 重新连接后仍保留同一去重结果；每次调用都重新校验目标项目权限。
         async with self.client(self.restricted_token) as client:
-            for name in ("start_pipeline", "resume_pipeline", "cancel_pipeline"):
-                denied = await client.call_tool(name, {"project_id": project_id, "request_id": "pipeline-start"}, raise_on_error=False)
+            for name in ("start_pipeline", "resume_task", "cancel_task"):
+                args = {"project_id": project_id} if name == "start_pipeline" else {"target": target}
+                denied = await client.call_tool(name, {**args, "request_id": "pipeline-start"}, raise_on_error=False)
                 self.assertTrue(denied.is_error)
                 self.assertIn("无权", denied.content[0].text)
-            for name in ("get_pending_questions", "answer_questions"):
+            for name in ("get_run", "answer_questions"):
                 arguments = {"run_id": runs[0]["id"]}
                 if name == "answer_questions":
                     arguments.update(request_id="answer-1", answers={"question": "用户输入"})
@@ -348,13 +357,13 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(denied.is_error)
                 self.assertIn("无权", denied.content[0].text)
         async with self.client() as client:
-            await self.call(client, "cancel_pipeline", project_id=project_id, request_id="pipeline-cancel-final")
+            await self.call(client, "cancel_task", target=resumed["control_target"], request_id="pipeline-cancel-final")
 
     async def test_manual_stage_confirmation_binds_run_and_preserves_checks(self):
         """远程确认不能跨项目、跳过产物验收，或把旧确认误施加到新运行。"""
         async with self.client() as client:
             run = await self.start(client)
-            await self.call(client, "cancel_run", run_id=run["id"])
+            await self.call(client, "cancel_task", target=run["control_target"], request_id="cancel-prototype")
             arguments = {"project_id": self.project["id"], "stage": "prototype", "run_id": run["id"],
                          "request_id": "confirm-prototype"}
             engine.set_status(run["id"], "awaiting_confirmation", artifacts=[])
@@ -413,8 +422,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.call(client, "get_project", project_id=self.project["id"]))["model_provider"], "codex-login")
             conflict = await client.call_tool("start_stage", {**arguments, "model_provider": "codex-login"}, raise_on_error=False)
             self.assertTrue(conflict.is_error)
-            await self.call(client, "cancel_run", run_id=run["id"])
-            resumed = await self.call(client, "resume_run", run_id=run["id"], request_id="resume-api")
+            cancelled = await self.call(client, "cancel_task", target=run["control_target"], request_id="cancel-api")
+            resumed = await self.call(client, "resume_task", target=cancelled["control_target"], request_id="resume-api")
             self.assertEqual(resumed["model_provider"], "api-key")
             self.assertEqual(resumed["model_id"], "gpt-6.1-sol")
             self.assertEqual(resumed["attempt"], 2)
@@ -503,11 +512,18 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
+                self.assertEqual(client.initialize_result.server_info.version, "3.0.0")
+                self.assertEqual(capabilities["task_control"], {
+                    "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",
+                })
                 self.assertFalse(capabilities["requires_human_confirmation"])
                 self.assertEqual(capabilities["stage_confirmation"], {
                     "manual_workflow": "confirm_stage", "pipeline": "automatic", "standalone": "none",
                 })
                 for guidance in (client.initialize_result.instructions, capabilities["instructions"]):
+                    for entry in ("start_standalone_task", "start_stage", "get_run", "next_event_cursor",
+                                  "query_artifacts", "cancel_task", "resume_task", "control_target"):
+                        self.assertIn(entry, guidance)
                     self.assertIn("无需提供模型 API Key", guidance)
                     self.assertIn("MCP Bearer Token", guidance)
                     self.assertIn("requires_confirmation", guidance)
@@ -545,18 +561,18 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         async with self.client() as client:
             run = await self.start(client)
         async with self.client(self.restricted_token) as client:
-            operations = {
-                "get_project": {"project_id": self.project["id"]},
-                "preview_skill_selection": {"project_id": self.project["id"], "stage": "prototype"},
-                "start_stage": {"project_id": self.project["id"], "stage": "prototype", "request_id": "unauthorized"},
-                "get_run": {"run_id": run["id"]},
-                "get_run_events": {"run_id": run["id"]},
-                "cancel_run": {"run_id": run["id"]},
-                "resume_run": {"run_id": run["id"], "request_id": "unauthorized"},
-                "list_artifacts": {"run_id": run["id"]},
-                "read_artifact": {"run_id": run["id"], "artifact_id": "unknown"},
-            }
-            for name, arguments in operations.items():
+            operations = [
+                ("get_project", {"project_id": self.project["id"]}),
+                ("preview_skill_selection", {"project_id": self.project["id"], "stage": "prototype"}),
+                ("start_stage", {"project_id": self.project["id"], "stage": "prototype", "request_id": "unauthorized"}),
+                ("get_run", {"run_id": run["id"]}),
+                ("get_run", {"run_id": run["id"], "after_event": 0}),
+                ("cancel_task", {"target": run["control_target"], "request_id": "unauthorized"}),
+                ("resume_task", {"target": run["control_target"], "request_id": "unauthorized"}),
+                ("query_artifacts", {"run_id": run["id"]}),
+                ("query_artifacts", {"run_id": run["id"], "artifact_id": "unknown"}),
+            ]
+            for name, arguments in operations:
                 with self.subTest(tool=name):
                     result = await client.call_tool(name, arguments, raise_on_error=False)
                     self.assertTrue(result.is_error)
@@ -566,14 +582,18 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_cancellation_resume_retry_and_durable_submission(self):
         async with self.client() as client:
             run = await self.start(client)
-            cancelled = await self.call(client, "cancel_run", run_id=run["id"])
+            cancel = {"target": run["control_target"], "request_id": "cancel-1"}
+            cancelled = await self.call(client, "cancel_task", **cancel)
             self.assertEqual(cancelled["status"], "cancelled")
-            again = await self.call(client, "cancel_run", run_id=run["id"])
-            self.assertEqual(again, cancelled)
-            resumed = await self.call(client, "resume_run", run_id=run["id"], request_id="resume-1")
-            duplicate = await self.call(client, "resume_run", run_id=run["id"], request_id="resume-1")
+            again = await self.call(client, "cancel_task", **cancel)
+            self.assertFalse(cancelled["replayed"])
+            self.assertEqual(again, {**cancelled, "replayed": True})
+            resume = {"target": cancelled["control_target"], "request_id": "resume-1"}
+            resumed = await self.call(client, "resume_task", **resume)
+            duplicate = await self.call(client, "resume_task", **resume)
             self.assertEqual(resumed["attempt"], 2)
-            self.assertEqual(resumed, duplicate)
+            self.assertFalse(resumed["replayed"])
+            self.assertEqual(duplicate, {**resumed, "replayed": True})
             await engine.shutdown_workers()
             engine.WORKERS.clear()
             engine.recover_interrupted_runs()
@@ -582,9 +602,9 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(replay["status"], "interrupted")
             self.assertEqual(engine.WORKERS, {})
             # 原恢复请求只返回已中断状态；真正恢复需要新的操作标识。
-            same_resume = await self.call(client, "resume_run", run_id=run["id"], request_id="resume-1")
+            same_resume = await self.call(client, "resume_task", **resume)
             self.assertEqual(same_resume["status"], "interrupted")
-            next_resume = await self.call(client, "resume_run", run_id=run["id"], request_id="resume-2")
+            next_resume = await self.call(client, "resume_task", target=same_resume["control_target"], request_id="resume-2")
             self.assertEqual(next_resume["attempt"], 3)
 
     async def test_bounded_events_and_input_validation(self):
@@ -594,18 +614,18 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 engine.event(run["id"], "test", "进度" * 1000, {"private_context": "不应返回完整上下文"})
             cursor, events = 0, []
             while True:
-                page = await self.call(client, "get_run_events", run_id=run["id"], after=cursor, limit=2)
+                page = await self.call(client, "get_run", run_id=run["id"], after_event=cursor, event_limit=2)
                 self.assertLessEqual(len(page["events"]), 2)
-                self.assertGreater(page["next_cursor"], cursor)
-                cursor = page["next_cursor"]
+                self.assertGreater(page["next_event_cursor"], cursor)
+                cursor = page["next_event_cursor"]
                 events.extend(page["events"])
-                if not page["has_more"]:
+                if not page["has_more_events"]:
                     break
             expected = engine.load("runs", run["id"])["events"]
             self.assertEqual([item["seq"] for item in events], [item["seq"] for item in expected])
             self.assertTrue(all(len(item["message"]) <= 1000 and "data" not in item for item in events))
-            for arguments in ({"run_id": run["id"], "limit": 51}, {"run_id": "../../private"}):
-                result = await client.call_tool("get_run_events", arguments, raise_on_error=False)
+            for arguments in ({"run_id": run["id"], "after_event": 0, "event_limit": 51}, {"run_id": "../../private"}):
+                result = await client.call_tool("get_run", arguments, raise_on_error=False)
                 self.assertTrue(result.is_error)
 
     async def test_skill_preview_is_read_only_and_checks_project_permissions(self):
@@ -661,7 +681,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             )
             reader = next(tool for tool in tools if tool.name == "read_skill")
             self.assertEqual(reader.invoke({"path": paths[0]}), previous)
-            result = await self.call(client, "get_run", run_id=started["id"])
+            result = await self.call(client, "get_run", run_id=started["id"], include_details=True)
             self.assertEqual(result["skill_snapshot"], started["skill_snapshot"])
             self.assertEqual(result["skill_reads"], [{"path": paths[0], "sha256": hashlib.sha256(previous.encode()).hexdigest(),
                                                     "version": "1.0.0", "frozen": True}])
@@ -707,7 +727,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         stored_path = engine.STORE / "runs" / "legacy-run.json"
         before = stored_path.read_bytes()
         async with self.client() as client:
-            old = await self.call(client, "get_run", run_id=legacy["id"])
+            old = await self.call(client, "get_run", run_id=legacy["id"], include_details=True)
             self.assertIsNone(old["skill_selection"])
             self.assertEqual(old["skill_snapshot"], [])
             self.assertEqual(old["skill_paths"], [paths[0]])
@@ -718,7 +738,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_artifact_read_download_auth_and_integrity(self):
         async with self.client() as client:
             run = await self.start(client)
-            await self.call(client, "cancel_run", run_id=run["id"])
+            await self.call(client, "cancel_task", target=run["control_target"], request_id="stop-archive-fixture")
             workspace = engine.resolve_workspace(self.project["workspace"])
             report = workspace / "workflow" / "prototype.md"
             report.parent.mkdir(parents=True)
@@ -726,8 +746,9 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             artifacts = engine.collect_artifacts(run["id"], workspace, {})
             engine.set_status(run["id"], "awaiting_confirmation", artifacts=artifacts)
             artifact = artifacts[0]
-            result = await self.call(client, "read_artifact", run_id=run["id"], artifact_id=artifact["id"], limit=9)
-            following = await self.call(client, "read_artifact", run_id=run["id"], artifact_id=artifact["id"], offset=result["next_offset"])
+            result = await self.call(client, "query_artifacts", run_id=run["id"], artifact_id=artifact["id"], text_limit=9)
+            following = await self.call(client, "query_artifacts", run_id=run["id"], artifact_id=artifact["id"],
+                                        text_offset=result["next_text_offset"])
             self.assertEqual(result["text"] + following["text"], report.read_text(encoding="utf-8"))
             self.assertNotIn("/api/", result["download_url"])
             self.assertTrue((await self.call(client, "get_run", run_id=run["id"]))["requires_confirmation"])
@@ -745,7 +766,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(download.headers["content-disposition"].startswith("attachment"))
                 engine.artifact_file(run["id"], artifact["id"]).write_text("篡改", encoding="utf-8")
                 self.assertEqual((await http.get(url, headers={"Authorization": f"Bearer {self.token}"})).status_code, 409)
-            invalid = await client.call_tool("read_artifact", {"run_id": run["id"], "artifact_id": artifact["id"]}, raise_on_error=False)
+            invalid = await client.call_tool("query_artifacts", {"run_id": run["id"], "artifact_id": artifact["id"]}, raise_on_error=False)
             self.assertTrue(invalid.is_error)
 
     async def test_missing_invalid_tokens_and_disabled_configuration(self):
@@ -787,10 +808,10 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                     await asyncio.wait_for(worker, 15)
                 result = await self.call(client, "get_run", run_id=run["id"])
                 self.assertEqual(result["status"], "awaiting_confirmation", result.get("error"))
-                artifacts = await self.call(client, "list_artifacts", run_id=run["id"])
+                artifacts = await self.call(client, "query_artifacts", run_id=run["id"])
                 report = next(item for item in artifacts["items"] if item["path"] == "workflow/prototype.md")
                 self.assertEqual(report["provenance"], "agent_edit")
-                content = await self.call(client, "read_artifact", run_id=run["id"], artifact_id=report["id"])
+                content = await self.call(client, "query_artifacts", run_id=run["id"], artifact_id=report["id"])
                 self.assertIn("MCP 链路测试", content["text"])
                 self.assertTrue((engine.STORE / "checkpoints.sqlite").is_file())
 

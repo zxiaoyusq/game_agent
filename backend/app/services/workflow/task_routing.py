@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.workflow import engine, model_runtime, remote, remote_actions
 from app.services.workflow.codex_model import CodexChatModel
-from app.services.workflow.submissions import describe_submission
+from app.services.workflow.submissions import describe_submission, find_request_record
 
 
 STAGE_EXAMPLES = {
@@ -92,6 +92,10 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
     with engine.LOCK:
         receipt = remote_actions.find_operation(submission)
     if receipt is None:
+        # 旧的显式启动只在运行上保存提交身份。此处先查原运行，避免把重用的标识送去付费分类。
+        previous = await asyncio.to_thread(find_request_record, engine.STORE / "runs", submission["scope"], request_id)
+        if previous is not None:
+            raise ValueError("request_id 已用于显式阶段运行，请为自然语言任务使用新的标识")
         selection = model_runtime.validate_selection(model_provider or project.get("model_provider", "codex-login"),
                                                      model_id or project.get("model_id", model_runtime.DEFAULT_MODEL))
         try:
@@ -125,6 +129,14 @@ class StandaloneTasks:
 
     def __init__(self):
         self.pending: dict[tuple[str, str], tuple[str, asyncio.Task]] = {}
+
+    def require_explicit_request(self, scope: str, request_id: str) -> None:
+        """自然语言请求从分派开始就占用标识，澄清或不启动时也有持久收据。"""
+        if (scope, request_id) in self.pending:
+            raise ValueError("request_id 已用于自然语言分派，请为显式阶段使用新的标识")
+        receipt = remote_actions.find_operation_receipt(scope, request_id)
+        if receipt and receipt["operation"] == "start_standalone_task":
+            raise ValueError("request_id 已用于自然语言分派，请为显式阶段使用新的标识")
 
     async def start(self, project: dict, prompt: str, request_id: str, scope: str, *,
                     model_provider: str | None = None, model_id: str | None = None) -> dict:

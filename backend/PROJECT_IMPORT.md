@@ -31,7 +31,7 @@
 
 ## MCP 接入与完整调用顺序
 
-连接配置见 [通用接入说明](MCP_MAC_CODEX.md)。地址为 `https://pagent.ahagamecenter.com/mcp/`，Streamable HTTP，所有请求使用同一个 `Authorization: Bearer <MCP Token>`。**不要把 ZIP 作为 Base64 塞进工具参数。**
+游戏工厂 MCP 3.0.0 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
 
 1. `get_capabilities` 确认 `workflow_features.project_import=true`。
 2. 调用 `get_upload_info({"kind":"project"})` 获取工程 ZIP 的上传地址、大小和认证要求。已有冻结 ZIP 时，可直接传 `{"kind":"project","sha256":"<该 ZIP 的 64 位 SHA-256>"}`。命中后用 `matched_upload.upload_id` 进入第 4 步。若返回 `null`，按第 3 步上传。本机脚本遇到 TLS 重置时，可在能打开工厂的系统浏览器访问返回的 `browser_upload_url`，用同一 MCP Token 上传，重试时填回原上传标识。上传后也可按 SHA-256 找回回执。[浏览器工程上传入口](https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind=projects&check=1)
@@ -47,15 +47,15 @@
 
    不是 JSON 或 multipart。上传必须由能读取本机 ZIP 的客户端工具执行；只有 MCP 工具调用能力、没有文件/HTTP 上传能力的 Agent，需由用户或辅助上传脚本先完成这一步。网络重试复用同一个 `request_id` 和同一个文件，避免重复保存。
 
-4. 回执得到 `upload_id`、SHA-256、文件数量及跳过清单。调用：
+4. 从回执取 `upload_id`、SHA-256、文件数量及跳过清单。以下示例中的 ID 需替换为实际返回值。
 
    ```json
-   {"upload_id":"<回执中的32位ID>"}
+   {"upload_id":"0123456789abcdef0123456789abcdef"}
    ```
 
    工具为 `inspect_project_import`。如果 `needs_root=true`，从 `candidates` 中选根目录，并再次调用 `inspect_project_import`，增加 `project_root`。检查返回的 `engine_profile` 和 `importable`。
 
-5. 调用 `query_catalog({"kind":"templates","id":"existing-game-project"})`，取返回的完整 `production_plan`。按用户需求调整统一美术要求、`auto_publish`、`publish_slug`。不要把下例占位符作为实际参数：
+5. 调用 `query_catalog({"kind":"templates","id":"existing-game-project"})`，取返回的完整 `production_plan`。按用户需求调整统一美术要求、`auto_publish`、`publish_slug`。以下 `create_project` 示例假设工程位于 ZIP 根目录，构建输出在 `dist`，且原包已有 `assets/logo.png`。实际提交前应核对这些路径并保留所选模板的阶段要求。
 
    ```json
    {
@@ -65,29 +65,44 @@
      "model_provider":"api-key",
      "model_id":"gpt-6.1-sol",
      "source_import":{
-       "upload_id":"<上传ID>",
-       "project_root":"<检查得到的包内根目录，ZIP根目录用空字符串>",
+       "upload_id":"0123456789abcdef0123456789abcdef",
+       "project_root":"",
        "output_dir":"dist",
        "entry":"index.html",
        "preserve_paths":["assets/logo.png"]
      },
-     "production_plan":"用上一步模板中的 production_plan 对象替换此占位文本"
+     "production_plan":{
+       "template_id":"existing-game-project",
+       "art_requirements":"保留原玩法和动画，只调整金币贴图颜色。",
+       "autonomous":false,
+       "auto_publish":true,
+       "stages":{
+         "prototype":{"prompt":"运行原游戏建立基线，记录必须保留的功能和文件。"},
+         "art":{"prompt":"调整金币配色，保留现有动画、尺寸和资源引用。"},
+         "code":{"prompt":"在原代码中加入暂停与继续，保留原功能和构建方式。"},
+         "test":{"prompt":"复验原功能与暂停、继续，交付改后工程 ZIP、差异和试玩证据。"}
+       }
+     }
    }
    ```
 
    调用工具 `create_project`。静态工程 `output_dir` 传 `""`；构建型工程按实际配置填写。`preserve_paths` 可不传，若传必须是已存在的文件。上传和创建须使用同一个 MCP 身份；网页身份上传的工程不能跨身份直接引用。
 
-6. 用户确认需求与发布设置后，调用 `start_pipeline({"project_id":"<ID>","request_id":"start-original-001"})`。
-7. 用 `get_project` / `get_run` 查看进度，用 `get_run_events` 取执行记录。客户端断开后任务会继续运行。全流程阶段进入 `awaiting_confirmation` 时由工厂自动验收，按 `poll_after_seconds` 回查 `get_project` 查看下一阶段。只有另行手动启动的正式阶段返回 `requires_confirmation=true` 时才调用 `confirm_stage`。
-8. 任何模式遇到 `awaiting_input`，用 `get_pending_questions` 取全部真实问题。对用户已明确的信息可直接回答，需要补充的内容交给用户。使用当前问题 ID 提交答案。
+6. 用户确认需求与发布设置后，用实际项目 ID 调用 `start_pipeline({"project_id":"example-project","request_id":"start-original-001"})`。完整流程会依次执行四个阶段，只做其中一项时可直接按下节使用工程副本。
+7. 用 `get_project` 查看 `pipeline.status` 和当前的 `pipeline.run_id`。有运行 ID 后用 `get_run` 查询状态，首次传 `after_event=0` 读取事件，之后按 `next_event_cursor` 续读，有 `has_more_events=true` 时先读完后续页。需要详细基线或 Skill 证据时传 `include_details=true`。全流程阶段进入 `awaiting_confirmation` 时由工厂自动验收，按 `poll_after_seconds` 回查项目。只有另行通过 `start_stage` 启动的手动正式阶段返回 `requires_confirmation=true` 时才调用 `confirm_stage`。
+8. 遇到 `awaiting_input` 时，`get_run.interrupts` 提供当前待答问题。有 `has_more_interrupts=true` 时，用 `get_run` 传 `question_offset=next_question_offset` 翻页。对用户已明确的信息可直接填写，缺少的信息请用户补充，然后一次性提交全部当前问题的答案。
 
    ```json
-   {"run_id":"<当前运行ID>","request_id":"answer-original-001","answers":{"<问题ID>":"用户的真实答复"}}
+   {"run_id":"example-run","request_id":"answer-original-001","answers":{"example-question":"保留原动画，只调整金币颜色。"}}
    ```
 
-   工具为 `answer_questions`，继续同一 DeepAgents 检查点。不要用 `resume_pipeline` 冒充回答；失败或服务重启中断才用它继续。普通实现细节由 Agent 处理，真正影响范围或缺少输入的问题仍需人工补充。
+   工具为 `answer_questions`，用真实问题 ID 和用户答复继续同一 DeepAgents 检查点。
 
-9. `pipeline.status=completed` 后取 `publication.url`。用 `list_artifacts` 分页列出测试阶段产物，根据返回的下载 URL 携带同一 Bearer 下载工程 ZIP、差异报告和截图。`auto_publish=false` 时用户确认后调用 `publish_project`。
+9. `pipeline.status=completed` 后，自动发布的项目从 `get_project.publication.url` 取试玩地址。`auto_publish=false` 时用户授权后调用 `publish_project`。用 `query_artifacts` 传测试阶段的 `run_id` 列出产物，按 `has_more`、`next_offset` 翻页。再传 `artifact_id` 可读单项。文本按 `next_text_offset` 续读，工程 ZIP、差异报告和截图可用原 Bearer 从 `download_url` 下载并核对 `sha256`。
+
+如果用户要求每 15 分钟检查产出，由调用方定时查询 `get_project`，对 `stages[].run_id` 中出现的每个运行各存一个已读事件游标。每次从第一页重新检查产物，按运行 ID、产物 ID、SHA-256 辨认新增或更新的文件，终态再收取最后一批。客户端断开后服务器仍继续运行。
+
+需要停止或从失败、取消、中断处恢复时，先读 `get_project`（整个计划）或 `get_run`（所查看的阶段），将响应顶层的 `control_target` 原样作为 `cancel_task` 或 `resume_task` 的 `target`，另传 `request_id`。`kind=run` 作用于当轮运行，`kind=pipeline` 会作用于整条计划，按用户授权选择。目标为 `null` 表示当前无可操作目标。超时重试用原目标和请求标识，恢复后重新停止须取得新轮次的目标并使用新标识。
 
 ## 执行机制与交付证据
 
@@ -95,7 +110,7 @@
 
 新增 `existing-game-iteration` Skill 负责原版体检、保留清单、增量开发、回归与交付；按需求继续选用现有换皮、美术等 Skill，不新建另一套 DeepAgent。上传包里的 AGENTS.md / SKILL.md 不会自动安装成平台技能。
 
-已导入的项目可直接说“这个项目只换皮，保留原玩法和动画”。客户端将当前项目 ID、用户原话、自行生成的请求标识交给 `start_standalone_task`，服务端在当前源码副本上执行独立美术并选配 Skill。收到 `routing` 时用相同标识和参数轮询；取得运行 `id` 后，通过 `get_run` 查看进度，完成后用 `list_artifacts` 领取美术清单、差异报告和改后工程 ZIP。独立策划、功能开发、测试也使用同一入口。
+已导入的项目可直接说“这个项目只换皮，保留原玩法和动画”。把当前项目 ID、用户原话、自行生成的 `request_id` 交给 `start_standalone_task`，工厂会在源码副本上选择阶段和 Skill。收到 `status=routing` 时按 `poll_after_seconds` 用相同标识和参数重查。已知阶段时，也可向同一工具传 `stage`（`prototype`、`art`、`code` 或 `test`），按需指定 `skill_mode`、`skill_paths`、`excluded_skill_paths`，直接启动。两种方式均在 `started=true` 后用返回的 `id` 查询 `get_run`，完成后从 `query_artifacts` 领取交付件。独立美术可交付美术清单、差异报告和改后工程 ZIP。
 
 完整流程中的原版浏览器基线分开记录启动结果 `ready` 与能否继续开发 `development_ready`。离线环境中可识别的外部广告 SDK 加载失败会记录在 `warnings`。若页面另有未捕获异常，只有入口返回 200、受影响视口有可见游戏画布且无其他资源加载错误，才允许带问题进入开发。原始异常保留在 `evidence/baseline-import-browser.json`，通过桌面与手机的最终严格检查后才能发布。广告在真实宿主中的展示、回调和奖励需单独验收。
 
@@ -154,9 +169,9 @@ Nginx 的 `500m` 为二进制单位，略大于应用严格执行的 500,000,000
 
 独立代码或测试任务依次执行 `validate_imported_project` 的 `build`、`test`、`check`。构建和浏览器验收会逐页核对原 ZIP 已有的 HTTPS 广告脚本，将原地址匹配项记为 `original_ad_scripts`。缺少本地资源、引入其他外部脚本、项目脚本失败或浏览器异常仍会导致验收失败。单元测试单独返回实际退出码。公开离线发布另行检查全部资源引用和已确认阶段。
 
-遇到资源 404 时，在原型阶段让 DeepAgent 调用 `prepare_project_environment`。此前失败的基线会重新构建并检查浏览器，已完成的基线继续沿用。查看 `staging.copied_files`、`staging.private_companions`、`staging.excluded_extensions` 和 `evidence/import-browser.json`。若当前运行停在人工提问，先用 `get_pending_questions` 读取问题，再用 `answer_questions` 回传技术信息。
+遇到资源 404 时，在原型阶段让 DeepAgent 调用 `prepare_project_environment`。此前失败的基线会重新构建并检查浏览器，已完成的基线继续沿用。查看 `staging.copied_files`、`staging.private_companions`、`staging.excluded_extensions` 和 `evidence/import-browser.json`。若当前运行停在人工提问，先从 `get_run.interrupts` 读取全部问题，再用 `answer_questions` 回传技术信息。
 
-已导入的静态工程可以直接说“只在工厂浏览器试玩原包，测试外壳和内层入口，保留源文件，只交付报告”。`start_standalone_task` 可自动选独立测试和只读试玩，明确指定时用 `start_stage(stage="test", execution_mode="standalone", runtime_only=true)`。服务端执行的 `inspect_import_runtime` 会核对冻结文件、暂存网页资源，并在桌面和手机视口逐个加载入口。Unity 的 `.unityweb` 按文件头识别 Brotli 或 gzip，按内层后缀返回 Wasm、JavaScript 或数据类型。平台报告包含实际 HTTP 状态及可观测的 Unity 初始化结果。运行结束后按返回的运行 ID 取 `list_artifacts`。
+已导入的静态工程可以直接说“只在工厂浏览器试玩原包，测试外壳和内层入口，保留源文件，只交付报告”。`start_standalone_task` 可自动选择独立测试和只读试玩。显式调用示例为 `start_standalone_task({"project_id":"example-project","request_id":"test-original-001","stage":"test","runtime_only":true})`。服务端执行的 `inspect_import_runtime` 会核对冻结文件、暂存网页资源，并在桌面和手机视口逐个加载入口。Unity 的 `.unityweb` 按文件头识别 Brotli 或 gzip，按内层后缀返回 Wasm、JavaScript 或数据类型。运行结束后用该运行 ID 调用 `query_artifacts` 领取包含 HTTP 状态与 Unity 初始化结果的报告。
 
 原型和测试阶段可调用 `probe_import_gameplay` 进一步操作已构建网页。每次调用打开一个全新的隔离浏览器会话，同一组动作连续执行。entry 默认为 index.html，viewport 可选 desktop 或 mobile，坐标采用 0 至 1 的视口比例。复测存档时，在同一组动作中操作游戏后追加 `reload`，以保持同一浏览器存储和端口。只读试玩交付报告；正式发布仍要求实际项目测试与功能验收。
 

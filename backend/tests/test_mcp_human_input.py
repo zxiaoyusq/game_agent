@@ -133,9 +133,9 @@ class HumanAnswerSubmissionTests(unittest.IsolatedAsyncioTestCase):
         while True:
             page = remote.interrupt_page(run, offset, 20)
             questions.extend(page["interrupts"])
-            if not page["has_more"]:
+            if not page["has_more_interrupts"]:
                 break
-            offset = page["next_offset"]
+            offset = page["next_question_offset"]
         result = self.answer(run_id=run["id"], answers={item["id"]: "蓝色" for item in questions})
         self.assertEqual(len(result["pending_answers"]), 60)
         self.assertEqual(result["status"], "queued")
@@ -164,8 +164,8 @@ class RemoteWorkflowProjectionTests(unittest.TestCase):
         self.assertTrue(result["has_more_interrupts"])
         second = remote.interrupt_page(run, offset=20)
         self.assertEqual(len(second["interrupts"]), 5)
-        self.assertFalse(second["has_more"])
-        self.assertEqual(second["next_offset"], 25)
+        self.assertFalse(second["has_more_interrupts"])
+        self.assertEqual(second["next_question_offset"], 25)
         self.assertEqual(result["interrupts"][0], {"id": "question-0", "value": {
             "kind": "clarification", "question": "选择配色", "context": "背景说明", "options": ["蓝色", "紫色"]}})
         encoded = json.dumps(result, ensure_ascii=False)
@@ -180,7 +180,7 @@ class RemoteWorkflowProjectionTests(unittest.TestCase):
                 result = remote.run_view(run)
                 self.assertFalse(result["requires_input"])
                 self.assertEqual(result["interrupts"], [])
-                self.assertEqual(remote.interrupt_page(run)["total"], 0)
+                self.assertEqual(remote.interrupt_page(run)["interrupt_count"], 0)
 
     def test_question_payload_is_bounded_and_pagination_is_explicit(self):
         run = self.run_fixture()

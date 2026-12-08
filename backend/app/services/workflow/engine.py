@@ -514,9 +514,10 @@ async def stop_run_attempt(run: dict) -> dict:
 
 
 def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str = "rest",
-               pipeline_id: str | None = None) -> dict:
+               pipeline_id: str | None = None, control_receipt: dict | None = None) -> dict:
     """恢复原检查点；远程重试同一次恢复不会额外增加执行 attempt。"""
-    submission = describe_submission(request_id, request_scope, {"run_id": run_id})
+    # 新 MCP 收据还绑定执行范围与轮次，和新 attempt 一起写盘；原 REST 摘要仍可照常读取。
+    submission = control_receipt or describe_submission(request_id, request_scope, {"run_id": run_id})
     with LOCK:
         run = load("runs", run_id)
         if submission and submission in run.get("resumptions", []):
@@ -533,8 +534,9 @@ def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str
             verify_confirmed_dependencies(project, run["stage"])
             ensure_workspace_available(project)
         resumptions = run.get("resumptions", []) + ([submission] if submission else [])
+        # 新轮次按实际发起方归属，既涵盖调度器接管旧手动阶段，也涵盖网页单独恢复旧子运行。
         set_status(run_id, "queued", error=None, last_error=run.get("error"),
-                   attempt=run.get("attempt", 1) + 1, resumptions=resumptions)
+                   attempt=run.get("attempt", 1) + 1, resumptions=resumptions, pipeline_id=pipeline_id)
         event(run_id, "resumed", "从持久检查点恢复，保留此前工具结果与产物")
         WORKERS[run_id] = asyncio.create_task(execute_run(run_id, resume=True))
         return load("runs", run_id)

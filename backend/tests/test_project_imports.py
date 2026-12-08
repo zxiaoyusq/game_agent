@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app.services.workflow import project_imports as imports, import_runtime, import_tools, engine
+from app.services.workflow.prompts import build_run_prompts
 
 
 def archive_bytes(files=None):
@@ -109,6 +110,19 @@ class ProjectImportTests(unittest.IsolatedAsyncioTestCase):
                 await self.upload(archive_bytes(files))
         with self.assertRaisesRegex(ValueError, '损坏'):
             await self.upload(b'not-zip')
+
+    def test_imported_stage_knows_when_platform_packages_the_result(self):
+        """换皮模型只需交付实际文件，平台归档提示仅用于确实会生成源码 ZIP 的阶段。"""
+        for stage, mode, readonly, packaged in (
+            ("art", "standalone", False, True), ("code", "standalone", False, True),
+            ("test", "workflow", False, True), ("art", "workflow", False, False),
+            ("prototype", "standalone", False, False), ("test", "standalone", True, False),
+        ):
+            with self.subTest(stage=stage, mode=mode, readonly=readonly):
+                run = {"stage": stage, "execution_mode": mode, "runtime_only": readonly,
+                       "skill_paths": [], "prompt": "", "source_import": {"engine": "static-web"}}
+                instructions, _ = build_run_prompts(run, {})
+                self.assertEqual("releases/modified-project.zip" in instructions, packaged)
 
     async def test_unity_staging_headers_and_readonly_runtime_without_project_tests(self):
         """无用例的静态原包可以做真实浏览器取证；报告不改源文件，也不替代正式测试。"""

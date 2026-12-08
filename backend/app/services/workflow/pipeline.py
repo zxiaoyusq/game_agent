@@ -36,10 +36,22 @@ def require_owner(project: dict, pipeline_id: str | None) -> None:
         raise ValueError("项目由全流程任务管理，请在全流程面板继续、补充或取消")
 
 
-def update_pipeline(project_id: str, **fields) -> dict:
+def current_run_id(project: dict) -> str | None:
+    """计划刚接管原有手动阶段时，调度器尚未写入 run_id，以首个未完成步骤为准。"""
+    plan = project.get("pipeline") or {}
+    if plan.get("run_id") or plan.get("status") not in OWNED:
+        return plan.get("run_id")
+    stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
+    return stage.get("run_id") if stage else None
+
+
+def update_pipeline(project_id: str, *, control_receipt: dict | None = None, **fields) -> dict:
     with engine.LOCK:
         project = engine.load("projects", project_id)
         project["pipeline"].update(**fields, updated_at=engine.now())
+        # 全流程控制收据与生命周期变更同次落盘，重连或重启可直接识别成功的原请求。
+        if control_receipt is not None:
+            project.setdefault("remote_operations", []).append(control_receipt)
         engine.save("projects", project)
         return project
 
@@ -146,7 +158,7 @@ async def drive_pipeline(project_id: str) -> None:
             PIPELINES.pop(project_id)
 
 
-def resume_pipeline(project_id: str) -> dict:
+def resume_pipeline(project_id: str, *, control_receipt: dict | None = None) -> dict:
     """用户明确继续失败或重启中断的计划，已通过阶段不重新生成。"""
     with engine.LOCK:
         project = engine.load("projects", project_id)
@@ -154,16 +166,29 @@ def resume_pipeline(project_id: str) -> dict:
         if pipeline.get("status") not in {"failed", "interrupted", "cancelled"}:
             raise ValueError("只有失败、取消或中断的全流程可以继续")
         engine.ensure_workspace_available(project)
-        update_pipeline(project_id, status="running", error=None)
+        attempt = pipeline.get("attempt", 1)
+        receipt = {**control_receipt, "operation": "resume_task"} if control_receipt is not None else None
+        update_pipeline(project_id, status="running", attempt=attempt + 1, error=None, control_receipt=receipt)
+        previous_scheduler = PIPELINES.get(project_id)
         try:
+            # 先登记调度器。此处到函数返回均未让出事件循环，步骤准备失败时可撤回此次登记。
+            launch(project_id)
             stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
             if stage and stage.get("run_id"):
                 run = engine.load("runs", stage["run_id"])
                 if run["status"] in {"failed", "interrupted", "cancelled"}:
                     engine.resume_run(run["id"], pipeline_id=pipeline["id"])
-            launch(project_id)
         except Exception:
-            update_pipeline(project_id, status=pipeline["status"])
+            # 调度未启动时恢复原计划的完整状态，保留并发写入的其他项目字段。
+            scheduler = PIPELINES.get(project_id)
+            if scheduler is not None and scheduler is not previous_scheduler:
+                PIPELINES.pop(project_id)
+                scheduler.cancel()
+            current = engine.load("projects", project_id)
+            current["pipeline"] = pipeline
+            if receipt is not None:
+                current["remote_operations"].remove(receipt)
+            engine.save("projects", current)
             raise
         return engine.get_project(project_id)
 
@@ -202,8 +227,14 @@ def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None =
         standalone = run.get("execution_mode") == "standalone"
         if run["status"] != "awaiting_input" or (not standalone and stage["run_id"] != run_id):
             raise ValueError("该运行当前没有待回答的问题，或已被新运行取代")
-        if run.get("pipeline_id") and project.get("pipeline", {}).get("status") != "awaiting_input":
+        owner = project.get("pipeline") or {}
+        managed = not standalone and owner.get("status") in OWNED
+        if managed and (owner["status"] != "awaiting_input" or current_run_id(project) != run_id
+                        or run.get("pipeline_id") not in {None, owner["id"]}):
             raise ValueError("全流程正在同步中断状态，请稍后提交回答")
+        if (not standalone and owner.get("status") == "cancelled" and owner.get("run_id") == run_id
+                and owner.get("cancelled_run_attempt") == run.get("attempt", 1)):
+            raise ValueError("全流程已取消，请先恢复该计划或步骤，再读取当前待答问题")
         questions = run.get("interrupts", [])
         if not questions or set(answers) != {item["id"] for item in questions}:
             raise ValueError("请回答当前全部问题；问题已变化时先刷新页面")
@@ -220,32 +251,46 @@ def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None =
         engine.set_status(run_id, "queued", pending_answers=answers, error=None, answer_submissions=submissions)
         engine.event(run_id, "human_input_answered", "用户已补充，准备从原检查点继续", {"answers": answers})
         engine.WORKERS[run_id] = asyncio.create_task(engine.execute_run(run_id, resume=True))
-        if run.get("pipeline_id"):
+        if managed:
             update_pipeline(project["id"], status="running", error=None)
             launch(project["id"])
         return engine.load("runs", run_id)
 
 
-async def cancel_pipeline(project_id: str, *, target_run: dict | None = None) -> dict:
+async def cancel_pipeline(project_id: str, *, target_run: dict | None = None, expected_target: dict | None = None,
+                          control_receipt: dict | None = None) -> dict:
     """冻结当前流程拥有的运行与执行次数，等待旧调度器退出时不再发现新任务。"""
     with engine.LOCK:
-        state = engine.load("projects", project_id).get("pipeline", {})
+        project = engine.load("projects", project_id)
+        state = project.get("pipeline", {})
         if state.get("status") not in OWNED:
             raise ValueError("当前全流程没有可取消的任务")
+        current_id = current_run_id(project)
+        try:
+            current = engine.load("runs", current_id) if current_id else None
+        except FileNotFoundError:
+            # 历史计划可能缺失步骤记录，整个计划仍应能停止。
+            current = None
+        # 在发信号的锁内再次核对 MCP 的步骤与轮次。网页及调度器不持有 MCP 的异步锁。
+        if expected_target is not None:
+            from app.services.workflow.task_controls import check_target
+            check_target(expected_target, project, current if expected_target.get("run_id") else None)
         if target_run is not None:
             # 阶段入口只允许停止仍以此运行为当前步骤的流程，包括接管既有手动阶段的情况。
-            if state.get("run_id") != target_run["id"] or target_run.get("pipeline_id") not in {None, state["id"]}:
+            if current_id != target_run["id"] or target_run.get("pipeline_id") not in {None, state["id"]}:
                 raise ValueError("该运行已不是当前全流程的执行步骤，请用 get_project 读取最新流程")
-            current = engine.load("runs", target_run["id"])
-            if current.get("attempt", 1) != target_run.get("attempt", 1) or current["status"] not in engine.ACTIVE | {"awaiting_input"}:
+            if (current is None or current.get("attempt", 1) != target_run.get("attempt", 1)
+                    or current["status"] not in engine.ACTIVE | {"awaiting_input"}):
                 return engine.get_project(project_id)
-            runs = [target_run]
+            runs = [current]
         else:
             runs = [run for run in engine.project_runs(project_id)
                     if run.get("execution_mode") != "standalone" and run["status"] in engine.ACTIVE | {"awaiting_input"}
                     and (run.get("pipeline_id") == state["id"]
-                         or (not run.get("pipeline_id") and run["id"] == state.get("run_id")))]
-        update_pipeline(project_id, status="cancelled", error="用户取消了全流程")
+                         or (not run.get("pipeline_id") and run["id"] == current_id))]
+        receipt = {**control_receipt, "operation": "cancel_task"} if control_receipt is not None else None
+        update_pipeline(project_id, status="cancelled", error="用户取消了全流程", control_receipt=receipt,
+                        run_id=current_id, cancelled_run_attempt=current.get("attempt", 1) if current else None)
         task = PIPELINES.pop(project_id, None)
     if task:
         task.cancel()

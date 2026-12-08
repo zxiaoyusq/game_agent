@@ -23,13 +23,27 @@
 | 同事要什么 | 用哪个工具 |
 | --- | --- |
 | [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份下载。 |
-| “这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。已有运行凭 `run_id` 继续查询。出现 `image_generated` 事件后，`list_artifacts` 可领取预览。 |
+| “这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。出现 `image_generated` 事件后，用 `query_artifacts` 领取预览。 |
 | [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
 | [基于上传工程改玩法、测试并发布](PROJECT_IMPORT.md#mcp-接入与完整调用顺序) | 用 `get_upload_info({"kind":"project"})` 取得工程上传地址，上传后用 `inspect_project_import` 检查。按需求创建项目、设置发布选项，调用 `start_pipeline`。 |
 
 ## 已接入客户端怎样更新
 
-服务版本 2.0.1 沿用已配置的地址和令牌，重新连接并执行 `tools/list` 可发现 26 个工具。已接入 2.0.0 的客户端沿用现有工具名。脚本、定时任务或保存的提示词若使用下表旧名，按表更新即可。已有项目、运行和单图作业仍用原 ID 查询。
+工厂 **3.0.0** 提供 **21 个工具**。用现有地址和令牌重连，刷新 `tools/list`。已有项目、运行和单图作业都用原 ID 查询。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
+
+| 2.x 调用 | 3.0 调用 |
+| --- | --- |
+| `cancel_run`、`cancel_pipeline` | `cancel_task(target, request_id)`。单次运行从 `get_run`、整条计划从 `get_project` 取 `control_target`，核对实际影响范围后原样传入。 |
+| `resume_run`、`resume_pipeline` | `resume_task(target, request_id)`，取当前目标的方法同上。等待回答时用 `answer_questions`。 |
+| `start_stage(execution_mode="standalone", …)` | `start_standalone_task`，保留原 `stage`、Skill、模型、提示词和请求标识，去掉 `execution_mode`。自然语言任务沿用同一入口，省略 `stage`。 |
+| 正式的 `start_stage` | 继续用 `start_stage`，仅传正式阶段参数。移除旧参数 `execution_mode` 和 `runtime_only`。 |
+| `get_run_events(run_id, after, limit)` | `get_run(run_id, after_event=after, event_limit=limit)`。下页取 `next_event_cursor`，还有事件看 `has_more_events`。 |
+| `get_pending_questions(run_id, offset, limit)` | `get_run(run_id, question_offset=offset, question_limit=limit)`。返回 `interrupts`、`interrupt_count`、`next_question_offset` 和 `has_more_interrupts`。 |
+| `list_artifacts(run_id, offset, limit)` | `query_artifacts(run_id, offset=offset, limit=limit)`，继续按条目翻页。 |
+| `read_artifact(run_id, artifact_id, offset, limit)` | `query_artifacts(run_id, artifact_id, text_offset=offset, text_limit=limit)`，文本下页取 `next_text_offset`，继续条件为 `has_more_text`。 |
+| 用 `get_run` 检查 Skill 版本或导入基线 | 加 `include_details=true`，读取 `skill_selection`、`skill_snapshot`、`skill_reads` 及已产生的 `import_baseline`。 |
+
+从更早版本升级时，另外替换以下目录和上传工具。
 
 | 脚本中的旧调用 | 替换为 |
 | --- | --- |
@@ -317,25 +331,22 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `list_projects` / `get_project` | 后者 `project_id` | 授权项目，计划摘要、全流程状态与发布结果 |
 | `create_project` | `request_id`、`name` | 保存需求、引用、模型配置及可选完整 `production_plan` |
 | `start_pipeline` | `project_id`、`request_id` | 一次开始原型、美术、代码、测试四阶段 |
-| `get_run` | `run_id` | 阶段状态、模型来源、摘要、待答问题 |
-| `get_run_events` | `run_id` | 通过 `after`、`limit` 增量查询活动记录 |
-| `get_pending_questions` | `run_id` | 用 `offset`、`limit` 分页获取全部待答问题 |
+| `get_run` | `run_id` | 状态、模型、摘要、待答问题和控制目标。可传 `after_event` 查增量事件，或传 `question_offset` 翻页。 |
 | `answer_questions` | `run_id`、`answers`、`request_id` | 将答案交给原 DeepAgents 继续执行 |
-| `cancel_pipeline` / `resume_pipeline` | `project_id`、`request_id` | 取消或恢复整个流程 |
-| `list_artifacts` / `read_artifact` | `run_id`；后者还有 `artifact_id` | 读取产物、哈希和认证下载地址 |
+| `cancel_task` / `resume_task` | `target`、`request_id` | 传回原 `control_target`，取消或恢复指定轮次的运行或全流程。 |
+| `query_artifacts` | `run_id` | 列出产物、大小、SHA-256 和下载地址。加 `artifact_id` 校验文件，并可分页读取文本。 |
 | `start_image_job` / `get_image_job` | `request_id`、`prompt`；查询用 `job_id` | 直接生成或编辑一张图，不改工程；完成后领取 PNG |
 | `publish_project` | `project_id`、`slug`、`request_id` | 将验收通过的构建发布到独立网页路径 |
 | `preview_skill_selection` | `project_id`、`stage` | 只读预览建议技能和能力限制 |
-| `start_standalone_task` | `project_id`、`prompt`、`request_id` | 用户用自然语言交代一项工作，平台自动选择阶段和 Skill |
-| `start_stage` | `project_id`、`stage`、`request_id`，可选 `execution_mode` | 在工程副本中独立执行一个环节，或在正式流程中手动推进 |
+| `start_standalone_task` | `project_id`、`request_id`，以及自然语言 `prompt` 或明确的 `stage` | 在副本工作。只给原话时自动选阶段和 Skill，明确阶段时直接启动，也可指定 Skill。 |
+| `start_stage` | `project_id`、`stage`、`request_id` | 手动推进正式工作区中的一个阶段。 |
 | `apply_unity_web_replacements` | `project_id`、`request_id`、`plan_reference` | 把交接清单指定的资源写回已授权的 Unity 验收项目。多个数据入口时再指定 `data_path`。 |
 | `confirm_stage` | `project_id`、`stage`、`run_id`、`request_id` | 验收 `requires_confirmation=true` 的手动正式阶段，可选 `note`。 |
-| `cancel_run` / `resume_run` | `run_id`。取消支持 `request_id`、`expected_attempt`。恢复要求 `request_id`。 | 取消运行或恢复独立、手动阶段。恢复后发起新的取消须传当前轮次。取消流水线当前的活动运行会联动整条流水线。 |
 
 阶段固定为 `prototype`（原型定义）、`art`（美术资源）、`code`（代码与集成）、
 `test`（测试验收）。品类、框架、Skill 与模板从服务器查询，不能根据名字猜测可用值。
 列表通常使用 `offset`、`limit`，每页最多 50 项；以 `next_offset` 和 `has_more` 翻页。
-事件用 `next_cursor` 作为下一次 `after`；文本正文按字符分页，每次最多 16000 字。
+读取事件时，将 `next_event_cursor` 作为下次 `after_event`。文本正文按字符分页，每次最多 16000 字，下页从 `next_text_offset` 开始。
 
 支持 MCP Resources 的客户端也可以读取 `game://catalog/templates` 和 `game://catalog/skills` 查看目录首页，通过 `game://catalog/templates/web-game` 读取该模板全文。返回 `has_more=true` 时用 `query_catalog` 翻页。仅支持 Tools 的客户端可用 `query_catalog` 完成相同操作。
 
@@ -518,13 +529,13 @@ py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$e
 
 ```json
 {
-  "project_id": "替换为真实项目ID",
+  "project_id": "example-project",
   "request_id": "start-amber-001"
 }
 ```
 
 创建只保存项目，启动才开始调用模型。所有示例标识只供说明，真实新操作生成新 UUID 等标识；
-允许字母、数字和 `_ . : -`，最长 128 位。保存完整创建参数、每次操作标识和返回 ID，
+示例中的 example-project、example-run 要换成真实回执里的 ID。请求标识允许字母、数字和 `_ . : -`，最长 128 位。保存完整创建参数、每次操作标识和返回 ID，
 让新会话或断线后能继续原任务。
 
 ### 3. 查看进度并转交待答问题
@@ -535,10 +546,13 @@ py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$e
 定期 `get_project(project_id)`，从 `pipeline.current_stage`、`pipeline.run_id` 找当前阶段。
 启动瞬间运行标识可能还没有写入，稍后再查，不要另起一份阶段任务。
 
-调用 `get_run(run_id)`，按 `poll_after_seconds` 建议间隔查询；需要细节时
-`get_run_events(run_id,after,limit)` 增量读取。阶段结束会切换到新的 `run_id`，
-因此不要只轮询第一次运行直到永远。用运行返回的 `model_provider`、`model_id`
-核对这一次确实采用 `api-key` 和 `gpt-6.1-sol`。
+调用 `get_run(run_id)` 查看状态、实际模型、选中的 `skill_paths` 和待答问题。运行中可按 `poll_after_seconds` 建议的间隔查询。需要核对 Skill 版本、读取记录或导入基线时，加 `include_details=true`。
+
+**如果同事已有“每 15 分钟检查工厂产出”的定时任务**，保留原项目和运行 ID，把轮询步骤更新为：
+
+1. 全流程用 `get_project(project_id)` 读取 `stages[].run_id`。逐一检查尚未交付完毕的阶段，两次轮询之间已经完成的阶段也要检查。独立任务直接使用启动回执中的 `id`。
+2. 每个运行分别保存事件游标。首次取 `get_run(run_id, after_event=0, event_limit=50)`，已有 2.x 游标可沿用它的数值。处理本页后保存 `next_event_cursor`，有 `has_more_events` 就继续翻页。摘要里的 `event_cursor` 表示整个运行的最新位置，直接跳到它会漏掉当前页后面的事件。
+3. 每轮用 `query_artifacts(run_id, offset=0, limit=50)` 检查产物。`has_more` 为真时用 `next_offset` 取完本轮各页。预览转正式时清单可能重排，下轮从头列出。按 `(run_id, id, sha256)` 识别新文件，认证下载并校验后再记为已交付。同一文件的 `preview` 标志变化时更新交付状态。运行刚结束时也检查一次清单。
 
 | 状态 | 含义与后续操作 |
 | --- | --- |
@@ -561,13 +575,12 @@ value.options         可选答案（可能为空）
 ```
 
 将问题和必要背景交给用户，不展示为“执行失败”。用户此前已经明确的信息可以直接引用；
-尚无授权的偏好不能替用户编造。`get_run` 最多返回前 20 项，若
-`has_more_interrupts:true`，使用 `get_pending_questions` 的 `offset`、`limit` 取全，
-依据 `next_offset` / `has_more` 翻页。收齐当前全部答案后调用 `answer_questions`：
+尚无授权的偏好应交给用户决定。`get_run` 默认返回前 20 项，`interrupt_count` 是问题总数。
+`has_more_interrupts` 为真时，把 `next_question_offset` 传给同一工具的 `question_offset`，按需设置 `question_limit`（1–50）。收齐当前全部答案后调用 `answer_questions`：
 
 ```json
 {
-  "run_id": "替换为当前等待输入的运行ID",
+  "run_id": "example-run",
   "request_id": "answer-amber-001",
   "answers": {
     "替换为真实interrupt.id": "采用已确认的原游戏棋盘布局，仅替换目标贴图，保留棋子移动和掷骰动画。"
@@ -580,7 +593,7 @@ value.options         可选答案（可能为空）
 先检查用户是否已在网页作答；状态已变化时刷新后继续，不提交旧问题的新答案。
 
 服务端会用 `Command(resume=...)` 恢复原 DeepAgents 检查点，保持同一 `run_id`，
-随后继续全流程。无需重新创建项目，也不要再调用 `start_stage` 或 `resume_run`。
+随后继续全流程。按原运行 ID 查询进展即可。
 答复超时则使用原 `request_id` 和同一份答案重试，不凭超时断言服务器未收到。
 
 ### 4. 完成、停止或恢复
@@ -593,7 +606,7 @@ value.options         可选答案（可能为空）
 
 ```json
 {
-  "project_id": "替换为真实项目ID",
+  "project_id": "example-project",
   "slug": "amber-caravan-new",
   "request_id": "publish-amber-001"
 }
@@ -602,10 +615,7 @@ value.options         可选答案（可能为空）
 以上为 `publish_project`。发布会核对最终源码、资源、测试与构建证据，不绕过验收；
 不覆盖其他项目使用的路径。没有发布结果时不能仅根据约定路径猜出一个链接声称成功。
 
-用户要停止时用 `cancel_pipeline(project_id,request_id)`，包括正在等待用户回答的情况。
-用户要继续已经失败、取消或中断的流程时用 `resume_pipeline(project_id,request_id)`；
-等待回答则用 `answer_questions`。断线、关闭调用方客户端 或关闭外层任务不会自动停止服务端执行。
-恢复保留原模型来源和检查点，客户端不要创建替代运行掩盖失败。
+用户要求停止整个流程时，取 `get_project(project_id).control_target`，原样传给 `cancel_task`，并附本次 `request_id`。用户要求从失败、取消或中断处继续时，重新读取当前目标，用 `resume_task` 提交这次新的恢复操作。真正的待答问题使用 `answer_questions`。断开客户端后工厂仍会继续执行，重新连接后可用原 ID 查询。
 
 ### 用自然语言执行独立任务
 
@@ -613,7 +623,7 @@ value.options         可选答案（可能为空）
 
 ```json
 {
-  "project_id": "<已有项目 ID>",
+  "project_id": "example-project",
   "request_id": "sugarcane-art-01",
   "prompt": "这个项目只换皮，保留原玩法和动画。"
 }
@@ -625,17 +635,29 @@ value.options         可选答案（可能为空）
 
 收到 `routing` 时，客户端按 `poll_after_seconds` 用相同标识、原文和参数自动重试。收到 `started=true` 时，用 `stage`、`routing_reason`、`skill_paths` 告诉用户实际选了什么。收到 `needs_clarification` 时转述返回的问题，补充后用新标识提交完整需求。`requires_pipeline` 表示需求涉及完整流程或实际发布，交由相应入口承接。`routing_failed` 附带失败原因，处理后用新标识重新分派。
 
-服务端为每次独立运行复制当前源码和美术，支持原项目正在运行或旧验收未通过。复制期间若输入发生变化，`resume_run` 可重试取一致副本。
-以返回的 `id` 调用 `get_run`；遇到 `awaiting_input` 用 `answer_questions` 补充。美术图片生成后即可通过 `list_artifacts` 领取预览，不必等阶段完成；最终产物按原流程获取。
-对已导入的 ZIP 工程，独立美术、编码和常规测试还交付 `releases/modified-project.zip` 和 `evidence/import-changes.json`。只读试玩交付报告。需要合入原项目时使用改后的工程 ZIP。独立任务可用 `cancel_run`、`resume_run` 控制。
+服务端为每次独立运行复制当前源码和美术，支持原项目正在运行或旧验收未通过。复制时遇到输入变化而失败，可用 `get_run` 返回的 `control_target` 调 `resume_task` 重试取一致副本。
+以启动回执的 `id` 调用 `get_run`。遇到 `awaiting_input` 用 `answer_questions` 补充。通过 `query_artifacts` 可先领取已生成的美术预览，运行结束后再领取正式产物。
+对已导入的 ZIP 工程，独立美术、编码和常规测试还交付 `releases/modified-project.zip` 和 `evidence/import-changes.json`。只读试玩交付报告。需要合入原项目时使用改后的工程 ZIP。
 
-调用方需要精确指定阶段或手选 Skill 时可使用 `start_stage` 加 `execution_mode="standalone"`，独立任务完成后直接领取产物。正式生产使用 `start_pipeline`。需要逐阶段审核时，用 `start_stage` 的默认模式启动正式阶段，等 `get_run.requires_confirmation=true` 后核对产物并调用 `confirm_stage`。
+已明确阶段时继续用 `start_standalone_task`，显式传 `stage`（`prototype`、`art`、`code`、`test`），直接在副本执行，可选配 `skill_paths`、`skill_mode` 或模型。只读试玩可给独立测试传 `runtime_only=true`。例如：
+
+```json
+{"project_id":"example-project","stage":"art","prompt":"只替换棋盘贴图，保留棋子移动动画。","request_id":"board-art-01"}
+```
+
+正式四阶段连跑使用 `start_pipeline`。需要手动推进正式工程时，用 `start_stage` 启动指定阶段，等 `get_run.requires_confirmation=true` 后核对产物并调用 `confirm_stage`。
 
 ## 重试规则
 
-取消独立任务或手动阶段时，先读 `get_run.attempt`，把该值原样传给 `cancel_run.expected_attempt`，再为这次取消生成 `request_id`。例如当前轮次为 2 时可调用 `cancel_run({"run_id":"<运行ID>","expected_attempt":2,"request_id":"cancel-art-002"})`。
+**取消与恢复。** 对一次运行先读 `get_run`，对整个流程先读 `get_project`。两者都返回顶层 `control_target`。`kind="run"` 只影响该次运行，`kind="pipeline"` 会影响整条流水线。当流水线接管了一个阶段，`get_run` 返回的流水线目标还含该步骤的 `run_id` 和 `run_attempt`。核对作用范围，原样复制整个对象。`control_target=null` 表示该记录当前没有可操作的目标。
 
-首次执行仍可调用 `cancel_run({"run_id":"<运行ID>"})`。从检查点恢复后发起新的取消，必须显式指定当前轮次。旧取消超时后，携带已受理的 `request_id` 和原参数重试会返回当前运行状态。若旧请求在恢复后才首次到达，或重试只含 `run_id`，服务会拒绝取消当前轮次。只有用户再次要求取消时才重新读取轮次、生成新的取消标识。取消整个全流程用 `cancel_pipeline`。
+例如，若 `get_run` 返回 `{"kind":"run","run_id":"art-demo","attempt":2}`，则本次 `cancel_task` 的参数是：
+
+```json
+{"target":{"kind":"run","run_id":"art-demo","attempt":2},"request_id":"cancel-art-002"}
+```
+
+发送前保存 `target` 和 `request_id`。首次受理返回 `replayed=false`。网络超时后原样重发，命中已有收据时返回 `replayed=true` 和当前状态，`affected_target` 标明原请求针对的目标。旧请求首次到达时若轮次或步骤已经改变，服务会拒绝。用户明确提出新的停止或恢复意图时，才重新查询目标并生成新的标识。旧客户端没有保存请求标识或原目标时，先查询实际状态，再决定是否需要新的操作。
 
 每次业务操作保存 `request_id` 与完整参数。网络超时、重连后复用原标识和同一参数，
 服务会返回原操作对应的当前结果；相同标识配不同参数会报错。
@@ -647,7 +669,7 @@ value.options         可选答案（可能为空）
 
 ## 产物交付到调用方
 
-用 `list_artifacts` 找到报告，再通过 `read_artifact` 分页阅读全文。二进制文件使用
+用 `query_artifacts(run_id)` 找到报告，继续用同一工具传 `artifact_id` 读取详情。读取长文本时，按 `has_more_text` 和 `next_text_offset` 传下一页的 `text_offset`。二进制文件使用
 返回的 `download_url` 下载，下载时附带同一 Bearer 令牌。下载程序直接从本机凭据文件
 读取令牌，不把令牌放入 URL、命令参数或聊天内容。
 

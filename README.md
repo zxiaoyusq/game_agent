@@ -10,7 +10,7 @@
 
 同事首次接入或需要刷新 MCP 工具时，可直接转发 [MCP 1 分钟接入速查](backend/MCP_MAC_CODEX.md#1-分钟接入速查)。
 
-只需要一张图片、不修改工程时，MCP 客户端使用 `start_image_job`，再用 `get_image_job` 领取 PNG，不必启动四阶段工作流。需要改游戏美术时仍走原流程；已经生成的图片可提前通过 `list_artifacts` 下载预览，阶段验收另行完成。参数和接入示例见[单图与美术预览](backend/MCP.md#单图与美术预览)。
+独立生成一张图时，MCP 客户端用 `start_image_job` 提交，再用 `get_image_job` 领取 PNG。针对已有项目单独换皮，用 `start_standalone_task` 在副本中选取美术阶段与 Skill。按运行 ID 调用 `query_artifacts` 即可下载已经生成的图片预览。[单图与美术预览](backend/MCP.md#单图与美术预览)
 
 研发工作台使用四阶段：**原型定义 → 美术资源 → 代码与集成 → 测试验收**。
 项目、运行、事件、产物快照和确认状态保存在后端；任务由 DeepAgents 实际执行。网页在创建项目及运行阶段时都可以选择「API Key 网关」或「Codex CLI（服务器登录）」。API 默认模型为 `gpt-6.1-sol`，也可选工程白名单中的 Claude、DeepSeek；Codex CLI 当前适配 `gpt-6.1-sol`。两种来源不自动回退。

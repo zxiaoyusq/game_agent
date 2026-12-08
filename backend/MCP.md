@@ -8,7 +8,7 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQ
 
 服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
 
-只需要一张图时用 `start_image_job`。针对现有项目的一项工程需求，使用 `start_standalone_task` 传入用户原话。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。完整制作使用 `start_pipeline`。
+只需要一张图时用 `start_image_job`。单做策划、换皮、编码或测试时，用 `start_standalone_task` 把用户原话交给工厂，或在同一工具指定 `stage`。这些任务在工程副本上执行。手动推进正式工程用 `start_stage`，完整制作用 `start_pipeline`。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。
 
 同事接入请从可直接转发的 [MCP 1 分钟接入速查](MCP_MAC_CODEX.md#1-分钟接入速查) 开始，无需执行下文的服务器启动步骤。
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
@@ -78,11 +78,11 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 {"request_id":"icon-001","prompt":"青绿色切面宝石图标，浅灰背景","model":"gpt-image-2.5-flare","size":"1024x1024","quality":"medium"}
 ```
 
-保存返回的 `id`，用 `get_image_job({"job_id":"<id>"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
+将返回的 `id` 作为实际作业 ID，用 `get_image_job({"job_id":"example-job"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
 
 省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先通过 `get_upload_info({"kind":"reference"})` 返回的地址上传，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
 
-**改游戏美术**：仍用独立任务或完整流程；从 `get_run_events` 看到 `image_generated` 后，就能用 `list_artifacts` 获取带认证的图片预览，不必等整个运行结束。预览是当时生成字节的快照，不代表工程已验收，也不代替最终 ZIP 或阶段报告。
+**改游戏美术**可用独立任务或完整流程。在 `get_run` 的增量事件中看到 `image_generated` 后，可用 `query_artifacts` 取得带认证下载链接的图片预览。预览保存当时生成的图片，最终 ZIP 和阶段报告在相应阶段完成后交付。
 
 ## 网页监控
 
@@ -166,7 +166,7 @@ location / {
 
 ## 身份配置
 
-`server.json` 的结构如下；摘要必须来自真实高熵随机令牌，建议通过配置命令生成：
+`server.json` 的结构如下。示例使用虚构项目和全零摘要。实际配置使用生成命令产生的摘要和已授权项目的真实 ID。
 
 ```json
 {
@@ -174,8 +174,8 @@ location / {
   "clients": [
     {
       "client_id": "team-planner",
-      "token_sha256": "替换为生成命令产生的64位摘要",
-      "project_ids": ["替换为已有项目ID"],
+      "token_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "project_ids": ["example-project"],
       "can_create_projects": false
     }
   ]
@@ -190,7 +190,7 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 2.0.1 在同一 `/mcp/` 地址提供 26 个工具，参数以 `tools/list` 返回为准。已接入 2.0.0 的客户端可用原地址和令牌重新连接、刷新工具。更早的客户端可按六项对照更新自动化。远程调用复用网页的执行器、DeepAgents 图和持久检查点。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.0.0 在原 `/mcp/` 地址提供 21 个工具。下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。已有客户端使用原地址和令牌重新连接、刷新 `tools/list`，并更新保存了工具名或参数的脚本和定时任务。原项目、运行 ID 和已有检查点可继续使用。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 | 工具 | 用途与关键参数 |
 | --- | --- |
@@ -202,16 +202,14 @@ location / {
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
 | `create_project` | 保存需求、`references`、模型设置和可选 `production_plan`，创建独立工作区；要求创建权限和 `request_id` |
 | `start_pipeline` | 按已确认的完整计划连续执行四阶段；参数 `project_id`、`request_id` |
-| `get_run` / `get_run_events` | 查询阶段状态、待答问题和增量活动记录 |
-| `get_pending_questions` | 按 `run_id` 分页读取全部待答问题，参数 `offset`、`limit` |
+| `get_run` | 用 `run_id` 查询状态和待答问题。可传 `after_event`、`event_limit` 读事件，`question_offset`、`question_limit` 读问题。传 `include_details=true` 读 Skill 和导入基线证据。 |
 | `answer_questions` | 用 `run_id`、`answers`、`request_id` 回答当前问题并恢复同一运行 |
-| `cancel_pipeline` / `resume_pipeline` | 用 `project_id`、`request_id` 取消或恢复整个流程 |
+| `cancel_task` / `resume_task` | 把查询响应的 `control_target` 原样作为 `target`，并提供本次操作的 `request_id`，按目标范围取消或恢复。 |
 | `start_image_job` / `get_image_job` | 独立生成或编辑一张图片；提交后按作业 ID 查询并认证下载，不启动工程阶段 |
-| `list_artifacts` / `read_artifact` | 查询产物、运行中的美术预览、文本或需要认证的下载链接 |
-| `start_standalone_task` | 用用户原话提交独立任务，服务端按交付目标选择阶段和 Skill，在当前工程副本上执行 |
-| `start_stage` | 提交一个阶段。默认按生产顺序，`execution_mode="standalone"` 可直接在副本中运行专项任务 |
+| `query_artifacts` | 用 `run_id` 分页列出产物和美术预览。再传 `artifact_id` 读取单项，文本可分段，文件有认证下载链接。 |
+| `start_standalone_task` | 在副本执行独立任务。省略 `stage` 时根据用户原话选阶段和 Skill，指定 `stage` 时直接启动，可调整 Skill。 |
+| `start_stage` | 按正式阶段顺序手动执行，必填 `project_id`、`stage`、`request_id`。重跑上游会使下游确认失效。 |
 | `confirm_stage` | 验收 `get_run.requires_confirmation=true` 的手动正式阶段，要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note`。 |
-| `cancel_run` / `resume_run` | 取消指定运行或从检查点恢复独立、手动阶段。取消可传 `request_id` 和 `expected_attempt`，恢复后的新取消必须指定当前轮次。恢复要求 `request_id`。取消流水线当前活动的运行会联动整条流水线。 |
 | `publish_project` | 发布通过验收的构建；要求 `project_id`、`slug`、`request_id` |
 | `apply_unity_web_replacements` | 将备妥的 Unity 原生贴图和网页文件写入清单指定的隔离项目，返回技术验收与回滚包 |
 
@@ -309,7 +307,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 ```json
 {
-  "project_id": "替换为真实项目ID",
+  "project_id": "example-project",
   "request_id": "start-project-001"
 }
 ```
@@ -320,9 +318,9 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 ### 4. 轮询与 human-in-the-loop
 
-`get_run` 在 `queued` / `running` 时返回 `poll_after_seconds` 建议值；按此间隔查询。
-用 `get_run_events` 的 `next_cursor` 作为下一次 `after` 增量取回活动记录。
-全流程还需持续读 `get_project`，因为一个阶段结束后会生成下一个阶段的不同 `run_id`。
+`get_run({"run_id":"example-run"})` 默认返回状态、当前轮次和第一页待答问题。实时跟进时可按 `poll_after_seconds` 建议的间隔查询。要从头读取执行记录，首次传 `after_event=0`，之后用 `next_event_cursor` 作为下次的 `after_event`。遇到 `has_more_events=true` 立即翻页。`event_cursor` 表示这次查询时的最新事件序号，直接用它续读会跳过尚未读完的页。需要核对 Skill 或导入证据时再传 `include_details=true`。
+
+用户要求“每 15 分钟检查产出”时，由调用方设置定时任务。全流程每次读 `get_project`，跟踪各阶段的 `stages[].run_id`，这样一个周期内已经结束的阶段也能查到。为每个运行分别保存已读的 `next_event_cursor`，新运行从 0 开始。每轮从第一页用 `query_artifacts` 检查产物，按运行 ID、产物 ID 和 `sha256` 识别新增或更新的文件。最后一次也取完事件和产物，再按运行或流水线终态结束轮询。轮询只读，无需重发启动请求。
 
 | 状态 | 外部 Agent 的处理 |
 | --- | --- |
@@ -330,22 +328,19 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 | `awaiting_input` | 任何模式都要读取真实待答问题，按用户已给的信息回答或请用户补充，再用 `answer_questions` 提交。 |
 | `awaiting_confirmation` | 只有 `requires_confirmation=true` 的手动正式阶段需要人工验收并调用 `confirm_stage`。由 `start_pipeline` 启动的阶段由工厂自动验收，按 `poll_after_seconds` 回查 `get_project` 即可。 |
 | `completed` | 当前运行已完成。全流程是否结束以项目的 `pipeline.status` 为准。 |
-| `failed` / `interrupted` / `cancelled` | 查询错误、修复原因；需要继续时按归属恢复，不能当作验收通过 |
+| `failed` / `interrupted` / `cancelled` | 核对错误及当前归属，处理阻塞后按 `control_target` 调用 `resume_task`。 |
 
-待答问题位于 `get_run.interrupts`，每项有 `id` 和
-`value:{kind,question,context,options}`。`get_run` 最多带前 20 项；
-`has_more_interrupts:true` 时调用 `get_pending_questions(run_id,offset,limit)`，
-根据 `next_offset`、`has_more` 读取全部问题，不能漏答后续页。
+待答问题位于 `get_run.interrupts`，每项有 `id` 和 `value`，其中包含 `kind`、`question`、`context`、`options`。默认每页 20 项。若 `has_more_interrupts=true`，用同一工具传 `question_offset=next_question_offset`，读取全部待答 ID。问题和事件分别分页，`question_limit` 与 `event_limit` 都可填 1 至 50。
 
 用问题的原始 `id` 作为 `answers` 的键，用用户回答或其已明确授权的答案作为字符串值：
 
 ```json
 {
-  "run_id": "替换为当前等待输入的运行ID",
+  "run_id": "example-run",
   "request_id": "answers-project-001",
   "answers": {
-    "替换为第一个真实interrupt.id": "保留原棋盘和棋子造型，仅替换指定贴图，保留移动和掷骰子动画。",
-    "替换为第二个真实interrupt.id": "手机与电脑都支持，单人对战三名电脑玩家。"
+    "example-question-1": "保留原棋盘和棋子造型，仅替换指定贴图，保留移动和掷骰子动画。",
+    "example-question-2": "手机与电脑都支持，单人对战三名电脑玩家。"
   }
 }
 ```
@@ -355,7 +350,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 先刷新状态，不要再次用旧 ID 提交新的回答。网络不确定时用原 `request_id` 和完整答案重试。
 
 服务端将答案写入原 DeepAgents 检查点，通过 `Command(resume=...)` 继续同一个运行；
-全流程也继续自动衔接，不需要另调 `start_stage`、`resume_run` 或重新创建项目。
+完整流程随后自动衔接下一阶段。
 浏览器和 MCP 使用同一份待答状态。`get_capabilities` 返回 `requires_human_confirmation=false`，表示平台没有全局的逐阶段人工验收要求。各模式的验收规则见同一响应的 `stage_confirmation`。独立任务执行成功后直接读取产物。
 
 ### 5. 交付、发布、取消与恢复
@@ -368,7 +363,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 ```json
 {
-  "project_id": "替换为真实项目ID",
+  "project_id": "example-project",
   "slug": "my-game-demo",
   "request_id": "publish-project-001"
 }
@@ -377,22 +372,24 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 以上为 `publish_project` 参数。发布仍校验四阶段确认、最终源码、资源、构建与测试证据；
 它不会绕过已经失效的验收，也不会覆盖其他项目占用的路径。
 
-通过 `list_artifacts` / `read_artifact` 交付报告、素材、源码包和证据。
-文本 `offset`、`next_offset` 按字符计数，一次最多 16000 字；二进制按 `download_url`
-下载并核对 `sha256`。下载仍需相同 Bearer 令牌，公开试玩地址与受保护产物链接用途不同。
-服务器绝对路径不是可交给 Mac 或手机访问的下载链接。
+交付报告、素材、源码包和证据时，先调用 `query_artifacts({"run_id":"example-run","offset":0,"limit":20})`。列表有 `has_more=true` 时按 `next_offset` 翻页，每页 1 至 50 项。指定单个产物时调用 `query_artifacts({"run_id":"example-run","artifact_id":"example-artifact"})`。文本使用 `text_offset`、`text_limit` 按字符读取，默认 8000 字，最多 16000 字。有 `has_more_text=true` 时用 `next_text_offset` 取下一段。用原 Bearer 访问文件的 `download_url`，按 `sha256` 核对下载字节。
 
-用户要求停止整个项目时调用 `cancel_pipeline(project_id,request_id)`，包括暂停等回答的流程。
-修复失败原因后，使用 `resume_pipeline(project_id,request_id)`；它保留已经完成阶段，
-从失败、取消或中断位置继续。等待回答时应调用 `answer_questions`，不要用恢复绕过提问。
-外层客户端或 Multica 任务关闭不会自动取消服务器任务。
+用户要求停止或恢复时，对整个计划读 `get_project`，对当前运行读 `get_run`。使用最新响应**顶层**的 `control_target`。其值为 `null` 表示当前对象无可操作目标。`kind=run` 只影响该轮独立或手动运行。`kind=pipeline` 影响整条计划，从阶段取得的目标还绑定当时的 `run_id` 和 `run_attempt`。只获授权停止某个阶段、实际目标却是整条计划时，向用户确认范围再操作。首次受理返回 `replayed=false`。原请求重试命中收据时返回 `replayed=true`，`affected_target` 是原目标，任务状态与 `control_target` 反映当前进展。
+
+将完整目标放入 `cancel_task` 或 `resume_task` 的 `target` 并生成 `request_id`。例如下例是目标为独立运行第 2 轮时的取消参数，实际调用必须使用查询返回的对象。
+
+```json
+{"target":{"kind":"run","run_id":"example-run","attempt":2},"request_id":"cancel-art-002"}
+```
+
+若网络超时，重试须保留同一目标和标识。若目标已过期且原操作未被受理，重新查询并核实意图。恢复增加执行轮次；之后用户再要求停止时，用最新目标和新的请求标识。等待回答时用 `answer_questions` 继续原检查点。关闭客户端或外层 Multica 任务时，工厂后台任务仍会执行。
 
 ### 用一句话执行独立任务
 
 对已接入的 Agent 说“这个项目只换皮，保留原玩法和动画”即可。客户端从对话或 `list_projects` 找到目标项目，自行生成 `request_id`，调用 `start_standalone_task`。有多个同名候选时先请用户选项目。可用阶段及示例见 `get_capabilities().standalone_tasks.stages`。
 
 ```json
-{"project_id":"<项目 ID>","request_id":"skin-01","prompt":"这个项目只换皮，保留原玩法和动画。"}
+{"project_id":"example-project","request_id":"skin-01","prompt":"这个项目只换皮，保留原玩法和动画。"}
 ```
 
 | 同事的需求 | 独立阶段 |
@@ -404,19 +401,23 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 分派与执行共用项目模型设置，可按次覆盖 `model_provider`、`model_id`。服务端从已安装技能中选择并冻结本次使用的版本。客户端按回执处理后续动作。
 
-已导入静态游戏只需浏览器运行报告时，可请求“只读试玩原包”。自然语言入口支持 `runtime_only=true` 的独立测试，进阶客户端也可在 `start_stage` 显式选择。平台浏览器可加载多个入口，即使原包没有项目测试脚本也会产出运行证据。正式测试和发布沿用原验收条件。
+已导入的静态工程只需浏览器报告时，直接说“只读试玩原包”。工厂会识别为独立测试。调用方已知阶段时，也可直接向 `start_standalone_task` 提交下例，跳过模型分派。平台浏览器可加载多个入口，原包缺少项目测试脚本时也可出具运行证据。
 
-对已导入的 Unity WebGL 项目，可以直接说“把原包里的美术资产拆出来，给我素材 ZIP，并说明怎么在 Three.js 中复用”。客户端用 `start_standalone_task` 原样提交。工厂在独立的 `prototype` 阶段调用 `export_unity_web_assets`，从 `list_artifacts` 下载 `unity-assets-*.zip` 和阶段报告。ZIP 中的 PNG、静态 OBJ 可分别通过 TextureLoader 和 OBJLoader 加载。材质、蒙皮、动画等原生 JSON 用于适配，逐项结果、未导出原因和资源标识均在 `manifest.json`。服务是否已安装解析器可查 `get_capabilities().import_runtime.unity_asset_export.available`。
+```json
+{"project_id":"example-project","request_id":"inspect-original-01","stage":"test","runtime_only":true,"prompt":"只读试玩原包，检查外层和内层页面，交付桌面与手机运行报告。"}
+```
+
+对已导入的 Unity WebGL 项目，可以直接说“把原包里的美术资产拆出来，给我素材 ZIP，并说明怎么在 Three.js 中复用”。客户端用 `start_standalone_task` 原样提交。工厂在独立的 `prototype` 阶段调用 `export_unity_web_assets`，从 `query_artifacts` 返回的下载链接领取 `unity-assets-*.zip` 和阶段报告。ZIP 中的 PNG、静态 OBJ 可分别通过 TextureLoader 和 OBJLoader 加载。材质、蒙皮、动画等原生 JSON 用于适配，逐项结果、未导出原因和资源标识均在 `manifest.json`。服务是否已安装解析器可查 `get_capabilities().import_runtime.unity_asset_export.available`。
 
 | 回执 | 客户端动作 |
 | --- | --- |
 | `status=routing` | 按 `poll_after_seconds` 等待，用原请求标识和相同参数再次调用本工具 |
-| `started=true` | 从 `stage`、`routing_reason` 和 `skill_paths` 查看实际选择，取 `id` 作为 `run_id` 查询 `get_run` |
+| `started=true` | 自然语言和显式阶段都返回 `id`、`stage`、`execution_mode="standalone"` 和 `skill_paths`。用 `id` 作为 `run_id` 查询 `get_run`。自然语言分派另外提供 `routing_reason`。 |
 | `status=needs_clarification` | 将 `message` 中的问题转给用户。把用户补充与原需求合并，用新标识提交 |
 | `status=requires_pipeline` | 核对用户要求的交付，完整制作用正式流程，已验收项目可按需发布 |
 | `status=routing_failed` | 将失败原因告知用户，修正后用新标识重新分派。原标识可查回本次结果 |
 
-独立任务在当前工程副本上工作，可在原项目旧验收未通过时开始。运行中遇到 `awaiting_input` 用 `answer_questions` 回答，`completed` 后用 `list_artifacts` 领取交付件。导入工程的独立美术、代码和常规测试还会交付改后工程 ZIP。只读试玩交付报告。合入原工程和正式发布需单独操作。
+独立任务在当前工程副本上工作，可在原项目旧验收未通过时开始。运行中遇到 `awaiting_input` 用 `answer_questions` 回答，`completed` 后用 `query_artifacts` 领取交付件。导入工程的独立美术、代码和常规测试还会交付改后工程 ZIP。只读试玩交付报告。合入原工程和正式发布需单独操作。
 
 ### 将已备妥的贴图写入 Unity WebGL 隔离项目
 
@@ -424,12 +425,12 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 1. 用同一个 MCP 身份通过参考资料入口上传各候选 ZIP，保存每个 `reference_path` 和 SHA-256。按这些收据编制最终交接 ZIP，再上传并取得它自己的 `reference_path`。已有已签收的整套资料可直接复用。
 2. 调用 `apply_unity_web_replacements`，传入隔离项目 ID、最终交接 ZIP 的引用和本次唯一的 `request_id`。多个数据入口时，`data_path` 可填导入检查确认的 Unity 数据文件相对路径。断线重试沿用相同参数和 `request_id`。
-3. 从调用结果或 `get_project().unity_writeback` 读取 `status`、`replaced_count`、`changed_files` 和 `download_urls`。使用有权访问该项目的 MCP Bearer 令牌下载试玩运行包 `game.zip`、逐项报告 `report.json`、浏览器证据 `verification.zip` 和原件备份 `rollback.zip`。解压 `game.zip` 后用本地静态 HTTP 服务打开其中入口即可试玩。
+3. 从调用结果或项目详情的 `unity_writeback` 字段 读取 `status`、`replaced_count`、`changed_files` 和 `download_urls`。使用有权访问该项目的 MCP Bearer 令牌下载试玩运行包 `game.zip`、逐项报告 `report.json`、浏览器证据 `verification.zip` 和原件备份 `rollback.zip`。解压 `game.zip` 后用本地静态 HTTP 服务打开其中入口即可试玩。
 
 ```json
 {
-  "project_id": "<隔离项目 ID>",
-  "plan_reference": "<最终交接 ZIP 上传回执中的 reference_path>",
+  "project_id": "example-project",
+  "plan_reference": "mcp-inputs/example-client/0000000000000000000000000000000000000000000000000000000000000000/final-plan.zip",
   "request_id": "apply-reviewed-skin-01"
 }
 ```
@@ -440,23 +441,20 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 `applied` 表示指定隔离项目已换入候选，并通过桌面和手机视口的离线启动检查。原生文件与网页验收细节在报告中。关卡操作、支付和存档恢复应按报告里的实际测试范围分别判读，公开发布仍使用项目的发布流程。
 
-### 手动指定阶段
+### 指定阶段、Skill 和执行范围
 
-调用方要精确指定阶段、增减 Skill 时，仍可用 `start_stage` 并传 `execution_mode="standalone"`。
+已知要在副本做哪一项时，给 `start_standalone_task` 指定 `stage`。设为 `art` 可直接换皮，设为 `code` 可直接开发功能。四个可选值是 `prototype`、`art`、`code`、`test`。指定阶段后可传 `skill_mode`、`skill_paths`、`excluded_skill_paths`。省略阶段时传用户原话，由工厂决定阶段、Skill 与是否只读试玩。对已受理任务重试时保持原参数与请求标识，改变分派方式或任务内容须换新的 `request_id`。
 
-手动推进正式阶段时，用默认模式调用 `start_stage`，轮询并回答实际问题。仅当 `get_run.requires_confirmation=true` 时，核对产物并调用 `confirm_stage`，再启动下一阶段。阶段固定为 `prototype`、`art`、`code`、`test`。
+用户要求手动推进正式工作区时，调用 `start_stage`，按上述阶段顺序执行。仅当 `get_run.requires_confirmation=true` 时，核对产物并调用 `confirm_stage`，再启动下一阶段。
 `confirm_stage` 必须指向当前待验收的手动正式阶段 `run_id`，
 代表根据用户已有授权对这一份产物确认，不能替代测试证据。
 重跑上游会使下游确认失效。
 
-取消独立或手动运行前，先读 `get_run.attempt`，作为 `expected_attempt`，并为这次取消生成 `request_id`。例如当前轮次为 2 时调用 `cancel_run({"run_id":"<运行ID>","expected_attempt":2,"request_id":"cancel-art-002"})`。网络超时后用同一标识和原参数重试。若原请求已受理，重放返回当前运行状态。首次执行仍兼容只传 `run_id`。
-
-用 `resume_run` 从检查点恢复后，若旧取消首次到达，或客户端重发只含 `run_id` 的旧请求，服务会拒绝取消当前轮次。用户再次要求停止时，重新读当前 `attempt`，为这次意图创建新的取消标识。全流程启停使用 `cancel_pipeline`、`resume_pipeline`。
-`start_stage` 省略模型参数会继承项目；显式 `model_provider`、`model_id` 只选择本次运行。
+两个入口省略模型参数时均继承项目设置，显式 `model_provider`、`model_id` 只选择本次运行。
 `skill_mode:auto` 下 `skill_paths` 是补充，`excluded_skill_paths` 是排除项；
 `manual` 只采用显式列表，空列表保持为空。
 
-两种模式都在启动时冻结 Skill 入口、配套文本和版本。`get_run` 返回 `skill_selection`、
+两种模式都在启动时冻结 Skill 入口、配套文本和版本。`get_run({"run_id":"example-run","include_details":true})` 返回 `skill_selection`、
 `skill_snapshot`、精简 `skill_reads`，可核对实际读取的哈希，但不包含技能正文。
 恢复沿用原输入，不重新路由或升级版本。选中 Skill 不会自动安装其联网、图片生成、
 Creator 编辑器或设备工具，需检查能力限制与服务器环境。
@@ -485,7 +483,7 @@ Creator 编辑器或设备工具，需检查能力限制与服务器环境。
 | `app/mcp/configure.py` / `check.py` | 凭据生成与真实 HTTP 只读检查 |
 | `app/services/workflow/remote.py` | 项目授权、有限结果视图与文本分页，不依赖 MCP |
 | `app/services/workflow/submissions.py` | 请求指纹和持久记录查重，不执行任务 |
-| `app/services/workflow/remote_actions.py` | 全流程启停、手动确认及发布的持久操作去重 |
+| `app/services/workflow/task_controls.py` / `remote_actions.py` | 按运行或流水线的当前轮次启停，共用持久收据处理重试、手动确认与发布 |
 | `app/services/workflow/reference_inputs.py` | 公共参考索引、客户端上传与引用校验 |
 | `app/services/workflow/pipeline.py` | 四阶段调度、HITL 答复与原检查点恢复 |
 | `app/services/workflow/engine.py` | 唯一执行器及任务状态；REST／MCP 共用提交去重 |

@@ -133,11 +133,11 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
             try:
                 await asyncio.wait_for(ready.wait(), 10)
                 self.assertEqual(engine.load("runs", run_id)["status"], "running")
-                listed = (await mcp.call_tool("list_artifacts", {"run_id": run_id})).data
+                listed = (await mcp.call_tool("query_artifacts", {"run_id": run_id, "limit": 1})).data
                 self.assertEqual(listed["total"], 1)
                 preview, = listed["items"]
                 args = {"run_id": run_id, "artifact_id": preview["id"]}
-                read = (await mcp.call_tool("read_artifact", args)).data
+                read = (await mcp.call_tool("query_artifacts", args)).data
                 self.assertEqual(read, preview)
                 self.assertIs(read["preview"], True)
                 self.assertEqual((read["kind"], read["path"], read["provenance"]), ("image", self.name, "generated_asset"))
@@ -154,8 +154,8 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(link, f"{url}/artifacts/{run_id}/{preview['id']}")
                 self.assertEqual((await http.get(link)).status_code, 401)
                 self.assertEqual((await http.get(link, headers={"Authorization": f"Bearer {other}"})).status_code, 403)
-                for tool, parameters in [("list_artifacts", {"run_id": run_id}), ("read_artifact", args)]:
-                    self.assertTrue((await limited.call_tool(tool, parameters, raise_on_error=False)).is_error)
+                for parameters in ({"run_id": run_id}, args):
+                    self.assertTrue((await limited.call_tool("query_artifacts", parameters, raise_on_error=False)).is_error)
                 headers = {"Authorization": f"Bearer {owner}"}
                 first = await http.get(link, headers=headers)
                 self.assertEqual(first.status_code, 200)
@@ -165,16 +165,16 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
                 finish.set()
                 await asyncio.wait_for(task, 10)
             self.assertEqual(engine.load("runs", run_id)["status"], "completed")
-            final = (await mcp.call_tool("read_artifact", args)).data
+            final = (await mcp.call_tool("query_artifacts", args)).data
             self.assertIs(final["preview"], False)
             self.assertEqual(final["download_url"], link)
-            entries = (await mcp.call_tool("list_artifacts", {"run_id": run_id})).data["items"]
+            entries = (await mcp.call_tool("query_artifacts", {"run_id": run_id})).data["items"]
             self.assertEqual([item for item in entries if item["path"] == self.name], [final])
             copy.unlink()
             self.assertEqual((await http.get(link, headers=headers)).content, content)
             engine.artifact_file(run_id, preview["id"]).write_bytes(b"damaged")
             self.assertEqual((await http.get(link, headers=headers)).status_code, 409)
-            self.assertTrue((await mcp.call_tool("read_artifact", args, raise_on_error=False)).is_error)
+            self.assertTrue((await mcp.call_tool("query_artifacts", args, raise_on_error=False)).is_error)
         self.assertEqual(engine.get_project(self.project["id"])["stages"][1]["status"], "pending")
 
     async def test_failed_run_resumes_with_changed_path_and_hands_off_only_final_version(self):

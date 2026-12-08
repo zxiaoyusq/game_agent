@@ -120,6 +120,13 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
             rejected = await client.call_tool('start_stage', {**args, 'request_id': 'formal', 'stage': 'test',
                                               'runtime_only': True}, raise_on_error=False)
             self.assertTrue(rejected.is_error)
+            # 显式只读试玩走同一个副本入口，直接启动原检查工具并复用相同的提交。
+            with patch.object(model_runtime, 'create_api_model', side_effect=AssertionError('显式阶段不需要分类')):
+                explicit = {**args, 'request_id': 'inspect-explicit', 'stage': 'test', 'runtime_only': True}
+                chosen = await self.call(client, 'start_standalone_task', **explicit)
+                self.assertTrue(chosen['started'] and chosen['runtime_only'])
+                self.assertEqual(chosen['execution_mode'], 'standalone')
+                self.assertEqual((await self.call(client, 'start_standalone_task', **explicit))['id'], chosen['id'])
 
     async def test_independent_reskin_on_blocked_project_through_real_graph(self):
         """从 MCP 直达真实文件编辑、人工补充与 ZIP 交付。只替换模型推理，不改原项目或验收状态。"""
@@ -184,7 +191,7 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
                 done = await self.call(client, 'get_run', run_id=run['id'])
                 self.assertEqual(done['status'], 'completed', done['error'])
                 self.assertFalse(done['requires_confirmation'])
-                artifacts = await self.call(client, 'list_artifacts', run_id=run['id'])
+                artifacts = await self.call(client, 'query_artifacts', run_id=run['id'])
                 archive = next(item for item in artifacts['items'] if item['path'] == 'releases/modified-project.zip')
                 # 外部同事只能使用结果里的认证链接，按真实交接过程下载并核对压缩包。
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app)) as http:

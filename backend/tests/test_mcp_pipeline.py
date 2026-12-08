@@ -40,15 +40,20 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
             engine.set_status(current["id"], "awaiting_confirmation")
             stale = await self.call(client, "get_run", run_id=previous["id"])
             self.assertFalse(stale["requires_confirmation"])
+            self.assertIsNone(stale["control_target"])
             manual = await self.call(client, "get_run", run_id=current["id"])
             self.assertTrue(manual["requires_confirmation"])
             self.assertIsNone(manual["poll_after_seconds"])
+            self.assertIsNone(manual["control_target"])
 
             # 暂缓调度，让客户端稳定观察到启动全流程后、调度器接手已有手动产物的短暂窗口。
             with patch.object(pipeline, "launch"):
-                await self.call(client, "start_pipeline", project_id=project["id"], request_id="take-over")
+                started = await self.call(client, "start_pipeline", project_id=project["id"], request_id="take-over")
                 automatic = await self.call(client, "get_run", run_id=current["id"])
                 self.assertEqual(automatic["status"], "awaiting_confirmation")
+                self.assertEqual(automatic["control_target"], {
+                    **started["control_target"], "run_id": current["id"], "run_attempt": 1,
+                })
                 self.assertFalse(automatic["requires_confirmation"])
                 self.assertFalse(automatic["requires_input"])
                 self.assertGreater(automatic["poll_after_seconds"], 0)
@@ -95,7 +100,7 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
             async with self.client() as client:
                 tools = {tool.name: tool for tool in await client.list_tools()}
                 self.assertTrue(tools["answer_questions"].annotations.idempotent_hint)
-                self.assertTrue(tools["get_pending_questions"].annotations.read_only_hint)
+                self.assertTrue(tools["get_run"].annotations.read_only_hint)
                 arguments = {"request_id": "mcp-pipeline-project", "name": "MCP API 全流程",
                              "brief": {"idea": "蓝色棋盘", "art": "沿用棋子贴图"},
                              "genre_id": "board-games", "framework_id": "native-web",
@@ -108,6 +113,7 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(created["production_plan"]["autonomous"])
                 self.assertTrue(created["production_plan"]["auto_publish"])
                 self.assertEqual(created["pipeline"]["status"], "draft")
+                self.assertIsNone(created["control_target"])
                 self.project = engine.load("projects", created["id"])
                 self.prepare_fixture()
                 start = {"project_id": created["id"], "request_id": "mcp-pipeline-start"}
@@ -123,25 +129,26 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(run["interrupt_count"], 2)
                 self.assertFalse(run["autonomous"])
                 self.assertEqual(run["model_provider"], "api-key")
-                first = await self.call(client, "get_pending_questions", run_id=run_id, limit=1)
-                self.assertTrue(first["has_more"])
+                first = await self.call(client, "get_run", run_id=run_id, question_limit=1)
+                self.assertTrue(first["has_more_interrupts"])
                 first_question = first["interrupts"][0]
 
             # 断线不丢问题；新的 MCP 会话使用问题 ID 恢复同一 SQLite 检查点。
             async with self.client() as client:
-                second = await self.call(client, "get_pending_questions", run_id=run_id,
-                                         offset=first["next_offset"], limit=1)
-                self.assertFalse(second["has_more"])
+                second = await self.call(client, "get_run", run_id=run_id,
+                                         question_offset=first["next_question_offset"], question_limit=1)
+                self.assertFalse(second["has_more_interrupts"])
                 questions = [first_question, *second["interrupts"]]
                 answers = {item["id"]: item["value"]["options"][-1] for item in questions}
                 arguments = {"run_id": run_id, "request_id": "mcp-pipeline-answer", "answers": answers}
                 response = await self.call(client, "answer_questions", **arguments)
                 duplicate = await self.call(client, "answer_questions", **arguments)
                 self.assertEqual(response["id"], duplicate["id"])
-                self.assertEqual((await self.call(client, "get_pending_questions", run_id=run_id))["total"], 0)
+                self.assertEqual((await self.call(client, "get_run", run_id=run_id))["interrupt_count"], 0)
                 await self.wait_pipeline()
                 finished = await self.call(client, "get_project", project_id=created["id"])
                 self.assertEqual(finished["pipeline"]["status"], "completed", finished["pipeline"])
+                self.assertIsNone(finished["control_target"])
                 self.assertTrue(all(item["confirmed_by"] == "pipeline" for item in finished["stages"]))
                 self.assertTrue(finished["publication"]["url"].endswith("/games/mcp-pipeline-demo/index.html"))
                 self.assertTrue((self.root / "frontend/public/games/mcp-pipeline-demo/index.html").is_file())
@@ -161,7 +168,7 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                                         for event in record["events"]) for record in records))
 
     async def test_cancel_pending_run_stops_pipeline_and_resume_preserves_questions(self):
-        """旧 cancel_run 入口也须同步流水线；继续计划不能替用户回答原有问题。"""
+        """使用步骤返回的目标取消整条流水线，恢复时保留原检查点与问题。"""
         with patch.object(engine, "execute_run", self.real_execute), \
              patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})), \
              patch.object(engine.CodexChatModel, "_agenerate", self.scripted_api_model()):
@@ -177,32 +184,39 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                 paused = await self.call(client, "get_project", project_id=created["id"])
                 self.assertEqual(paused["pipeline"]["status"], "awaiting_input", paused["pipeline"])
                 run_id = paused["pipeline"]["run_id"]
-                original = await self.call(client, "get_pending_questions", run_id=run_id)
-                self.assertEqual(original["total"], 2)
-                cancelled = await self.call(client, "cancel_run", run_id=run_id)
-                self.assertEqual(cancelled["status"], "cancelled")
-                self.assertFalse(cancelled["requires_input"])
-                self.assertEqual(cancelled["interrupts"], [])
+                original = await self.call(client, "get_run", run_id=run_id)
+                self.assertEqual(original["interrupt_count"], 2)
+                waiting = await client.call_tool("resume_task", {
+                    "target": original["control_target"], "request_id": "waiting-resume"}, raise_on_error=False)
+                self.assertTrue(waiting.is_error)
+                self.assertIn("answer_questions", waiting.content[0].text)
+                cancelled = await self.call(client, "cancel_task", target=original["control_target"],
+                                            request_id="cancel-waiting")
+                self.assertEqual(cancelled["pipeline"]["status"], "cancelled")
+                self.assertEqual(cancelled["affected_target"], original["control_target"])
                 project = await self.call(client, "get_project", project_id=created["id"])
-                self.assertEqual(project["pipeline"]["status"], "cancelled")
-                self.assertEqual((await self.call(client, "get_pending_questions", run_id=run_id))["total"], 0)
+                self.assertEqual(project["control_target"], cancelled["control_target"])
+                stopped = await self.call(client, "get_run", run_id=run_id)
+                self.assertEqual(stopped["status"], "cancelled")
+                self.assertFalse(stopped["requires_input"])
+                self.assertEqual(stopped["interrupts"], [])
                 answers = {item["id"]: item["value"]["options"][0] for item in original["interrupts"]}
                 rejected = await client.call_tool("answer_questions", {
                     "run_id": run_id, "request_id": "cancelled-answer", "answers": answers}, raise_on_error=False)
                 self.assertTrue(rejected.is_error)
                 self.assertIn("没有待回答", rejected.content[0].text)
-                await self.call(client, "resume_pipeline", project_id=created["id"], request_id="cancel-resume")
+                await self.call(client, "resume_task", target=cancelled["control_target"], request_id="cancel-resume")
                 await self.wait_pipeline()
                 resumed = await self.call(client, "get_project", project_id=created["id"])
                 self.assertEqual(resumed["pipeline"]["status"], "awaiting_input", resumed["pipeline"])
                 self.assertEqual(resumed["pipeline"]["run_id"], run_id)
                 self.assertEqual(engine.load("runs", run_id)["provider"], "codex-login")
-                pending = await self.call(client, "get_pending_questions", run_id=run_id)
+                pending = await self.call(client, "get_run", run_id=run_id)
                 self.assertEqual(pending["interrupts"], original["interrupts"])
                 self.assertFalse(engine.load("projects", created["id"]).get("human_answers"))
                 self.assertEqual(len(engine.project_runs(created["id"])), 1)
                 # 确认仍暂停后显式结束测试任务，不依赖用例清理伪装业务取消成功。
-                await self.call(client, "cancel_pipeline", project_id=created["id"], request_id="final-cancel")
+                await self.call(client, "cancel_task", target=resumed["control_target"], request_id="final-cancel")
 
 
 if __name__ == "__main__":

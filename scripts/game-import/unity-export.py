@@ -141,7 +141,7 @@ def export(source_name):
         if "path" in row and row["type"] not in samples:
             samples[row["type"]] = {"name": (row["name"] or "")[:100], "path": row["path"]}
     print(json.dumps({**summary, "files_by_type": dict(outputs), "sample_files": samples, "failed_examples": examples,
-                      "delivery": "引用返回的 ZIP 路径。manifest.json 和 threejs-example.mjs 位于归档内部，随 list_artifacts 下载。"},
+                      "delivery": "引用返回的 ZIP 路径。通过 query_artifacts 找到认证下载地址，归档中包含 manifest.json 和 threejs-example.mjs。"},
                      ensure_ascii=False))
 
 

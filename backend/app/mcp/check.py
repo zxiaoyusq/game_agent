@@ -10,7 +10,7 @@ from app.direct_network import configure_direct_network
 
 
 async def check() -> None:
-    """实际读取模板和上传方法，使自检也能发现客户端仍连到旧服务。"""
+    """由目录和只读调用验证当前工厂的接入契约，无需启动任务。"""
     url = os.environ.get("GAME_AGENT_MCP_URL", "")
     token = os.environ.get("GAME_AGENT_MCP_TOKEN", "")
     if not url or not token:
@@ -24,9 +24,10 @@ async def check() -> None:
     async with Client(transport, timeout=120) as client:
         tools = await client.list_tools()
         names = {tool.name for tool in tools}
-        missing = {"query_catalog", "get_upload_info"} - names
+        missing = {"query_catalog", "get_upload_info", "start_standalone_task", "get_run",
+                   "query_artifacts", "cancel_task", "resume_task"} - names
         if missing:
-            raise SystemExit("当前服务缺少新版目录工具，请核对地址并重新连接：" + "、".join(sorted(missing)))
+            raise SystemExit("当前服务缺少 3.0 工具，请核对地址并重新连接：" + "、".join(sorted(missing)))
         result = await client.call_tool("get_capabilities", {})
         page = (await client.call_tool("query_catalog", {"kind": "templates", "limit": 1})).data
         if result.data["can_create_projects"]:

@@ -2,6 +2,7 @@
 
 import json
 
+from app.services.workflow.import_tools import delivers_source_archive
 from app.services.workflow.validation import required_validations
 
 
@@ -186,6 +187,12 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
     if source := run.get("source_import"):
         # 所有入口（含独立美术、只读试玩）都看本次冻结的原包判断；恢复时不套用新项目状态。
         project_context["source_import"] = source
+        if delivers_source_archive(run):
+            # 归档发生在模型交付之后。向阶段说明分工，避免模型因尚无下载链接而挂起。
+            instructions += (
+                " 工程文件和阶段报告完成后提交本阶段。工厂会在验收时生成 releases/modified-project.zip、"
+                "evidence/import-changes.json，调用方随后通过 query_artifacts 领取。模型无需自行打包或等待下载链接。"
+            )
         instructions += (
             " source_import.engine 是启动方式，engine_profile 的 source_engine、package_form 和 evidence 来自原包。"
             "目标引擎只描述用户要做的迁移；当前可编辑范围由原包引用和实际工具决定。"

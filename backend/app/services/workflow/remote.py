@@ -1,9 +1,11 @@
 """面向远程调用的授权检查和有限结果视图，不依赖 MCP 协议或 HTTP 路由。"""
 
+from bisect import bisect_right
+from operator import itemgetter
 from pathlib import Path
 from typing import Collection
 
-from app.services.workflow import engine, model_runtime, pipeline, writeback_store
+from app.services.workflow import engine, model_runtime, pipeline, task_controls, writeback_store
 
 
 def _text(value, limit: int) -> str:
@@ -35,6 +37,7 @@ def project_view(project: dict) -> dict:
         "id", "name", "created_at", "genre_id", "framework_id",
     )}
     result["source_import"] = project.get("source_import")
+    result["control_target"] = task_controls.pipeline_target(project)
     result["stages"] = [{key: stage.get(key) for key in (
         "id", "label", "status", "run_id", "confirmed_at", "confirmed_by")}
         for stage in project.get("stages", []) if isinstance(stage, dict)]
@@ -65,6 +68,7 @@ def project_view(project: dict) -> dict:
     if isinstance(pipeline, dict):
         result["pipeline"] = {key: _text(pipeline.get(key), 128) for key in (
             "id", "status", "run_id", "current_stage", "approved_at", "updated_at", "completed_at")}
+        result["pipeline"]["attempt"] = pipeline.get("attempt", 1)
         result["pipeline"]["error"] = model_runtime.safe_error(ValueError(pipeline["error"])) if pipeline.get("error") else None
     publication = project.get("publication")
     result["publication"] = None
@@ -109,8 +113,8 @@ def interrupt_page(run: dict, offset: int = 0, limit: int = 20) -> dict:
             "context": _text(value.get("context"), 4000), "options": _text_list(value.get("options"), count=8, limit=500),
         }})
     end = start + len(selected)
-    return {"run_id": run["id"], "status": run["status"], "interrupts": questions, "total": len(pending),
-            "offset": start, "next_offset": end, "has_more": end < len(pending)}
+    return {"interrupts": questions, "interrupt_count": len(pending), "question_offset": start,
+            "next_question_offset": end, "has_more_interrupts": end < len(pending)}
 
 
 async def runtime_view(provider: str, model_id: str) -> dict:
@@ -134,31 +138,39 @@ async def runtime_view(provider: str, model_id: str) -> dict:
     return result
 
 
-def _stage_reviewer(run: dict) -> str | None:
-    """按项目当前的阶段及调度权确定谁负责验收，兼容全流程接手已有手动产物。"""
-    if run["status"] != "awaiting_confirmation" or run.get("execution_mode") == "standalone":
-        return None
-    project = engine.load("projects", run["project_id"])
+def _run_ownership(run: dict) -> tuple[dict | None, str | None]:
+    """用同一份项目快照确定控制对象和验收人，避免调度切换时给出相互矛盾的指引。"""
+    if run.get("execution_mode") == "standalone" or run["status"] == "completed":
+        return task_controls.run_target(run), None
+    try:
+        project = engine.load("projects", run["project_id"])
+    except FileNotFoundError:
+        # 项目清理后不能继续控制或验收旧运行。
+        return None, None
+    target = task_controls.run_target(run, project)
+    if run["status"] != "awaiting_confirmation":
+        return target, None
     stage = next((item for item in project["stages"] if item["id"] == run["stage"]), None)
     if not stage or stage.get("run_id") != run["id"] or stage["status"] != "awaiting_confirmation":
-        return None
+        return target, None
     pipeline_status = (project.get("pipeline") or {}).get("status")
     if pipeline_status == "running":
-        return "pipeline"
+        return target, "pipeline"
     # 暂停或失败的流水线须先处理项目状态，不能把它的阶段转成客户端的人工待办。
     if pipeline_status in pipeline.OWNED or run.get("pipeline_id"):
-        return None
-    return "user"
+        return target, None
+    return target, "user"
 
 
-def run_view(run: dict) -> dict:
-    """根据验收归属提示下一步，图中向用户提问的中断另由 requires_input 表示。"""
-    reviewer = _stage_reviewer(run)
+def run_view(run: dict, *, after_event: int | None = None, event_limit: int = 20,
+             question_offset: int = 0, question_limit: int = 20, include_details: bool = True) -> dict:
+    """同一份运行快照生成状态、问题和可选的增量事件；选择明细时才扫描历史证据。"""
+    control_target, reviewer = _run_ownership(run)
     result = {key: run.get(key) for key in (
         "id", "project_id", "stage", "status", "progress", "created_at", "updated_at",
     )}
     result.update(
-        attempt=run.get("attempt", 1),
+        attempt=run.get("attempt", 1), control_target=control_target,
         execution_mode=run.get("execution_mode", "workflow"),
         runtime_only=run.get("runtime_only", False),
         summary=_text(run.get("summary"), 4000),
@@ -167,19 +179,21 @@ def run_view(run: dict) -> dict:
         artifact_count=len(run["artifacts"]),
         requires_confirmation=reviewer == "user",
         poll_after_seconds=3 if run["status"] in engine.ACTIVE or reviewer == "pipeline" else None,
-        skill_paths=run.get("skill_paths", []), skill_selection=run.get("skill_selection"),
-        skill_snapshot=run.get("skill_snapshot", []),
+        skill_paths=run.get("skill_paths", []),
         model_provider=run.get("provider", "codex-login"),
         model_id=run.get("model", model_runtime.DEFAULT_MODEL),
         autonomous=run.get("autonomous") is True,
         pipeline_id=run.get("pipeline_id"),
         requires_input=run["status"] == "awaiting_input",
     )
-    questions = interrupt_page(run)
+    result.update(interrupt_page(run, question_offset, question_limit))
+    if after_event is not None:
+        result.update(event_page(run, after_event, event_limit))
     if run.get("task_route"):
         result["routing_reason"] = _text(run["task_route"].get("reason"), 1000)
-    result.update(interrupts=questions["interrupts"], interrupt_count=questions["total"],
-                  has_more_interrupts=questions["has_more"])
+    if not include_details:
+        return result
+    result.update(skill_selection=run.get("skill_selection"), skill_snapshot=run.get("skill_snapshot", []))
     # 远程协调者也能核对实际读取版本；不返回工具正文或配套资源的完整输入清单。
     reads = {(event["data"].get("path"), event["data"].get("sha256")): event["data"]
              for event in run["events"] if event["type"] == "skill_read"}
@@ -198,20 +212,20 @@ def run_view(run: dict) -> dict:
 
 
 def event_page(run: dict, after: int, limit: int) -> dict:
-    """按持久序号分页；保留精简消息，避免把模型上下文和整份工具正文重复传输。"""
-    remaining = [item for item in run["events"] if item["seq"] > after]
-    selected = remaining[:limit]
+    """从首个大于游标的持久序号开始，仅读取当前页，不复制整份剩余历史。"""
+    history = run["events"]
+    start = bisect_right(history, after, key=itemgetter("seq"))
     events = []
-    for item in selected:
+    for item in history[start:start + limit]:
         record = {"seq": item["seq"], "time": item["time"], "type": item["type"],
-                  "message": str(item["message"])[:1000]}
+                  "message": _text(item["message"], 1000)}
         if item["type"] in {"image_generation_started", "image_model_unavailable", "image_generated"}:
             # 客户端可核对实际路由和成品哈希，避免把原图、提示词或完整上游响应带进事件分页。
             data = item.get("data") or {}
             record["data"] = {key: data[key] for key in ("gateway", "model", "path", "sha256") if key in data}
         events.append(record)
-    return {"run_id": run["id"], "status": run["status"], "events": events,
-            "next_cursor": selected[-1]["seq"] if selected else after, "has_more": len(remaining) > limit}
+    return {"events": events, "next_event_cursor": events[-1]["seq"] if events else after,
+            "has_more_events": start + len(events) < len(history)}
 
 
 def artifact_view(run_id: str, artifact: dict, public_url: str) -> dict:
@@ -240,5 +254,6 @@ def text_page(path: Path, offset: int, limit: int) -> dict:
                 break
             remaining -= len(skipped)
         content = source.read(limit + 1)
-    return {"text": content[:limit], "offset": offset, "next_offset": offset + len(content[:limit]),
-            "has_more": len(content) > limit}
+    start = offset - remaining
+    return {"text": content[:limit], "text_offset": start, "next_text_offset": start + len(content[:limit]),
+            "has_more_text": len(content) > limit}

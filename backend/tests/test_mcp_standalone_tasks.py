@@ -41,8 +41,12 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
             async with self.client() as client:
                 tools = {tool.name: tool for tool in await client.list_tools()}
                 schema = tools["start_standalone_task"].input_schema
-                self.assertEqual(set(schema["required"]), {"project_id", "prompt", "request_id"})
-                self.assertTrue({"execution_mode", "stage", "skill_paths"}.isdisjoint(schema["properties"]))
+                self.assertEqual(set(schema["required"]), {"project_id", "request_id"})
+                self.assertNotIn("execution_mode", schema["properties"])
+                self.assertTrue({"stage", "skill_paths", "runtime_only"} <= set(schema["properties"]))
+                formal = tools["start_stage"].input_schema
+                self.assertIn("stage", formal["required"])
+                self.assertTrue({"execution_mode", "runtime_only"}.isdisjoint(formal["properties"]))
                 capabilities = await self.call(client, "get_capabilities")
                 self.assertTrue(capabilities["workflow_features"]["natural_language_tasks"])
                 self.assertEqual({s["id"] for s in capabilities["standalone_tasks"]["stages"]}, set(dict(engine.STAGES)))
@@ -62,6 +66,62 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
         updated = engine.load("projects", project["id"])
         self.assertEqual(updated["stages"], project["stages"])
         self.assertEqual(updated["pipeline"], {"status": "failed"})
+
+    async def test_explicit_copy_uses_choices_and_recovers_v2_request_without_routing(self):
+        """同一份显式参数跨版本找回原运行，指定的模型、Skill 和原项目状态都保留。"""
+        paths = test_mcp.MCPTests.skill_fixture(self)
+        options = {"skill_mode": "manual", "skill_paths": paths[:1],
+                   "model_provider": "api-key", "model_id": "gpt-6.1-sol"}
+        # 2.0.1 的 start_stage(execution_mode="standalone") 直接使用此引擎调用。
+        legacy = engine.start_run(self.project["id"], "art", execution_mode="standalone",
+                                  request_scope="mcp:admin", request_id="old-skin", **options)
+        arguments = {"project_id": self.project["id"], "stage": "art", "request_id": "old-skin", **options}
+        original = engine.load("projects", self.project["id"])
+        with patch.object(task_routing, "classify_task", new_callable=AsyncMock) as classify:
+            async with self.client() as client:
+                found = await self.call(client, "start_standalone_task", **arguments)
+                self.assertTrue(found["started"])
+                self.assertEqual((found["id"], found["request_id"]), (legacy["id"], "old-skin"))
+                self.assertEqual((found["execution_mode"], found["stage"]), ("standalone", "art"))
+                self.assertEqual((found["model_provider"], found["model_id"]), ("api-key", "gpt-6.1-sol"))
+                self.assertEqual(found["skill_paths"], paths[:1])
+                # 新旧显式请求都已占用标识；自然语言重用它不能生成分派收据或另启任务。
+                natural = await client.call_tool("start_standalone_task", {
+                    "project_id": self.project["id"], "request_id": "old-skin", "prompt": "只换皮",
+                }, raise_on_error=False)
+                self.assertTrue(natural.is_error)
+                self.assertIn("request_id", natural.content[0].text)
+                self.assertEqual((await self.call(client, "start_standalone_task", **arguments))["id"], legacy["id"])
+                changed = await client.call_tool("start_standalone_task", {**arguments, "skill_paths": paths},
+                                                 raise_on_error=False)
+                self.assertTrue(changed.is_error)
+                new = await self.call(client, "start_standalone_task", project_id=self.project["id"],
+                                      request_id="new-art", stage="art", prompt="更换背景",
+                                      excluded_skill_paths=paths)
+                self.assertTrue(new["started"])
+                self.assertFalse(set(new["skill_paths"]).intersection(paths))
+            classify.assert_not_awaited()
+        self.assertEqual(len(engine.project_runs(self.project["id"])), 2)
+        self.assertEqual(engine.load("projects", self.project["id"]), original)
+
+    async def test_legacy_copy_flags_cannot_fall_through_to_the_formal_workspace(self):
+        """旧客户端错把副本参数发给正式入口，协议必须报错，正式阶段保持待执行。"""
+        args = {"project_id": self.project["id"], "request_id": "accidental-formal", "stage": "prototype"}
+        async with self.client() as client:
+            for extra in ({"execution_mode": "standalone"}, {"runtime_only": True}):
+                with self.subTest(extra=extra):
+                    result = await client.call_tool("start_stage", {**args, **extra}, raise_on_error=False)
+                    self.assertTrue(result.is_error)
+                    self.assertIn(next(iter(extra)), result.content[0].text)
+            for extra in ({"runtime_only": True}, {"skill_mode": "manual"}, {"skill_paths": ["example/SKILL.md"]}):
+                with self.subTest(extra=extra):
+                    result = await client.call_tool("start_standalone_task", {
+                        "project_id": self.project["id"], "request_id": "missing-stage", "prompt": "帮我测试", **extra,
+                    }, raise_on_error=False)
+                    self.assertTrue(result.is_error)
+                    self.assertIn("stage", result.content[0].text)
+        self.assertEqual(engine.project_runs(self.project["id"]), [])
+        self.assertEqual(engine.load("projects", self.project["id"])["stages"], self.project["stages"])
 
     async def test_slow_routing_reconnect_and_idempotent_dispatch(self):
         entered, release = asyncio.Event(), asyncio.Event()
@@ -84,6 +144,10 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(first["started"])
                 conflict = await client.call_tool("start_standalone_task", {**args, "prompt": "其他需求"}, raise_on_error=False)
                 self.assertTrue(conflict.is_error)
+                # 回复仍在路由时，任何显式启动都不能抢占同一个 request_id。
+                for entry in ("start_standalone_task", "start_stage"):
+                    conflict = await client.call_tool(entry, {**args, "stage": "art"}, raise_on_error=False)
+                    self.assertTrue(conflict.is_error)
             # MCP 已断线，后台仍可完成分派。新客户端沿用标识取回原运行。
             release.set()
             async with self.client() as client:
@@ -120,6 +184,9 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                     result = await self.call(client, "start_standalone_task", **payload)
                     self.assertEqual((result["started"], result["status"]), (False, status))
                     self.assertEqual(result, await self.call(client, "start_standalone_task", **payload))
+                    conflict = await client.call_tool("start_standalone_task", {**payload, "stage": "art"},
+                                                      raise_on_error=False)
+                    self.assertTrue(conflict.is_error)
                 self.assertIn("目录以外", result["message"])
             self.assertEqual(invoke.await_count, 3)
         self.assertEqual(engine.project_runs(self.project["id"]), [])
