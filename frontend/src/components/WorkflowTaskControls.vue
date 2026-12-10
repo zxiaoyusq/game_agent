@@ -1,18 +1,19 @@
 <script setup>
 import { computed } from 'vue'
 import StudioIcon from './StudioIcon.vue'
+import WorkflowResumeButton from './WorkflowResumeButton.vue'
 
 const props = defineProps({
   status: String,
   action: String,
   busy: Boolean,
   resumable: Boolean,
+  run: Object,
   error: String,
 })
 const emit = defineEmits(['action'])
 const canStop = computed(() => ['queued', 'running', 'awaiting_input'].includes(props.status))
 const canResume = computed(() => props.resumable && ['cancelled', 'interrupted', 'failed'].includes(props.status))
-const isStopping = computed(() => props.action === 'stop' || (!props.action && canStop.value))
 const title = computed(() => {
   if (props.action === 'stop') return '正在停止生成…'
   if (props.action === 'resume') return '正在继续任务…'
@@ -37,16 +38,17 @@ const description = computed(() => {
         <strong>{{ title }}</strong>
         <p>{{ description }}</p>
       </div>
+      <WorkflowResumeButton v-if="canResume || action === 'resume'" :run="run" :busy="busy" :pending="action === 'resume'"
+        @resume="model => emit('action', 'resume', model)" />
       <button
-        v-if="canStop || canResume || action"
-        class="task-action-button"
-        :class="{ stop: isStopping }"
+        v-else-if="canStop || action === 'stop'"
+        class="task-action-button stop"
         :disabled="busy || !!action"
         :aria-busy="!!action"
-        @click="emit('action', isStopping ? 'stop' : 'resume')"
+        @click="emit('action', 'stop')"
       >
-        <StudioIcon :name="action ? 'clock' : isStopping ? 'pause' : 'play'" :size="15" />
-        {{ action === 'stop' ? '正在停止…' : action === 'resume' ? '正在继续…' : isStopping ? '停止生成' : '继续任务' }}
+        <StudioIcon :name="action ? 'clock' : 'pause'" :size="15" />
+        {{ action === 'stop' ? '正在停止…' : '停止生成' }}
       </button>
     </div>
     <p v-if="error" class="task-control-error" role="alert">{{ error }}</p>
@@ -55,7 +57,7 @@ const description = computed(() => {
 
 <style scoped>
 .task-controls { flex-shrink: 0; margin-top: 13px; padding-top: 12px; border-top: 1px solid #ffffff0a; }
-.task-control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.task-control-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .task-control-caption { min-width: 0; }
 .task-control-caption strong { color: #b4cec0; font-size: 11px; font-weight: 500; }
 .task-control-caption p { color: #7c9a8b; font-size: 10px; margin: 4px 0 0; line-height: 1.5; }

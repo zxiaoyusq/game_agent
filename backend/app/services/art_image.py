@@ -17,6 +17,7 @@ import base64
 import json
 import logging
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import List, Literal, Optional, Tuple, get_args
 from urllib.parse import urlsplit
@@ -175,6 +176,7 @@ async def generate(
     quality: str,
     model: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
+    on_usage: Callable[[dict], None] | None = None,
 ) -> bytes:
     """无参考图的纯文生图。返回 PNG 字节。"""
     _ensure_config()
@@ -203,7 +205,7 @@ async def generate(
         headers=headers,
         op="generate",
     )
-    return _parse_image_response(resp)
+    return _parse_image_response(resp, on_usage=on_usage)
 
 
 # ---- 出口：参考图编辑 -----------------------------------------------------
@@ -216,6 +218,7 @@ async def edit(
     references: List[ReferenceImage],
     model: str | None = None,
     timeout: float = DEFAULT_TIMEOUT,
+    on_usage: Callable[[dict], None] | None = None,
 ) -> bytes:
     """带参考图的图片生成（multipart/form-data）。
 
@@ -272,7 +275,7 @@ async def edit(
         files=files,
         op="edit",
     )
-    return _parse_image_response(resp)
+    return _parse_image_response(resp, on_usage=on_usage)
 
 
 # ---- 公共：带退避重试的 POST ----------------------------------------------
@@ -366,7 +369,7 @@ def _redact(text: str) -> str:
 
 # ---- 响应解析 -------------------------------------------------------------
 
-def _parse_image_response(resp: httpx.Response) -> bytes:
+def _parse_image_response(resp: httpx.Response, *, on_usage: Callable[[dict], None] | None = None) -> bytes:
     """从 Azure 响应中抽出 b64_json 并解码为字节。"""
     text = resp.text
     try:
@@ -397,6 +400,12 @@ def _parse_image_response(resp: httpx.Response) -> bytes:
 
     b64 = None
     if isinstance(data, dict):
+        # 图片写入失败仍可能已消耗 Token，只从成功响应保留上游的数字用量。
+        if on_usage and isinstance(usage := data.get("usage"), dict):
+            tokens = {key: usage[key] for key in ("input_tokens", "output_tokens", "total_tokens")
+                      if type(usage.get(key)) is int and usage[key] >= 0}
+            if tokens:
+                on_usage(tokens)
         items = data.get("data")
         if isinstance(items, list) and items:
             first = items[0]

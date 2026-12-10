@@ -51,14 +51,16 @@ Azure 服务的密钥与 LLM 网关独立；OpenAI图片服务仅在显式选择
 ## 网页操作
 
 1. 打开 <https://pagent.ahagamecenter.com/>，进入首页的「全流程工作台」。该工程目前通过页面内导航切换，不能把 `/workflow` 当作独立路由。
-2. 创建新项目，模型来源可选择「Codex CLI（服务器登录）」或「API Key 网关」。API 模型下拉提供 `gpt-6.2-sol`、`gpt-6.2-astra`、`gpt-6.1-sol`、`claude-opus-5-5`、`deepseek-v4-pro`、`deepseek-v4.1-flash` 和 `gemini-3.8-flash`，默认选择 `gpt-6.1-sol`。Codex CLI 目前适配 `gpt-6.1-sol`。
+2. 创建新项目，模型来源可选择「Codex CLI（服务器登录）」或「API Key 网关」。API 模型下拉提供 `gpt-6.2-sol`、`gpt-6.2-astra`、`gpt-6.1-sol`、`claude-opus-5-5`、`deepseek-v4-pro`、`deepseek-v4.1-flash` 和 `gemini-3.8-flash`，默认选择 `gpt-6.2-sol`。Codex CLI 同样默认使用 `gpt-6.2-sol`，也支持 `gpt-6.1-sol`。
 3. 品类选「棋盘与回合制」，技术方案选「原生 Web · DOM / SVG / Canvas」。工作区留空由后端创建独立目录；继续现有验证时直接打开已准备的项目，不要另建同工作区项目，也不要指向原来的 `games/amber-caravan`。
 4. 在公司游戏参考里搜索并加入 **Just Ludo** 和 **Ludo Superstar**。选择器会同时加入 `gameInfo.json` 与实际 ZIP 路径；选中资料不表示 Agent 已经读过包内代码。
 5. 填写需求并保存。保持 Skill「自动推荐」，查看选中知识与原因。代码和测试阶段必须保留构建、规则测试和浏览器验收要求。
-6. 依次运行「原型定义 → 美术资源 → 代码与集成 → 测试验收」。每阶段结束查看报告、真实资源与事件，再点击确认，才会开放下一阶段。失败时先看错误；同一模型继续执行用「从上次记录继续」，更换模型或输入则重新执行本阶段。
+6. 依次运行「原型定义 → 美术资源 → 代码与集成 → 测试验收」。每阶段结束查看报告、真实资源与事件，再点击确认，才会开放下一阶段。失败后用「从上次记录继续」沿用模型，或点「更换模型」后从同一检查点继续。需要更改阶段需求时重新执行本阶段。
 7. 测试确认后，在发布面板填独立名称，例如 `amber-caravan-api`，点击发布。成功后页面返回 `https://pagent.ahagamecenter.com/games/amber-caravan-api/index.html`。只有实际发布成功才可分享该链接；创建项目不会自动部署。
 
-已有项目的模型选择位于「阶段执行」面板顶部；选择只应用于下一次执行。运行期间不能切换，同一运行的「继续 / 重试」保持原模型身份。要换模型，应选择新的来源和模型后点击「重新执行本阶段」，这会重新评审该阶段及下游。Codex CLI 指服务器上的 CLI 登录环境，不使用访问网页的 Mac 上的 Codex 登录；API 模式只使用服务器配置的密钥。
+「阶段执行」面板顶部的模型选择用于新开运行。对于失败、取消或中断的运行，可在「继续任务」旁点「更换模型」，选来源与模型后继续。新模型读取该运行的检查点和已有文件，流水线后续新阶段使用项目默认设置。Codex CLI 使用服务器上的 CLI 登录环境，API 模式使用服务器配置的密钥。
+
+同一游戏有多个独立任务时，打开「查看独立任务」，在「当前独立运行」选素材所属的运行。右侧会显示该副本的产物；核对后再点「更换模型」和「继续任务」。
 
 模型下拉当前是工程允许的列表，不是网关所有模型的自动发现。本次真正完成游戏推理的是 `gpt-6.1-sol`；Claude、DeepSeek 的下拉选择和配置读取已验证，尚未用它们重复这套游戏生产任务。配置就绪也不等于模型请求已成功，须查看本次运行事件。
 
@@ -95,7 +97,7 @@ Azure 服务的密钥与 LLM 网关独立；OpenAI图片服务仅在显式选择
 | `workflow/publishing.py` | 已确认构建的字节验证、路径归属、发布与失败回滚 |
 | 既有 `workflow/engine.py` | 四阶段状态、执行、恢复、确认和证据归档 |
 
-`POST /api/workflow/projects` 接受 `model_provider`、`model_id`，网页新项目默认 `api-key` / `gpt-6.1-sol`。`POST /projects/{id}/runs` 可显式选择下一次执行的模型；恢复旧运行保持原来源和模型。`GET /api/workflow/runtime?provider=api-key&model_id=gpt-6.1-sol` 只检查配置，不发计费请求。`POST /api/workflow/projects/{id}/publish` 接收 `{"slug":"amber-caravan-api"}`，返回真实发布地址和哈希。
+`POST /api/workflow/projects` 接受 `model_provider`、`model_id`，网页新项目默认 `api-key` / `gpt-6.2-sol`。`POST /api/workflow/projects/{id}/runs` 可显式选择新运行的模型。`POST /api/workflow/runs/{id}/resume` 支持相同的可选模型字段，省略的字段沿用原运行。`GET /api/workflow/runtime?provider=api-key&model_id=gpt-6.1-sol` 只检查配置，不发计费请求。`POST /api/workflow/projects/{id}/publish` 接收 `{"slug":"amber-caravan-api"}`，返回真实发布地址和哈希。
 
 执行环境仍是可信服务器、单后端进程。文件工具有工作区边界、验证命令有固定入口，子进程不继承服务密钥变量；这些约束不等同于操作系统级沙箱。
 
@@ -135,7 +137,7 @@ Azure 服务的密钥与 LLM 网关独立；OpenAI图片服务仅在显式选择
 
 ## 模板导入与一次确认全流程（2026-11-09）
 
-新项目默认采用连续执行：在首页进入「全流程工作台」，点击「创建新项目」，选择「LUDO · 原版贴图与动画」后点击「一键填入模板」。模板会填入简报、两款原游戏参考路径、API Key / `gpt-6.1-sol`、Canvas 2D 方案、统一美术与动画要求，以及四阶段提示词和 Skill。无需到各阶段重复输入。也可选择通用 H5 模板，或导入此前导出的 JSON 模板。
+新项目默认采用连续执行：在首页进入「全流程工作台」，点击「创建新项目」，选择「LUDO · 原版贴图与动画」后点击「一键填入模板」。模板会填入简报、两款原游戏参考路径、API Key / `gpt-6.2-sol`、Canvas 2D 方案、统一美术与动画要求，以及四阶段提示词和 Skill。无需到各阶段重复输入。也可选择通用 H5 模板，或导入此前导出的 JSON 模板。
 
 创建时检查以下内容：
 

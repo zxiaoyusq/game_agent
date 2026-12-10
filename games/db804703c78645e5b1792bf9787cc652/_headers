@@ -1,0 +1,6 @@
+/game/Build/*.unityweb
+  Content-Encoding: br
+/game/Build/*.wasm.unityweb
+  Content-Type: application/wasm
+/game/Build/*.js.unityweb
+  Content-Type: application/javascript

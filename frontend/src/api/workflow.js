@@ -2,19 +2,25 @@ import { request } from './http.js'
 
 // 请求失败必须显示真实错误，不回退到本地生成。
 const base = '/workflow'
-const segment = (value) => encodeURIComponent(value)
-export const fetchWorkflowProjects = () => request(`${base}/projects`)
-export const deleteWorkflowProject = (id) => request(`${base}/projects/${segment(id)}`, { method: 'DELETE' })
-export const fetchWorkflowRuntime = (provider = 'api-key', modelId = 'gpt-6.1-sol') => {
-  const query = new URLSearchParams({ provider, model_id: modelId })
-  return request(`${base}/runtime?${query}`)
+export const DEFAULT_MODEL_PROVIDER = 'api-key'
+export const DEFAULT_MODEL_ID = 'gpt-6.2-sol'
+// 早期工程允许省略模型字段；读取时按其原有执行配置还原。
+export function savedWorkflowModel(record) {
+  return { provider: record.provider || record.model_provider || 'codex-login', id: record.model || record.model_id || 'gpt-6.1-sol' }
 }
-export const fetchWorkflowSkills = () => request(`${base}/skills`)
-export const fetchWorkflowCatalog = () => request(`${base}/catalog`)
-export const fetchWorkflowTemplates = () => request(`${base}/templates`)
+const segment = (value) => encodeURIComponent(value)
+export const fetchWorkflowProjects = (options) => request(`${base}/projects`, options)
+export const deleteWorkflowProject = (id) => request(`${base}/projects/${segment(id)}`, { method: 'DELETE' })
+export const fetchWorkflowRuntime = (provider = DEFAULT_MODEL_PROVIDER, modelId = DEFAULT_MODEL_ID, options) => {
+  const query = new URLSearchParams({ provider, model_id: modelId })
+  return request(`${base}/runtime?${query}`, options)
+}
+export const fetchWorkflowSkills = (options) => request(`${base}/skills`, options)
+export const fetchWorkflowCatalog = (options) => request(`${base}/catalog`, options)
+export const fetchWorkflowTemplates = (options) => request(`${base}/templates`, options)
 export const validateWorkflowTemplate = (body) => request(`${base}/templates/validate`, { method: 'POST', body })
 export const startWorkflowPipeline = (id) => request(`${base}/projects/${segment(id)}/pipeline/start`, { method: 'POST' })
-export const resumeWorkflowPipeline = (id) => request(`${base}/projects/${segment(id)}/pipeline/resume`, { method: 'POST' })
+export const resumeWorkflowPipeline = (id, model) => request(`${base}/projects/${segment(id)}/pipeline/resume`, { method: 'POST', body: model })
 export const cancelWorkflowPipeline = (id) => request(`${base}/projects/${segment(id)}/pipeline/cancel`, { method: 'POST' })
 export const answerWorkflowRun = (id, answers) => request(`${base}/runs/${segment(id)}/answers`, { method: 'POST', body: { answers } })
 // 来源同步先展示计划，提交时携带摘要以防止把过期预览应用到新文件。
@@ -36,6 +42,6 @@ export const startWorkflowRun = (id, body) => request(`${base}/projects/${segmen
 export const cancelWorkflowRun = (id, attempt = 1) => request(
   `${base}/runs/${segment(id)}/cancel?expected_attempt=${segment(attempt)}`, { method: 'POST' },
 )
-export const resumeWorkflowRun = (id) => request(`${base}/runs/${segment(id)}/resume`, { method: 'POST' })
+export const resumeWorkflowRun = (id, model) => request(`${base}/runs/${segment(id)}/resume`, { method: 'POST', body: model })
 export const confirmWorkflowStage = (id, stage, note = '') => request(`${base}/projects/${segment(id)}/stages/${segment(stage)}/confirm`, { method: 'POST', body: { note } })
 export const publishWorkflowProject = (id, slug) => request(`${base}/projects/${segment(id)}/publish`, { method: 'POST', body: { slug } })

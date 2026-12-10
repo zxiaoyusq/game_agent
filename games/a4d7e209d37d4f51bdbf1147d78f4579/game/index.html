@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Merge Town</title><style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0c3b3e}
+canvas{width:100%;height:100%}
+#webgl-loading{position:fixed;inset:0;z-index:1;display:grid;place-items:center;
+  background:#0c3b3e url('merge-town-background.webp') center/cover no-repeat;
+  color:#f9e9c4;font:600 15px/1.4 system-ui,sans-serif}
+.loading-stack{width:min(74vw,330px,66vh);text-align:center;transform:translateY(-3vh)}
+.loading-logo{display:block;width:100%;height:auto}
+.loading-meter{display:grid;width:82%;margin:clamp(14px,4vh,26px) auto 0;gap:7px}
+#loading-percent{font-variant-numeric:tabular-nums;letter-spacing:.05em;text-shadow:0 1px 2px #062e2c}
+#progress{appearance:none;width:100%;height:13px;margin:0;border:1px solid #b8884c;
+  border-radius:99px;overflow:hidden;background:#0b2f32;color:#e4b771}
+#progress::-webkit-progress-bar{background:#0b2f32;border-radius:99px}
+#progress::-webkit-progress-value{background:linear-gradient(#f4d69a,#c98d4e);border-radius:99px}
+#progress::-moz-progress-bar{background:linear-gradient(#f4d69a,#c98d4e);border-radius:99px}
+#loading-error{margin:14px auto 0;font-size:13px;max-width:100%}
+#loading-retry,#render-retry{min-width:132px;min-height:44px;margin-top:9px;cursor:pointer;
+  border:8px solid transparent;border-image:url('live-ops/assets/webp/activity-gold-button.webp') 18 20 fill / 10px 17px stretch;
+  padding:2px 12px;background:transparent;color:#422006;font:700 14px/1.2 system-ui,sans-serif}
+#loading-retry:focus-visible,#render-retry:focus-visible{outline:2px solid #fff1c6;outline-offset:2px}
+#render-recovery{box-sizing:border-box;width:min(328px,calc(100% - 32px));
+  padding:20px;border:1px solid #b8884c;border-radius:12px;background:#0c3b3e;
+  color:#f9e9c4;text-align:center;font:600 15px/1.45 system-ui,sans-serif}
+#render-recovery::backdrop{background:#101b1ce8}
+#render-recovery-title{font-size:20px;margin:0}
+#render-recovery-detail{margin:8px 0 2px}
+</style><script>
+const mergeTownRetryParam = new URLSearchParams(window.location.search).get('mt_retry') || '';
+function mergeTownBuildUrl(path) {
+    return /^[a-z0-9]{1,14}$/.test(mergeTownRetryParam) ? path + '?mt_retry=' + mergeTownRetryParam : path;
+}
+for (const [path, kind] of [["Build/28f6e46b02fa22373269b38ce63890fa.data.unityweb", "fetch"], ["Build/5ddb7f52be4745065308a07aaa33af98.framework.js.unityweb", "fetch"], ["Build/59f063dc2d6a7cc8ba9fb9cb3afe8ad9.wasm.unityweb", "fetch"], ["Build/53e9cc34bce5061018d35191307655dd.loader.js", "script"]]) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = kind;
+    if (kind === 'fetch') link.crossOrigin = 'anonymous';
+    link.href = mergeTownBuildUrl(path);
+    document.head.appendChild(link);
+}
+</script><link rel="stylesheet" href="live-ops/settings_language.css"><link rel="stylesheet" href="live-ops/overlay.css"></head><body><canvas id="canvas"></canvas>
+<div id="webgl-loading">
+  <div class="loading-stack">
+    <img class="loading-logo" src="merge-town-logo.webp" width="720" height="473" alt="Merge Town" fetchpriority="high">
+    <div class="loading-meter">
+      <output id="loading-percent" aria-hidden="true">0%</output>
+      <progress id="progress" max="1" value="0" aria-label="Loading Merge Town"></progress>
+    </div>
+    <p id="loading-error" role="alert" hidden></p>
+    <button id="loading-retry" type="button" hidden>Try again</button>
+  </div>
+</div>
+
+<dialog id="render-recovery" aria-labelledby="render-recovery-title" aria-describedby="render-recovery-detail">
+  <h2 id="render-recovery-title"></h2>
+  <p id="render-recovery-detail"></p>
+  <button id="render-retry" type="button" autofocus></button>
+</dialog>
+<aside id="merge-ops">
+  <button type="button" data-open hidden></button>
+  <dialog aria-labelledby="merge-ops-title">
+    <header class="ops-header">
+      <h1 id="merge-ops-title"></h1>
+      
+      <button type="button" data-close>×</button>
+    </header>
+    <div hidden aria-hidden="true"><select aria-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+        <option value="ur" lang="ur">اردو</option>
+      </select></div>
+    <div data-content></div>
+  </dialog>
+</aside>
+<script>
+const mergeTownLoadingRecovery = (() => {
+    const notice = document.getElementById('loading-error');
+    const retry = document.getElementById('loading-retry');
+    let timer;
+    let settled = false;
+    let stalled = false;
+
+    function show(text) {
+        notice.textContent = text;
+        notice.hidden = retry.hidden = false;
+    }
+
+    function hide() {
+        notice.hidden = retry.hidden = true;
+    }
+
+    function remindWhenStalled() {
+        window.clearTimeout(timer);
+        if (settled || document.hidden) return;
+        timer = window.setTimeout(() => {
+            stalled = true;
+            show('Still loading. You can try again.');
+        }, 25000);
+    }
+
+    function settle() {
+        settled = true;
+        window.clearTimeout(timer);
+        document.removeEventListener('visibilitychange', remindWhenStalled);
+    }
+
+    retry.addEventListener('click', () => {
+        if (retry.disabled) return;
+        retry.disabled = true;
+        const retryUrl = new URL(window.location.href);
+        retryUrl.searchParams.set('mt_retry', Date.now().toString(36));
+        window.location.replace(retryUrl.href);
+    });
+    document.addEventListener('visibilitychange', remindWhenStalled);
+    remindWhenStalled();
+
+    return {
+        progress() {
+            if (settled) return;
+            if (stalled) {
+                stalled = false;
+                hide();
+            }
+            remindWhenStalled();
+        },
+        ready() {
+            settle();
+            hide();
+        },
+        failed() {
+            settle();
+            show('Unable to load the game.');
+        },
+    };
+})();
+(() => {
+    const dialog = document.getElementById('render-recovery');
+    const title = document.getElementById('render-recovery-title');
+    const body = document.getElementById('render-recovery-detail');
+    const retry = document.getElementById('render-retry');
+    const canvas = document.getElementById('canvas');
+    const copy = {
+        en: ['Graphics interrupted', 'Reload to continue from your last save.', 'Reload game'],
+        hi: ['गेम का दृश्य रुक गया', 'पिछले सेव से जारी रखने के लिए गेम फिर से खोलें।', 'गेम फिर से खोलें'],
+        ur: ['گیم کی تصویر رک گئی', 'آخری محفوظ حالت سے جاری رکھنے کے لیے گیم دوبارہ کھولیں۔', 'گیم دوبارہ کھولیں'],
+    };
+
+    canvas.addEventListener('webglcontextlost', () => {
+        if (!window.unityInstance || dialog.open) return;
+        const locale = document.getElementById('merge-ops').lang;
+        dialog.lang = Object.hasOwn(copy, locale) ? locale : 'en';
+        dialog.dir = dialog.lang === 'ur' ? 'rtl' : 'ltr';
+        const [heading, detail, action] = copy[dialog.lang];
+        title.textContent = heading;
+        body.textContent = detail;
+        retry.textContent = action;
+        dialog.showModal();
+    });
+
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    retry.addEventListener('click', () => {
+        if (retry.disabled) return;
+        retry.disabled = true;
+        window.location.reload();
+    });
+})();
+let mergeTownActivitiesMount;
+
+function mountMergeTownActivities() {
+  function load(file, attempt = 0) {
+    const stylesheet = file.endsWith('.css');
+    const node = document.createElement(stylesheet ? 'link' : 'script');
+    const url = 'live-ops/' + file + (attempt ? '?activity-retry=' + Date.now() : '');
+    if (stylesheet) {
+      node.rel = 'stylesheet';
+      node.href = url;
+    } else {
+      node.src = url;
+    }
+
+    return new Promise(resolve => {
+      node.onload = () => resolve(true);
+      node.onerror = () => {
+        node.remove();
+        if (attempt) resolve(false);
+        else setTimeout(() => resolve(load(file, 1)), 200);
+      };
+      (stylesheet ? document.head : document.body).append(node);
+    });
+  }
+
+  mergeTownActivitiesMount ??= Promise.all([
+    load('activities.css'),
+    load('locale.js'),
+    load('daily-tasks.js'),
+  ]).then(([stylesReady, localeReady]) => {
+    if (stylesReady && localeReady) return load('activities.js');
+    return false;
+  });
+  return mergeTownActivitiesMount;
+}
+</script>
+<script src="live-ops/renovation-catalog.js"></script><script src="live-ops/weekly-festival.js"></script><script src="live-ops/reward-save.js"></script><script>
+
+function renderMergeTownProgress(value, ready = false) {
+    const progress = document.getElementById('progress');
+    if (ready) {
+        progress.value = 1;
+        mergeTownLoadingRecovery.ready();
+    } else if (Number.isFinite(value) && Math.min(0.99, value) > progress.value) {
+        progress.value = Math.min(0.99, value);
+        mergeTownLoadingRecovery.progress();
+    }
+    document.getElementById('loading-percent').value =
+        Math.floor(progress.value * 100) + '%';
+}
+function showMergeTownLoadingError(error) {
+    mergeTownLoadingRecovery.failed();
+    console.error(error);
+}
+function monitorMergeTownRenderResolution(instance, estimatedMemory) {
+    const hasMemoryHint = Number.isFinite(estimatedMemory) && estimatedMemory > 0;
+    if (hasMemoryHint || window.devicePixelRatio <= 2 || !matchMedia('(pointer: coarse)').matches) return;
+
+    const controller = new AbortController();
+    const options = {capture: true, passive: true, signal: controller.signal};
+    const activePointers = new Set();
+    const started = performance.now();
+    let frameRequest;
+    let lastInput = 0;
+    let lastFrame = 0;
+    let windowStart = 0;
+    let frames = 0;
+    let slowFrames = 0;
+    let consecutiveSlowWindows = 0;
+
+    function resetWindow() {
+        windowStart = lastFrame = frames = slowFrames = 0;
+    }
+
+    function stop() {
+        cancelAnimationFrame(frameRequest);
+        controller.abort();
+    }
+
+    window.addEventListener('pointerdown', event => {
+        activePointers.add(event.pointerId);
+        lastInput = performance.now();
+    }, options);
+    function endPointer(event) {
+        activePointers.delete(event.pointerId);
+        lastInput = performance.now();
+    }
+    window.addEventListener('pointerup', endPointer, options);
+    window.addEventListener('pointercancel', endPointer, options);
+    window.addEventListener('pagehide', stop, options);
+    document.addEventListener('visibilitychange', () => {
+        activePointers.clear();
+        consecutiveSlowWindows = 0;
+        resetWindow();
+    }, options);
+
+    function sample(now) {
+        if (now - started > 15000 || window.devicePixelRatio <= 2) {
+            stop();
+            return;
+        }
+        const modalOpen = document.querySelector('#merge-ops dialog[open]');
+        if (document.hidden || modalOpen) {
+            consecutiveSlowWindows = 0;
+            resetWindow();
+        } else if (now - started >= 650) {
+            if (!windowStart) windowStart = now;
+            if (lastFrame) {
+                frames++;
+                if (now - lastFrame >= 40) slowFrames++;
+            }
+            lastFrame = now;
+            if (frames >= 8 && now - windowStart >= 1500) {
+                consecutiveSlowWindows = slowFrames * 2 >= frames ? consecutiveSlowWindows + 1 : 0;
+                resetWindow();
+            }
+            if (consecutiveSlowWindows >= 2 && !activePointers.size && now - lastInput >= 500) {
+                instance.Module.devicePixelRatio = 2;
+                window.dispatchEvent(new Event('resize'));
+                performance.mark('merge-town-adaptive-render-cap');
+                stop();
+                return;
+            }
+        }
+        frameRequest = requestAnimationFrame(sample);
+    }
+
+    frameRequest = requestAnimationFrame(sample);
+}
+function launchMergeTown() {
+performance.mark('merge-adventure-shell-visible');
+if (typeof createUnityInstance !== 'function') {
+    showMergeTownLoadingError(new Error('Unable to load the Unity loader.'));
+} else {
+    const gameConfig = {dataUrl:'Build/28f6e46b02fa22373269b38ce63890fa.data.unityweb',frameworkUrl:'Build/5ddb7f52be4745065308a07aaa33af98.framework.js.unityweb',codeUrl:'Build/59f063dc2d6a7cc8ba9fb9cb3afe8ad9.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'Watermelon Games',productName:'Merge Adventure',productVersion:'1.0'};
+    for (const key of ['dataUrl','frameworkUrl','codeUrl']) gameConfig[key] = mergeTownBuildUrl(gameConfig[key]);
+    const estimatedMemory = navigator.deviceMemory;
+    if (typeof estimatedMemory === 'number' && estimatedMemory > 0 &&
+        estimatedMemory <= 2 && window.devicePixelRatio > 2) {
+        gameConfig.devicePixelRatio = 2;
+    }
+    createUnityInstance(document.getElementById('canvas'), gameConfig, function(progress){renderMergeTownProgress(progress)}).then(function(instance){renderMergeTownProgress(1,true);window.unityInstance=instance;performance.mark('merge-adventure-unity-initialized');mountMergeTownActivities();monitorMergeTownRenderResolution(instance, estimatedMemory);}).catch(showMergeTownLoadingError);
+}
+}
+const mergeTownLoader = document.createElement('script');
+mergeTownLoader.src = mergeTownBuildUrl("Build/53e9cc34bce5061018d35191307655dd.loader.js");
+mergeTownLoader.onload = launchMergeTown;
+mergeTownLoader.onerror = () => showMergeTownLoadingError(new Error('Unable to load the Unity loader.'));
+document.body.appendChild(mergeTownLoader);
+</script><script src="live-ops/settings_language.js" defer></script><script src="live-ops/overlay_translations.js"></script><script src="live-ops/overlay.js" defer></script></body></html>

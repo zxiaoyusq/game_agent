@@ -1,0 +1,25 @@
+[
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Move with WASD"
+  },
+  {
+    "action": "press",
+    "key": "p"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "RESUME"
+  },
+  {
+    "action": "press",
+    "key": "p"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Home Run Bat"
+  }
+]

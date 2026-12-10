@@ -1,42 +1,48 @@
 <script setup>
 import { apiFetch } from '../api/http.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import '../styles/workflow-create.css'
 import StudioIcon from '../components/StudioIcon.vue'
 import WorkflowCreationSidebar from '../components/WorkflowCreationSidebar.vue'
+import WorkflowProjectLibrary from '../components/WorkflowProjectLibrary.vue'
 import WorkflowGameShowcase from '../components/WorkflowGameShowcase.vue'
 import WorkflowRunWorkspace from '../components/WorkflowRunWorkspace.vue'
+import WorkflowResumeButton from '../components/WorkflowResumeButton.vue'
 import WorkflowPrototype from '../components/WorkflowPrototype.vue'
 import WorkflowStageChat from '../components/WorkflowStageChat.vue'
 import WorkflowTemplatePicker from '../components/WorkflowTemplatePicker.vue'
 import WorkflowPlanEditor from '../components/WorkflowPlanEditor.vue'
 import WorkflowPipelinePanel from '../components/WorkflowPipelinePanel.vue'
 import WorkflowHumanInput from '../components/WorkflowHumanInput.vue'
-import { fetchWorkflowTemplates, startWorkflowPipeline, resumeWorkflowPipeline, cancelWorkflowPipeline, answerWorkflowRun } from '../api/workflow.js'
+import { startWorkflowPipeline, resumeWorkflowPipeline, cancelWorkflowPipeline, answerWorkflowRun } from '../api/workflow.js'
 import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 import { renderMarkdown } from '../utils/markdown.js'
 import { ballSortBrief, ballSortReferences, createBrief, projectStageSuggestions, statusLabels, workflowSteps } from '../data/gameWorkflow.js'
 import WorkflowProjectImport from '../components/WorkflowProjectImport.vue'
-import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchWorkflowCatalog, fetchWorkflowProject, fetchWorkflowProjects, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowRuntime, fetchWorkflowSkills, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
+import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchWorkflowProject, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
 import { fetchKbItems, kbRawUrl } from '../api/knowledge.js'
-import { fetchWorkflowActivity } from '../api/workflow.js'
+import { DEFAULT_MODEL_ID, DEFAULT_MODEL_PROVIDER, fetchWorkflowActivity, savedWorkflowModel } from '../api/workflow.js'
 import { deleteWorkflowProject } from '../api/workflow.js'
 import { refreshGamesAfterDeletion } from '../data/producedGames.js'
+import { getWorkflowLibrary } from '../data/workflowLibrary.js'
 
 const emit = defineEmits(['navigate'])
-const projects = ref([])
+const library = getWorkflowLibrary()
+const projects = computed(() => library.projects.state.data ?? [])
 const project = ref(null)
 const page = ref('projects')
 const workspaceMode = ref('live')
-const liveWorkspace = computed(() => page.value === 'workspace' && !!project.value && workspaceMode.value === 'live')
+const standaloneWorkspace = computed(() => workspaceMode.value === 'standalone')
+const liveWorkspace = computed(() => page.value === 'workspace' && !!project.value && workspaceMode.value !== 'details')
+const hasStandaloneHistory = ref(false)
 const step = ref(0)
 const brief = reactive(createBrief())
 const sourceImport = ref(null)
 const importProfile = ref(null)
 const sourceOnly = computed(() => Boolean(sourceImport.value && importProfile.value?.requires_editor_build))
 const workspace = ref('')
-const templates = ref([])
-const templateError = ref('')
+const templates = computed(() => library.templates.state.data ?? [])
+const templateError = computed(() => library.templates.state.error)
 const productionPlan = ref(null)
 // 执行方式与制作计划共用一份状态；请求、导出和确认摘要始终保持一致。
 const autonomous = computed({
@@ -62,17 +68,17 @@ const exportTemplate = computed(() => productionPlan.value ? {
 } : null)
 const references = ref('')
 const referencePaths = computed(() => [...new Set(references.value.split('\n').map((item) => item.trim()).filter(Boolean))])
-const runtime = ref(null)
-const runtimeLoading = ref(true)
-const runtimeError = ref('')
-const modelProvider = ref('api-key')
-const modelId = ref('gpt-6.1-sol')
-let runtimeRequest = 0
-const skills = ref([])
-const skillError = ref('')
-const catalog = ref({ genres: [], frameworks: [], documents: [] })
-const catalogError = ref('')
-const catalogLoading = ref(true)
+const modelProvider = ref(DEFAULT_MODEL_PROVIDER)
+const modelId = ref(DEFAULT_MODEL_ID)
+const runtimeQuery = shallowRef(library.runtimeFor(modelProvider.value, modelId.value))
+const runtime = computed(() => runtimeQuery.value.state.data)
+const runtimeError = computed(() => runtimeQuery.value.state.error)
+const runtimeLoading = computed(() => runtimeQuery.value.state.loading || (!runtime.value && !runtimeError.value))
+const skills = computed(() => library.skills.state.data ?? [])
+const skillError = computed(() => library.skills.state.error)
+const catalog = computed(() => library.catalog.state.data ?? { genres: [], frameworks: [], documents: [] })
+const catalogError = computed(() => library.catalog.state.error)
+const catalogLoading = computed(() => library.catalog.state.loading || (!library.catalog.state.data && !catalogError.value))
 const genreId = ref('general')
 const frameworkId = ref('cocos-web')
 const extraKnowledge = ref([])
@@ -94,12 +100,9 @@ let skillPlanTimer
 const drafts = reactive({ prototype: '', art: '', code: '', test: '' })
 const runs = ref([])
 const run = ref(null)
-const search = ref('')
-const loading = ref(false)
 const deletingProjectId = ref('')
 const projectDeleteError = ref('')
 const failedProjectId = ref('')
-let libraryVersion = 0
 const submitting = ref(false)
 const taskControl = ref(null)
 const taskControlError = ref('')
@@ -127,7 +130,7 @@ const activeRun = computed(() => runs.value.find((item) => ['queued', 'running',
 const running = computed(() => ['queued', 'running'].includes(run.value?.status))
 const confirmedCount = computed(() => project.value?.stages?.filter((item) => item.confirmed_at || item.status === 'completed').length || 0)
 const available = computed(() => step.value === 0 || !!project.value?.stages?.find((item) => item.id === workflowSteps[step.value - 1].id)?.confirmed_at || project.value?.stages?.find((item) => item.id === workflowSteps[step.value - 1].id)?.status === 'completed')
-const runtimeUnavailable = computed(() => runtimeLoading.value || !runtime.value || runtime.value.available === false || runtime.value.ready === false)
+const runtimeUnavailable = computed(() => runtimeLoading.value || !!runtimeError.value || !runtime.value || runtime.value.available === false || runtime.value.ready === false)
 const modelOptions = computed(() => {
   const options = (runtime.value?.models || []).map(item => typeof item === 'string' ? { id: item, name: item } : { id: item.id, name: item.name || item.label || item.id })
   return options.some(item => item.id === modelId.value) ? options : [{ id: modelId.value, name: modelId.value }, ...options]
@@ -140,7 +143,6 @@ const runtimeStatus = computed(() => {
 const testConfirmed = computed(() => !!project.value?.stages?.find(item => item.id === 'test')?.confirmed_at)
 const validPublishSlug = computed(() => /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(publishSlug.value))
 const canPublish = computed(() => testConfirmed.value && validPublishSlug.value && !activeRun.value && !submitting.value && !publishing.value)
-const filteredProjects = computed(() => projects.value.filter((item) => item.name?.toLowerCase().includes(search.value.toLowerCase())))
 const chatMessages = computed(() => [...stageRuns.value].reverse().flatMap((item) => {
   const messages = []
   if (item.prompt) messages.push({ role: 'user', content: item.prompt, status: item.status })
@@ -190,9 +192,9 @@ const briefEntries = computed(() => {
     .map(([key, value]) => [names[key] || key, typeof value === 'object' ? JSON.stringify(value, null, 2) : value])
 })
 // 预览只使用后端为本运行、本文件返回的会话地址；缺失或不匹配时只显示名称，不拼下载地址。
-function artifactsForDisplay(record) {
+function artifactsForDisplay(record, verifyAll = false) {
   return (record?.artifacts || []).map((item) => {
-    if (item.preview !== true) return item
+    if (!verifyAll && item.preview !== true) return item
     try {
       const url = new URL(item.url, document.baseURI)
       if (url.origin === window.location.origin && url.pathname === `/api/workflow/artifacts/${record.id}/${item.id}`) return item
@@ -200,7 +202,7 @@ function artifactsForDisplay(record) {
     return { ...item, url: '' }
   })
 }
-const liveRuns = computed(() => runs.value.map((item) => ({ ...item, artifacts: artifactsForDisplay(item) })))
+const liveRuns = computed(() => runs.value.map((item) => ({ ...item, artifacts: artifactsForDisplay(item, true) })))
 const runArtifacts = computed(() => artifactsForDisplay(run.value))
 // 轮询可能撤回预览或用正式快照替换它，打开的文件也必须来自最新清单。
 const selectedArtifact = computed(() => runArtifacts.value.find((item) => item.id === selectedArtifactId.value))
@@ -230,21 +232,14 @@ watch(reviewableRun, (ready) => { if (!ready) reviewed.value = false })
 function label(status) { return statusLabels[status] || status || '待执行' }
 function providerLabel(provider) { return provider === 'api-key' ? '服务器 API Key' : provider === 'codex-login' ? 'Codex CLI（登录）' : provider || '来源未记录' }
 function selectedModel() { return { model_provider: modelProvider.value, model_id: modelId.value } }
-function changeModelProvider() { modelId.value = 'gpt-6.1-sol' }
-// 每次只核对当前选择，旧模型的迟到响应不能让新模型显示为可执行。
-async function loadRuntime() {
-  const version = ++runtimeRequest
-  runtimeLoading.value = true; runtimeError.value = ''; runtime.value = null
-  try {
-    const value = await fetchWorkflowRuntime(modelProvider.value, modelId.value)
-    if (!disposed && version === runtimeRequest) runtime.value = value
-  } catch (cause) {
-    if (!disposed && version === runtimeRequest) runtimeError.value = cause.message || '执行配置读取失败'
-  } finally {
-    if (!disposed && version === runtimeRequest) runtimeLoading.value = false
-  }
+function changeModelProvider() { modelId.value = DEFAULT_MODEL_ID }
+function loadRuntime(force = false) {
+  return runtimeQuery.value.load(force)
 }
-watch([modelProvider, modelId], loadRuntime)
+watch([modelProvider, modelId], ([provider, model]) => {
+  runtimeQuery.value = library.runtimeFor(provider, model)
+  loadRuntime()
+})
 // 区分本轮实际写入、验证输出和引用快照，避免把并行观察到的文件都归为模型生成。
 function provenanceLabel(value) {
   return { agent_edit: '本轮工具写入', generated_asset: '工程图片 API 生成', processed_asset: '图片裁切与装配', validation_output: '验证产生', reference_asset: '引用资源快照', workspace_observation: '工作区文件快照' }[value] || '历史文件快照'
@@ -253,10 +248,6 @@ function formatTime(value) { return value ? new Date(value).toLocaleString('zh-C
 function toast(message) { notice.value = message; clearTimeout(toastTimer); toastTimer = setTimeout(() => { notice.value = '' }, 4000) }
 function resetArtifact() { artifactController?.abort(); selectedArtifactId.value = null; artifactText.value = ''; artifactError.value = ''; artifactLoading.value = false }
 function knowledgeTitle(path) { return catalog.value.documents.find((item) => item.path === path)?.title || path }
-function projectTechnology(item) {
-  const data = item.brief && typeof item.brief === 'object' ? item.brief : {}
-  return [data.engine || data['引擎'], data.platform || data['平台']].filter(Boolean).join(' · ') || '技术方案未填写'
-}
 function chooseGenre() { if (selectedGenre.value) brief.genre = selectedGenre.value.label }
 function chooseFramework() { if (selectedFramework.value) brief.engine = selectedFramework.value.label }
 // 公司游戏选择器逐个传回信息文件和实际ZIP路径，不引用整个素材库。
@@ -356,40 +347,28 @@ async function viewKnowledge(path) {
 // 用户提交操作时使旧轮询失效，避免迟到的响应覆盖新运行或评审结果。
 function stopPolling() { requestVersion++; clearTimeout(pollTimer) }
 
-// 独立读取环境和 Skill；单个接口失败时保留可读的项目列表并明确报错。
-async function loadLibrary() {
-  const version = ++libraryVersion
-  loading.value = true
-  runtimeLoading.value = true
-  catalogLoading.value = true
-  error.value = ''
-  const results = await Promise.allSettled([
-    fetchWorkflowProjects().then((value) => { if (!disposed && version === libraryVersion) projects.value = value }),
-    loadRuntime(),
-    fetchWorkflowSkills().then((value) => { if (!disposed) { skills.value = value; skillError.value = '' } }),
-    fetchWorkflowCatalog().then((value) => {
-      if (disposed) return
-      if (!Array.isArray(value.genres) || !Array.isArray(value.frameworks) || !Array.isArray(value.documents)) throw new Error('方案目录返回格式不完整')
-      catalog.value = value; catalogError.value = ''
-      if (page.value === 'create') { if (!brief.genre) chooseGenre(); if (!brief.engine) chooseFramework() }
-    }),
-    fetchWorkflowTemplates().then((value) => {
-      if (!disposed) {
-        templates.value = value; templateError.value = ''
-        if (page.value === 'create' && !productionPlan.value && value[0]) {
-          productionPlan.value = { ...JSON.parse(JSON.stringify(value[0].production_plan)), autonomous: false }
-        }
-      }
-    }),
-  ])
-  if (disposed) return
-  if (version === libraryVersion && results[0].status === 'rejected') error.value = `无法加载服务端项目：${results[0].reason.message}`
-  if (results[2].status === 'rejected') skillError.value = results[2].reason.message
-  if (results[3].status === 'rejected') { catalogError.value = results[3].reason.message; catalog.value = { genres: [], frameworks: [], documents: [] } }
-  if (results[4].status === 'rejected') templateError.value = `模板加载失败：${results[4].reason.message}`
-  catalogLoading.value = false
-  if (version === libraryVersion) loading.value = false
+// 列表、执行配置和目录独立完成，较慢的目录请求不会挡住已有项目。
+function loadLibrary(force = false) {
+  library.projects.load(force)
+  library.skills.load(force)
+  library.catalog.load(force)
+  library.templates.load(force)
+  loadRuntime(force)
 }
+function invalidateProjectList() {
+  library.projects.invalidate()
+  if (!disposed && page.value === 'projects') library.projects.load()
+}
+watch(catalog, () => {
+  if (page.value !== 'create') return
+  if (!brief.genre) chooseGenre()
+  if (!brief.engine) chooseFramework()
+})
+watch(templates, (items) => {
+  if (page.value === 'create' && !productionPlan.value && items[0]) {
+    productionPlan.value = { ...JSON.parse(JSON.stringify(items[0].production_plan)), autonomous: false }
+  }
+})
 
 async function deleteProject(item) {
   if (deletingProjectId.value) return
@@ -400,12 +379,8 @@ async function deleteProject(item) {
   failedProjectId.value = ''
   try {
     const result = await deleteWorkflowProject(item.id)
+    library.removeProjects([item.id, ...(result.deleted_project_ids || [])])
     if (disposed) return
-    // 让删除前发出的项目列表请求失效，防止迟到的响应恢复已删卡片。
-    libraryVersion++
-    loading.value = false
-    const deletedIds = new Set([item.id, ...(result.deleted_project_ids || [])])
-    projects.value = projects.value.filter(value => !deletedIds.has(value.id))
     await refreshGamesAfterDeletion(result.deleted_ids || [])
     if (!disposed) toast(result.workspace_preserved ? '项目已删除，共享工程目录已保留。' : '项目及关联产出已删除。')
   } catch (cause) {
@@ -427,7 +402,7 @@ function newProject(example = false) {
   clearTimeout(pollTimer)
   requestVersion++
   project.value = null; run.value = null; runs.value = []; step.value = 0; page.value = 'create'; error.value = ''
-  modelProvider.value = 'api-key'; modelId.value = 'gpt-6.1-sol'; publicationError.value = ''
+  modelProvider.value = DEFAULT_MODEL_PROVIDER; modelId.value = DEFAULT_MODEL_ID; publicationError.value = ''
   importProfile.value = null
   sourceImport.value = null
   Object.assign(brief, example ? ballSortBrief() : createBrief())
@@ -476,7 +451,8 @@ function applyTemplate(value, { imported = false } = {}) {
   // 仅填入输入，始终为新项目分配独立目录，避免复用模板覆盖既有游戏。
   Object.assign(brief, createBrief(), value.brief)
   genreId.value = value.genre_id; frameworkId.value = value.framework_id
-  modelProvider.value = value.model_provider; modelId.value = value.model_id
+  modelProvider.value = value.model_provider || DEFAULT_MODEL_PROVIDER
+  modelId.value = value.model_id || DEFAULT_MODEL_ID
   extraKnowledge.value = [...value.knowledge_paths]; references.value = value.references.join('\n')
   // 点击内置模板保留用户当前的执行方式；导入文件则完整恢复其中的设置。
   const nextAutonomous = imported ? value.production_plan.autonomous === true : autonomous.value
@@ -514,19 +490,33 @@ async function createProject() {
     else if (workspace.value.trim()) payload.workspace = workspace.value.trim()
     // 当前后端在创建请求内启动全流程，前端只接收该请求的执行结果。
     const created = await createWorkflowProject(payload)
-    projects.value = [created, ...projects.value.filter((item) => item.id !== created.id)]
+    // 待补工程的回执尚无项目 ID，保留当前需求与请求标识，补齐后可以原样重试。
+    if (['awaiting_source', 'needs_source_selection'].includes(created.status)) {
+      error.value = created.message
+      return
+    }
+    if (!created.id) throw new Error('服务端未返回已创建项目的标识')
+    library.projects.invalidate(items => [
+      { ...items.find(item => item.id === created.id), ...created },
+      ...items.filter(item => item.id !== created.id),
+    ])
+    if (disposed) return
     await openProject(created)
     toast(created.source_import?.engine_profile?.requires_editor_build ? '源工程已保存，可通过 MCP 启动独立美术或原型任务。' : '已确认并开始全流程，四阶段将自动衔接。')
   } catch (cause) { error.value = `创建失败：${cause.message}` } finally { submitting.value = false }
 }
-async function pipelineAction(action) {
+async function pipelineAction(action, model) {
   if (submitting.value) return
   stopPolling(); submitting.value = true; error.value = ''
-  try { project.value = await action(project.value.id); await refreshProject() }
+  try {
+    project.value = await action(project.value.id, model)
+    invalidateProjectList()
+    await refreshProject()
+  }
   catch (cause) { error.value = cause.message; pollTimer = setTimeout(() => refreshProject(), 2000) }
   finally { submitting.value = false }
 }
-async function controlGeneration({ action, runId }) {
+async function controlGeneration({ action, runId, model }) {
   if (submitting.value || !project.value || !['stop', 'resume'].includes(action)) return
   const projectId = project.value.id
   const stopRun = id => cancelWorkflowRun(id, runs.value.find(item => item.id === id)?.attempt)
@@ -541,13 +531,23 @@ async function controlGeneration({ action, runId }) {
   taskControl.value = { projectId, action }
   taskControlError.value = ''
   try {
-    const result = await request(runId || projectId)
+    const result = await request(runId || projectId, model)
+    invalidateProjectList()
     // 请求期间可以返回项目列表；迟到的响应不能覆盖另一个项目或新的页面状态。
     if (!isCurrent()) return
+    // 控制接口只返回任务状态，保留同一任务的统计直到活动接口完成同步。
     if (runId) {
-      runs.value = runs.value.map(item => item.id === runId ? result : item)
+      runs.value = runs.value.map(item => item.id === runId
+        ? { ...result, metrics: result.metrics ?? item.metrics }
+        : item)
       if (run.value?.id === runId) run.value = result
-    } else project.value = result
+    } else {
+      const previous = project.value.pipeline
+      if (result.pipeline && result.pipeline.id === previous?.id) {
+        result.pipeline.metrics ??= previous?.metrics
+      }
+      project.value = result
+    }
     await refreshProject()
   } catch (cause) {
     if (!isCurrent()) return
@@ -562,7 +562,11 @@ async function controlGeneration({ action, runId }) {
 async function answerQuestions(id, answers) {
   if (submitting.value) return
   stopPolling(); submitting.value = true; error.value = ''
-  try { await answerWorkflowRun(id, answers); await refreshProject(); toast('回答已保存，正在继续制作。') }
+  try {
+    await answerWorkflowRun(id, answers)
+    invalidateProjectList()
+    await refreshProject(); toast('回答已保存，正在继续制作。')
+  }
   catch (cause) { error.value = cause.message; pollTimer = setTimeout(() => refreshProject(), 2000) }
   finally { submitting.value = false }
 }
@@ -573,8 +577,11 @@ async function openProject(item) {
   clearTimeout(pollTimer)
   requestVersion++
   project.value = item; page.value = 'workspace'; run.value = null; runs.value = []; error.value = ''; reviewed.value = false
-  workspaceMode.value = 'live'
-  modelProvider.value = item.model_provider || 'codex-login'; modelId.value = item.model_id || 'gpt-6.1-sol'
+  workspaceMode.value = item.task_type === 'standalone' ? 'standalone' : 'live'
+  hasStandaloneHistory.value = false
+  const savedModel = savedWorkflowModel(item)
+  modelProvider.value = savedModel.provider
+  modelId.value = savedModel.id
   publishSlug.value = item.publication?.slug || item.id; publicationError.value = ''
   const index = workflowSteps.findIndex((definition) => !item.stages?.find((value) => value.id === definition.id)?.confirmed_at && item.stages?.find((value) => value.id === definition.id)?.status !== 'completed')
   step.value = index < 0 ? 3 : index
@@ -586,7 +593,6 @@ async function refreshProject(showLoading = false) {
   if (!project.value?.id || page.value !== 'workspace') return
   const id = project.value.id
   const version = requestVersion
-  if (showLoading) loading.value = true
   try {
     // 美术详情首次进入仍加载完整历史；等待图片期间和实时制作台共用轻量轮询。
     const pollArtDetails = !liveWorkspace.value && currentStep.value.id === 'art' && !showLoading
@@ -595,13 +601,14 @@ async function refreshProject(showLoading = false) {
       : await Promise.all([fetchWorkflowProject(id), fetchWorkflowRuns(id)])
     if (disposed || version !== requestVersion || project.value?.id !== id) return
     project.value = detail
-    // 正式生产面板只控制原工作区；MCP 独立副本的运行、问题与下载按独立运行 ID 处理。
-    const officialRuns = history.filter(item => item.execution_mode !== 'standalone')
+    // 正式阶段与独立任务按各自的运行记录显示，避免工作台指向另一个执行范围。
+    hasStandaloneHistory.value = history.some(item => item.execution_mode === 'standalone')
+    const visibleRuns = history.filter(item => (item.execution_mode === 'standalone') === standaloneWorkspace.value)
     // 活动投影不含历史提示词，沿用已打开详情时读到的字段，不丢失阶段对话。
     const previous = pollArtDetails ? new Map(runs.value.map(item => [item.id, item])) : null
-    runs.value = previous ? officialRuns.map(item => ({ ...previous.get(item.id), ...item })) : officialRuns
+    runs.value = previous ? visibleRuns.map(item => ({ ...previous.get(item.id), ...item })) : visibleRuns
     const selectedId = run.value?.stage === currentStep.value.id ? run.value.id : stage.value?.run_id || stageRuns.value[0]?.id
-    const selected = officialRuns.find(item => item.id === selectedId)
+    const selected = visibleRuns.find(item => item.id === selectedId)
     if (pollArtDetails && selected && run.value?.id === selected.id && run.value.status === selected.status) {
       // 保留已经读取的原始证据，仅追加新事件的轻量摘要；状态切换时重新读取完整记录。
       const events = run.value.events || []
@@ -617,7 +624,6 @@ async function refreshProject(showLoading = false) {
   } catch (cause) { if (version === requestVersion) error.value = `无法同步执行状态：${cause.message}。页面不会据此标记成功。` }
   finally {
     if (version === requestVersion && !disposed) {
-      loading.value = false
       clearTimeout(pollTimer)
       // 仅轮询真实后端状态，页面关闭后运行仍由服务端管理。
       pollTimer = setTimeout(() => refreshProject(), 2000)
@@ -629,8 +635,15 @@ function showWorkspaceDetails(stageId) {
   const index = workflowSteps.findIndex(item => item.id === stageId)
   goStep(index >= 0 ? index : step.value)
 }
-function showLiveWorkspace() {
-  stopPolling(); workspaceMode.value = 'live'; refreshProject()
+function showRunWorkspace(mode = 'live') {
+  if (standaloneWorkspace.value || mode === 'standalone') {
+    // 切换任务范围时清空旧记录，待新范围同步后再提供控制操作。
+    runs.value = []
+    run.value = null
+    error.value = ''
+    taskControlError.value = ''
+  }
+  stopPolling(); workspaceMode.value = mode; refreshProject()
 }
 function goStep(index) {
   requestVersion++; clearTimeout(pollTimer); step.value = index; run.value = null; reviewed.value = false; reviewNote.value = ''; resetArtifact(); refreshProject(true)
@@ -661,6 +674,7 @@ async function execute(prompt = drafts[currentStep.value.id].trim()) {
     const plan = await loadSkillSelection(actualPrompt)
     if (!plan) throw new Error(skillPlanError.value || '项目或阶段已变化，请重新核对 Skill 选择')
     const created = await startWorkflowRun(project.value.id, { ...skillSelectionBody(actualPrompt), ...selectedModel() })
+    invalidateProjectList()
     run.value = created; runs.value = [...runs.value.filter((item) => item.id !== created.id), created]
     drafts[currentStep.value.id] = ''; reviewed.value = false; resetArtifact()
     await refreshProject()
@@ -670,21 +684,33 @@ async function cancelRun() {
   if (!run.value || submitting.value) return
   stopPolling()
   submitting.value = true; error.value = ''
-  try { await cancelWorkflowRun(run.value.id, run.value.attempt); await refreshProject(); toast('取消请求已提交，最终状态以服务端记录为准。') }
+  try {
+    await cancelWorkflowRun(run.value.id, run.value.attempt)
+    invalidateProjectList()
+    await refreshProject(); toast('取消请求已提交，最终状态以服务端记录为准。')
+  }
   catch (cause) { error.value = `取消失败：${cause.message}`; pollTimer = setTimeout(() => refreshProject(), 4000) } finally { submitting.value = false }
 }
-async function resumeRun() {
+async function resumeRun(model) {
   if (!run.value || activeRun.value || submitting.value) return
   stopPolling()
   submitting.value = true; error.value = ''
-  try { const resumed = await resumeWorkflowRun(run.value.id); run.value = resumed; await refreshProject() }
+  try {
+    run.value = await resumeWorkflowRun(run.value.id, model)
+    invalidateProjectList()
+    await refreshProject()
+  }
   catch (cause) { error.value = `继续失败：${cause.message}`; pollTimer = setTimeout(() => refreshProject(), 4000) } finally { submitting.value = false }
 }
 async function confirmStage() {
   if (!canConfirm.value) return
   stopPolling()
   submitting.value = true; error.value = ''
-  try { project.value = await confirmWorkflowStage(project.value.id, currentStep.value.id, reviewNote.value); reviewed.value = false; await refreshProject(); toast('阶段评审已确认，下游已解锁。') }
+  try {
+    project.value = await confirmWorkflowStage(project.value.id, currentStep.value.id, reviewNote.value)
+    invalidateProjectList()
+    reviewed.value = false; await refreshProject(); toast('阶段评审已确认，下游已解锁。')
+  }
   catch (cause) { error.value = `确认失败：${cause.message}`; pollTimer = setTimeout(() => refreshProject(), 4000) } finally { submitting.value = false }
 }
 async function publishProject() {
@@ -694,6 +720,7 @@ async function publishProject() {
   stopPolling(); publishing.value = true; submitting.value = true; publicationError.value = ''
   try {
     const publication = await publishWorkflowProject(projectId, publishSlug.value)
+    invalidateProjectList()
     if (disposed || project.value?.id !== projectId) return
     project.value = { ...project.value, publication }
     toast('游戏已发布到独立试玩地址。')
@@ -730,9 +757,26 @@ async function viewArtifact(item) {
   } catch (cause) { if (cause.name !== 'AbortError') artifactError.value = `产物读取失败：${cause.message}` }
   finally { if (selectedArtifact.value?.id === item.id) artifactLoading.value = false }
 }
-function backToProjects() { clearTimeout(pollTimer); requestVersion++; page.value = 'projects'; resetArtifact(); loadLibrary() }
-onMounted(loadLibrary)
-onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; skillPlanRequest++; clearTimeout(skillPlanTimer); clearTimeout(pollTimer); clearTimeout(toastTimer); artifactController?.abort(); closeKnowledge() })
+function backToProjects() {
+  stopPolling()
+  page.value = 'projects'
+  error.value = ''
+  resetArtifact()
+  loadLibrary()
+}
+function refreshOnVisible() {
+  if (document.visibilityState === 'visible' && page.value === 'projects') loadLibrary()
+}
+onMounted(() => {
+  loadLibrary()
+  document.addEventListener('visibilitychange', refreshOnVisible)
+})
+onBeforeUnmount(() => {
+  disposed = true; requestVersion++; skillPlanRequest++
+  clearTimeout(skillPlanTimer); clearTimeout(pollTimer); clearTimeout(toastTimer)
+  artifactController?.abort(); closeKnowledge()
+  document.removeEventListener('visibilitychange', refreshOnVisible)
+})
 </script>
 
 <template>
@@ -740,40 +784,14 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
     <WorkflowCreationSidebar v-if="page === 'create'" :projects="projects" :configured="!runtimeUnavailable" @new="newProject()" @projects="backToProjects" @navigate="emit('navigate', $event)" @open="openProject" @settings="focusCreationSettings('delivery')" />
     <header v-if="page !== 'create' && !liveWorkspace" class="studio-topbar"><button class="studio-brand" @click="emit('navigate', 'home')"><span>✦</span><div>游戏研发工作台<small>GAME DEVELOPMENT WORKSPACE</small></div></button><div class="topbar-actions"><span class="runtime-chip" :class="{ unavailable: runtimeUnavailable }">{{ runtimeStatus }}</span><button @click="emit('navigate', 'knowledge')">知识库与 Skill ↗</button><button @click="emit('navigate', 'home')">返回首页</button></div></header>
     <main class="studio-main">
-      <div v-if="error && !liveWorkspace" class="error-banner" role="alert">{{ error }}<button v-if="page === 'projects'" @click="loadLibrary">重新连接</button></div>
-      <template v-if="page === 'projects'">
-        <section class="projects-hero"><div><div class="eyebrow">从融合创意到可玩游戏</div><h1>让每一步研发<br />都有真实产物。</h1><p>DeepAgents 执行策划、资源、工程与测试。<br />一次确认玩法与美术要求，连续执行，需要补充时再提问。</p><div class="hero-actions"><button class="button primary" @click="newProject()">＋ 创建新项目</button><button class="button" @click="newProject(true)">加载 Ball Sort 融合简报 ↗</button></div></div><div class="hero-map"><div v-for="(item, index) in workflowSteps" :key="item.id"><span>0{{ index + 1 }}</span><strong>{{ item.name }}</strong><small>{{ item.outputs[0] }}</small></div></div></section>
-        <section class="project-library">
-          <div class="library-heading">
-            <div><div class="eyebrow">服务端项目</div><h2>我的游戏项目 <span>{{ projects.length }}</span></h2></div>
-            <div class="library-controls">
-              <input v-model="search" placeholder="搜索项目名称…" aria-label="搜索项目" />
-              <button class="text-button" :disabled="loading || !!deletingProjectId" @click="loadLibrary">{{ loading ? '加载中…' : '刷新' }}</button>
-            </div>
-          </div>
-          <div v-if="projectDeleteError" class="error-banner" role="alert">{{ projectDeleteError }}</div>
-          <div class="project-grid">
-            <button class="create-card" @click="newProject()"><span>＋</span><strong>创建新项目</strong><small>选择模板，一次确认后全流程制作</small></button>
-            <article v-for="item in filteredProjects" :key="item.id" class="project-card">
-              <button class="project-open" :aria-label="`打开项目 ${item.name}`" :disabled="!!deletingProjectId || item.deletion_pending" @click="openProject(item)">
-                <div class="project-cover"><span>{{ projectTechnology(item) }}</span><b>✦</b><small>{{ item.deletion_pending ? '待清理，请重试删除' : `${item.stages?.filter(s => s.status === 'completed').length || 0} / 4 已确认` }}</small></div>
-                <div class="project-card-body"><h3>{{ item.name }}</h3><p>{{ item.brief?.genre || '游戏研发项目' }}</p></div>
-              </button>
-              <div class="project-card-footer">
-                <span>{{ formatTime(item.updated_at || item.created_at) }}</span>
-                <div class="project-card-actions">
-                  <button class="project-enter" :disabled="!!deletingProjectId || item.deletion_pending" @click="openProject(item)">打开工作台 →</button>
-                  <button class="project-delete" :aria-label="`删除项目 ${item.name}`" :disabled="!!deletingProjectId" @click="deleteProject(item)">
-                    {{ deletingProjectId === item.id ? '删除中…' : item.deletion_pending || failedProjectId === item.id ? '重试删除' : '删除' }}
-                  </button>
-                </div>
-              </div>
-            </article>
-          </div>
-          <p v-if="!filteredProjects.length && !loading" class="empty-message">{{ error ? '服务端项目暂不可用，请检查后端连接。' : search ? '没有找到匹配的项目。' : '还没有项目。选择适合的品类与技术方案，开始新项目。' }}</p>
-        </section>
-      </template>
-      <template v-else-if="page === 'create'">
+      <div v-if="error && !liveWorkspace" class="error-banner" role="alert">{{ error }}</div>
+      <WorkflowProjectLibrary
+        v-show="page === 'projects'" :projects="projects" :loaded="library.projects.state.data !== null"
+        :loading="library.projects.state.loading" :load-error="library.projects.state.error"
+        :delete-error="projectDeleteError" :deleting-project-id="deletingProjectId" :failed-project-id="failedProjectId"
+        @create="newProject" @open="openProject" @delete="deleteProject" @refresh="loadLibrary(true)"
+      />
+      <template v-if="page === 'create'">
         <header class="creation-topbar">
           <div>
             <span>创作空间</span>
@@ -930,7 +948,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
           />
           <p v-if="templateError" class="creation-inline-error" role="alert">
             {{ templateError }}
-            <button type="button" @click="loadLibrary">重新加载模板</button>
+            <button type="button" @click="library.templates.load(true)">重新加载模板</button>
           </p>
 
           <section
@@ -987,7 +1005,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
                   role="alert"
                 >
                   {{ catalogError }}
-                  <button type="button" @click="loadLibrary">重新加载</button>
+                  <button type="button" @click="library.catalog.load(true)">重新加载</button>
                 </div>
                 <label class="creation-field">
                   给项目起个名字
@@ -1161,7 +1179,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
                     <button
                       type="button"
                       :disabled="runtimeLoading"
-                      @click="loadRuntime"
+                      @click="loadRuntime(true)"
                     >
                       重新检查配置
                     </button>
@@ -1288,32 +1306,34 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
         </footer>
       </template>
       <WorkflowRunWorkspace
-        v-else-if="liveWorkspace" :key="project.id" :project="project" :runs="liveRuns"
+        v-else-if="liveWorkspace" :key="`${project.id}-${workspaceMode}`" :project="project" :runs="liveRuns"
+        :standalone="standaloneWorkspace" :has-standalone-history="hasStandaloneHistory"
+        @workflow="showRunWorkspace()" @standalone="showRunWorkspace('standalone')"
         :busy="submitting" :error="error" @back="backToProjects" @details="showWorkspaceDetails"
         :control-action="taskControl?.projectId === project.id ? taskControl.action : ''" :control-error="taskControlError"
         @start="pipelineAction(startWorkflowPipeline)" @task-action="controlGeneration"
         @answer="answerQuestions" @refresh="refreshProject()"
       />
-      <template v-else-if="project">
-        <button class="button" @click="showLiveWorkspace">← 返回实时制作台</button>
+      <template v-else-if="page === 'workspace' && project">
+        <button class="button" @click="showRunWorkspace()">← 返回实时制作台</button>
         <div class="workspace-breadcrumb"><button @click="backToProjects">← 我的项目</button><span>/</span><strong>{{ project.name }}</strong><span class="save-state">服务端记录 · 每 2 秒同步</span></div>
-        <WorkflowPipelinePanel v-if="automated" :project="project" :runs="runs" :busy="submitting" @start="pipelineAction(startWorkflowPipeline)" @resume="pipelineAction(resumeWorkflowPipeline)" @cancel="pipelineAction(cancelWorkflowPipeline)" @answer="answerQuestions" @view-stage="goStep(workflowSteps.findIndex(item => item.id === $event))" />
+        <WorkflowPipelinePanel v-if="automated" :project="project" :runs="runs" :busy="submitting" @start="pipelineAction(startWorkflowPipeline)" @resume="model => pipelineAction(resumeWorkflowPipeline, model)" @cancel="pipelineAction(cancelWorkflowPipeline)" @answer="answerQuestions" @view-stage="goStep(workflowSteps.findIndex(item => item.id === $event))" />
         <nav class="pipeline" aria-label="游戏研发四阶段"><button v-for="(item, index) in workflowSteps" :key="item.id" :class="{ current: step === index, complete: project.stages?.find(s => s.id === item.id)?.status === 'completed' }" :aria-current="step === index ? 'step' : undefined" @click="goStep(index)"><span>{{ project.stages?.find(s => s.id === item.id)?.confirmed_at ? '✓' : `0${index + 1}` }}</span><strong>{{ item.name }}</strong><small>{{ label(project.stages?.find(s => s.id === item.id)?.status) }}</small></button></nav>
         <div class="workspace-title"><div><div class="eyebrow">阶段 0{{ step + 1 }} / 04 · {{ currentStep.owner }}</div><h1>{{ currentStep.name }}<span class="status-tag" :class="stage?.status">{{ label(stage?.status) }}</span></h1><p>{{ currentStep.desc }}</p></div><div class="completion-meter"><strong>{{ confirmedCount }}<small> / 4</small></strong><span>{{ automated ? '已通过阶段' : '已评审阶段' }}</span></div></div>
         <div class="workspace-grid"><div class="stage-main">
           <div v-if="!automated && !available" class="info-banner">请先完成并确认「{{ workflowSteps[step - 1].name }}」。可以先查看本阶段历史记录与产物。</div>
-          <div v-if="runtimeUnavailable && !runtimeLoading" class="error-banner" role="alert">真实执行环境尚不可用：{{ runtimeError || runtime?.error || runtime?.message || '请检查所选模型来源和后端配置。' }}<button @click="loadLibrary">重新检查</button></div>
+          <div v-if="runtimeUnavailable && !runtimeLoading" class="error-banner" role="alert">真实执行环境尚不可用：{{ runtimeError || runtime?.error || runtime?.message || '请检查所选模型来源和后端配置。' }}<button @click="loadRuntime(true)">重新检查</button></div>
           <section v-if="!automated" class="panel execution-panel"><div class="panel-heading"><h2><span class="section-number">01</span> 阶段执行</h2><span class="muted">{{ modelId }} · {{ providerLabel(modelProvider) }} · DeepAgents</span></div><p class="panel-description">读取项目简报、品类与技术知识、已确认的上游产物与所选 Skill，执行文件制作和检查。</p>
             <section class="model-selection" aria-label="下一次执行模型">
               <div class="form-row">
                 <label>模型来源<select v-model="modelProvider" aria-label="执行模型来源" :disabled="!!activeRun || submitting" @change="changeModelProvider"><option value="api-key">服务器 API Key</option><option value="codex-login">Codex CLI（服务器登录）</option></select></label>
                 <label>模型<select v-model="modelId" aria-label="执行模型" :disabled="!!activeRun || submitting"><option v-for="item in modelOptions" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
               </div>
-              <p class="model-status">{{ runtimeStatus }}<button type="button" class="text-button" :disabled="runtimeLoading || !!activeRun" @click="loadRuntime">重新检查配置</button></p>
+              <p class="model-status">{{ runtimeStatus }}<button type="button" class="text-button" :disabled="runtimeLoading || !!activeRun" @click="loadRuntime(true)">重新检查配置</button></p>
               <p class="muted">{{ modelProvider === 'api-key' ? '直接使用服务器已配置的 API Key，你无需提供自己的密钥。' : '通过服务器 Codex 登录调用，不使用 API Key 网关。' }} 配置检查不代表本次请求已经连通，实际调用以运行事件为准。</p>
               <p v-if="runtime?.capabilities" class="muted">图片生成服务：{{ runtime.capabilities.image_generation ? '已配置' : '未配置' }}；参考包分析与网页验证由本次工具能力执行。</p>
-              <p v-if="run && ['failed', 'cancelled', 'interrupted'].includes(run.status)" class="muted">继续旧运行仍使用 {{ providerLabel(run.provider || run.model_provider) }} / {{ run.model || run.model_id }}；如需换模型，请重新执行本阶段。</p>
-            </section><div class="execution-actions"><button class="button primary" :disabled="!available || !!activeRun || submitting || runtimeUnavailable" @click="execute()">{{ submitting ? '正在提交…' : stage?.run_id ? '重新执行本阶段' : '运行本阶段 →' }}</button><button v-if="running" class="button" :disabled="submitting" @click="cancelRun">取消运行</button><button v-if="['failed', 'cancelled', 'interrupted'].includes(run?.status)" class="button" :disabled="!!activeRun || submitting" @click="resumeRun">从上次记录继续 / 重试</button></div><p v-if="stage?.run_id" class="muted">重新执行会重置本阶段及下游的确认状态，历史运行和产物仍可查阅。</p><p v-if="activeRun && activeRun.stage !== currentStep.id" class="muted">其他阶段正在运行，请等待完成或切换到对应阶段取消。</p><section class="skill-routing" aria-label="下一次执行的 Skill 选择">
+              <p v-if="run && ['failed', 'cancelled', 'interrupted'].includes(run.status)" class="muted">检查点当前使用 {{ providerLabel(run.provider || run.model_provider) }} / {{ run.model || run.model_id }}。选择「更换模型」可在同一份工程和素材上继续。</p>
+            </section><div class="execution-actions"><button class="button primary" :disabled="!available || !!activeRun || submitting || runtimeUnavailable" @click="execute()">{{ submitting ? '正在提交…' : stage?.run_id ? '重新执行本阶段' : '运行本阶段 →' }}</button><button v-if="running" class="button" :disabled="submitting" @click="cancelRun">取消运行</button><WorkflowResumeButton v-if="['failed', 'cancelled', 'interrupted'].includes(run?.status)" :run="run" :busy="!!activeRun || submitting" label="从上次记录继续 / 重试" @resume="resumeRun" /></div><p v-if="stage?.run_id" class="muted">重新执行会重置本阶段及下游的确认状态，历史运行和产物仍可查阅。</p><p v-if="activeRun && activeRun.stage !== currentStep.id" class="muted">其他阶段正在运行，请等待完成或切换到对应阶段取消。</p><section class="skill-routing" aria-label="下一次执行的 Skill 选择">
             <div class="skill-routing-head"><strong>下一次执行的 Skill</strong><div><label>选择方式<select :value="skillModes[currentStep.id]" aria-label="Skill 选择方式" :disabled="!!activeRun || submitting" @change="changeSkillMode($event.target.value)"><option value="auto">自动选择</option><option value="manual">手动选择</option></select></label><button type="button" class="text-button" :disabled="!!activeRun || submitting" @click="resetSkillSelection">恢复自动推荐</button></div></div>
             <p class="muted">根据品类、技术框架、当前阶段和本阶段需求选择；可补充或排除，启动时冻结最终版本。继续旧运行使用原选择。</p>
             <p v-if="currentSkillPlan?.context" class="skill-routing-context">{{ currentSkillPlan.context.genre_label || '既有项目' }} · {{ currentSkillPlan.context.framework_label || '沿用既有技术方案' }} · {{ currentStep.name }}</p>
@@ -1405,7 +1425,7 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
           <section v-if="!automated" class="panel review-panel"><div class="panel-heading"><h2><span class="section-number">04</span> 阶段评审</h2><span v-if="stage?.confirmed_at" class="status-tag completed">已确认</span></div><p class="panel-description">阅读真实产物、运行事件与测试结果后确认。执行完成本身不会自动通过评审。</p><label class="check-row"><input v-model="reviewed" type="checkbox" :disabled="!reviewableRun" />我已检查本阶段产物、验证结果与已知问题，确认可交给下一阶段。</label><textarea v-model="reviewNote" rows="2" placeholder="评审意见 / 已知问题（可选）" aria-label="评审意见" /><div class="review-actions"><button class="button primary" :disabled="!canConfirm" @click="confirmStage">确认本阶段</button><button v-if="stage?.confirmed_at && step < 3" class="button" @click="goStep(step + 1)">进入{{ workflowSteps[step + 1].name }} →</button></div></section>
         </div><aside class="context-sidebar"><section class="panel context-card"><div class="eyebrow">项目简报</div><h3>{{ project.name }}</h3><p>{{ projectBrief.genre || '游戏研发项目' }} · {{ projectBrief.platform || projectBrief['平台'] }}</p><dl><template v-for="[key, value] in briefEntries" :key="key"><dt>{{ key }}</dt><dd>{{ value || '未填写' }}</dd></template></dl><p v-if="typeof project.brief === 'string'" class="brief-text">{{ project.brief }}</p><template v-if="productionProfile"><div class="context-divider"></div><h4>项目方案快照</h4><p>品类：{{ productionProfile.genre?.label || productionProfile.genre_id }}</p><p>技术：{{ productionProfile.framework?.label || productionProfile.framework_id }}</p><p v-if="productionProfile.framework?.status">验证程度：{{ productionProfile.framework.status }}</p><p v-if="productionProfile.version">版本：{{ productionProfile.version }}</p><code v-if="productionProfile.sha256">SHA-256：{{ productionProfile.sha256 }}</code></template><div class="context-divider"></div><h4>本阶段预期产出</h4><p v-for="output in currentStep.outputs" :key="output">▤ {{ output }}</p><div class="context-divider"></div><h4>工程目录</h4><code>{{ project.workspace }}</code><details v-if="project.references?.length" class="references"><summary>参考资料 · {{ project.references.length }}</summary><p v-for="item in project.references" :key="item">{{ item }}</p></details></section><section class="panel context-card"><h4>执行信息</h4><p>框架：DeepAgents</p><p>下次执行：{{ modelId }}</p><p>来源：{{ providerLabel(modelProvider) }}</p><p>状态：{{ runtimeStatus }}</p><p class="muted">上游更新后，下游应重新执行并评审。工作台只显示后端记录的状态和产物。</p></section></aside></div>
       </template>
-      <footer v-if="page !== 'create' && !liveWorkspace" class="studio-footer"><span>游戏研发工作台</span><span>原型定义 → 美术资源 → 代码与集成 → 测试验收</span></footer>
+      <footer v-if="page === 'workspace' && !liveWorkspace" class="studio-footer"><span>游戏研发工作台</span><span>原型定义 → 美术资源 → 代码与集成 → 测试验收</span></footer>
     </main>
     <div v-if="knowledgePreview" class="knowledge-overlay" @click.self="closeKnowledge" @keydown.esc="closeKnowledge">
       <section class="knowledge-dialog" role="dialog" aria-modal="true" :aria-label="knowledgePreview.title" tabindex="-1">
@@ -1420,16 +1440,6 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
 </template>
 
 <style scoped>
-.project-card { display: flex; flex-direction: column; }
-.project-open { display: block; width: 100%; padding: 0; text-align: left; flex: 1; }
-.project-open:focus-visible, .project-card-actions button:focus-visible { outline: 2px solid #5278b8; outline-offset: -3px; }
-.project-card > .project-card-footer { padding: 0 20px 18px; align-items: center; flex-wrap: wrap; }
-.project-card-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.project-card-actions button { font-size: 10px; padding: 6px 8px; border-radius: 5px; }
-.project-enter { color: #5777ac; }
-.project-delete { color: #ab5b49; background: #f9eee9; }
-.project-delete:hover:not(:disabled) { background: #f4ded4; }
-.project-card button:disabled { cursor: not-allowed; opacity: .55; }
 /* 实时制作台独占视口，左右区域分别滚动，游戏不会随日志移动。 */
 .studio-shell.live-workspace { background: #121719; min-height: 100dvh; }
 .studio-shell.live-workspace > .studio-main { max-width: none; width: 100%; padding: 0; margin: 0; }
@@ -1476,23 +1486,22 @@ onBeforeUnmount(() => { disposed = true; requestVersion++; runtimeRequest++; ski
 .brief-form .knowledge-row label { display: flex; margin: 0; }.brief-form .knowledge-row label input { display: inline-block; }
 .choice-description,.choice-status,.profile-explanation { font-size: 11px; font-weight: 400; line-height: 1.85; color: #788b68; margin-top: 10px; overflow-wrap: anywhere; }.choice-status { color: #8d753e; }.profile-explanation { padding: 14px; background: #f4f7ef; border-radius: 5px; margin: 0 0 22px; }.profile-explanation p + p { margin-top: 8px; }
 .knowledge-selection { margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid #e3e9db; }.knowledge-selection h3 { font-size: 13px; margin-bottom: 10px; }.knowledge-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0e7; font-size: 12px; min-width: 0; }.knowledge-row > span:not(.required-mark),.knowledge-row > label { flex: 1; min-width: 0; overflow-wrap: anywhere; }.knowledge-row small { display: block; font-size: 10px; line-height: 1.8; margin-top: 5px; color: #8e9c82; overflow-wrap: anywhere; }.knowledge-row .text-button { flex-shrink: 0; }.knowledge-row label { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 12px; font-weight: 400; }.knowledge-row label input { width: auto; margin: 3px 0 0; flex-shrink: 0; }.required-mark { flex-shrink: 0; color: #63864b; font-size: 10px; background: #edf4e5; padding: 4px 6px; border-radius: 3px; }.extra-knowledge { margin-top: 14px; }.extra-knowledge summary { cursor: pointer; font-size: 12px; color: #71855d; }
-.references code { display: block; margin-top: 5px; font-size: 9px; overflow-wrap: anywhere; }.project-cover > span { overflow-wrap: anywhere; }
+.references code { display: block; margin-top: 5px; font-size: 9px; overflow-wrap: anywhere; }
 .knowledge-overlay { position: fixed; inset: 0; z-index: 100; background: #17202c88; display: flex; align-items: center; justify-content: center; padding: 18px; }.knowledge-dialog { width: min(850px, 100%); max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 16px 50px #0003; }.knowledge-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }.knowledge-dialog-heading strong { font-size: 17px; overflow-wrap: anywhere; }.knowledge-dialog > p,.knowledge-dialog > a { margin-top: 12px; }.knowledge-dialog .artifact-markdown { max-height: none; }
 .studio-shell { min-height: 100vh; background: #f5f6f0; color: #3e4b39; font-family: var(--font-ui, sans-serif); }
 button { cursor: pointer; } button:disabled { opacity: .46; cursor: not-allowed; } button:focus-visible,a:focus-visible { outline: 3px solid #93ace8; outline-offset: 3px; }
 .studio-topbar { height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 0 4.5%; border-bottom: 1px solid #e0e4d8; background: #fbfcf8; }
 .studio-brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; text-align: left; }.studio-brand > span { color: #769264; font-size: 33px; }.studio-brand small { display: block; margin-top: 5px; letter-spacing: 2px; font-size: 7px; color: #919b87; }
 .topbar-actions { display: flex; align-items: center; gap: 24px; font-size: 12px; color: #849179; }.runtime-chip { background: #e9f0e1; color: #637e4e; padding: 5px 10px; border-radius: 5px; font-size: 10px; }.runtime-chip.unavailable { color: #a17d40; background: #fff0d6; }
-.studio-main { max-width: 1440px; margin: auto; padding: 0 4.5%; }.eyebrow { color: #8a9a7a; font-size: 10px; letter-spacing: 2px; }.projects-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; align-items: center; padding: 64px 0; }.projects-hero h1 { font-size: 44px; line-height: 1.4; letter-spacing: -1px; margin: 17px 0; font-weight: 600; }.projects-hero p { font-size: 13px; color: #8b9680; line-height: 2; }.hero-actions { display: flex; gap: 13px; margin-top: 25px; flex-wrap: wrap; }.button { display: inline-flex; align-items: center; justify-content: center; background: #fafcf7; color: #668054; border: 1px solid #d9e0d0; border-radius: 6px; font-size: 12px; padding: 11px 17px; }.button.primary { background: #3565d2; color: white; border-color: #3565d2; }.hero-map { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #edf0e5; border: 1px solid #dfe5d5; padding: 26px; border-radius: 14px; transform: rotate(-2deg); }.hero-map > div { background: #fafcf6; border: 1px solid #d8e0cd; border-radius: 7px; padding: 21px 15px; }.hero-map span { font: 10px monospace; color: #98aa87; }.hero-map strong,.hero-map small { display: block; }.hero-map strong { font-size: 16px; margin: 10px 0; }.hero-map small { color: #9ba58f; font-size: 10px; }
-.library-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 23px; }.library-heading h2 { font-size: 22px; margin-top: 8px; }.library-heading h2 span { font-size: 12px; color: #9aa68e; margin-left: 8px; }.library-controls { display: flex; align-items: center; gap: 15px; }.library-controls input { padding: 10px 13px; border: 1px solid #dbe2d1; background: #fafcf7; border-radius: 6px; font-size: 12px; }.text-button { font-size: 12px; color: #5278b8; }.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }.project-card,.create-card { text-align: left; overflow: hidden; border: 1px solid #dbe1d1; border-radius: 9px; background: white; }.create-card { min-height: 253px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 17px; background: #f9fbf4; border-style: dashed; }.create-card > span { font-size: 37px; color: #9aaf8b; }.create-card strong { font-size: 15px; font-weight: 500; }.create-card small { font-size: 11px; color: #99a48d; }.project-cover { height: 130px; padding: 16px; display: flex; flex-direction: column; background: #e5ecde; color: #6c825d; }.project-cover > span,.project-cover small { font-size: 9px; }.project-cover b { align-self: center; color: #83a373; font-size: 31px; letter-spacing: 10px; margin: 10px; }.project-cover small { align-self: flex-end; }.project-card-body { padding: 20px; }.project-card-body h3 { font-size: 16px; overflow-wrap: anywhere; }.project-card-body p { font-size: 11px; color: #8c9a7e; margin: 9px 0 22px; }.project-card-footer { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; color: #a2aa98; }.project-card-footer strong { font-weight: 500; color: #5777ac; }.empty-message { padding: 45px 0; text-align: center; font-size: 13px; color: #8e9b81; }
+.studio-main { max-width: 1440px; margin: auto; padding: 0 4.5%; }.eyebrow { color: #8a9a7a; font-size: 10px; letter-spacing: 2px; }.button { display: inline-flex; align-items: center; justify-content: center; background: #fafcf7; color: #668054; border: 1px solid #d9e0d0; border-radius: 6px; font-size: 12px; padding: 11px 17px; }.button.primary { background: #3565d2; color: white; border-color: #3565d2; }
 .workspace-breadcrumb { padding: 24px 0; display: flex; gap: 14px; align-items: center; font-size: 11px; color: #929b89; }.workspace-breadcrumb strong { color: #5e6b53; overflow-wrap: anywhere; }.save-state { margin-left: auto; font-size: 10px; }.pipeline { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); background: #fafcf7; border: 1px solid #dce2d3; border-radius: 9px; padding: 22px; gap: 18px; }.pipeline button { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: 1fr 1fr; align-items: center; text-align: left; gap: 3px 10px; color: #929f84; }.pipeline button > span { grid-row: span 2; border: 1px solid #d9e2ce; border-radius: 50%; width: 31px; height: 31px; display: grid; place-items: center; font-size: 11px; }.pipeline strong { font-size: 12px; font-weight: 500; }.pipeline small { font-size: 9px; }.pipeline .current { color: #3565d2; }.pipeline .current > span { background: #3565d2; color: white; border-color: #3565d2; }.pipeline .complete:not(.current) { color: #66894c; }.workspace-title { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 30px 0 25px; }.workspace-title h1 { display: flex; gap: 14px; align-items: center; font-size: 28px; font-weight: 600; margin: 9px 0; }.workspace-title p { font-size: 12px; color: #909a84; line-height: 1.8; }.completion-meter { text-align: right; flex-shrink: 0; }.completion-meter strong { display: block; font-size: 30px; color: #627b9e; }.completion-meter small { font-size: 14px; }.completion-meter > span { font-size: 10px; color: #96a08c; }.workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 24px; align-items: start; }.stage-main { min-width: 0; }.panel { padding: 24px; border: 1px solid #dce2d3; border-radius: 9px; background: white; margin-bottom: 20px; }.panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }.panel-heading h2 { font-size: 14px; display: flex; gap: 10px; align-items: center; }.section-number { font: 10px monospace; background: #edf2fa; color: #7d96bd; padding: 4px; border-radius: 3px; }.muted { font-size: 10px; color: #929f86; line-height: 1.8; }.panel-description { font-size: 12px; line-height: 1.9; color: #8a987e; }.execution-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }.status-tag { font-size: 10px; padding: 4px 8px; background: #edf1e7; color: #8a9a77; border-radius: 4px; font-weight: 500; white-space: nowrap; }.status-tag.running,.status-tag.queued { background: #e8efff; color: #416eb9; }.status-tag.failed,.status-tag.interrupted { background: #fff0e9; color: #b3694b; }.status-tag.completed { background: #eaf2e0; color: #688750; }.status-tag.awaiting_confirmation { background: #fff3db; color: #aa8648; }.skill-picker { border-top: 1px solid #e7ecdf; padding-top: 16px; }.skill-picker > summary { font-size: 12px; cursor: pointer; color: #6b7e5d; }.skill-picker > summary > span { float: right; font-size: 10px; color: #97a48b; }.skill-option { display: flex; align-items: start; gap: 10px; padding: 14px 0; border-bottom: 1px solid #edf0e7; }.skill-option strong { font-size: 12px; }.skill-option small,.skill-option code { display: block; margin-top: 5px; font-size: 10px; color: #95a08b; overflow-wrap: anywhere; }.skill-list { max-height: 380px; overflow-y: auto; margin-top: 12px; }.skill-option small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }.skill-option input { margin-top: 4px; accent-color: #426cc2; }
 .run-panel select { min-width: 0; max-width: 57%; font-size: 10px; border: 1px solid #dce3d4; padding: 6px; color: #7b8b6d; border-radius: 4px; background: #fafcf7; }.run-status { display: flex; align-items: center; gap: 12px; font-size: 10px; }.run-status code { overflow-wrap: anywhere; color: #a0aa94; }.run-status strong { margin-left: auto; color: #6785ad; }.run-summary { font-size: 12px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }.run-meta { color: #99a58c; font-size: 9px; margin: 12px 0 20px; }.events { max-height: 370px; overflow: auto; border-top: 1px solid #e7ecdf; }.events article { padding: 13px 0; border-bottom: 1px solid #edf1e6; }.events article > div { display: flex; gap: 12px; color: #9baa8d; font-size: 9px; }.events article > p { color: #677d56; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 7px; line-height: 1.8; }.events details { margin-top: 8px; font-size: 10px; color: #7b8e6b; }.events pre { font-size: 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; padding: 10px; background: #f5f8f0; margin-top: 8px; }.stage-empty { padding: 30px 8px; font-size: 12px; text-align: center; color: #a2ac98; line-height: 1.9; }.artifact-list { display: flex; flex-direction: column; gap: 8px; }.artifact-list > button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px; border: 1px solid #e3e8da; border-radius: 5px; }.artifact-list > button.selected { border-color: #8ba7d8; background: #f4f7fd; }.artifact-list > button > span { color: #7b9a6a; font-size: 22px; }.artifact-list strong { font-size: 12px; overflow-wrap: anywhere; }.artifact-list small { display: block; color: #a1ac94; font-size: 9px; overflow-wrap: anywhere; margin-top: 4px; }.artifact-list > button > small { margin-left: auto; }.artifact-list > button > div { min-width: 0; }.artifact-preview { border-top: 1px solid #e7ecdf; margin-top: 20px; padding-top: 18px; }.artifact-preview-heading { display: flex; justify-content: space-between; gap: 15px; font-size: 11px; }.artifact-preview-heading a { color: #567cbc; flex-shrink: 0; }.artifact-preview pre { background: #f7f9f3; font-size: 11px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow: auto; padding: 18px; margin-top: 15px; }.artifact-markdown { font-size: 12px; line-height: 1.95; max-height: 650px; overflow: auto; overflow-wrap: anywhere; margin-top: 18px; }.artifact-markdown :deep(h1),.artifact-markdown :deep(h2),.artifact-markdown :deep(h3) { margin: 22px 0 12px; color: #546f44; }.artifact-markdown :deep(h1) { font-size: 20px; }.artifact-markdown :deep(h2) { font-size: 17px; }.artifact-markdown :deep(h3) { font-size: 14px; }.artifact-markdown :deep(p),.artifact-markdown :deep(ul),.artifact-markdown :deep(ol) { margin: 10px 0; }.artifact-markdown :deep(ul),.artifact-markdown :deep(ol) { padding-left: 22px; }.artifact-markdown :deep(a) { color: #426bb1; text-decoration: underline; }.artifact-markdown :deep(.md-table-wrap) { overflow-x: auto; }.artifact-markdown :deep(table) { border-collapse: collapse; min-width: 100%; font-size: 11px; }.artifact-markdown :deep(th),.artifact-markdown :deep(td) { border: 1px solid #dfe6d7; padding: 8px; }.artifact-markdown :deep(th) { background: #f1f5eb; }.artifact-preview img { max-width: 100%; max-height: 500px; object-fit: contain; display: block; margin: 18px auto; }.artifact-preview > p { margin-top: 15px; }
 .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: #7c8e6b; line-height: 1.9; margin: 17px 0; }.check-row input { accent-color: #416bc0; margin-top: 5px; }.review-panel textarea { width: 100%; border: 1px solid #dce3d3; background: #fcfdf9; border-radius: 5px; padding: 11px; font: 12px/1.8 inherit; resize: vertical; }.review-actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }.context-sidebar { position: sticky; top: 24px; }.context-card h3 { font-size: 17px; margin-top: 15px; overflow-wrap: anywhere; }.context-card > p { font-size: 10px; color: #8b9a7d; line-height: 1.9; margin-top: 9px; overflow-wrap: anywhere; }.context-card dl { margin-top: 22px; }.context-card dt,.context-card h4 { font-size: 11px; color: #6d825b; font-weight: 600; }.context-card dd { font-size: 11px; color: #97a28b; line-height: 1.9; margin: 7px 0 17px; overflow-wrap: anywhere; white-space: pre-wrap; }.context-divider { height: 1px; background: #e9eddf; margin: 20px 0; }.context-card code { display: block; font-size: 10px; color: #9ca98e; margin-top: 9px; overflow-wrap: anywhere; }.references { margin-top: 20px; font-size: 11px; color: #7e916c; }.references p { overflow-wrap: anywhere; font-size: 10px; line-height: 1.8; margin-top: 10px; }.brief-text { white-space: pre-wrap; }
 .brief-form { max-width: 930px; }.brief-form label { display: block; font-size: 12px; margin-bottom: 22px; font-weight: 600; }.brief-form label > small { font-size: 10px; font-weight: 400; color: #9aa78c; margin-left: 8px; }.brief-form input,.brief-form textarea { display: block; width: 100%; border: 1px solid #dce2d3; background: #fcfdf9; color: #5e6e52; font: inherit; font-size: 12px; font-weight: 400; padding: 12px; margin-top: 9px; border-radius: 5px; line-height: 1.8; }.brief-form textarea { resize: vertical; }.brief-form em { color: #c78164; }.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }.form-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 20px; border-top: 1px solid #e8eddf; }.form-foot span { font-size: 11px; color: #9aa68d; }
 .error-banner,.info-banner { padding: 13px 16px; border-radius: 6px; font-size: 12px; line-height: 1.8; margin: 16px 0; overflow-wrap: anywhere; }.error-banner { background: #fff0e7; color: #a45f3f; border: 1px solid #f0d8ca; }.info-banner { background: #fff7e4; color: #9c834a; border: 1px solid #ebdfc0; }.error-banner button { text-decoration: underline; margin-left: 15px; font-size: 11px; }.error-text { color: #af6848; font-size: 12px; line-height: 1.8; }.studio-footer { display: flex; justify-content: space-between; padding: 25px 0; border-top: 1px solid #dfe4d5; margin-top: 35px; font-size: 9px; color: #a2ad95; letter-spacing: 1px; }.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); padding: 12px 22px; max-width: 90vw; background: #2d4250; color: white; font-size: 12px; border-radius: 7px; z-index: 50; box-shadow: 0 8px 25px #0002; }
-@media(max-width:1100px) { .workspace-grid { grid-template-columns: minmax(0,1fr) 240px; gap: 18px; }.panel { padding: 20px; }.projects-hero h1 { font-size: 36px; }.hero-map { padding: 16px; }.pipeline { gap: 10px; padding: 18px 14px; } }
-@media(max-width:800px) { .workspace-grid { grid-template-columns: 1fr; }.context-sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }.topbar-actions { gap: 15px; font-size: 10px; }.project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.hero-map { gap: 9px; }.hero-map > div { padding: 14px 10px; }.hero-map strong { font-size: 13px; }.projects-hero { gap: 5%; }.projects-hero h1 { font-size: 32px; }.pipeline button { grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; text-align: center; gap: 7px; }.pipeline button > span { grid-row: auto; }.pipeline small { font-size: 8px; } }
-@media(max-width:550px) { .studio-main { padding: 0 16px; }.studio-topbar { padding: 0 16px; height: 75px; }.studio-brand { font-size: 14px; gap: 8px; }.studio-brand > span { font-size: 26px; }.studio-brand small { font-size: 5px; letter-spacing: 1px; }.topbar-actions { gap: 12px; }.topbar-actions > .runtime-chip,.topbar-actions > button:first-of-type { display: none; }.projects-hero { grid-template-columns: 1fr; padding: 38px 0; }.projects-hero h1 { font-size: 34px; }.hero-map { display: none; }.project-grid { grid-template-columns: 1fr; }.library-heading { flex-wrap: wrap; }.library-controls { width: 100%; }.library-controls input { flex: 1; min-width: 0; }.workspace-breadcrumb { font-size: 10px; gap: 10px; }.save-state { display: none; }.pipeline { gap: 4px; padding: 17px 7px; }.pipeline strong { font-size: 11px; }.workspace-title { gap: 10px; }.workspace-title h1 { font-size: 24px; gap: 8px; }.workspace-title p { font-size: 11px; }.eyebrow { font-size: 9px; letter-spacing: 1px; }.completion-meter strong { font-size: 26px; }.context-sidebar { display: block; }.panel { padding: 19px 15px; }.panel-heading { gap: 7px; flex-wrap: wrap; }.panel-heading h2 { font-size: 13px; }.run-panel select { max-width: 100%; }.run-status { flex-wrap: wrap; }.run-status code { font-size: 9px; }.artifact-list > button { padding: 10px; }.skill-picker > summary > span { float: none; display: block; margin-top: 8px; }.form-row { grid-template-columns: 1fr; gap: 0; }.form-foot { flex-direction: column; align-items: stretch; }.brief-form label > small { display: block; margin: 6px 0 0; }.studio-footer { font-size: 8px; letter-spacing: 0; gap: 15px; }.error-banner { font-size: 11px; } }
+@media(max-width:1100px) { .workspace-grid { grid-template-columns: minmax(0,1fr) 240px; gap: 18px; }.panel { padding: 20px; }.pipeline { gap: 10px; padding: 18px 14px; } }
+@media(max-width:800px) { .workspace-grid { grid-template-columns: 1fr; }.context-sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }.topbar-actions { gap: 15px; font-size: 10px; }.pipeline button { grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; text-align: center; gap: 7px; }.pipeline button > span { grid-row: auto; }.pipeline small { font-size: 8px; } }
+@media(max-width:550px) { .studio-main { padding: 0 16px; }.studio-topbar { padding: 0 16px; height: 75px; }.studio-brand { font-size: 14px; gap: 8px; }.studio-brand > span { font-size: 26px; }.studio-brand small { font-size: 5px; letter-spacing: 1px; }.topbar-actions { gap: 12px; }.topbar-actions > .runtime-chip,.topbar-actions > button:first-of-type { display: none; }.workspace-breadcrumb { font-size: 10px; gap: 10px; }.save-state { display: none; }.pipeline { gap: 4px; padding: 17px 7px; }.pipeline strong { font-size: 11px; }.workspace-title { gap: 10px; }.workspace-title h1 { font-size: 24px; gap: 8px; }.workspace-title p { font-size: 11px; }.eyebrow { font-size: 9px; letter-spacing: 1px; }.completion-meter strong { font-size: 26px; }.context-sidebar { display: block; }.panel { padding: 19px 15px; }.panel-heading { gap: 7px; flex-wrap: wrap; }.panel-heading h2 { font-size: 13px; }.run-panel select { max-width: 100%; }.run-status { flex-wrap: wrap; }.run-status code { font-size: 9px; }.artifact-list > button { padding: 10px; }.skill-picker > summary > span { float: none; display: block; margin-top: 8px; }.form-row { grid-template-columns: 1fr; gap: 0; }.form-foot { flex-direction: column; align-items: stretch; }.brief-form label > small { display: block; margin: 6px 0 0; }.studio-footer { font-size: 8px; letter-spacing: 0; gap: 15px; }.error-banner { font-size: 11px; } }
 .artifact-panel .preview-label { color: #80581b; font-weight: 600; }
 .artifact-preview-heading { align-items: baseline; flex-wrap: wrap; justify-content: flex-start; }
 .artifact-preview-heading strong { overflow-wrap: anywhere; margin-right: auto; }

@@ -1,13 +1,21 @@
-"""MCP 的只读目录。工具和资源共用同一份已校验模板、Skill 元数据及资料可见范围。"""
+"""MCP 的只读目录，工具和资源共用接入指南与目录数据。"""
 
+from pathlib import Path
 from typing import Literal
 
 from app.services.workflow import engine, reference_inputs
 from app.services.workflow.templates import list_templates
 
 CatalogKind = Literal["templates", "skills", "references"]
+CLIENT_GUIDE_URI = "game://guide/client"
+CLIENT_GUIDE_PATH = Path(__file__).resolve().parents[2] / "MCP_CLIENT_GUIDE.md"
 PAGE_SIZE = 20
 TEMPLATE_FIELDS = ("id", "name", "description", "schema_version", "genre_id", "framework_id", "model_provider", "model_id")
+
+
+def client_guide() -> str:
+    """只读取随服务发布的固定文件，两个入口返回同一份指南。"""
+    return CLIENT_GUIDE_PATH.read_text(encoding="utf-8")
 
 
 def template_detail(template_id: str) -> dict:

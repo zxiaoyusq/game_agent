@@ -129,13 +129,13 @@ uvicorn app.main:app --host 127.0.0.1 --port 8003
 
 工作流使用官方 `deepagents.create_deep_agent`、工作区 `FilesystemBackend` 和 SQLite
 检查点。网页和 MCP 新项目默认 `model_provider=api-key`，通过工程已有 LangChain provider 工厂
-直接调用用户网关的 `gpt-6.1-sol`。`GET /runtime` 只检查API配置是否存在，不产生计费请求；
+默认调用用户网关的 `gpt-6.2-sol`。`GET /runtime` 只检查API配置是否存在，不产生计费请求；
 真实模型响应与用量保存在 `model_completed` 事件，不允许失败时切换到 Codex 身份。
 OpenAI 默认使用 Responses API（`LLM_OPENAI_API=responses`），通过完整历史与加密推理内容继续执行，避免跨上游资源引用 item ID；只支持旧协议的网关可显式选择 `chat-completions`。图片服务选择 `IMAGE_PROVIDER=openai` 时可复用工程网关及 Key，默认图片模型为 `gpt-image-2`；原 Azure 配置仍保留。
 配置、网页步骤和能力边界见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
 
 历史项目或显式选择 `codex-login` 时，`CodexChatModel` 是 LangChain `BaseChatModel` 适配器，通过官方
-`codex exec --output-schema` 使用已有 ChatGPT 登录调用 **gpt-6.1-sol**。
+`codex exec --output-schema` 使用已有 ChatGPT 登录。新项目选择此来源时默认调用 `gpt-6.2-sol`，已有项目和运行继续使用保存的模型，支持 `gpt-6.1-sol`。
 每次运行先通过官方 App Server `model/list` 核验模型；模型不可用会失败，不会换成其他
 模型或返回模拟内容。适配器不读取登录令牌、不调用私有接口、不修改全局 Codex 配置。
 
@@ -144,9 +144,18 @@ Codex 在独立只读临时目录中只产生结构化推理结果；实际文�
 模型调用失败则如实记录失败。取消会结束实际进程组；恢复继续使用原运行检查点。
 每次创建图都把当前 attempt 和恢复标记写进系统提示；挂起工具继续使用原消息顺序，
 代码及测试恢复后仍须在新 attempt 重做构建、测试和任务明确要求的其他验证。
-单次图执行保留 150 步上限，超过后记录失败并允许基于检查点恢复。
+单次图执行上限为 300 个 LangGraph 图步。网页及 MCP 展示当前操作、耗时和错误分类，图步数供诊断。
 每次运行的文件读写、目录检索和验证共用异步锁，避免模型并发编辑同一文件导致内容
 覆盖或读取半写入文件；同一文件的连续编辑仍要求模型按最新内容串行安排。
+
+DeepAgents 的会话历史和超大工具输出存放在本次运行的私有目录，检查点恢复时可以继续读取。升级旧服务时可在 `backend` 目录执行下列命令。第一条只盘点，第二条在后端停止写入的维护窗口执行。迁移保存原件、原回执及替代版本的哈希，重复执行可核对剩余数量。
+
+```bash
+python -m app.services.workflow.migrate_runtime_artifacts
+python -m app.services.workflow.migrate_runtime_artifacts --apply
+```
+
+旧版 ZIP 中可证实的框架文件会从交付版本撤下。变更前回执保存在 `data/workflow/inputs/<run_id>/artifact-revisions/receipts.json`。客户端在同一运行重新查询产物即可获取新版本。迁移保留原始上传和验收状态。
 
 主要接口如下，完整结构见 FastAPI `/docs`：
 
@@ -167,7 +176,8 @@ Codex 在独立只读临时目录中只产生结构化推理结果；实际文�
 | `GET /api/workflow/runs/{id}` | 持久运行状态、事件、产物及错误 |
 | `GET /api/workflow/runs/{id}/events?after=0` | 按序号增量读取事件 |
 | `POST /api/workflow/runs/{id}/cancel` | 终止当前运行及其子进程 |
-| `POST /api/workflow/runs/{id}/resume` | 恢复失败、取消或服务中断的原运行 |
+| `POST /api/workflow/runs/{id}/resume` | 恢复失败、取消或服务中断的原运行；可选 JSON `{"model_provider":"api-key","model_id":"gpt-6.2-sol"}`，省略字段沿用上次选择 |
+| `POST /api/workflow/projects/{id}/pipeline/resume` | 继续全流程，使用相同可选请求体给当前可恢复的阶段换模型；后续新阶段仍用项目配置 |
 | `POST /api/workflow/projects/{id}/stages/{stage}/confirm` | `{note}` 确认真实产物 |
 | `POST /api/workflow/projects/{id}/publish` | `{slug}` 发布已确认且与浏览器验收字节一致的构建 |
 | `GET /api/workflow/artifacts/{run_id}/{artifact_id}` | 校验快照哈希后读取产物 |

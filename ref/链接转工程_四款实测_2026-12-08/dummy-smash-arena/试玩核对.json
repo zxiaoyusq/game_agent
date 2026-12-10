@@ -1,0 +1,74 @@
+{
+  "ordinary_direct_entry_probe": {
+    "status": 403,
+    "body_class": "Cloudflare blocked page",
+    "retained_as_game": false
+  },
+  "in_portal_entry_http": 200,
+  "manifest_coverage": {
+    "audio_manifest": "src/system/Music.js",
+    "listed_random_music": 3,
+    "captured_random_music": [
+      "headphones",
+      "turn_it_up",
+      "no_money"
+    ],
+    "missing_random_music": []
+  },
+  "live_interactions": [
+    {
+      "action": "移动后按 P 暂停",
+      "before": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20\nSTEP 1 OF 6\nK skip tutorial\nMove with WASD\nClick to aim with the mouse",
+      "after": "🪙 20+20\nPAUSED\nRESUME\nSETTINGS\nMAIN MENU\nP RESUME"
+    },
+    {
+      "action": "再次按 P 恢复",
+      "after": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20\nSTEP 1 OF 6\nK skip tutorial\nMove with WASD"
+    }
+  ],
+  "offline_verification": {
+    "slug": "dummy-smash-arena",
+    "verified_localhost": true,
+    "verified_interaction": true,
+    "canvas_count": 1,
+    "body": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20\nSTEP 1 OF 6\nK skip tutorial\nMove with WASD\nClick to aim with the mouse",
+    "steps": [
+      {
+        "action": "按 W 移动后按 P 暂停",
+        "before": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20\nSTEP 1 OF 6\nK skip tutorial\nMove with WASD\nClick to aim with the mouse",
+        "after": "🪙 20+20\nPAUSED\nRESUME\nSETTINGS\nMAIN MENU\nP RESUME"
+      },
+      {
+        "action": "再次按 P 恢复",
+        "after": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20"
+      }
+    ],
+    "unknown_requests": [],
+    "external_origins_denied": [
+      "sdk.crazygames.com"
+    ],
+    "runtime_errors": [],
+    "console_errors": [
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    ],
+    "local_files_served": 285,
+    "game_files_changed": false,
+    "network_isolated": true
+  },
+  "source_repo_search": [
+    {
+      "source": "https://api.github.com/search/repositories?q=%22Dummy+Smash+Arena%22+in%3Aname%2Cdescription&per_page=8",
+      "http": 200,
+      "query": "\"Dummy Smash Arena\" in:name,description",
+      "count": 0,
+      "matches": []
+    },
+    {
+      "source": "https://api.github.com/search/repositories?q=dummy-smash-arena+in%3Aname&per_page=8",
+      "http": 200,
+      "query": "dummy-smash-arena in:name",
+      "count": 0,
+      "matches": []
+    }
+  ]
+}

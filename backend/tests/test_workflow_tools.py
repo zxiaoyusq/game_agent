@@ -90,6 +90,17 @@ class WorkflowToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("测试令牌", json.dumps(data, ensure_ascii=False) + str(result.content))
         self.assertEqual(handler.await_count, 1)
 
+    async def test_link_code_cannot_rewrite_confirmed_art_manifest(self):
+        guard = create_tool_guard(self.root, lambda *args: None, link_stage="code")
+        handler = AsyncMock()
+        for method, path in [("write_file", "/workflow/art.md"), ("edit_file", "/workflow/sub/../art-manifest.json")]:
+            with self.subTest(method=method):
+                call = {"id": "handoff", "name": method, "args": {"file_path": path}}
+                result = await guard.awrap_tool_call(SimpleNamespace(tool_call=call), handler)
+                self.assertEqual(result.status, "error")
+                self.assertIn("已确认", result.content)
+        handler.assert_not_awaited()
+
     @unittest.skipUnless(shutil.which("node"), "当前环境未安装 Node，无法运行真实验证脚本")
     async def test_validation_records_current_attempt_and_workspace_evidence(self):
         tools, workspace, run, events = self.create_tools("validation")

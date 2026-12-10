@@ -1,0 +1,16 @@
+[
+  {
+    "action": "expect",
+    "selector": "#coinsVal",
+    "text": "0"
+  },
+  {
+    "action": "click",
+    "selector": "#rock"
+  },
+  {
+    "action": "expect",
+    "selector": "#coinsVal",
+    "text": "1"
+  }
+]

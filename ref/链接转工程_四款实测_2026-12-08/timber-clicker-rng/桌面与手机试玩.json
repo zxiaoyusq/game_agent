@@ -1,0 +1,131 @@
+[
+  {
+    "viewport": {
+      "width": 1152,
+      "height": 768
+    },
+    "touch_simulated": false,
+    "external_blocked": [
+      "https://sdk.crazygames.com/crazygames-sdk-v3.js"
+    ],
+    "same_origin": [
+      {
+        "path": "/index.html",
+        "status": 200
+      },
+      {
+        "path": "/css/style.css",
+        "status": 200
+      },
+      {
+        "path": "/fonts/fredoka.woff2",
+        "status": 200
+      },
+      {
+        "path": "/js/app.js",
+        "status": 200
+      }
+    ],
+    "steps": [
+      {
+        "label": "进入初始森林",
+        "coins": "0",
+        "income": "1.0 per chop",
+        "tree_hp": "12 / 12",
+        "forest": "Sunny Meadow0 rings Lucky today x2",
+        "axe_rack": " Fell the tree to find an axe",
+        "goals": "Chop down the tree and find an axe+25 wood"
+      },
+      {
+        "label": "鼠标砍树十八次",
+        "coins": "170",
+        "income": "4.5 per chop3.6/sec idle",
+        "tree_hp": "12 / 16",
+        "forest": "Sunny Meadow2 rings Lucky today x2",
+        "axe_rack": " Your axes add +2.9 to every chop",
+        "goals": "Claim reward!+160 wood"
+      },
+      {
+        "label": "查看斧头页",
+        "text": [
+          "Copper Axe 1 in 11",
+          "NEW Copper Axe 1 in 11",
+          "NEW Wooden Axe 1 in 3",
+          "Your axes add",
+          "Flint Axe",
+          "Axes",
+          "Your best 3 axes hang on the rack by themselves and add +2.9 to every chop. Find 3 of the same axe to forge it up a level (x2 power), up to Lv 10.",
+          "Your axes",
+          "Copper Axe",
+          "Flint Axe",
+          "Wooden Axe",
+          "Every axe on your rack chops with you!"
+        ]
+      }
+    ],
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "touch_simulated": true,
+    "external_blocked": [
+      "https://sdk.crazygames.com/crazygames-sdk-v3.js"
+    ],
+    "same_origin": [
+      {
+        "path": "/index.html",
+        "status": 200
+      },
+      {
+        "path": "/css/style.css",
+        "status": 200
+      },
+      {
+        "path": "/fonts/fredoka.woff2",
+        "status": 200
+      },
+      {
+        "path": "/js/app.js",
+        "status": 200
+      }
+    ],
+    "steps": [
+      {
+        "label": "进入初始森林",
+        "coins": "0",
+        "income": "1.0 per chop",
+        "tree_hp": "12 / 12",
+        "forest": "Sunny Meadow0 rings Lucky today x2",
+        "axe_rack": " Fell the tree to find an axe",
+        "goals": "Chop down the tree and find an axe+25 wood"
+      },
+      {
+        "label": "触屏砍树十八次",
+        "coins": "89",
+        "income": "24 per chop19/sec idle",
+        "tree_hp": "ONE CHOP!  x1.4 overkill",
+        "forest": "Sunny Meadow4 rings Lucky today x2",
+        "axe_rack": " Your axes add +37 to every chop",
+        "goals": "Claim reward!+886 wood"
+      },
+      {
+        "label": "查看斧头页",
+        "text": [
+          "Your axes add",
+          "Axes",
+          "Your best 3 axes hang on the rack by themselves and add +37 to every chop. Find 3 of the same axe to forge it up a level (x2 power), up to Lv 10.",
+          "Your axes",
+          "Flint Axe",
+          "Wooden Axe",
+          "Every axe on your rack chops with you!"
+        ]
+      }
+    ],
+    "errors": [],
+    "ok": true
+  }
+]

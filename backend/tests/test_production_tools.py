@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import ANY, AsyncMock, patch
 
 import httpx
 from PIL import Image
@@ -67,7 +67,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((result["width"], result["height"]), (12, 8))
                 self.assertEqual(result["sha256"], hashlib.sha256(content).hexdigest())
                 provider.assert_awaited_once_with(prompt="生成原创棋盘背景", size="1536x1024", quality="high",
-                                                  model=art_image.model_catalog()["default_model"])
+                                                  model=art_image.model_catalog()["default_model"], on_usage=ANY)
                 edit.assert_not_awaited()
                 self.assertEqual(self.events[-1], ("image_generated", "图片API已生成并保存真实资源", result))
 
@@ -76,7 +76,8 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
         first, second = "gpt-image-2", "gpt-image-2.5-flare"
         reference = self.write("assets/original.png", image_bytes())
         missing = httpx.Response(404, json={"error": {"code": "model_not_found"}})
-        success = httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(image_bytes()).decode()}]})
+        success = httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(image_bytes()).decode()}],
+                                           "usage": {"total_tokens": 120, "input_tokens_details": {"cached_tokens": 12}}})
         with patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://api.himodels.ai/v1",
                             IMAGE_API_KEY="fixture", IMAGE_MODEL=first, IMAGE_AVAILABLE_MODELS=(first, second)), \
                 patch.object(art_image, "_post_with_retry", AsyncMock(side_effect=[missing, success])) as post:
@@ -86,8 +87,10 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(call.args[0], "https://api.himodels.ai/v1/images/edits")
             self.assertEqual(call.kwargs["files"][0][1][1], reference.read_bytes())
         self.assertEqual((result["gateway"], result["model"]), ("HiModels", second))
-        self.assertEqual([event[0] for event in self.events],
-                         ["image_generation_started", "image_model_unavailable", "image_generation_started", "image_generated"])
+        self.assertEqual([event[0] for event in self.events], ["image_generation_started", "image_model_unavailable",
+                         "image_generation_started", "image_usage_reported", "image_generated"])
+        self.assertEqual(self.events[0][2]["call_id"], self.events[1][2]["call_id"])
+        self.assertEqual(self.events[3][2], {"call_id": self.events[2][2]["call_id"], "usage": {"total_tokens": 120}})
 
     async def test_explicit_model_and_auth_errors_do_not_fall_back(self):
         """指定型号、凭据失败和未知型号分别处理，避免发送多份参考图或替换用户约束。"""

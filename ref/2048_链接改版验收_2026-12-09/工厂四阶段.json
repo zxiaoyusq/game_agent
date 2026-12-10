@@ -1,0 +1,346 @@
+{
+  "title": "2048 · 珊瑚湾",
+  "source": {
+    "upload_id": "056bd1a4a2cd4aa7b4fdda4b373c2e48",
+    "sha256": "256bbe87123e6f3a2199ce93bc4c700b37929590397ded8350d9a60ef9616f3e",
+    "project_root": "",
+    "engine": "static-web",
+    "engine_profile": {
+      "source_engine": "unknown",
+      "engine_label": "引擎待确认",
+      "package_form": "web-project",
+      "form_label": "Web 工程",
+      "confidence": "unknown",
+      "editor_version": null,
+      "evidence": [],
+      "web_entries": [
+        "index.html"
+      ],
+      "unity_data_paths": [],
+      "editable_scope": "按实际页面、脚本和独立资源的引用修改；具体引擎以包内证据为准。",
+      "requires_editor_build": false,
+      "build_note": "直接托管已有 HTML 和资源。"
+    },
+    "output_dir": "",
+    "entry": "index.html",
+    "build_command": null,
+    "test_command": null,
+    "preserve_paths": [],
+    "file_count": 15,
+    "origin": {
+      "source_url": "https://www.crazygames.com/game/2048",
+      "archive_sha256": "256bbe87123e6f3a2199ce93bc4c700b37929590397ded8350d9a60ef9616f3e",
+      "filename": "2048-web.zip",
+      "project_root": "",
+      "package_kind": "web-release",
+      "version": "5",
+      "title": "2048",
+      "capture": {
+        "method": "capture",
+        "platform": "crazygames",
+        "status": "baseline_required",
+        "file_count": 15,
+        "online_loaded": true,
+        "offline_surface": {
+          "kind": "dom",
+          "width": 1280,
+          "height": 800,
+          "controls": 1
+        },
+        "gameplay_verified": false,
+        "external_origins": [],
+        "evidence_id": "060b3f307c53e98242887a8c6dae674a5412f6d740edb71289c13a59956a5e33"
+      }
+    }
+  },
+  "auto_publish": false,
+  "pipeline": "completed",
+  "project": "1786e326841a4f9d903a17abe76c0254",
+  "stages": [
+    {
+      "stage": "prototype",
+      "run": "96ce555445fe406aa5daba8d734ca8c6",
+      "status": "completed",
+      "model_responses": 15,
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "validations": [
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "stage": "art",
+      "run": "7f923af3efdb433aa61b312d791404fc",
+      "status": "completed",
+      "model_responses": 18,
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "validations": []
+    },
+    {
+      "stage": "code",
+      "run": "1d46211e814f419f8b88a8e748d5648c",
+      "status": "completed",
+      "model_responses": 81,
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "validations": [
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证未通过",
+          "action": null,
+          "exit_code": 1
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        }
+      ]
+    },
+    {
+      "stage": "test",
+      "run": "1b71585df64b462d8c20158e18f465a0",
+      "status": "completed",
+      "model_responses": 31,
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "validations": [
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "import_gameplay_probed",
+          "message": "已执行原工程浏览器操作探查",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        },
+        {
+          "type": "validation_completed",
+          "message": "原工程验证完成",
+          "action": null,
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "published": false,
+  "modified_sha256": "e15b989397e6dfa516593f0bf8d16a4de65d8349f67a6ebf4521f632152e7533"
+}

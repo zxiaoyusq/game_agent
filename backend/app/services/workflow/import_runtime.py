@@ -21,6 +21,14 @@ def import_record(workspace: Path) -> dict | None:
     if (workspace.name == "workspace" and workspace.parent.name == "standalone"
             and workspace.parent.parent.parent == engine.STORE / "inputs"):
         path = workspace.parent / "import.json"
+        moved = workspace.parent / "migrated-runtime-files.json"
+        if moved.is_file() and path.is_file():
+            # 保留原冻结清单；兼容旧副本曾把别次运行的摘要当成输入，只移除回执对应的相同字节。
+            record = json.loads(path.read_bytes())
+            removed = json.loads(moved.read_bytes())
+            record["files"] = {name: digest for name, digest in record["files"].items()
+                               if digest not in removed.get(name, ())}
+            return record
     else:
         path = storage(workspace.parent.parent) / "baselines" / f"{workspace.name}.json"
     return json.loads(path.read_text()) if path.is_file() else None
@@ -158,6 +166,8 @@ def _check_editor_export(workspace: Path, output_path: Path, settings: dict, rec
 
 def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] | None = None) -> dict:
     """把原输出复制到平台暂存目录，不改原构建路径；发布只能使用这份被验收的字节。"""
+    from app.services.workflow import engine
+    from app.services.workflow.artifact_privacy import RetiredArtifacts
     from app.services.workflow.publishing import STATIC_SUFFIXES, PRIVATE_FILENAMES, is_build_companion
     source = plain_path(workspace, settings["output_dir"])
     entry = plain_path(source, settings["entry"])
@@ -167,6 +177,7 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
     parent.mkdir(exist_ok=True)
     record = import_record(workspace) or {}
     original_files = record.get("files", {})
+    retired = RetiredArtifacts.load(engine.STORE)
     # 静态原包直接从根目录暂存。新增的项目工具随工程 ZIP 交付，不混入浏览器运行包。
     # 原包本身占用 tools/ 时保留浏览器工具，已导出的 Node 命令行工具包再次导入仍保持私有。
     skip_new_tools = not settings["output_dir"] and not any(name.startswith("tools/") for name in original_files)
@@ -203,20 +214,24 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
                 if (name == "import-check.mjs" or ".test." in name or name.lower() in PRIVATE_FILENAMES
                         or (name.startswith(".") and name.lower() != ".htaccess")):
                     continue
+                relative = path.relative_to(source)
                 suffix = path.suffix.lower()
-                if is_build_companion(path):
+                companion = is_build_companion(path)
+                if companion:
                     # 独立输出目录保留随包配置；根目录构建只保留原工程已登记的随附文件。
                     if not settings["output_dir"] and path.relative_to(source).as_posix() not in original_files:
                         continue
-                    companions += 1
                 elif suffix not in STATIC_SUFFIXES:
                     skipped_suffixes[suffix] = skipped_suffixes.get(suffix, 0) + 1
                     continue
+                if retired.matches_file(relative.as_posix(), path):
+                    continue
+                if companion:
+                    companions += 1
                 copied += 1
                 total += path.stat().st_size
                 if total > 500_000_000:
                     raise ValueError("已有工程的网页发布包超过 500 MB")
-                relative = path.relative_to(source)
                 target = temporary / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
@@ -237,10 +252,11 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
 def runtime_source_snapshot(workspace: Path) -> dict[str, str]:
     """逐字节核对本次副本的起始文件；只排除允许新增的报告和平台证据。"""
     from app.services.workflow.standalone import input_hashes
+    from app.services.workflow.artifact_privacy import RetiredArtifacts
     record = import_record(workspace)
     if not record:
         raise ValueError("只读试玩缺少冻结的原工程清单")
-    original = record["files"]
+    original = RetiredArtifacts.load_current().game_inputs(record["files"])
     # workflow、evidence 等平台目录由冻结规则排除；新写的 docs 报告也不属于原游戏。
     inputs = {name: digest for name, digest in input_hashes(workspace).items() if name in original
               or not (name.startswith("docs/") and Path(name).suffix.lower() in {".md", ".json"})}

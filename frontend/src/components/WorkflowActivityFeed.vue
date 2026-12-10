@@ -226,7 +226,7 @@ onMounted(() => nextTick(toLatest))
           <div v-if="group.archivedCount" class="activity-artifacts">
             <StudioIcon name="file" :size="14" />
             <span>已归档 {{ group.archivedCount }} 份产物</span>
-            <button @click="emit('details', group.run.stage)">
+            <button @click="emit('details', group.run.stage, group.run.id)">
               查看产物
               <StudioIcon name="diagonal" :size="12" />
             </button>

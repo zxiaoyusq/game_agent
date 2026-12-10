@@ -1,8 +1,10 @@
 """实时工作台的轻量事件、构建版本与静态文件边界回归。"""
 
+import asyncio
 import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -15,6 +17,7 @@ from app.api.routes.workflow import router
 from app.services.workflow import engine
 from app.services.workflow.activity import activity_run
 from app.services.workflow.preview import describe_preview, preview_file
+from app.services.workflow.run_activity import run_activity
 
 
 class WorkflowActivityTests(unittest.TestCase):
@@ -89,6 +92,34 @@ class WorkflowActivityTests(unittest.TestCase):
         self.assertEqual(result["events"][2]["data"]["message"]["tool_call_id"], "call")
         self.assertEqual(result["interrupts"], run["interrupts"])
 
+    def test_current_operation_is_scoped_to_attempt_and_parallel_tool_id(self):
+        run = {"status": "running", "attempt": 2, "events": []}
+
+        def emit(kind, data):
+            seq = len(run["events"]) + 1
+            stamp = f"2026-12-09T01:00:{seq:02}Z"
+            run["events"].append({"seq": seq, "time": stamp, "message": "事件", "type": kind, "data": data})
+
+        emit("model_started", {"call_id": "old", "graph_step": 250, "messages": 200})
+        emit("failed", {"error": "上轮失败"})
+        emit("resumed", {})
+        emit("phase_started", {"phase": "preparing"})
+        calls = [{"id": "one", "name": "read_file"}, {"id": "two", "name": "ls"}]
+        emit("graph_update", {"message": {"type": "ai", "tool_calls": calls}})
+        emit("graph_update", {"message": {"type": "tool", "tool_call_id": "two"}})
+        state = run_activity(run, now="2026-12-09T01:00:10Z")
+        self.assertEqual((state["phase"], state["tool"], state["call_id"], state["elapsed_seconds"]),
+                         ("tool", "read_file", "one", 5))
+        self.assertEqual(state["graph_messages"], 2)
+        self.assertIsNone(state["graph_step"])
+        self.assertNotIn("error_kind", state)
+        emit("phase_started", {"phase": "final_verification"})
+        emit("validation_started", {"command": "import:test"})
+        emit("validation_completed", {"command": "import:test", "exit_code": 0})
+        self.assertEqual(activity_run(run)["activity"]["phase"], "final_verification")
+        emit("phase_started", {"phase": "archiving"})
+        self.assertEqual(activity_run(run)["activity"]["phase"], "archiving")
+
     def test_rest_activity_and_no_cache_preview(self):
         app = FastAPI()
         app.include_router(router, prefix="/api")
@@ -101,6 +132,17 @@ class WorkflowActivityTests(unittest.TestCase):
             self.assertEqual(result.json()["project"]["preview"]["status"], "ready")
             self.assertEqual(result.json()["runs"], [])
             url = result.json()["project"]["preview"]["url"]
+            timestamp = "2026-12-10T00:00:00Z"
+            engine.save("runs", {"id": "test-run", "stage": "prototype", "status": "queued", "events": [],
+                                 "created_at": timestamp, "project_id": project["id"], "execution_mode": "standalone"})
+            with patch.object(engine, "now", side_effect=[timestamp, "2026-12-10T00:00:02Z", "2026-12-10T00:00:05Z"]):
+                engine.set_status("test-run", "running")
+                engine.event("test-run", "model_completed", "模型返回用量", {"usage": {"total_tokens": 20}})
+                engine.set_status("test-run", "completed")
+            activity = client.get(f"/api/workflow/projects/{project['id']}/activity").json()
+            self.assertEqual(activity["runs"][0]["metrics"], {"elapsed_seconds": 5, "elapsed_complete": True,
+                                                             "running": False, "total_tokens": 20, "usage_complete": True})
+            self.assertIsNone(activity["project"]["metrics"]["total_tokens"])
             response = client.get(url)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.headers["cache-control"], "no-store")
@@ -123,6 +165,29 @@ class WorkflowActivityTests(unittest.TestCase):
         result = activity_run({"id": "run", "events": events})
         self.assertEqual(result["events"][1]["data"]["call_id"], "call")
         self.assertEqual(result["events"][1]["data"]["arguments"]["member"], "assets/config.json")
+
+
+class WorkspaceIOTests(unittest.IsolatedAsyncioTestCase):
+    async def test_multiple_cancellations_wait_for_the_writer(self):
+        started, release, completed = threading.Event(), threading.Event(), threading.Event()
+
+        def write():
+            started.set()
+            release.wait(timeout=4)
+            completed.set()
+
+        task = asyncio.create_task(engine.run_workspace_io(write))
+        try:
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            for _ in range(2):
+                task.cancel()
+                await asyncio.sleep(0)
+                self.assertFalse(task.done())
+        finally:
+            release.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(completed.is_set())
 
 
 if __name__ == "__main__":

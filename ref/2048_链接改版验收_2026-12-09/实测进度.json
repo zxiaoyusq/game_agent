@@ -1,0 +1,204 @@
+{
+  "request": {
+    "name": "2048 · 珊瑚湾",
+    "brief": "使用 MCP 对这个游戏换皮成深海珊瑚主题，保留原有经典 2048，增加从主页可进入的 Coral Cove 珊瑚挑战关，固定开局首行两枚相邻的 4、其余为空，向左合成 8 即显示通关并可重玩；测试改动后能否正常运行，实际在桌面键盘与手机触屏试玩该关，交付改后 ZIP 和测试报告，不自动发布。 https://www.crazygames.com/game/2048",
+    "request_id": "h5-real-2048-coral-1209"
+  },
+  "started_unregistered": true,
+  "public_tools": 21,
+  "project": "1786e326841a4f9d903a17abe76c0254",
+  "source": {
+    "upload_id": "056bd1a4a2cd4aa7b4fdda4b373c2e48",
+    "sha256": "256bbe87123e6f3a2199ce93bc4c700b37929590397ded8350d9a60ef9616f3e",
+    "project_root": "",
+    "engine": "static-web",
+    "engine_profile": {
+      "source_engine": "unknown",
+      "engine_label": "引擎待确认",
+      "package_form": "web-project",
+      "form_label": "Web 工程",
+      "confidence": "unknown",
+      "editor_version": null,
+      "evidence": [],
+      "web_entries": [
+        "index.html"
+      ],
+      "unity_data_paths": [],
+      "editable_scope": "按实际页面、脚本和独立资源的引用修改；具体引擎以包内证据为准。",
+      "requires_editor_build": false,
+      "build_note": "直接托管已有 HTML 和资源。"
+    },
+    "output_dir": "",
+    "entry": "index.html",
+    "build_command": null,
+    "test_command": null,
+    "preserve_paths": [],
+    "file_count": 15,
+    "origin": {
+      "source_url": "https://www.crazygames.com/game/2048",
+      "archive_sha256": "256bbe87123e6f3a2199ce93bc4c700b37929590397ded8350d9a60ef9616f3e",
+      "filename": "2048-web.zip",
+      "project_root": "",
+      "package_kind": "web-release",
+      "version": "5",
+      "title": "2048",
+      "capture": {
+        "method": "capture",
+        "platform": "crazygames",
+        "status": "baseline_required",
+        "file_count": 15,
+        "online_loaded": true,
+        "offline_surface": {
+          "kind": "dom",
+          "width": 1280,
+          "height": 800,
+          "controls": 1
+        },
+        "gameplay_verified": false,
+        "external_origins": [],
+        "evidence_id": "060b3f307c53e98242887a8c6dae674a5412f6d740edb71289c13a59956a5e33"
+      }
+    }
+  },
+  "events": [
+    {
+      "time": "2026-12-09 10:31:54+0800",
+      "state": {
+        "type": "create_project",
+        "status": "acquiring_source",
+        "message": "正在取得并核验原游戏工程，完成后自动启动四阶段；请使用相同参数重查 create_project。"
+      }
+    },
+    {
+      "time": "2026-12-09 10:32:20+0800",
+      "state": {
+        "stage": "prototype",
+        "status": "running",
+        "run": "96ce555445fe406aa5daba8d734ca8c6",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 10:36:10+0800",
+      "state": {
+        "stage": "art",
+        "status": "running",
+        "run": "7f923af3efdb433aa61b312d791404fc",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 11:22:00+0800",
+      "state": {
+        "stage": "code",
+        "status": "running",
+        "run": "1d46211e814f419f8b88a8e748d5648c",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 13:01:23+0800",
+      "state": {
+        "stage": "code",
+        "status": "failed",
+        "run": "1d46211e814f419f8b88a8e748d5648c",
+        "error": "前置阶段「美术资源」的已确认输入已变化或证据缺失，请重跑并确认该阶段：交接文件已修改或丢失：workflow/art-manifest.json"
+      }
+    },
+    {
+      "time": "2026-12-09 13:03:37+0800",
+      "state": {
+        "type": "resume_task",
+        "prior_status": "failed",
+        "stage": "code"
+      }
+    },
+    {
+      "time": "2026-12-09 13:03:39+0800",
+      "state": {
+        "stage": "code",
+        "status": "running",
+        "run": "1d46211e814f419f8b88a8e748d5648c",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 13:20:56+0800",
+      "state": {
+        "stage": "code",
+        "status": "failed",
+        "run": "1d46211e814f419f8b88a8e748d5648c",
+        "error": "当前恢复尝试必须重新完成真实构建和测试，不能沿用旧成功记录。本次缺少 import:build 的执行记录"
+      }
+    },
+    {
+      "time": "2026-12-09 13:21:25+0800",
+      "state": {
+        "type": "resume_task",
+        "prior_status": "failed",
+        "stage": "code"
+      }
+    },
+    {
+      "time": "2026-12-09 13:21:27+0800",
+      "state": {
+        "stage": "code",
+        "status": "running",
+        "run": "1d46211e814f419f8b88a8e748d5648c",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 13:47:41+0800",
+      "state": {
+        "stage": "test",
+        "status": "running",
+        "run": "1b71585df64b462d8c20158e18f465a0",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 14:18:09+0800",
+      "state": {
+        "type": "resume_task",
+        "prior_status": "interrupted",
+        "stage": "test"
+      }
+    },
+    {
+      "time": "2026-12-09 14:18:13+0800",
+      "state": {
+        "stage": "test",
+        "status": "running",
+        "run": "1b71585df64b462d8c20158e18f465a0",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 14:36:27+0800",
+      "state": {
+        "type": "resume_task",
+        "prior_status": "interrupted",
+        "stage": "test"
+      }
+    },
+    {
+      "time": "2026-12-09 14:36:35+0800",
+      "state": {
+        "stage": "test",
+        "status": "running",
+        "run": "1b71585df64b462d8c20158e18f465a0",
+        "error": null
+      }
+    },
+    {
+      "time": "2026-12-09 14:52:38+0800",
+      "state": {
+        "stage": "test",
+        "status": "completed",
+        "run": "1b71585df64b462d8c20158e18f465a0",
+        "error": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "captured_at": "2026-12-08T17:04:54+08:00",
+  "game": {
+    "title": "Pothole Party.io",
+    "developer": "Nettools",
+    "platform": "Y8",
+    "id": "294589",
+    "version": "0.3.1",
+    "build_folder": "2026-11-21-045347-de153e9eb936",
+    "engine": "Three.js r187",
+    "page": "https://zh.y8.com/games/pothole_party_io",
+    "entry": "https://item-cdn.y8.com/evandromoura/html5/07_-_pothole_party_io_-_gulp-hole-io-y8-0_3_1/2026-11-21-045347-de153e9eb936/index.html?key=13926299&ratio_tolerant=true&value=294589"
+  },
+  "portal_response": {
+    "http": 200,
+    "bytes": 88664,
+    "sha256": "4bf48e26f01e512b855fc23c5f118ebfd76838998cc690e1b4f9368d92637f5d"
+  },
+  "entry_discovery": "#item-container 的 async_content 内嵌 iframe#item-direct-container[data-src]。",
+  "source_repository": {
+    "url": "https://github.com/sabotageBR/gulp-hole-io",
+    "commit_url": "https://github.com/sabotageBR/gulp-hole-io/commit/5ae280072cf6dfea318ea86326dc9c2428181bec",
+    "lookup": [
+      {
+        "query": "\"Pothole Party.io\"",
+        "url": "https://api.github.com/search/repositories?q=%22Pothole+Party.io%22&per_page=10",
+        "status": 200,
+        "total_count": 1,
+        "matches": [
+          "https://github.com/sabotageBR/gulp-hole-io"
+        ]
+      },
+      {
+        "query": "\"gulp-hole-io\"",
+        "url": "https://api.github.com/search/repositories?q=%22gulp-hole-io%22&per_page=10",
+        "status": 200,
+        "total_count": 1,
+        "matches": [
+          "https://github.com/sabotageBR/gulp-hole-io"
+        ]
+      }
+    ],
+    "author": "Evandro Moura",
+    "commit_date": "2026-11-21T05:35:24Z",
+    "identity_evidence": [
+      "Y8 CDN 路径所有者 evandromoura；该提交作者姓名与工作室官网 Evandro Moura 相符。",
+      "来源工程 package.json 写明 Pothole Party.io 和 0.3.1，kit.ids.y8.gameId=294589，与 Y8 页面相同。",
+      "作者在该提交记载同版本已提交 Y8；用其脚本生成的 305 条渠道文件与 Y8 CDN 取回的目录及各文件字节全部相同。"
+    ],
+    "archive": {
+      "url": "https://api.github.com/repos/sabotageBR/gulp-hole-io/zipball/5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "resolved_url": "https://codeload.github.com/sabotageBR/gulp-hole-io/legacy.zip/5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "commit": "5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "sha256": "c8154faf60291c1d006583aa8b1295a0f976c8110ee9141eaafeb69dd75b73ac",
+      "bytes": 16160924,
+      "file_count": 426,
+      "crc_verified": true,
+      "root": "sabotageBR-gulp-hole-io-5ae2800",
+      "published_file_comparison": {
+        "repository_files": 426,
+        "release_files": 305,
+        "in_repository": 305,
+        "identical": 302,
+        "different": [
+          "index.html",
+          "src/core/plataforma.js",
+          "src/core/portais/y8.js"
+        ],
+        "missing_from_repository": []
+      },
+      "source_directory_counts": {
+        "src": 303,
+        "test": 7,
+        "tools": 16,
+        "vendor": 3,
+        "arte": 83,
+        "docs": 2
+      },
+      "filename": "gulp-hole-io-5ae280072cf6-source.zip"
+    },
+    "hash_manifest": "source-files.json"
+  },
+  "release": {
+    "type": "Y8 公开运行发布文件逐字节重打包",
+    "entry": {
+      "path": "index.html",
+      "source": "https://item-cdn.y8.com/evandromoura/html5/07_-_pothole_party_io_-_gulp-hole-io-y8-0_3_1/2026-11-21-045347-de153e9eb936/index.html?key=13926299&ratio_tolerant=true&value=294589",
+      "referenced_by": "Y8 试玩 iframe",
+      "status": 200,
+      "content_type": "text/html",
+      "last_modified": "Sat, 21 Nov 2026 04:53:48 GMT",
+      "etag": "W/\"df51d73ea1323c77e9c2750d090af540\"",
+      "bytes": 3769,
+      "sha256": "1c6d267c05ad289efabb61be2484398c412a4a2c4ec9baf43d09ac130e5ed8f2"
+    },
+    "files": 305,
+    "bytes": 5089026,
+    "extension_counts": {
+      ".txt": 1,
+      ".html": 1,
+      ".webp": 268,
+      ".js": 31,
+      ".woff2": 1,
+      ".css": 2,
+      "(无扩展名)": 1
+    },
+    "file_manifest": "cdn-files.json",
+    "all_original_bytes_sha256_verified": true,
+    "external_scripts": [
+      "https://cdn.y8.com/minimal-sdk/2-0/y8.min.js"
+    ],
+    "capture_phases": {
+      "initial_browser_responses": 262,
+      "explicit_dynamic_catalog": 36,
+      "developer_channel_build_only": 7
+    },
+    "catalog": {
+      "method": "依据三套地图对象表、人物帧数、皮肤及图标常量展开公开源码中定义的 WebP URL，与实际下载文件逐项比对。",
+      "catalog": "src/jogo/catalogo.js",
+      "url_rules": "src/render/recursos.js",
+      "theme_distinct_images": {
+        "cidade": 104,
+        "praia": 85,
+        "doceria": 82
+      },
+      "skins": 18,
+      "icons": 9,
+      "unique_expected_images": 263,
+      "observed_images": 268,
+      "missing_sorted": [],
+      "extra_sorted": [
+        "src/arte/sprites/doc-med-06.webp",
+        "src/arte/sprites/doc-med-07.webp",
+        "src/arte/sprites/doc-med-09.webp",
+        "src/arte/sprites/doc-props-08.webp",
+        "src/arte/sprites/pra-med-07.webp"
+      ],
+      "note": "主程序目录枚举 263 张，渠道打包还附带未被该目录引用的 5 张，均在固定提交的同渠道构建中。"
+    },
+    "source_vs_release_comparison": {
+      "repository_files": 426,
+      "release_files": 305,
+      "in_repository": 305,
+      "identical": 302,
+      "different": [
+        "index.html",
+        "src/core/plataforma.js",
+        "src/core/portais/y8.js"
+      ],
+      "missing_from_repository": []
+    },
+    "rebuilt_vs_release": {
+      "command": "node tools/empacotar.mjs --alvo=y8",
+      "node": "v22.23.3",
+      "commit": "5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "built_files": 305,
+      "downloaded_files": 305,
+      "same_paths_and_sha256": 305,
+      "mismatched": [],
+      "not_in_capture": [],
+      "not_in_build": [],
+      "archive_from_author_build": {
+        "path": "dist/gulp-hole-io-y8-0.3.1.zip",
+        "sha256": "00d7a2b01465f38601e85f758d9ccd7aef9477820288d84f11ca90a515cbb89e",
+        "bytes": 3158080,
+        "path_relative_to": "在开发工程中运行渠道打包命令后的工程根目录"
+      },
+      "tests": {
+        "command": "node --test test/*.test.js",
+        "tests": 59,
+        "pass": 59,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      }
+    },
+    "archive": {
+      "filename": "pothole-party-io-y8-0.3.1.zip",
+      "bytes": 3158165,
+      "sha256": "942bb04abcf07b24a1b67e64c9c8cda57a458420af113f4135695763754e6626",
+      "crc_verified": true
+    }
+  },
+  "rights": {
+    "repo_document": "https://github.com/sabotageBR/gulp-hole-io/blob/5ae280072cf6dfea318ea86326dc9c2428181bec/LICENCAS.txt",
+    "portal_terms": "https://www.y8.com/terms",
+    "studio_identity": "https://californiagames.io/en/studio/nettools",
+    "author_statement": "游戏代码属 Nettools，声音由 WebAudio 合成，美术用 Grok 生成。",
+    "components": {
+      "Three.js r187": "MIT",
+      "Fredoka": "SIL OFL 1.1"
+    },
+    "whole_game_modification_or_redistribution": "仓库的许可说明未记载允许第三方商业改编或再发行的授权。团队实际授权另行登记。"
+  },
+  "runtime_verification": "由独立的桌面和移动端试玩记录提供。以上哈希比较不覆盖线上广告、账户或连接平台的行为。"
+}

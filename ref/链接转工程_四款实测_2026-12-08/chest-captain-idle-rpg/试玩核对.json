@@ -1,0 +1,85 @@
+{
+  "ordinary_direct_entry_probe": {
+    "status": 403,
+    "body_class": "Cloudflare blocked page",
+    "retained_as_game": false
+  },
+  "in_portal_entry_http": 200,
+  "manifest_coverage": {
+    "image_manifest": "assets.js",
+    "listed_images": 681,
+    "captured_images": 681,
+    "audio_manifest": "sfx/list.json",
+    "listed_sounds": 27,
+    "captured_sounds": 27
+  },
+  "live_interactions": [
+    {
+      "action": "点击 Next",
+      "before": "aptain 5435\nPower:\n319\n0\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nYour goal\nYour ship sails and fights on its own. Make it stronger to beat the bosses and sail on to new seas.\nSkip\nNext",
+      "after": "0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nOpen chests\n×1\nTap the chest to open it with a key. Keys come from battles and keep coming over time. Every chest gives a piece of gear.\nSkip\nNext"
+    },
+    {
+      "action": "点击 Skip",
+      "before": "0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nOpen chests\n×1\nTap the chest to open it with a key. Keys come from battles and keep coming over time. Every chest gives a piece of gear.\nSkip\nNext",
+      "after": "!\nCaptain 5435\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nTap the chest to open it!\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat"
+    },
+    {
+      "action": "点宝箱",
+      "before": "!\nCaptain 5435\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nTap the chest to open it!\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat",
+      "after": "!\nCaptain 5435\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n1 / 5\n+3\nLv. 2\n×29\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat"
+    }
+  ],
+  "offline_verification": {
+    "slug": "chest-captain-idle-rpg",
+    "verified_localhost": true,
+    "verified_interaction": true,
+    "canvas_count": 1,
+    "body": "!\nCaptain 3855\nPower:\n319\n0\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nYour goal\nYour ship sails and fights on its own. Make it stronger to beat the bosses and sail on to new seas.\nSkip\nNext\nPatching the sails…\nv1.4.0 · Cozy Wyvern",
+    "steps": [
+      {
+        "action": "点击教程的 Next",
+        "before": "!\nCaptain 3855\nPower:\n319\n0\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nYour goal\nYour ship sails and fights on its own. Make it stronger to beat the bosses and sail on to new seas.\nSkip\nNext\nPatching the sails…\nv1.4.0 · Cozy Wyvern",
+        "after": "!\nCaptain 3855\nPower:\n319\n0\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat\nOpen chests\n×1\nTap the chest to open it with a key. Keys come from battles and keep coming over time. Every chest gives a piece of gear.\nSkip\nNext"
+      },
+      {
+        "action": "点击教程的 Skip",
+        "after": "!\nCaptain 3855\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nTap the chest to open it!\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat"
+      },
+      {
+        "action": "点宝箱",
+        "before": "!\nCaptain 3855\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n0 / 5\n+3\n×30\nTap the chest to open it!\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat",
+        "after": "!\nCaptain 3855\nPower:\n319\n2\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n1 / 5\n+3\nLv. 2\n×29\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat"
+      }
+    ],
+    "unknown_requests": [],
+    "external_origins_denied": [
+      "fonts.googleapis.com",
+      "sdk.crazygames.com"
+    ],
+    "runtime_errors": [],
+    "console_errors": [
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    ],
+    "local_files_served": 382,
+    "game_files_changed": false,
+    "network_isolated": true
+  },
+  "source_repo_search": [
+    {
+      "source": "https://api.github.com/search/repositories?q=%22Chest+Captain%22+in%3Aname%2Cdescription&per_page=8",
+      "http": 200,
+      "query": "\"Chest Captain\" in:name,description",
+      "count": 0,
+      "matches": []
+    },
+    {
+      "source": "https://api.github.com/search/repositories?q=%22Cozy+Wyvern%22+in%3Aname%2Cdescription&per_page=8",
+      "http": 200,
+      "query": "\"Cozy Wyvern\" in:name,description",
+      "count": 0,
+      "matches": []
+    }
+  ]
+}

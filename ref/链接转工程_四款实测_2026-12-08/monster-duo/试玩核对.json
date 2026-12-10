@@ -1,0 +1,128 @@
+{
+  "identity": {
+    "title": "Monster Duo",
+    "version": "1.37.02",
+    "developer": "Potato Jam",
+    "engine": "Defold",
+    "portal_game_id": 30388,
+    "game_uuid": "e3d3a8a9-cc86-467c-a544-a530ae42d5b6",
+    "build_uuid": "eef6855b-79e0-4d54-ad8c-afc7c1222981",
+    "source_page": "https://poki.com/zh/g/monster-duo",
+    "frame_chain": [
+      "https://poki.com/zh/g/monster-duo",
+      "https://games.poki.com/458768/e3d3a8a9-cc86-467c-a544-a530ae42d5b6",
+      "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/index.html"
+    ]
+  },
+  "source_check": {
+    "links": [
+      "https://potatojam.com/",
+      "https://github.com/potatojam",
+      "https://defold.com/more-games/"
+    ],
+    "public_repo_count_observed": 9,
+    "editable_source_evidence": null
+  },
+  "source_kind": "web_release",
+  "result": "host_bound",
+  "independent_gameplay_verified": false,
+  "editable_source_found": false,
+  "online_baseline": {
+    "entry_title": "Monster Duo 1.37.02",
+    "menu": "TUTORIAL LEVEL / PLAY",
+    "action": "正常点击 PLAY",
+    "result": "第一关出现 Find two identical tiles to connect 提示和配对棋盘",
+    "viewport": [
+      1450,
+      950
+    ],
+    "canvas": [
+      836,
+      470
+    ],
+    "menu_screenshot": "官网教程.png",
+    "gameplay_screenshot": "官网第一关.png"
+  },
+  "local_replay": {
+    "offline": {
+      "document_chain": [
+        {
+          "url": "local:/index.html",
+          "status": 200,
+          "type": "document"
+        },
+        {
+          "url": "https://poki.com/sitelock",
+          "blocked": true,
+          "type": "document"
+        }
+      ],
+      "local_statuses": {
+        "index.html": 200,
+        "dmloader.js": 200,
+        "preloader.webp": 200,
+        "MonsterDuo_wasm.js": 200,
+        "MonsterDuo.wasm": 200,
+        "archive/archive_files.json": 200,
+        "archive/game.projectc0": 200,
+        "archive/game.arci0": 200,
+        "archive/game.arcd1": 200,
+        "archive/game.arcd0": 200,
+        "archive/game.dmanifest0": 200,
+        "archive/game.public.der0": 200
+      },
+      "external_game_sdk": [
+        "http://game-cdn.poki.com/scripts/v2/poki-sdk.js"
+      ],
+      "final_url": "chrome-error:",
+      "final_title": "poki.com",
+      "final_text_excerpt": "Press space to play\n\nTry:\n\nChecking the network cables, modem, and router\nReconnecting to Wi-Fi\nERR_INTERNET_D",
+      "page_errors": [
+        "PokiSDK is not defined"
+      ]
+    },
+    "localhost-connected": {
+      "document_chain": [
+        {
+          "url": "local:/index.html",
+          "status": 200,
+          "type": "document"
+        },
+        {
+          "url": "https://poki.com/sitelock",
+          "status": 302,
+          "type": "document"
+        },
+        {
+          "url": "https://poki.com/zh",
+          "status": 200,
+          "type": "document"
+        }
+      ],
+      "local_statuses": {
+        "index.html": 200,
+        "dmloader.js": 200,
+        "preloader.webp": 200,
+        "MonsterDuo_wasm.js": 200,
+        "MonsterDuo.wasm": 200,
+        "archive/archive_files.json": 200,
+        "archive/game.projectc0": 200,
+        "archive/game.arci0": 200,
+        "archive/game.arcd1": 200,
+        "archive/game.arcd0": 200,
+        "archive/game.dmanifest0": 200,
+        "archive/game.public.der0": 200,
+        "monster_duo_sounds.zip": 200
+      },
+      "external_game_sdk": [
+        "http://game-cdn.poki.com/scripts/v2/poki-sdk.js",
+        "https://game-cdn.poki.com/scripts/75dbdbca9714645db340de3ded756416151db286/poki-sdk-core-75dbdbca9714645db340de3ded756416151db286.js",
+        "https://game-cdn.poki.com/scripts/v2/poki-sdk.js"
+      ],
+      "final_url": "https://poki.com/zh",
+      "final_title": "Poki (宝玩) - 免费在线小游戏 - 马上玩！",
+      "final_text_excerpt": "Slime Keyboard Escape\nTalking Tom Gold Run\nPerfect Landing, Plane Pilot\nHatch Your Pets\nCryzen.io\nStickman Bat",
+      "page_errors": []
+    }
+  }
+}

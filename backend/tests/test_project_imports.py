@@ -1,4 +1,5 @@
 """已有工程上传、意图门禁、身份隔离与执行边界回归。"""
+import hashlib
 import io
 import json
 import random
@@ -6,7 +7,8 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from app.services.workflow import project_imports as imports, import_runtime, import_tools, engine
 from app.services.workflow.prompts import build_run_prompts
@@ -309,6 +311,53 @@ class ProjectImportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, '原样保留'):
             import_tools.verify_import_result(self.root, workspace, run)
 
+    async def test_resumed_link_delivery_runs_only_missing_checks_for_current_sources(self):
+        dist = self.root / "dist"
+        dist.mkdir()
+        (dist / "index.html").write_text("<h1>试玩</h1>")
+        current = import_tools.source_fingerprint(self.root)
+        digest = import_tools.build_manifest(self.root)["sha256"]
+        build = {"attempt": 2, "command": "import:build", "source_before": current, "source_after": current,
+                 "exit_code": 0, "build_sha256": digest}
+        validator = SimpleNamespace(name="validate_imported_project", ainvoke=AsyncMock(return_value=json.dumps(build)))
+        run = {"attempt": 2, "stage": "code", "link_pipeline": True, "source_import": {"engine": "npm-web"},
+               "production_profile": {"framework": {"required_validations": ["import:build", "import:test", "import:check"]}}, "events": [
+            {"type": "validation_completed", "data": build},
+            {"type": "validation_completed", "data": {**build, "command": "import:test", "attempt": 1}}]}
+        await import_tools.complete_import_validations([validator], run, self.root)
+        self.assertEqual([call.args[0]["action"] for call in validator.ainvoke.await_args_list], ["test", "check"])
+        validator.ainvoke.reset_mock()
+        build["exit_code"] = 1
+        with self.assertRaisesRegex(ValueError, "恢复尝试.*import:build 退出码 1"):
+            await import_tools.complete_import_validations([validator], run, self.root)
+        validator.ainvoke.assert_not_awaited()
+
+    async def test_link_pipeline_requires_player_input_and_changes_within_each_stage(self):
+        receipt = await self.upload()
+        workspace = self.root / "games" / ("8" * 32)
+        workspace.mkdir(parents=True)
+        settings = imports.materialize(self.root, "mcp:alice", {"upload_id": receipt["upload_id"], "project_root": "demo"},
+                                       workspace, workspace.name)
+        record_path = imports.storage(self.root) / "baselines" / f"{workspace.name}.json"
+        record = json.loads(record_path.read_bytes())
+        record_path.write_text(json.dumps({**record, "runtime_baseline": {"ready": True}}))
+        run = {"project_id": workspace.name, "stage": "prototype", "source_import": settings,
+               "link_pipeline": True, "events": [], "initial_snapshot": record["files"]}
+        with self.assertRaisesRegex(ValueError, "实际操作"):
+            import_tools.verify_import_result(self.root, workspace, run)
+        run["events"].append({"type": "import_gameplay_probed", "data": {"exit_code": 0, "player_inputs": ["press"]}})
+        import_tools.verify_import_result(self.root, workspace, run)
+        # 换皮改动不能同时充当下一阶段新增关卡的交付。
+        run["stage"] = "art"
+        with self.assertRaisesRegex(ValueError, "游戏文件变更"):
+            import_tools.verify_import_result(self.root, workspace, run)
+        page = workspace / "index.html"
+        page.write_text('<html lang="zh"><style>body{background:navy}</style><button>继续</button></html>')
+        import_tools.verify_import_result(self.root, workspace, run)
+        run.update(stage="code", initial_game_files={"index.html": hashlib.sha256(page.read_bytes()).hexdigest()})
+        with self.assertRaisesRegex(ValueError, "游戏文件变更"):
+            import_tools.verify_import_result(self.root, workspace, run)
+
     async def test_development_baseline_preserves_failure_and_still_requires_final_check(self):
         receipt = await self.upload()
         workspace = self.root / 'games' / ('5' * 32)
@@ -370,7 +419,8 @@ class ProjectImportTests(unittest.IsolatedAsyncioTestCase):
         baseline_path.write_text(json.dumps(baseline))
         (workspace / 'asset.bin').write_bytes(random.Random(0).randbytes(6_000_000))
         run = {'id': '5' * 32, 'project_id': project_id, 'stage': 'test', 'source_import': settings, 'events': []}
-        import_tools.verify_import_result(self.root, workspace, run)
+        changes = import_tools.verify_import_result(self.root, workspace, run)
+        import_tools.write_import_archive(workspace, changes, store=self.root / 'state', settings=settings)
         with patch.object(engine, 'STORE', self.root / 'state'):
             engine.save('runs', run)
             artifacts = engine.collect_artifacts(run['id'], workspace, {})

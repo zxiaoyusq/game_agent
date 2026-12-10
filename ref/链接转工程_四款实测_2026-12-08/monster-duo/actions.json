@@ -1,0 +1,23 @@
+[
+  {
+    "action": "expect",
+    "selector": "canvas"
+  },
+  {
+    "action": "wait",
+    "ms": 4500
+  },
+  {
+    "action": "tap",
+    "x": 0.5,
+    "y": 0.642
+  },
+  {
+    "action": "wait",
+    "ms": 1200
+  },
+  {
+    "action": "expect",
+    "selector": "canvas"
+  }
+]

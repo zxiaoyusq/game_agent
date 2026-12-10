@@ -14,12 +14,13 @@ from langgraph.errors import GraphBubbleUp
 
 from app.services.workflow.skill_inputs import read_frozen_skill
 from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge, successful_file_result
-from app.services.workflow.workspace import checked_child, normalize_reference, snapshot, source_fingerprint
+from app.services.workflow.validation_inputs import record_source_fingerprint
+from app.services.workflow.workspace import checked_child, normalize_reference, snapshot
 from app.services.workflow.production_tools import create_production_tools, execute_web_command
 from app.services.workflow.model_runtime import safe_error
 
 
-def create_tool_guard(workspace: Path, emit: Callable[[str, str, dict], None]):
+def create_tool_guard(workspace: Path, emit: Callable[[str, str, dict], None], *, link_stage: str | None = None):
     """每次运行使用同一个文件锁，串行执行文件读写及依赖完整文件的验证。
 
     DeepAgents 会并发执行同一模型回复中的工具调用。FilesystemBackend 的 edit
@@ -31,6 +32,15 @@ def create_tool_guard(workspace: Path, emit: Callable[[str, str, dict], None]):
                      "prepare_web_runtime", "generate_art_image", "process_art_image", "replace_imported_texture", "extract_reference_asset"}
 
     async def call_and_record(request, handler):
+        if link_stage and request.tool_call["name"] in {"write_file", "edit_file"}:
+            # 各阶段各写自己的报告；上游交接是当时版本的记录，开发扩展 CSS 时不能跟着改清单。
+            path = checked_child(workspace, request.tool_call["args"]["file_path"])
+            stages = ("prototype", "art", "code", "test")
+            protected = {f"workflow/{stage}.md" for stage in stages[:stages.index(link_stage)]}
+            if link_stage in {"code", "test"}:
+                protected.add("workflow/art-manifest.json")
+            if path.relative_to(workspace.resolve()).as_posix() in protected:
+                raise ValueError(f"该文件是已确认的阶段交接，请把本阶段的变化记录在 workflow/{link_stage}.md")
         result = await handler(request)
         if successful_file_result(request.tool_call, getattr(result, "status", None), getattr(result, "content", None)):
             name = request.tool_call["args"]["file_path"].lstrip("/")
@@ -57,7 +67,7 @@ def create_tool_guard(workspace: Path, emit: Callable[[str, str, dict], None]):
             arguments = {key: safe_error(ValueError(str(value))) for key, value in request.tool_call.get("args", {}).items()
                          if key in {"path", "member", "destination", "file_path", "command", "query"}}
             emit("tool_error", "工具调用失败，已返回模型修正参数", {"tool": request.tool_call["name"], "error": message,
-                 "call_id": request.tool_call["id"], "arguments": arguments})
+                 "error_type": type(error).__name__, "call_id": request.tool_call["id"], "arguments": arguments})
             return ToolMessage(content=f"工具调用错误：{message}。请检查路径、参数或允许的命令后修正重试，不得声称本次操作成功。",
                                tool_call_id=request.tool_call["id"], status="error")
 
@@ -76,6 +86,8 @@ def create_workflow_tools(
 ) -> list[BaseTool]:
     """显式绑定当前运行依赖，保留知识快照并实时读取验证所属的尝试次数。"""
     run_id = run["id"]
+    # 技能副本与验证输入清单都属于当前运行的私有资料；游戏工作区及交付包只含项目文件。
+    manifest_dir = skill_input_dir.parent / "validation-sources" if skill_input_dir else None
 
     @tool
     def read_reference(path: str, offset: int = 0, limit: int = 24000) -> str:
@@ -196,11 +208,11 @@ def create_workflow_tools(
             raise ValueError("验证命令不在当前项目允许列表内")
         emit("validation_started", "开始执行真实项目验证", {"command": command})
         before_validation = snapshot(workspace)
-        source_before = source_fingerprint(workspace)
+        source_before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
         result = await execute_web_command(workspace, run, args, min(max(timeout_seconds, 1), 300))
         after_validation = snapshot(workspace)
         result.update(command=command, attempt=load_run().get("attempt", 1), source_before=source_before,
-                      source_after=source_fingerprint(workspace),
+                      source_after=await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir),
                       changed_paths=[name for name, digest in after_validation.items() if before_validation.get(name) != digest])
         if (workspace / "dist/index.html").is_file():
             from app.services.workflow.publishing import build_manifest
@@ -214,7 +226,7 @@ def create_workflow_tools(
     from app.services.workflow.reference_tools import create_reference_tools
     from app.services.workflow.human_input import create_user_input_tool
     from app.services.workflow.import_tools import create_import_tools
-    import_tools = create_import_tools(root, workspace, run, emit) if run.get("source_import") else []
+    import_tools = create_import_tools(root, workspace, run, emit, manifest_dir=manifest_dir) if run.get("source_import") else []
     reads = [create_user_input_tool(run, emit), read_reference, read_skill, read_skill_resource, read_game_knowledge, inspect_assets]
     if run.get("runtime_only"):
         return [*import_tools, *reads]

@@ -45,7 +45,7 @@ await page.route('**/api/**', async route => {
   if (pathname.endsWith('/projects')) return route.fulfill({ json: project ? [project] : [] })
   if (liveReads) return route.continue()
   if (pathname.endsWith('/templates')) return route.fulfill({ json: templates })
-  if (pathname.endsWith('/runtime')) return route.fulfill({ json: { available: true, configured: true, ready: true, models: [{ id: 'gpt-6.1-sol', name: 'GPT 6.1 Sol' }] } })
+  if (pathname.endsWith('/runtime')) return route.fulfill({ json: { available: true, configured: true, ready: true, models: [{ id: 'gpt-6.2-sol', name: 'GPT 6.2 Sol' }] } })
   if (pathname.endsWith('/catalog')) return route.fulfill({ json: {
     genres: [{ id: 'general', label: '通用游戏', knowledge_paths: [] }, { id: 'board-games', label: '棋盘游戏', knowledge_paths: [] }],
     frameworks: [{ id: 'canvas-web', label: 'Canvas 2D · Web / H5', knowledge_paths: [] }], documents: [],

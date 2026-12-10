@@ -6,6 +6,7 @@
 import asyncio
 import base64
 import hashlib
+import io
 import json
 import tempfile
 import unittest
@@ -14,16 +15,21 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
+from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from PIL import Image
 
 from app import config
 from app.providers import LLMConfigError, llm
 from app.services.workflow import engine, model_runtime
-from app.services.workflow.model_messages import adapt_response_history, adapt_tool_image_messages
+from app.services.workflow.codex_model import CodexChatModel
+from app.services.workflow.model_messages import (
+    adapt_response_history, adapt_tool_image_messages, create_model_handoff_adapter,
+)
 from app.services.workflow.validation import written_file_evidence
 
 
-MODEL_ID = "gpt-6.1-sol"
+MODEL_ID = "gpt-6.2-sol"
 TEST_KEY = "workflow-unit-test-placeholder"
 
 
@@ -94,6 +100,32 @@ class ApiMessageAdapterTests(unittest.TestCase):
         self.assertTrue(all(block["type"] == "text" for item in adapted if isinstance(item, ToolMessage)
                             and isinstance(item.content, list) for block in item.content))
 
+    def test_link_pipeline_sends_smaller_screenshot_and_preserves_evidence(self):
+        # 带纹理的宽屏截图触发大图预览，小图、其他运行和美术输入继续按原样传递。
+        png = io.BytesIO()
+        Image.effect_noise((1600, 300), 40).convert("RGB").save(png, format="PNG")
+        original = {"type": "image", "base64": base64.b64encode(png.getvalue()).decode(), "mime_type": "image/png"}
+        call = AIMessage(content="", tool_calls=[{"name": "read_file", "args": {}, "id": "shot"}])
+        evidence = ToolMessage(content=[original], tool_call_id="shot", additional_kwargs={"read_file_path": "/evidence/desktop.png"})
+        preview = adapt_tool_image_messages([call, evidence], preview_evidence=True)[-1].content[-1]
+        self.assertEqual(preview["mime_type"], "image/webp")
+        self.assertLess(len(preview["base64"]), len(original["base64"]))
+        with Image.open(io.BytesIO(base64.b64decode(preview["base64"]))) as image:
+            self.assertEqual(image.size, (1280, 240))
+        self.assertEqual(evidence.content, [original])
+        self.assertEqual(adapt_tool_image_messages([call, evidence])[-1].content[-1], original)
+        asset = evidence.model_copy(update={"additional_kwargs": {"read_file_path": "/assets/texture.png"}})
+        self.assertEqual(adapt_tool_image_messages([call, asset], preview_evidence=True)[-1].content[-1], original)
+        # 允许比较最近的两组截图，同时避免第三次继续重传最早一组。
+        batches = [call, evidence]
+        for identifier in ("after", "victory"):
+            batches.append(AIMessage(content="", tool_calls=[{"name": "read_file", "args": {}, "id": identifier}]))
+            batches.append(evidence.model_copy(update={"tool_call_id": identifier}))
+        historical = adapt_tool_image_messages(batches, preview_evidence=True)
+        self.assertEqual([message.type for message in historical], ["ai", "tool", "ai", "tool", "human", "ai", "tool", "human"])
+        self.assertIn("/evidence/desktop.png", historical[1].content[0]["text"])
+        self.assertEqual(evidence.content, [original])
+
     def test_incomplete_image_batch_is_not_sent(self):
         messages = [AIMessage(content="", tool_calls=[{"id": identifier, "name": "read_file", "args": {}}
                                                       for identifier in ("image-a", "text-b")]),
@@ -101,6 +133,30 @@ class ApiMessageAdapterTests(unittest.TestCase):
                                 tool_call_id="image-a")]
         with self.assertRaisesRegex(ValueError, "缺少响应"):
             adapt_tool_image_messages(messages)
+
+
+class ModelHandoffTests(unittest.IsolatedAsyncioTestCase):
+    async def test_text_transport_preserves_tool_ids_and_image_paths_without_serializing_pixels(self):
+        # 使用真实消息类型，模型处理函数截获待发送请求，不启动 CLI 或网关。
+        call = {"name": "read_file", "args": {"file_path": "/evidence/preview.png"}, "id": "image-call"}
+        original = [AIMessage(content="", tool_calls=[call]), ToolMessage(
+            content=[{"type": "text", "text": "截图证据"}, {"type": "image", "mime_type": "image/png", "base64": "YWJj"}],
+            tool_call_id="image-call", additional_kwargs={"read_file_path": "/evidence/preview.png"},
+        )]
+        request = ModelRequest(model=CodexChatModel(), messages=original)
+        adapter = create_model_handoff_adapter("codex-login", MODEL_ID, text_only_tool_images=True)
+        handler = AsyncMock(return_value=ModelResponse(result=[AIMessage(content="已收到截图路径")]))
+        result = await adapter.awrap_model_call(request, handler)
+        assistant, tool = handler.await_args.args[0].messages
+        self.assertEqual(assistant.tool_calls[0]["id"], tool.tool_call_id)
+        self.assertEqual(tool.content[0], original[1].content[0])
+        self.assertIn("/evidence/preview.png", tool.content[1]["text"])
+        self.assertNotIn("YWJj", str(tool.content))
+        self.assertEqual(original[1].content[1]["base64"], "YWJj")
+        # 下一次调用仍识别当前身份返回的原生助手消息，不依赖厂商回显的模型别名。
+        tagged = result.result[0]
+        await adapter.awrap_model_call(request.override(messages=[tagged]), handler)
+        self.assertIs(handler.await_args.args[0].messages[0], tagged)
 
 
 class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
@@ -447,9 +503,27 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(item["type"] == "model_completed" for item in run["events"]))
         model_errors = [item for item in run["events"] if item["type"] == "model_error"]
         self.assertTrue(model_errors)
+        failure = model_errors[-1]["data"]
+        started = next(item["data"] for item in run["events"] if item["type"] == "model_started"
+                       and item["data"]["call_id"] == failure["call_id"])
+        self.assertEqual(failure["messages"], started["messages"])
+        self.assertIsInstance(started["graph_step"], int)
+        self.assertGreaterEqual(failure["elapsed_seconds"], 0)
+        self.assertEqual(failure["error_kind"], "model_error")
         self.assertIn("[凭据已隐藏]", run["error"])
         self.assertNotIn(TEST_KEY, json.dumps(run, ensure_ascii=False))
         self.assert_no_codex_fallback()
+
+    async def test_codex_timeout_has_the_started_call_id_and_input_count(self):
+        events = []
+        model = CodexChatModel(event_callback=lambda kind, _, data: events.append((kind, data)))
+        # CLI 启动与请求均替换为本地超时，不读取任何登录身份。
+        with patch.object(CodexChatModel, "_invoke_cli", new=AsyncMock(side_effect=TimeoutError)), self.assertRaises(TimeoutError):
+            await model._agenerate([HumanMessage(content="测试")])
+        self.assertEqual([kind for kind, _ in events], ["model_started", "model_error"])
+        start, end = [data for _, data in events]
+        self.assertEqual(end["call_id"], start["call_id"])
+        self.assertEqual((end["provider"], end["messages"], end["error_type"]), ("codex-login", 1, "TimeoutError"))
 
 
 if __name__ == "__main__":

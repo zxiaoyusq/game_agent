@@ -13,7 +13,7 @@
 独立生成一张图时，MCP 客户端用 `start_image_job` 提交，再用 `get_image_job` 领取 PNG。针对已有项目单独换皮，用 `start_standalone_task` 在副本中选取美术阶段与 Skill。按运行 ID 调用 `query_artifacts` 即可下载已经生成的图片预览。[单图与美术预览](backend/MCP.md#单图与美术预览)
 
 研发工作台使用四阶段：**原型定义 → 美术资源 → 代码与集成 → 测试验收**。
-项目、运行、事件、产物快照和确认状态保存在后端；任务由 DeepAgents 实际执行。网页在创建项目及运行阶段时都可以选择「API Key 网关」或「Codex CLI（服务器登录）」。API 默认模型为 `gpt-6.1-sol`，也可选工程白名单中的 Claude、DeepSeek；Codex CLI 当前适配 `gpt-6.1-sol`。两种来源不自动回退。
+项目、运行、事件、产物快照和确认状态保存在后端；任务由 DeepAgents 实际执行。网页在创建项目及运行阶段时都可以选择「API Key 网关」或「Codex CLI（服务器登录）」。两种来源的新项目都默认使用 `gpt-6.2-sol`。API 也可选模型列表中的 Claude、DeepSeek，Codex CLI 也支持 `gpt-6.1-sol`。已有项目沿用保存的模型。两种来源不自动回退。
 启动前按 [API Key 全流程说明](docs/agent-production/deepagents-api-workflow.md) 配置服务器网关和密钥。当前执行服务按可信本机、单后端进程运行，具体执行边界见后端说明。
 
 - [目标与验收依据](docs/agent-production/requirements.md)

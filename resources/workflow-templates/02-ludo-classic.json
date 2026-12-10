@@ -16,7 +16,7 @@
   "genre_id": "board-games",
   "framework_id": "canvas-web",
   "model_provider": "api-key",
-  "model_id": "gpt-6.1-sol",
+  "model_id": "gpt-6.2-sol",
   "references": [
     "公司skill整合/AHAgames/82251_Just_Ludo/gameInfo.json",
     "公司skill整合/AHAgames/82251_Just_Ludo/Just_Ludo.zip",

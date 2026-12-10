@@ -1,0 +1,33 @@
+{
+  "entry_status": 200,
+  "surface": {
+    "kind": "canvas",
+    "width": 816,
+    "height": 800
+  },
+  "visible_text": "Chop down the tree and find an axe\n+25 wood\n1\n1.0 per chop\nSunny Meadow\n0 rings\nLucky today x2\n11 / 12\nLuck\nx2.10\n· see drop odds\nFell the tree to find an axe\n‹\n›\nUpgrades\nAxes\nIndex\nDaily\nReplant\nUpgrades\nx1\nx10\nMAX\nSwing Power\nLv 0\n1 damage per chop\n10\nSharpening\nLv 0\nYour axes hit +0% harder\n150\nWood Bonus\nLv 0\n+0% wood from everything\n250\nLuck\nLv 0\nRare+ axes are 1.00x more likely\n500\nClean Cut\nLv 0\n2% chance of a x3 chop\n400\nDouble Drop\nLv 0\n0% chance to find 2 axes at once\n2.00K\nBuzz Saw\nU",
+  "local_failures": [],
+  "external_origins": [
+    "https://sdk.crazygames.com"
+  ],
+  "external_navigation_origins": [],
+  "host_redirect": null,
+  "page_errors": [],
+  "checks": [
+    {
+      "action": "expect",
+      "passed": true
+    },
+    {
+      "action": "click",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    }
+  ],
+  "gameplay_verified": true,
+  "screenshot": "replay.png"
+}

@@ -45,3 +45,9 @@ export function projectStageSuggestions(profile, index) {
   if (framework && index === 2) suggestions[1] = `依据「${framework}」完成真实构建、测试与资源集成，记录命令和结果`
   return suggestions
 }
+
+// 计划也可能停在归档或发布。只有首个未完成阶段已有运行时，才有可切换模型的检查点。
+export function pipelineCheckpointRun(project, runs) {
+  const stage = project.stages?.find(item => item.status !== 'completed')
+  return runs.find(item => item.id === stage?.run_id)
+}

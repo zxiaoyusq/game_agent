@@ -1,0 +1,2132 @@
+[
+  {
+    "path": ".gitignore",
+    "bytes": 36,
+    "sha256": "c4dbea0e65c4fb0c168fe3648893795bc7b347fba7a634481eecb66a5038d8dd"
+  },
+  {
+    "path": ".grok-chave.log",
+    "bytes": 270,
+    "sha256": "cfe46f540ed0b94532318d6d0c306d445ca5887842eb950d88cf34518c231305"
+  },
+  {
+    "path": ".grok-lote2.log",
+    "bytes": 1554,
+    "sha256": "d39fb3f9c3271b8acf51b4b08c981c24ff84b33cc5e2f4c4ed4670e172b76591"
+  },
+  {
+    "path": ".grok-lote3.log",
+    "bytes": 368,
+    "sha256": "5a007246de631f652390a49bec209c4f9af4fe8e84e5b947997d14a784d67ab8"
+  },
+  {
+    "path": ".grok-lote4.log",
+    "bytes": 98,
+    "sha256": "4bfa6d448bebbc599a92f22b7e326b4922feaab9e053d81683545fa5584ce05f"
+  },
+  {
+    "path": ".grok-lote5.log",
+    "bytes": 98,
+    "sha256": "adcf320a508fc6039e0e8b3aef030cca5a7bddb93c9d0428008a79fb417c17f5"
+  },
+  {
+    "path": "CLAUDE.md",
+    "bytes": 6612,
+    "sha256": "f556a389490a6c1c3fbb1edd400bb6a063d1008c7111d5cddfe792e767d9d239"
+  },
+  {
+    "path": "LICENCAS.txt",
+    "bytes": 760,
+    "sha256": "18a6a763a6f8432293a941808e38f9ed1d6b93685481182b14e5c54ebb047fba"
+  },
+  {
+    "path": "README.md",
+    "bytes": 9844,
+    "sha256": "f771ed5745f39ca4e7d610fad95a979ca5494d43d9e654f9fec47e099ef5a492"
+  },
+  {
+    "path": "arte/bruto/.gitkeep",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "arte/bruto/capa-16x9-b.jpg",
+    "bytes": 227595,
+    "sha256": "d68f53c9c494492998ce3a74530a3f75b01de6d34a92d2fd7c8a68624f3fd537"
+  },
+  {
+    "path": "arte/bruto/capa-16x9-c.jpg",
+    "bytes": 306176,
+    "sha256": "6e9cae345006a32feaa2e68fa88231caf5f2324ff1036badf0da7ccb57aaf3b2"
+  },
+  {
+    "path": "arte/bruto/capa-16x9.jpg",
+    "bytes": 238893,
+    "sha256": "e4ec383e1312258b9a857258b09d2a07645b045a51180a75299d35ec94d84faa"
+  },
+  {
+    "path": "arte/bruto/capa-9x16-b.jpg",
+    "bytes": 200130,
+    "sha256": "932d7da56717c49d9dfcd400acd56eba241fc4b66816cba0980cdce66f2edc6a"
+  },
+  {
+    "path": "arte/bruto/capa-9x16-c.jpg",
+    "bytes": 223437,
+    "sha256": "2ef13cd5f131cad7471990c0694cf2e87893ea9cd04557f93c7922d64c6faa55"
+  },
+  {
+    "path": "arte/bruto/capa-9x16.jpg",
+    "bytes": 200490,
+    "sha256": "f1cfb71197b45f430bfe06d058900ff5203769ffbfcadf26127d00324127129f"
+  },
+  {
+    "path": "arte/bruto/chave-a.jpg",
+    "bytes": 317386,
+    "sha256": "9a620ca68505dbaf152945d70a46a8f9e7453fb0eabd3a79d3bceaf096425133"
+  },
+  {
+    "path": "arte/bruto/chave-b.jpg",
+    "bytes": 286147,
+    "sha256": "73e5da65b60b4459d238e014d09d04eed9a261a2bbe6c8e2b4b1bf1186b7e723"
+  },
+  {
+    "path": "arte/bruto/chave-c.jpg",
+    "bytes": 312241,
+    "sha256": "88a49f65f5ed6ed98cd38f45e9ebced3534f7bf37397030e01d5fd68c268f99a"
+  },
+  {
+    "path": "arte/bruto/cid-fach.jpg",
+    "bytes": 236390,
+    "sha256": "4b5c0a7503bbcc1e8dce6146a08c7866ba2e76d203063c16e6c6f574da853d93"
+  },
+  {
+    "path": "arte/bruto/cid-fach2.jpg",
+    "bytes": 299126,
+    "sha256": "5596b20e260b9bb2c019a7079b2509f306e2c36b2cb4d18519c84b026d0c9e54"
+  },
+  {
+    "path": "arte/bruto/cid-marcos.jpg",
+    "bytes": 211967,
+    "sha256": "aaa79a4aa8ff1a445213e1f5f8f9a64d6dbaa9a438011b9f0e2471dbfa8c346d"
+  },
+  {
+    "path": "arte/bruto/cid-nat.jpg",
+    "bytes": 196520,
+    "sha256": "00333d3a4bc3fda39a6c375a92433ddb5ebdcd7c0542a6ec57a4205c9b589851"
+  },
+  {
+    "path": "arte/bruto/cid-props.jpg",
+    "bytes": 169173,
+    "sha256": "2bc2c792f56d776eb5fae7fac4d2645fa018e92237fc0951f6733b3d88b3ed97"
+  },
+  {
+    "path": "arte/bruto/cid-props2.jpg",
+    "bytes": 196152,
+    "sha256": "e89ab60a1eb456048ebdeb6732038b9d54026762420125c7d488669c1f693393"
+  },
+  {
+    "path": "arte/bruto/cid-veic.jpg",
+    "bytes": 238200,
+    "sha256": "a2b87e1a254df996d16dcf283be0c44024a892ba87c1a1079c8d267257c54293"
+  },
+  {
+    "path": "arte/bruto/doc-fach.jpg",
+    "bytes": 292152,
+    "sha256": "4b554c474e2fd8e20472450123fef8fa1a81e1ffdb37ee41bddada2fe267db5e"
+  },
+  {
+    "path": "arte/bruto/doc-fach2.jpg",
+    "bytes": 341347,
+    "sha256": "ff1d777c497ac818a94d1fb5fb026181afa9b1f56266c55a6191d68a1443e101"
+  },
+  {
+    "path": "arte/bruto/doc-marcos.jpg",
+    "bytes": 215038,
+    "sha256": "da2922cf68f93a1ce396b6fdd2724ffbf2d8036859c1ff9bd0a2bfedee2980e2"
+  },
+  {
+    "path": "arte/bruto/doc-med.jpg",
+    "bytes": 220109,
+    "sha256": "1cd29ad25b0c0f5a9eb819403de848d0d4f7d08716332659c7ea9f0758261185"
+  },
+  {
+    "path": "arte/bruto/doc-props.jpg",
+    "bytes": 200618,
+    "sha256": "ed859ef814ca7c070c0aa4c514d72b0aa04010eebd59b5bbef05b9af4f2e6c84"
+  },
+  {
+    "path": "arte/bruto/doc-props2.jpg",
+    "bytes": 198812,
+    "sha256": "d801ca33ba6581cb6569b898377a56468d0cc254d0087d655d46777fd6a78bb5"
+  },
+  {
+    "path": "arte/bruto/gigantes.jpg",
+    "bytes": 147659,
+    "sha256": "fb6bb3d42cf161b3ea349eb136037cda36ab7bf8683c3501fc3a0c9867751519"
+  },
+  {
+    "path": "arte/bruto/icones.jpg",
+    "bytes": 187560,
+    "sha256": "2e772a35fb86de284fa6eb6a231cc7cd630de6c63b830e97fb55a7989f8cc6c8"
+  },
+  {
+    "path": "arte/bruto/pessoas.jpg",
+    "bytes": 224959,
+    "sha256": "550f68724d18191be4a0154c9c6d20292d50f92c5ac40746885e018c95beafc1"
+  },
+  {
+    "path": "arte/bruto/pra-fach.jpg",
+    "bytes": 297819,
+    "sha256": "39da8749e76e4996c08b5bd9265b679aeb79548f55f55f62075f3df73f01a785"
+  },
+  {
+    "path": "arte/bruto/pra-fach2.jpg",
+    "bytes": 284825,
+    "sha256": "24d534b50c66e0d341d09991f4f5cb63426a012996316e8f121c210eadcf973f"
+  },
+  {
+    "path": "arte/bruto/pra-marcos.jpg",
+    "bytes": 235041,
+    "sha256": "7253d34808bc7ef2a34ccd4bce4cfb181ec3213d8381441cb672a6e477649172"
+  },
+  {
+    "path": "arte/bruto/pra-med.jpg",
+    "bytes": 204893,
+    "sha256": "b60d1cb39a49e6c18722f54cc8efd82804a0a02e7c73587c4bacc8d2f3ef464d"
+  },
+  {
+    "path": "arte/bruto/pra-props.jpg",
+    "bytes": 185246,
+    "sha256": "a6157ad81d4c83acd0efbb01ce6953f2d7a49127163e91dd8f30c41a88010635"
+  },
+  {
+    "path": "arte/bruto/pra-props2.jpg",
+    "bytes": 195167,
+    "sha256": "609d0d775c4ed838b37e2a8756d9dcec1857bd84f82f156f9dd2bb7e6adf31ee"
+  },
+  {
+    "path": "arte/bruto/skins-1.jpg",
+    "bytes": 339014,
+    "sha256": "b5a2862caa3626c82c1a031714b850ee8b2051dfff8f6613684fc487a2e3d5af"
+  },
+  {
+    "path": "arte/bruto/skins-2.jpg",
+    "bytes": 372233,
+    "sha256": "d9961490cfbdd3811976742e711a5e0bc869c93be3eb2a3fc18e9f5be172ac31"
+  },
+  {
+    "path": "arte/bruto/telhados.jpg",
+    "bytes": 278700,
+    "sha256": "753212946bce27cccc6bbb3b2bf84edd0850fe139f941f982432a0b9ab6b573b"
+  },
+  {
+    "path": "arte/bruto/texturas.jpg",
+    "bytes": 239760,
+    "sha256": "e51deda86e45c095efe33f2d41caacbb6e10166ff6dfbb651d15644b3ae17fb6"
+  },
+  {
+    "path": "arte/bruto/thumb-a.jpg",
+    "bytes": 268205,
+    "sha256": "be9145032003ac2c2e89a627c9b413650bd8053bc3db8435bd42aec49976794c"
+  },
+  {
+    "path": "arte/bruto/thumb-b.jpg",
+    "bytes": 271021,
+    "sha256": "615d98323f34f5ff948ee1bdb38c226a21351623fcc95cd5ddf34d48cbe88711"
+  },
+  {
+    "path": "arte/bruto/thumb-c.jpg",
+    "bytes": 319495,
+    "sha256": "ba5faf52146de8f5944af3d6d7c871370a9ddd926e8d9d3b02687757e3e3a6a1"
+  },
+  {
+    "path": "arte/bruto/vida-banhista.jpg",
+    "bytes": 233272,
+    "sha256": "772acf61c2e8fef35d6a48f7147f79c34cc3b019b1862e92a584f3d800f54517"
+  },
+  {
+    "path": "arte/bruto/vida-biscoito.jpg",
+    "bytes": 211144,
+    "sha256": "a7f04ee1854bc8d6943a64b0239ca2b4c9bab186816cd20e076b3a995764a686"
+  },
+  {
+    "path": "arte/bruto/vida-chef.jpg",
+    "bytes": 223576,
+    "sha256": "5a728bf4cda8bb9eab7328d406c6402b2e26a0bfdf8a532c45e75c03048cc320"
+  },
+  {
+    "path": "arte/bruto/vida-homem.jpg",
+    "bytes": 220492,
+    "sha256": "b327228ba0a74f289f55d7f6af8507999e5e7ac11c197fb155ba1aeb3268156e"
+  },
+  {
+    "path": "arte/bruto/vida-menina.jpg",
+    "bytes": 224948,
+    "sha256": "c6df973b3acbdc6947cb047962bb7cfb93002902c553f17a773a115c83b98e4c"
+  },
+  {
+    "path": "arte/bruto/vida-menino.jpg",
+    "bytes": 227008,
+    "sha256": "4886ed1726a52775328becd4f4a131f35306d7ca2eea2142f0010f52530637c5"
+  },
+  {
+    "path": "arte/bruto/vida-mulher-b.jpg",
+    "bytes": 227996,
+    "sha256": "e2371eff1ea7a97d9f24ef0e50a11ee0f2c051c1f09de9a619d51e4b9beed0e4"
+  },
+  {
+    "path": "arte/bruto/vida-mulher.jpg",
+    "bytes": 234836,
+    "sha256": "e8c93f55494050ca47f4f85025351ea4ff2973c9a91a0a6b5f15c56d5c578258"
+  },
+  {
+    "path": "arte/bruto/vida-turista.jpg",
+    "bytes": 241876,
+    "sha256": "c572a64c88939afb9d72bb6f94b54b618c47ab775d44348856aa3829d2c54577"
+  },
+  {
+    "path": "arte/bruto/vida-ursinho.jpg",
+    "bytes": 198955,
+    "sha256": "61f9bd8416e7725686db6a3d8c919991aaa1440570b2a10e3d8e0b043af101ac"
+  },
+  {
+    "path": "arte/bruto/vida-vovo.jpg",
+    "bytes": 224118,
+    "sha256": "53c86db668ed04f7b6388dfa94a21a0e514f52b31b0de678ca8185d46bf50508"
+  },
+  {
+    "path": "arte/capas.json",
+    "bytes": 265,
+    "sha256": "e74c33b727546f6f67d7fb51ed590fffa4b2f68bd01e6ff8ef47b2b491a1da1b"
+  },
+  {
+    "path": "arte/escolhida/.gitkeep",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "arte/escolhida/capa-16x9.jpg",
+    "bytes": 306176,
+    "sha256": "6e9cae345006a32feaa2e68fa88231caf5f2324ff1036badf0da7ccb57aaf3b2"
+  },
+  {
+    "path": "arte/escolhida/capa-9x16.jpg",
+    "bytes": 223437,
+    "sha256": "2ef13cd5f131cad7471990c0694cf2e87893ea9cd04557f93c7922d64c6faa55"
+  },
+  {
+    "path": "arte/escolhida/chave.jpg",
+    "bytes": 286147,
+    "sha256": "73e5da65b60b4459d238e014d09d04eed9a261a2bbe6c8e2b4b1bf1186b7e723"
+  },
+  {
+    "path": "arte/escolhida/ref-1x1.jpg",
+    "bytes": 96012,
+    "sha256": "104b6e1a634b67a8613f1664be7972ed8260016f4ee0296c64ae9a55d5534d80"
+  },
+  {
+    "path": "arte/escolhida/ref-9x16.jpg",
+    "bytes": 49930,
+    "sha256": "f5791990484900c9f566b924a6b8f455de4a1cfaee56a3d092122d0022907c1f"
+  },
+  {
+    "path": "arte/escolhida/thumb-alternativa.jpg",
+    "bytes": 271021,
+    "sha256": "615d98323f34f5ff948ee1bdb38c226a21351623fcc95cd5ddf34d48cbe88711"
+  },
+  {
+    "path": "arte/escolhida/thumb.jpg",
+    "bytes": 319495,
+    "sha256": "ba5faf52146de8f5944af3d6d7c871370a9ddd926e8d9d3b02687757e3e3a6a1"
+  },
+  {
+    "path": "arte/pedidos/01-chave.json",
+    "bytes": 2932,
+    "sha256": "4a5a3ad2a2295d10ce877dfd055227dd22260ddc1f3164567e870c3b769a2174"
+  },
+  {
+    "path": "arte/pedidos/02-jogo.json",
+    "bytes": 24082,
+    "sha256": "9cb0bc5173d2f002a092054a92975003e38bbbd2f751e2455a340000f88d5b72"
+  },
+  {
+    "path": "arte/pedidos/03-vitrine.json",
+    "bytes": 4095,
+    "sha256": "e7ae29d2db2ed5a55ce0266d9caa3ff96bd8163920bbed1a9e8f9e4d9e884c7c"
+  },
+  {
+    "path": "arte/pedidos/03-vitrine.mjs",
+    "bytes": 2779,
+    "sha256": "5c03181c65b19b40c754c96f6d04fe69cf961f199fac6306a7e396ec5bb21073"
+  },
+  {
+    "path": "arte/pedidos/04-capa9x16.json",
+    "bytes": 1050,
+    "sha256": "9f0cc9e0cd14973207e9065f3d958be6cba5f7ae0a38bfb1027d50411ec7ba0b"
+  },
+  {
+    "path": "arte/pedidos/05-capa16x9.json",
+    "bytes": 1185,
+    "sha256": "850f9c63f93ed84d67ca957b14c402b3576faccd08b657e235593ce185177e4c"
+  },
+  {
+    "path": "arte/pedidos/06-vida.json",
+    "bytes": 32354,
+    "sha256": "59268114d45eb91757c59aff1e6711056f38f83cd58713a6f9f3d029301396b2"
+  },
+  {
+    "path": "arte/pedidos/07-mulher.json",
+    "bytes": 1952,
+    "sha256": "2871ec1b227d87255037ef5d983566da6b66c66326ed33f392797a8bbc0f9307"
+  },
+  {
+    "path": "arte/pedidos/08-vitrine-v2.json",
+    "bytes": 3978,
+    "sha256": "f62890f611ad5d3f9cad1e9a99378e3bffbc807a8279baa141c6e494da25c05f"
+  },
+  {
+    "path": "arte/pedidos/08-vitrine-v2.mjs",
+    "bytes": 3054,
+    "sha256": "bfc2df81327f53a248958faae70720d4e3decf260694023c1b8fad42b4b07179"
+  },
+  {
+    "path": "arte/pedidos/gerar-lote2.mjs",
+    "bytes": 9947,
+    "sha256": "52f707f7950cddbb199e50ee5dcf4a80d7bb268e265d1663fa3d901acc05af26"
+  },
+  {
+    "path": "arte/pedidos/gerar-lote3.mjs",
+    "bytes": 10515,
+    "sha256": "7942740226c187cfcb8e0a4dba78c5e65a902d98464cbf51bd2c314ccafa43be"
+  },
+  {
+    "path": "arte/prints.json",
+    "bytes": 894,
+    "sha256": "37a851ff84ace5a6827029b334e9d8cfb86509d174ed8c9423ddf708fcf32630"
+  },
+  {
+    "path": "arte/refs/biscoito.jpg",
+    "bytes": 10652,
+    "sha256": "8e75b8743c7fd19c8588b43e48b9b0891c6f1d6a6b7e4f71fd807ad112a015c8"
+  },
+  {
+    "path": "arte/refs/pessoa-01.jpg",
+    "bytes": 9445,
+    "sha256": "9f532b61aae570aa476572b9e24572dd3c6c92fb74c2ee7a37193b9f625d9161"
+  },
+  {
+    "path": "arte/refs/pessoa-02.jpg",
+    "bytes": 9773,
+    "sha256": "48beffccdaa375ca3b62b53b77423fea1df59f4c95c6344923f01cb81a2ea911"
+  },
+  {
+    "path": "arte/refs/pessoa-03.jpg",
+    "bytes": 8894,
+    "sha256": "35bf8f797d915a0628567c3429f27fb57bdbe62391751d3441c36f34f33d6b37"
+  },
+  {
+    "path": "arte/refs/pessoa-04.jpg",
+    "bytes": 10011,
+    "sha256": "8db3305c50bd879086ab861a8f9c1d12cfd60ffa9362eb94ae0957cbc7b58150"
+  },
+  {
+    "path": "arte/refs/pessoa-05.jpg",
+    "bytes": 9769,
+    "sha256": "590a043673ed3cdfe7732f3594eda9acccde802d2595574f4022ae1bf049813a"
+  },
+  {
+    "path": "arte/refs/pessoa-06.jpg",
+    "bytes": 9406,
+    "sha256": "7aa153e0954d188a93f0c06f35100caea5b0445b483f913a3b6b25c56b304a6c"
+  },
+  {
+    "path": "arte/refs/pessoa-07.jpg",
+    "bytes": 10588,
+    "sha256": "3ed39c33358a6124099e8ae2921cc2e468ba29b6309e320928f28d57b004563b"
+  },
+  {
+    "path": "arte/refs/pessoa-08.jpg",
+    "bytes": 9196,
+    "sha256": "3d4d239f7ee59c493a82f13665f99921284bd92570727fa660570ccd2c94149b"
+  },
+  {
+    "path": "arte/refs/pessoa-09.jpg",
+    "bytes": 11574,
+    "sha256": "0610a978798b1e7c7e41d61504e79e78e1289542efe0293f4ceb24964133714b"
+  },
+  {
+    "path": "arte/refs/ursinho.jpg",
+    "bytes": 8783,
+    "sha256": "c59de96629cf73d80ecf2497be9eac97c3e8cf24675a743ab06b2b55cdc96188"
+  },
+  {
+    "path": "docs/GDD.md",
+    "bytes": 20227,
+    "sha256": "efe093981367eae307d1781c23bcca45db6075558c79c76916ef84923c4e824e"
+  },
+  {
+    "path": "docs/autoria.md",
+    "bytes": 75365,
+    "sha256": "dff2f8195a9fc70318db5383b132fe46106b5b2c2c0ef30ef94bfb8950fde837"
+  },
+  {
+    "path": "index.html",
+    "bytes": 3665,
+    "sha256": "00b8415ad981a534ab9595f21b3106084a9539e6e735c2ceb05d815c99258591"
+  },
+  {
+    "path": "package.json",
+    "bytes": 785,
+    "sha256": "9da78b2016f176d23fd3091a245f2733e006b60b8dbe82bb24ab4faedae17d21"
+  },
+  {
+    "path": "roteiro-modelo.mjs",
+    "bytes": 4001,
+    "sha256": "178c6516a8076d511fa1b9d5d67249205f14070c49867fe12f21743086b1d6fd"
+  },
+  {
+    "path": "src/arte/carga.webp",
+    "bytes": 23962,
+    "sha256": "4052e0fd9f4a27f23f2260baa09f63bc8c5595cf4d9b8c45a6f1bf517bc337b5"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-01.webp",
+    "bytes": 6454,
+    "sha256": "559bfe082ca0e510ded950c529f6794e26fb79df61f0f9e3b04eab7a9441980e"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-02.webp",
+    "bytes": 5740,
+    "sha256": "00dd65d791d082611e2629a9dfa3961cc8b8d3d71992c01fcaee3273a0328d95"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-03.webp",
+    "bytes": 6028,
+    "sha256": "8ba2bd3863a1d7f7773a80b0c2602716c7b1bc863bb89915c65db3ff7a9971f1"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-04.webp",
+    "bytes": 7326,
+    "sha256": "0fa214c9e7ad553c055b6f2e8ff917140f953245e2df06f46195c9b5f0412c37"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-05.webp",
+    "bytes": 8458,
+    "sha256": "bf606c7d23fa6e4b5af9d7d21d2fef123e069582a5a7d58cb20103fd833faed0"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-06.webp",
+    "bytes": 7208,
+    "sha256": "8db7e99f2167e3e89128e528dc544c93701da9f7a5928d8ad78ee3c571919375"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-07.webp",
+    "bytes": 9850,
+    "sha256": "ad3012076a8d60f0c81471ce1dde31e9085d6dd9a35f29ea9426e4c6cc9204d4"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-08.webp",
+    "bytes": 10630,
+    "sha256": "5aeb5a9fced33529d7a025b58bb61052d253ae2c50d03dbd3cc9c96ec9679e8f"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach-09.webp",
+    "bytes": 12068,
+    "sha256": "53d13a721aa66a0353a406d23657e6095c5af7e9534efd68d10230ecb66d075d"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-01.webp",
+    "bytes": 13048,
+    "sha256": "cb38fb20993c8e5b7b6f8dade0c4acf74faaa9918bd21201a48b5fc11a18982f"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-02.webp",
+    "bytes": 9776,
+    "sha256": "b182eb51d7796f9fe5656a111e005710ad74b0fc863f0f2f06bb62ce5c4060a6"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-03.webp",
+    "bytes": 10152,
+    "sha256": "998bd8969caa2c8bc186dfe12773c4d3df09cac8964eab97adf354f1eb41fa2d"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-04.webp",
+    "bytes": 9404,
+    "sha256": "88651f4b78e072f38e875b421944fe56f4be347174b394d7de1d6c5d4ad49359"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-05.webp",
+    "bytes": 14494,
+    "sha256": "e01c5c5180adbbd742c91ae73c313971c9463197aa63528a0f8720f2f85b462b"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-06.webp",
+    "bytes": 9488,
+    "sha256": "4ab05cc461cad39bb4c9f6e3efa4ed6b8fa82240fbe8f7853639381048f3080e"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-07.webp",
+    "bytes": 17250,
+    "sha256": "1fcc7312ae0bbc7ced3e81539f42bb5d1ef91d363de30bf61d27232c70d7824e"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-08.webp",
+    "bytes": 14700,
+    "sha256": "8f98f16e4865e4f9b38cca4143e0c5365a24cd10215a22b81356661277916afd"
+  },
+  {
+    "path": "src/arte/fachadas/cid-fach2-09.webp",
+    "bytes": 14102,
+    "sha256": "4af4d597693e7cb34afc41228e5301956cf7eb56b2c303f1f0cbb41f104a22b4"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-01.webp",
+    "bytes": 9036,
+    "sha256": "a9f42736f7fd62f4a262c7e5982ed4eca994d5c8546312691a7314a1e1b01a2c"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-02.webp",
+    "bytes": 6472,
+    "sha256": "e27106fbce5aa110698aa0fc85e8b15c99fae6f85ee782e66ba1da72f7665139"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-03.webp",
+    "bytes": 8242,
+    "sha256": "f3dffc29caa768d2dcaf15435391a185b3bb6807679ceae1d7d94bcdebd57207"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-04.webp",
+    "bytes": 10974,
+    "sha256": "c6edcb5581fe3999e2830a86598bbc90f7be94c6b0a6ae30e2ee2ea775565c94"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-05.webp",
+    "bytes": 9498,
+    "sha256": "af6eb3f7c8b503e1e5080d9669e2e86c6e357a745a93bb9c6de57a989474da24"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-06.webp",
+    "bytes": 14434,
+    "sha256": "4b5fa496e34de7d76d747604cc55d296a3bce7d4291c3cd0d17f0f08e20442da"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach-08.webp",
+    "bytes": 12934,
+    "sha256": "f0bcb56c78b2002ecd6189f9ceffadebdb4a20ef22464585ab62f408f185dde5"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-01.webp",
+    "bytes": 13458,
+    "sha256": "df64ca0f1a49d62b6b9a84592cdec0197d55f82309e6dd7eadca4344ab392173"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-02.webp",
+    "bytes": 11776,
+    "sha256": "2b3186e904472aad343d196c91dad1a059fb0c05ccc4104ef20f39c8fa02eaac"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-03.webp",
+    "bytes": 6590,
+    "sha256": "99409bfe20537d10a261c4bd189c5024c981fd9723acc92f6e32d99667d34e56"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-04.webp",
+    "bytes": 11288,
+    "sha256": "eefc77903d9f34beae4618123d98a0a21347dc7d95dcafbe694b2b13239db6d0"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-05.webp",
+    "bytes": 12656,
+    "sha256": "00e8e083dbc6ee84cb9396480cdf1ed7d1dcc247f947be79f9223dca0839f494"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-06.webp",
+    "bytes": 10894,
+    "sha256": "5c03631200baa8696f7624c6235e8e04be0f19a61e2dda9d1cfdb540a7faae1d"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-07.webp",
+    "bytes": 16362,
+    "sha256": "9ed014833fc782e0458eb122d15ecba3e4df064e55263d7df3a09a8e7b2babfc"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-08.webp",
+    "bytes": 14902,
+    "sha256": "904d24fbf43c37ff85761eb7d7e4da43911df00b18d0a79522871ada61a7b71e"
+  },
+  {
+    "path": "src/arte/fachadas/doc-fach2-09.webp",
+    "bytes": 13518,
+    "sha256": "7db22a73c17282f9cd096b26c8188813a0cecc43a55b7b6bcf07c826d4fbd6d2"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-01.webp",
+    "bytes": 6162,
+    "sha256": "2a368a1f5c0b2a7af93c9ece9640d65dc1aa7e6cad1c9abe38ab8be2bea0c2c5"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-02.webp",
+    "bytes": 5786,
+    "sha256": "ab645cd6a0d192a18a2a06e39146a3ef4aeba519e827323750e811375600435f"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-03.webp",
+    "bytes": 6122,
+    "sha256": "bfa7b1e61c091d8e57526aaef62c120f3d4c68be14138ffee2285fc859f66008"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-04.webp",
+    "bytes": 12220,
+    "sha256": "bb5a4e149c9374e59bd5546f2f02ef0effa7394686212c5773330eeaa0c0b8ca"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-05.webp",
+    "bytes": 12296,
+    "sha256": "a24ccc474df9ae2642269845136b7716490699fcdd5ae00819fe9228f5c90162"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-06.webp",
+    "bytes": 11500,
+    "sha256": "0a4a52ff019b2f2d9db82438137fad7617aade280414c92fc15db4ed8db1af2a"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-07.webp",
+    "bytes": 17738,
+    "sha256": "375ea4d71344fd13d7bbd685b4072dec586773ae8d4f4327c11b92487a45aa4c"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-08.webp",
+    "bytes": 18650,
+    "sha256": "57629d9ea9edd9b2edb7231fb48c6ca8aaab2ab6af7dca2bb8565f858f890e39"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach-09.webp",
+    "bytes": 18224,
+    "sha256": "2b23fceba52946f61820146137582455d1e56ef550e056e2f3057e09c1ffd4dd"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-01.webp",
+    "bytes": 5302,
+    "sha256": "6b5a5e3375d54df861a8a68a765c10f0c58c360d6c179a86dbd837a0e3e5387b"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-02.webp",
+    "bytes": 5150,
+    "sha256": "a578a676a58b26f54a54a02e62c8702ae5037e0af9cdf92a5b78c6bc6da7dd84"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-03.webp",
+    "bytes": 6158,
+    "sha256": "54d2239d5ad963c72815942ad193a34040dcca50b845c667c9366e446f0bf3f4"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-04.webp",
+    "bytes": 13158,
+    "sha256": "9e3fd146242deb1875fa456f40145e8dd002bd5cba059ed5870529ce7b50a9c7"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-05.webp",
+    "bytes": 12550,
+    "sha256": "e0a2267cd8023dbcd3b3d6f031dcfcfb2545a1c346ad052005aae0df0261dc32"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-06.webp",
+    "bytes": 7672,
+    "sha256": "41f282e50ff5830a928694249d0fbccb584667a44818957c68a721dbb9b16157"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-07.webp",
+    "bytes": 14030,
+    "sha256": "8e2fe84c0058a5f1b97df4e2ef041d8c03be0f744200def22e2759206d44f852"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-08.webp",
+    "bytes": 16940,
+    "sha256": "703ea31946e253ad39c1a5049f00e7243e87dcbb73de5436278165f4e907f24e"
+  },
+  {
+    "path": "src/arte/fachadas/pra-fach2-09.webp",
+    "bytes": 17648,
+    "sha256": "97a780190cc81cb257f06ea054e6a25e15bdc311dd04efa0e6ba1ba53e7915c6"
+  },
+  {
+    "path": "src/arte/icones/alvo.webp",
+    "bytes": 5648,
+    "sha256": "4d8169d23d0cc8b92842bdac5fe5356c3067e111a3fac02f8a3077ccc351759a"
+  },
+  {
+    "path": "src/arte/icones/cadeado.webp",
+    "bytes": 3764,
+    "sha256": "5cb1ee83bc67e2a0c2ada097600fd274e9b56a24eedcab537d57e6e9a9cbd5d3"
+  },
+  {
+    "path": "src/arte/icones/coroa.webp",
+    "bytes": 4860,
+    "sha256": "d07bb4f31f4219599f5ca3eeb0aa7d46fc7647dfa79f3e564aa7c5b2482b141d"
+  },
+  {
+    "path": "src/arte/icones/estrela.webp",
+    "bytes": 3702,
+    "sha256": "aa813bb1305a950500c5334e09d3653bcbd7c4d4e7ae6f1a3ab3173736e3491f"
+  },
+  {
+    "path": "src/arte/icones/luva.webp",
+    "bytes": 4226,
+    "sha256": "c9a8e01afbc58c7ad3bc6aebe8ab21d0ba50d831fa8fb80695a9f5e6738d3481"
+  },
+  {
+    "path": "src/arte/icones/medalha.webp",
+    "bytes": 7186,
+    "sha256": "5f944d7de02824877f491679d0c0a98da1782749d5b675bf716edec247bd6758"
+  },
+  {
+    "path": "src/arte/icones/presente.webp",
+    "bytes": 4880,
+    "sha256": "722a2ad063ccc7a93fa72158ca1ad8efa8b20693725656ffadd72a6279def09f"
+  },
+  {
+    "path": "src/arte/icones/relogio.webp",
+    "bytes": 5484,
+    "sha256": "c4184b7c421444b208affe059718fe0673f9f9ab3e864b7c06e01be18df765bb"
+  },
+  {
+    "path": "src/arte/icones/trofeu.webp",
+    "bytes": 4814,
+    "sha256": "62313d2f2de1accd949b1fec96348d992f9ed302b45ab58cc7431dff8ff2f129"
+  },
+  {
+    "path": "src/arte/skins/skin-01.webp",
+    "bytes": 1508,
+    "sha256": "ee6828de054df68bac0e49f3568863581bcfadf6524c6b82a1aa3900e15df0a7"
+  },
+  {
+    "path": "src/arte/skins/skin-02.webp",
+    "bytes": 1534,
+    "sha256": "1fcc73f83ba89155eb75f5abb03b5221f5b1057efd9587348e88bd4a38b6a7e7"
+  },
+  {
+    "path": "src/arte/skins/skin-03.webp",
+    "bytes": 1724,
+    "sha256": "aa6a6f2ba1b4d1447c830639bf53d0161b869f2519661f6cdb62a2271801bafe"
+  },
+  {
+    "path": "src/arte/skins/skin-04.webp",
+    "bytes": 1454,
+    "sha256": "b3ab8eaf55683b166353e7ca96469ea256046e0ac4b8160ff7bab9e851996395"
+  },
+  {
+    "path": "src/arte/skins/skin-05.webp",
+    "bytes": 1716,
+    "sha256": "12d459f1bf77b8397b5fd481c863bcc1fac92d537c8efd055b55dd6c3f6bcda4"
+  },
+  {
+    "path": "src/arte/skins/skin-06.webp",
+    "bytes": 1176,
+    "sha256": "16022bb65d97c61a77c0a5147a07f706fb9d92d89e9b2192d742880378a55ebd"
+  },
+  {
+    "path": "src/arte/skins/skin-07.webp",
+    "bytes": 1796,
+    "sha256": "3c13c9fba41d2322e7e913c5ec3cc1710453f8ae066c9009444d67eb997a467f"
+  },
+  {
+    "path": "src/arte/skins/skin-08.webp",
+    "bytes": 2140,
+    "sha256": "3ce0937bf76c6edd1be451dd1959cf560c93f0a26ea79173ef35f35e999497bb"
+  },
+  {
+    "path": "src/arte/skins/skin-09.webp",
+    "bytes": 1698,
+    "sha256": "5554bcb168f6680c9850448cd6cd977ba9469c474afb715d0abc8e7d33fc5fe0"
+  },
+  {
+    "path": "src/arte/skins/skin-10.webp",
+    "bytes": 3358,
+    "sha256": "4d6a4e1fe52d65ba722fbcdc7cb4dcc5d52452124e99dde23dfe4a035c3cf0a9"
+  },
+  {
+    "path": "src/arte/skins/skin-11.webp",
+    "bytes": 4876,
+    "sha256": "175566e79860af9300cd2fd18b356886bf31178347633e5c9bd7e928b4dfef03"
+  },
+  {
+    "path": "src/arte/skins/skin-12.webp",
+    "bytes": 3382,
+    "sha256": "9eb7e3d02fd6486892bbc09192c1f5075e6c7e7570a96f309fa44d9e1a507f55"
+  },
+  {
+    "path": "src/arte/skins/skin-13.webp",
+    "bytes": 3076,
+    "sha256": "b2d8a272d141eb5201cc58a5a52402f61bdd7a053af22fb46006b8dd0ed4f03d"
+  },
+  {
+    "path": "src/arte/skins/skin-14.webp",
+    "bytes": 4512,
+    "sha256": "1cf2404bb92817c1f58c0dd200be35189f15eb34db6cca881a08e6033b3a05ac"
+  },
+  {
+    "path": "src/arte/skins/skin-15.webp",
+    "bytes": 1802,
+    "sha256": "c3f21d9ede8fb5767d61e41ac59d26b782086e04f8e6edf4584f3213c745e153"
+  },
+  {
+    "path": "src/arte/skins/skin-16.webp",
+    "bytes": 3282,
+    "sha256": "1d7d81a30c5caf57108f54324281bc7f238de53f0a640d341d7675bf0d1462a2"
+  },
+  {
+    "path": "src/arte/skins/skin-17.webp",
+    "bytes": 3548,
+    "sha256": "ce0174e8d25d5f8736ebf6ffef6eff14977a4691c0d2c4951c24cfa7545f9d0e"
+  },
+  {
+    "path": "src/arte/skins/skin-18.webp",
+    "bytes": 2794,
+    "sha256": "a5b5e6664880b141eb63b071761dc75ea2b3152035fa410149f437a00ac796e7"
+  },
+  {
+    "path": "src/arte/sprites/cid-marcos-01.webp",
+    "bytes": 24446,
+    "sha256": "505ad8ede3fa026f44249e58ef130d378f9d2cc34fb76d21b415b780b461702f"
+  },
+  {
+    "path": "src/arte/sprites/cid-marcos-02.webp",
+    "bytes": 41384,
+    "sha256": "60cfcfa15ba8fd7a7abac4c8fa7427475bde8b2a2d9d1b7a60f900b0143e8278"
+  },
+  {
+    "path": "src/arte/sprites/cid-marcos-03.webp",
+    "bytes": 35840,
+    "sha256": "c5419b1d1aa95e5453565c9ad2c3631d0fe22792c7ac346f4c0ef312f4128ff7"
+  },
+  {
+    "path": "src/arte/sprites/cid-marcos-04.webp",
+    "bytes": 22122,
+    "sha256": "0bc6c8c45154e7e8de256c005448042951d43b7364c3776ddaf1fcc10bd57ab5"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-01.webp",
+    "bytes": 9774,
+    "sha256": "b6635389400d3d96d97060687a97640fcb6a725426b866daa267fc270ae8dd05"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-02.webp",
+    "bytes": 12060,
+    "sha256": "cbee936cfebcff524b7c44bfebb7b40015430b69bbc445db768247a24fc60b19"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-03.webp",
+    "bytes": 15224,
+    "sha256": "31943f835f93dd7f131e8c87eee9eff728f09065a9e7f64b3893c0e240c57a8a"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-04.webp",
+    "bytes": 12110,
+    "sha256": "71407e4f8a0342d7891920c1fd728a906ea9b3efb8a810f5c834c0a7daae657c"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-05.webp",
+    "bytes": 9280,
+    "sha256": "bf0bca0fbf5261eb81ed99996d3f94bb35655cb7c0f305e8a655bf57faf9c68f"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-06.webp",
+    "bytes": 14166,
+    "sha256": "2ed7d5b0757196d97a4b9af48a087f58a6dd9460c975fa463d356144270a93f0"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-07.webp",
+    "bytes": 11144,
+    "sha256": "9bf49fc3fc8fa7222c99911f0cd6892de22c95d9abbe8f53e9299577859a35e1"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-08.webp",
+    "bytes": 10116,
+    "sha256": "b0c7808bc58649310836e17403bd1a491dff24fb709724fe8c1bf7e5218b8db2"
+  },
+  {
+    "path": "src/arte/sprites/cid-nat-09.webp",
+    "bytes": 15838,
+    "sha256": "2675bbf8ad43c9b32addf8ae04e4e06a34ea3b08f98f9cb6816ae6234c8b124d"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-01.webp",
+    "bytes": 7514,
+    "sha256": "780bed01d662d431eb27b9f4b7fc02fc70c32633d75d3ad1e1f5e04360d65474"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-02.webp",
+    "bytes": 11214,
+    "sha256": "02bc9e1344faa12d9428dcec700a1b87acbccb65d95292216cf2c90c5807dcd8"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-03.webp",
+    "bytes": 7488,
+    "sha256": "8f7be2d5fe4284cb260afae5598e9fb8a1d401bdb6a43228fc8080dbed35bf82"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-04.webp",
+    "bytes": 8390,
+    "sha256": "a8736247cc4c3a6bb496b85e4200bfa13cb967ffa3319cd64bd4ef9e7ef190c4"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-05.webp",
+    "bytes": 6102,
+    "sha256": "5fba60629f89e069394b878b9983884937cf470672b39bbda4ba482ec2bd51fa"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-06.webp",
+    "bytes": 11084,
+    "sha256": "e10ba9c458c54b79811d6eca60242fa728fa37f3d339fc0709286889b3574304"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-07.webp",
+    "bytes": 14052,
+    "sha256": "e7be9fa420694030465edc48dcef9c56c26d546611262b1a0f0066fda776f070"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-08.webp",
+    "bytes": 6770,
+    "sha256": "cab76e0e259c0ac762519a0057e13c947c9764f8637fdcf4a81607c8b22eac51"
+  },
+  {
+    "path": "src/arte/sprites/cid-props-09.webp",
+    "bytes": 8280,
+    "sha256": "78a7710d26426a04d020f9af8331077460df8241569bd8bfe06d4df07bbc2fff"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-01.webp",
+    "bytes": 14096,
+    "sha256": "8fde191989f9c923de7ff05552fca045ad66380bf374191c4bd67b074cd4f231"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-02.webp",
+    "bytes": 11498,
+    "sha256": "6070f5e542e47c51a2f7ac32fa474ea8fa54cb2807aa6a5df6d344f3389999f4"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-03.webp",
+    "bytes": 9692,
+    "sha256": "022f0f6ef9937d18bb39b7c8888632ff3b5c347f543a77e5ac0030484b277760"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-04.webp",
+    "bytes": 11210,
+    "sha256": "b1c4fc79102f39dd6d5ca0c335d1608c461a726a0c0ad9bb841788b0c71c6126"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-05.webp",
+    "bytes": 10226,
+    "sha256": "35b966add8106495d8a34764db12e6408984db981a8206204e413dd5ed873de7"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-06.webp",
+    "bytes": 8194,
+    "sha256": "7ffb2f3720f56b49c01281e2e1c7d5792f4cfc527f5b72464fc867d44de593df"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-07.webp",
+    "bytes": 8640,
+    "sha256": "7a1799e3b927cc42a03391b425567f093ace194c9e5c94a32939476d0f889d4b"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-08.webp",
+    "bytes": 8854,
+    "sha256": "32c1d5beeab7ab4bea6e029d3e7cd1ac5f44362391487c5e6ec60a7ac9a2e068"
+  },
+  {
+    "path": "src/arte/sprites/cid-props2-09.webp",
+    "bytes": 9118,
+    "sha256": "d8fad830c5c3f31938a205dd273f695af30db9ea04afaaad4c64ea6f01be1e37"
+  },
+  {
+    "path": "src/arte/sprites/doc-fach-07.webp",
+    "bytes": 18614,
+    "sha256": "8332ac9a3a1b858280e0985431ed6c5689c0e4edf13e6a0d9671d035eaf92255"
+  },
+  {
+    "path": "src/arte/sprites/doc-fach-09.webp",
+    "bytes": 16200,
+    "sha256": "0638edbfd6ad227824d3b948ac6bb618754370f3ca7fe55266dbe4517f573aeb"
+  },
+  {
+    "path": "src/arte/sprites/doc-marcos-01.webp",
+    "bytes": 30632,
+    "sha256": "625200191e8aa34ed7ef7792c74fa8de3ab68f0476c410f2951fce22518f5952"
+  },
+  {
+    "path": "src/arte/sprites/doc-marcos-02.webp",
+    "bytes": 39790,
+    "sha256": "7646d487730e7c901709bd5c56061bf1ba1b06b17424e31a590fc16a1aa96860"
+  },
+  {
+    "path": "src/arte/sprites/doc-marcos-03.webp",
+    "bytes": 23722,
+    "sha256": "04886505c524de752f817bde57809c5e5c64c5f899bd2a1b6eca4cf50f87cd93"
+  },
+  {
+    "path": "src/arte/sprites/doc-marcos-04.webp",
+    "bytes": 31780,
+    "sha256": "ea17e152d1803a6f02cfbd76d0b8edebc0b9a55ebbdc720638411b51d6c0c1ef"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-01.webp",
+    "bytes": 13178,
+    "sha256": "75c93a8653028504ec2f3b712442dd5a76aadf869d1a176b65774592dc8a7b0e"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-02.webp",
+    "bytes": 12770,
+    "sha256": "7cdd92525f1a8c29aa7776b374003fe0a1260080677768b3c1d6fa67d6e833ad"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-03.webp",
+    "bytes": 12392,
+    "sha256": "e088e8c4543e6147b9ad3a3ef3a080a6f3fa48d8ed930826d06ff78bebac150c"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-04.webp",
+    "bytes": 11836,
+    "sha256": "1494f6b7c65d8558ec1065b8a8ccd8e53afe30c639a3f0505f6dae20fde0d866"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-05.webp",
+    "bytes": 11732,
+    "sha256": "229a62f0c14300fe2981c69c9985b3e931000300b53414caa35893e309f3b84b"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-06.webp",
+    "bytes": 9720,
+    "sha256": "3d73bac93a25d5240c6cfd124e883e46def4e6d0b58a2e8466c3bc7f05361869"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-07.webp",
+    "bytes": 10938,
+    "sha256": "66854728982a64af922863e5f6e9a31b3173e6af4236947a7e59c90127510090"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-08.webp",
+    "bytes": 12170,
+    "sha256": "65eba0443b889dbcbef6ab6fea6d0cdb679bbd262e5e8867ae15020261350c77"
+  },
+  {
+    "path": "src/arte/sprites/doc-med-09.webp",
+    "bytes": 14448,
+    "sha256": "3134b5f8e279ea02fb9099d33f5804dbdcfcb37ae3abcc1e82e542a60083ccb0"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-01.webp",
+    "bytes": 6832,
+    "sha256": "3e6c734402386119174e65c232f1661830d4aec1120ee735c1c6f69f663a119f"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-02.webp",
+    "bytes": 10320,
+    "sha256": "e5d37430c4fb4dbfd26f6268d36a62d0a50b07414de2f899bc8adb0c3f1ac7f6"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-03.webp",
+    "bytes": 12242,
+    "sha256": "7f47868ec73a5a7336ab441b82938f338a2504fef0f8ab160e89d2c0073bbb3f"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-04.webp",
+    "bytes": 8298,
+    "sha256": "fce8e16c453f27562470f986d3787e9eb55fffce60d70e226d11ebd4e0358627"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-05.webp",
+    "bytes": 9994,
+    "sha256": "02f6e1914023831098c01b97856ad6de99ec577b9b99e8bf80ecf19148ccd9f0"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-06.webp",
+    "bytes": 7172,
+    "sha256": "fc8dcc70ad71161aebd1682a918ef2f35b0e1288fd58ebedb3e884df91772f46"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-07.webp",
+    "bytes": 12442,
+    "sha256": "2157cdc90a2e717f4c0b388dc8abcbbafec99d6437191a6d15856dac49f7b82e"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-08.webp",
+    "bytes": 11080,
+    "sha256": "7c42b2a8d1ac511f6b75ed9ba8dfd39ec6f3ad2693bae22616e35bfd47437941"
+  },
+  {
+    "path": "src/arte/sprites/doc-props-09.webp",
+    "bytes": 9900,
+    "sha256": "4dd232d0353035bd677bc005d4cf30de891505e17078bae090a260958ca59b30"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-01.webp",
+    "bytes": 6872,
+    "sha256": "dcd00a51a6b2d04828bcd7b9ed992fd7f0b56a76c4d5640950521c0897c3b565"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-02.webp",
+    "bytes": 12776,
+    "sha256": "6bc154b7a234282c5bc1591acfc1bfb6dd30338e5c5d96576397f58ac9da8e33"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-03.webp",
+    "bytes": 5186,
+    "sha256": "84aed249d113295e2df454cf267cc93ad212a28ad2b733dd032c4eb6d81b261e"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-04.webp",
+    "bytes": 5898,
+    "sha256": "e47d19f4d3f328e08294cc43e1602c9951e89bd98e54ac0725a4a9d05a7a99db"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-05.webp",
+    "bytes": 7614,
+    "sha256": "04e588a5f01316a775265b5bcd661636ddbfda4bb440b8252ed6446944135f6f"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-06.webp",
+    "bytes": 8320,
+    "sha256": "9e06d77ea409e147311aee4a9ab2fd2e0af27390bc188e982ce51b2c93137968"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-07.webp",
+    "bytes": 10158,
+    "sha256": "b3288da947a392363670a99df5759a02bc2d2a6a44c92438d8c0e26bf063956f"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-08.webp",
+    "bytes": 7674,
+    "sha256": "db343b0b22f9811224ee92f835e90586454f770e8b2971ee9a47e08732d137e5"
+  },
+  {
+    "path": "src/arte/sprites/doc-props2-09.webp",
+    "bytes": 10480,
+    "sha256": "432ca384e76c21bf7ff81122e38831fcf30085a9a4eaf604ec19564ae4d3d8fe"
+  },
+  {
+    "path": "src/arte/sprites/gigantes-01.webp",
+    "bytes": 37898,
+    "sha256": "6b639538d0c22f8385ae436b24355a42c5d5134ab0bf8c20fd629957d56d538a"
+  },
+  {
+    "path": "src/arte/sprites/gigantes-02.webp",
+    "bytes": 26160,
+    "sha256": "a4bd6ee5a2e01f75e8aaebd79d2c85d094c57b4b3b8a2f275a9af37adcff8737"
+  },
+  {
+    "path": "src/arte/sprites/gigantes-03.webp",
+    "bytes": 28578,
+    "sha256": "80170734441fe9996d4ba474aac683c014d98695a4d83ba3730317a4ad1b141a"
+  },
+  {
+    "path": "src/arte/sprites/pra-marcos-01.webp",
+    "bytes": 22884,
+    "sha256": "adfe816327e6fb015efa5e21d8cd7ab03f0af0fb82299c3e8801a4441150899c"
+  },
+  {
+    "path": "src/arte/sprites/pra-marcos-02.webp",
+    "bytes": 26352,
+    "sha256": "808909080f27dab0fb45f6bb3f7182b450f14ca3fd8d57a23bbf6541216ef147"
+  },
+  {
+    "path": "src/arte/sprites/pra-marcos-03.webp",
+    "bytes": 26666,
+    "sha256": "67852c471c4a6c45d1e520b679a55b409d356d950c7d89084318e1d49de315ec"
+  },
+  {
+    "path": "src/arte/sprites/pra-marcos-04.webp",
+    "bytes": 19686,
+    "sha256": "7795b03c120ebac4fe0c567330d5ca855a3c054bbc4a24b1263963f513d3e898"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-01.webp",
+    "bytes": 16822,
+    "sha256": "c08812a75e1f0efaafe84655d9f038a66c585cc2362795402713c97235be322a"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-02.webp",
+    "bytes": 11078,
+    "sha256": "15d16082abbb42f74c87eb3800a4c0a46147aae491d0f808f315a04a858d10e9"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-03.webp",
+    "bytes": 14104,
+    "sha256": "75b2ee0beb3067372aaebf6dc82e9c9a8aa14ced4792fd8a52768258f6bb12dd"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-04.webp",
+    "bytes": 11746,
+    "sha256": "40ae132ce1dfb562c5fe9fa8674ef85ca591e2732e372a8be3ef6a3f93a710f6"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-05.webp",
+    "bytes": 8388,
+    "sha256": "b42ff8951e489e3bbe5bb04f70481bfb467dd130aff7f6bf3c07ff1554080e7f"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-06.webp",
+    "bytes": 8770,
+    "sha256": "ec593a0273dede548c5821e2eb12bc7a9ceeb798b87ff11b673b8b0b29df97c6"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-07.webp",
+    "bytes": 9754,
+    "sha256": "d013030627a11750d13255b3433aa00434a9708e59d7b66462648326bcc8acc8"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-08.webp",
+    "bytes": 10464,
+    "sha256": "ce886dde031a1aa93040c34d444989dbbc6fd74be230f9577321bb7861ec023a"
+  },
+  {
+    "path": "src/arte/sprites/pra-med-09.webp",
+    "bytes": 8048,
+    "sha256": "a2d3400758251c70d04fedc0b3335f5ed33e90fbc7b8e577d76ab8dccf6c35f9"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-01.webp",
+    "bytes": 7000,
+    "sha256": "73469fd29cb437561a226553108e14c0190dd296486d8dbbaf8bd464f669cb10"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-02.webp",
+    "bytes": 7318,
+    "sha256": "a564d1137fc19d0075f2ac23edd828eef29c663e2ad5634519bd6a84e614858f"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-03.webp",
+    "bytes": 7586,
+    "sha256": "90169bf0d277b26a7ac6b723b72d3f11db8a9db222c1723106162acc7cf57ffc"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-04.webp",
+    "bytes": 7642,
+    "sha256": "1c5b7aaed06f12fc76040bb25e2c0f96df80bba613135df142655fae07b7b189"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-05.webp",
+    "bytes": 10616,
+    "sha256": "7c32ad255f5b9d70863227019324d94c7100e225462aa59e30f81dab77d7c0da"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-06.webp",
+    "bytes": 11182,
+    "sha256": "8c06cefa87b310aab5d01be68dbe0dcd51960e1a90eb34bda3a94ca231e6f7f5"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-07.webp",
+    "bytes": 11116,
+    "sha256": "ba748f9b4d2dd39b531b2aefdea706656f971f8c43c2035920b8b69dcdd8924a"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-08.webp",
+    "bytes": 7964,
+    "sha256": "9e7ec41ebdd820e2d81b0268b508d33202c76a0af46d159ce795aefb0354958c"
+  },
+  {
+    "path": "src/arte/sprites/pra-props-09.webp",
+    "bytes": 8364,
+    "sha256": "31dddcb06171a6b8f76cd69b00b22d76eb6d898f7f162b352e1fedd1533f5be7"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-01.webp",
+    "bytes": 7618,
+    "sha256": "6635a9a367ef9f52e7cd369264ca8f8776783dc4bb402e971e0ae47dcf06ff52"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-02.webp",
+    "bytes": 8944,
+    "sha256": "1f8d396eda2c88311ffd10c1c59a642aa4e09c20e147f5d96d8b933014520d06"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-03.webp",
+    "bytes": 9290,
+    "sha256": "0d50381f99976eeeb846edf6fd9536612351d0e093eb79efe0adb0871c98ec8e"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-04.webp",
+    "bytes": 16822,
+    "sha256": "f6a8068d85c6e2ec2cabf76604d1c1adf2677fb0a6b557a27f915d0c2cc3e8da"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-05.webp",
+    "bytes": 7778,
+    "sha256": "77f504d3934e7d849c7630571e52a442c610a73f2340528dfac85414c20f5566"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-06.webp",
+    "bytes": 10416,
+    "sha256": "0fef0340780d0539a0a169bbed019141e1770a9865b89b3555804d751f978632"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-07.webp",
+    "bytes": 8152,
+    "sha256": "4b7aaebdd6f5ed79e12bdda41fcd2ade8ba59971c991cf9af18c446c86533c02"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-08.webp",
+    "bytes": 6772,
+    "sha256": "bc26a3578e2fe121defa89078c94156bf949f607cd6b332278dd6e5415b31a1d"
+  },
+  {
+    "path": "src/arte/sprites/pra-props2-09.webp",
+    "bytes": 11018,
+    "sha256": "e872e3212c98a50feb67166d5a8b9d492f5b09ef0c237292c2bad8a536755522"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-01.webp",
+    "bytes": 6738,
+    "sha256": "7db70930b80f5d0760f00951b7f450ae8431d71f7b2a893c1062a5b800badc18"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-02.webp",
+    "bytes": 6486,
+    "sha256": "768ec1c38d5afa6520e33177406bbcabbcd5e6d144ab73157a04604b4c673bf1"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-03.webp",
+    "bytes": 6678,
+    "sha256": "6f2deab416cf778fbde5dc4dae3b952465e432bf9f5cfae3f9e9ff4c83762bfd"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-04.webp",
+    "bytes": 6270,
+    "sha256": "980d7266ea615f21b1b864f24bd96857badc96f4617be68eaa076f1f98cd04fd"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-05.webp",
+    "bytes": 6632,
+    "sha256": "26693e736a060abb38bfd65aaa1ec38d74bd16fff4e097dd1c19416874e91afe"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-06.webp",
+    "bytes": 6544,
+    "sha256": "d713d2ce0f42b15c23ed54fe5ba2e2b47b22f24af5cae5722381286817b3ee14"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-07.webp",
+    "bytes": 7296,
+    "sha256": "ac76c13b0a5a5d311489ef8eb6d22697116420faf075ca562a8f63792b70760a"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-08.webp",
+    "bytes": 6774,
+    "sha256": "f2e0cc63257a76bd438a4f386b76419af20c21cfb9d549cb8bbee4c6b424dbe5"
+  },
+  {
+    "path": "src/arte/sprites/vida-banhista-09.webp",
+    "bytes": 7630,
+    "sha256": "5f2a6f6a3d15e159c1cda71726e68ac98363b5d029c2602706d5f6f4e2032504"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-01.webp",
+    "bytes": 5698,
+    "sha256": "59a16035f7c2b7c80cdd5dfe1a60f67b0951e271c8238e6ef481ba0c41dcbbfa"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-02.webp",
+    "bytes": 5658,
+    "sha256": "7a607f13961defb1d4c2c25f6f5e1db605baffc40a241aab1e64b8deb5e5809c"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-03.webp",
+    "bytes": 5898,
+    "sha256": "21e0fb72afcfeae469930a5edd3c271ffb0bcb7c85fa53bd3a240ae1c45e9bb5"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-04.webp",
+    "bytes": 5426,
+    "sha256": "848042d22d62efc4eeeed8e1d2ae2e134912ecc4469aae92bcf1b099b0ff2c62"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-05.webp",
+    "bytes": 6128,
+    "sha256": "0f3e56749190e35c012289ce8de3c58b711d1ead8909b89d6324d1b31a8b6638"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-06.webp",
+    "bytes": 6018,
+    "sha256": "903eeb2b40e95917213ae9f6be395a11daa06a9bca0061a163897b237f7c734d"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-07.webp",
+    "bytes": 6236,
+    "sha256": "435f2bde9ac85114879e775783b768e33c08795ab11e19714f8694c2930ffe1d"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-08.webp",
+    "bytes": 5966,
+    "sha256": "ce60553452f74749567fb080dfafb8c1f63f257333ecccc78e510e02ceeaac77"
+  },
+  {
+    "path": "src/arte/sprites/vida-biscoito-09.webp",
+    "bytes": 6320,
+    "sha256": "52555c1db35f115ab062b5c9341db45722ccb6c692f6499b17a7a272bbbc511a"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-01.webp",
+    "bytes": 6254,
+    "sha256": "c09cfacb221c939fdc49f84cc0d688f857bc2ed658ba3ccd1dccd336920da9b7"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-02.webp",
+    "bytes": 6168,
+    "sha256": "0de2d1769003449a9230e7517006d526cfd5173a4c2fcc0f1d26dbc0d99c1a03"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-03.webp",
+    "bytes": 6104,
+    "sha256": "5256055fdd32eee29cb8bb4ba9c44c872d4d702222140a8d1ded928e4d15f5a8"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-04.webp",
+    "bytes": 5922,
+    "sha256": "4ba214bbf26885f895463d051b306e39b2eda44db05573ca09d25a4650c25295"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-05.webp",
+    "bytes": 6154,
+    "sha256": "d84521464ddbf744c552042c122fe5fe379a8fb07bd2033ba3dd1578ba57de54"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-06.webp",
+    "bytes": 6274,
+    "sha256": "d8eb49e8884f5e06525f807c7faa8d7379d79155f5dc26de08a7bbeb75078f02"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-07.webp",
+    "bytes": 6882,
+    "sha256": "e9c71f05131628fbafb4d0686b2bd975ac1ffbe4d484d1a4d0e98ba1ead57fbb"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-08.webp",
+    "bytes": 6430,
+    "sha256": "c2f9df49b6131979602742105a45bc1da48cb70778c0794fe2d564f6ce345933"
+  },
+  {
+    "path": "src/arte/sprites/vida-chef-09.webp",
+    "bytes": 6668,
+    "sha256": "93eb13d3cc547eb6b21ed0d879cb0d2139a2917be42c36e9291a565f0e90e77c"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-01.webp",
+    "bytes": 6040,
+    "sha256": "d313fa50b95b4ead5bf87cd625441497c066e62a36a23d285a3423292d198e16"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-02.webp",
+    "bytes": 5956,
+    "sha256": "bc6ccdff41fac297d7724874a1f1a5ad11262faab6c9f33b2e2401e24ee4ba62"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-03.webp",
+    "bytes": 6316,
+    "sha256": "865767d03efbf533d02678d93fee05651c9d4e5e0c8fdd124d12aed38a035e8c"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-04.webp",
+    "bytes": 6062,
+    "sha256": "fed8afa5b3d7be46cf753887839c3b53009389b27b457d07f0c98f5ab1d7beda"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-05.webp",
+    "bytes": 6320,
+    "sha256": "7f91bbf0cec61c083aba106d8ed6af8fdb2b7a5f97575453a74a7a97a17eda77"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-06.webp",
+    "bytes": 6202,
+    "sha256": "0a0b873aface4a796a3b69bd11730d18d615fcb944225f963ad73edfe5d94307"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-07.webp",
+    "bytes": 6558,
+    "sha256": "db989bee1a0a8d1dbccf0c25d1f5e642d357539a594e3b0f24936bcea29a3d1a"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-08.webp",
+    "bytes": 6046,
+    "sha256": "5709b3e8d5cd04ecad67a05fcd401a9bb673b1976bdd41848b222d5a6a05d3f6"
+  },
+  {
+    "path": "src/arte/sprites/vida-homem-09.webp",
+    "bytes": 6298,
+    "sha256": "79f92bcc135d9fdf5cb90ba1f11ced2809434bed2daeab47e2d6e920e1a10baa"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-01.webp",
+    "bytes": 6374,
+    "sha256": "0f47fffe00fc5af30d138c6f04194544dc155d52579ec6136a1851a91f646c1d"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-02.webp",
+    "bytes": 6170,
+    "sha256": "f2eb4ede0cd8df25d1a27eec3f7f18523153326d86b92a53194b61fc396c6be7"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-03.webp",
+    "bytes": 6344,
+    "sha256": "abd491e59038b23f69275b397be4c43c141a9203bff00fa6bb66a614a242cf0c"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-04.webp",
+    "bytes": 6260,
+    "sha256": "7dc0e2f2871432b77d359bcf2b9d5815c401d29f320bc15ef4f00deb2d9f429c"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-05.webp",
+    "bytes": 6268,
+    "sha256": "571944d9781e088ca8931461a7e9dc17ea2f985c9a070eb88544792bf0a09492"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-06.webp",
+    "bytes": 6198,
+    "sha256": "b5904df7969f55b9a43e2c0ea8608470cb24dd92b6e52a850e58456b36cab40d"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-07.webp",
+    "bytes": 6336,
+    "sha256": "f089eeb486016e31ee1661932f7a1669564c5ac12426d7430e7352aa188e43d5"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-08.webp",
+    "bytes": 6552,
+    "sha256": "9e629326154becd5798211d4c138b47cdc8eaa8f14c72385b4bf919ca307e0a6"
+  },
+  {
+    "path": "src/arte/sprites/vida-menina-09.webp",
+    "bytes": 6418,
+    "sha256": "e6ad27a79ee4a494ccee59d703ff34dc787af63bd2a13b7126ec8b0361414f96"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-01.webp",
+    "bytes": 6534,
+    "sha256": "335b348b99132f3dc27f3556fb3ea8c389e71907397a74b3a7ef1d8bd7e97f75"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-02.webp",
+    "bytes": 6308,
+    "sha256": "83cb68ccfa8f5933dd1c3d1d1aac2b62c9149f754373642930307bf22dac1918"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-03.webp",
+    "bytes": 6570,
+    "sha256": "b903d0a5ede5525a4c2cccc709de69cc3222d6af1c12ff487bf81a703a6139f7"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-04.webp",
+    "bytes": 5916,
+    "sha256": "81db943eca0e9804ec04ed65e07684cee55cf457f983e319396c309f0358be4f"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-05.webp",
+    "bytes": 6632,
+    "sha256": "cdbf301e8ddca84d530baaf63c1cf8e6b3d692fc230e7aee1ff4b32d68591301"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-06.webp",
+    "bytes": 6688,
+    "sha256": "6d1c16692d28ab6493a8304b36820e1b247fbb43e015d66de6b62bae118cc3a7"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-07.webp",
+    "bytes": 6916,
+    "sha256": "fa8173b37a890ce9c635de02e5ef12f59d27e9d57438384613f36948c9b82f7e"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-08.webp",
+    "bytes": 6276,
+    "sha256": "26bc780349cfc1ebcf2f29ca14d64453ab3d277befcaad84e572035422f09e2c"
+  },
+  {
+    "path": "src/arte/sprites/vida-menino-09.webp",
+    "bytes": 6730,
+    "sha256": "7d8f43e8ff3f3cf241b52fbfbf726cc97550be7f255b5aa129c66e475fd43cce"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-01.webp",
+    "bytes": 6196,
+    "sha256": "08e44665e2374a2c5af1e7681e0b38752e4c753f5e205f756b8245b5915592e2"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-02.webp",
+    "bytes": 6162,
+    "sha256": "d2c7cb386a19dfb212999fa62564a5917526bed7f5ad7ae41a434f69df864fdb"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-03.webp",
+    "bytes": 6232,
+    "sha256": "d9f8b32d4a3bd0b41d0d42e2a5ba895122694cdb6bb238889b492a0ceedf2c55"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-04.webp",
+    "bytes": 6030,
+    "sha256": "875648d9e2020a215bff34c4ff8120f8786fb6835430cbdf216bd6c5c87316d0"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-05.webp",
+    "bytes": 6222,
+    "sha256": "bcc48ad11cd60080f3db9561ea73fb9c047729575192721b2d87bee2772a90a9"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-06.webp",
+    "bytes": 6106,
+    "sha256": "5e4002cf5385f9c67c18e9525955e1b9fc4ec5068afccbbe5e1f462118dd6bfd"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-07.webp",
+    "bytes": 6694,
+    "sha256": "6fdf5f9b749912b0b4519a42a37e62ed892396fff52498ad154da2cd8ed5a427"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-08.webp",
+    "bytes": 5968,
+    "sha256": "93b002460a94e7e7b57d15eba1a520b5e7877f2a7af604f13db0cdbe379d6f88"
+  },
+  {
+    "path": "src/arte/sprites/vida-mulher-09.webp",
+    "bytes": 6062,
+    "sha256": "7633707104370b1d85939c94e6f71cf0b7564ac649b02a153ea19320bee3d477"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-01.webp",
+    "bytes": 7116,
+    "sha256": "2fe1d49937f13448dfbac696205c0df57eff2b2642ae7279c18db4c8dd70fcaa"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-02.webp",
+    "bytes": 6996,
+    "sha256": "f50afbb7f627cfe3abf5d43bda6127e01d548ee77d9e62ce0c9d7b0fcd6175bb"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-03.webp",
+    "bytes": 7118,
+    "sha256": "860f12fafc5b973de6c0db579fad142c98b8f6f7a66a890ecb315c8bd4c6906c"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-04.webp",
+    "bytes": 6838,
+    "sha256": "7c29aa16e4f39c9bbc0800aa1fa2d374558b78a36176031898c186e53bf7d12c"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-05.webp",
+    "bytes": 6790,
+    "sha256": "0265fc9403b045fba5e47aa4a5864aa3076b4e58fcd8ec8a0040242e1c06a27c"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-06.webp",
+    "bytes": 7048,
+    "sha256": "f36b729ff3b1c367c5dd2a6f4f4fca3faa07f483ad3f1b4054642a431e6a243c"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-07.webp",
+    "bytes": 6722,
+    "sha256": "8b831781b1a275164699b07ab587813e931b37a7ed24b8a8571bf676f726e454"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-08.webp",
+    "bytes": 6576,
+    "sha256": "3a4239f84f0fcb9ac3313f0761321fa3635b9dc68e93fb3df122c58e4cf03e92"
+  },
+  {
+    "path": "src/arte/sprites/vida-turista-09.webp",
+    "bytes": 7256,
+    "sha256": "2149645e96ef6b7a45dc0a811d40ed5958c92c649ebf62c211096c4814b42988"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-01.webp",
+    "bytes": 5910,
+    "sha256": "77272fb34972392e6129fea873a38b32520c86e9e787bec62e4c8c0f6bb0cf87"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-02.webp",
+    "bytes": 5854,
+    "sha256": "d8bd8559c6d0f7900f3630e0d658f7d2e27d770c0f05771afcfea62a75b81bf7"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-03.webp",
+    "bytes": 6002,
+    "sha256": "796f3bf42e2b0f934b76d2f3667a9a9e3e97dfa0e39470fc10cb8a97d364ddda"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-04.webp",
+    "bytes": 5574,
+    "sha256": "dc2700359ce3e92dd61eaa20f5532ce886c72f4bbc53dd67deadf7e8fd42f984"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-05.webp",
+    "bytes": 5956,
+    "sha256": "9ef3e916d0f5b6a55e8361c7517110fd736711339c1cb5b8b4784eeeac76143e"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-06.webp",
+    "bytes": 5960,
+    "sha256": "86e1135f134db4c5a8a22bf10751162dbab2c23a0e41ebc1a2d3b17ae08018b0"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-07.webp",
+    "bytes": 6872,
+    "sha256": "1c623578f0c56423b54c084e08f3acf00f196caab347470f6787010423521f81"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-08.webp",
+    "bytes": 6864,
+    "sha256": "cec962b4b11c47440f2e4dbb3894a85dbd7897fc09e8f5f655d3c5ddfb85feac"
+  },
+  {
+    "path": "src/arte/sprites/vida-ursinho-09.webp",
+    "bytes": 6954,
+    "sha256": "fb1d89a45cf235ecb0252c92a26d47cf85d02111ad0a3a46363358a71a10402a"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-01.webp",
+    "bytes": 6206,
+    "sha256": "50b1327d622841e13c34f23bcb06719fa28207dff0aafb3393e645f30f182170"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-02.webp",
+    "bytes": 5982,
+    "sha256": "57b0e02bbe5fda2d7c1490ce5217c5b1f5dd5f7edefd28c4e99d876a27383f95"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-03.webp",
+    "bytes": 6182,
+    "sha256": "bdfdc6f75fa77493d075b70ef9459f29cc1b90e842e038fd971bd19527db5774"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-04.webp",
+    "bytes": 4798,
+    "sha256": "370d5b55104f9b13738c317548eed829f017d03a40a61cc65c4d532c858ccaa5"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-05.webp",
+    "bytes": 5722,
+    "sha256": "e2da0bbc3381b179ee7b125babdc37d1231fbf081ec1aeeedb0329734b54da23"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-06.webp",
+    "bytes": 5924,
+    "sha256": "21c992e4b78908c517dacea2185aa743b9221e1d5a8855090170a424fef65261"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-07.webp",
+    "bytes": 6542,
+    "sha256": "9bb6d78cd72da57ec9ba95989f2b11607922617208ecf1cf6f10c2f7b19b5b58"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-08.webp",
+    "bytes": 6482,
+    "sha256": "ff3cc2630dd3c982cbf0d71af0927a12145269c323d093f36ffc93757570c12b"
+  },
+  {
+    "path": "src/arte/sprites/vida-vovo-09.webp",
+    "bytes": 5964,
+    "sha256": "431a34b5726301657aac9fc39024880a9b8fc6f8476d9151ec14e1a1dcfa5bdc"
+  },
+  {
+    "path": "src/core/armazenamento.js",
+    "bytes": 3940,
+    "sha256": "fe95ebdf7156538b4b97d2ed0c0f6154726101aad5d0a0a12c057d0f76aa1d3f"
+  },
+  {
+    "path": "src/core/audio.js",
+    "bytes": 13113,
+    "sha256": "183d17d52951a1191f00a249c643d551cb22d42eb651c67e2309750cf2e77254"
+  },
+  {
+    "path": "src/core/depuracao.js",
+    "bytes": 2329,
+    "sha256": "71512b3a2acf128dced30a7e781fd9d7e2fd07e0b14b3994dcd3012efda4edf3"
+  },
+  {
+    "path": "src/core/entrada.js",
+    "bytes": 2951,
+    "sha256": "27056d089cbc524d6015f8f3cdbc77aebf7b45f509468204849ce711dac66f56"
+  },
+  {
+    "path": "src/core/haptico.js",
+    "bytes": 2689,
+    "sha256": "cc7a3600034a89589a6d489690110357b1cb07f4aa16ad773b6381a7f154015c"
+  },
+  {
+    "path": "src/core/laco.js",
+    "bytes": 2884,
+    "sha256": "ca7a11e6eff443fbaf2e135cfc7e4e85db0c7f26784bca77ee712e732b2058bd"
+  },
+  {
+    "path": "src/core/plataforma.js",
+    "bytes": 548,
+    "sha256": "cbcb2f47a494a212a126e315c1ce89124e58f9d1c0e4fa21c5e1548f6034f49d"
+  },
+  {
+    "path": "src/core/portais/californiagames.js",
+    "bytes": 7506,
+    "sha256": "93ea22f7987e4117e937880311bae6c76661ab71e67b5463c7a818cb2bb9d4cb"
+  },
+  {
+    "path": "src/core/portais/crazygames.js",
+    "bytes": 5686,
+    "sha256": "4875c2207feb890520e9d3de7d9545c54d31cf286f0651d1ec59c597f692a370"
+  },
+  {
+    "path": "src/core/portais/fila-sdk.js",
+    "bytes": 11835,
+    "sha256": "88a9a2161f5c4ffac8193728ed93d6a3c5e589b5b34ae7da40b270adc73b4e26"
+  },
+  {
+    "path": "src/core/portais/poki.js",
+    "bytes": 1410,
+    "sha256": "7f99d969a76a99f7b4f94542c9d94b35cc4383577c72c3fa89f108dc66116c33"
+  },
+  {
+    "path": "src/core/portais/y8.js",
+    "bytes": 5219,
+    "sha256": "02cc4da1fdf871088c2cb2da573da868cf9c714deb606437cb7c3c0a1bf97872"
+  },
+  {
+    "path": "src/core/rng.js",
+    "bytes": 1030,
+    "sha256": "7dd3efb1125443bc3e466480a6b2cd5d4703038af8fea2fd9e05cf1b84c0daaf"
+  },
+  {
+    "path": "src/core/telemetria.js",
+    "bytes": 1791,
+    "sha256": "4d48eee13230feb44a2f4ef4bb4890e4f6ef413e0979270f43ebe1e6cc6ecd27"
+  },
+  {
+    "path": "src/i18n/textos.js",
+    "bytes": 7573,
+    "sha256": "1762cfc082166e541c1daaaeb7e338614c171d27eea0118f74e2e479fc1a04b9"
+  },
+  {
+    "path": "src/jogo/buraco.js",
+    "bytes": 2125,
+    "sha256": "6285fe708bbe1a8bc6ad8d0c661c753227b0e39920ad718b7234d72cd6e3b907"
+  },
+  {
+    "path": "src/jogo/catalogo.js",
+    "bytes": 18610,
+    "sha256": "80a0966e9bcb0b3e1a164f462a199d666a37c91e04b6fa52acc62b96c097c6e3"
+  },
+  {
+    "path": "src/jogo/grade.js",
+    "bytes": 1461,
+    "sha256": "b580e8d57d246087ac41d8540ee2df38ba44b26bccc156c30f8f022c75c71aca"
+  },
+  {
+    "path": "src/jogo/ia.js",
+    "bytes": 18232,
+    "sha256": "8d92ad56db244f58a3da7944b5f4605cfa8eded03d4abef95dc228b493b031a0"
+  },
+  {
+    "path": "src/jogo/mapa.js",
+    "bytes": 28329,
+    "sha256": "07b45017f9ccccc4e163a1d2242d14600929dd57f41f58c6f4cfe9cba3427f62"
+  },
+  {
+    "path": "src/jogo/progresso.js",
+    "bytes": 6839,
+    "sha256": "074fd3636a170456c238393fc30bbfb0fee19d08c80bbfc0b81e593ae7764df2"
+  },
+  {
+    "path": "src/jogo/rodada.js",
+    "bytes": 24063,
+    "sha256": "5e2c150111f7df193b49ba96af7372e1c7164c54fa7673ee05ffc3b78ac0e1c2"
+  },
+  {
+    "path": "src/jogo/vida.js",
+    "bytes": 12913,
+    "sha256": "7a508f6dc6c7651d079bab0e161d5bc0076765d1590d84bd8bc6fcb3ad265f1f"
+  },
+  {
+    "path": "src/main.js",
+    "bytes": 38132,
+    "sha256": "900435b376185cf0cadac8e352707259f8ad0cb34f8b78f9363f69ae3ace2dc1"
+  },
+  {
+    "path": "src/render/carros.js",
+    "bytes": 18575,
+    "sha256": "05523b092618f003428401af38c610860b424b08dd437f122c3a06dc26b8f1f8"
+  },
+  {
+    "path": "src/render/cena.js",
+    "bytes": 84842,
+    "sha256": "07116a96b9f9c85342233f5ca430b26ccaeb363d279510789388900097ddd798"
+  },
+  {
+    "path": "src/render/recursos.js",
+    "bytes": 6256,
+    "sha256": "1b7d56cc6204710af0903bf42fa64450f52f1de45994de3617815b02cfc4ae9c"
+  },
+  {
+    "path": "src/render/texturas.js",
+    "bytes": 25746,
+    "sha256": "2b29c6526efec16c4df2dde60d670bd97a87d1b1be58a77a60038429bda95d0c"
+  },
+  {
+    "path": "src/som/combo.js",
+    "bytes": 4449,
+    "sha256": "71765855729c56f57d1e4e96a187e18231efb51f9693770552c88b38396f4a24"
+  },
+  {
+    "path": "src/som/receitas.js",
+    "bytes": 8009,
+    "sha256": "76390984ecb1cf1b90c7f88d19da423f7b1b2a80aee2524dc542293d51798f4a"
+  },
+  {
+    "path": "src/som/sons.js",
+    "bytes": 8646,
+    "sha256": "c8589372822cf6ad205b11383a3af50cc8e4458560cf3e7a5c26c4be8fd70d98"
+  },
+  {
+    "path": "src/ui/fontes/fredoka-latin-700-normal.woff2",
+    "bytes": 15900,
+    "sha256": "ee61b48acab42fcfee4e1c398b03bbae7e09d1be8471779c440a97dc85118c16"
+  },
+  {
+    "path": "src/ui/jogo.css",
+    "bytes": 9408,
+    "sha256": "6ee5215e999ca7a49ea01a47019c8332127686828e81c5280dfcf02693559476"
+  },
+  {
+    "path": "src/ui/kit.css",
+    "bytes": 5065,
+    "sha256": "450239704abe5487f11abc58eaefa27b30b14fd40d32dce087e008a98c53883a"
+  },
+  {
+    "path": "src/ui/kit.js",
+    "bytes": 3236,
+    "sha256": "7fd84eeb4f5eec5ac1dd21c6265079538ee30cf563bc1b46da92d15539bca690"
+  },
+  {
+    "path": "test/armazenamento.test.js",
+    "bytes": 1591,
+    "sha256": "10676b2920546b3d8f61a7d74a79920fb127516324942f0edb0bf71e1d5b7ca3"
+  },
+  {
+    "path": "test/estilo.test.js",
+    "bytes": 3909,
+    "sha256": "b6c134428b5d095d28a071dc7da5a15b515851b0b4041100c1a241de1e76649f"
+  },
+  {
+    "path": "test/jogo.test.js",
+    "bytes": 11275,
+    "sha256": "14749b7bf53cb4a7604679285b3e43852f6c7944dd675213c440313b69699a18"
+  },
+  {
+    "path": "test/portais.test.js",
+    "bytes": 12678,
+    "sha256": "a7053f5a193e553edc063f34a8d183d017b9b21e6f3a8d9f508bf1ff5cd456a0"
+  },
+  {
+    "path": "test/v030.test.js",
+    "bytes": 14085,
+    "sha256": "4af8c24bea43cad7404d6e9fc7d20c871184a58236e61c76f49a3158a1585503"
+  },
+  {
+    "path": "test/v031.test.js",
+    "bytes": 9077,
+    "sha256": "f20537cb9726f0df0b98f2b8436b4834480e668d51405df70dbde9ed06c32201"
+  },
+  {
+    "path": "test/vida.test.js",
+    "bytes": 7318,
+    "sha256": "de19603657e67b89908c31f20a9402ff117c9fbc7755619818227ac2b4b4d7f2"
+  },
+  {
+    "path": "tools/arte.mjs",
+    "bytes": 11769,
+    "sha256": "d8bad62d7080d9fac28dacb13e3a8a01fd9da1f4c8750452814c035536f3955e"
+  },
+  {
+    "path": "tools/capas.mjs",
+    "bytes": 6599,
+    "sha256": "aa51dc0d5376ff55b5662ba9279033d7cd2e32f7d19597005af9e771708fc362"
+  },
+  {
+    "path": "tools/cdp.mjs",
+    "bytes": 6859,
+    "sha256": "951b0de35e1889d9e906be975a73ec36794ebd4565e4612cae88d7fd4a6cbcfa"
+  },
+  {
+    "path": "tools/empacotar.mjs",
+    "bytes": 12292,
+    "sha256": "e54e6cd765aadb84cb1da168d4af890f9f7750c430a7b25786a7b554d893bc12"
+  },
+  {
+    "path": "tools/fps.mjs",
+    "bytes": 1678,
+    "sha256": "5311d91a53070960ad8e57c4195390ffdc03f70f590a270a8d638b9b947e02a2"
+  },
+  {
+    "path": "tools/gravar.mjs",
+    "bytes": 2896,
+    "sha256": "6048f7750ef44ce9ab6c37b3ffcaea9a7b6256d8a25b7125da2b3f184855a12b"
+  },
+  {
+    "path": "tools/grok.mjs",
+    "bytes": 8629,
+    "sha256": "5af98cd8cc5f2a15d3b038d3117e0814fd9c8b7a3928840e1952780066b05ff6"
+  },
+  {
+    "path": "tools/medir.mjs",
+    "bytes": 6650,
+    "sha256": "57466dfbf98687760cba8b9b2698bf5f8ac6f15a1a9e219addd4025a1d0b3327"
+  },
+  {
+    "path": "tools/olhar.mjs",
+    "bytes": 1627,
+    "sha256": "b476672f953a6f2863f6f3ae8e0ad9f24e58988ea6bdb043ffd762fc578d5e7b"
+  },
+  {
+    "path": "tools/prints.mjs",
+    "bytes": 2996,
+    "sha256": "2eeb2af4208637971f12ae1f637c6106dbce913efc09099aca42075bc517102a"
+  },
+  {
+    "path": "tools/quadros.mjs",
+    "bytes": 3365,
+    "sha256": "6e2b6a5670639a3ac0380fdccd131e7d8a1e4a1d45cb360fb3b479cd19bde090"
+  },
+  {
+    "path": "tools/sequencia.mjs",
+    "bytes": 6760,
+    "sha256": "150a9d7bbd3e7d703f95c94592ae1edf3b0709d8569c3b5da269cdc317b2d742"
+  },
+  {
+    "path": "tools/servir.mjs",
+    "bytes": 4453,
+    "sha256": "01972bc52a65f21490db89afa4c8905c41e1ca11e78721f489ae2c773b1ec95f"
+  },
+  {
+    "path": "tools/sprite.mjs",
+    "bytes": 17259,
+    "sha256": "f2fa0886889e94c0a72c4daf4473c27a6b6153d0b18c26cec3b162cf3311bb4c"
+  },
+  {
+    "path": "tools/verificar-build.mjs",
+    "bytes": 4614,
+    "sha256": "c6fbead9af952ad3120fb5f414d54a53b75a4bf26a9342ec95d73904eadbca48"
+  },
+  {
+    "path": "tools/videos.mjs",
+    "bytes": 4210,
+    "sha256": "8153a07a76f558408a5e518def6d5f401b89f97ef602d0356755bc3dd3771b8a"
+  },
+  {
+    "path": "vendor/three/LICENSE",
+    "bytes": 1081,
+    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+  },
+  {
+    "path": "vendor/three/three.core.js",
+    "bytes": 1474799,
+    "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+  },
+  {
+    "path": "vendor/three/three.module.js",
+    "bytes": 658900,
+    "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+  }
+]

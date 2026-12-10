@@ -1,0 +1,69 @@
+{
+  "browser": "chromium",
+  "build": ".game-agent/build/index.html",
+  "passed": true,
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "input": "keyboard and mouse",
+      "errors": [],
+      "warnings": [],
+      "steps": [
+        "Classic: two opening tiles; genuine input merges test save, spawns one tile, saves score 4 and best 4.",
+        "Challenge: entered via actual mode link; fixed 4,4 start; right input is a no-op.",
+        "One left input wins with a single 8; result leaves 8 visible; freezes, replays, wins again, reloads to fixed start, and returns to the byte-identical classic save.",
+        "Classic: A/L/R, win + Keep going, loss + Try again, New Game, best score retained."
+      ],
+      "reefSha256": "e4af00b28e8332dc51ca1f4a14d37cbd131dcdf5566e04b0b6212aeafa7810ea",
+      "passed": true
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "input": "trusted Chromium CDP touch + touchscreen taps",
+      "errors": [],
+      "warnings": [],
+      "steps": [
+        "Classic: two opening tiles; genuine input merges test save, spawns one tile, saves score 4 and best 4.",
+        "Challenge: entered via actual mode link; fixed 4,4 start; right input is a no-op.",
+        "One left input wins with a single 8; result leaves 8 visible; freezes, replays, wins again, reloads to fixed start, and returns to the byte-identical classic save."
+      ],
+      "reefSha256": "e4af00b28e8332dc51ca1f4a14d37cbd131dcdf5566e04b0b6212aeafa7810ea",
+      "passed": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "name": "compact-layout",
+      "passed": true,
+      "checks": [
+        "direct challenge link",
+        "navigation, hint, restart and board fit horizontally"
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "name": "compact-layout",
+      "passed": true,
+      "checks": [
+        "direct challenge link",
+        "navigation, hint, restart and board fit horizontally"
+      ]
+    }
+  ],
+  "screenshots": [
+    "evidence/coral-cove-desktop-classic.png",
+    "evidence/coral-cove-desktop-start.png",
+    "evidence/coral-cove-desktop-complete.png",
+    "evidence/coral-cove-mobile-classic.png",
+    "evidence/coral-cove-mobile-start.png",
+    "evidence/coral-cove-mobile-complete.png",
+    "evidence/coral-cove-narrow-start.png"
+  ],
+  "ads": "CrazyGames host delivery and rewards not tested; no SDK or rewards in this static package.",
+  "version": "153.0.8010.12"
+}

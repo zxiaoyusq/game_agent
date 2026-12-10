@@ -1,0 +1,803 @@
+{
+  "entry": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/index.html",
+  "loaded": true,
+  "files": [
+    {
+      "path": "assets/characters/character.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/characters/character.glb",
+      "bytes": 131080,
+      "sha256": "963e8fe5deb173c46d011694123ef60ba0ba0bce96a6913d8bba0d420bb671db"
+    },
+    {
+      "path": "assets/fonts/Barlow-SemiBold.woff2",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/fonts/Barlow-SemiBold.woff2",
+      "bytes": 22784,
+      "sha256": "ff45f4f5c838f7fe26929ec5d13f8eb27027359a1124160a80520cb417b66f5b"
+    },
+    {
+      "path": "assets/fonts/BarlowCondensed-ExtraBold.woff2",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/fonts/BarlowCondensed-ExtraBold.woff2",
+      "bytes": 22736,
+      "sha256": "1ca62032aae349041b53b8e61b1fb85c3650c1d68c5c9e85979b7f800e4dc898"
+    },
+    {
+      "path": "assets/maps/backrooms.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/maps/backrooms.glb",
+      "bytes": 203704,
+      "sha256": "2c8a5187a2990b704fb177144f767c032196f1e1d51aadb9c88c3020b4c48e68"
+    },
+    {
+      "path": "assets/maps/prototype_map.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/maps/prototype_map.glb",
+      "bytes": 38748,
+      "sha256": "0e8a0e4d218523a66ef82b612e130db2a1324aae264a60821499159fd6b14ca5"
+    },
+    {
+      "path": "assets/weapons/arsenal/bate_home_run.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/bate_home_run.glb",
+      "bytes": 84712,
+      "sha256": "9cae210672a86b0b64b84ffc98b4cd1e7bb6824752c4a6ffe3e524686364b212"
+    },
+    {
+      "path": "assets/weapons/arsenal/bazuca_bolos.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/bazuca_bolos.glb",
+      "bytes": 62400,
+      "sha256": "5b480948345297a187a55102cfd3137df9ecc11e7c2648d5be76ddc66301b246"
+    },
+    {
+      "path": "assets/weapons/arsenal/canon_viento.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/canon_viento.glb",
+      "bytes": 101972,
+      "sha256": "23b64ceb606d11cf1d0a098f76862c6add8771f1ef180edba4558bcb4f0a026b"
+    },
+    {
+      "path": "assets/weapons/arsenal/escopeta_confeti.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/escopeta_confeti.glb",
+      "bytes": 45060,
+      "sha256": "b7a5e59f266c9825b0a0db95a334c1f4a23053db999717ce3a4422d7d12bb5e3"
+    },
+    {
+      "path": "assets/weapons/arsenal/espada_grande.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/espada_grande.glb",
+      "bytes": 20112,
+      "sha256": "bd756e287cb799d1950f4c51eb412f6b03f6a8f4074c90898ce22251e3255215"
+    },
+    {
+      "path": "assets/weapons/arsenal/francotirador_chincheta.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/francotirador_chincheta.glb",
+      "bytes": 23352,
+      "sha256": "72e39e6d4d26c6b27a0cefc2c847c96b501610c9c3a317a975a00a75e5c2bc34"
+    },
+    {
+      "path": "assets/weapons/arsenal/gancho_boxeo.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/gancho_boxeo.glb",
+      "bytes": 30392,
+      "sha256": "1004803150a19a73a79c166ad88647d87520dd9796d532d391aa86945ece747c"
+    },
+    {
+      "path": "assets/weapons/arsenal/granada_agujero_negro.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/granada_agujero_negro.glb",
+      "bytes": 70608,
+      "sha256": "f8c8443b11a9cd74362c5df6a83f6af728da928ec29c9866d404931495d45dd9"
+    },
+    {
+      "path": "assets/weapons/arsenal/granada_gas.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/granada_gas.glb",
+      "bytes": 62280,
+      "sha256": "329deed11ef04fad1cd3e0fdce24f3f74a158d27a0370e8d39799988e1a50b37"
+    },
+    {
+      "path": "assets/weapons/arsenal/granada_tiempo.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/granada_tiempo.glb",
+      "bytes": 88892,
+      "sha256": "36c4183582a7795e8f7ec4775032ad696d7f69150d1efbdb7e62db6ee7783e10"
+    },
+    {
+      "path": "assets/weapons/arsenal/guante_muelle.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/guante_muelle.glb",
+      "bytes": 56220,
+      "sha256": "73b122c4f9a72729b8c43b0eba3fbe377252f77b5a0b5ace77f2cd32f36076cf"
+    },
+    {
+      "path": "assets/weapons/arsenal/hoja_cinetica.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/hoja_cinetica.glb",
+      "bytes": 170796,
+      "sha256": "c7008a69d041e5e744b678f8763e6bb8dcd1fb3677ef540a571a87576d0ced79"
+    },
+    {
+      "path": "assets/weapons/arsenal/katana.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/katana.glb",
+      "bytes": 254584,
+      "sha256": "021283850b09683e595ff1cb9b31c9e72e2058cd83874211ce2f3c5ff70dde77"
+    },
+    {
+      "path": "assets/weapons/arsenal/knife.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/knife.glb",
+      "bytes": 25508,
+      "sha256": "067dac0ed313e04e0dd0d677e06549edc8ded21b05e391dbbc95d7408b5200ef"
+    },
+    {
+      "path": "assets/weapons/arsenal/lanzaglobos.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/lanzaglobos.glb",
+      "bytes": 182568,
+      "sha256": "c2049de3a77a680454470fa83cfa6a0bf1f44680ecb150bdc03d0ec1aea9e093"
+    },
+    {
+      "path": "assets/weapons/arsenal/lanzalasers_prisma.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/lanzalasers_prisma.glb",
+      "bytes": 16276,
+      "sha256": "ed94a982af0ae0febf56c852c723a34095aef464849a1b8dd385bb8ca03694cb"
+    },
+    {
+      "path": "assets/weapons/arsenal/mazo_sismico.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/mazo_sismico.glb",
+      "bytes": 26348,
+      "sha256": "a8c6ed2172becb86a6def92de88bac67a9b1244be4d4252c76e0c391365fd684"
+    },
+    {
+      "path": "assets/weapons/arsenal/mina_trampolin.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/mina_trampolin.glb",
+      "bytes": 8080,
+      "sha256": "12f2058359828e90f6860866f775f4f39e9262261aea07c8db079f77d8073915"
+    },
+    {
+      "path": "assets/weapons/arsenal/minigun_tostadora.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/minigun_tostadora.glb",
+      "bytes": 171636,
+      "sha256": "3b168f77782f9c633a7b4c2c6c403511da861e7d0ede250ade0111b8dcac155e"
+    },
+    {
+      "path": "assets/weapons/arsenal/pato_kamikaze.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pato_kamikaze.glb",
+      "bytes": 29012,
+      "sha256": "b18b427222e877e67aad4efc83e2ad5047aa420f9e8d0309815bbf301a257532"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_botas_hielo.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_botas_hielo.glb",
+      "bytes": 17164,
+      "sha256": "108ac689f4b7d7ecb40c2d9097db67d0854f2824e25d6abc54d0ca0326c0b59d"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_cabezona.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_cabezona.glb",
+      "bytes": 49064,
+      "sha256": "125f7f612aa8acd6fe55bacb1a70f0c5dcb7bf141140fd1a342c2960ddddbe80"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_chicle.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_chicle.glb",
+      "bytes": 102944,
+      "sha256": "3377a461c55937d30ea4e326c280f26c5a69f17a9ad5cf237f55bd4fab1e83de"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_escala.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_escala.glb",
+      "bytes": 26940,
+      "sha256": "8aef05eff413e7250ee79534181335b149d0261942e58662c34fcfc297347b7f"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_gravedad.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_gravedad.glb",
+      "bytes": 90888,
+      "sha256": "3f5d21a5bfdac79fbeb70af619a5fc4ca692c3c152d047f62dcbd201ee4f6632"
+    },
+    {
+      "path": "assets/weapons/arsenal/pistola_portales.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/pistola_portales.glb",
+      "bytes": 21336,
+      "sha256": "4e455fd2329ab59b5de5efbdaf94508e8216c188e743319defdc0d9395da37fd"
+    },
+    {
+      "path": "assets/weapons/arsenal/rayo_hielo.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/rayo_hielo.glb",
+      "bytes": 341616,
+      "sha256": "7c2a5b099a2b05cb967eca0759657dba159722ff373ea7a5800931e17e2a3319"
+    },
+    {
+      "path": "assets/weapons/arsenal/rifle.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/rifle.glb",
+      "bytes": 35188,
+      "sha256": "340a89568787474bdfecf9e5fb5656df1e0e5278ce046ae88bfbc95702a5e263"
+    },
+    {
+      "path": "assets/weapons/arsenal/sarten_rebote.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/sarten_rebote.glb",
+      "bytes": 27988,
+      "sha256": "0494b9fe2bd3881a704e16ea136da9a9399fd5016dc37101752b7d26abe9a1bf"
+    },
+    {
+      "path": "assets/weapons/arsenal/shotgun.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/shotgun.glb",
+      "bytes": 37196,
+      "sha256": "6b0fa27e0e8a8d86e1f156853efa3a5440615852cf2539ea7556c5aa58b7b2ef"
+    },
+    {
+      "path": "assets/weapons/arsenal/shurikens.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/shurikens.glb",
+      "bytes": 75820,
+      "sha256": "41e650691f96e079687ee8412f0110db036fb8a4ecbdf972fa38dd683ab0062d"
+    },
+    {
+      "path": "assets/weapons/arsenal/sniper.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/sniper.glb",
+      "bytes": 27936,
+      "sha256": "2665795633d6371330109c98e0b02b5618a665628890164e1c73271f46b720b6"
+    },
+    {
+      "path": "assets/weapons/arsenal/tridente.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/arsenal/tridente.glb",
+      "bytes": 50604,
+      "sha256": "e3cfebcb00c658a0014448c4674d45a747157f0a3d6a0c1774dd15b4437ca62a"
+    },
+    {
+      "path": "assets/weapons/weapons.glb",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/assets/weapons/weapons.glb",
+      "bytes": 362824,
+      "sha256": "4c21652f7e77888648bd0bbcf3a12ce6cc55968ab5730460b55290e853182300"
+    },
+    {
+      "path": "css/arsenal.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/arsenal.css",
+      "bytes": 10785,
+      "sha256": "f97f00e99a3ea4e0ea400b47708360156686b05c63ee176980017318306f675b"
+    },
+    {
+      "path": "css/arsenal2.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/arsenal2.css",
+      "bytes": 21453,
+      "sha256": "3dfbab51277fbebbe8c81222b57f04153b32ff9d6cf7e48f17daa775424a1187"
+    },
+    {
+      "path": "css/menu.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/menu.css",
+      "bytes": 23619,
+      "sha256": "86b0e843feb6079039d94b03784f533da16506fec37b131fa3c49c044925d111"
+    },
+    {
+      "path": "css/menu2.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/menu2.css",
+      "bytes": 17846,
+      "sha256": "417894761707315ea73b5bc55b1696e71a0c8c662f8de916fd233aeadf50e256"
+    },
+    {
+      "path": "css/style.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/style.css",
+      "bytes": 15619,
+      "sha256": "1535e9ad92ab3aece4d2cf6998ca9bf8c1610aa86c8e1ddbbd722d8d3547c3c3"
+    },
+    {
+      "path": "css/touch.css",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/css/touch.css",
+      "bytes": 26219,
+      "sha256": "54303efaf35919f2c007ec0f8954578ea517779fa29751dfbe7efe163140417e"
+    },
+    {
+      "path": "index.html",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/index.html",
+      "bytes": 10931,
+      "sha256": "78e19f45cba1a1e642fe51ddcd9d57568b3d8f28a44779a9da4d2d20af3af6b1"
+    },
+    {
+      "path": "src/ai/AimController.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/AimController.js",
+      "bytes": 4391,
+      "sha256": "70430e1cb7c7b90bd45225bb23001c1304de2a75b9b6c740424bf9a1f3256ec4"
+    },
+    {
+      "path": "src/ai/Bot.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/Bot.js",
+      "bytes": 16978,
+      "sha256": "8bdf5387392807a8333248c1ffd6ea9bfaf27d8d7def4c2612f3538c6b948be0"
+    },
+    {
+      "path": "src/ai/BotManager.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/BotManager.js",
+      "bytes": 2412,
+      "sha256": "fe1415086020a9c279d1fb02f9a63dda8a6e123e705beee63f9a7ec94471151c"
+    },
+    {
+      "path": "src/ai/HumanBrain.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/HumanBrain.js",
+      "bytes": 31773,
+      "sha256": "b54eba110482d06fa3ae66435d2d7e9317440d8dff70aa055c190271c6e857d2"
+    },
+    {
+      "path": "src/ai/NavGraph.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/NavGraph.js",
+      "bytes": 9739,
+      "sha256": "3b47cb4c6e1068c3fbcdc5845e653695e4ae7e854ea0ab1a8e26d734c130fa39"
+    },
+    {
+      "path": "src/ai/Perception.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/Perception.js",
+      "bytes": 6808,
+      "sha256": "32d5889464e74d6fddf6570503e393db96ddd7b872776eb9c598baf3e2e0d90f"
+    },
+    {
+      "path": "src/ai/botNames.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/botNames.js",
+      "bytes": 19837,
+      "sha256": "d5d5e92ac8033319d92c1129d29467f3e437743ace113cf6d286788db161c2b9"
+    },
+    {
+      "path": "src/ai/profiles.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/ai/profiles.js",
+      "bytes": 2887,
+      "sha256": "bb2bb7c3e56a16d82ecf2c69955a3512e5f4f458f535766eeb44f032d020ba91"
+    },
+    {
+      "path": "src/boot.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/boot.js",
+      "bytes": 742,
+      "sha256": "4d3d0c06cf0f664e0ae82472134da6f06fc751e3fb4c054deccf6f7281e6328d"
+    },
+    {
+      "path": "src/characters/Character.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/characters/Character.js",
+      "bytes": 27263,
+      "sha256": "cd249665a7ed7205068a788db827d765b12f979edb1db72376ed279d60f993f0"
+    },
+    {
+      "path": "src/characters/Dummy.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/characters/Dummy.js",
+      "bytes": 38569,
+      "sha256": "8222810c1c234fce84dac0232ae7075384591c9c5957c5bdf795d7c96f4719ae"
+    },
+    {
+      "path": "src/characters/Paint.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/characters/Paint.js",
+      "bytes": 5683,
+      "sha256": "1c5c098d076de1ccd5aebea776e4aea965c92a0b66396349a3314f247f027661"
+    },
+    {
+      "path": "src/core/ArenaLevel.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/ArenaLevel.js",
+      "bytes": 3905,
+      "sha256": "25f468bb65e583103498f1c6a83b92cbab3509728dbd58db2d9bf29ff0c883d3"
+    },
+    {
+      "path": "src/core/Engine.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/Engine.js",
+      "bytes": 5946,
+      "sha256": "c86d61a8ddee8864b8a0a0bbacbe568118ea452b512315de743f8fc910c9830b"
+    },
+    {
+      "path": "src/core/GLBMap.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/GLBMap.js",
+      "bytes": 12250,
+      "sha256": "4eb7cebca512d662704ffe3ac221906cd1963d26cc134aaf6124ff6a687ba6c7"
+    },
+    {
+      "path": "src/core/GameLoop.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/GameLoop.js",
+      "bytes": 1172,
+      "sha256": "f3e63c6521889614e21cdaa88711cba65bc57d3c4c30d464ddee1aaf6a3ff6d6"
+    },
+    {
+      "path": "src/core/Input.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/Input.js",
+      "bytes": 6303,
+      "sha256": "dab1caafb5cac8fb2e41986aeb5b36e83a63338305c9b8c3b75ca76be5dc32c8"
+    },
+    {
+      "path": "src/core/LabLevel.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/LabLevel.js",
+      "bytes": 3917,
+      "sha256": "b369afe58937a748cae8edf3df9b8084b1248ddfbae533d14adb84c6fa1dae69"
+    },
+    {
+      "path": "src/core/LabRoom.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/LabRoom.js",
+      "bytes": 4610,
+      "sha256": "608ffe25bcb7f93851a6cb36d6e9f3ea81d9bc450bcd02d7f2c58943aab66bba"
+    },
+    {
+      "path": "src/core/LabSwitch.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/LabSwitch.js",
+      "bytes": 4636,
+      "sha256": "bef63009aa24983568e71255fab8e433af82027cf73a42f23efb5e23e2b6ceb0"
+    },
+    {
+      "path": "src/core/MapThemes.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/MapThemes.js",
+      "bytes": 43575,
+      "sha256": "5a38594414cfd78e504321fa67f2e249d447d57cee8891507bef7b17cf8cf09f"
+    },
+    {
+      "path": "src/core/PlayaLevel.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/PlayaLevel.js",
+      "bytes": 6427,
+      "sha256": "26623bef9ecd7f138ce122d985323586159c79e1a6f8c5120ce80fb54da9e20a"
+    },
+    {
+      "path": "src/core/TemploLevel.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/TemploLevel.js",
+      "bytes": 6839,
+      "sha256": "9cbfef6431c09dfba29a7c830b0e78f671e4e88bf26d74b5169ba8544be011e4"
+    },
+    {
+      "path": "src/core/TouchControls.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/TouchControls.js",
+      "bytes": 9243,
+      "sha256": "b1611dfca4966685a93d376f1f6d80478088ef42b1c70c4177ae349c702893c6"
+    },
+    {
+      "path": "src/core/config.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/config.js",
+      "bytes": 2583,
+      "sha256": "744123a3896ab14d22fb0c95602ddc7c13b76b01b44c723b7f02bed38e482495"
+    },
+    {
+      "path": "src/core/gltf.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/gltf.js",
+      "bytes": 1589,
+      "sha256": "95bbfab7a5213e8eb4ac2a68fcfd86f900fb2c74635904c8cb0fe58415c5d036"
+    },
+    {
+      "path": "src/core/gridMaterial.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/core/gridMaterial.js",
+      "bytes": 1548,
+      "sha256": "fa880d15c0433e4ce27251868eda6dd6774c4a550cb24cd806dd3c40e430ccb1"
+    },
+    {
+      "path": "src/main.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/main.js",
+      "bytes": 74418,
+      "sha256": "6e3d286eea7ed262ac7d9da90ef4843197d0f957b3efd4f5d55802ebbb350205"
+    },
+    {
+      "path": "src/player/CameraRig.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/player/CameraRig.js",
+      "bytes": 4798,
+      "sha256": "abd821653b21a3b593c65a5a863f145e71b7d8960811c1773fdc750f88758cdf"
+    },
+    {
+      "path": "src/player/Player.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/player/Player.js",
+      "bytes": 13311,
+      "sha256": "f5ae3c72db5557dc7cd9b7af1c50b22325cdcc085438758ff28f8a45f736b3fd"
+    },
+    {
+      "path": "src/player/PlayerCombat.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/player/PlayerCombat.js",
+      "bytes": 6621,
+      "sha256": "d200cd30584ed938d1cc7f9922f70726dcf20397c00ce30745be9cf8a763c4eb"
+    },
+    {
+      "path": "src/system/Arsenal.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Arsenal.js",
+      "bytes": 14887,
+      "sha256": "f9994588e2e1d3c977cb307c1d3b1fdead41e206c14610247e2cfd0819122438"
+    },
+    {
+      "path": "src/system/Backrooms.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Backrooms.js",
+      "bytes": 20815,
+      "sha256": "a5b12191af6c356ba25fad707e27aef5505b3fc64c12b0e4ed9564d0221bcb96"
+    },
+    {
+      "path": "src/system/ComboMeter.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/ComboMeter.js",
+      "bytes": 3507,
+      "sha256": "9a2e587e1610dd8e11fadcfea195173377d03ab0a18939dff1475530bac43f41"
+    },
+    {
+      "path": "src/system/CrazySDK.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/CrazySDK.js",
+      "bytes": 7101,
+      "sha256": "0bcc14ecb011f3da3089f6ab39c48aa7239ef9493db207ba83062f7a8bf2260b"
+    },
+    {
+      "path": "src/system/Daily.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Daily.js",
+      "bytes": 5779,
+      "sha256": "ddd13d0ae6c2a969f7d1e98bf78918140cd7ed3ac8637b2e109ae71b8403fad9"
+    },
+    {
+      "path": "src/system/Economy.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Economy.js",
+      "bytes": 3102,
+      "sha256": "3818a9e7a664004aeeb86ee317e339f21b665a01bc209e52c9f87fea67ec71cc"
+    },
+    {
+      "path": "src/system/EpicKills.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/EpicKills.js",
+      "bytes": 4257,
+      "sha256": "c6e9c8fc0fde5dfdd22eb4eba005c0408a047ef6285ca4d353fba907c0dea339"
+    },
+    {
+      "path": "src/system/HUD.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/HUD.js",
+      "bytes": 7432,
+      "sha256": "7fb6b9235f7f6ade61155072be265fd52a57b99c9da5be86f805d163eaf6ce32"
+    },
+    {
+      "path": "src/system/MenuFx.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/MenuFx.js",
+      "bytes": 1121,
+      "sha256": "dc0a16def840dab29b16f9c944b99c9193a4c17f8cd47584883b99a593e4018a"
+    },
+    {
+      "path": "src/system/MenuShow.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/MenuShow.js",
+      "bytes": 8068,
+      "sha256": "a7032ee3b87261bf39dc7d69009d71f8009dab1f6aa8834bbee8db80c1c4bfc1"
+    },
+    {
+      "path": "src/system/Music.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Music.js",
+      "bytes": 2476,
+      "sha256": "0782e1b72930f8ef384968dc604a8c63101b19c097cb900e4d8f1918dfb26c44"
+    },
+    {
+      "path": "src/system/Onboarding.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Onboarding.js",
+      "bytes": 6354,
+      "sha256": "25547fd2fb1de0834d8ab0d6dea1e46b4fe71076f2dcd9a5d28f4e7d3565a742"
+    },
+    {
+      "path": "src/system/Rooms.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Rooms.js",
+      "bytes": 5412,
+      "sha256": "2c31c3ffd9050fbff90617f007eb22cf6785c67cec5787ca2a0999cf451e5361"
+    },
+    {
+      "path": "src/system/Rounds.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Rounds.js",
+      "bytes": 6739,
+      "sha256": "6a95872df27a9c5815b84d26555307068d3546c044a72b9f04f10b7cac986b3f"
+    },
+    {
+      "path": "src/system/Settings.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/Settings.js",
+      "bytes": 1259,
+      "sha256": "1ec0e8f9f1c1878afafdc008ce455a3ac01c7fe51de983fba5734560d163d669"
+    },
+    {
+      "path": "src/system/SettingsMenu.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/SettingsMenu.js",
+      "bytes": 2932,
+      "sha256": "6161ee496222f4edce4d3a273c8b8602d63cbe0bf7801107d24a6664dd1eb9a4"
+    },
+    {
+      "path": "src/system/SoundFX.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/SoundFX.js",
+      "bytes": 25603,
+      "sha256": "6a572cee49504a9c7fe5c51bf830b0358eda4e106ac5609a425a70ef29448d03"
+    },
+    {
+      "path": "src/system/UiScale.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/UiScale.js",
+      "bytes": 2810,
+      "sha256": "a5fdea69ff23a89109c3ef8747473bceb695d42e895975df41546bf0fd75d1c3"
+    },
+    {
+      "path": "src/system/WeaponPreview.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/WeaponPreview.js",
+      "bytes": 6879,
+      "sha256": "4e955d2ab894391480cd7555123d868ef99f7325daf77b59c1023d7ce81752b7"
+    },
+    {
+      "path": "src/system/i18n/index.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/index.js",
+      "bytes": 1655,
+      "sha256": "6e9fd13ddee14d6288e673fc4698731c352f9734b2a5cb7cbb5d28154a027757"
+    },
+    {
+      "path": "src/system/i18n/strings.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings.js",
+      "bytes": 12638,
+      "sha256": "e4fca199bd20912f5f3ac9d8c006210b68441b2e48848f2c6e8c2c25476918b8"
+    },
+    {
+      "path": "src/system/i18n/strings_extra.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings_extra.js",
+      "bytes": 11304,
+      "sha256": "bf2c139f075bcf2cf420751dd7b6f14448a13ee39d858bd8d779b3eaf49c7adf"
+    },
+    {
+      "path": "src/system/i18n/strings_game.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings_game.js",
+      "bytes": 30962,
+      "sha256": "c910d675f62e05c163351ad781c5a3810e4b7e41d0cc2e5b1e00beee8af3be30"
+    },
+    {
+      "path": "src/system/i18n/strings_more.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings_more.js",
+      "bytes": 9598,
+      "sha256": "f0a1de3937d4c63825583e63f4db24ea1e9db5e19b6e887aeeef92b4f53cf989"
+    },
+    {
+      "path": "src/system/i18n/strings_rounds.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings_rounds.js",
+      "bytes": 11393,
+      "sha256": "46b08c1499f9fb1991c1694b5fa640f56134b62294bc8b1a56d227b0b68170bf"
+    },
+    {
+      "path": "src/system/i18n/strings_tutorial.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/i18n/strings_tutorial.js",
+      "bytes": 10986,
+      "sha256": "97d10bb7f825a023d636858f50da96ab8911ce975dbe8f08f54087a398e3c078"
+    },
+    {
+      "path": "src/system/storage.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/system/storage.js",
+      "bytes": 1279,
+      "sha256": "4fc55a1fe4107c808470fc71e9bdb9ed15694d5465399367e6da01eb9661ff8e"
+    },
+    {
+      "path": "src/weapons/Casings.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Casings.js",
+      "bytes": 6596,
+      "sha256": "c8bf61d7dfa6ff22bc3c28d69940bf5c5f2d88cdb92c416faa7a50c01b816750"
+    },
+    {
+      "path": "src/weapons/Effects.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Effects.js",
+      "bytes": 6520,
+      "sha256": "b827355cc3d54bca1fe8ace3e017d01f60c950429a2125d0271b31eeb1a1ca5c"
+    },
+    {
+      "path": "src/weapons/Scorch.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Scorch.js",
+      "bytes": 6415,
+      "sha256": "82df988d40773404414bc7f552c540f9a6b057722a92ee67a798a8a3b2576908"
+    },
+    {
+      "path": "src/weapons/Specials.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Specials.js",
+      "bytes": 66157,
+      "sha256": "bc5cb0710c52c0a7f007b7de272eba8f863810bf04505d4d3a7f53b43717ac96"
+    },
+    {
+      "path": "src/weapons/SpecialsExtra.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/SpecialsExtra.js",
+      "bytes": 53639,
+      "sha256": "240b7ce3ec3b9402f3c8be00471789200eeab2ea5c0f0685e2a94539ed3202cc"
+    },
+    {
+      "path": "src/weapons/SpecialsNew.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/SpecialsNew.js",
+      "bytes": 20890,
+      "sha256": "5cf967ff9ba84dbc41d7cb78b48cd55a4a52bbe089df4ea5a1d11ee0c832df38"
+    },
+    {
+      "path": "src/weapons/Vfx.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Vfx.js",
+      "bytes": 17841,
+      "sha256": "c1820ed21dd863ce87f78ab32126c954c1471ac3b0d0ab8e960789ecde72909c"
+    },
+    {
+      "path": "src/weapons/Viewmodel.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/Viewmodel.js",
+      "bytes": 6431,
+      "sha256": "eefdf85ecb40ae3092123dd8397c6ab78f8112fc32d6524faa520517ddf1fcdd"
+    },
+    {
+      "path": "src/weapons/WeaponFx.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/WeaponFx.js",
+      "bytes": 13814,
+      "sha256": "8f8f29cbe1809dea51bd5e7c5265c1777f45110b314edc2f7d74b7b618e224c0"
+    },
+    {
+      "path": "src/weapons/WeaponSystem.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/WeaponSystem.js",
+      "bytes": 37184,
+      "sha256": "89e3c148fc28caa72f1ae424a8d743607c79c5d47a91f58989e2611e1e08ef73"
+    },
+    {
+      "path": "src/weapons/fire.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/fire.js",
+      "bytes": 2348,
+      "sha256": "bca1e8e660f8b54e149bba7d972b5fdf211367141c8b5e0f80bf85ec7d38359b"
+    },
+    {
+      "path": "src/weapons/hitscan.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/hitscan.js",
+      "bytes": 4659,
+      "sha256": "2395300761ed229e33f98ba155ef143435072618d1ee9face396c766ecff0e07"
+    },
+    {
+      "path": "src/weapons/models.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/models.js",
+      "bytes": 26671,
+      "sha256": "f1052a6ba9d3c2be30391f9f946e7d1a2f793646a753869dd2a55080c28bcdfd"
+    },
+    {
+      "path": "src/weapons/weapons.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/src/weapons/weapons.js",
+      "bytes": 15781,
+      "sha256": "9c89983482cef84c31454c230ad8dcc08bdad4d1920b040377d490326acc8464"
+    },
+    {
+      "path": "vendor/three-mesh-bvh/index.module.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three-mesh-bvh/index.module.js",
+      "bytes": 192653,
+      "sha256": "336aec44ffe691475e49887e4887e4352450f53eeccd254fd548a36fa2489b70"
+    },
+    {
+      "path": "vendor/three/addons/libs/draco/gltf/draco_decoder.wasm",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/addons/libs/draco/gltf/draco_decoder.wasm",
+      "bytes": 192420,
+      "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac"
+    },
+    {
+      "path": "vendor/three/addons/libs/draco/gltf/draco_wasm_wrapper.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/addons/libs/draco/gltf/draco_wasm_wrapper.js",
+      "bytes": 58456,
+      "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6"
+    },
+    {
+      "path": "vendor/three/addons/loaders/DRACOLoader.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/addons/loaders/DRACOLoader.js",
+      "bytes": 13699,
+      "sha256": "8a90b39b6c0d7faa70410cdd19348029a83a9f2d5f71e11b665a5f48330a4c72"
+    },
+    {
+      "path": "vendor/three/addons/loaders/GLTFLoader.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/addons/loaders/GLTFLoader.js",
+      "bytes": 110273,
+      "sha256": "45139faddd5aaf48ed2d62203d976e5cbd703db1a592de40527f9f6cf58abd44"
+    },
+    {
+      "path": "vendor/three/addons/utils/BufferGeometryUtils.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/addons/utils/BufferGeometryUtils.js",
+      "bytes": 31768,
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+    },
+    {
+      "path": "vendor/three/three.module.min.js",
+      "url": "https://dummy-smash-arena.game-files.crazygames.com/dummy-smash-arena/19/vendor/three/three.module.min.js",
+      "bytes": 691648,
+      "sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+    }
+  ],
+  "external_origins": [
+    "https://api.crazygames.com",
+    "https://fafvertizing.crazygames.com",
+    "https://mafvertizing.crazygames.com",
+    "https://sdk.crazygames.com",
+    "https://securepubads.g.doubleclick.net",
+    "https://solutions.cdn.optable.co"
+  ],
+  "failures": [],
+  "surface": {
+    "kind": "canvas",
+    "width": 984,
+    "height": 510,
+    "controls": 0,
+    "rendered_pixels": true,
+    "visible_text_chars": 171,
+    "visible": true
+  },
+  "actions": [
+    {
+      "action": "expect",
+      "passed": false
+    },
+    {
+      "action": "press",
+      "passed": false,
+      "reason": "未到达可操作的游戏状态"
+    },
+    {
+      "action": "expect",
+      "passed": false,
+      "reason": "未到达可操作的游戏状态"
+    },
+    {
+      "action": "press",
+      "passed": false,
+      "reason": "未到达可操作的游戏状态"
+    },
+    {
+      "action": "expect",
+      "passed": false,
+      "reason": "未到达可操作的游戏状态"
+    }
+  ],
+  "page_status": 200,
+  "entry_status": 200,
+  "stop_reason": "idle_after_surface"
+}

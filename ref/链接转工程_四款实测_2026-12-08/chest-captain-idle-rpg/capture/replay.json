@@ -1,0 +1,56 @@
+{
+  "entry_status": 200,
+  "surface": {
+    "kind": "canvas",
+    "width": 711,
+    "height": 800
+  },
+  "visible_text": "!\nCaptain 9664\nPower:\n319\n6\n+\n0\n+\nSunny Shallows 1-1\nEasy · Round 1/5\nLv 1\n0 / 100 XP\nTASK\nOpen 5 chests\n1 / 5\n+3\nLv. 2\n×29\nLv 3\nLevel 1\nUpgrade\nReward\nRetreat",
+  "local_failures": [],
+  "external_origins": [
+    "https://fonts.googleapis.com",
+    "https://sdk.crazygames.com"
+  ],
+  "external_navigation_origins": [],
+  "host_redirect": null,
+  "page_errors": [],
+  "checks": [
+    {
+      "action": "expect",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true
+    },
+    {
+      "action": "click",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    },
+    {
+      "action": "click",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    },
+    {
+      "action": "click",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    }
+  ],
+  "gameplay_verified": true,
+  "screenshot": "replay.png"
+}

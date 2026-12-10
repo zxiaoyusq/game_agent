@@ -1,0 +1,44 @@
+{
+  "stage": "code",
+  "attempt": 1,
+  "model_error": "Request timed out.",
+  "gameplay_check_passed_before_timeout": true,
+  "confirmed_report": "workflow/art-manifest.json",
+  "confirmed_sha256": "487472ba1461f3e3ab3f2fe0f5c37042d9486b336293665ad0ca49a49b363803",
+  "unexpected_working_sha256": "c2d9d28bcc5e16cce442d4bf31b8184c0b75ab846bc1667080085bdb13f4581e",
+  "recorded_artifacts_extended_by_code": [
+    {
+      "path": "style/coral-cove.css",
+      "original_sha256": "1b89649103b0334530635b8ff310707fc7cc955c0944b4eb0236be386a3cd985",
+      "current_sha256": "675827bde93fa8bd87bb933f3c5753fa177840c277e3762f25f5e64f8c93f9a3",
+      "recorded_writes": 2
+    },
+    {
+      "path": "index.html",
+      "original_sha256": "733084926b79c82d790bfcc98d01dbd774ae26c7bc92e90f6eda164eaf68cdd8",
+      "current_sha256": "6b8e9b303fa9fb715b34c706e7e9f7c38a92b093fd8dbf157d0b1bc2d530e3ef",
+      "recorded_writes": 6
+    },
+    {
+      "path": "style/fonts/clear-sans.css",
+      "original_sha256": "ada5fc5f508d57bf4f8d32ac354f1ebfc25b75c991948aa920f9d25defea5307",
+      "current_sha256": "1db715ce95f7f1d256d3a83751f0f15f01ca047c9d64cad6bd45b515ba925456",
+      "recorded_writes": 1
+    }
+  ],
+  "recovery": "在隔离服务停止后，从已确认的工厂归档恢复原美术清单，保留真实开发改动和已跑通的回归脚本。",
+  "second_attempt": {
+    "result": "开发文档成功写入，当前新轮次缺少重新构建及测试，门禁拒绝确认。",
+    "mcp_recovery": "更新导入工程的恢复提示，再由真实 MCP 使用当前 control_target 续跑。"
+  },
+  "test_gateway_recovery": {
+    "first_attempt": "测试阶段已完成构建、5 项玩法测试、桌面与手机浏览器脚本，并做两组桌面/移动交互探针。读历史试玩截图时 14:17:23 模型请求超时。",
+    "automatic_retry": "14:17:26 管线自动登记重试。随即在新一次模型请求尚未返回且测试报告尚未生成时优雅停止隔离服务，运行记录为 interrupted。",
+    "resume": "更新发送给模型的历史截图处理、恢复验证逻辑并从相同项目的 MCP 检查点继续。游戏与已确认前三阶段保持原始工厂产物。"
+  },
+  "test_visual_recovery": {
+    "observed": "测试恢复后，在同一对比任务中交替请求两组各四张截图，最近四轮的两组文件逐项完全重复。",
+    "reason": "历史只留文件路径，无法在一次请求中同时对照两批视觉证据。",
+    "action": "测试报告出现前正常停隔离服务并正式 MCP 恢复。服务改为保留两批预览，已确认的原始截图原样保存。"
+  }
+}

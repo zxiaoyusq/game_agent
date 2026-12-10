@@ -14,6 +14,28 @@ class MCPReadViewTests(unittest.IsolatedAsyncioTestCase):
     client = test_mcp.MCPTests.client
     call = test_mcp.MCPTests.call
 
+    async def test_model_timeout_keeps_original_duration_and_paginates_safe_diagnostics(self):
+        run = {"id": "poll-timeout", "project_id": self.project["id"], "stage": "code", "status": "failed",
+               "attempt": 1, "execution_mode": "standalone", "progress": 85, "artifacts": [], "error": "Request timed out.",
+               "created_at": "2026-12-09T01:00:00Z", "updated_at": "2026-12-09T01:25:00Z", "events": []}
+        for stamp, kind, data in [
+            ("01:00:00", "model_started", {"model": "demo", "call_id": "call-1", "messages": 66, "graph_step": 40}),
+            ("01:20:01", "model_error", {"call_id": "call-1", "error": run["error"], "content": "不应返回的诊断正文"}),
+            ("01:20:02", "failed", {"error": run["error"]}),
+        ]:
+            run["events"].append({"seq": len(run["events"]) + 1, "type": kind, "message": "事件",
+                                  "time": "2026-12-09T" + stamp + "Z", "data": data})
+        engine.save("runs", run)
+        async with self.client() as client:
+            page = await self.call(client, "get_run", run_id=run["id"], after_event=1, event_limit=1)
+        activity = page["activity"]
+        self.assertIsNone(page["progress"])
+        self.assertEqual((activity["phase"], activity["error_kind"], activity["graph_step"]),
+                         ("model_inference", "model_timeout", 40))
+        self.assertEqual((activity["elapsed_seconds"], activity["messages"], activity["call_id"]), (1201, 66, "call-1"))
+        self.assertEqual(page["events"][0]["data"]["elapsed_seconds"], 1201)
+        self.assertNotIn("不应返回的诊断正文", json.dumps(page, ensure_ascii=False))
+
     async def test_run_poll_combines_incremental_events_and_pending_questions(self):
         run = {"id": "poll-views", "project_id": self.project["id"], "stage": "art", "status": "awaiting_input",
                "execution_mode": "standalone", "attempt": 3, "progress": 40, "events": [], "artifacts": [],

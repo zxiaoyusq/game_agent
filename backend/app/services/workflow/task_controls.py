@@ -74,14 +74,15 @@ def _legacy_payloads(action: ControlAction, target: dict) -> list[dict]:
     return payloads
 
 
-def _replayed(action: ControlAction, target: dict, submission: dict, run: dict | None) -> bool:
+def _replayed(action: ControlAction, target: dict, submission: dict, run: dict | None, *, allow_legacy: bool) -> bool:
     """先识别成功收据，再核验当前轮次，避免已受理的旧操作跟随恢复后的新执行。"""
     scope, request_id = submission["scope"], submission["request_id"]
     previous = remote_actions.find_operation_receipt(scope, request_id)
     if previous:
         hashes = {submission["sha256"]}
-        hashes.update(describe_submission(request_id, scope, payload)["sha256"]
-                      for payload in _legacy_payloads(action, target))
+        if allow_legacy:
+            hashes.update(describe_submission(request_id, scope, payload)["sha256"]
+                          for payload in _legacy_payloads(action, target))
         if previous["sha256"] not in hashes:
             raise ValueError("request_id 已用于不同参数，请为新操作使用新的标识")
         return True
@@ -90,9 +91,10 @@ def _replayed(action: ControlAction, target: dict, submission: dict, run: dict |
         previous = next((row for row in run.get("resumptions", [])
                          if (row["scope"], row["request_id"]) == (scope, request_id)), None)
         if previous:
-            legacy = describe_submission(request_id, scope, {"run_id": run["id"]})
-            if (action != "resume" or target["kind"] != "run"
-                    or previous["sha256"] not in {legacy["sha256"], submission["sha256"]}):
+            hashes = {submission["sha256"]}
+            if allow_legacy:
+                hashes.add(describe_submission(request_id, scope, {"run_id": run["id"]})["sha256"])
+            if action != "resume" or target["kind"] != "run" or previous["sha256"] not in hashes:
                 raise ValueError("request_id 已用于不同参数，请为新操作使用新的标识")
             return True
     return False
@@ -109,10 +111,16 @@ def _bound_run(project_id: str, run_id: str) -> dict:
     return run
 
 
-async def perform(action: ControlAction, target: dict, request_id: str, scope: str) -> tuple[dict, bool]:
+async def perform(action: ControlAction, target: dict, request_id: str, scope: str, *,
+                  model_provider: str | None = None, model_id: str | None = None) -> tuple[dict, bool]:
     """调用方已鉴权并持有异步操作锁。控制目标过期时不回落到工作区中的其他任务。"""
     operation = action + "_task"
-    submission = describe_submission(request_id, scope, {"operation": operation, "target": target})
+    # 去重绑定调用者给出的选择。省略字段沿用旧摘要；恢复后当前模型变化也不改变重试的原意。
+    selection = {key: value for key, value in (("model_provider", model_provider), ("model_id", model_id))
+                 if value is not None}
+    if selection and action != "resume":
+        raise ValueError("取消任务不接受模型参数")
+    submission = describe_submission(request_id, scope, {"operation": operation, "target": target, **selection})
     with engine.LOCK:
         is_pipeline = target["kind"] == "pipeline"
         if is_pipeline:
@@ -125,7 +133,7 @@ async def perform(action: ControlAction, target: dict, request_id: str, scope: s
         plan = project.get("pipeline") or {}
         if is_pipeline and plan.get("id") != target["pipeline_id"]:
             raise ValueError("全流程标识已失效，请重新读取 get_project")
-        if _replayed(action, target, submission, run):
+        if _replayed(action, target, submission, run, allow_legacy=not selection):
             return (project if is_pipeline else run), True
         check_target(target, project, run)
         status = plan["status"] if is_pipeline else run["status"]
@@ -134,8 +142,8 @@ async def perform(action: ControlAction, target: dict, request_id: str, scope: s
                                               and status == "running"):
                 raise ValueError("任务正在等待用户补充，请读取 get_run 的待答问题并用 answer_questions 提交")
             if is_pipeline:
-                return pipeline.resume_pipeline(project_id, control_receipt=submission), False
-            result = engine.resume_run(run["id"], control_receipt=submission)
+                return pipeline.resume_pipeline(project_id, control_receipt=submission, **selection), False
+            result = engine.resume_run(run["id"], control_receipt=submission, **selection)
             remote_actions.record_operation(project_id, submission, operation)
             return result, False
         if not is_pipeline or status == "cancelled":

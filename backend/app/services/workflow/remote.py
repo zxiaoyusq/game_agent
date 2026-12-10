@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Collection
 
 from app.services.workflow import engine, model_runtime, pipeline, task_controls, writeback_store
+from app.services.workflow.run_activity import activity_fields, diagnostic_fields
 
 
 def _text(value, limit: int) -> str:
@@ -36,6 +37,8 @@ def project_view(project: dict) -> dict:
     result = {key: project.get(key) for key in (
         "id", "name", "created_at", "genre_id", "framework_id",
     )}
+    if project.get("standalone_run"):
+        result["standalone_run"] = project["standalone_run"]
     result["source_import"] = project.get("source_import")
     result["control_target"] = task_controls.pipeline_target(project)
     result["stages"] = [{key: stage.get(key) for key in (
@@ -43,7 +46,7 @@ def project_view(project: dict) -> dict:
         for stage in project.get("stages", []) if isinstance(stage, dict)]
     # 未记录模型来源的历史项目沿用原 Codex 登录契约，查询不能改写历史记录。
     result.update(model_provider=project.get("model_provider", "codex-login"),
-                  model_id=project.get("model_id", model_runtime.DEFAULT_MODEL))
+                  model_id=project.get("model_id", model_runtime.LEGACY_CODEX_MODEL))
     result.update(references=_text_list(project.get("references")),
                   knowledge_paths=_text_list(project.get("knowledge_paths")))
     plan = project.get("production_plan")
@@ -162,13 +165,15 @@ def _run_ownership(run: dict) -> tuple[dict | None, str | None]:
     return target, "user"
 
 
-def run_view(run: dict, *, after_event: int | None = None, event_limit: int = 20,
-             question_offset: int = 0, question_limit: int = 20, include_details: bool = True) -> dict:
-    """同一份运行快照生成状态、问题和可选的增量事件；选择明细时才扫描历史证据。"""
+def run_view(run: dict, *, public_url: str | None = None, after_event: int | None = None, event_limit: int = 20,
+             question_offset: int = 0, question_limit: int = 20, include_details: bool = True,
+             live_activity: bool = False) -> dict:
+    """同一份快照生成实际活动、问题与增量事件，仅在请求明细时整理 Skill 证据。"""
     control_target, reviewer = _run_ownership(run)
     result = {key: run.get(key) for key in (
-        "id", "project_id", "stage", "status", "progress", "created_at", "updated_at",
+        "id", "project_id", "stage", "status", "created_at", "updated_at",
     )}
+    result.update(activity_fields(run, live=live_activity))
     result.update(
         attempt=run.get("attempt", 1), control_target=control_target,
         execution_mode=run.get("execution_mode", "workflow"),
@@ -181,7 +186,7 @@ def run_view(run: dict, *, after_event: int | None = None, event_limit: int = 20
         poll_after_seconds=3 if run["status"] in engine.ACTIVE or reviewer == "pipeline" else None,
         skill_paths=run.get("skill_paths", []),
         model_provider=run.get("provider", "codex-login"),
-        model_id=run.get("model", model_runtime.DEFAULT_MODEL),
+        model_id=run.get("model", model_runtime.LEGACY_CODEX_MODEL),
         autonomous=run.get("autonomous") is True,
         pipeline_id=run.get("pipeline_id"),
         requires_input=run["status"] == "awaiting_input",
@@ -191,6 +196,8 @@ def run_view(run: dict, *, after_event: int | None = None, event_limit: int = 20
         result.update(event_page(run, after_event, event_limit))
     if run.get("task_route"):
         result["routing_reason"] = _text(run["task_route"].get("reason"), 1000)
+    if public_url and run["status"] == "completed" and result["execution_mode"] == "standalone":
+        result["delivery"] = _standalone_delivery(run, public_url)
     if not include_details:
         return result
     result.update(skill_selection=run.get("skill_selection"), skill_snapshot=run.get("skill_snapshot", []))
@@ -216,13 +223,23 @@ def event_page(run: dict, after: int, limit: int) -> dict:
     history = run["events"]
     start = bisect_right(history, after, key=itemgetter("seq"))
     events = []
-    for item in history[start:start + limit]:
+    for index in range(start, min(start + limit, len(history))):
+        item = history[index]
         record = {"seq": item["seq"], "time": item["time"], "type": item["type"],
                   "message": _text(item["message"], 1000)}
         if item["type"] in {"image_generation_started", "image_model_unavailable", "image_generated"}:
             # 客户端可核对实际路由和成品哈希，避免把原图、提示词或完整上游响应带进事件分页。
             data = item.get("data") or {}
             record["data"] = {key: data[key] for key in ("gateway", "model", "path", "sha256") if key in data}
+        elif item["type"] == "resumed" and item.get("data"):
+            # 模型与来源可按轮次核对，只公开恢复信息，保留旧事件的原有形状。
+            keys = ("attempt", "previous_model_provider", "previous_model_id", "model_provider", "model_id", "model_changed")
+            record["data"] = {key: item["data"][key] for key in keys if key in item["data"]}
+        elif item["type"] in {"phase_started", "visual_context_compacted", "model_started", "model_completed", "model_error", "failed",
+                              "tool_error", "validation_started", "validation_completed"}:
+            fields = diagnostic_fields(history, index)
+            if fields:
+                record["data"] = fields
         events.append(record)
     return {"events": events, "next_event_cursor": events[-1]["seq"] if events else after,
             "has_more_events": start + len(events) < len(history)}
@@ -233,9 +250,33 @@ def artifact_view(run_id: str, artifact: dict, public_url: str) -> dict:
     result = {key: artifact.get(key) for key in ("id", "name", "path", "kind", "size", "sha256", "provenance")}
     if "preview" in artifact:
         result["preview"] = artifact["preview"]
+    if "replaces_artifact_id" in artifact:
+        result.update(replaces_artifact_id=artifact["replaces_artifact_id"], replaces_sha256=artifact["replaces_sha256"])
     result["download_url"] = f"{public_url.rstrip('/')}/artifacts/{run_id}/{artifact['id']}"
     result["authentication"] = "下载时携带与 MCP 相同的 Authorization: Bearer 令牌"
     return result
+
+
+def _standalone_delivery(run: dict, public_url: str) -> dict:
+    """直接交付当前运行的主包和报告，完整清单仍可按原顺序查询。"""
+    report = f"workflow/{run['stage']}.md"
+
+    def priority(artifact: dict) -> int:
+        path = artifact["path"]
+        if path == "releases/modified-project.zip":
+            return 0
+        if path.startswith("releases/") and path.endswith(".zip"):
+            return 1
+        if path in {report, "workflow/art-manifest.json"}:
+            return 2
+        return 4 if path.startswith("evidence/") else 3
+
+    # 正式快照才进入快捷取件，且回执不展开调试对话或大量辅助文件。
+    artifacts = run["artifacts"]
+    deliverables = (item for item in artifacts if not item.get("preview"))
+    items = sorted(deliverables, key=priority)[:8]
+    return {"method": "GET", "items": [artifact_view(run["id"], item, public_url) for item in items],
+            "has_more": len(artifacts) > len(items)}
 
 
 def artifact_file(run_id: str, artifact_id: str, allowed_projects: Collection[str]) -> tuple[dict, Path]:

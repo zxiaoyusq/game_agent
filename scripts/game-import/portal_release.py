@@ -1,0 +1,343 @@
+"""把公开游戏详情页解析为有版本、有文件凭据、可在断网环境复验的 Web 发布包。"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import httpx
+
+from app.services.workflow.game_sources import normalize_game_url, portal_page
+from app.services.workflow.project_imports import (
+    MAX_ENTRIES, MAX_EXPANDED_BYTES, MAX_MEMBER_BYTES, MAX_UPLOAD_BYTES,
+    archive_manifest, relative_path, skip_import_path,
+)
+from y8_release import capture_y8
+
+UUID = r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
+PAGE_LIMIT = 4_000_000
+
+
+class PageState(HTMLParser):
+    """只读取页面本身的状态脚本。外部脚本、推荐卡片和广告链接不能决定游戏身份。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.script = None
+        self.states = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script" and not dict(attrs).get("src"):
+            self.script = dict(attrs).get("id", "")
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.script = None
+
+    def handle_data(self, data):
+        if self.script == "__NEXT_DATA__":
+            self.states.append(("crazygames", json.loads(data)))
+        elif self.script is not None:
+            # Poki 将初始状态再编码成一个 JSON 字符串。两层均按数据解析，不执行页面代码。
+            match = re.search(r"\bwindow\.INITIAL_STATE\s*=\s*JSON\.parse\(\s*", data)
+            if match:
+                raw, _ = json.JSONDecoder().raw_decode(data[match.end():])
+                self.states.append(("poki", json.loads(raw)))
+
+
+def discover_portal(platform, canonical, html):
+    """按 slug 与平台声明的 ID 筛选当前产品，明确拒绝其他游戏和未支持的启动器。"""
+    if portal_page(canonical) != (platform, canonical) or platform not in {"crazygames", "poki"}:
+        raise ValueError("无法识别此平台的规范游戏详情页")
+    parser = PageState()
+    parser.feed(html)
+    slug = canonical.rsplit("/", 1)[-1]
+    try:
+        state, = [value for site, value in parser.states if site == platform]
+        if platform == "crazygames":
+            game = state["props"]["pageProps"]["game"]
+            entry = game["loaderConfig"]["url"]
+            match = re.fullmatch(rf"https://{slug}\.game-files\.crazygames\.com/{slug}/([0-9]+)/index\.html", entry)
+            if not match or game["slug"] != slug:
+                raise ValueError
+            result = {"title": game["name"], "developer": game.get("developer"), "game_id": str(game["id"]),
+                      "launcher": entry, "version": match[1], "build_id": game.get("buildId"),
+                      "allow_embed": game.get("allowEmbed")}
+        else:
+            game, = [q["data"] for q in state["api"]["queries"].values() if isinstance(q, dict)
+                     and q.get("endpointName") == "getGame" and q.get("status") == "fulfilled"
+                     and q.get("originalArgs", {}).get("slug") == slug and q.get("data", {}).get("slug") == slug]
+            entry = game["file"]["content"]
+            match = re.fullmatch(rf"https://games\.poki\.com/([0-9]+)/({UUID})", entry)
+            if not match or match[2] != game["pokifordevs_game_id"]:
+                raise ValueError
+            result = {"title": game["title"], "developer": game.get("developer"), "game_id": str(game["id"]),
+                      "launcher": entry, "version": game.get("version_last_updated"), "game_uuid": match[2]}
+        # 部分经典游戏只有介绍正文列出作者，构建身份由游戏 ID、slug 和官方启动地址共同确定。
+        if isinstance(game["id"], bool) or not isinstance(game["id"], (int, str)) or not str(game["id"]).isdigit():
+            raise ValueError
+        if not isinstance(result["title"], str) or not result["title"].strip():
+            raise ValueError
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        raise ValueError("页面未声明与此游戏唯一匹配的公开构建，请提供开发者工程或团队包") from error
+    return {"platform": platform, "source_url": canonical, **result}
+
+
+def read_page(url):
+    """只向已识别的详情页发 GET，限制解压后体积；不转录 Cookie、重定向地址或错误页正文。"""
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=30) as client:
+        with client.stream("GET", url) as response:
+            if response.status_code != 200:
+                raise ValueError(f"详情页返回 HTTP {response.status_code}，未取得游戏元数据")
+            data = bytearray()
+            for block in response.iter_bytes(64 * 1024):
+                data.extend(block)
+                if len(data) > PAGE_LIMIT:
+                    raise ValueError("详情页超过读取上限")
+            return data.decode("utf-8")
+
+
+class EntryMarkers(HTMLParser):
+    """从页面标记和真实标题识别拦截页。游戏脚本里的报错或 SDK 兜底文案不算页面提示。"""
+
+    def __init__(self):
+        super().__init__()
+        self.heading = False
+        self.labels = []
+        self.document = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"html", "body", "canvas", "script"}:
+            self.document = True
+        if tag in {"title", "h1"}:
+            self.heading = True
+
+    def handle_endtag(self, tag):
+        if tag in {"title", "h1"}:
+            self.heading = False
+
+    def handle_data(self, data):
+        if self.heading:
+            self.labels.append(data.strip())
+
+
+def validate_observation(source, observation, folder):
+    """再次验证浏览器报告的构建边界、路径、长度和摘要，避免错误的本地数据进入 ZIP。"""
+    entry = observation.get("entry") or ""
+    if source["platform"] == "crazygames":
+        if entry != source["launcher"]:
+            raise ValueError("游戏文档与详情页指定的版本不符")
+    else:
+        game_id = source["launcher"].rsplit("/", 1)[-1]
+        if not re.fullmatch(UUID, game_id) or not re.fullmatch(rf"https://{game_id}\.gdn\.poki\.com/{UUID}/index\.html", entry):
+            raise ValueError("游戏文档不属于当前 Poki 游戏与构建")
+    prefix = entry.rsplit("/", 1)[0] + "/"
+    rows = {}
+    total = 0
+    for row in observation["files"]:
+        url = row["url"]
+        parts = urlsplit(url)
+        raw = url.removeprefix(prefix)
+        if not url.startswith(prefix) or parts.query or parts.fragment or "?" in url or "#" in url:
+            raise ValueError("文件来源超出当前构建或包含会话上下文")
+        if re.search(r"%2f|%5c", raw, re.I):
+            raise ValueError("游戏文件路径含编码后的分隔符")
+        name = relative_path(unquote(raw, errors="strict"))
+        if (name != row["path"] or re.search(r"%[a-f0-9]{2}", name, re.I) or skip_import_path(name)
+                or any(p.startswith(".") for p in name.split("/"))):
+            raise ValueError("响应 URL 与记录的游戏文件路径不一致或文件应排除")
+        file = folder / name
+        if file.resolve() != file.absolute() or not file.is_file():
+            raise ValueError(f"本地缺少原始普通文件：{name}")
+        size = file.stat().st_size
+        if size != row["bytes"] or size > MAX_MEMBER_BYTES:
+            raise ValueError(f"文件字节数与观察记录不符：{name}")
+        with file.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if row["sha256"] != digest or name in rows:
+            raise ValueError(f"同一发布路径的响应重复或摘要不符：{name}")
+        rows[name] = {"path": name, "url": url, "bytes": size, "sha256": digest}
+        total += size
+        if total > MAX_EXPANDED_BYTES or len(rows) > MAX_ENTRIES:
+            raise ValueError("观察结果超过工程文件数量或大小限制")
+    if "index.html" not in rows:
+        raise ValueError("未取得游戏入口本身的原始字节")
+    parser = EntryMarkers()
+    with (folder / "index.html").open("rb") as page:
+        parser.feed(page.read(512_000).decode("utf-8", errors="replace"))
+    if not parser.document or re.search(r"attention required!.*cloudflare|sorry! .{1,100} has moved|"
+                                        r"verify you are human|403 forbidden|sorry, you have been blocked|^access denied$",
+                                        " ".join(parser.labels), re.I):
+        raise ValueError("入口是提示页或没有 HTML 游戏文档标记")
+    return rows
+
+
+def runtime_status(observation, replay):
+    """将实际证据转换为导入决策。只有玩家操作及其后置断言也成功，才通过玩法验收。"""
+    if not observation.get("loaded"):
+        return "awaiting_source", "没有在官方详情页观察到对应游戏启动"
+    if replay.get("host_redirect") or replay.get("external_navigation_origins"):
+        return "host_bound", "原版在本地主动离开游戏入口，需提供可独立运行的渠道构建"
+    if (replay.get("entry_status") != 200 or replay.get("local_failures") or replay.get("page_errors")
+            or observation.get("failures")):
+        return "incomplete_runtime", "回放或在线文件清单存在缺件或运行错误，详见两份观察记录"
+    checks = replay.get("checks") or []
+    actions = [step.get("action") for step in checks]
+    online = observation.get("actions") or []
+    if (replay.get("gameplay_verified") is True and checks and actions[-1] == "expect"
+            and [s.get("action") for s in online] == actions and all(s.get("passed") is True for s in online)
+            and any(s.get("action") == "expect" and s.get("state_changed") is True for s in checks)
+            and (replay.get("surface") or replay.get("visible_text"))
+            and all(step.get("passed") is True for step in checks)
+            and any(a in {"tap", "click", "press"} and "expect" in actions[:i] for i, a in enumerate(actions))):
+        return "verified_runtime", "本地原字节包在断网环境通过指定的玩家操作和结果断言"
+    return "observed_runtime", "已取得实际发布文件，尚缺同一组玩家操作在线上与本地均通过的证据"
+
+
+def merge_capture(source, observation, folder, collection, known):
+    """合并同一版本的多次正常试玩，用内容哈希区分同路径下不同查询产生的变体。"""
+    rows = validate_observation(source, observation, folder)
+    for name, row in rows.items():
+        if name in known:
+            if known[name] != row:
+                raise ValueError(f"不同试玩的同一文件不一致：{name}")
+            continue
+        target = collection / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.link(folder / name, target)
+        known[name] = row
+    if len(known) > MAX_ENTRIES or sum(row["bytes"] for row in known.values()) > MAX_EXPANDED_BYTES:
+        raise ValueError("合并后的文件超过工厂导入上限")
+
+
+def archive_runtime(target, collection, rows):
+    """以固定排序和时间生成可重现的包，再与工厂逐文件 CRC 和 SHA 校验结果比对。"""
+    with zipfile.ZipFile(target, "w") as archive:
+        for name in sorted(rows):
+            info = zipfile.ZipInfo(name)
+            info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with (collection / name).open("rb") as src, archive.open(info, "w") as dest:
+                shutil.copyfileobj(src, dest, length=1024 * 1024)
+    if target.stat().st_size > MAX_UPLOAD_BYTES:
+        raise ValueError("发布包超过工厂导入上限")
+    manifest = archive_manifest(target)
+    if manifest["skipped"] or {r["path"]: r["sha256"] for r in manifest["files"]} != {n: r["sha256"] for n, r in rows.items()}:
+        raise ValueError("ZIP 与原始响应清单不一致")
+    with target.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def write_json(target, value):
+    target.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def browser(script, *params):
+    result = subprocess.run(["node", str(Path(__file__).with_name(script)), *map(str, params)], timeout=145, check=False)
+    if result.returncode:
+        raise ValueError("浏览器工具未能完成观察，请检查浏览器环境和试玩步骤")
+
+
+def capture_portal(args):
+    """统一入口保留原 Y8 采集参数。新平台先锁定游戏，再观察响应并在断网环境下回放。"""
+    page = portal_page(normalize_game_url(args.url))
+    if page is None:
+        raise ValueError("请选择 Y8、CrazyGames 或 Poki 的公开游戏详情页；固定提交可用 fetch-github")
+    platform, canonical = page
+    if platform == "y8":
+        if args.actions or args.sessions != 1 or args.require_files:
+            raise ValueError("Y8 采集支持默认试玩或 --compare-build 比对")
+        return capture_y8(args)
+    if args.compare_build:
+        raise ValueError("--compare-build 适用于 Y8 同渠道开发构建")
+    actions = []
+    if args.actions:
+        if args.actions.stat().st_size > 16_384:
+            raise ValueError("玩家操作文件超过 16 KB")
+        actions = json.loads(args.actions.read_bytes())
+        if not isinstance(actions, list):
+            raise ValueError("玩家操作文件应是 JSON 数组")
+    required = []
+    if args.require_files:
+        if args.require_files.stat().st_size > PAGE_LIMIT:
+            raise ValueError("必需资源清单超过读取上限")
+        required = json.loads(args.require_files.read_bytes())
+        if not isinstance(required, list) or len(required) > MAX_ENTRIES or not all(isinstance(n, str) and n == relative_path(n) for n in required):
+            raise ValueError("必需资源清单应为游戏声明的相对路径数组")
+    output = args.output.resolve()
+    if output.exists():
+        raise ValueError("采集目录已存在，请选择新目录")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".portal-", dir=output.parent) as work:
+        temp = Path(work)
+        ready, collection = temp / "result", temp / "build"
+        ready.mkdir()
+        collection.mkdir()
+        receipt = {"platform": platform, "source_url": canonical, "package_kind": "web-release",
+                   "observed_at": datetime.now(timezone.utc).isoformat(), "coverage": "observed-runtime",
+                   "status": "awaiting_source", "eligible_for_registration": False, "files": []}
+        try:
+            source = discover_portal(platform, canonical, read_page(canonical))
+        except (ValueError, httpx.RequestError) as error:
+            receipt["reason"] = str(error)
+        else:
+            receipt.update(source)
+            run_sessions(source, actions, args.sessions, required, temp, ready, collection, receipt)
+        write_json(ready / "capture.json", receipt)
+        ready.rename(output)
+    print(f"{receipt['status']}，实取 {len(receipt['files'])} 个文件。{receipt['reason']}。回执见 {output / 'capture.json'}")
+    return 0 if receipt["status"] == "verified_runtime" else 2
+
+
+def run_sessions(source, actions, count, required, temp, ready, collection, receipt):
+    steps = json.dumps(actions, ensure_ascii=False)
+    files, origins, failures = {}, set(), []
+    entry = None
+    any_loaded = False
+    online_checks = []
+    for i in range(1, count + 1):
+        session = temp / f"session-{i}"
+        browser("observe-portal.mjs", source["platform"], source["source_url"], source["launcher"], session, steps)
+        report = json.loads((session / "observation.json").read_bytes())
+        # 即使门户只显示提示页，也交付可读的诊断。跨会话只合并相同的实际发布入口。
+        shutil.copyfile(session / "observation.json", ready / f"observation-{i}.json")
+        if not report.get("loaded"):
+            receipt["reason"] = "官方试玩未能进入对应的游戏画面，详见浏览器观察记录"
+            break
+        if entry and report["entry"] != entry:
+            raise ValueError("试玩过程中渠道切换了构建，请重新采集单一版本")
+        entry = report["entry"]
+        merge_capture(source, report, session / "files", collection, files)
+        any_loaded = True
+        origins.update(report.get("external_origins", []))
+        failures.extend(report.get("failures", []))
+        checks = report.get("actions", [])
+        if len(checks) == len(actions) and all(check.get("passed") is True for check in checks):
+            online_checks = checks
+        if required and files.keys() >= set(required) and (not actions or online_checks):
+            break
+    if not any_loaded:
+        return
+    # 媒体可能先到达分段响应，其他会话已取得完整文件时消除这一缺口。存在同名异内容时始终拒绝入库。
+    gaps = [f for f in failures if f.get("path") not in files or "不同字节" in f.get("reason", "")]
+    missing = sorted(set(required) - files.keys())
+    gaps.extend({"path": name, "reason": "游戏声明了此文件，试玩中尚未观察到完整响应"} for name in missing)
+    slug = source["source_url"].rsplit("/", 1)[1]
+    archive = ready / f"{slug}-web.zip"
+    digest = archive_runtime(archive, collection, files)
+    browser("replay-portal.mjs", collection, ready / "replay.json", steps)
+    replay = json.loads((ready / "replay.json").read_bytes())
+    status, reason = runtime_status({"loaded": True, "failures": gaps, "actions": online_checks}, replay)
+    receipt.update(status=status, reason=reason, entry=entry, version=entry.rsplit("/", 2)[-2],
+                   archive_sha256=digest, filename=archive.name, bytes=archive.stat().st_size,
+                   eligible_for_registration=status == "verified_runtime", external_origins=sorted(origins),
+                   failures=gaps, required_files=sorted(set(required)), missing_required=missing,
+                   actions=actions, files=[files[name] for name in sorted(files)])

@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
+from app.config import DEFAULT_WORKFLOW_MODEL
+
 STAGE_IDS = ("prototype", "art", "code", "test")
 
 
@@ -51,7 +53,7 @@ class WorkflowTemplate(BaseModel):
     genre_id: str = "general"
     framework_id: str = "canvas-web"
     model_provider: Literal["api-key", "codex-login"] = "api-key"
-    model_id: str = "gpt-6.1-sol"
+    model_id: str = DEFAULT_WORKFLOW_MODEL
     references: list[str] = Field(default_factory=list, max_length=100)
     knowledge_paths: list[str] = Field(default_factory=list, max_length=100)
     production_plan: ProductionPlan
@@ -69,3 +71,16 @@ def list_templates() -> list[dict]:
     directory = Path(__file__).resolve().parents[4] / "resources" / "workflow-templates"
     return [WorkflowTemplate.model_validate(json.loads(path.read_text(encoding="utf-8"))).model_dump(exclude_none=True)
             for path in sorted(directory.glob("*.json"))]
+
+
+def linked_remake_plan() -> dict:
+    """沿用已有工程模板，链接改版的交付是测试后的工程包，阶段决策交给已授权流水线。"""
+    template = next(item for item in list_templates() if item["id"] == "existing-game-project")
+    plan = template["production_plan"]
+    plan.update(autonomous=True, auto_publish=False, publish_slug="")
+    steps = plan["stages"]
+    steps["prototype"]["prompt"] += " 用真实玩家输入试玩原版，记录初始状态、操作和结果，确定可改的关卡入口。"
+    steps["art"]["prompt"] += " 把本次主题换皮实际应用到游戏画面；使用可加载的素材或渲染代码并保留前后对照证据。"
+    steps["code"]["prompt"] += " 实现原需求中新关卡或玩法的可进入路径，保留入口和实际操控步骤供测试复验。"
+    steps["test"]["prompt"] += " 实际进入改后关卡并试玩，核对皮肤与玩法变化，交付修改版工程 ZIP、测试记录与截图。"
+    return plan

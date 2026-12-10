@@ -17,6 +17,65 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
     call = test_mcp.MCPTests.call
     start = test_mcp.MCPTests.start
 
+    async def test_resume_standalone_with_a_new_model_binds_the_selection_to_the_receipt(self):
+        """模型取自独立运行。无效选择不消耗轮次，同参数重连只返回原收据。"""
+        original = "claude-sonnet-5-5-kiro"
+        selected = "gpt-6.2-sol"
+        run = engine.start_run(self.project["id"], "art", "保留已有美术继续换皮", execution_mode="standalone",
+                               model_provider="api-key", model_id=original)
+        async with self.client() as client:
+            capabilities = await self.call(client, "get_capabilities")
+            self.assertTrue(capabilities["workflow_features"]["resume_model_selection"])
+            first = await self.call(client, "get_run", run_id=run["id"])
+            stopped = await self.call(client, "cancel_task", target=first["control_target"], request_id="stop-art")
+            arguments = {"target": stopped["control_target"], "request_id": "switch-art"}
+            invalid = await client.call_tool("resume_task", {**arguments, "model_id": "missing-model"}, raise_on_error=False)
+            self.assertTrue(invalid.is_error)
+            unchanged = await self.call(client, "get_run", run_id=run["id"])
+            self.assertEqual((unchanged["attempt"], unchanged["model_id"], unchanged["status"]), (1, original, "cancelled"))
+            # 仅传 model_id，应继承运行的 API 来源，即便该项目默认是 Codex 登录。
+            resumed = await self.call(client, "resume_task", **arguments, model_id=selected)
+            self.assertEqual((resumed["id"], resumed["attempt"], resumed["model_provider"], resumed["model_id"]),
+                             (run["id"], 2, "api-key", selected))
+            self.assertFalse(resumed["replayed"])
+            details = await self.call(client, "get_run", run_id=run["id"], after_event=stopped["event_cursor"])
+            event = next(item for item in details["events"] if item["type"] == "resumed")
+            self.assertEqual(event["data"], {"attempt": 2, "previous_model_id": original, "previous_model_provider": "api-key",
+                                             "model_id": selected, "model_provider": "api-key", "model_changed": True})
+            worker = engine.WORKERS[run["id"]]
+
+        async with self.client() as client:
+            replay = await self.call(client, "resume_task", **arguments, model_id=selected)
+            self.assertTrue(replay["replayed"])
+            self.assertEqual(replay["control_target"], resumed["control_target"])
+            for altered in ({}, {"model_id": original}, {"model_id": selected, "model_provider": "api-key"}):
+                conflict = await client.call_tool("resume_task", {**arguments, **altered}, raise_on_error=False)
+                self.assertTrue(conflict.is_error)
+                self.assertIn("不同参数", conflict.content[0].text)
+            stale = await client.call_tool("resume_task", {**arguments, "request_id": "late", "model_id": selected},
+                                           raise_on_error=False)
+            self.assertTrue(stale.is_error)
+            self.assertIs(engine.WORKERS[run["id"]], worker)
+            self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
+
+    async def test_between_stage_resume_rejects_model_selection_and_preserves_normal_resume(self):
+        """阶段间暂停尚无可恢复的运行。仍可用原目标和未消费的请求标识继续调度。"""
+        project = engine.create_project("阶段交界", "", None, [], production_plan=test_workflow_pipeline.simple_plan())
+        pipeline.update_pipeline(project["id"], status="interrupted")
+        async with self.client() as client:
+            before = await self.call(client, "get_project", project_id=project["id"])
+            arguments = {"target": before["control_target"], "request_id": "resume-between"}
+            rejected = await client.call_tool("resume_task", {**arguments, "model_id": "gpt-6.2-sol"}, raise_on_error=False)
+            self.assertTrue(rejected.is_error)
+            self.assertIn("没有可换模型恢复的阶段运行", rejected.content[0].text)
+            after = await self.call(client, "get_project", project_id=project["id"])
+            self.assertEqual(after["pipeline"], before["pipeline"])
+            self.assertNotIn(project["id"], pipeline.PIPELINES)
+            resumed = await self.call(client, "resume_task", **arguments)
+            self.assertFalse(resumed["replayed"])
+            self.assertEqual(resumed["pipeline"]["status"], "running")
+            await self.call(client, "cancel_task", target=resumed["control_target"], request_id="stop-between")
+
     async def test_cancel_replay_and_first_late_delivery_after_resume(self):
         async with self.client() as client:
             run = await self.start(client)
@@ -102,9 +161,16 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
                     "target": stopped["control_target"], "request_id": "resume-plan"}, raise_on_error=False)
                 self.assertTrue(failed.is_error)
             self.assertEqual(engine.load("runs", run_id)["status"], "cancelled")
-            await self.call(client, "resume_task", target=stopped["control_target"], request_id="resume-plan")
+            switched = {"target": stopped["control_target"], "request_id": "resume-plan",
+                        "model_provider": "api-key", "model_id": "gpt-6.2-sol"}
+            await self.call(client, "resume_task", **switched)
             active = await self.call(client, "get_run", run_id=run_id)
             self.assertEqual(active["control_target"], {**target, "attempt": 2, "run_attempt": 2})
+            self.assertEqual((active["model_provider"], active["model_id"]), ("api-key", "gpt-6.2-sol"))
+            self.assertTrue((await self.call(client, "resume_task", **switched))["replayed"])
+            conflict = await client.call_tool("resume_task", {**switched, "model_id": "gpt-6.1-sol"}, raise_on_error=False)
+            self.assertTrue(conflict.is_error)
+            self.assertIn("不同参数", conflict.content[0].text)
             replay = await self.call(client, "cancel_task", target=target, request_id="cancel-child")
             self.assertEqual(replay["pipeline"]["status"], "running")
             # 项目与步骤两种旧目标的初次迟到均被拦住。
@@ -141,6 +207,10 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(replay["replayed"])
                 self.assertEqual((replay["pipeline"]["status"], replay["pipeline"]["attempt"]), ("running", 2))
                 self.assertEqual(replay["pipeline"]["run_id"], "next-stage")
+            altered = await client.call_tool("resume_task", {"target": owner["control_target"], "request_id": "resume_pipeline",
+                                                             "model_id": "gpt-6.2-sol"}, raise_on_error=False)
+            self.assertTrue(altered.is_error)
+            self.assertIn("不同参数", altered.content[0].text)
             altered = await client.call_tool("cancel_task", {"target": pinned, "request_id": "cancel_pipeline"},
                                              raise_on_error=False)
             self.assertTrue(altered.is_error)
@@ -159,6 +229,10 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
             for tool, key in (("cancel_task", "single-v2"), ("resume_task", "resume-v2")):
                 replay = await self.call(client, tool, target=target, request_id=key)
                 self.assertEqual((replay["status"], replay["attempt"]), ("queued", 2))
+            changed = await client.call_tool("resume_task", {"target": target, "request_id": "resume-v2",
+                                                             "model_id": "gpt-6.2-sol"}, raise_on_error=False)
+            self.assertTrue(changed.is_error)
+            self.assertIn("不同参数", changed.content[0].text)
             conflict = await client.call_tool("cancel_task", {"target": replay["control_target"], "request_id": "resume-v2"},
                                               raise_on_error=False)
             self.assertTrue(conflict.is_error)
@@ -249,7 +323,7 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
     async def test_current_worker_cleanup_error_still_completes_requested_cancellation(self):
         entered = asyncio.Event()
 
-        async def cleanup_fails():
+        async def cleanup_fails(model_id):
             entered.set()
             try:
                 await asyncio.Event().wait()
@@ -268,7 +342,7 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
     async def check_worker_cleanup_after_answer(self, *, raise_cleanup_error):
         entered, cleaning, finish = asyncio.Event(), asyncio.Event(), asyncio.Event()
 
-        async def interrupted_runtime():
+        async def interrupted_runtime(model_id):
             entered.set()
             try:
                 await asyncio.Event().wait()

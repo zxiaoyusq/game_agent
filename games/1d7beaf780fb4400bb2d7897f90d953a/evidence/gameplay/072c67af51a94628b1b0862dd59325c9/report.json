@@ -1,0 +1,89 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [
+        {
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "warnings": [
+        {
+          "kind": "external_ad_sdk",
+          "url": "https://www.hippoobox.com/static/sdk/adsdk_1.8.0.0.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "resourceErrors": [],
+      "unityAssets": [
+        {
+          "path": "/game/Build/5ddb7f52be4745065308a07aaa33af98.framework.js.unityweb",
+          "status": 200,
+          "encoding": "br",
+          "contentType": "application/javascript"
+        },
+        {
+          "path": "/game/Build/28f6e46b02fa22373269b38ce63890fa.data.unityweb",
+          "status": 200,
+          "encoding": null,
+          "contentType": "application/octet-stream"
+        },
+        {
+          "path": "/game/Build/59f063dc2d6a7cc8ba9fb9cb3afe8ad9.wasm.unityweb",
+          "status": 200,
+          "encoding": null,
+          "contentType": "application/wasm"
+        }
+      ],
+      "textureErrors": [],
+      "gameSurface": true,
+      "unity": [
+        {
+          "entry": "/game/index.html",
+          "initialized": true,
+          "marks": [
+            {
+              "name": "merge-adventure-unity-initialized",
+              "msFromNavigation": 2087
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        "evidence/gameplay/072c67af51a94628b1b0862dd59325c9/step-1.png",
+        "evidence/gameplay/072c67af51a94628b1b0862dd59325c9/step-2.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "tap",
+      "x": 0.899,
+      "y": 0.869,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1700,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.889,
+      "y": 0.779,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1200,
+      "expect_text": null
+    }
+  ]
+}

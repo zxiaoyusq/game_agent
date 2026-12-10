@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterator
 import hashlib
 import json
 import os
@@ -92,7 +93,7 @@ def skip_import_path(name: str) -> bool:
     return bool(set(parts) & SKIP_DIRS) or any(p in SECRET_NAMES or (p.startswith(".env.") and p not in {".env.example", ".env.sample"}) for p in parts)
 
 
-def _archive_manifest(path: Path) -> dict:
+def archive_manifest(path: Path) -> dict:
     """流式校验所有条目和 CRC；上传保存后不执行包内程序。"""
     files, skipped, seen, total = [], [], set(), 0
     with zipfile.ZipFile(path) as archive:
@@ -135,12 +136,48 @@ def _archive_manifest(path: Path) -> dict:
     return {"files": files, "skipped": skipped, "expanded_bytes": total}
 
 
-async def upload_project(root: Path, owner: str, filename: str, request_id: str, chunks) -> dict:
-    """认证后的原始字节流上传；原文件不进模型上下文，重试按内容去重。"""
+def _check_upload_fields(filename: str, request_id: str) -> None:
     if relative_path(filename) != filename or "/" in filename or not filename.lower().endswith(".zip"):
         raise ValueError("已有工程入口只接受 ZIP 文件")
     if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", request_id):
         raise ValueError("上传必须提供有效的 request_id")
+
+
+def _receipts(base: Path) -> Iterator[tuple[Path, dict]]:
+    """只扫描已提交的 UUID 目录。并发上传的隐藏暂存目录仍可能被重命名。"""
+    for path in base.glob("*/record.json"):
+        if re.fullmatch(r"[0-9a-f]{32}", path.parent.name):
+            yield path, json.loads(path.read_bytes())
+
+
+def _commit_upload(root: Path, temporary: Path, owner: str, filename: str, request_id: str, digest: str, size: int) -> dict:
+    """原始上传和已登记来源共用 ZIP 校验、身份、配额和原子提交。"""
+    try:
+        manifest = archive_manifest(temporary / "source.zip")
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, UnicodeError, zlib.error, EOFError) as error:
+        raise ValueError("工程 ZIP 损坏或格式不受支持") from error
+    base = storage(root)
+    with _LOCK:
+        records = [record for _, record in _receipts(base)]
+        for record in records:
+            if record["owner"] == owner and record["request_id"] == request_id:
+                if record["sha256"] != digest or record["filename"] != filename:
+                    raise ValueError("request_id 已用于不同的工程文件")
+                return public_record(record)
+        used_bytes = sum(r["bytes"] for r in records if r["owner"] == owner)
+        upload_quota.check_quota("工程 ZIP", used_bytes, size)
+        identifier = uuid4().hex
+        record = {"upload_id": identifier, "owner": owner, "request_id": request_id,
+                  "filename": filename, "bytes": size, "sha256": digest,
+                  "created_at": datetime.now(timezone.utc).isoformat(), **manifest}
+        (temporary / "record.json").write_text(json.dumps(record, ensure_ascii=False))
+        temporary.rename(base / identifier)
+        return public_record(record)
+
+
+async def upload_project(root: Path, owner: str, filename: str, request_id: str, chunks) -> dict:
+    """认证后的原始字节流上传；原文件不进模型上下文，重试按内容去重。"""
+    _check_upload_fields(filename, request_id)
     base = storage(root)
     base.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".upload-", dir=base) as temporary:
@@ -155,31 +192,33 @@ async def upload_project(root: Path, owner: str, filename: str, request_id: str,
                 target.write(chunk)
         if not size:
             raise ValueError("不能上传空文件")
-        try:
-            manifest = await asyncio.to_thread(_archive_manifest, source)
-        except (zipfile.BadZipFile, RuntimeError, NotImplementedError, UnicodeError, zlib.error, EOFError) as error:
-            raise ValueError("工程 ZIP 损坏或格式不受支持") from error
-        def commit():
-            with _LOCK:
-                records = [json.loads(p.read_text()) for p in base.glob("*/record.json")]
-                for record in records:
-                    if record["owner"] == owner and record["request_id"] == request_id:
-                        if record["sha256"] != digest.hexdigest() or record["filename"] != filename:
-                            raise ValueError("request_id 已用于不同的工程文件")
-                        return public_record(record)
-                used_bytes = sum(r["bytes"] for r in records if r["owner"] == owner)
-                upload_quota.check_quota("工程 ZIP", used_bytes, size)
-                identifier = uuid4().hex
-                record = {"upload_id": identifier, "owner": owner, "request_id": request_id,
-                          "filename": filename, "bytes": size, "sha256": digest.hexdigest(),
-                          "created_at": datetime.now(timezone.utc).isoformat(), **manifest}
-                Path(temporary, "record.json").write_text(json.dumps(record, ensure_ascii=False))
-                Path(temporary).rename(base / identifier)
-                return public_record(record)
-        try:
-            return await asyncio.to_thread(commit)
-        except zipfile.BadZipFile as error:
-            raise ValueError("工程 ZIP 损坏") from error
+        return await asyncio.to_thread(_commit_upload, root, Path(temporary), owner, filename,
+                                       request_id, digest.hexdigest(), size)
+
+
+def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str) -> dict:
+    """为当前调用方签收登记包，先验团队原包，再复用该身份已有的内容回执。"""
+    request_id = f"game-source:{expected_digest}"
+    _check_upload_fields(filename, request_id)
+    base = storage(root)
+    base.mkdir(parents=True, exist_ok=True)
+    # 暂存实际读入的字节，在同一份数据上验哈希和归档，避免按路径二次打开后读到其他版本。
+    with tempfile.TemporaryDirectory(prefix=".registered-", dir=base) as temporary:
+        target = Path(temporary) / "source.zip"
+        with archive.open("rb") as incoming, target.open("xb") as outgoing:
+            size, digest = 0, hashlib.sha256()
+            while chunk := incoming.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise ValueError("登记的工程 ZIP 超过 500 MB")
+                digest.update(chunk)
+                outgoing.write(chunk)
+        if digest.hexdigest() != expected_digest:
+            raise ValueError("登记的工程 ZIP 实际 SHA-256 与清单不符")
+        existing = find_upload_by_digest(root, owner, expected_digest)
+        if existing:
+            return existing
+        return _commit_upload(root, Path(temporary), owner, filename, request_id, expected_digest, size)
 
 
 def public_record(record: dict) -> dict:
@@ -190,8 +229,7 @@ def public_record(record: dict) -> dict:
 def find_upload_by_digest(root: Path, owner: str, sha256: str) -> dict | None:
     """凭本地 ZIP 哈希找回同一身份已提交的回执。命中后复核磁盘字节，便于中断后续接。"""
     base = storage(root)
-    for path in base.glob("*/record.json"):
-        record = json.loads(path.read_bytes())
+    for path, record in _receipts(base):
         if record["owner"] != owner or record["sha256"] != sha256.lower():
             continue
         with path.with_name("source.zip").open("rb") as archive:
@@ -295,7 +333,7 @@ def with_engine_profile(root: Path, source: dict) -> dict:
     return {**source, "engine_profile": profile} if profile else source
 
 
-def materialize(root: Path, owner: str, selection: dict, workspace: Path, project_id: str) -> dict:
+def materialize(root: Path, owner: str, selection: dict, workspace: Path, project_id: str, *, origin: dict | None = None) -> dict:
     """只向新工作区导入；原包和基线清单留在私有存储，Agent 无法篡改它们。"""
     options = ProjectImport.model_validate(selection)
     options.project_root = relative_path(options.project_root, empty=True)
@@ -341,6 +379,9 @@ def materialize(root: Path, owner: str, selection: dict, workspace: Path, projec
                 "preserve_paths": preserve, "file_count": len(selected)}
     if options.target_engine:
         metadata["target_engine"] = options.target_engine
+    if origin is not None:
+        # 来源清单与原包逐文件基线一起冻结，后续登记的版本变化不影响现有项目。
+        metadata["origin"] = origin
     baseline_dir = storage(root) / "baselines"
     baseline_dir.mkdir(exist_ok=True)
     (baseline_dir / f"{project_id}.json").write_text(json.dumps({"files": baseline, "source_import": metadata}, ensure_ascii=False))
@@ -356,7 +397,9 @@ def changes(root: Path, project_id: str, workspace: Path, *, record: dict | None
 
 def changes_from_record(workspace: Path, record: dict) -> dict:
     """复用冻结输入计算差异，独立副本与正式工程使用各自的基线。"""
-    original = record["files"]
+    from app.services.workflow.artifact_privacy import RetiredArtifacts
+    retired = RetiredArtifacts.load_current()
+    original = retired.game_inputs(record["files"])
     output = record["source_import"]["output_dir"]
     def excluded(name):
         return bool(set(PurePosixPath(name).parts) & (SKIP_DIRS | RESERVED_DIRS)) or (output and name.startswith(output + "/"))
@@ -376,6 +419,8 @@ def changes_from_record(workspace: Path, record: dict) -> dict:
             if not excluded(relative):
                 with path.open("rb") as stream:
                     after[relative] = hashlib.file_digest(stream, "sha256").hexdigest()
+    # 原包曾带入的私有历史在两侧按相同证据过滤；清理它不属于用户游戏的增删改。
+    after = retired.game_inputs(after)
     return {"added": sorted(after.keys() - before.keys()), "deleted": sorted(before.keys() - after.keys()),
             "modified": sorted(name for name in before.keys() & after.keys() if before[name] != after[name]),
             "unchanged_count": sum(after.get(name) == digest for name, digest in before.items())}

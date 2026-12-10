@@ -1,0 +1,44 @@
+{
+  "transport": "Streamable HTTP / ASGI",
+  "public_tools": 21,
+  "environment": "本地隔离验收，未调用模型或启动生产阶段",
+  "cases": [
+    {
+      "game": "Chest Captain: Idle RPG",
+      "source_url": "https://www.crazygames.com/game/chest-captain-idle-rpg",
+      "archive_sha256": "130f2540ee58d309859c2b9b2e3ec4692d052741411ac299f98f703bc2f0376d",
+      "status": "imported",
+      "registered": true,
+      "engine": "static-web",
+      "frozen_files": 733,
+      "workspace_matches_archive": true
+    },
+    {
+      "game": "Dummy Smash Arena",
+      "source_url": "https://www.crazygames.com/game/dummy-smash-arena",
+      "archive_sha256": "ea7ee6f2115acc640e51b92e12a4fe58e9a28b58439725505e3c1014709d4396",
+      "status": "imported",
+      "registered": true,
+      "engine": "static-web",
+      "frozen_files": 287,
+      "workspace_matches_archive": true
+    },
+    {
+      "game": "Monster Duo",
+      "source_url": "https://poki.com/zh/g/monster-duo",
+      "archive_sha256": "460e021fbb2a3e8252fb30bbc7acc77367a381f42700ebc31f3b5fb66c9f46d3",
+      "status": "awaiting_source",
+      "registered": false
+    },
+    {
+      "game": "Timber Clicker RNG",
+      "source_url": "https://www.crazygames.com/game/timber-clicker-rng",
+      "archive_sha256": "c7608dafc1cd2e22a78a5f02524096b4d9d32c547762c9a333e38b91e3f3c418",
+      "status": "imported",
+      "registered": true,
+      "engine": "static-web",
+      "frozen_files": 4,
+      "workspace_matches_archive": true
+    }
+  ]
+}

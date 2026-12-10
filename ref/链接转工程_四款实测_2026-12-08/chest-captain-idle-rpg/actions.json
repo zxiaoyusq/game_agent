@@ -1,0 +1,39 @@
+[
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Sunny Shallows 1-1"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Your goal"
+  },
+  {
+    "action": "click",
+    "selector": "button.gdnext"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Open chests"
+  },
+  {
+    "action": "click",
+    "selector": "button.gdskip"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "Tap the chest to open it!"
+  },
+  {
+    "action": "click",
+    "selector": "button.chest"
+  },
+  {
+    "action": "expect",
+    "selector": "body",
+    "text": "1 / 5"
+  }
+]

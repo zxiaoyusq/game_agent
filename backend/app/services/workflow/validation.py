@@ -4,6 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from app.services.workflow.validation_inputs import describe_source_changes
 from app.services.workflow.workspace import checked_child, fingerprint_snapshot, is_source_path, source_snapshot
 
 # 清点与验收共用同一资源类型表，避免 JPEG 等文件可清点却无法交接。
@@ -21,26 +22,74 @@ def required_validations(run: dict) -> list[str]:
     return profile["framework"]["required_validations"] if profile else ["npm run build", "npm test"]
 
 
-def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, str] | None = None) -> None:
-    """结束及确认都核验当前尝试的命令、指纹和最终工作区，防止测试后再改代码。"""
+def attempt_validations(run: dict) -> dict[str, dict]:
+    """每条命令只认同一次尝试的最后一份回执，包括后来失败的回执。"""
+    attempt = run.get("attempt", 1)
+    return {item["data"]["command"]: item["data"] for item in run["events"]
+            if item["type"] == "validation_completed" and item["data"].get("attempt") == attempt
+            and item["data"].get("command")}
+
+
+def validation_failure(run: dict, command: str, receipt: dict) -> ValueError:
+    """首轮、恢复轮、只读试玩分别说明实际缺项或失败命令。"""
+    reason = f"{command} 退出码 {receipt['exit_code']}" if "exit_code" in receipt else f"缺少 {command} 的执行记录"
+    if run.get("runtime_only"):
+        return ValueError(f"本次原包试玩缺少成功的桌面和手机浏览器检查：{reason}")
+    if run.get("attempt", 1) > 1:
+        return ValueError(f"当前恢复尝试{reason}，请重新完成该项验证，不能沿用旧成功记录")
+    return ValueError(f"首次运行{reason}，请重新完成该项验证后提交验收")
+
+
+def checked_same_build(receipt: dict, build_sha256: str | None) -> bool:
+    """构建与浏览器验收都绑定实际网页字节；相同源码可能产出不同的构建。"""
+    return bool(build_sha256 and receipt.get("exit_code") == 0 and receipt.get("build_sha256") == build_sha256)
+
+
+def require_checked_build(run: dict, build_sha256: str, *, for_publication: bool = False) -> None:
+    """按冻结要求核对暂存字节；公开发布必须有浏览器证据，包括旧版运行。"""
+    required = required_validations(run)
+    receipts = attempt_validations(run)
+    command = "import:check" if run.get("source_import") else "npm run check"
+    if (for_publication or command in required) and not checked_same_build(receipts.get(command, {}), build_sha256):
+        raise ValueError(f"当前网页构建缺少相同字节版本的浏览器验收，请重新执行 {command}")
+    if "import:build" in required and not checked_same_build(receipts.get("import:build", {}), build_sha256):
+        raise ValueError("最终网页与 import:build 生成的字节不同，请重新构建并核对浏览器验收")
+
+
+def changed_validation_error(command: str, old_digest: str | None, current: dict[str, str],
+                             manifest_dir: Path | None) -> ValueError:
+    """旧收据缺逐文件清单时仍执行原哈希门禁，只在可核对时列出路径。"""
+    changes = describe_source_changes(manifest_dir, old_digest, current)
+    if manifest_dir is not None and not changes:
+        changes = "。该回执缺少可核对的差异清单"
+    return ValueError(f"{command} 执行后源码/资源已变更，必须对最终文件重新验证{changes}")
+
+
+def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, str] | None = None,
+                               manifest_dir: Path | None = None, check_build: bool = True) -> None:
+    """结束及确认核验本轮命令、输入指纹，以及导入工程浏览器实际验收过的构建。"""
     if run.get("runtime_only"):
         from app.services.workflow.import_runtime import runtime_source_snapshot
         inputs = runtime_source_snapshot(workspace)
-    final_fingerprint = fingerprint_snapshot(source_snapshot(workspace) if inputs is None else inputs)
-    validations = {item["data"].get("command"): item["data"] for item in run["events"]
-                   if item["type"] == "validation_completed" and item["data"].get("attempt") == run.get("attempt", 1)}
-    for command in required_validations(run):
+    inputs = source_snapshot(workspace) if inputs is None else inputs
+    final_fingerprint = fingerprint_snapshot(inputs)
+    validations = attempt_validations(run)
+    required = required_validations(run)
+    for command in required:
         evidence = validations.get(command, {})
         if evidence.get("exit_code") != 0:
-            if run.get("runtime_only"):
-                raise ValueError("本次原包试玩缺少成功的桌面和手机浏览器检查，请查看运行证据")
-            reason = f"{command} 退出码 {evidence['exit_code']}" if "exit_code" in evidence else f"缺少 {command} 的执行记录"
-            raise ValueError(f"当前恢复尝试必须重新完成真实构建和测试，不能沿用旧成功记录。本次{reason}")
-        if evidence.get("source_before") != final_fingerprint or evidence.get("source_after") != final_fingerprint:
-            raise ValueError("构建或测试后源码/资源已变更，必须对最终文件重新验证")
+            raise validation_failure(run, command, evidence)
+        for field in ("source_before", "source_after"):
+            if evidence.get(field) != final_fingerprint:
+                raise changed_validation_error(command, evidence.get(field), inputs, manifest_dir)
+    if check_build and run.get("source_import") and {"import:build", "import:check"}.intersection(required):
+        from app.services.workflow.publishing import build_manifest
+        # 同字节核验不改变独立开发允许原始广告 SDK、正式发布另查离线引用的规则。
+        require_checked_build(run, build_manifest(workspace, validate_links=False)["sha256"])
 
 
-def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None = None) -> None:
+def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None = None, *,
+                        manifest_dir: Path | None = None) -> None:
     """锁住已确认代码，仅允许当前测试运行有据可查地新增验收脚本。
 
     上游确认检查与最终测试检查职责不同：新增补测脚本不使旧代码失效，
@@ -48,7 +97,8 @@ def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None =
     """
     current = source_snapshot(workspace)
     try:
-        verify_validation_evidence(code_run, workspace, inputs=current)
+        # 下游测试可以重新构建。这里核对上游已确认的源码，当前构建由下游本轮浏览器验收。
+        verify_validation_evidence(code_run, workspace, inputs=current, manifest_dir=manifest_dir, check_build=False)
         return
     except ValueError:
         if test_run is None:
@@ -60,7 +110,7 @@ def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None =
         baseline = {**code_run.get("initial_snapshot", {}),
                     **{item["path"]: item["sha256"] for item in code_run.get("artifacts", [])}}
         baseline = {name: digest for name, digest in baseline.items() if is_source_path(name)}
-    verify_validation_evidence(code_run, workspace, inputs=baseline)
+    verify_validation_evidence(code_run, workspace, inputs=baseline, manifest_dir=manifest_dir, check_build=False)
 
     changed = sorted(name for name, digest in baseline.items() if current.get(name) != digest)
     if changed:

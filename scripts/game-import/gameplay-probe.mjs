@@ -26,6 +26,10 @@ export async function probeGameplay(page, actions, mobile, directory) {
       }
     }
     await page.waitForTimeout(step.wait_ms)
+    if (step.expect_text) {
+      // 在玩家操作后读取真实可见状态，关卡或计分文字没有出现时，浏览器验收返回失败。
+      await page.getByText(step.expect_text, {exact: false}).filter({visible: true}).first().waitFor({state: 'visible', timeout: 5000})
+    }
     const file = directory + '/step-' + (index + 1) + '.png'
     await page.screenshot({path: file})
     screenshots.push(file)

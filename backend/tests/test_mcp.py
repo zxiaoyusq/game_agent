@@ -141,12 +141,16 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(tools["query_artifacts"].annotations.read_only_hint)
             self.assertTrue(tools["cancel_task"].annotations.destructive_hint)
             self.assertFalse(tools["resume_task"].annotations.destructive_hint)
+            resume_schema = tools["resume_task"].input_schema
+            self.assertEqual(resume_schema["required"], ["target", "request_id"])
+            self.assertEqual(set(resume_schema["properties"]), {"target", "request_id", "model_provider", "model_id"})
+            self.assertEqual(set(tools["cancel_task"].input_schema["properties"]), {"target", "request_id"})
             self.assertFalse(tools["start_standalone_task"].annotations.destructive_hint)
             self.assertTrue(tools["start_stage"].annotations.destructive_hint)
             self.assertTrue(tools["preview_skill_selection"].annotations.read_only_hint)
             project_schema = tools["create_project"].input_schema["properties"]
             self.assertEqual(project_schema["model_provider"]["default"], "api-key")
-            self.assertEqual(project_schema["model_id"]["default"], "gpt-6.1-sol")
+            self.assertNotIn("model_id", tools["create_project"].input_schema["required"])
             schema = tools["start_stage"].input_schema
             self.assertIn("request_id", schema["required"])
             self.assertNotIn("execution_mode", schema["properties"])
@@ -176,12 +180,13 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(first["id"], duplicate["id"])
             self.assertEqual(first["framework_id"], "canvas-web")
             self.assertEqual(first["model_provider"], "api-key")
-            self.assertEqual(first["model_id"], "gpt-6.1-sol")
+            self.assertEqual(first["model_id"], "gpt-6.2-sol")
             self.assertNotIn("workspace", first)
             # 不填写模型参数时，项目持久化与后续阶段必须都使用服务器 API 来源。
             self.assertEqual(engine.load("projects", first["id"])["model_provider"], "api-key")
             run = await self.call(client, "start_stage", project_id=first["id"], stage="prototype", request_id="default-api-stage")
             self.assertEqual(run["model_provider"], "api-key")
+            self.assertEqual(run["model_id"], "gpt-6.2-sol")
             self.assertEqual(engine.load("runs", run["id"])["provider"], "api-key")
         async with self.client(self.restricted_token) as client:
             result = await client.call_tool("create_project", {"request_id": "project-1", "name": "越权项目"}, raise_on_error=False)
@@ -263,7 +268,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         self.skill_fixture()
         async with self.client(self.restricted_token) as client:
             resources = await client.list_resources()
-            self.assertEqual({str(item.uri) for item in resources}, {"game://catalog/templates", "game://catalog/skills"})
+            self.assertEqual({str(item.uri) for item in resources},
+                             {"game://guide/client", "game://catalog/templates", "game://catalog/skills"})
             resource_templates = await client.list_resource_templates()
             self.assertIn("game://catalog/templates/{template_id}", [item.uri_template for item in resource_templates])
             for kind in ("templates", "skills"):
@@ -273,6 +279,28 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             detail, = await client.read_resource("game://catalog/templates/web-game")
             template = await self.call(client, "query_catalog", kind="templates", id="web-game")
             self.assertEqual(json.loads(detail.text), template)
+
+    async def test_client_guide_is_discoverable_and_readable_with_restricted_token(self):
+        """真实 MCP 客户端能用受限令牌从工具和资源读取同一份指南。"""
+        async with self.client(self.restricted_token, mode="legacy") as client:
+            caps = await self.call(client, "get_capabilities")
+            self.assertFalse(caps["can_create_projects"])
+            pointer = caps["client_guide"]
+            self.assertEqual(pointer, {"tool": "query_catalog", "arguments": {"kind": "guide"},
+                                       "resource": "game://guide/client"})
+            self.assertIn('query_catalog({"kind":"guide"})', client.initialize_result.instructions)
+            self.assertIn(pointer["resource"], caps["instructions"])
+            guide = await self.call(client, pointer["tool"], **pointer["arguments"])
+            resource, = await client.read_resource(pointer["resource"])
+            self.assertEqual(guide["server_version"], client.initialize_result.server_info.version)
+            self.assertEqual(guide["server_version"], caps["server_version"])
+            self.assertEqual(resource.mime_type, guide["mime_type"])
+            self.assertEqual(resource.text, guide["content"])
+            self.assertIn("start_standalone_task", guide["content"])
+            self.assertIn("gpt-6.2-sol", guide["content"])
+            for invalid in ({"id": "web-game"}, {"query": "取消"}):
+                result = await client.call_tool("query_catalog", {"kind": "guide", **invalid}, raise_on_error=False)
+                self.assertTrue(result.is_error)
 
     async def test_authenticated_reference_upload_and_client_scoping(self):
         """二进制上传走同一 Bearer 和项目创建权限；超过普通 MCP 消息大小的文件也能提交。"""
@@ -476,6 +504,17 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record.read_bytes(), original)
         self.assertEqual(len(engine.list_projects()), project_count)
 
+    async def test_omitted_model_replays_project_created_before_model_upgrade(self):
+        """旧客户端重放省略模型的创建请求时，继续返回首次保存的项目和模型。"""
+        args = {"request_id": "before-model-upgrade", "name": "旧 API 项目", "framework_id": "canvas-web"}
+        async with self.client() as client:
+            first = await self.call(client, "create_project", **args, model_id="gpt-6.1-sol")
+            replay = await self.call(client, "create_project", **args)
+            self.assertEqual(replay["id"], first["id"])
+            self.assertEqual(replay["model_id"], "gpt-6.1-sol")
+            conflict = await client.call_tool("create_project", {**args, "model_id": "gpt-6.2-sol"}, raise_on_error=False)
+            self.assertTrue(conflict.is_error)
+
     async def test_preupgrade_stage_request_digest_replays_original_worker_and_rejects_api_switch(self):
         """旧阶段请求仍幂等；显式切换 API 必须使用新 request_id，不能复用历史运行。"""
         arguments = {"project_id": self.project["id"], "stage": "prototype", "request_id": "before-upgrade-stage"}
@@ -512,7 +551,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
-                self.assertEqual(client.initialize_result.server_info.version, "3.0.0")
+                self.assertEqual(client.initialize_result.server_info.version, "3.1.4")
+                self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",
                 })
@@ -530,7 +570,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("get_project", guidance)
                 runtime = capabilities["model_runtime"]
                 self.assertEqual(runtime["provider"], "api-key")
-                self.assertEqual(runtime["model"], "gpt-6.1-sol")
+                self.assertEqual(runtime["model"], "gpt-6.2-sol")
                 self.assertTrue(runtime["configured"])
                 self.assertFalse(runtime["connection_checked"])
                 self.assertTrue(runtime["capabilities"]["reference_archives"])
@@ -548,7 +588,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue(selected["configured"])
                         self.assertFalse(selected["connection_checked"])
                 self.assertEqual(capabilities["default_model_selection"], {
-                    "model_provider": "api-key", "model_id": "gpt-6.1-sol",
+                    "model_provider": "api-key", "model_id": "gpt-6.2-sol",
                 })
                 serialized = json.dumps(capabilities, ensure_ascii=False)
                 self.assertNotIn(secret, serialized)
@@ -772,8 +812,14 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_invalid_tokens_and_disabled_configuration(self):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://testserver") as http:
             for headers in ({}, {"Authorization": "Bearer invalid"}):
-                response = await http.post("/mcp/", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-                self.assertEqual(response.status_code, 401)
+                for method, params in (
+                    ("tools/list", {}),
+                    ("tools/call", {"name": "query_catalog", "arguments": {"kind": "guide"}}),
+                    ("resources/read", {"uri": "game://guide/client"}),
+                ):
+                    payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+                    response = await http.post("/mcp/", headers=headers, json=payload)
+                    self.assertEqual(response.status_code, 401)
         with patch.dict(os.environ, {"GAME_MCP_CONFIG": ""}):
             disabled = main.create_app()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=disabled), base_url="http://testserver") as http:
@@ -835,6 +881,10 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                     result = await self.call(client, "get_capabilities")
                     self.assertEqual(result["project_ids"], ["*"])
                     self.assertEqual(result["frameworks"][0]["label"], "Cocos · Web / H5")
+                    guide = await self.call(client, "query_catalog", kind="guide")
+                    self.assertEqual(guide["server_version"], result["server_version"])
+                    resource, = await client.read_resource(guide["uri"])
+                    self.assertEqual(guide["content"], resource.text)
         finally:
             server.should_exit = True
             await asyncio.wait_for(task, 10)

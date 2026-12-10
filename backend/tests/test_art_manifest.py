@@ -91,6 +91,16 @@ class ArtManifestTests(unittest.TestCase):
         self.assertIn("source_details对象", instructions)
         self.assertIn("source本身仍须用字符串概述", instructions)
 
+    def test_art_prompt_explains_visual_evidence_once_for_workflow_and_standalone_resume(self):
+        for mode, resume in (("workflow", False), ("standalone", True)):
+            with self.subTest(mode=mode):
+                run = {"stage": "art", "execution_mode": mode, "skill_paths": [], "prompt": "核对换皮画面"}
+                instructions, _ = build_run_prompts(run, {}, resume=resume)
+                self.assertEqual(instructions.count("同一路径的 SHA-256 相同"), 1)
+                self.assertIn("已核对的画面观察可直接写入报告", instructions)
+                self.assertIn("需要辨认新的像素细节时，可单独用 read_file", instructions)
+                self.assertIn("同批读取相关图片", instructions)
+
 
 if __name__ == "__main__":
     unittest.main()

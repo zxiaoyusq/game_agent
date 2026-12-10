@@ -2,6 +2,7 @@
 
 import asyncio
 from contextlib import contextmanager
+from functools import partial
 from typing import Annotated, Literal
 
 from fastmcp import FastMCP
@@ -14,10 +15,11 @@ from starlette.responses import FileResponse, JSONResponse
 from app.mcp import catalog
 from app.mcp.auth import ClientTokenVerifier, Identifier, MCPClient, MCPPermissionDenied, MCPSettings
 from app.mcp.control_targets import ControlTarget, RunTarget
+from app.mcp.link_pipeline import LinkPipelineRequests
 from app.services import art_image, production_library
 from app.services.image_jobs import ImageJobs
 from app.services.workflow import engine, model_runtime, pipeline, remote, remote_actions, reference_inputs
-from app.services.workflow import task_controls
+from app.services.workflow import game_sources, task_controls
 from app.services.workflow import project_imports, task_routing, unity_assets, upload_quota, writeback_checks, writeback_store
 from app.services.workflow.project_imports import ProjectImport
 from app.services.workflow.templates import ProductionPlan
@@ -34,6 +36,11 @@ Limit = Annotated[int, Field(ge=1, le=50)]
 Offset = Annotated[int, Field(ge=0)]
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
 WRITE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True}
+SERVER_VERSION = "3.1.4"
+GUIDE_DISCOVERY = (
+    '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
+    f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
+)
 
 
 @contextmanager
@@ -62,8 +69,14 @@ UNITY_WRITEBACK_GUIDANCE = (
 
 ENTRY_GUIDANCE = (
     "仅生成或编辑一张图用 start_image_job，随后用 get_image_job 下载。"
-    "单做策划、换皮、编码或测试统一用 start_standalone_task，原样传需求，工厂在副本中选择阶段与 Skill。"
+    "已有项目单做策划、换皮、编码或测试用 start_standalone_task，原样传需求，工厂在副本中选择阶段与 Skill。"
     "已明确独立阶段时给同一工具传 stage。start_stage 专用于用户要求在正式工作区手动推进当前阶段。"
+    "用户给游戏链接并要求修改原游戏时，创建项目请将链接填入 create_project.source_url，保留原始 brief。"
+    "原游戏链接只要求换皮或只要求加关卡也用 create_project，取包后只跑对应独立阶段。返回 standalone_run.id 后用 get_run 跟踪。"
+    "一句话同时要求换皮和实现或丰富关卡玩法时（测试可省略），直接调用 create_project，保留原话并省略 production_plan；"
+    "工厂将自动补源、运行四阶段并交付 ZIP，关闭自动发布。acquiring_source 时按 poll_after_seconds 用原参数重查，拿到项目 ID 后查询 get_project。"
+    "作为创作参考的链接只放 brief。单个明确的原游戏修改或取包需求也支持直接传原话。"
+    "needs_source_selection 时指明原游戏或澄清用途。awaiting_source 时登记工程后用原 request_id 和参数重试。"
     "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
 )
 
@@ -76,15 +89,18 @@ MODEL_GUIDANCE = (
 CONFIRMATION_GUIDANCE = (
     "全流程由用户确认计划并启动一次，各阶段自动验收，通过 get_project 查看进度。"
     "手动阶段仅在 get_run.requires_confirmation 为 true 时请用户核对产物，再用 confirm_stage。"
-    "独立阶段完成后直接取产物。任一模式出现 requires_input 时，按 interrupts 向用户提问，"
+    "独立任务在工程副本完成后，直接按 get_run.delivery.items 返回的 download_url 认证下载，取件不需要发布或重跑。"
+    "任一模式出现 requires_input 时，按 interrupts 向用户提问，"
     "问题有下一页时给 get_run 传 question_offset=next_question_offset，取全后用 answer_questions 提交。"
 )
 
 FOLLOW_UP_GUIDANCE = (
-    "get_run 默认返回状态和待答问题。带 after_event=0 可从头取日志，续读用 next_event_cursor。"
-    "query_artifacts 传 run_id 列出产物与进行中的预览，加 artifact_id 读指定文件，下载用同一 Bearer。"
+    "get_run 默认返回状态、activity 和待答问题。用 activity.phase、elapsed_seconds 和 last_activity_at 说明正在做什么，执行中 progress=null。带 after_event=0 可从头取日志，续读用 next_event_cursor。"
+    "已完成的独立任务优先用 delivery.items 的链接，以同一 MCP Bearer 发起 HTTP GET。"
+    "需要完整清单、运行中预览或文本分页时用 query_artifacts。下载地址以回执为准。"
     "取消或恢复时，将查询结果的 control_target 原样传给 cancel_task 或 resume_task，并提供 request_id。"
-    "kind=run 影响该运行，kind=pipeline 影响整条已授权计划。同一次请求重试须保留原 target 和 request_id。"
+    "kind=run 影响该运行，kind=pipeline 影响整条已授权计划。resume_task 可按用户要求传 model_id 或 model_provider 给当前阶段换模，省略项沿用该运行的选择。"
+    "同一次请求重试保留原 target、模型参数和 request_id。"
 )
 
 
@@ -92,12 +108,14 @@ def create_mcp_app(settings: MCPSettings):
     """挂载工作流与独立单图入口；MCP 会话的断线不会取消后台作业。"""
     verifier = ClientTokenVerifier(settings.clients)
     action_lock = asyncio.Lock()
-    standalone_tasks = task_routing.StandaloneTasks()
+    standalone_tasks = task_routing.StandaloneTasks(public_url=settings.public_url)
+    run_view = partial(remote.run_view, public_url=settings.public_url)
+    link_requests = LinkPipelineRequests()
     image_jobs = ImageJobs(engine.ROOT, engine.STORE / "image_jobs")
     server = FastMCP(
-        "游戏研发工作流", version="3.0.0", auth=verifier, mask_error_details=True,
+        "游戏研发工作流", version=SERVER_VERSION, auth=verifier, mask_error_details=True,
         instructions=(
-            ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
+            GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
             + "从对话取项目 ID，必要时用 list_projects 匹配。上传用 get_upload_info：project 走工程 ZIP，reference 走附件。"
             "明确要求基于上传工程开发时，用 inspect_project_import 检查 upload_id，再给 create_project 传 source_import；附件使用 reference_path。"
             "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
@@ -161,7 +179,8 @@ def create_mcp_app(settings: MCPSettings):
                     project_id, operation, request_id, f"mcp:{client.client_id}", **parameters)
             return remote.project_view(project)
 
-    async def control_task(action: task_controls.ControlAction, target: ControlTarget, request_id: str) -> dict:
+    async def control_task(action: task_controls.ControlAction, target: ControlTarget, request_id: str, *,
+                           model_provider: ModelProvider | None = None, model_id: str | None = None) -> dict:
         """每次先验证调用方权限，再处理收据。作用范围、轮次和当前归属均由服务端核对。"""
         client = current_client()
         frozen = target.model_dump(exclude_none=True)
@@ -171,8 +190,9 @@ def create_mcp_app(settings: MCPSettings):
             else:
                 remote.require_project(target.project_id, client.project_ids)
             async with action_lock:
-                record, replayed = await task_controls.perform(action, frozen, request_id, f"mcp:{client.client_id}")
-            view = remote.run_view(record) if isinstance(target, RunTarget) else remote.project_view(record)
+                record, replayed = await task_controls.perform(action, frozen, request_id, f"mcp:{client.client_id}",
+                                                               model_provider=model_provider, model_id=model_id)
+            view = run_view(record) if isinstance(target, RunTarget) else remote.project_view(record)
             return {**view, "affected_target": frozen, "replayed": replayed}
 
     @server.tool(annotations=READ_ONLY)
@@ -185,6 +205,8 @@ def create_mcp_app(settings: MCPSettings):
         with business_errors():
             runtime = await remote.runtime_view(model_provider, model_id)
         return {
+            "server_version": SERVER_VERSION,
+            "client_guide": {"tool": "query_catalog", "arguments": {"kind": "guide"}, "resource": catalog.CLIENT_GUIDE_URI},
             "stages": [{"id": key, "name": label} for key, label in engine.STAGES],
             "genres": [
                 {key: item.get(key) for key in ("id", "label", "description", "knowledge_paths")}
@@ -201,11 +223,13 @@ def create_mcp_app(settings: MCPSettings):
             "default_model_selection": {"model_provider": "api-key", "model_id": model_runtime.DEFAULT_MODEL},
             "requires_human_confirmation": False, "automatic_restart_recovery": False,
             "stage_confirmation": {"manual_workflow": "confirm_stage", "pipeline": "automatic", "standalone": "none"},
-            "workflow_features": {"project_import": True, "templates": True, "production_plans": True, "reference_inputs": True,
-                                  "human_input": True, "autonomous_mode": True, "pipeline_control": True,
+            "workflow_features": {"project_import": True, "registered_source_url": True, "link_remake_pipeline": True, "templates": True, "production_plans": True, "reference_inputs": True,
+                                  "human_input": True, "autonomous_mode": True, "pipeline_control": True, "resume_model_selection": True,
+                                  "visual_context_compaction": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},
-            "standalone_tasks": {"tool": "start_standalone_task", "stages": task_routing.stage_catalog()},
+            "standalone_tasks": {"tool": "start_standalone_task", "stages": task_routing.stage_catalog(),
+                                 "delivery": {"tool": "get_run", "field": "delivery"}},
             "task_control": {"target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task"},
             "single_image": {"submit": "start_image_job", "status": "get_image_job",
                              "configured": art_image.model_catalog()["configured"],
@@ -230,26 +254,38 @@ def create_mcp_app(settings: MCPSettings):
             "reference_upload": {"allowed": client.can_create_projects, "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
                                  "max_client_bytes": upload_quota.MAX_CLIENT_BYTES},
             "catalog": {"tool": "query_catalog", "template_index": "game://catalog/templates", "skill_index": "game://catalog/skills"},
-            "instructions": (ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + FOLLOW_UP_GUIDANCE
+            "instructions": (GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + FOLLOW_UP_GUIDANCE
                              + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE),
         }
 
     @server.tool(annotations=READ_ONLY)
     async def query_catalog(
-        kind: catalog.CatalogKind,
+        kind: Literal["guide", "templates", "skills", "references"],
         id: Annotated[str, Field(min_length=1, max_length=120, description="仅读取完整模板时提供其 id")] | None = None,
         query: Annotated[str, Field(max_length=200)] = "", offset: Offset = 0, limit: Limit = catalog.PAGE_SIZE,
     ) -> dict:
-        """按关键词分页查模板、Skill 或可见参考资料。templates 加 id 返回完整模板，忽略合法分页参数。"""
+        """guide 读取当前接入、接口迁移和用法示例。其他类型可按关键词分页；templates 加 id 读完整模板。"""
         client = current_client()
         with business_errors():
             if id is not None:
                 if kind != "templates" or query.strip():
                     raise ValueError("id 仅用于 templates 详情，不能同时指定搜索关键词")
                 return await asyncio.to_thread(catalog.template_detail, id)
+            if kind == "guide":
+                if query.strip():
+                    raise ValueError("接入指南请省略搜索关键词，返回的是整篇 Markdown")
+                content = await asyncio.to_thread(catalog.client_guide)
+                return {"server_version": SERVER_VERSION, "uri": catalog.CLIENT_GUIDE_URI,
+                        "mime_type": "text/markdown", "content": content}
             return await asyncio.to_thread(catalog.catalog_page, kind, client.client_id, query, offset, limit)
 
-    # 可用 Resources 的宿主能直接读取公共目录；只支持 Tools 的客户端能查到相同内容。
+    # 可用 Resources 的宿主能直接读取指南和公共目录；仅支持 Tools 的客户端也能查询。
+    @server.resource(catalog.CLIENT_GUIDE_URI, mime_type="text/markdown")
+    async def client_guide() -> str:
+        """当前 MCP 接入说明、接口迁移与调用示例。"""
+        current_client()
+        return await asyncio.to_thread(catalog.client_guide)
+
     @server.resource("game://catalog/templates", mime_type="application/json")
     async def template_index() -> dict:
         """生产模板目录首页，可通过 query_catalog 继续分页。"""
@@ -333,12 +369,13 @@ def create_mcp_app(settings: MCPSettings):
         framework_id: str = "cocos-web",
         knowledge_paths: Annotated[list[str], Field(max_length=100)] | None = None,
         model_provider: ModelProvider = "api-key",
-        model_id: ModelId = model_runtime.DEFAULT_MODEL,
+        model_id: ModelId | None = None,
         references: Annotated[list[str], Field(max_length=100)] | None = None,
         production_plan: ProductionPlan | None = None,
         source_import: ProjectImport | None = None,
+        source_url: Annotated[str, Field(min_length=1, max_length=2048, description="原游戏 HTTPS 链接。换皮与玩法实现任务会对支持的未登记页面自动取包。与 source_import 互斥。")] | None = None,
     ) -> dict:
-        """创建独立工作区的游戏项目；默认api-key直接使用服务器已配置的模型凭据，调用方无需提供API Key；Codex登录须显式选择codex-login；重试使用相同request_id和原模型参数。"""
+        """创建游戏项目。省略 production_plan 时，单项换皮或加关卡会自动取包并启动对应独立任务，同时要求两项则执行四阶段，关闭自动发布；acquiring_source 时同参重查。"""
         client = current_client()
         with business_errors():
             if not client.can_create_projects:
@@ -347,13 +384,22 @@ def create_mcp_app(settings: MCPSettings):
                     or (isinstance(brief, dict) and (len(brief) > 20 or any(len(value) > 12000 for value in brief.values())))):
                 raise ValueError("项目需求过长；正文最多20000字，结构化字段最多20项、每项12000字")
             reference_paths = reference_inputs.validate_references(engine.ROOT, client.client_id, references or [])
-            project = await asyncio.to_thread(engine.create_project,
-                name, brief, None, reference_paths, genre_id, framework_id, knowledge_paths or [],
+            arguments = dict(
+                name=name, brief=brief, workspace=None, references=reference_paths, genre_id=genre_id,
+                framework_id=framework_id, knowledge_paths=knowledge_paths or [],
                 request_id=request_id, request_scope=f"mcp:{client.client_id}",
                 model_provider=model_provider, model_id=model_id,
                 production_plan=production_plan.model_dump() if production_plan is not None else None,
                 source_import=source_import.model_dump() if source_import else None,
+                source_url=source_url,
             )
+            # 确认存在唯一目标后才创建后台任务。保留原调用参数，让升级前相同请求仍命中原项目。
+            action = None
+            if source_import is None and production_plan is None and (source_url or game_sources.infer_brief_source(engine.ROOT, brief)[0]):
+                action = game_sources.link_work(brief)
+            project = await link_requests.submit(arguments, action) if action else await asyncio.to_thread(engine.create_project, **arguments)
+            if project.get("status") in {"awaiting_source", "needs_source_selection", "acquiring_source"}:
+                return project
             return remote.project_view(project)
 
     @server.tool(annotations=WRITE)
@@ -362,9 +408,10 @@ def create_mcp_app(settings: MCPSettings):
         return await project_action(project_id, "start_pipeline", request_id)
 
     @server.tool(annotations=WRITE)
-    async def resume_task(target: ControlTarget, request_id: RequestId) -> dict:
-        """原样传入查询返回的 control_target，从检查点恢复单次运行或整条计划。待答问题用 answer_questions。重试用原目标和 request_id。"""
-        return await control_task("resume", target, request_id)
+    async def resume_task(target: ControlTarget, request_id: RequestId,
+                          model_provider: ModelProvider | None = None, model_id: ModelId | None = None) -> dict:
+        """回传最新 control_target，从原检查点与工程副本恢复。可用 model_id 选模型，省略的模型或来源沿用该运行。流水线换模只作用于当前恢复的阶段。待答问题用 answer_questions。重试复用原目标、模型参数和 request_id。"""
+        return await control_task("resume", target, request_id, model_provider=model_provider, model_id=model_id)
 
     @server.tool(annotations={**WRITE, "destructiveHint": True})
     async def cancel_task(target: ControlTarget, request_id: RequestId) -> dict:
@@ -438,7 +485,7 @@ def create_mcp_app(settings: MCPSettings):
         with business_errors():
             remote.require_project(project_id, client.project_ids)
             standalone_tasks.require_explicit_request(scope, request_id)
-            return remote.run_view(engine.start_run(
+            return run_view(engine.start_run(
                 project_id, stage, prompt, skill_paths,
                 skill_mode=skill_mode, excluded_skill_paths=excluded_skill_paths,
                 request_id=request_id, request_scope=scope, model_provider=model_provider, model_id=model_id,
@@ -452,7 +499,7 @@ def create_mcp_app(settings: MCPSettings):
         excluded_skill_paths: Annotated[list[str], Field(max_length=50)] | None = None,
         runtime_only: bool = False, model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
     ) -> dict:
-        """在工程副本独立做策划、换皮、编码或测试。省略 stage 时用用户原话自动选阶段与 Skill，routing 时用原参数重查。指定 stage 可直接启动并调整 Skill；已导入的静态原包只读试玩用 stage=test、runtime_only=true。started=true 后用 id 查询 get_run。"""
+        """在工程副本独立做策划、换皮、编码或测试。省略 stage 时用用户原话自动选阶段与 Skill，routing 时用原参数重查。已导入的静态原包只读试玩用 stage=test、runtime_only=true。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。同参找回已完成运行也返回 delivery。"""
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
@@ -468,7 +515,7 @@ def create_mcp_app(settings: MCPSettings):
                                    excluded_skill_paths=excluded_skill_paths, execution_mode="standalone",
                                    runtime_only=runtime_only, model_provider=model_provider, model_id=model_id,
                                    request_id=request_id, request_scope=scope)
-            return {"started": True, "request_id": request_id, **remote.run_view(run)}
+            return {"started": True, "request_id": request_id, **run_view(run)}
 
     @server.tool(annotations=WRITE)
     async def start_image_job(
@@ -498,13 +545,13 @@ def create_mcp_app(settings: MCPSettings):
         run_id: Identifier, after_event: Offset | None = None, event_limit: Limit = 20,
         question_offset: Offset = 0, question_limit: Limit = 20, include_details: bool = False,
     ) -> dict:
-        """查询状态和待答问题。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
+        """查询状态、实际操作 activity 和待答问题。用 phase、elapsed_seconds、last_activity_at 追踪运行，失败时看 error_kind。独立任务 completed 后，delivery.items 给出主产物下载地址和鉴权，使用原 MCP Bearer 发起 GET。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
         # FastMCP 将同步只读工具放在线程池中，较大的运行 JSON 不占用工作流事件循环。
         with business_errors():
             run = remote.require_run(run_id, current_client().project_ids)
-            return remote.run_view(run, after_event=after_event, event_limit=event_limit,
-                                   question_offset=question_offset, question_limit=question_limit,
-                                   include_details=include_details)
+            return run_view(run, after_event=after_event, event_limit=event_limit,
+                            question_offset=question_offset, question_limit=question_limit,
+                            include_details=include_details, live_activity=True)
 
     @server.tool(annotations=WRITE)
     async def answer_questions(run_id: Identifier, request_id: RequestId,
@@ -514,7 +561,7 @@ def create_mcp_app(settings: MCPSettings):
         with business_errors():
             remote.require_run(run_id, client.project_ids)
             result = pipeline.answer_run(run_id, answers, request_id=request_id, request_scope=f"mcp:{client.client_id}")
-            return remote.run_view(result)
+            return run_view(result)
 
     @server.tool(annotations=READ_ONLY)
     def query_artifacts(
@@ -652,5 +699,6 @@ def create_mcp_app(settings: MCPSettings):
     # 运行状态已经按 run_id 持久化，无需让 MCP 会话承担业务状态或客户端重连语义。
     app = server.http_app(path="/", stateless_http=True)
     app.state.standalone_tasks = standalone_tasks
+    app.state.link_requests = link_requests
     app.state.image_jobs = image_jobs
     return app

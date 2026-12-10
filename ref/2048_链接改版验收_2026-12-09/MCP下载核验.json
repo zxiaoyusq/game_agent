@@ -1,0 +1,13 @@
+{
+  "method": "同一客户端身份、仅本次项目权限的隔离 MCP 读取服务，查询测试阶段产物并按返回地址下载，字节与交付工程作 SHA-256 对照。",
+  "project": "1786e326841a4f9d903a17abe76c0254",
+  "test_run": "1b71585df64b462d8c20158e18f465a0",
+  "artifact_id": "cb07482b4c1f44e692bbfae152dbdeca",
+  "artifact_path": "releases/modified-project.zip",
+  "after_query_anonymous_http": 401,
+  "after_query_authenticated_http": 200,
+  "download_relative_path": "/mcp/artifacts/1b71585df64b462d8c20158e18f465a0/cb07482b4c1f44e692bbfae152dbdeca",
+  "download_bytes": 299578,
+  "download_sha256": "e15b989397e6dfa516593f0bf8d16a4de65d8349f67a6ebf4521f632152e7533",
+  "local_zip_sha256": "e15b989397e6dfa516593f0bf8d16a4de65d8349f67a6ebf4521f632152e7533"
+}

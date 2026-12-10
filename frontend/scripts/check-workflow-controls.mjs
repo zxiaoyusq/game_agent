@@ -9,10 +9,15 @@ await fs.mkdir(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--no-proxy-server'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.setDefaultTimeout(10000)
-const errors = [], requests = [], unexpectedWrites = []
+const errors = [], requests = [], requestBodies = [], unexpectedWrites = []
+const taskMetrics = (seconds, tokens, running = true, complete = true) => ({
+  elapsed_seconds: seconds, running, total_tokens: tokens, elapsed_complete: true, usage_complete: complete,
+})
 const projects = ['pipeline-control', 'manual-control'].map((id, index) => ({
   id, name: index ? '手动阶段控制验收' : '全流程控制验收', brief: { idea: '验证停止与继续' },
-  ...(index ? {} : { production_plan: {}, pipeline: { id: 'pipeline-id', status: 'running', run_id: `${id}-run` } }),
+  ...(index ? {} : { production_plan: {}, pipeline: {
+    id: 'pipeline-id', status: 'running', run_id: `${id}-run`, metrics: taskMetrics(90, 48_000),
+  } }),
   stages: ['prototype', 'art', 'code', 'test'].map((stage, i) => ({
     id: stage, status: i < 2 ? 'completed' : i === 2 ? 'running' : 'pending',
     run_id: i === 2 ? `${id}-run` : null,
@@ -21,16 +26,27 @@ const projects = ['pipeline-control', 'manual-control'].map((id, index) => ({
 }))
 const runs = projects.map(project => ({
   id: `${project.id}-run`, stage: 'code', status: 'running', attempt: 2,
+  model_provider: 'api-key', model_id: 'claude-sonnet-5-5-kiro',
   created_at: new Date().toISOString(), updated_at: new Date().toISOString(), events: [], artifacts: [],
+  metrics: taskMetrics(12, 8_000),
 }))
-let failNext = false, holdNext = false, release, frameLoads = 0
+const artCopies = ['first-art-copy', 'second-art-copy'].map((id, index) => ({
+  ...runs[1], id, stage: 'art', status: 'failed', execution_mode: 'standalone',
+  created_at: `2026-01-0${index + 1}`, artifacts: [{ id: 'atlas', name: id + '.png' }],
+  metrics: taskMetrics(index === 0 ? 65 : 12, index === 0 ? 3_200 : null, false, false),
+}))
+let failNext = false, holdNext = false, release, activityGate, frameLoads = 0
 page.on('pageerror', error => errors.push(error.message))
 page.on('framenavigated', frame => { if (frame !== page.mainFrame()) frameLoads++ })
 function setStatus(index, status) {
   runs[index].status = status
+  runs[index].metrics.running = status === 'running'
   runs[index].updated_at = new Date().toISOString()
   projects[index].stages[2].status = status
-  if (projects[index].pipeline) projects[index].pipeline.status = status
+  if (projects[index].pipeline) {
+    projects[index].pipeline.status = status
+    projects[index].pipeline.metrics.running = status === 'running'
+  }
 }
 await page.route(url => url.pathname.startsWith('/api/'), async route => {
   const request = route.request(), url = new URL(request.url()), pathname = url.pathname
@@ -40,7 +56,9 @@ await page.route(url => url.pathname.startsWith('/api/'), async route => {
       '/api/auth/session': { user: { username: 'tester' } },
       '/api/produced-games': { items: [] },
       '/api/workflow/catalog': { genres: [], frameworks: [], documents: [] },
-      '/api/workflow/runtime': { ready: true },
+      '/api/workflow/runtime': { ready: true, models: [
+        { id: 'gpt-6.2-sol', name: 'GPT 6.2 Sol' }, { id: 'claude-sonnet-5-5-kiro', name: 'Claude Sonnet' },
+      ] },
       '/api/workflow/templates': [], '/api/workflow/skills': [],
     }
     if (pathname in fixtures) return route.fulfill({ json: fixtures[pathname] })
@@ -48,11 +66,18 @@ await page.route(url => url.pathname.startsWith('/api/'), async route => {
   const index = pathname.includes('manual-control') ? 1 : 0
   if (pathname.endsWith('/skill-selection')) return route.fulfill({ json: { items: [], recommended_items: [], selected_paths: [] } })
   if (request.method() === 'POST') {
+    if (pathname === '/api/workflow/runs/first-art-copy/resume') {
+      requests.push(pathname)
+      requestBodies.push(request.postDataJSON())
+      Object.assign(artCopies[0], request.postDataJSON(), { status: 'running', attempt: 3 })
+      return route.fulfill({ json: artCopies[0] })
+    }
     if (!/^\/api\/workflow\/(projects\/(pipeline-control|manual-control)\/pipeline|runs\/(pipeline-control|manual-control)-run)\/(cancel|resume)$/.test(pathname)) {
       unexpectedWrites.push(pathname)
       return route.abort()
     }
     requests.push(pathname + url.search)
+    requestBodies.push(request.postData() ? request.postDataJSON() : null)
     if (holdNext) {
       holdNext = false
       await new Promise(resolve => { release = resolve })
@@ -64,16 +89,30 @@ await page.route(url => url.pathname.startsWith('/api/'), async route => {
     }
     if (pathname.endsWith('/resume')) runs[index].attempt++
     setStatus(index, pathname.endsWith('/cancel') ? 'cancelled' : 'running')
-    return route.fulfill({ json: pathname.includes('/pipeline/') ? projects[index] : runs[index] })
+    // 控制回执与真实接口一致，只由活动接口提供统计。
+    const { metrics: _metrics, ...runReceipt } = runs[index]
+    if (!pathname.includes('/pipeline/')) return route.fulfill({ json: runReceipt })
+    const { metrics: _pipelineMetrics, ...pipelineReceipt } = projects[index].pipeline
+    return route.fulfill({ json: { ...projects[index], pipeline: pipelineReceipt } })
   }
   if (pathname.includes('/preview/')) return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>试玩状态验收</title><button onclick="this.textContent=\'游戏已开始\'">开始游戏</button>' })
   if (pathname.endsWith('/projects')) return route.fulfill({ json: projects })
-  if (pathname.endsWith('/activity')) return route.fulfill({ json: { project: projects[index], runs: [runs[index]] } })
+  if (pathname.endsWith('/activity')) {
+    if (activityGate) {
+      const gate = activityGate
+      activityGate = null
+      await gate
+    }
+    return route.fulfill({ json: { project: projects[index], runs: index === 1 ? [runs[1], ...artCopies] : [runs[0]] } })
+  }
   if (pathname.includes('/projects/')) return route.fulfill({ json: projects[index] })
   return route.fulfill({ json: {} })
 })
 const stop = () => page.getByRole('button', { name: '停止生成', exact: true })
 const resume = () => page.getByRole('button', { name: '继续任务', exact: true })
+const previewTab = () => page.getByRole('tab', { name: '游戏预览', exact: true })
+const artifactsTab = () => page.getByRole('tab', { name: '任务产物', exact: true })
+const statistics = page.locator('.run-task-metrics')
 async function openProject(index) {
   await page.locator('.project-card').filter({ hasText: projects[index].name }).locator('.project-open').click()
   await page.locator('.task-controls').waitFor()
@@ -83,9 +122,17 @@ try {
   await page.goto(process.env.APP_URL || 'http://127.0.0.1:24681')
   await page.locator('.production-entry').click()
   await openProject(0)
+  // 顶栏使用全流程汇总，切换预览不会以当前阶段的 Token 覆盖总量。
+  await statistics.getByText('48,000', { exact: true }).waitFor()
+  assert.equal(await statistics.getByText('8,000', { exact: true }).count(), 0)
   const frame = page.frameLocator('.live-preview iframe')
   await frame.getByRole('button', { name: '开始游戏' }).click()
   const initialFrameLoads = frameLoads
+  await artifactsTab().click()
+  assert(await previewTab().isVisible())
+  await previewTab().click()
+  assert(await frame.getByRole('button', { name: '游戏已开始' }).isVisible())
+  assert.equal(frameLoads, initialFrameLoads, '切换任务产物时应保留已有试玩')
   // 错误保持可见，轮询不能把失败的停止伪装成成功。
   failNext = true
   await stop().click()
@@ -101,8 +148,15 @@ try {
   const pendingCount = requests.length
   await page.getByRole('button', { name: '正在停止…', exact: true }).evaluate(button => button.click())
   assert.equal(requests.length, pendingCount, '停止请求未结束时不得重复提交')
+  const { promise, resolve: continueActivity } = Promise.withResolvers()
+  activityGate = promise
   release()
+  await page.locator('.run-global-status.cancelled').waitFor()
+  assert.match(await statistics.innerText(), /48,000/, '活动接口同步期间保留同一流程的统计')
+  continueActivity()
   await resume().waitFor()
+  await statistics.getByText('1 分 30 秒', { exact: true }).waitFor()
+  assert.match(await statistics.innerText(), /48,000/)
   assert(await page.getByText('生成任务已停止', { exact: true }).isVisible())
   assert.equal(requests.at(-1), '/api/workflow/projects/pipeline-control/pipeline/cancel')
   await page.screenshot({ path: path.join(output, 'stopped.png') })
@@ -117,6 +171,7 @@ try {
   release()
   await stop().waitFor()
   assert.equal(requests.at(-1), '/api/workflow/projects/pipeline-control/pipeline/resume')
+  assert.equal(requestBodies.at(-1), null, '直接继续应让服务端沿用检查点的模型')
   const restoredLoads = frameLoads
   // 手动阶段使用具体运行 ID；不能误调用全流程接口。
   await page.getByRole('button', { name: '返回我的项目', exact: true }).click()
@@ -124,6 +179,11 @@ try {
   await stop().click()
   await resume().waitFor()
   assert.equal(requests.at(-1), '/api/workflow/runs/manual-control-run/cancel?expected_attempt=2')
+  await page.getByRole('button', { name: '更换模型' }).click()
+  const modelSelect = page.getByLabel('恢复模型', { exact: true })
+  await modelSelect.selectOption('gpt-6.2-sol')
+  await page.waitForTimeout(2200)
+  assert.equal(await modelSelect.inputValue(), 'gpt-6.2-sol', '轮询同一运行应保留尚未提交的选择')
   failNext = true
   await resume().click()
   await page.locator('.task-control-error').waitFor()
@@ -131,6 +191,7 @@ try {
   await resume().click()
   await stop().waitFor()
   assert.equal(requests.at(-1), '/api/workflow/runs/manual-control-run/resume')
+  assert.deepEqual(requestBodies.at(-1), { model_provider: 'api-key', model_id: 'gpt-6.2-sol' })
   for (const [width, height] of [[1440, 720], [1024, 768], [390, 844], [320, 740]]) {
     await page.setViewportSize({ width, height })
     const layout = await page.evaluate(() => ({
@@ -138,6 +199,9 @@ try {
       button: document.querySelector('.task-action-button').getBoundingClientRect().bottom,
     }))
     assert(layout.width <= width && layout.height <= height + 1 && layout.button <= height, `任务控制不得溢出：${JSON.stringify(layout)}`)
+    assert(await statistics.isVisible())
+    assert(await previewTab().isVisible())
+    assert(await artifactsTab().isVisible())
   }
   await page.screenshot({ path: path.join(output, 'mobile-running.png') })
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -158,8 +222,12 @@ try {
   await resume().waitFor()
   assert.equal(frameLoads, beforeControl, '停止不能重载正在试玩的游戏')
   assert(await frame.getByRole('button', { name: '游戏已开始' }).isVisible())
+  await page.getByRole('button', { name: '更换模型' }).click()
+  await page.getByLabel('恢复模型', { exact: true }).selectOption('gpt-6.2-sol')
   await resume().click()
   await stop().waitFor()
+  assert.equal(requests.at(-1), '/api/workflow/projects/pipeline-control/pipeline/resume')
+  assert.deepEqual(requestBodies.at(-1), { model_provider: 'api-key', model_id: 'gpt-6.2-sol' })
   assert.equal(frameLoads, beforeControl, '继续不能重载已有试玩版本')
   setStatus(0, 'awaiting_input')
   await page.getByText('任务正在等待你的补充', { exact: true }).waitFor()
@@ -167,6 +235,33 @@ try {
   await resume().waitFor()
   setStatus(0, 'completed')
   await page.locator('.task-controls').waitFor({ state: 'hidden' })
+  // 同项目多次独立换皮时，产物、恢复按钮和目标 ID 必须属于所选的同一份副本。
+  await page.getByRole('button', { name: '返回我的项目', exact: true }).click()
+  await openProject(1)
+  await page.getByRole('button', { name: '查看独立任务' }).click()
+  const runSelector = page.getByLabel('当前独立运行')
+  await runSelector.selectOption(artCopies[1].id)
+  await statistics.getByText('—', { exact: true }).waitFor()
+  await runSelector.selectOption(artCopies[0].id)
+  assert(await page.getByText('first-art-copy.png', { exact: true }).isVisible())
+  assert.match(await statistics.innerText(), /1 分 5 秒[\s\S]*3,200\s*已记录/)
+  await previewTab().click()
+  await page.getByText('项目开发版本', { exact: true }).waitFor()
+  await frame.getByRole('button', { name: '开始游戏' }).click()
+  const standaloneFrameLoads = frameLoads
+  await artifactsTab().click()
+  assert(await page.getByText('first-art-copy.png', { exact: true }).isVisible())
+  await artifactsTab().press('ArrowLeft')
+  assert.equal(await previewTab().getAttribute('aria-selected'), 'true')
+  assert(await frame.getByRole('button', { name: '游戏已开始' }).isVisible())
+  assert.equal(frameLoads, standaloneFrameLoads, '独立任务切换页签也应保留试玩')
+  await page.getByRole('button', { name: '更换模型' }).click()
+  await page.getByLabel('恢复模型', { exact: true }).selectOption('gpt-6.2-sol')
+  await resume().click()
+  await stop().waitFor()
+  assert.equal(requests.at(-1), '/api/workflow/runs/first-art-copy/resume')
+  assert.deepEqual(requestBodies.at(-1), { model_provider: 'api-key', model_id: 'gpt-6.2-sol' })
+  assert.equal(artCopies[1].status, 'failed', '其他独立任务应保留原状态')
   assert.deepEqual(errors, [])
   assert.deepEqual(unexpectedWrites, [])
   console.log('任务控制验收通过：' + JSON.stringify({ requests, initialFrameLoads, restoredLoads, errors, unexpectedWrites }))

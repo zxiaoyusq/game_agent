@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 
+from app.services.workflow.artifact_privacy import RetiredArtifacts
+
 
 def checked_child(base: Path, relative: str) -> Path:
     """所有输入路径与符号链接解析后仍须位于授权根目录。"""
@@ -49,7 +51,7 @@ def snapshot(workspace: Path) -> dict[str, str]:
             path = Path(directory) / name
             if not path.is_symlink() and path.stat().st_size < 5_000_000:
                 result[path.relative_to(workspace).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return result
+    return RetiredArtifacts.load_current().game_inputs(result)
 
 
 SOURCE_EXCLUDED_DIRECTORIES = {
@@ -94,7 +96,7 @@ def source_snapshot(workspace: Path) -> dict[str, str]:
                 raise ValueError("运行输入包含指向工作区外的文件链接")
             with resolved.open("rb") as stream:
                 entries[relative] = hashlib.file_digest(stream, "sha256").hexdigest()
-    return entries
+    return RetiredArtifacts.load_current().game_inputs(entries)
 
 
 def fingerprint_snapshot(entries: dict[str, str]) -> str:

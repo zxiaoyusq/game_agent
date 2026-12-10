@@ -1,6 +1,6 @@
 # 游戏研发 MCP 接入
 
-> **已有工程开发**：仅在用户明确要求“基于上传工程来开发”时，使用专用 ZIP 上传入口（最大 500 MB）。详见 [工程导入、网页操作与 MCP 完整流程](PROJECT_IMPORT.md)。普通参考资料入口保持原限制。
+> **已有工程开发**可将原游戏链接和需求交给 `create_project`。工厂先查库，支持的未登记链接会自动取包。只换皮启动独立美术任务，只加关卡启动独立开发任务，同时要求换皮和改玩法才启动四阶段。上述任务均关闭自动发布。也可通过 `source_url` 找回团队登记的游戏版本，也可在明确要求基于上传工程开发时使用专用 ZIP 入口（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
 使用 FastMCP 4.1.4，通过 Streamable HTTP 将四阶段工作流开放给可信内部客户端。
 MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQLite 检查点和产物快照。
@@ -8,7 +8,7 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQ
 
 服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
 
-只需要一张图时用 `start_image_job`。单做策划、换皮、编码或测试时，用 `start_standalone_task` 把用户原话交给工厂，或在同一工具指定 `stage`。这些任务在工程副本上执行。手动推进正式工程用 `start_stage`，完整制作用 `start_pipeline`。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。
+只需要一张图时用 `start_image_job`。已有项目 ID，单做策划、换皮、编码或测试时，用 `start_standalone_task` 把用户原话交给工厂，或在同一工具指定 `stage`。这些任务在工程副本上执行。手动推进正式工程用 `start_stage`，完整制作用 `start_pipeline`。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。
 
 同事接入请从可直接转发的 [MCP 1 分钟接入速查](MCP_MAC_CODEX.md#1-分钟接入速查) 开始，无需执行下文的服务器启动步骤。
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
@@ -45,7 +45,7 @@ set +a
 python -m app.mcp.check
 ```
 
-脚本完成真实 HTTP 握手和工具发现，调用 `get_capabilities`、`query_catalog` 读取权限和模板首页。有创建项目权限时还会调用 `get_upload_info({"kind":"project"})` 核对上传参数。全程只读。
+脚本完成真实 HTTP 握手和工具发现，调用 `get_capabilities`、`query_catalog` 读取权限、当前接入指南和模板首页。有创建项目权限时还会调用 `get_upload_info({"kind":"project"})` 核对上传参数。全程只读。
 其他 Harness 填写 URL `http://127.0.0.1:8003/mcp/`，并通过它支持的密钥配置方式发送
 `Authorization: Bearer <客户端令牌>`。环境变量是否自动展开取决于客户端，不能把
 `${GAME_AGENT_MCP_TOKEN}` 当作所有客户端都支持的配置语法。
@@ -57,12 +57,11 @@ MCP 能连通不代表模型已就绪。实际执行依赖所选来源下的服�
 选择 `model_provider="api-key"` 时，工厂使用服务器 `backend/.env` 中的模型 API Key 调用模型。客户端无需配置个人模型密钥，也不要向用户索取或随工具参数发送模型 API Key。
 
 MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模型参数等同于
-`model_provider="api-key"`、`model_id="gpt-6.1-sol"`；选择其他模型时再显式传入参数。
+`model_provider="api-key"`、`model_id="gpt-6.2-sol"`；选择其他模型时再显式传入参数。
 `get_capabilities` 的 `model_runtime.models` 列出 API Key 来源的可选模型，包括 `gpt-6.2-sol` 和 `gpt-6.2-astra`。
 `start_stage` 省略模型参数会继承项目设置，也可显式指定本次运行。
 新项目只有显式选择 `model_provider="codex-login"` 才使用服务器 Codex 登录。
-已有项目和恢复旧运行保留原来源；重试升级前的项目创建请求时，应显式传入原模型来源，
-否则同一 `request_id` 会因参数不同被拒绝，不会重复创建项目或切换原任务身份。
+恢复旧运行默认沿用上次来源与模型，也可在 `resume_task` 中显式指定新的 `model_provider`、`model_id`。跨版本重试创建项目时，复用原 `request_id` 和已保存的模型选择。
 `get_capabilities` 默认只检查 API 配置，不发计费推理、不修改项目设置。
 生图使用服务器的图片 API Key。`model_runtime.capabilities.image_service` 返回图片网关、配置状态、默认型号和可选型号列表。图片型号用于美术工具，`model_id` 用于 DeepAgents 文本推理。
 
@@ -190,21 +189,23 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 3.0.0 在原 `/mcp/` 地址提供 21 个工具。下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。已有客户端使用原地址和令牌重新连接、刷新 `tools/list`，并更新保存了工具名或参数的脚本和定时任务。原项目、运行 ID 和已有检查点可继续使用。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.1.4 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+
+下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 
 | 工具 | 用途与关键参数 |
 | --- | --- |
 | `get_capabilities` | 查询阶段、品类、框架、模型来源及当前令牌权限；可传 `model_provider`、`model_id` 检查选定来源 |
-| `query_catalog` | `kind` 取 `templates`、`skills` 或 `references`，可按 `query` 搜索、分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。此时可沿用合法的分页参数（`offset ≥ 0`、`1 ≤ limit ≤ 50`），详情不分页。 |
+| `query_catalog` | `kind="guide"` 直接返回接入指南的 Markdown。`templates`、`skills` 或 `references` 可搜索和分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。指南和模板详情忽略合法分页参数。 |
 | `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制 |
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
-| `create_project` | 保存需求、`references`、模型设置和可选 `production_plan`，创建独立工作区；要求创建权限和 `request_id` |
+| `create_project` | 保存需求、`references`、模型设置和可选 `production_plan`，使用创建权限和 `request_id`。明确修改原游戏的单个链接可直接写在 `brief`，也可显式传 `source_url`。省略计划时按需求取得原包并执行。单项换皮或加关卡返回 `standalone_run`，用其 `id` 查询 `get_run`。同时要求换皮和改玩法则自动启动四阶段。`acquiring_source` 同参重查，`awaiting_source` 等待可用工程，`needs_source_selection` 提示澄清来源或用途。 |
 | `start_pipeline` | 按已确认的完整计划连续执行四阶段；参数 `project_id`、`request_id` |
-| `get_run` | 用 `run_id` 查询状态和待答问题。可传 `after_event`、`event_limit` 读事件，`question_offset`、`question_limit` 读问题。传 `include_details=true` 读 Skill 和导入基线证据。 |
+| `get_run` | 用 `run_id` 查询状态和待答问题，独立任务完成后在 `delivery` 返回可直接下载的文件。可传 `after_event`、`event_limit` 读事件，`question_offset`、`question_limit` 读问题。传 `include_details=true` 读 Skill 和导入基线证据。 |
 | `answer_questions` | 用 `run_id`、`answers`、`request_id` 回答当前问题并恢复同一运行 |
-| `cancel_task` / `resume_task` | 把查询响应的 `control_target` 原样作为 `target`，并提供本次操作的 `request_id`，按目标范围取消或恢复。 |
+| `cancel_task` / `resume_task` | 将查询响应的 `control_target` 作为 `target`，附上 `request_id`。恢复可选 `model_id` 和 `model_provider`，在原运行切换模型。 |
 | `start_image_job` / `get_image_job` | 独立生成或编辑一张图片；提交后按作业 ID 查询并认证下载，不启动工程阶段 |
 | `query_artifacts` | 用 `run_id` 分页列出产物和美术预览。再传 `artifact_id` 读取单项，文本可分段，文件有认证下载链接。 |
 | `start_standalone_task` | 在副本执行独立任务。省略 `stage` 时根据用户原话选阶段和 Skill，指定 `stage` 时直接启动，可调整 Skill。 |
@@ -240,10 +241,10 @@ location / {
 | `production_plan.stages.<阶段>.skill_paths` | `query_catalog({"kind":"skills"})` 返回的服务器 Skill 路径。`auto` 模式为补充，`manual` 模式只采用显式列表。 |
 | `model_provider` / `model_id` | 本任务模型来源与模型 ID，与 MCP 令牌分开管理 |
 
-创建项目默认使用用户在 `backend/.env` 配置的模型，也可显式传入
-`"model_provider":"api-key","model_id":"gpt-6.1-sol"`。不要把 API Key 放进 MCP
+新建项目默认用服务器 API Key 调用 `gpt-6.2-sol`，也可显式传入
+`"model_provider":"api-key","model_id":"gpt-6.2-sol"`。不要把 API Key 放进 MCP
 参数、需求文本或上传资料；服务器自行读取 Key。实际运行可通过 `get_run.model_provider`
-和 `get_run.model_id` 核对；恢复保持原来源，不会降级切换到其他身份。
+和 `get_run.model_id` 核对。恢复时省略模型参数会沿用上一轮，显式指定才能更改。
 
 ### 2. 上传调用方本地文件
 
@@ -318,6 +319,16 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 
 ### 4. 轮询与 human-in-the-loop
 
+运行中可直接向同事转述 `get_run.activity`。例如 `phase=model_inference` 表示正在等待模型调用返回，`phase=validation` 时可结合 `command` 显示正在执行的验证。`started_at`、`elapsed_seconds` 和 `last_activity_at` 分别表示这项操作的开始时间、耗时和最近一次活动时间。失败时可读取 `error_kind`，结合事件中的 `call_id` 定位模型调用。执行中 `progress` 可以为 `null`，完成以 `status` 为准。恢复任务时按新的 `attempt` 追踪。
+
+独立任务和全流程共用历史读图压缩。视觉模型当前请求含有大量工程图片时，工厂可保留原图、生成历史缩略图或引用经哈希核对的文件。各轮的 `visual_context_compacted` 记录压缩前后的图片编码字节。API 的 `model_started` 可读 `inline_image_count`、`inline_image_base64_bytes`。这些指标只计算内联图片。失败时若有实际记录，可用 `http_status`、`upstream_request_id` 和 `error_cause_types` 排查上游连接。
+
+模型已经看过图，接下来只列目录、写代码或执行其他文本工具时，工厂会缩减后续请求里的大图。若一次已压缩的图片请求仍遇到连接故障，使用原目标调用 `resume_task` 时，工厂可在同一失败图步改用原分辨率的高画质 WebP 副本。`retry_graph_step` 和 `full_resolution_preview_images` 标明这项处理实际发生的图步与张数。模型需要核对精细像素时可单独重读原文件，交付包使用工作区中的素材。
+
+同一运行、同一模型在两个不同图步用这种方式成功恢复后，工厂会主动缩减后续并行工具调用中的大图。事件中 `reduced_batch_uploads=1` 表示该批实际采用过原分辨率 WebP 传输副本。需要逐像素核对时可单独调用一次 `read_file`。这项优化自动生效，MCP 调用参数保持原样。
+
+导入工程的代码或测试阶段正常收尾时，工厂按当前尝试补跑缺失或过期的必选验证。构建字节变化会触发新的浏览器检查。真实失败会返回命令和退出原因，只读试玩使用自己的试玩验收。历史工程包若有经核验的私有框架文件，取同一次运行的最新 `query_artifacts` 清单。净化包带有新 ID、新哈希、`replaces_artifact_id` 和 `replaces_sha256`，原链接已经撤回。用户自己的同名资源按文件内容识别和保留。
+
 `get_run({"run_id":"example-run"})` 默认返回状态、当前轮次和第一页待答问题。实时跟进时可按 `poll_after_seconds` 建议的间隔查询。要从头读取执行记录，首次传 `after_event=0`，之后用 `next_event_cursor` 作为下次的 `after_event`。遇到 `has_more_events=true` 立即翻页。`event_cursor` 表示这次查询时的最新事件序号，直接用它续读会跳过尚未读完的页。需要核对 Skill 或导入证据时再传 `include_details=true`。
 
 用户要求“每 15 分钟检查产出”时，由调用方设置定时任务。全流程每次读 `get_project`，跟踪各阶段的 `stages[].run_id`，这样一个周期内已经结束的阶段也能查到。为每个运行分别保存已读的 `next_event_cursor`，新运行从 0 开始。每轮从第一页用 `query_artifacts` 检查产物，按运行 ID、产物 ID 和 `sha256` 识别新增或更新的文件。最后一次也取完事件和产物，再按运行或流水线终态结束轮询。轮询只读，无需重发启动请求。
@@ -372,7 +383,9 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 以上为 `publish_project` 参数。发布仍校验四阶段确认、最终源码、资源、构建与测试证据；
 它不会绕过已经失效的验收，也不会覆盖其他项目占用的路径。
 
-交付报告、素材、源码包和证据时，先调用 `query_artifacts({"run_id":"example-run","offset":0,"limit":20})`。列表有 `has_more=true` 时按 `next_offset` 翻页，每页 1 至 50 项。指定单个产物时调用 `query_artifacts({"run_id":"example-run","artifact_id":"example-artifact"})`。文本使用 `text_offset`、`text_limit` 按字符读取，默认 8000 字，最多 16000 字。有 `has_more_text=true` 时用 `next_text_offset` 取下一段。用原 Bearer 访问文件的 `download_url`，按 `sha256` 核对下载字节。
+已完成的独立任务可直接下载。调用 `get_run({"run_id":"example-run"})`，响应的 `delivery` 含 `method:"GET"`、`items` 和 `has_more`。按 `items[].authentication` 的要求，使用本次 MCP 连接的 Bearer 直接 GET 所选项的 `download_url`，保存后核对 `size` 和 `sha256`。这个步骤只需运行 ID。若客户端丢失了启动回执，使用原参数及原 `request_id` 重试 `start_standalone_task`，已完成的同一运行也会返回 `delivery`。
+
+清单最多列 8 项，优先主工程 ZIP、其他交付 ZIP、阶段报告或美术清单，随后是常规文件。`delivery.has_more=true` 表示还有其他归档。获取**完整目录**及运行中的预览时，从第一页调用 `query_artifacts({"run_id":"example-run","offset":0,"limit":20})`。列表有 `has_more=true` 时按 `next_offset` 翻页，每页 1 至 50 项。指定单个产物时调用 `query_artifacts({"run_id":"example-run","artifact_id":"example-artifact"})`。文本使用 `text_offset`、`text_limit` 按字符读取，默认 8000 字，最多 16000 字。有 `has_more_text=true` 时用 `next_text_offset` 取下一段。用原 Bearer 访问文件的 `download_url`，按 `sha256` 核对下载字节。
 
 用户要求停止或恢复时，对整个计划读 `get_project`，对当前运行读 `get_run`。使用最新响应**顶层**的 `control_target`。其值为 `null` 表示当前对象无可操作目标。`kind=run` 只影响该轮独立或手动运行。`kind=pipeline` 影响整条计划，从阶段取得的目标还绑定当时的 `run_id` 和 `run_attempt`。只获授权停止某个阶段、实际目标却是整条计划时，向用户确认范围再操作。首次受理返回 `replayed=false`。原请求重试命中收据时返回 `replayed=true`，`affected_target` 是原目标，任务状态与 `control_target` 反映当前进展。
 
@@ -381,6 +394,14 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 ```json
 {"target":{"kind":"run","run_id":"example-run","attempt":2},"request_id":"cancel-art-002"}
 ```
+
+要让服务器 API Key 的 GPT 接手 Claude 已产出素材的某次运行，先用该次运行的 ID 查 `get_run`，再将最新目标原样传给 `resume_task`。例如：
+
+```json
+{"target":{"kind":"run","run_id":"example-run","attempt":3},"request_id":"resume-art-gpt-003","model_provider":"api-key","model_id":"gpt-6.2-sol"}
+```
+
+省略的模型字段沿用该运行上次的值。恢复后会使用同一检查点、工程副本和已归档产物。选择运行 ID 时，以所需素材所属的运行为准。流水线只对当前要恢复的阶段应用选择；后续新阶段继续继承项目模型。恢复后可用 `get_run` 核对轮次和实际模型，用 `query_artifacts` 查看原有产物。重试同一次恢复请求时保留原模型参数。
 
 若网络超时，重试须保留同一目标和标识。若目标已过期且原操作未被受理，重新查询并核实意图。恢复增加执行轮次；之后用户再要求停止时，用最新目标和新的请求标识。等待回答时用 `answer_questions` 继续原检查点。关闭客户端或外层 Multica 任务时，工厂后台任务仍会执行。
 
@@ -407,7 +428,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 {"project_id":"example-project","request_id":"inspect-original-01","stage":"test","runtime_only":true,"prompt":"只读试玩原包，检查外层和内层页面，交付桌面与手机运行报告。"}
 ```
 
-对已导入的 Unity WebGL 项目，可以直接说“把原包里的美术资产拆出来，给我素材 ZIP，并说明怎么在 Three.js 中复用”。客户端用 `start_standalone_task` 原样提交。工厂在独立的 `prototype` 阶段调用 `export_unity_web_assets`，从 `query_artifacts` 返回的下载链接领取 `unity-assets-*.zip` 和阶段报告。ZIP 中的 PNG、静态 OBJ 可分别通过 TextureLoader 和 OBJLoader 加载。材质、蒙皮、动画等原生 JSON 用于适配，逐项结果、未导出原因和资源标识均在 `manifest.json`。服务是否已安装解析器可查 `get_capabilities().import_runtime.unity_asset_export.available`。
+对已导入的 Unity WebGL 项目，可以直接说“把原包里的美术资产拆出来，给我素材 ZIP，并说明怎么在 Three.js 中复用”。客户端用 `start_standalone_task` 原样提交。工厂在独立的 `prototype` 阶段调用 `export_unity_web_assets`，从完成回执的 `delivery.items` 领取 `unity-assets-*.zip` 和阶段报告，完整清单可查 `query_artifacts`。ZIP 中的 PNG、静态 OBJ 可分别通过 TextureLoader 和 OBJLoader 加载。材质、蒙皮、动画等原生 JSON 用于适配，逐项结果、未导出原因和资源标识均在 `manifest.json`。服务是否已安装解析器可查 `get_capabilities().import_runtime.unity_asset_export.available`。
 
 | 回执 | 客户端动作 |
 | --- | --- |
@@ -417,7 +438,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 | `status=requires_pipeline` | 核对用户要求的交付，完整制作用正式流程，已验收项目可按需发布 |
 | `status=routing_failed` | 将失败原因告知用户，修正后用新标识重新分派。原标识可查回本次结果 |
 
-独立任务在当前工程副本上工作，可在原项目旧验收未通过时开始。运行中遇到 `awaiting_input` 用 `answer_questions` 回答，`completed` 后用 `query_artifacts` 领取交付件。导入工程的独立美术、代码和常规测试还会交付改后工程 ZIP。只读试玩交付报告。合入原工程和正式发布需单独操作。
+独立任务在当前工程副本上工作，可在原项目旧验收未通过时开始。运行中遇到 `awaiting_input` 用 `answer_questions` 回答，`completed` 后从 `get_run.delivery.items` 下载实际交付件。发现该入口可查 `get_capabilities().standalone_tasks.delivery`（`tool=get_run`，`field=delivery`）。导入工程的独立美术、代码和常规测试还会交付改后工程 ZIP。只读试玩交付报告。合入原工程和正式发布需单独操作。
 
 ### 将已备妥的贴图写入 Unity WebGL 隔离项目
 

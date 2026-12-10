@@ -1,0 +1,18 @@
+{
+  "added": [
+    "public/assets/coral-cove.webp",
+    "scripts/import-check.mjs",
+    "style/coral-cove.css",
+    "tests/game-manager.test.mjs"
+  ],
+  "deleted": [],
+  "modified": [
+    "index.html",
+    "js/application.js",
+    "js/game_manager.js",
+    "js/html_actuator.js",
+    "js/keyboard_input_manager.js",
+    "style/fonts/clear-sans.css"
+  ],
+  "unchanged_count": 9
+}

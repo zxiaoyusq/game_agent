@@ -1,0 +1,26 @@
+{
+  "command": "node tools/empacotar.mjs --alvo=y8",
+  "node": "v22.23.3",
+  "commit": "5ae280072cf6dfea318ea86326dc9c2428181bec",
+  "built_files": 305,
+  "downloaded_files": 305,
+  "same_paths_and_sha256": 305,
+  "mismatched": [],
+  "not_in_capture": [],
+  "not_in_build": [],
+  "archive_from_author_build": {
+    "path": "dist/gulp-hole-io-y8-0.3.1.zip",
+    "sha256": "00d7a2b01465f38601e85f758d9ccd7aef9477820288d84f11ca90a515cbb89e",
+    "bytes": 3158080,
+    "path_relative_to": "在开发工程中运行渠道打包命令后的工程根目录"
+  },
+  "tests": {
+    "command": "node --test test/*.test.js",
+    "tests": 59,
+    "pass": 59,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  }
+}

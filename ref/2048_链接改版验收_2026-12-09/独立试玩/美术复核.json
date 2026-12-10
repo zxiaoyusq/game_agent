@@ -1,0 +1,76 @@
+{
+  "method": "同一浏览器和视口实测已渲染棋盘样式",
+  "changed": [
+    "body",
+    ".game-container",
+    ".grid-cell",
+    ".score-container",
+    ".tile-inner"
+  ],
+  "rows": {
+    "before": {
+      "body": {
+        "background": "rgb(250, 248, 239)",
+        "image": "none",
+        "text": "rgb(119, 110, 101)",
+        "border": "rgb(119, 110, 101)"
+      },
+      ".game-container": {
+        "background": "rgb(187, 173, 160)",
+        "image": "none",
+        "text": "rgb(119, 110, 101)",
+        "border": "rgb(119, 110, 101)"
+      },
+      ".grid-cell": {
+        "background": "rgba(238, 228, 218, 0.35)",
+        "image": "none",
+        "text": "rgb(119, 110, 101)",
+        "border": "rgb(119, 110, 101)"
+      },
+      ".score-container": {
+        "background": "rgb(187, 173, 160)",
+        "image": "none",
+        "text": "rgb(255, 255, 255)",
+        "border": "rgb(255, 255, 255)"
+      },
+      ".tile-inner": {
+        "background": "rgb(238, 228, 218)",
+        "image": "none",
+        "text": "rgb(119, 110, 101)",
+        "border": "rgb(119, 110, 101)"
+      }
+    },
+    "after": {
+      "body": {
+        "background": "rgb(6, 27, 38)",
+        "image": "linear-gradient(rgba(6, 27, 38, 0.08), rgba(6, 27, 38, 0.3) 62%, rgba(0, 0, 0, 0)), url(\"http://127.0.0.1:41549/after/public/assets/coral-cove.webp\")",
+        "text": "rgb(239, 252, 249)",
+        "border": "rgb(239, 252, 249)"
+      },
+      ".game-container": {
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "linear-gradient(145deg, rgb(20, 70, 83), rgb(11, 39, 55) 68%, rgb(18, 51, 66))",
+        "text": "rgb(239, 252, 249)",
+        "border": "rgb(239, 252, 249)"
+      },
+      ".grid-cell": {
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "linear-gradient(150deg, rgb(10, 38, 53), rgb(17, 54, 68))",
+        "text": "rgb(239, 252, 249)",
+        "border": "rgb(239, 252, 249)"
+      },
+      ".score-container": {
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "linear-gradient(160deg, rgb(28, 74, 83), rgb(16, 50, 64))",
+        "text": "rgb(239, 252, 249)",
+        "border": "rgb(239, 252, 249)"
+      },
+      ".tile-inner": {
+        "background": "rgba(0, 0, 0, 0)",
+        "image": "radial-gradient(at 18% 8%, rgba(255, 255, 255, 0.43), rgba(0, 0, 0, 0) 54%), linear-gradient(145deg, rgb(202, 233, 236), rgb(136, 201, 210))",
+        "text": "rgb(16, 39, 49)",
+        "border": "rgb(16, 39, 49)"
+      }
+    }
+  }
+}

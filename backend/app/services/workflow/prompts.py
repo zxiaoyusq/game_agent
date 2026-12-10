@@ -185,6 +185,21 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
             + "本次 Skill 索引：" + json.dumps(skill_index, ensure_ascii=False)
         )
     if source := run.get("source_import"):
+        if resume and run["stage"] in {"code", "test"} and not run.get("runtime_only"):
+            instructions += (
+                f" 本次是第 {run.get('attempt', 1)} 次执行。先在本次执行中按顺序重新调用 "
+                "validate_imported_project 的 build、test、check。三项均绑定本次 attempt，"
+                "上一次验证成功且文件未变也须重跑。"
+            )
+            if run.get("last_error"):
+                instructions += " 上一次的实际错误：" + run["last_error"]
+        if run.get("link_pipeline"):
+            instructions += {
+                "prototype": " 本次是链接改版：prepare_project_environment 后必须调用 probe_import_gameplay，实际点击、滑动或按键操作原游戏，并记录原版玩法、可修改文件及新增关卡验收路径。本阶段保持游戏文件原样。",
+                "art": " 本次要求实际换皮，请改变游戏内可见素材或实际控制棋盘、角色、界面的样式代码，在美术清单中写明引用位置。",
+                "code": " 在换皮后的原工程中实现可进入的新关卡，为测试提供稳定的入口、操作路径及预期状态，并编写可重复的行为断言。美术清单保留美术交付时的版本。开发可以扩展入口、样式和脚本，相关变化写入 workflow/code.md。",
+                "test": " 对最终构建调用 probe_import_gameplay，通过真实玩家操作进入新增关卡；用自动化断言核对关卡变化和核心行为。需要比较的截图请在同一批 read_file 调用中一并查看，立即把观察结果写到 workflow/test.md。已有可信断言、操作和画面证据时完成报告并提交。",
+            }[run["stage"]]
         # 所有入口（含独立美术、只读试玩）都看本次冻结的原包判断；恢复时不套用新项目状态。
         project_context["source_import"] = source
         if delivers_source_archive(run):
@@ -208,6 +223,18 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
             )
         if run["stage"] == "art" and source.get("engine") == "static-web":
             instructions += " 有可运行静态入口时可 prepare_import_browser 后用 preview_imported_art 实测改后的画面；绑定内层 HTML，按返回证据区分已显示与仅加载。"
+    if run["stage"] == "art":
+        instructions += (
+            " 用素材清单核对已生成或裁切的文件。同一路径的 SHA-256 相同，表示文件内容一致。"
+            "已核对的画面观察可直接写入报告，注明对应的截图或素材，继续完成本阶段交付。"
+            "只有缩略图或路径、需要辨认新的像素细节时，可单独用 read_file 读取原图。需要同屏比较时可同批读取相关图片。"
+        )
+    if resume:
+        # 挂起节点直接续跑时不插入用户消息。系统提示在下一次推理仍会发送，适用于所有恢复入口。
+        instructions += (
+            " 继续同一运行。根据检查点中的工具结果核对工作区里的现有文件，复用已完成的素材、代码和报告。"
+            "只补做缺失或需修复的部分，已完成的图集和贴图无需重复生成。按本阶段要求在本轮验证最终文件。"
+        )
     prompt = json.dumps({"project": project_context, "stage": run["stage"], "request": run["prompt"],
                          "execution_mode": run.get("execution_mode", "workflow"),
                          "autonomous": run.get("autonomous") is True, "upstream_decisions": run.get("upstream_decisions", []),

@@ -1,0 +1,118 @@
+{
+  "platform": "crazygames",
+  "source_url": "https://www.crazygames.com/game/2048",
+  "package_kind": "web-release",
+  "observed_at": "2026-12-09T02:31:51.405660+00:00",
+  "coverage": "observed-runtime",
+  "status": "observed_runtime",
+  "eligible_for_registration": false,
+  "files": [
+    {
+      "path": "index.html",
+      "url": "https://2048.game-files.crazygames.com/2048/5/index.html",
+      "bytes": 3312,
+      "sha256": "a7c5e96fc0c18558afb982850e4722b68cbe2239b4cf82bc3ba35a4abf3a96c9"
+    },
+    {
+      "path": "js/animframe_polyfill.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/animframe_polyfill.js",
+      "bytes": 890,
+      "sha256": "b97db8f8973c6c883d415e376f15ba657971e5704c8ecfd62e62a9adfec2792e"
+    },
+    {
+      "path": "js/application.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/application.js",
+      "bytes": 197,
+      "sha256": "5fc43863225b371c458615ef431fac73003546f437aa32026641de48817bd27a"
+    },
+    {
+      "path": "js/bind_polyfill.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/bind_polyfill.js",
+      "bytes": 220,
+      "sha256": "90e671a58a24122ffac4fc28b9a967a3769398c906c348568bf731118d7fdf52"
+    },
+    {
+      "path": "js/classlist_polyfill.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/classlist_polyfill.js",
+      "bytes": 1794,
+      "sha256": "6abb09a37567fb3735e95d7096d30a01190a8eee016c781d51ae6b8b037261cd"
+    },
+    {
+      "path": "js/game_manager.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/game_manager.js",
+      "bytes": 7627,
+      "sha256": "b02baa6b75f8c8cad8606e680b6f73b7c843c61e3a643ee48410022499a649f0"
+    },
+    {
+      "path": "js/grid.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/grid.js",
+      "bytes": 2526,
+      "sha256": "169428f5ff7f726c38112fcf1c918028cbca3a1d9f9239838fbc7eb4396b9f9a"
+    },
+    {
+      "path": "js/html_actuator.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/html_actuator.js",
+      "bytes": 4040,
+      "sha256": "67b796d4f640b927e517b2281f8230c4f65c08b07558001e2c0dc9ea2e2145cf"
+    },
+    {
+      "path": "js/keyboard_input_manager.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/keyboard_input_manager.js",
+      "bytes": 3902,
+      "sha256": "5282c48e5635460ef5d2f0adb84e5f53126d6b55e42974eb9e44a01db508b861"
+    },
+    {
+      "path": "js/local_storage_manager.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/local_storage_manager.js",
+      "bytes": 1588,
+      "sha256": "8e12c6a9aa34097c0b634b1f6690da091b1b4ac158ff914097a8ac83c86b5bc6"
+    },
+    {
+      "path": "js/tile.js",
+      "url": "https://2048.game-files.crazygames.com/2048/5/js/tile.js",
+      "bytes": 594,
+      "sha256": "13699e51d62179a6d36874108831a29901a98d6e11329918e64cfb5ee82d58e3"
+    },
+    {
+      "path": "style/fonts/ClearSans-Bold-webfont.woff",
+      "url": "https://2048.game-files.crazygames.com/2048/5/style/fonts/ClearSans-Bold-webfont.woff",
+      "bytes": 27120,
+      "sha256": "b16e36cc53aa72023c67ab31c38290de77905dd2285f331189b2236100b8f849"
+    },
+    {
+      "path": "style/fonts/ClearSans-Regular-webfont.woff",
+      "url": "https://2048.game-files.crazygames.com/2048/5/style/fonts/ClearSans-Regular-webfont.woff",
+      "bytes": 26764,
+      "sha256": "8c94cd2fdc93f5a86f1761c0ce14bb695f20e16dc1a585ccad7f0289bd3dbc76"
+    },
+    {
+      "path": "style/fonts/clear-sans.css",
+      "url": "https://2048.game-files.crazygames.com/2048/5/style/fonts/clear-sans.css",
+      "bytes": 1078,
+      "sha256": "ada5fc5f508d57bf4f8d32ac354f1ebfc25b75c991948aa920f9d25defea5307"
+    },
+    {
+      "path": "style/main.css",
+      "url": "https://2048.game-files.crazygames.com/2048/5/style/main.css",
+      "bytes": 20414,
+      "sha256": "acf8aecda6718b5d51d11041763eaa1c8c215c9596e05cffa31e08e93b4766c3"
+    }
+  ],
+  "title": "2048",
+  "developer": null,
+  "game_id": "6136",
+  "launcher": "https://2048.game-files.crazygames.com/2048/5/index.html",
+  "version": "5",
+  "build_id": "8475edd6-49d5-4a2e-bd05-f3e72867d176",
+  "allow_embed": true,
+  "reason": "已取得实际发布文件，尚缺同一组玩家操作在线上与本地均通过的证据",
+  "entry": "https://2048.game-files.crazygames.com/2048/5/index.html",
+  "archive_sha256": "256bbe87123e6f3a2199ce93bc4c700b37929590397ded8350d9a60ef9616f3e",
+  "filename": "2048-web.zip",
+  "bytes": 67105,
+  "external_origins": [],
+  "failures": [],
+  "required_files": [],
+  "missing_required": [],
+  "actions": []
+}

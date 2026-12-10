@@ -7,6 +7,7 @@ const props = defineProps({
   preview: Object,
   name: String,
   publication: Object,
+  versionLabel: { type: String, default: '开发版本' },
 })
 const automatic = ref(true)
 const device = ref('desktop')
@@ -113,11 +114,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="live-preview" aria-label="实时游戏预览">
     <header class="preview-toolbar">
-      <div class="preview-title">
-        <StudioIcon name="game" :size="17" />
-        <strong>游戏预览</strong>
-        <span v-if="frameSrc" class="preview-live-dot">开发版本</span>
-      </div>
+      <span v-if="frameSrc" class="preview-version">{{ versionLabel }}</span>
       <div class="preview-tools">
         <div class="device-switch" aria-label="预览尺寸">
           <button
@@ -259,7 +256,7 @@ onBeforeUnmount(() => {
 }
 .preview-toolbar {
   flex-shrink: 0;
-  height: 61px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -268,28 +265,19 @@ onBeforeUnmount(() => {
   background: #171c21;
   border-bottom: 1px solid #ffffff0c;
 }
-.preview-title,
 .preview-tools,
 .device-switch {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.preview-title {
-  font-size: 12px;
-  color: #8f9b9f;
-}
-.preview-title strong {
-  color: #c9d4d7;
-  font-weight: 500;
-}
-.preview-live-dot {
+.preview-version {
   color: #77bda9;
-  font-size: 10px;
-  margin-left: 5px;
+  font-size: 11px;
 }
 .preview-tools {
   gap: 5px;
+  margin-left: auto;
 }
 .preview-tools button,
 .preview-tools a {
@@ -518,17 +506,17 @@ onBeforeUnmount(() => {
   .preview-toolbar {
     padding-inline: 14px;
   }
-  .preview-live-dot {
-    display: none;
-  }
   .preview-footnote {
     display: none;
   }
 }
 @media (max-width: 700px) {
   .preview-toolbar {
-    height: 51px;
+    padding-inline: 12px;
   }
+  .preview-tools { gap: 2px; }
+  .preview-tools :is(button, a) { padding-inline: 6px; }
+  .device-switch { margin-right: 4px; }
   .preview-surface.phone-mode {
     padding: 8px;
   }

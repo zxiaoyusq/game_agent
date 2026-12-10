@@ -1,10 +1,13 @@
 """通过真实 MCP 请求验证自然语言入口、可读技能快照与慢模型重试。"""
 
 import asyncio
+import hashlib
 import json
 import unittest
 from unittest.mock import AsyncMock, patch
+from zipfile import ZipFile
 
+import httpx
 from langchain_core.messages import AIMessage
 
 from app.services.workflow import engine, model_runtime, task_routing
@@ -122,6 +125,90 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("stage", result.content[0].text)
         self.assertEqual(engine.project_runs(self.project["id"]), [])
         self.assertEqual(engine.load("projects", self.project["id"])["stages"], self.project["stages"])
+
+    async def test_completed_delivery_prioritizes_final_files_and_protects_downloads(self):
+        args = {"project_id": self.project["id"], "stage": "art", "request_id": "art-delivery"}
+        async with self.client() as client:
+            run = await self.call(client, "start_standalone_task", **args)
+            run_id = run["id"]
+            self.assertNotIn("delivery", run)
+
+            # 模拟独立副本生成的交付件。预览没有成为最终素材，仍应保留在完整目录中。
+            workspace = self.root / "art-output"
+            (workspace / "evidence").mkdir(parents=True)
+            for number in range(8):
+                (workspace / "evidence" / f"check-{number}.txt").write_text("测试通过", encoding="utf-8")
+            engine.publish_generated_preview(run_id, "assets/draft.png", b"draft")
+            (workspace / "workflow").mkdir()
+            (workspace / "workflow/art.md").write_text("换皮完成", encoding="utf-8")
+            (workspace / "workflow/art-manifest.json").write_text('{"assets":[]}', encoding="utf-8")
+            (workspace / "releases").mkdir()
+            for name in ("assets.zip", "modified-project.zip"):
+                with ZipFile(workspace / "releases" / name, "w") as archive:
+                    archive.writestr("index.html", "<title>游戏</title>")
+            artifacts = engine.collect_artifacts(run_id, workspace, {})
+            engine.set_status(run_id, "completed", artifacts=artifacts)
+
+            completed = await self.call(client, "get_run", run_id=run_id)
+            delivery = completed["delivery"]
+            self.assertEqual(delivery["method"], "GET")
+            self.assertIs(delivery["has_more"], True)
+            items = delivery["items"]
+            self.assertEqual(len(items), 8)
+            paths = [item["path"] for item in items]
+            self.assertEqual(paths[:2], ["releases/modified-project.zip", "releases/assets.zip"])
+            self.assertCountEqual(paths[2:4], ["workflow/art.md", "workflow/art-manifest.json"])
+            self.assertNotIn("assets/draft.png", paths)
+
+            # 快捷交付与全目录对相同文件给出相同的身份、哈希和带鉴权下载地址。
+            catalog = await self.call(client, "query_artifacts", run_id=run_id)
+            by_path = {item["path"]: item for item in catalog["items"]}
+            self.assertEqual(len(by_path), 13)
+            self.assertIs(by_path["assets/draft.png"]["preview"], True)
+            self.assertEqual(items, [by_path[path] for path in paths])
+            replay = await self.call(client, "start_standalone_task", **args)
+            self.assertEqual((replay["id"], replay["status"], replay["delivery"]), (run_id, "completed", delivery))
+
+        async with self.client(self.restricted_token) as limited:
+            denied = await limited.call_tool("get_run", {"run_id": run_id}, raise_on_error=False)
+            self.assertTrue(denied.is_error)
+            self.assertIn("无权访问该项目", denied.content[0].text)
+
+        # 直接跟随工具发放的地址，不在测试中自行拼接。下载必须再次验证项目权限。
+        primary = items[0]
+        self.assertIn("Bearer", primary["authentication"])
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app)) as http:
+            url = primary["download_url"]
+            self.assertEqual((await http.get(url)).status_code, 401)
+            denied = await http.get(url, headers={"Authorization": f"Bearer {self.restricted_token}"})
+            self.assertEqual(denied.status_code, 403)
+            download = await http.get(url, headers={"Authorization": f"Bearer {self.token}"})
+            self.assertEqual(download.status_code, 200)
+            self.assertEqual(download.content, (workspace / primary["path"]).read_bytes())
+            self.assertEqual(len(download.content), primary["size"])
+            self.assertEqual(hashlib.sha256(download.content).hexdigest(), primary["sha256"])
+
+    async def test_natural_request_replay_returns_newly_completed_delivery(self):
+        args = {"project_id": self.project["id"], "prompt": "只出一份策划案", "request_id": "design-delivery"}
+        route = {"target": "prototype", "reason": "交付策划案", "skill_paths": []}
+        with patch.object(task_routing, "classify_task", new_callable=AsyncMock, return_value=route) as classify:
+            async with self.client() as client:
+                run = await self.call(client, "start_standalone_task", **args)
+                self.assertNotIn("delivery", run)
+            # 首次连接关闭后才出现最终报告，重连必须从原运行取得最新交付。
+            workspace = self.root / "design-output"
+            report = workspace / "workflow/prototype.md"
+            report.parent.mkdir(parents=True)
+            report.write_text("策划案", encoding="utf-8")
+            engine.set_status(run["id"], "completed", artifacts=engine.collect_artifacts(run["id"], workspace, {}))
+            async with self.client() as client:
+                replay = await self.call(client, "start_standalone_task", **args)
+                self.assertEqual((replay["id"], replay["status"]), (run["id"], "completed"))
+                catalog = await self.call(client, "query_artifacts", run_id=run["id"])
+                self.assertEqual([item["path"] for item in catalog["items"]], ["workflow/prototype.md"])
+                self.assertEqual(replay["delivery"], {"method": "GET", "items": catalog["items"], "has_more": False})
+            classify.assert_awaited_once()
+        self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
 
     async def test_slow_routing_reconnect_and_idempotent_dispatch(self):
         entered, release = asyncio.Event(), asyncio.Event()

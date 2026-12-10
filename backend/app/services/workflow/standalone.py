@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from app.services.workflow import project_imports
+from app.services.workflow.artifact_privacy import RetiredArtifacts
 
 
 def _scan(source: Path, target: Path | None = None) -> dict:
@@ -63,6 +64,16 @@ def prepare_copy(source: Path, directory: Path, project: dict) -> Path:
         if files != _scan(source):
             raise ValueError("复制期间工程源码发生变化，请在本次运行上重试以获取一致的输入")
         imported = project.get("source_import")
+        retired = RetiredArtifacts.load_current()
+        protected = set((imported or {}).get("preserve_paths", []))
+        # 旧交付被重新导入时，上传原件继续保留。冻结新副本时只剔除可按完整摘要认出的旧工件。
+        for relative, stamp in tuple(files.items()):
+            name = relative.as_posix()
+            if stamp is not None and retired.matches_file(name, target / relative):
+                if name in protected:
+                    raise ValueError("要求原样保留的文件含已退役的运行工件，请调整保留范围：" + name)
+                (target / relative).unlink()
+                del files[relative]
         if imported:
             # 原项目声明的保护文件要和上传时一致；副本自己的差异清单以本次输入字节为起点。
             original = import_record(source)
@@ -85,4 +96,4 @@ def input_hashes(workspace: Path, entries: dict | None = None) -> dict[str, str]
         if stamp is not None:
             with (workspace / relative).open("rb") as stream:
                 result[relative.as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
-    return result
+    return RetiredArtifacts.load_current().game_inputs(result)

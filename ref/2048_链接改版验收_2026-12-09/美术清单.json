@@ -1,0 +1,21 @@
+{
+  "mode": "hybrid",
+  "entry": "index.html",
+  "assets": [
+    {"path": "public/assets/coral-cove.webp", "sha256": "e4af00b28e8332dc51ca1f4a14d37cbd131dcdf5566e04b0b6212aeafa7810ea", "usage": "style/coral-cove.css 的 body 背景：经典首页珊瑚礁，后续同页挑战共用；两端截图均可见", "source": "MCP generate_art_image / HiModels / gpt-image-2，未使用参考图，直接生成到运行路径", "width": 1280, "height": 720, "bytes": 222368, "status": "added-and-visible"},
+    {"path": "style/coral-cove.css", "sha256": "1b89649103b0334530635b8ff310707fc7cc955c0944b4eb0236be386a3cd985", "usage": "index.html 在 main.css 后加载；背景、标题、计分、按钮、棋盘、各档方块、结果层和未来挑战导航样式", "source": "本阶段手写原生 CSS", "status": "added-and-linked"},
+    {"path": "index.html", "sha256": "733084926b79c82d790bfcc98d01dbd774ae26c7bc92e90f6eda164eaf68cdd8", "usage": "实际游戏入口；增加主题 CSS 引用、.cove-masthead 与装饰性内联珊瑚 SVG", "source": "原 CrazyGames 2048 v5 HTML；本阶段增量添加自绘内联 SVG 和英文品牌标识", "baseline_sha256": "a7c5e96fc0c18558afb982850e4722b68cbe2239b4cf82bc3ba35a4abf3a96c9", "status": "modified-and-visible"},
+    {"path": "style/main.css", "sha256": "acf8aecda6718b5d51d11041763eaa1c8c215c9596e05cffa31e08e93b4766c3", "usage": "index.html 原样加载；保留 4×4 原始格距、棋子坐标、平移、出现、合并、得分和结果动画", "source": "导入包原版 CSS，逐字节沿用", "status": "retained"},
+    {"path": "style/fonts/clear-sans.css", "sha256": "ada5fc5f508d57bf4f8d32ac354f1ebfc25b75c991948aa920f9d25defea5307", "usage": "main.css 的 @import；Clear Sans 字体声明", "source": "导入包原版 CSS，逐字节沿用", "status": "retained"},
+    {"path": "style/fonts/ClearSans-Regular-webfont.woff", "sha256": "8c94cd2fdc93f5a86f1761c0ce14bb695f20e16dc1a585ccad7f0289bd3dbc76", "usage": "clear-sans.css 400；游戏说明和署名正文", "source": "导入包原版字体，逐字节沿用", "status": "retained"},
+    {"path": "style/fonts/ClearSans-Bold-webfont.woff", "sha256": "b16e36cc53aa72023c67ab31c38290de77905dd2285f331189b2236100b8f849", "usage": "clear-sans.css 700；标题、分数、按钮与方块数字", "source": "导入包原版字体，逐字节沿用", "status": "retained"}
+  ],
+  "preview": {
+    "baseline_desktop": "evidence/baseline-import-desktop.png",
+    "baseline_mobile": "evidence/baseline-import-mobile.png",
+    "after_desktop": "evidence/art-preview/d430a7079d6c4e0590fb1e43ce2ae20d/desktop.png",
+    "after_mobile": "evidence/art-preview/d430a7079d6c4e0590fb1e43ce2ae20d/mobile.png",
+    "browser_report": "evidence/art-preview/d430a7079d6c4e0590fb1e43ce2ae20d/report.json",
+    "scope": "直接运行修改后静态入口，核对网络哈希及截图中的 CSS 背景与经典主棋盘；非最终构建或挑战游玩验收"
+  }
+}

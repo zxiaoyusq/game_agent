@@ -1,0 +1,84 @@
+{
+  "platform": "crazygames",
+  "source_url": "https://www.crazygames.com/game/timber-clicker-rng",
+  "package_kind": "web-release",
+  "observed_at": "2026-12-08T09:57:53.931382+00:00",
+  "coverage": "observed-runtime",
+  "status": "verified_runtime",
+  "eligible_for_registration": true,
+  "files": [
+    {
+      "path": "css/style.css",
+      "url": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/css/style.css",
+      "bytes": 71305,
+      "sha256": "ead03e06864f7aa1ea385f0164f31e6749ed1b2c7126f8fba947b06dff46df72"
+    },
+    {
+      "path": "fonts/fredoka.woff2",
+      "url": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/fonts/fredoka.woff2",
+      "bytes": 29732,
+      "sha256": "99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2"
+    },
+    {
+      "path": "index.html",
+      "url": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/index.html",
+      "bytes": 3023,
+      "sha256": "b40bd078f7ef653893e996a1fd205be6c6c823cee92718240575d01548d208b2"
+    },
+    {
+      "path": "js/app.js",
+      "url": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/js/app.js",
+      "bytes": 302270,
+      "sha256": "2ec0bd55845e7515356e1d2d24835fa5e29ee08b47f40484a3f8d7cb5d717587"
+    }
+  ],
+  "title": "Timber Clicker RNG",
+  "developer": "ROC Studio",
+  "game_id": "161814",
+  "launcher": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/index.html",
+  "version": "14",
+  "build_id": "b15b0b93-747a-4593-8b78-e93a2d4b576c",
+  "allow_embed": false,
+  "reason": "本地原字节包在断网环境通过指定的玩家操作和结果断言",
+  "entry": "https://timber-clicker-rng.game-files.crazygames.com/timber-clicker-rng/14/index.html",
+  "archive_sha256": "c7608dafc1cd2e22a78a5f02524096b4d9d32c547762c9a333e38b91e3f3c418",
+  "filename": "timber-clicker-rng-web.zip",
+  "bytes": 145654,
+  "external_origins": [
+    "https://api.crazygames.com",
+    "https://fafvertizing.crazygames.com",
+    "https://gum.criteo.com",
+    "https://id.crwdcntrl.net",
+    "https://id.hadron.ad.gt",
+    "https://id5-sync.com",
+    "https://mafvertizing.crazygames.com",
+    "https://match.adsrvr.org",
+    "https://sdk.crazygames.com",
+    "https://securepubads.g.doubleclick.net",
+    "https://solutions.cdn.optable.co"
+  ],
+  "failures": [],
+  "required_files": [
+    "css/style.css",
+    "fonts/fredoka.woff2",
+    "index.html",
+    "js/app.js"
+  ],
+  "missing_required": [],
+  "actions": [
+    {
+      "action": "expect",
+      "selector": "#coinsVal",
+      "text": "0"
+    },
+    {
+      "action": "click",
+      "selector": "#rock"
+    },
+    {
+      "action": "expect",
+      "selector": "#coinsVal",
+      "text": "1"
+    }
+  ]
+}

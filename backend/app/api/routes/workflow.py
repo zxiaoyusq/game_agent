@@ -6,13 +6,15 @@ import logging
 import sqlite3
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.services.workflow import engine
-from app.services.workflow.model_runtime import inspect_runtime
+from app.services.workflow.model_runtime import DEFAULT_MODEL, inspect_runtime
 from app.services.workflow import pipeline, project_imports
 from app.services.workflow.project_imports import ProjectImport
+from app.services.workflow.project_list import with_task_types
+from app.services.workflow.run_activity import activity_fields
 from app.services.workflow.templates import ProductionPlan, WorkflowTemplate, list_templates
 
 router = APIRouter(prefix="/workflow", tags=["四阶段研发"])
@@ -28,22 +30,28 @@ class ProjectRequest(BaseModel):
     framework_id: str = "cocos-web"
     knowledge_paths: list[str] = Field(default_factory=list)
     model_provider: Literal["api-key", "codex-login"] = "api-key"
-    model_id: str = Field(default="gpt-6.1-sol", min_length=1, max_length=120)
+    model_id: str = Field(default=DEFAULT_MODEL, min_length=1, max_length=120)
     request_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.:-]{1,128}$")
     production_plan: ProductionPlan | None = None
     start_immediately: bool = False
     source_import: ProjectImport | None = None
+    source_url: str | None = Field(default=None, min_length=1, max_length=2048,
+                                   description="本次要导入的原游戏 HTTPS 链接，按团队登记版本创建工程")
 
 
-class RunRequest(BaseModel):
+class RunModelSelection(BaseModel, extra="forbid"):
+    """可选模型覆盖；恢复时缺省字段继承当前运行的实际选择。"""
+    model_provider: Literal["api-key", "codex-login"] | None = None
+    model_id: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class RunRequest(RunModelSelection, extra="ignore"):
     stage: str
     execution_mode: Literal["workflow", "standalone"] = "workflow"
     prompt: str = ""
     skill_paths: list[str] = Field(default_factory=list, max_length=50)
     skill_mode: Literal["auto", "manual"] = "auto"
     excluded_skill_paths: list[str] = Field(default_factory=list, max_length=50)
-    model_provider: Literal["api-key", "codex-login"] | None = None
-    model_id: str | None = Field(default=None, min_length=1, max_length=120)
     request_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.:-]{1,128}$")
 
 
@@ -81,7 +89,7 @@ def invoke(function, *args, **kwargs):
 
 
 @router.get("/runtime")
-async def runtime(provider: Literal["api-key", "codex-login"] = "api-key", model_id: str = "gpt-6.1-sol"):
+async def runtime(provider: Literal["api-key", "codex-login"] = "api-key", model_id: str = DEFAULT_MODEL):
     try:
         return await inspect_runtime(provider, model_id)
     except (OSError, RuntimeError, TimeoutError, ValueError) as error:
@@ -172,18 +180,30 @@ async def project_import_intent(body: dict):
 
 
 @router.get("/projects")
-async def projects():
-    return engine.list_projects()
+def projects():
+    """一次返回任务归类和当前独立运行摘要，供项目库按实际任务类型展示。"""
+    return with_task_types(engine.list_projects(), engine.STORE / "runs")
 
 
 @router.post("/projects", status_code=201)
 async def create_project(body: ProjectRequest, request: Request):
     payload = body.model_dump(exclude={"start_immediately"})
+    # 保留模型字段是否省略，让同一个请求跨默认模型升级后也能重试。
+    if "model_id" not in body.model_fields_set:
+        payload.pop("model_id")
     if body.start_immediately and body.production_plan is None:
         raise HTTPException(409, "立即执行需要完整的全流程计划")
-    if body.source_import:
+    if body.source_import or body.source_url is not None:
         payload["request_scope"] = "web:" + str(request.state.user["username"])
-    project = await asyncio.to_thread(invoke, engine.create_project, **payload)
+    elif user := getattr(request.state, "user", None):
+        # 老网页普通创建使用 rest 命名空间；只有从原话推断出原工程时才按真实网页登录身份签收。
+        payload["web_source_owner"] = "web:" + str(user["username"])
+    try:
+        project = await asyncio.to_thread(invoke, engine.create_project, **payload)
+    except PermissionError as error:
+        raise HTTPException(403, str(error)) from error
+    if project.get("status") in {"awaiting_source", "needs_source_selection"}:
+        return JSONResponse(project, status_code=202)
     # 同一请求内完成保存与启动，用户提交后关闭页面不会留下尚未启动的半步操作。
     return invoke(pipeline.start_pipeline, project["id"]) if body.start_immediately else project
 
@@ -216,9 +236,21 @@ async def project_runs(project_id: str):
 @router.get("/projects/{project_id}/activity")
 def project_activity(project_id: str):
     """网页同步轻量的活动视图，完整证据仍通过原有运行详情读取。"""
+    import time
+
     from app.services.workflow.activity import activity_run
-    return {"project": invoke(engine.get_project, project_id),
-            "runs": [activity_run(run) for run in invoke(engine.project_runs, project_id)]}
+    from app.services.workflow.task_metrics import manual_project_metrics, pipeline_metrics
+
+    project = invoke(engine.get_project, project_id)
+    runs = invoke(engine.project_runs, project_id)
+    # 同批数据使用同一时刻截取活跃耗时，避免运行和全流程各自计时。
+    now = time.time()
+    if project.get("pipeline"):
+        metrics = pipeline_metrics(project, runs, now)
+        project["pipeline"] = {**project["pipeline"], "metrics": metrics}
+    else:
+        project["metrics"] = manual_project_metrics(runs, now)
+    return {"project": project, "runs": [activity_run(run, at=now) for run in runs]}
 
 
 @router.post("/projects/{project_id}/pipeline/start", status_code=202)
@@ -227,8 +259,8 @@ async def start_pipeline(project_id: str):
 
 
 @router.post("/projects/{project_id}/pipeline/resume", status_code=202)
-async def resume_pipeline(project_id: str):
-    return invoke(pipeline.resume_pipeline, project_id)
+async def resume_pipeline(project_id: str, body: RunModelSelection | None = None):
+    return invoke(pipeline.resume_pipeline, project_id, **(body.model_dump(exclude_none=True) if body else {}))
 
 
 @router.post("/projects/{project_id}/pipeline/cancel")
@@ -263,8 +295,9 @@ async def preview_skill_selection(project_id: str, body: RunRequest):
 
 
 @router.get("/runs/{run_id}")
-async def run(run_id: str):
-    return invoke(engine.load, "runs", run_id)
+def run(run_id: str):
+    record = invoke(engine.load, "runs", run_id)
+    return {**record, **activity_fields(record)}
 
 
 @router.get("/runs/{run_id}/events")
@@ -283,8 +316,8 @@ async def cancel(run_id: str, expected_attempt: int = Query(1, ge=1)):
 
 
 @router.post("/runs/{run_id}/resume", status_code=202)
-async def resume(run_id: str):
-    return invoke(engine.resume_run, run_id)
+async def resume(run_id: str, body: RunModelSelection | None = None):
+    return invoke(engine.resume_run, run_id, **(body.model_dump(exclude_none=True) if body else {}))
 
 
 @router.post("/runs/{run_id}/answers", status_code=202)

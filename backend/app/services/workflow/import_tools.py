@@ -1,5 +1,6 @@
 """已有工程专用工具；复用阶段状态与事件，文件编辑仍使用 DeepAgents 原生工具。"""
 
+import asyncio
 import hashlib
 import json
 import os
@@ -17,8 +18,12 @@ from langchain_core.tools import tool
 
 from app.services.workflow import import_runtime, project_imports, unity_assets
 from app.services.workflow.publishing import build_manifest
+from app.services.workflow.validation import (
+    attempt_validations, changed_validation_error, checked_same_build, required_validations, validation_failure,
+)
+from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.web_resources import original_ad_scripts
-from app.services.workflow.workspace import source_fingerprint
+from app.services.workflow.workspace import source_fingerprint, source_snapshot
 
 
 class GameplayAction(BaseModel):
@@ -31,9 +36,10 @@ class GameplayAction(BaseModel):
     end_y: float = Field(default=0.5, ge=0, le=1)
     key: str = Field(default="Space", min_length=1, max_length=40)
     wait_ms: int = Field(default=500, ge=0, le=10000)
+    expect_text: str | None = Field(default=None, min_length=1, max_length=200)
 
 
-def create_import_tools(root: Path, workspace: Path, run: dict, emit):
+def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifest_dir: Path | None = None):
     settings = run["source_import"]
     standalone = run.get("execution_mode") == "standalone"
 
@@ -62,6 +68,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
     @tool
     async def inspect_import_runtime(entries: Annotated[list[str], Field(max_length=4)] | None = None) -> str:
         """只读试玩静态原包。先 prepare_import_browser，再调用本工具。默认检查工程入口，可额外指定内层 HTML。对每个入口进行桌面和手机真实加载并返回响应头、Unity 初始化观察和报告。"""
+        emit("validation_started", "开始执行原包浏览器试玩", {"command": "import:runtime", "attempt": run.get("attempt", 1)})
         result = await import_runtime.inspect_static_runtime(workspace, settings, entries or [])
         result["attempt"] = run.get("attempt", 1)
         emit("validation_completed", "原包浏览器试玩完成" if result["exit_code"] == 0 else "原包浏览器试玩未通过", result)
@@ -72,7 +79,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
         actions: Annotated[list[GameplayAction], Field(min_length=1, max_length=24)],
         viewport: Literal["desktop", "mobile"] = "desktop", entry: str = "index.html",
     ) -> str:
-        """在当前暂存游戏上开启一次新浏览器会话，按序等待、点击、按键或滑动，每步保存截图。entry 可为包内独立游戏页。返回证据目录，玩法结果须结合截图核验。"""
+        """在当前暂存游戏上开启新浏览器会话，按序等待、点击、按键或滑动，每步保存截图。可用 expect_text 断言操作后出现的可见文字。entry 可为包内独立游戏页。"""
         relative = project_imports.relative_path(entry)
         build = import_runtime.build_directory(workspace)
         page = import_runtime.plain_path(build, relative)
@@ -84,6 +91,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
         result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs",
                                                          json.dumps(plan)], timeout=360)
         result.update(directory=directory, entry=relative, viewport=viewport)
+        if run.get("link_pipeline"):
+            result.update(player_inputs=[a.action for a in actions if a.action in {"tap", "press", "swipe"}],
+                          attempt=run.get("attempt", 1))
         emit("import_gameplay_probed", "已执行原工程浏览器操作探查", result)
         return json.dumps(result, ensure_ascii=False)
 
@@ -172,8 +182,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
         if run["stage"] not in {"code", "test"} or action not in {"build", "test", "check"}:
             raise ValueError("原工程验证只在代码与测试阶段使用 build/test/check")
         command = "import:" + action
+        emit("validation_started", "开始执行原工程验证", {"command": command, "attempt": run.get("attempt", 1)})
         timeout_seconds = min(max(timeout_seconds, 1), 600)
-        before = source_fingerprint(workspace)
+        before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
         if action == "build":
             result = await import_runtime.execute(workspace, ["npm", "run", "build"], timeout=timeout_seconds) if settings.get("build_command") else {"exit_code": 0, "output": "原静态工程无需编译", "sandbox": "无需执行"}
             if result["exit_code"] == 0:
@@ -186,18 +197,27 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
             result = await import_runtime.execute(workspace, args, timeout=min(max(timeout_seconds, 1), 600))
         if action == "test" and not settings.get("test_command") and re.search(r"^# tests 0\s*$", result["output"], re.M):
             result.update(exit_code=1, output=result["output"] + "\n未执行任何测试，请补充原功能与本次需求的回归测试")
+        browser_input = None
         if action == "check" and (import_runtime.build_directory(workspace) / "index.html").is_file():
             # 两项检查独立记录。项目脚本缺失或失败也能取得浏览器诊断，正式验收仍要求两项都通过。
             result["project_check_exit_code"] = result["exit_code"]
+            if result["exit_code"] == 0:
+                try:
+                    manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+                    browser_input = manifest["sha256"]
+                except (ValueError, OSError) as error:
+                    result.update(exit_code=1, output=result["output"] + "\n浏览器启动前无法核对暂存文件：" + str(error))
             smoke = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs"])
             result["output"] += "\n" + smoke["output"]
             result["browser_exit_code"] = smoke["exit_code"]
-            result["exit_code"] = result["project_check_exit_code"] or smoke["exit_code"]
+            result["exit_code"] = result["exit_code"] or smoke["exit_code"]
         # 回归用例单独记录。构建与浏览器验收再核对同一份网页字节，避免把发布限制记成单测失败。
         if action in {"build", "check"} and result["exit_code"] == 0:
             original_scripts = partial(original_ad_scripts, root, settings) if standalone else None
             try:
-                manifest = build_manifest(workspace, original_scripts=original_scripts)
+                manifest = await asyncio.to_thread(build_manifest, workspace, original_scripts=original_scripts)
+                if action == "check" and manifest["sha256"] != browser_input:
+                    raise ValueError("浏览器验收期间构建字节发生变化，需对最终构建重新执行 import:check")
                 result["build_sha256"] = manifest["sha256"]
                 if manifest.get("original_ad_scripts"):
                     result["original_ad_scripts"] = manifest["original_ad_scripts"]
@@ -207,8 +227,8 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit):
             report = workspace / "evidence/import-browser.json"
             if not report.is_file():
                 result.update(exit_code=1, output="浏览器验收缺少 evidence/import-browser.json")
-        result.update(command=command, attempt=run.get("attempt", 1), source_before=before,
-                      source_after=source_fingerprint(workspace))
+        after = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
+        result.update(command=command, attempt=run.get("attempt", 1), source_before=before, source_after=after)
         emit("validation_completed", "原工程验证完成" if result["exit_code"] == 0 else "原工程验证未通过", result)
         return json.dumps(result, ensure_ascii=False)
 
@@ -249,7 +269,52 @@ def delivers_source_archive(run: dict) -> bool:
         (run.get("execution_mode") == "standalone" and run["stage"] in {"art", "code"}))
 
 
-def verify_import_result(root: Path, workspace: Path, run: dict) -> None:
+async def complete_import_validations(tools: list, run: dict, workspace: Path, *, manifest_dir: Path | None = None) -> None:
+    """正常结束后对冻结要求做一轮补验。输入变化或命令失败就停止，避免反复重试掩盖问题。"""
+    if not run.get("source_import") or run.get("runtime_only") or run["stage"] not in {"code", "test"}:
+        return
+    # 按构建、单测、浏览器的实际依赖顺序执行；不改变旧运行冻结的命令或只读试玩的契约。
+    required = required_validations(run)
+    commands = [command for command in ("import:build", "import:test", "import:check") if command in required]
+    if not commands:
+        return
+    current = await asyncio.to_thread(source_fingerprint, workspace)
+    receipts = attempt_validations(run)
+    stable = {command: receipt for command, receipt in receipts.items()
+              if receipt.get("source_before") == receipt.get("source_after") == current}
+    for command in commands:
+        if command in stable and stable[command].get("exit_code") != 0:
+            raise validation_failure(run, command, stable[command])
+
+    validator = next((tool for tool in tools if tool.name == "validate_imported_project"), None)
+    build_sha256 = None
+    for command in commands:
+        if command in stable:
+            if command == "import:test":
+                continue
+            if build_sha256 is None:
+                try:
+                    manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+                    build_sha256 = manifest["sha256"]
+                except (OSError, ValueError):
+                    # 暂存目录丢失或不完整时让真实构建/检查工具留下具体诊断。
+                    pass
+            if checked_same_build(stable[command], build_sha256):
+                continue
+        if validator is None:
+            raise ValueError(f"本次缺少导入工程验证工具，无法对最终文件执行 {command}")
+        result = json.loads(await validator.ainvoke({"action": command.removeprefix("import:")}))
+        if result["exit_code"] != 0:
+            raise validation_failure(run, command, result)
+        if result["source_before"] != current or result["source_after"] != current:
+            # 工具运行中自己改了源码，或发生了并发修改；不能混合多版文件的回执继续过关。
+            entries = await asyncio.to_thread(source_snapshot, workspace)
+            raise changed_validation_error(command, current, entries, manifest_dir)
+        # 单测也可能写构建目录，下一项应重新核对浏览器将加载的实际字节。
+        build_sha256 = result.get("build_sha256")
+
+
+def verify_import_result(root: Path, workspace: Path, run: dict) -> dict:
     """阶段门禁保护原始基线、指定文件与变更证据，不采信模型自述。"""
     record = import_runtime.import_record(workspace)
     if not record:
@@ -258,6 +323,22 @@ def verify_import_result(root: Path, workspace: Path, run: dict) -> None:
     if run.get("execution_mode") != "standalone" and not (baseline.get("ready") or baseline.get("development_ready")):
         raise ValueError("原工程尚未完成真实基线构建，请先调用 prepare_project_environment")
     changed = project_imports.changes(root, run["project_id"], workspace, record=record)
+    if run.get("link_pipeline"):
+        if run["stage"] in {"prototype", "test"}:
+            # 浏览器成功完成的真实操作由后端事件记录，同一次运行的人工文字或空截图不能代替。
+            played = any(e["type"] == "import_gameplay_probed" and e["data"].get("exit_code") == 0
+                         and e["data"].get("player_inputs") for e in run["events"])
+            if not played:
+                raise ValueError("请先使用 probe_import_gameplay 实际操作原版或改后关卡，并在阶段报告中核对结果")
+        if run["stage"] == "prototype" and any(changed[k] for k in ("added", "modified", "deleted")):
+            raise ValueError("原型试玩应使用冻结的原工程，请恢复原文件后重新试玩")
+        if run["stage"] in {"art", "code"}:
+            # 只计算本阶段实际交给玩家的改动，避免前序换皮、补测脚本或报告被计为已实现新关卡。
+            before = run.get("initial_game_files", run["initial_snapshot"])
+            candidates = [n for n in changed["added"] + changed["modified"] if not n.startswith(("tests/", "test/"))
+                          and Path(n).suffix.lower() not in {".md", ".log"}]
+            if not any(_changed_in_stage(workspace / n, before.get(n)) for n in candidates):
+                raise ValueError("当前阶段尚未产生游戏文件变更，请完成实际换皮或关卡实现后再提交")
     protected = set(run["source_import"].get("preserve_paths", []))
     # 保护文件独立比较，即使文件位于构建目录也不能被差异报告的排除规则跳过。
     for name in protected:
@@ -268,17 +349,72 @@ def verify_import_result(root: Path, workspace: Path, run: dict) -> None:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         if digest != record["files"][name]:
             raise ValueError("修改了用户明确要求原样保留的文件：" + name)
-    if delivers_source_archive(run):
-        directory = import_runtime.plain_path(workspace, "evidence")
-        directory.mkdir(exist_ok=True)
-        import_runtime.plain_path(directory, "import-changes.json").write_text(json.dumps(changed, ensure_ascii=False, indent=2))
-        releases = import_runtime.plain_path(workspace, "releases")
-        releases.mkdir(exist_ok=True)
-        # 源码交付包排除依赖与平台证据，保留所有原配置及实际修改后的工程文件。
-        with zipfile.ZipFile(import_runtime.plain_path(releases, "modified-project.zip"), "w", zipfile.ZIP_DEFLATED) as archive:
+    return changed
+
+
+def _write_validated_source(archive: zipfile.ZipFile, path: Path, relative: str, expected: str) -> None:
+    """一次读取同时写入和校验，归档期间发生替换也不会把未经验证的字节交付给调用者。"""
+    entry = zipfile.ZipInfo.from_file(path, relative)
+    entry.compress_type = zipfile.ZIP_DEFLATED
+    digest = hashlib.sha256()
+    with path.open("rb") as source, archive.open(entry, "w") as target:
+        while block := source.read(1024 * 1024):
+            digest.update(block)
+            target.write(block)
+    if digest.hexdigest() != expected:
+        raise ValueError("交付归档期间已验证的源码/资源发生变化，请重新验证：" + relative)
+
+
+def write_import_archive(workspace: Path, changed: dict, *, store: Path, settings: dict,
+                         verified_sources: dict[str, str] | None = None) -> None:
+    """门禁完成后才生成本轮源码交付包，并保留实际核对的游戏文件差异。"""
+    from app.services.workflow.artifact_privacy import RetiredArtifacts
+    retired = RetiredArtifacts.load(store)
+    protected = set(settings.get("preserve_paths", []))
+    excluded = project_imports.SKIP_DIRS | project_imports.RESERVED_DIRS
+    # 只有代码/测试有已验证的源码清单。网页构建输出目录按导入配置交付，另有独立的浏览器字节回执。
+    pending = {name: digest for name, digest in (verified_sources or {}).items()
+               if not excluded.intersection(Path(name).parts[:-1])}
+    output_prefix = settings["output_dir"] + "/" if settings.get("output_dir") else None
+    directory = import_runtime.plain_path(workspace, "evidence")
+    directory.mkdir(exist_ok=True)
+    import_runtime.plain_path(directory, "import-changes.json").write_text(json.dumps(changed, ensure_ascii=False, indent=2))
+    releases = import_runtime.plain_path(workspace, "releases")
+    releases.mkdir(exist_ok=True)
+    target = import_runtime.plain_path(releases, "modified-project.zip")
+    with NamedTemporaryFile(dir=releases, delete=False) as temporary:
+        staging = Path(temporary.name)
+    try:
+        # 只拦能按原件字节认出的退役平台工件，用户自己的同名文件继续原样交付。
+        with zipfile.ZipFile(staging, "w", zipfile.ZIP_DEFLATED) as archive:
             for directory, dirs, files in os.walk(workspace, followlinks=False):
-                dirs[:] = [name for name in dirs if name not in project_imports.SKIP_DIRS | project_imports.RESERVED_DIRS]
+                dirs[:] = [name for name in dirs if name not in excluded]
                 for name in files:
                     path = Path(directory) / name
-                    if path.is_file() and not path.is_symlink():
-                        archive.write(path, path.relative_to(workspace).as_posix())
+                    if not path.is_file() or path.is_symlink():
+                        continue
+                    relative = path.relative_to(workspace).as_posix()
+                    expected = pending.pop(relative, None)
+                    if retired.matches_file(relative, path):
+                        if relative in protected:
+                            raise ValueError("要求原样保留的文件含已退役的运行工件，请调整保留范围：" + relative)
+                        if expected is not None and not retired.matches(relative, expected):
+                            raise ValueError("已验证文件在归档时被替换为退役工件，请重新验证：" + relative)
+                        continue
+                    if expected is not None:
+                        _write_validated_source(archive, path, relative, expected)
+                    elif verified_sources is not None and not (output_prefix and relative.startswith(output_prefix)):
+                        raise ValueError("交付归档期间出现未验证的文件，请重新验证：" + relative)
+                    else:
+                        archive.write(path, relative)
+        if pending:
+            raise ValueError("交付归档缺少已验证的文件，请重新验证：" + "、".join(sorted(pending)[:8]))
+        staging.replace(target)
+    finally:
+        staging.unlink(missing_ok=True)
+
+
+def _changed_in_stage(path: Path, previous: str | None) -> bool:
+    """对照本阶段启动时冻结的游戏文件摘要。"""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest() != previous

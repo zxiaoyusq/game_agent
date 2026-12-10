@@ -1,0 +1,243 @@
+{
+  "game": "Pothole Party.io",
+  "game_build": "Y8 0.3.1",
+  "test_date": "2026-12-08",
+  "method": "Chromium 通过回环 HTTP 启动原始文件，拦截所有外网 HTTP 和 WebSocket，使用鼠标/模拟触屏实际操作。桌面结算按游戏计时自然完成。",
+  "release_verification": {
+    "archive_sha256": "942bb04abcf07b24a1b67e64c9c8cda57a458420af113f4135695763754e6626",
+    "archive_bytes": 3158165,
+    "files": 305,
+    "identical_with_playtested_directory": true,
+    "crc_verified": true
+  },
+  "desktop": {
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "emulated_touch": false,
+    "local_requests_ok": 298,
+    "same_paths_as_online": true,
+    "local_failures": [],
+    "uncaught_errors": [],
+    "blocked_external": [
+      "https://cdn.y8.com/minimal-sdk/2-0/y8.min.js"
+    ],
+    "websockets": [],
+    "steps": [
+      {
+        "step": "已进入首局",
+        "clock": "2:00",
+        "player_points": "0",
+        "player_label": "You",
+        "rank_rows": 5,
+        "canvas": [
+          960,
+          540
+        ],
+        "pause_open": false,
+        "round_over": false
+      },
+      {
+        "step": "已操作并读取排行榜",
+        "clock": "1:59",
+        "player_points": "27",
+        "player_label": "You",
+        "rank_rows": 5,
+        "canvas": [
+          960,
+          540
+        ],
+        "pause_open": false,
+        "round_over": false,
+        "score_samples": [
+          "27"
+        ],
+        "input": "鼠标点击并移动"
+      },
+      {
+        "step": "暂停菜单与时钟冻结",
+        "clock": "1:58",
+        "player_points": "42",
+        "player_label": "You",
+        "rank_rows": 5,
+        "canvas": [
+          960,
+          540
+        ],
+        "pause_open": true,
+        "round_over": false
+      },
+      {
+        "step": "恢复后计时推进",
+        "clock": "1:57",
+        "player_points": "82",
+        "player_label": "You",
+        "rank_rows": 5,
+        "canvas": [
+          960,
+          540
+        ],
+        "pause_open": false,
+        "round_over": false
+      },
+      {
+        "step": "自然结算面板",
+        "title": "8th place",
+        "description": "Classic · Toy Town · 92 points",
+        "experience": "+28 XP",
+        "maps": [
+          {
+            "label": "Toy Town",
+            "enabled": true
+          },
+          {
+            "label": "Beach",
+            "enabled": true
+          },
+          {
+            "label": "🔒 Sweet Town",
+            "enabled": false
+          }
+        ],
+        "modes": [
+          {
+            "label": "Classic",
+            "enabled": true
+          },
+          {
+            "label": "🔒 Solo",
+            "enabled": false
+          },
+          {
+            "label": "🔒 Battle",
+            "enabled": false
+          }
+        ]
+      },
+      {
+        "step": "外观选项",
+        "button_count": 18
+      },
+      {
+        "step": "下一局",
+        "clock": "1:59",
+        "player_points": "0",
+        "player_label": "You",
+        "rank_rows": 5,
+        "canvas": [
+          960,
+          540
+        ],
+        "pause_open": false,
+        "round_over": false
+      }
+    ],
+    "passed": true
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "emulated_touch": true,
+    "local_requests_ok": 298,
+    "same_paths_as_online": true,
+    "local_failures": [],
+    "uncaught_errors": [],
+    "blocked_external": [
+      "https://cdn.y8.com/minimal-sdk/2-0/y8.min.js"
+    ],
+    "websockets": [],
+    "steps": [
+      {
+        "step": "已进入首局",
+        "clock": "2:00",
+        "player_points": "0",
+        "player_label": "You",
+        "rank_rows": 4,
+        "canvas": [
+          390,
+          844
+        ],
+        "pause_open": false,
+        "round_over": false
+      },
+      {
+        "step": "已操作并读取排行榜",
+        "clock": "1:58",
+        "player_points": "40",
+        "player_label": "You",
+        "rank_rows": 4,
+        "canvas": [
+          390,
+          844
+        ],
+        "pause_open": false,
+        "round_over": false,
+        "score_samples": [
+          "0",
+          "0",
+          "40"
+        ],
+        "input": "真实触屏拖动"
+      },
+      {
+        "step": "暂停菜单与时钟冻结",
+        "clock": "1:57",
+        "player_points": "61",
+        "player_label": "You",
+        "rank_rows": 4,
+        "canvas": [
+          390,
+          844
+        ],
+        "pause_open": true,
+        "round_over": false
+      },
+      {
+        "step": "恢复后计时推进",
+        "clock": "1:56",
+        "player_points": "61",
+        "player_label": "You",
+        "rank_rows": 4,
+        "canvas": [
+          390,
+          844
+        ],
+        "pause_open": false,
+        "round_over": false
+      }
+    ],
+    "passed": true
+  },
+  "online_runtime": {
+    "success": 298,
+    "site_failures_for_build": [],
+    "build_files_without_runtime_requests": [
+      "LICENCAS.txt",
+      "src/arte/sprites/doc-med-06.webp",
+      "src/arte/sprites/doc-med-07.webp",
+      "src/arte/sprites/doc-med-09.webp",
+      "src/arte/sprites/doc-props-08.webp",
+      "src/arte/sprites/pra-med-07.webp",
+      "vendor/three/LICENSE"
+    ]
+  },
+  "factory_preview": {
+    "preview": {
+      "status": "ready",
+      "url": "/api/workflow/projects/pothole-local-validation/preview/index.html",
+      "revision": "a72f3270b01154317380",
+      "file_count": 304,
+      "updated_at": "2026-12-08T09:03:52.788158+00:00"
+    },
+    "runtime_paths": 298,
+    "denied": []
+  },
+  "coverage_limits": [
+    "手机结果来自 Chromium 触屏及视口模拟。",
+    "实测覆盖首局、吞噬计分、暂停及恢复，桌面额外覆盖自然结算、外观入口、下一局。",
+    "Y8 SDK 被主动断网，实际广告和平台账户服务未实测。"
+  ]
+}

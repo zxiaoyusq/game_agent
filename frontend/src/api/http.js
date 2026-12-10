@@ -11,7 +11,7 @@ export async function apiFetch(url, options = {}) {
   const response = await fetch(url, { ...options, headers, credentials: 'same-origin' })
   const pathname = new URL(url, window.location.origin).pathname
   // 普通业务请求发现会话失效时统一回到登录页，流式接口也走同一处理。
-  if (response.status === 401 && !['/api/auth/login', '/api/auth/session'].includes(pathname)) {
+  if (response.status === 401 && !options.signal?.aborted && !['/api/auth/login', '/api/auth/session'].includes(pathname)) {
     window.dispatchEvent(new Event('auth-expired'))
   }
   return response

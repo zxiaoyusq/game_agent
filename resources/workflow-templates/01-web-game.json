@@ -16,7 +16,7 @@
   "genre_id": "general",
   "framework_id": "canvas-web",
   "model_provider": "api-key",
-  "model_id": "gpt-6.1-sol",
+  "model_id": "gpt-6.2-sol",
   "references": [],
   "knowledge_paths": [],
   "production_plan": {

@@ -193,7 +193,30 @@ export function runActivity(run) {
 export function currentActivity(run) {
   if (!run) return '正在同步制作记录'
   if (run.status === 'awaiting_input') return '需要你的补充，回答后继续制作'
+  const activity = run.activity
+  if (run.status === 'failed' && activity?.error_kind) {
+    const reasons = {
+      model_timeout: '模型请求超时', model_error: '模型调用失败',
+      validation_timeout: '验证超时', validation_error: '工程验证失败',
+      graph_limit: '达到图步上限', archive_error: '交付归档失败',
+      tool_error: '工具执行失败', tool_timeout: '工具执行超时',
+    }
+    return reasons[activity.error_kind] || '执行失败'
+  }
   if (!['running', 'queued'].includes(run.status)) return ''
+  // 新后端按同一轮调用关联起止，包含工具之外的收尾操作；旧任务视图仍可从事件还原。
+  if (activity) {
+    switch (activity.phase) {
+      case 'queued': return '任务已排队，准备开始'
+      case 'preparing': return '正在准备运行环境'
+      case 'model_inference': return activity.model ? `等待 ${activity.model} 返回` : '等待模型响应'
+      case 'tool': return `等待工具返回 · ${toolNames[activity.tool] || activity.tool}`
+      case 'validation': return `正在运行 ${activity.command || '工程验证'}`
+      case 'final_verification': return '正在核验最终交付'
+      case 'archiving': return '正在归档交付文件'
+      case 'agent': return '正在整理执行结果'
+    }
+  }
   const events = run.events || [],
     last = events.at(-1)
   if (last?.type === 'validation_started')
@@ -208,10 +231,31 @@ export function currentActivity(run) {
     .find((item) =>
       ['model_started', 'model_completed', 'model_error'].includes(item.type),
     )
-  if (model?.type === 'model_started') return '正在分析需求与执行结果'
+  if (model?.type === 'model_started') return '等待模型响应'
   return run.status === 'queued'
     ? '任务已排队，准备开始'
     : '正在整理结果并继续制作'
+}
+
+export function activityDetails(run, now) {
+  const activity = run?.activity
+  if (!activity || !['running', 'failed', 'queued'].includes(run.status)) return ''
+  const parts = []
+  if (activity.active && activity.started_at)
+    parts.push(`当前操作已用 ${elapsedTime(activity.started_at, now)}`)
+  else if (Number.isFinite(activity.elapsed_seconds))
+    parts.push(`${activity.error_kind === 'graph_limit' ? '本轮' : '本次操作'}用时 ${elapsedTime(0, activity.elapsed_seconds * 1000)}`)
+  if (activity.phase === 'model_inference' && Number.isInteger(activity.messages))
+    parts.push(`输入 ${activity.messages} 条消息`)
+  // 这里显示发给模型的内联图片编码量，与完整 HTTP 请求或原始文件的大小口径不同。
+  if (activity.phase === 'model_inference' && activity.inline_image_count > 0 && Number.isFinite(activity.inline_image_base64_bytes))
+    parts.push(`${activity.inline_image_count} 张图 · 图片编码 ${(activity.inline_image_base64_bytes / (1024 * 1024)).toFixed(2)} MiB`)
+  for (const [label, stamp] of [['开始', activity.started_at], ['最近活动', activity.last_activity_at]]) {
+    const time = new Date(stamp)
+    if (stamp && Number.isFinite(time.getTime()))
+      parts.push(`${label} ${time.toLocaleTimeString('zh-CN', { hour12: false })}`)
+  }
+  return parts.join(' · ')
 }
 
 export function elapsedTime(start, end) {
@@ -221,5 +265,6 @@ export function elapsedTime(start, end) {
   )
   if (!Number.isFinite(seconds)) return '—'
   if (seconds < 60) return `${seconds} 秒`
+  if (seconds >= 3600) return `${Math.floor(seconds / 3600)} 小时 ${Math.floor(seconds / 60) % 60} 分 ${seconds % 60} 秒`
   return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`
 }

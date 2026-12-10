@@ -1,0 +1,35 @@
+[
+  {
+    "viewport": "mobile",
+    "passed": true,
+    "actions": [
+      "observe",
+      "swipe",
+      "swipe"
+    ],
+    "shots": 3
+  },
+  {
+    "viewport": "desktop",
+    "passed": true,
+    "actions": [
+      "observe",
+      "press",
+      "press",
+      "reload",
+      "tap"
+    ],
+    "shots": 5
+  },
+  {
+    "viewport": "desktop",
+    "passed": true,
+    "actions": [
+      "observe",
+      "press",
+      "press",
+      "press"
+    ],
+    "shots": 4
+  }
+]

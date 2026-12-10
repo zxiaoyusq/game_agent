@@ -1,0 +1,42 @@
+{
+  "entry_status": 200,
+  "surface": {
+    "kind": "canvas",
+    "width": 1280,
+    "height": 800
+  },
+  "visible_text": "100\nP\nPAUSE\n1\nHome Run Bat\n2\nThumbtack Sniper\n3\nGravity Gun\n4\nToxic Gas Grenade\nGravity Gun\n🪙 20+20\nSTEP 1 OF 6\nK skip tutorial\nMove with WASD",
+  "local_failures": [],
+  "external_origins": [
+    "https://sdk.crazygames.com"
+  ],
+  "external_navigation_origins": [],
+  "host_redirect": null,
+  "page_errors": [],
+  "checks": [
+    {
+      "action": "expect",
+      "passed": true
+    },
+    {
+      "action": "press",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    },
+    {
+      "action": "press",
+      "passed": true
+    },
+    {
+      "action": "expect",
+      "passed": true,
+      "state_changed": true
+    }
+  ],
+  "gameplay_verified": true,
+  "screenshot": "replay.png"
+}

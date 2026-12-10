@@ -380,13 +380,18 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["production_plan"], self.project["production_plan"])
 
     async def test_http_stop_and_resume_preserve_real_graph_checkpoint_and_outputs(self):
-        """经真实 HTTP 路由取消正在推理的图，再从 SQLite 检查点完成剩余阶段。"""
+        """真实 HTTP 从 SQLite 检查点换模型接手美术，后续阶段仍用项目选定的模型。"""
         self.prepare_fixture()
         paused = asyncio.Event()
         cancelled = asyncio.Event()
         normal = self.scripted_model(ask=False)
+        default_model = self.project["model_id"]
+        art_model = next(model for model in engine.model_runtime.CODEX_MODELS if model != default_model)
+        used_models = {}
 
         async def infer(model, messages, **kwargs):
+            stage = next(json.loads(item.content)["stage"] for item in messages if item.type == "human")
+            used_models.setdefault(stage, set()).add(model.model_name)
             # 美术报告和素材已由真实工具落盘后，在下一次模型推理中等待用户停止。
             if not paused.is_set() and any(isinstance(item, ToolMessage) and item.tool_call_id == "art-report" for item in messages):
                 paused.set()
@@ -423,7 +428,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual((workspace / path).read_bytes(), content)
                 activity = (await client.get(base + "/activity")).json()
                 self.assertEqual(activity["project"]["pipeline"]["status"], "cancelled")
-                response = await client.post(base + "/pipeline/resume")
+                response = await client.post(base + "/pipeline/resume", json={"model_id": art_model})
                 self.assertEqual(response.status_code, 202, response.text)
                 finished = await self.wait_pipeline()
         self.assertEqual(finished["pipeline"]["status"], "completed", finished["pipeline"])
@@ -432,9 +437,37 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(engine.project_runs(self.project["id"])), 4)
         resumed = engine.load("runs", run_id)
         self.assertEqual(resumed["attempt"], 2)
+        self.assertEqual(resumed["model"], art_model)
+        self.assertEqual(finished["model_id"], default_model)
+        self.assertEqual(used_models, {"prototype": {default_model}, "art": {default_model, art_model},
+                                      "code": {default_model}, "test": {default_model}})
         reports = [item for item in resumed["events"] if item["type"] == "graph_update"
                    and item["data"].get("message", {}).get("tool_call_id") == "art-report"]
         self.assertEqual(len(reports), 1, "检查点内已完成的工具结果不能重复执行")
+
+    async def test_http_standalone_resume_accepts_provider_only_and_preserves_no_body_calls(self):
+        """网页可只换来源；下一次省略请求体应延续该阶段的新选择。"""
+        app = FastAPI()
+        app.include_router(router, prefix="/api")
+
+        async def hold(*args, **kwargs):
+            await asyncio.Event().wait()
+
+        with patch.object(engine, "execute_run", hold):
+            run = engine.start_run(self.project["id"], "art", execution_mode="standalone")
+            url = f"/api/workflow/runs/{run['id']}"
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                await client.post(url + "/cancel")
+                typo = await client.post(url + "/resume", json={"model": run["model"]})
+                self.assertEqual(typo.status_code, 422, typo.text)
+                switched = await client.post(url + "/resume", json={"model_provider": "api-key"})
+                self.assertEqual(switched.status_code, 202, switched.text)
+                self.assertEqual(switched.json()["provider"], "api-key")
+                self.assertEqual(switched.json()["model"], run["model"])
+                await client.post(url + "/cancel", params={"expected_attempt": 2})
+                resumed = await client.post(url + "/resume")
+                self.assertEqual(resumed.status_code, 202, resumed.text)
+                self.assertEqual((resumed.json()["provider"], resumed.json()["attempt"]), ("api-key", 3))
 
     async def test_http_stop_and_resume_preserve_unanswered_questions(self):
         """取消待补充任务后继续，原问题仍等待回答，不替用户自动作答。"""
@@ -549,6 +582,57 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             paused_again = await self.wait_pipeline()
             self.assertEqual(paused_again["pipeline"]["status"], "awaiting_input")
             self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
+
+    async def test_projects_classify_standalone_and_formal_history(self):
+        """计划草稿、真实流水线和缺执行方式字段的历史记录按实际归属显示。"""
+        draft = self.project
+        started = engine.create_project("已启动全流程", "", None, [], production_plan=simple_plan())
+        started["pipeline"]["status"] = "cancelled"
+        engine.save("projects", started)
+        legacy = engine.create_project("历史正式阶段", "", None, [])
+        blank = engine.create_project("新项目", "", None, [])
+        standalone = engine.create_project("独立任务", "", None, [])
+
+        def record_run(project, identifier, day, *, mode="standalone"):
+            timestamp = f"2026-12-{day:02d}T00:00:00+00:00"
+            run = {"id": identifier, "project_id": project["id"], "stage": "art", "status": "completed",
+                   "created_at": timestamp, "updated_at": timestamp, "events": [{"type": "private"}]}
+            if mode is not None:
+                run["execution_mode"] = mode
+            engine.save("runs", run)
+            return run
+
+        record_run(started, "started-standalone", 9)
+        record_run(legacy, "legacy-formal", 6, mode=None)
+        record_run(legacy, "legacy-standalone", 9)
+        newest = record_run(draft, "draft-newest", 9)
+        older = record_run(draft, "draft-older", 6)
+        record_run(standalone, "standalone", 9)
+        snapshots = {path: path.read_bytes() for path in (engine.STORE / "projects").glob("*.json")}
+
+        app = FastAPI()
+        app.include_router(router, prefix="/api")
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/api/workflow/projects")
+            self.assertEqual(response.status_code, 200)
+            entries = {item["id"]: item for item in response.json()}
+            self.assertEqual(len(entries), 5)
+            for project in (started, legacy, blank):
+                self.assertEqual(entries[project["id"]]["task_type"], "pipeline")
+                self.assertIsNone(entries[project["id"]]["standalone_run"])
+            for project in (draft, standalone):
+                self.assertEqual(entries[project["id"]]["task_type"], "standalone")
+            self.assertEqual(entries[draft["id"]]["standalone_run"], {
+                key: newest[key] for key in ("id", "stage", "status", "created_at", "updated_at")
+            })
+
+            older.update(status="awaiting_input", updated_at=engine.now())
+            engine.save("runs", older)
+            refreshed = await client.get("/api/workflow/projects")
+            card = next(item for item in refreshed.json() if item["id"] == draft["id"])
+            self.assertEqual(card["standalone_run"]["id"], older["id"])
+            self.assertEqual(card["standalone_run"]["status"], "awaiting_input")
+        self.assertEqual({path: path.read_bytes() for path in snapshots}, snapshots)
 
     async def test_create_request_can_start_without_a_second_browser_request(self):
         app = FastAPI(); app.include_router(router, prefix="/api")

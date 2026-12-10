@@ -1,6 +1,6 @@
 // 纯事件回归：真实失败保留，工具错误通知与结果合并，不把后续进展当成原调用成功。
 import assert from 'node:assert/strict'
-import { runActivity } from '../src/utils/workflowActivity.js'
+import { activityDetails, currentActivity, runActivity } from '../src/utils/workflowActivity.js'
 
 function fixture(withCallId) {
   const run = { id: 'archive-test', status: 'running', events: [] }
@@ -121,4 +121,14 @@ assert.equal(decisions[1].status, 'autonomous')
 assert.equal(decisions[1].text, '问题：棋盘主题？\n决定：蓝色\n理由：符合已填冷色需求')
 autonomousRun.autonomous = false
 assert.equal(runActivity(autonomousRun)[0].title, '请求补充信息')
+// 运行中应按同一模型的起点走时；失败后固定当时耗时，继续查看也不会增长。
+const timed = { status: 'running', activity: { phase: 'model_inference', active: true, model: '测试模型',
+  started_at: '2026-12-09T01:00:00Z', last_activity_at: '2026-12-09T01:00:00Z', messages: 66 } }
+assert.equal(currentActivity(timed), '等待 测试模型 返回')
+assert.match(activityDetails(timed, Date.parse('2026-12-09T01:20:02Z')), /20 分 2 秒.*输入 66 条消息.*最近活动/)
+timed.status = 'failed'
+Object.assign(timed.activity, { active: false, error_kind: 'model_timeout', elapsed_seconds: 1201 })
+assert.equal(currentActivity(timed), '模型请求超时')
+assert.match(activityDetails(timed, Date.parse('2027-01-01T00:00:00Z')), /20 分 1 秒/)
+assert.equal(currentActivity({ status: 'running', activity: { phase: 'archiving' } }), '正在归档交付文件')
 console.log('活动记录回归通过：新旧错误去重、完整路径、失败状态与 AI 决策来源均正确。')

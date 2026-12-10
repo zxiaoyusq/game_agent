@@ -1,0 +1,890 @@
+{
+  "browser": "chromium",
+  "build": ".game-agent/build",
+  "viewports": [
+    "desktop 1280x800",
+    "mobile 390x844"
+  ],
+  "adSdk": "blocked in sandbox (internetdisconnected); fallback keeps ads unavailable, no reward granted",
+  "passed": true,
+  "total": 146,
+  "failed": 0,
+  "checks": [
+    {
+      "view": "desktop",
+      "name": "game canvas rendered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "ad status ready online (row hidden)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: progress 0/3 with <progress>",
+      "pass": true,
+      "detail": "[0,3] 0/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: 3 stages, 0 reached",
+      "pass": true,
+      "detail": "false,false,false"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"1/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=1/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=0: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects: zone tab switches region",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: progress 1/3 with <progress>",
+      "pass": true,
+      "detail": "[1,3] 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: 3 stages, 1 reached",
+      "pass": true,
+      "detail": "true,false,false"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[1,3],\"count\":\"1/3\",\"reached\":[\"true\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"2/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=2/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=1: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: progress 2/3 with <progress>",
+      "pass": true,
+      "detail": "[2,3] 2/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: 3 stages, 2 reached",
+      "pass": true,
+      "detail": "true,true,false"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[2,3],\"count\":\"2/3\",\"reached\":[\"true\",\"true\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=2: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: progress 3/3 with <progress>",
+      "pass": true,
+      "detail": "[3,3] 3/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: 3 stages, 3 reached",
+      "pass": true,
+      "detail": "true,true,true"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: decoration available",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"2/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 2/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=3: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: progress 3/3 with <progress>",
+      "pass": true,
+      "detail": "[3,3] 3/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: 3 stages, 3 reached",
+      "pass": true,
+      "detail": "true,true,true"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: decoration available",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 3/3 2/3 1/3 1/3"
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "projects upgrades=5: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "home: courtyard tile shows reward mark while available",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "rank: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "rank: v7 list intact (10 rows, 3 chests, one pinned YOU row)",
+      "pass": true,
+      "detail": "{\"rows\":10,\"pinned\":1,\"chests\":3,\"names\":[\"Ayesha\",\"Tunde\",\"Sana\",\"Ngozi\",\"Imran\",\"Wanjiru\",\"Rohit\",\"Chidi\",\"Farhana\",\"Amani\"]}"
+    },
+    {
+      "view": "desktop",
+      "name": "rank: opponents keep game character names",
+      "pass": true,
+      "detail": "Ayesha,Tunde,Sana,Ngozi,Imran,Wanjiru,Rohit,Chidi,Farhana,Amani"
+    },
+    {
+      "view": "desktop",
+      "name": "rank: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "gift: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "gift: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "album: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "album: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "60 s cache: one probe served rank+gift+album+ad",
+      "pass": true,
+      "detail": "probes=1"
+    },
+    {
+      "view": "desktop",
+      "name": "rank: offline shows offline hint",
+      "pass": true,
+      "detail": "Weekly Orders | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "desktop",
+      "name": "gift: offline shows offline hint",
+      "pass": true,
+      "detail": "Daily Online Gift | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "desktop",
+      "name": "album: offline shows offline hint",
+      "pass": true,
+      "detail": "Town Album | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "desktop",
+      "name": "ad: offline hint on home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "rank: online with service missing shows neutral preparing text",
+      "pass": true,
+      "detail": "Weekly Orders | × | This feature is getting ready | Town Activities"
+    },
+    {
+      "view": "desktop",
+      "name": "gift: preparing text when service missing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "album: preparing text when service missing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "ad: preparing text on home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "rank: recovers when the service answers again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "no save conflict screen appeared in load A",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "load A: no unexpected console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "claim: home tile marks the available reward",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "claim: entry red dot (observed)",
+      "pass": true,
+      "detail": "{\"exists\":true,\"hidden\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "claim: available with enabled button",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "claim: becomes claimed and button disabled",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "claim: receipt written with the week id, nothing else in the save changed (no energy)",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":0,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "claim: no conflict or reload prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "claim: still claimed after reload, button disabled",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: Unity never sees the receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "week: cross-week reset, progress back to 0/3 with the 5 old upgrades ignored",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: cross-week reset, claim is no longer 'claimed' and is not clickable yet",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: the reset leaves no current-week claim in the save",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W49\",\"baseline\":0,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: first upgrade of the new week gives 1/3",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[1,3],\"count\":\"1/3\",\"reached\":[\"true\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"1/3\",\"1/3\"],\"tileReady\":false} {\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: receipt now carries the current week id and baseline 5",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: same-week accumulation gives 2/3",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[2,3],\"count\":\"2/3\",\"reached\":[\"true\",\"true\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"2/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: third upgrade makes the decoration claimable again",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"3/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: claimed in the new week, receipt carries week and baseline",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: state identical after a refresh (claimed, 3/3, same stored receipt)",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"3/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "desktop",
+      "name": "week: no conflict or reload prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "desktop",
+      "name": "load B: no unexpected console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "game canvas rendered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "ad status ready online (row hidden)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: progress 0/3 with <progress>",
+      "pass": true,
+      "detail": "[0,3] 0/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: 3 stages, 0 reached",
+      "pass": true,
+      "detail": "false,false,false"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"1/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=1/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=0: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects: zone tab switches region",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: progress 1/3 with <progress>",
+      "pass": true,
+      "detail": "[1,3] 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: 3 stages, 1 reached",
+      "pass": true,
+      "detail": "true,false,false"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[1,3],\"count\":\"1/3\",\"reached\":[\"true\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"2/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=2/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=1: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: progress 2/3 with <progress>",
+      "pass": true,
+      "detail": "[2,3] 2/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: 3 stages, 2 reached",
+      "pass": true,
+      "detail": "true,true,false"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: decoration locked",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[2,3],\"count\":\"2/3\",\"reached\":[\"true\",\"true\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"1/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 1/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=2: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: progress 3/3 with <progress>",
+      "pass": true,
+      "detail": "[3,3] 3/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: 3 stages, 3 reached",
+      "pass": true,
+      "detail": "true,true,true"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: decoration available",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"2/3\",\"1/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 2/3 1/3 1/3 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=3: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: progress 3/3 with <progress>",
+      "pass": true,
+      "detail": "[3,3] 3/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: 3 stages, 3 reached",
+      "pass": true,
+      "detail": "true,true,true"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: decoration available",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: zone tabs kept, stage/total kept, no price",
+      "pass": true,
+      "detail": "tabs=3 stages=3/3 3/3 2/3 1/3 1/3"
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: no coin wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "projects upgrades=5: no horizontal overflow",
+      "pass": true,
+      "detail": "{\"wide\":false,\"inside\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "home: courtyard tile shows reward mark while available",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "rank: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "rank: v7 list intact (10 rows, 3 chests, one pinned YOU row)",
+      "pass": true,
+      "detail": "{\"rows\":10,\"pinned\":1,\"chests\":3,\"names\":[\"Ayesha\",\"Tunde\",\"Sana\",\"Ngozi\",\"Imran\",\"Wanjiru\",\"Rohit\",\"Chidi\",\"Farhana\",\"Amani\"]}"
+    },
+    {
+      "view": "mobile",
+      "name": "rank: opponents keep game character names",
+      "pass": true,
+      "detail": "Ayesha,Tunde,Sana,Ngozi,Imran,Wanjiru,Rohit,Chidi,Farhana,Amani"
+    },
+    {
+      "view": "mobile",
+      "name": "rank: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "gift: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "gift: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "album: opens when online",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "album: no forbidden wording",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "60 s cache: one probe served rank+gift+album+ad",
+      "pass": true,
+      "detail": "probes=1"
+    },
+    {
+      "view": "mobile",
+      "name": "rank: offline shows offline hint",
+      "pass": true,
+      "detail": "Weekly Orders | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "mobile",
+      "name": "gift: offline shows offline hint",
+      "pass": true,
+      "detail": "Daily Online Gift | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "mobile",
+      "name": "album: offline shows offline hint",
+      "pass": true,
+      "detail": "Town Album | × | Offline | You're offline. Connect to the internet to use this. | Town Activities"
+    },
+    {
+      "view": "mobile",
+      "name": "ad: offline hint on home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "rank: online with service missing shows neutral preparing text",
+      "pass": true,
+      "detail": "Weekly Orders | × | This feature is getting ready | Town Activities"
+    },
+    {
+      "view": "mobile",
+      "name": "gift: preparing text when service missing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "album: preparing text when service missing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "ad: preparing text on home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "rank: recovers when the service answers again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "no save conflict screen appeared in load A",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "load A: no unexpected console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "claim: home tile marks the available reward",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "claim: entry red dot (observed)",
+      "pass": true,
+      "detail": "{\"exists\":true,\"hidden\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "claim: available with enabled button",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "claim: becomes claimed and button disabled",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "claim: receipt written with the week id, nothing else in the save changed (no energy)",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":0,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "claim: no conflict or reload prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "claim: still claimed after reload, button disabled",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: Unity never sees the receipt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "week: cross-week reset, progress back to 0/3 with the 5 old upgrades ignored",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: cross-week reset, claim is no longer 'claimed' and is not clickable yet",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[0,3],\"count\":\"0/3\",\"reached\":[\"false\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"2/3\",\"1/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: the reset leaves no current-week claim in the save",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W49\",\"baseline\":0,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: first upgrade of the new week gives 1/3",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[1,3],\"count\":\"1/3\",\"reached\":[\"true\",\"false\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"1/3\",\"1/3\"],\"tileReady\":false} {\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: receipt now carries the current week id and baseline 5",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: same-week accumulation gives 2/3",
+      "pass": true,
+      "detail": "{\"goal\":\"locked\",\"progress\":[2,3],\"count\":\"2/3\",\"reached\":[\"true\",\"true\",\"false\"],\"decoration\":\"locked\",\"claimDisabled\":true,\"claimText\":\"Not reached\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"2/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: third upgrade makes the decoration claimable again",
+      "pass": true,
+      "detail": "{\"goal\":\"available\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"available\",\"claimDisabled\":false,\"claimText\":\"Ready to claim\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"3/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: claimed in the new week, receipt carries week and baseline",
+      "pass": true,
+      "detail": "{\"version\":2,\"week\":\"2026-W50\",\"baseline\":5,\"decoration\":\"courtyard-limited-1\",\"claimed\":true}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: state identical after a refresh (claimed, 3/3, same stored receipt)",
+      "pass": true,
+      "detail": "{\"goal\":\"claimed\",\"progress\":[3,3],\"count\":\"3/3\",\"reached\":[\"true\",\"true\",\"true\"],\"decoration\":\"claimed\",\"claimDisabled\":true,\"claimText\":\"Claimed\",\"tabs\":3,\"costNodes\":0,\"stages\":[\"3/3\",\"3/3\",\"3/3\",\"3/3\",\"1/3\"],\"tileReady\":false}"
+    },
+    {
+      "view": "mobile",
+      "name": "week: no conflict or reload prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "view": "mobile",
+      "name": "load B: no unexpected console errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

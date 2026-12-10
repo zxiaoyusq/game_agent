@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import {
+  activityDetails,
   currentActivity,
   messageText,
   runActivity,
@@ -88,7 +89,9 @@ assert.equal(
   '面向用户的说明',
 )
 event('model_started')
-assert.equal(currentActivity(run), '正在分析需求与执行结果')
+assert.equal(currentActivity(run), '等待模型响应')
+run.activity = { phase: 'model_inference', messages: 89, inline_image_count: 3, inline_image_base64_bytes: 3070288 }
+assert.match(activityDetails(run, Date.now()), /3 张图 · 图片编码 2\.93 MiB/)
 
 const browser = await chromium.launch({
   headless: true,
@@ -109,10 +112,22 @@ page.on('framenavigated', (frame) => {
   if (frame !== page.mainFrame() && frame.url().includes('/preview/'))
     frameLoads++
 })
-await page.route('**/api/workflow/projects**', async (route) => {
-  const request = route.request(),
-    url = new URL(request.url())
-  if (url.pathname.includes('/preview/')) {
+// 拦截所有 API，覆盖首页知识库查询，防止测试会话受真实后端登录状态影响。
+const projectPath = '/api/workflow/projects/' + project.id
+const runPath = '/api/workflow/runs/' + run.id
+const fixtures = {
+  '/api/auth/session': { user: { username: 'tester' } },
+  '/api/knowledge/modules': { modules: {} }, '/api/knowledge/items': { items: [] },
+  '/api/produced-games': { items: [] }, '/api/workflow/runtime': { ready: true },
+  '/api/workflow/skills': [], '/api/workflow/templates': [],
+  '/api/workflow/catalog': { genres: [], frameworks: [], documents: [] },
+  '/api/workflow/projects': [project], [projectPath]: project, [runPath]: run,
+  [projectPath + '/activity']: { project, runs: [run] }, [projectPath + '/runs']: [run],
+}
+await page.route(url => url.pathname.startsWith('/api/'), async route => {
+  const request = route.request(), pathname = new URL(request.url()).pathname
+  if (request.method() === 'GET' && pathname in fixtures) return route.fulfill({ json: fixtures[pathname] })
+  if (request.method() === 'GET' && pathname === projectPath + '/preview/index.html') {
     if (failBuild)
       return route.fulfill({ status: 503, body: '验收中的构建更新' })
     return route.fulfill({
@@ -122,62 +137,38 @@ await page.route('**/api/workflow/projects**', async (route) => {
       body: `<!doctype html><meta charset="utf-8"><body style="background:#173c34;color:white"><h1>交互验收构建 ${project.preview.revision}</h1><button id="play">操作次数 0</button><script>let count=0;document.querySelector('#play').onclick=event=>event.target.textContent='操作次数 '+(++count)</script>`,
     })
   }
-  if (
-    request.method() !== 'GET' &&
-    !url.pathname.endsWith('/skill-selection')
-  ) {
-    unexpectedWrites++
-    return route.fulfill({ status: 400, body: '{}' })
+  if (request.method() === 'POST' && pathname === projectPath + '/skill-selection') {
+    return route.fulfill({ json: { items: [], recommended_items: [], selected_paths: [], recommended_paths: [], warnings: [] } })
   }
-  const data = url.pathname.endsWith('/projects')
-    ? [project]
-    : url.pathname.endsWith('/activity')
-      ? { project, runs: [run] }
-      : url.pathname.endsWith('/runs')
-        ? [run]
-        : url.pathname.endsWith('/skill-selection')
-          ? {
-              items: [],
-              recommended_items: [],
-              selected_paths: [],
-              recommended_paths: [],
-              warnings: [],
-            }
-          : project
-  await route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify(data),
-  })
-})
-await page.route('**/api/workflow/runs/live-run**', async (route) => {
-  if (route.request().url().endsWith('/answers')) {
-    submittedAnswers = route.request().postDataJSON().answers
+  if (request.method() === 'POST' && pathname === runPath + '/answers') {
+    submittedAnswers = request.postDataJSON().answers
     run.status = 'running'
     run.interrupts = []
     project.pipeline.status = 'running'
     event('model_started')
+    return route.fulfill({ json: run })
   }
-  await route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify(run),
-  })
+  if (request.method() !== 'GET') unexpectedWrites++
+  errors.push('没有为验收配置接口 ' + request.method() + ' ' + pathname)
+  return route.abort()
 })
 
 try {
   await page.goto(base)
   await page.locator('.production-entry').click()
-  await page.locator('.project-card').filter({ hasText: project.name }).click()
+  await page.getByRole('button', { name: '打开项目 ' + project.name, exact: true }).click()
   await page
     .getByRole('heading', { name: '你的游戏，正在这里诞生。' })
     .waitFor()
+  await page.locator('.current-activity').getByText('等待模型响应', { exact: true }).waitFor()
+  assert.match(await page.locator('.current-activity small').innerText(), /输入 89 条消息 · 3 张图 · 图片编码 2\.93 MiB/)
   assert.equal(await page.locator('iframe').count(), 0)
   build('v1')
   const frame = page.frameLocator('.live-preview iframe')
   await frame.getByRole('heading', { name: '交互验收构建 v1' }).waitFor()
   await frame.getByRole('button', { name: '操作次数 0' }).click()
   const firstLoads = frameLoads
+  run.activity = null
   event('graph_update', {
     message: {
       type: 'ai',
@@ -302,7 +293,7 @@ try {
       await page.getByRole('tab', { name: /制作进展/ }).click()
       assert(
         await page
-          .getByRole('region', { name: '制作进展', exact: true })
+          .getByRole('tabpanel', { name: '制作进展', exact: true })
           .isVisible(),
       )
     }

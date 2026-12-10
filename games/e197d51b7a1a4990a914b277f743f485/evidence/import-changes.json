@@ -1,0 +1,22 @@
+{
+  "added": [
+    "conversation_history/94d126d424524426b03120525cfbe750.md",
+    "game/live-ops/online-service.js",
+    "scripts/import-check.mjs",
+    "sdk-load-guard.js.new",
+    "tests/courtyard-goal.test.mjs",
+    "tests/locale.test.mjs",
+    "tests/online-service.test.mjs"
+  ],
+  "deleted": [],
+  "modified": [
+    "game/index.html",
+    "game/live-ops/activities.css",
+    "game/live-ops/activities.js",
+    "game/live-ops/locale.js",
+    "game/live-ops/reward-save.js",
+    "index.html",
+    "sdk-load-guard.js"
+  ],
+  "unchanged_count": 76
+}

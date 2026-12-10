@@ -1,0 +1,25 @@
+{
+  "entry_status": 200,
+  "surface": null,
+  "visible_text": "",
+  "local_failures": [],
+  "external_origins": [
+    "http://game-cdn.poki.com",
+    "https://poki.com"
+  ],
+  "external_navigation_origins": [
+    "https://poki.com"
+  ],
+  "host_redirect": "https://poki.com/sitelock",
+  "page_errors": [
+    "PokiSDK is not defined"
+  ],
+  "checks": [
+    {
+      "action": "expect",
+      "passed": false
+    }
+  ],
+  "gameplay_verified": false,
+  "screenshot": "replay.png"
+}

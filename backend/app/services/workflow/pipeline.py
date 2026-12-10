@@ -8,6 +8,7 @@ import asyncio
 
 from app.services.workflow import engine
 from app.services.workflow.submissions import describe_submission
+from app.services.workflow.task_metrics import record_active_span
 from app.services.workflow.templates import ProductionPlan
 
 PIPELINES: dict[str, asyncio.Task] = {}
@@ -45,10 +46,15 @@ def current_run_id(project: dict) -> str | None:
     return stage.get("run_id") if stage else None
 
 
-def update_pipeline(project_id: str, *, control_receipt: dict | None = None, **fields) -> dict:
+def update_pipeline(project_id: str, *, control_receipt: dict | None = None,
+                    ended_at: str | None = None, **fields) -> dict:
     with engine.LOCK:
         project = engine.load("projects", project_id)
-        project["pipeline"].update(**fields, updated_at=engine.now())
+        plan = project["pipeline"]
+        stamp = engine.now()
+        if "status" in fields:
+            record_active_span(plan, fields["status"], stamp, ended_at=ended_at)
+        plan.update(**fields, updated_at=stamp)
         # 全流程控制收据与生命周期变更同次落盘，重连或重启可直接识别成功的原请求。
         if control_receipt is not None:
             project.setdefault("remote_operations", []).append(control_receipt)
@@ -158,13 +164,20 @@ async def drive_pipeline(project_id: str) -> None:
             PIPELINES.pop(project_id)
 
 
-def resume_pipeline(project_id: str, *, control_receipt: dict | None = None) -> dict:
+def resume_pipeline(project_id: str, *, control_receipt: dict | None = None,
+                    model_provider: str | None = None, model_id: str | None = None) -> dict:
     """用户明确继续失败或重启中断的计划，已通过阶段不重新生成。"""
     with engine.LOCK:
         project = engine.load("projects", project_id)
         pipeline = project.get("pipeline", {})
         if pipeline.get("status") not in {"failed", "interrupted", "cancelled"}:
             raise ValueError("只有失败、取消或中断的全流程可以继续")
+        # 模型覆盖属于被恢复的运行。阶段间中断或仅剩发布时没有可切换的检查点。
+        stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
+        run = engine.load("runs", stage["run_id"]) if stage and stage.get("run_id") else None
+        resumable = run is not None and run["status"] in {"failed", "interrupted", "cancelled"}
+        if not resumable and (model_provider is not None or model_id is not None):
+            raise ValueError("当前计划没有可换模型恢复的阶段运行，省略模型参数即可继续调度")
         engine.ensure_workspace_available(project)
         attempt = pipeline.get("attempt", 1)
         receipt = {**control_receipt, "operation": "resume_task"} if control_receipt is not None else None
@@ -173,11 +186,8 @@ def resume_pipeline(project_id: str, *, control_receipt: dict | None = None) -> 
         try:
             # 先登记调度器。此处到函数返回均未让出事件循环，步骤准备失败时可撤回此次登记。
             launch(project_id)
-            stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
-            if stage and stage.get("run_id"):
-                run = engine.load("runs", stage["run_id"])
-                if run["status"] in {"failed", "interrupted", "cancelled"}:
-                    engine.resume_run(run["id"], pipeline_id=pipeline["id"])
+            if resumable:
+                engine.resume_run(run["id"], pipeline_id=pipeline["id"], model_provider=model_provider, model_id=model_id)
         except Exception:
             # 调度未启动时恢复原计划的完整状态，保留并发写入的其他项目字段。
             scheduler = PIPELINES.get(project_id)
@@ -309,7 +319,10 @@ def recover_pipelines() -> None:
             run_id = project["pipeline"].get("run_id")
             run = engine.load("runs", run_id) if run_id else {}
             status = "awaiting_input" if run.get("status") == "awaiting_input" else "interrupted"
-            update_pipeline(project["id"], status=status, error=None if status == "awaiting_input" else "服务重启，点击继续全流程恢复")
+            spans = run.get("active_spans") or [{}]
+            last_active = spans[-1].get("end") or project["pipeline"].get("updated_at")
+            update_pipeline(project["id"], status=status, ended_at=last_active,
+                            error=None if status == "awaiting_input" else "服务重启，点击继续全流程恢复")
 
 
 async def shutdown_pipelines() -> None:

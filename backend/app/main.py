@@ -78,6 +78,7 @@ def create_app(*, auth_store: AuthStore | None = None, mcp_activity_path: Path |
                 yield
             finally:
                 if mcp_app is not None:
+                    await mcp_app.state.link_requests.shutdown()
                     await mcp_app.state.standalone_tasks.shutdown()
                     await mcp_app.state.image_jobs.shutdown()
                 await shutdown_workers()

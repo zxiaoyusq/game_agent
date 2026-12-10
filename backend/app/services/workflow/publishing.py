@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from app.services.workflow.validation import verify_validation_evidence
+from app.services.workflow.validation import require_checked_build, verify_validation_evidence
 from app.services.workflow.web_resources import verify_resource_links
 from app.services.workflow.workspace import resolve_workspace, source_fingerprint
 
@@ -125,7 +125,7 @@ def _require_plain_directory(root: Path, directory: Path) -> None:
 
 
 def _verify_ready(project: dict, test_run: dict, workspace: Path,
-                  verify_dependencies: Callable[[dict, str], None]) -> dict:
+                  verify_dependencies: Callable[[dict, str], None], manifest_dir: Path | None) -> dict:
     """先验证阶段交接，再同时验证当前源码与真正测试过的构建文件。"""
     stages = {stage["id"]: stage for stage in project.get("stages", [])}
     if any(stages.get(name, {}).get("status") != "completed" or not stages.get(name, {}).get("confirmed_at")
@@ -136,25 +136,19 @@ def _verify_ready(project: dict, test_run: dict, workspace: Path,
             or stages["test"].get("run_id") != test_run.get("id")):
         raise ValueError("只能发布本项目当前已确认的测试运行")
     verify_dependencies(project, "test")
-    verify_validation_evidence(test_run, workspace)
+    verify_validation_evidence(test_run, workspace, manifest_dir=manifest_dir, check_build=False)
     report = next((item for item in test_run.get("artifacts", []) if item.get("path") == "workflow/test.md"), None)
     report_file = workspace / "workflow" / "test.md"
     if (not report or not report_file.is_file() or report_file.is_symlink()
             or hashlib.sha256(report_file.read_bytes()).hexdigest() != report.get("sha256")):
         raise ValueError("测试报告已变化或缺少已确认快照，请重新验收")
     manifest = build_manifest(workspace)
-    checks = [item["data"] for item in test_run.get("events", [])
-              if item.get("type") == "validation_completed"
-              and item.get("data", {}).get("command") == ("import:check" if test_run.get("source_import") else "npm run check")
-              and item["data"].get("attempt") == test_run.get("attempt", 1)]
-    if (not checks or checks[-1].get("exit_code") != 0
-            or checks[-1].get("build_sha256") != manifest["sha256"]):
-        raise ValueError("当前网页构建缺少相同字节版本的浏览器验收，请重新执行测试阶段")
+    require_checked_build(test_run, manifest["sha256"], for_publication=True)
     return manifest
 
 
 def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slug: str,
-                 *, verify_dependencies: Callable[[dict, str], None]) -> dict:
+                 *, verify_dependencies: Callable[[dict, str], None], manifest_dir: Path | None = None) -> dict:
     """发布一个经确认的项目；调用方负责互斥、记录返回值和发布事件。"""
     if not isinstance(slug, str) or not SLUG_PATTERN.fullmatch(slug):
         raise ValueError("发布路径须为 3 至 64 位小写字母、数字或连字符，首尾不能是连字符")
@@ -163,7 +157,7 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
     if workspace != resolve_workspace(root, project["workspace"]):
         raise ValueError("发布工作区与项目登记路径不一致")
     from app.services.workflow.import_runtime import build_directory
-    manifest = _verify_ready(project, test_run, workspace, verify_dependencies)
+    manifest = _verify_ready(project, test_run, workspace, verify_dependencies, manifest_dir)
     source_hash = source_fingerprint(workspace)
     public_url = f"{_public_base_url()}/games/{slug}/index.html"
     public_root = root / "frontend" / "public" / "games"

@@ -1,0 +1,137 @@
+{
+  "platform": "poki",
+  "source_url": "https://poki.com/zh/g/monster-duo",
+  "package_kind": "web-release",
+  "observed_at": "2026-12-08T09:57:53.723363+00:00",
+  "coverage": "observed-runtime",
+  "status": "host_bound",
+  "eligible_for_registration": false,
+  "files": [
+    {
+      "path": "MonsterDuo.wasm",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/MonsterDuo.wasm",
+      "bytes": 2055256,
+      "sha256": "0136fb43c9ec21bba0a42ebdf178186b91c0c9a07b6ae28768ad8de7fdc20f05"
+    },
+    {
+      "path": "MonsterDuo_wasm.js",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/MonsterDuo_wasm.js",
+      "bytes": 275033,
+      "sha256": "48cb916d191d91900e73ea32bd7e9319bcae9bcaee5f9637b803dc6b97eec33a"
+    },
+    {
+      "path": "archive/archive_files.json",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/archive_files.json",
+      "bytes": 471,
+      "sha256": "8d0eba678e8fcf34bdaafa1050014b11f06c5218e11e7c4efb37eeee24a58813"
+    },
+    {
+      "path": "archive/game.arcd0",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.arcd0",
+      "bytes": 2097152,
+      "sha256": "1d4d452d65e5d63702037e620bbf7b4ae221cd33a3a7a3c36f76a6f59d480872"
+    },
+    {
+      "path": "archive/game.arcd1",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.arcd1",
+      "bytes": 1076388,
+      "sha256": "2c6e78251e8f981a0c0c46a3c2f62a1908a8a932a51c024db477bf409130bbc8"
+    },
+    {
+      "path": "archive/game.arci0",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.arci0",
+      "bytes": 50128,
+      "sha256": "ae958ff4e02c230338cd8b2f91789cebf2a834eafb9023046c61835ddd921648"
+    },
+    {
+      "path": "archive/game.dmanifest0",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.dmanifest0",
+      "bytes": 62430,
+      "sha256": "a36efda2c24103e7dae94546712f3ab137800b861d1506dddb6bd771a37dc382"
+    },
+    {
+      "path": "archive/game.projectc0",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.projectc0",
+      "bytes": 6529,
+      "sha256": "9b5178dfec393cbd82b7365bc7f44d13d59f34712399a4f863cdfdbd255a43d9"
+    },
+    {
+      "path": "archive/game.public.der0",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/archive/game.public.der0",
+      "bytes": 162,
+      "sha256": "7eb7901933a0d9df3ee73556a5c0b8e1ede30e76fe3f9809017f9f6e03e1047e"
+    },
+    {
+      "path": "dmloader.js",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/dmloader.js",
+      "bytes": 31017,
+      "sha256": "66bca7ccf28ee242fdda77c75b1bf3ac43e6ac09c39b14e0a222acb23c4fcb99"
+    },
+    {
+      "path": "index.html",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/index.html",
+      "bytes": 27430,
+      "sha256": "f5b127ccc182949e0f047adc90878c5a5134ad5ea273a8fb3c5c0275770c79a8"
+    },
+    {
+      "path": "monster_duo_sounds.zip",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/monster_duo_sounds.zip",
+      "bytes": 3009756,
+      "sha256": "fb261a7309f7d264d45fac912a22ea036282ba223cf1d86174fd33f3ed176928"
+    },
+    {
+      "path": "preloader.webp",
+      "url": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/preloader.webp",
+      "bytes": 35738,
+      "sha256": "e78fb2be3ada1852f19f893daba952f059711d0ca73d7ac145225975e618b994"
+    }
+  ],
+  "title": "Monster Duo",
+  "developer": "Potato Jam",
+  "game_id": "30388",
+  "launcher": "https://games.poki.com/458768/e3d3a8a9-cc86-467c-a544-a530ae42d5b6",
+  "version": "eef6855b-79e0-4d54-ad8c-afc7c1222981",
+  "game_uuid": "e3d3a8a9-cc86-467c-a544-a530ae42d5b6",
+  "reason": "原版在本地主动离开游戏入口，需提供可独立运行的渠道构建",
+  "entry": "https://e3d3a8a9-cc86-467c-a544-a530ae42d5b6.gdn.poki.com/eef6855b-79e0-4d54-ad8c-afc7c1222981/index.html",
+  "archive_sha256": "460e021fbb2a3e8252fb30bbc7acc77367a381f42700ebc31f3b5fb66c9f46d3",
+  "filename": "monster-duo-web.zip",
+  "bytes": 6865961,
+  "external_origins": [
+    "https://devs-api.poki.com",
+    "https://game-cdn.poki.com"
+  ],
+  "failures": [],
+  "required_files": [
+    "archive/game.arcd0",
+    "archive/game.arcd1",
+    "archive/game.arci0",
+    "archive/game.dmanifest0",
+    "archive/game.projectc0",
+    "archive/game.public.der0"
+  ],
+  "missing_required": [],
+  "actions": [
+    {
+      "action": "expect",
+      "selector": "canvas"
+    },
+    {
+      "action": "wait",
+      "ms": 4500
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.642
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "expect",
+      "selector": "canvas"
+    }
+  ]
+}

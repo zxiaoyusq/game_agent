@@ -5,7 +5,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from app.services.workflow import engine
 from app.services.workflow.validation import verify_code_handoff, verify_validation_evidence
 from app.services.workflow.workspace import fingerprint_snapshot, snapshot, source_snapshot
 
@@ -129,7 +131,7 @@ class CodeHandoffTests(unittest.TestCase):
             verify_code_handoff(self.code, self.workspace, self.test)
         self.code["attempt"] = 1
         self.code["events"][-1]["data"]["exit_code"] = 1
-        with self.assertRaisesRegex(ValueError, "当前恢复尝试"):
+        with self.assertRaisesRegex(ValueError, "首次运行.*退出码 1"):
             verify_code_handoff(self.code, self.workspace, self.test)
 
     def test_source_manifest_includes_large_files_and_preserves_legacy_hash_format(self):
@@ -140,6 +142,52 @@ class CodeHandoffTests(unittest.TestCase):
         self.assertNotIn("workflow/test.md", files)
         expected = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.assertEqual(fingerprint_snapshot(files), expected)
+
+    def test_link_code_handoff_requires_original_art_and_recorded_code_revision(self):
+        # 源包中的 HTML/CSS 可以承载玩法入口。验证同时比对美术版本、开发写入证据和磁盘字节。
+        name = "style/theme.css"
+        css = self.write(name, ".board { color: blue }")
+        original = hashlib.sha256(css.read_bytes()).hexdigest()
+        manifest = {"assets": [{"path": name, "sha256": original}]}
+        self.write("workflow/art-manifest.json", json.dumps(manifest))
+        stages = [{"id": stage, "label": stage, "status": "completed", "run_id": stage}
+                  for stage in ("prototype", "art", "code")]
+        project = {"id": "demo", "workspace": "games/demo", "link_pipeline": True, "stages": stages}
+        records = {}
+        archived = {}
+        for stage, files in [("prototype", []), ("art", ["workflow/art-manifest.json", name])]:
+            report = f"workflow/{stage}.md"
+            self.write(report, "阶段交接")
+            artifacts = []
+            for path in [report, *files]:
+                data = (self.workspace / path).read_bytes()
+                digest = hashlib.sha256(data).hexdigest()
+                saved = self.workspace / "archive" / stage / path
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                saved.write_bytes(data)
+                archived[stage, path] = saved
+                artifacts.append({"id": path, "path": path, "sha256": digest})
+            records[stage] = {"id": stage, "status": "completed", "artifacts": artifacts}
+        self.record_write(name, ".board { color: coral }")
+        code = {"stage": "code", "link_pipeline": True, "project_id": "demo", "events": self.test["events"],
+                "initial_game_files": {name: original}}
+        records["code"] = code
+        with patch.object(engine, "resolve_workspace", return_value=self.workspace), \
+             patch.object(engine, "load", side_effect=lambda _, key: records[key]), \
+             patch.object(engine, "artifact_file", side_effect=lambda run, key: archived[run, key]):
+            revised = engine.verify_confirmed_dependencies(project, "code")
+            self.assertEqual(revised, {name: hashlib.sha256(css.read_bytes()).hexdigest()})
+            # 自动返工会建立新运行；即使某个继承文件此次不用编辑，也必须验证它来自前一次真实写入。
+            records["code"] = {**code, "events": [], "initial_game_files": revised, "inherited_art_revisions": revised}
+            self.assertEqual(engine.verify_confirmed_dependencies(project, "code"), revised)
+            records["code"] = code
+            code["initial_game_files"][name] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "交接文件已修改"):
+                engine.verify_confirmed_dependencies(project, "code")
+            code["initial_game_files"][name] = original
+            self.write(name, "外部未核验修改")
+            with self.assertRaisesRegex(ValueError, "交接文件已修改"):
+                engine.verify_confirmed_dependencies(project, "code")
 
 
 if __name__ == "__main__":

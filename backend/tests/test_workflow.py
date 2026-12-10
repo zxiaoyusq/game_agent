@@ -109,6 +109,72 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(current["status"], "interrupted")
         self.assertEqual(current["events"][-1]["type"], "interrupted")
 
+    async def test_resume_model_tracks_attempt_and_replays_request(self):
+        # 原任务的模型与项目默认项不同。恢复只继承本轮被省略的字段，冻结输入继续属于同一运行。
+        with patch.object(engine, "execute_run", self.hold_execution):
+            first = engine.start_run(self.project["id"], "prototype", execution_mode="standalone", skill_mode="manual",
+                                     model_provider="api-key", model_id="claude-sonnet-5-5-kiro")
+            run_id = first["id"]
+            await engine.cancel_run(run_id)
+            previous = engine.load("runs", run_id)
+            resumed = engine.resume_run(run_id, model_id="gpt-6.2-sol", request_id="switch-to-gpt")
+            self.assertEqual((resumed["id"], resumed["attempt"], resumed["provider"], resumed["model"]),
+                             (run_id, 2, "api-key", "gpt-6.2-sol"))
+            self.assertEqual(resumed["skill_snapshot"], first["skill_snapshot"])
+            self.assertEqual(resumed["events"][:-1], previous["events"])
+            self.assertEqual(resumed["events"][-1]["data"], {
+                "attempt": 2, "previous_model_provider": "api-key", "previous_model_id": "claude-sonnet-5-5-kiro",
+                "model_provider": "api-key", "model_id": "gpt-6.2-sol", "model_changed": True,
+            })
+            worker = engine.WORKERS[run_id]
+            self.assertEqual(engine.resume_run(run_id, request_id="switch-to-gpt", model_id="gpt-6.2-sol"), resumed)
+            self.assertIs(engine.WORKERS[run_id], worker)
+            await engine.cancel_run(run_id)
+            with self.assertRaisesRegex(ValueError, "request_id 已用于不同参数"):
+                engine.resume_run(run_id, request_id="switch-to-gpt")
+            with self.assertRaisesRegex(ValueError, "request_id 已用于不同参数"):
+                engine.resume_run(run_id, request_id="switch-to-gpt", model_id="deepseek-v4.1-flash")
+            self.assertEqual(engine.load("runs", run_id)["attempt"], 2)
+            # 下一次省略模型时沿用刚切换的选择；显式只改身份使用相同模型 ID。
+            kept = engine.resume_run(run_id)
+            self.assertEqual((kept["provider"], kept["model"]), ("api-key", "gpt-6.2-sol"))
+            self.assertFalse(kept["events"][-1]["data"]["model_changed"])
+            await engine.cancel_run(run_id)
+            switched = engine.resume_run(run_id, model_provider="codex-login")
+            self.assertEqual((switched["provider"], switched["model"]), ("codex-login", "gpt-6.2-sol"))
+        project = engine.load("projects", self.project["id"])
+        self.assertEqual((project["model_provider"], project["model_id"]),
+                         (self.project["model_provider"], self.project["model_id"]))
+
+    async def test_invalid_resume_model_does_not_consume_attempt_or_request(self):
+        first = await self.start()
+        await engine.cancel_run(first["id"])
+        previous = engine.load("runs", first["id"])
+        for provider, model in (("api-key", ""), ("", "gpt-6.2-sol"), ("api-key", "gpt-image-2.5-flare"),
+                                ("api-key", "unknown"), ("codex-login", "claude-sonnet-5-5-kiro")):
+            with self.subTest(provider=provider, model=model), self.assertRaises(ValueError):
+                engine.resume_run(first["id"], request_id="retry", model_provider=provider, model_id=model)
+            self.assertEqual(engine.load("runs", first["id"]), previous)
+        with patch.object(engine, "execute_run", self.hold_execution):
+            resumed = engine.resume_run(first["id"], request_id="retry", model_provider="api-key", model_id="gpt-6.2-sol")
+        self.assertEqual(resumed["attempt"], 2)
+
+    async def test_failed_model_handoff_keeps_preexisting_downloads_if_copy_is_missing(self):
+        with patch.object(engine, "execute_run", self.hold_execution):
+            run = engine.start_run(self.project["id"], "prototype", execution_mode="standalone", skill_mode="manual",
+                                   model_provider="api-key", model_id="claude-sonnet-5-5-kiro")
+        artifacts = self.finish_with_artifact(run)
+        archived = engine.artifact_file(run["id"], artifacts[0]["id"]).read_bytes()
+        # 上一轮已有归档和输入快照，但独立副本已丢失；恢复不能把原工程作为新的起点。
+        engine.set_status(run["id"], "failed", initial_snapshot={}, error="测试中断")
+        engine.resume_run(run["id"], model_id="gpt-6.2-sol")
+        await engine.WORKERS[run["id"]]
+        retried = engine.load("runs", run["id"])
+        self.assertEqual(retried["status"], "failed")
+        self.assertIn("副本已丢失", retried["error"])
+        self.assertEqual(retried["artifacts"], artifacts)
+        self.assertEqual(engine.artifact_file(run["id"], artifacts[0]["id"]).read_bytes(), archived)
+
     async def test_artifact_snapshot_integrity_and_path_boundary(self):
         first = await self.start()
         artifacts = self.finish_with_artifact(first)

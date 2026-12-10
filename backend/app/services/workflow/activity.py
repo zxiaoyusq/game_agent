@@ -1,5 +1,10 @@
 """把持久运行日志投影为网页活动记录，不重放模型或复制图片/推理负载。"""
 
+import time
+
+from app.services.workflow.run_activity import activity_fields, diagnostic_fields
+from app.services.workflow.task_metrics import run_metrics
+
 RUN_FIELDS = ("id", "stage", "status", "created_at", "updated_at", "summary", "error", "model",
               "provider", "attempt", "interrupts", "artifacts", "skill_paths", "autonomous", "execution_mode")
 TOOL_ARGUMENT_FIELDS = ("file_path", "path", "member", "destination", "command", "pattern", "query", "directory", "output_path", "todos")
@@ -16,11 +21,14 @@ def public_text(content) -> str:
     return ""
 
 
-def activity_run(run: dict) -> dict:
+def activity_run(run: dict, *, at: float | None = None) -> dict:
     """保留工具调用 ID 配对及中断问题；冻结输入、原始大结果仍在详情接口。"""
     result = {key: run[key] for key in RUN_FIELDS if key in run}
+    result.update(activity_fields(run))
+    result["metrics"] = run_metrics(run, time.time() if at is None else at)
     result["events"] = []
-    for event in run.get("events", []):
+    history = run.get("events") or []
+    for index, event in enumerate(history):
         kind = event["type"]
         data = event.get("data") or {}
         visible = {key: data[key] for key in EVENT_DATA_FIELDS if key in data}
@@ -43,9 +51,11 @@ def activity_run(run: dict) -> dict:
         elif kind == "autonomous_decision":
             # 独立展示 AI 的取舍及依据，不把它渲染成用户补充或阶段通过。
             visible = {key: data[key] for key in ("question", "context", "options", "decision", "reason", "source") if key in data}
-        elif kind == "model_completed":
-            # 正文由 graph_update 展示一次；此事件只用于结束“正在分析”状态。
-            visible = {key: data[key] for key in ("model", "provider", "call_id") if key in data}
+        elif kind in {"model_started", "model_completed", "model_error", "visual_context_compacted", "phase_started", "failed"}:
+            # 正文由 graph_update 展示一次；这里只给诊断字段及经过脱敏的错误。
+            visible = diagnostic_fields(history, index)
+            if kind in {"model_error", "failed"} and isinstance(data.get("error"), str):
+                visible["error"] = data["error"][:2000]
         elif kind in {"validation_completed", "tool_error"}:
             visible["output"] = public_text(data.get("output") or data.get("stdout") or "")[-4000:]
         result["events"].append({**{key: event[key] for key in ("seq", "time", "type", "message")}, "data": visible})

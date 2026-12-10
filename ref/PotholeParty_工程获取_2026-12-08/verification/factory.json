@@ -1,0 +1,43 @@
+{
+  "transport": "Streamable HTTP / ASGI",
+  "models_called": 0,
+  "stages_started": 0,
+  "cases": [
+    {
+      "source_url": "https://www.y8.com/games/pothole_party_io",
+      "source_kind": "web-release",
+      "version": "0.3.1",
+      "sha256": "942bb04abcf07b24a1b67e64c9c8cda57a458420af113f4135695763754e6626",
+      "zip_bytes": 3158165,
+      "engine": "static-web",
+      "package_form_detected": "web-project",
+      "file_hashes_validated": 305,
+      "index_html": true,
+      "original_request_replayed": true
+    },
+    {
+      "source_url": "https://github.com/sabotageBR/gulp-hole-io/tree/5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "source_kind": "developer-source",
+      "version": "5ae280072cf6dfea318ea86326dc9c2428181bec",
+      "sha256": "c8154faf60291c1d006583aa8b1295a0f976c8110ee9141eaafeb69dd75b73ac",
+      "zip_bytes": 16160924,
+      "engine": "static-web",
+      "package_form_detected": "web-project",
+      "file_hashes_validated": 426,
+      "index_html": true,
+      "original_request_replayed": true
+    }
+  ],
+  "public_tools": 21,
+  "brief_only": {
+    "brief": "对这个游戏换皮、改关卡并测试 https://zh.y8.com/games/pothole_party_io",
+    "tool": "create_project",
+    "source_url_argument_provided": false,
+    "unregistered_status": "awaiting_source",
+    "registered_status": "project_created",
+    "source_url": "https://www.y8.com/games/pothole_party_io",
+    "file_hashes_validated": 305,
+    "original_request_replayed": true,
+    "stages_started": 0
+  }
+}

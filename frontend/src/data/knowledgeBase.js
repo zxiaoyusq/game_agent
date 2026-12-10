@@ -2,6 +2,7 @@
 
 import { reactive } from 'vue'
 import { fetchKbFolders, fetchKbItems, fetchKbModules } from '../api/knowledge.js'
+import { invalidateWorkflowKnowledge } from './workflowLibrary.js'
 
 // 知识库模块的展示元数据（颜色/图标/排序），与后端 KB_MODULE_CATEGORIES 对应
 export const KB_MODULES = [
@@ -123,6 +124,8 @@ export function ensureKbLoaded() {
 // 强制刷新：上传 / 删除 / 创建文件夹后调用，保持 store 与后端一致
 export async function refreshKb() {
   kbStore.loaded = false
+  // 工作台的 Skill 与可选资料来自同一目录，知识库刷新后下次进入工作台重新核对。
+  invalidateWorkflowKnowledge()
   return ensureKbLoaded()
 }
 

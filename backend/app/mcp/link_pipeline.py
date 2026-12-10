@@ -1,0 +1,65 @@
+"""MCP 请求断线后继续取得工程并启动对应任务；项目与运行收据仍使用工厂原有存储。"""
+
+import asyncio
+
+from app.services.workflow import engine, pipeline
+from app.services.workflow.submissions import describe_submission
+
+
+class LinkPipelineRequests:
+    """合并同身份、同参数的在途请求。完成后重复调用直接读取引擎的持久回执。"""
+
+    reply_timeout = 3.0
+
+    def __init__(self):
+        self.pending = {}
+        self.closing = False
+
+    async def _run(self, arguments, action):
+        # 其他项目占用浏览器时仍按当前请求继续排队，客户端断开不影响接续。
+        while True:
+            project = await asyncio.to_thread(engine.create_project, **arguments, auto_capture=True, link_action=action)
+            if project.get("status") != "acquiring_source" or self.closing:
+                break
+            await asyncio.sleep(3)
+        if project.get("link_pipeline") and project["pipeline"]["status"] == "draft":
+            # start_pipeline 需运行在服务事件循环中；内部在同一锁下比较状态并持久化启动结果。
+            project = pipeline.start_pipeline(project["id"])
+        if stage := project.get("link_stage"):
+            # 只执行首次创建时冻结的单项阶段。运行收据绑定项目，轮询或服务重启后重试都复用原运行。
+            brief = project["brief"]
+            prompt = brief if isinstance(brief, str) else "\n".join(str(value) for value in brief.values())
+            run = engine.start_run(project["id"], stage, prompt, execution_mode="standalone",
+                                   request_id=project["id"], request_scope="link-standalone")
+            project["standalone_run"] = {key: run[key] for key in ("id", "stage", "status", "execution_mode")}
+        return project
+
+    async def submit(self, arguments, action):
+        scope, request_id = arguments["request_scope"], arguments["request_id"]
+        key = (scope, request_id)
+        digest = describe_submission(request_id, scope, arguments)["sha256"]
+        if key in self.pending:
+            saved, task = self.pending[key]
+            if saved != digest:
+                raise ValueError("request_id 已用于不同参数，请为新请求生成新的标识")
+        else:
+            task = asyncio.create_task(self._run(arguments, action))
+            self.pending[key] = (digest, task)
+
+            def retire(done):
+                self.pending.pop(key, None)
+                if not done.cancelled():
+                    done.exception()
+
+            task.add_done_callback(retire)
+        # 请求超时或客户端断开不取消已授权的采集工作。后台拿到包后直接启动流水线，无需一次轮询来推动。
+        completed, _ = await asyncio.wait({task}, timeout=self.reply_timeout)
+        if completed:
+            return task.result()
+        return {"status": "acquiring_source", "started": False, "request_id": request_id, "poll_after_seconds": 3,
+                "message": "正在取得并核验原游戏工程，完成后自动执行所请求的任务；请使用相同参数重查 create_project。"}
+
+    async def shutdown(self):
+        # 采集已在线程中处理；停机时等待它发布完整收据，再由现有停机流程回收已启动的阶段。
+        self.closing = True
+        await asyncio.gather(*(task for _, task in list(self.pending.values())), return_exceptions=True)

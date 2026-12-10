@@ -1,0 +1,34 @@
+#merge-town-canvas-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+#merge-town-canvas-overlay .mt-overlay-text {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  line-height: 1.12;
+  -webkit-font-smoothing: antialiased;
+}
+
+#merge-town-canvas-overlay.mt-debug .mt-overlay-text {
+  outline: 1px dashed rgba(255, 0, 128, 0.9);
+  background: rgba(255, 0, 128, 0.12);
+}
+
+#merge-town-canvas-overlay .mt-overlay-text > span {
+  display: block;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "Segoe UI", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari",
+    "Noto Sans Bengali", "Noto Sans Ethiopic", "Noto Sans Hausa", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}

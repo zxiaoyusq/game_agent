@@ -11,12 +11,18 @@ import signal
 import tempfile
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import Field
+
+from app.config import DEFAULT_WORKFLOW_MODEL
+
+LEGACY_CODEX_MODEL = "gpt-6.1-sol"
+CODEX_MODELS = (DEFAULT_WORKFLOW_MODEL, LEGACY_CODEX_MODEL)
 
 
 async def stop_process(process: asyncio.subprocess.Process) -> None:
@@ -43,7 +49,7 @@ async def stop_process(process: asyncio.subprocess.Process) -> None:
     await process.wait()
 
 
-async def inspect_runtime() -> dict:
+async def inspect_runtime(model_id: str = DEFAULT_WORKFLOW_MODEL) -> dict:
     """使用公开的 app-server model/list 查询真实模型列表，绝不猜测别名。"""
     login = await asyncio.create_subprocess_exec(
         "codex", "login", "status", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -79,8 +85,8 @@ async def inspect_runtime() -> dict:
         process.stdin.write(b'{"method":"initialized"}\n')
         result = await request(2, "model/list", {"includeHidden": True})
         models = [{"id": item["model"], "name": item["displayName"]} for item in result["data"]]
-        return {"provider": "codex-login", "model": "gpt-6.1-sol", "logged_in": login.returncode == 0,
-                "login_status": login_text, "available": login.returncode == 0 and any(m["id"] == "gpt-6.1-sol" for m in models),
+        return {"provider": "codex-login", "model": model_id, "logged_in": login.returncode == 0,
+                "login_status": login_text, "available": login.returncode == 0 and any(m["id"] == model_id for m in models),
                 "models": models, "framework": "deepagents", "transport": "codex exec --output-schema"}
     finally:
         await stop_process(process)
@@ -89,7 +95,7 @@ async def inspect_runtime() -> dict:
 class CodexChatModel(BaseChatModel):
     """把 Codex 的 JSON 最终答复转为 DeepAgents 原生 AIMessage/tool_calls。"""
 
-    model_name: str = "gpt-6.1-sol"
+    model_name: str = DEFAULT_WORKFLOW_MODEL
     tool_definitions: list[dict] = Field(default_factory=list)
     event_callback: Any = Field(default=None, exclude=True)
     timeout_seconds: int = 600
@@ -110,6 +116,29 @@ class CodexChatModel(BaseChatModel):
         raise RuntimeError("Codex 工作流只支持异步调用，请使用 ainvoke/astream")
 
     async def _agenerate(self, messages: list[BaseMessage], stop=None, run_manager=None, **kwargs):
+        # 登录模型与 API Key 模型使用相同的事件关联字段，超时也能追溯到实际调用。
+        context = {"provider": "codex-login", "model": self.model_name, "messages": len(messages),
+                   "call_id": str(getattr(run_manager, "run_id", None) or uuid4())}
+        step = (getattr(run_manager, "metadata", None) or {}).get("langgraph_step")
+        if type(step) is int:
+            context["graph_step"] = step
+        if self.event_callback:
+            self.event_callback("model_started", "开始真实 Codex 模型推理", context)
+        try:
+            message, usage = await self._invoke_cli(messages)
+        except Exception as error:
+            if self.event_callback:
+                from app.services.workflow.model_runtime import safe_error
+                self.event_callback("model_error", "Codex 模型调用失败", {**context, "error_type": type(error).__name__,
+                                    "error": safe_error(error) or type(error).__name__})
+            raise
+        if self.event_callback:
+            self.event_callback("model_completed", "Codex 真实推理完成", {**context, "content": message.content,
+                                "tool_calls": message.tool_calls, "usage": usage})
+        return ChatResult(generations=[ChatGeneration(message=message)])
+
+    async def _invoke_cli(self, messages: list[BaseMessage]) -> tuple[AIMessage, list]:
+        """执行 CLI 并校验其结构化结果；原生工具调用仍交给图内执行。"""
         names = {item["function"]["name"] for item in self.tool_definitions}
         schema = {
             "type": "object", "additionalProperties": False,
@@ -133,8 +162,6 @@ class CodexChatModel(BaseChatModel):
             "不得声称执行了未调用的工具，不得伪造文件、测试、图片或模型结果。\n"
             + json.dumps({"tools": self.tool_definitions, "conversation": history}, ensure_ascii=False)
         )
-        if self.event_callback:
-            self.event_callback("model_started", "开始真实 Codex 模型推理", {"model": self.model_name, "messages": len(history)})
         with tempfile.TemporaryDirectory(prefix="game-agent-model-") as temporary:
             folder = Path(temporary)
             (folder / "schema.json").write_text(json.dumps(schema), encoding="utf-8")
@@ -165,7 +192,5 @@ class CodexChatModel(BaseChatModel):
             if call["name"] not in names or not isinstance(arguments, dict):
                 raise RuntimeError("模型返回了未知工具或非法参数")
             calls.append({"name": call["name"], "args": arguments, "id": f"call_{os.urandom(6).hex()}_{index}", "type": "tool_call"})
-        if self.event_callback:
-            self.event_callback("model_completed", "Codex 真实推理完成", {"content": result["content"], "tool_calls": calls,
-                                "usage": [event for event in native_events if event.get("type") == "turn.completed"]})
-        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=result["content"], tool_calls=calls))])
+        usage = [event for event in native_events if event.get("type") == "turn.completed"]
+        return AIMessage(content=result["content"], tool_calls=calls), usage

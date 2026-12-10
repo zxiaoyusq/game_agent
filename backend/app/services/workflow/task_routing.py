@@ -85,7 +85,7 @@ async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
 
 
 async def _submit(project: dict, prompt: str, submission: dict, model_provider: str | None,
-                  model_id: str | None) -> dict:
+                  model_id: str | None, public_url: str) -> dict:
     """持久化最终分派决定，再使用运行自身的去重机制启动或找回同一个任务。"""
     project_id = project["id"]
     request_id = submission["request_id"]
@@ -97,7 +97,7 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
         if previous is not None:
             raise ValueError("request_id 已用于显式阶段运行，请为自然语言任务使用新的标识")
         selection = model_runtime.validate_selection(model_provider or project.get("model_provider", "codex-login"),
-                                                     model_id or project.get("model_id", model_runtime.DEFAULT_MODEL))
+                                                     model_id or project.get("model_id", model_runtime.LEGACY_CODEX_MODEL))
         try:
             route = await classify_task(project, prompt, selection)
         except ValueError as error:
@@ -119,7 +119,7 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
                            runtime_only=route.get("runtime_only", False),
                            model_provider=receipt["model_provider"], model_id=receipt["model_id"],
                            request_id=request_id, request_scope=submission["scope"])
-    return {"started": True, "request_id": request_id, **remote.run_view(run)}
+    return {"started": True, "request_id": request_id, **remote.run_view(run, public_url=public_url)}
 
 
 class StandaloneTasks:
@@ -127,7 +127,8 @@ class StandaloneTasks:
 
     reply_timeout = 6.0
 
-    def __init__(self):
+    def __init__(self, *, public_url: str):
+        self.public_url = public_url
         self.pending: dict[tuple[str, str], tuple[str, asyncio.Task]] = {}
 
     def require_explicit_request(self, scope: str, request_id: str) -> None:
@@ -153,7 +154,7 @@ class StandaloneTasks:
             if digest != submission["sha256"]:
                 raise ValueError("request_id 已用于不同参数，请为新请求生成新的标识")
         else:
-            task = asyncio.create_task(_submit(project, prompt, submission, model_provider, model_id))
+            task = asyncio.create_task(_submit(project, prompt, submission, model_provider, model_id, self.public_url))
             self.pending[key] = (submission["sha256"], task)
 
             def finished(done: asyncio.Task) -> None:

@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 from langchain_core.tools import tool
 from pydantic import StrictInt
@@ -127,20 +128,28 @@ def create_production_tools(workspace: Path, run: dict, emit):
             decoded.close()
         for candidate in candidates:
             route = art_image.provider_info(candidate)
+            call_id = uuid4().hex
             emit("image_generation_started", "开始通过工程图片API生产美术", {
                 "destination": destination, "size": size, "quality": quality, "prompt": prompt,
-                "references": reference_paths or [], "reference_images": reference_details, **route,
+                "references": reference_paths or [], "reference_images": reference_details, "call_id": call_id, **route,
             })
+            # 回传真实数值时立即落盘，产物编码或保存失败不撤销已经发生的上游用量。
+            def record_usage(usage: dict) -> None:
+                emit("image_usage_reported", "图片服务已返回用量", {"usage": usage, "call_id": call_id})
+
             try:
+                options = {"prompt": prompt, "size": size, "quality": quality, "model": candidate,
+                           "on_usage": record_usage}
                 if references:
-                    raw_image = await art_image.edit(prompt=prompt, size=size, quality=quality, references=references, model=candidate)
+                    raw_image = await art_image.edit(references=references, **options)
                 else:
-                    raw_image = await art_image.generate(prompt=prompt, size=size, quality=quality, model=candidate)
+                    raw_image = await art_image.generate(**options)
                 break
             except art_image.ImageModelUnavailable as error:
                 if candidate == candidates[-1]:
                     raise RuntimeError(safe_error(error)) from None
-                emit("image_model_unavailable", "图片网关拒绝此型号，继续尝试已配置的备选型号", route)
+                emit("image_model_unavailable", "图片网关拒绝此型号，继续尝试已配置的备选型号",
+                     {**route, "call_id": call_id})
             except Exception as error:
                 raise RuntimeError(safe_error(error)) from None
         # 先完成解码和编码再创建文件；API错误或损坏图片不留下伪成功产物。

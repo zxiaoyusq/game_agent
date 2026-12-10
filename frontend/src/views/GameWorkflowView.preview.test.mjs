@@ -62,6 +62,15 @@ test('美术预览随轻量活动更新，只能通过会话产物地址查看�
     await page.locator('.project-open').click()
     await page.locator('.run-group').waitFor()
 
+    // 工作阶段发生变化时，即使没有新增模型消息，页面也必须从轻量轮询换成真实活动。
+    const phaseStart = new Date().toISOString()
+    run.activity = { phase: 'final_verification', active: true, started_at: phaseStart, last_activity_at: phaseStart }
+    await page.getByText('正在核验最终交付', { exact: true }).waitFor()
+    assert.match(await page.locator('.current-activity small').innerText(), /当前操作已用.*开始.*最近活动/)
+    run.activity.phase = 'archiving'
+    await page.getByText('正在归档交付文件', { exact: true }).waitFor()
+    run.activity = null
+
     // 不增加事件、不修改时间戳，覆盖活动分组的渲染缓存以及同一预览地址的更新。
     const invalidUrls = [undefined, '/public/example.png', origin + '/api/workflow/artifacts/other-run/bad-2',
       'https://external.test/api/workflow/artifacts/art-run/bad-3']

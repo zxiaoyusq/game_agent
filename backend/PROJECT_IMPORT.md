@@ -1,10 +1,10 @@
 # 已有游戏工程导入、迭代与发布
 
-适用于 Windows、macOS、Linux 上的网页或远程 MCP 客户端。仍由现有 DeepAgents 执行四阶段，默认使用服务器 API Key 的 `gpt-6.1-sol`；调用方只需 MCP Token，不需要自己的模型 Key，也不需要安装 Multica。
+适用于 Windows、macOS、Linux 上的网页或远程 MCP 客户端。仍由现有 DeepAgents 执行四阶段，默认使用服务器 API Key 的 `gpt-6.2-sol`；调用方只需 MCP Token，不需要自己的模型 Key，也不需要安装 Multica。
 
 ## 适用范围与上传要求
 
-- 必须在用户需求正文中明确表达 **“基于上传工程来开发”**、**“在上传源码基础上修改玩法”** 或同类意思。仅上传附件、选模板、提供参考游戏，不会启动工程导入。
+- 使用自己上传的 ZIP 时，在需求正文中明确表达 **“基于上传工程来开发”** 或 **“在上传源码基础上修改玩法”**。使用团队登记的游戏链接时，直接给创建入口传 `source_url` 并保留用户原话。
 - 专用工程入口只接受 **ZIP，单包最多 500 MB（500,000,000 字节）**。每个上传身份的原工程 ZIP 累计上限为 **10 GiB（10,737,418,240 字节）**，与参考资料分别计量。每个 ZIP 展开最多 2 GB、50,000 条目，单文件最多 500 MB。不支持加密 ZIP、RAR、7z、符号链接或越界路径。
 - 支持普通静态 HTML/JS 游戏，以及有 `package.json` / `npm run build` 的 Web 工程。保留原目录和技术栈，构建输出目录可指定；入口为 `index.html`（MCP 可指定同目录其他 HTML 文件）。
 - Unity 与 Cocos 编辑器源码可单独做原型分析和美术修改。正式试玩和发布需要可在服务器完成的 Web 构建，或另选可运行的 Web 导出目录。其他引擎可按实有 Web 入口检查。
@@ -22,7 +22,7 @@
 
    > 基于上传工程来开发。保留原目录、原动画和英文界面，将每次点击的得分改为2分、10分获胜；金币贴图只改为琥珀色，保持原尺寸；新增暂停/继续。保留重开和获胜判断，logo文件不能修改。完成桌面/手机回归后发布。
 
-6. 模型来源选 **API Key**（使用服务器配置），模型选择 `gpt-6.1-sol` 或页面列出的其他 API 模型。四阶段提示已填好；原工程的美术与语言优先保留。
+6. 模型来源选 **API Key**（使用服务器配置），模型选择 `gpt-6.2-sol` 或页面列出的其他 API 模型。四阶段提示已填好；原工程的美术与语言优先保留。
 7. 对可运行的 Web 工程，核对“自动发布”和独立路径设置，勾选需求确认，点击开始全流程。仅有编辑器源码且需要外部构建时，点击“确认并保存源工程”，使用项目 ID 从 MCP 启动单项任务。
 8. 左侧看执行过程，右侧在原版/新构建准备好后加载预览。需要确认或补充时，在当前问题卡中回答；刷新或断线后问题仍保留。
 9. 完成后查看试玩链接、`evidence/import-changes.json` 和测试阶段的 `releases/modified-project.zip` 下载。后者为修改后的工程，仍不包含依赖、凭据和平台证据目录。
@@ -31,7 +31,67 @@
 
 ## MCP 接入与完整调用顺序
 
-游戏工厂 MCP 3.0.0 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
+游戏工厂 MCP 3.1.4 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
+
+如果用户给出的链接指向要修改的原游戏，可以直接用已有 `create_project` 工具。明确的原话也可以单放在 `brief` 中，例如“对这个游戏换皮、改关卡并测试 https://zh.y8.com/games/pothole_party_io”。支持单个 Y8、CrazyGames、Poki 游戏详情页或已登记的其他地址，也能识别 Markdown 链接。多个候选或意图不明确时返回 `needs_source_selection` 和具体提示。明确说“参考这款游戏另做一款”沿用新项目流程。协调方已确定目标时也可以显式传入 `source_url`。
+
+```json
+{
+  "name": "Pothole Party 改版",
+  "brief": "给这个游戏换皮，改关卡，再测试",
+  "request_id": "pothole-original-001",
+  "source_url": "https://zh.y8.com/games/pothole_party_io"
+}
+```
+
+导入成功后，项目的 `source_import.origin` 记录来源、版本、包类型和 SHA-256，`source_import.engine_profile` 给出工程内部证据。原包使用当前调用方自己的上传回执、配额及逐文件基线。同一调用方使用相同参数重试会取得同一项目。上面的完整改版请求经 MCP 提交时，未登记链接按下一节自动采集。单独使用 REST `POST /api/workflow/projects` 创建项目时也可提供链接；缺少登记会返回 HTTP 202 和 `status=awaiting_source`。登记完成后可按原参数重试。
+
+### 一句话执行链接改版
+
+向 MCP 的 `create_project` 提交项目名、稳定的 `request_id` 和原话。单个原游戏链接放在 `brief` 或 `source_url` 中。省略 `production_plan` 时，工厂先取得原工程，再按需求启动任务。
+
+| 附原游戏链接的需求 | 工厂执行 | 查询进度和领取产物 |
+| --- | --- | --- |
+| 给这个游戏换皮 | 在工程副本上启动独立美术任务 `art` | 用返回的 `standalone_run.id` 调 `get_run` 和 `query_artifacts` |
+| 加两个关卡 | 在工程副本上启动独立开发任务 `code` | 用返回的 `standalone_run.id` 调 `get_run` 和 `query_artifacts` |
+| 给这个游戏换皮并加两个关卡 | 自动执行原型、美术、开发、测试四阶段，关闭自动发布 | 用项目 ID 调 `get_project`，从测试运行领取改后 ZIP |
+
+创建入口先查团队库，再对支持的未登记详情页运行隔离采集和本地启动检查。新包保存在调用方自己的工程上传空间。返回 `acquiring_source` 时用原参数重查 `create_project`。后台取得工程后自行启动所选任务。同参重查可取得同一项目和运行。缺件、依赖原宿主或不支持的链接会返回 `awaiting_source` 和具体原因，保留需求。登记可用工程后可用原参数继续。
+
+原型阶段操作原版，美术阶段修改游戏内视觉，开发阶段实现关卡，测试阶段操作改后版本。通过后在测试运行的产物中获取 `releases/modified-project.zip` 和测试报告。只给链接要求分析、仅创建草稿以及显式提供制作计划的请求沿用原有入口行为。
+
+### 维护者获取并登记游戏包
+
+在仓库根目录激活 conda base，使用 `scripts/game-import/game-source.py`。MCP 收到单个游戏的换皮或关卡开发需求时会在后台复用这个工具获取未登记的原版。维护者也可单独使用命令行采集和登记。以下命令分别演示从试玩页取得实际运行文件、下载固定提交，以及将核实的包交给创建入口。
+
+```bash
+python scripts/game-import/game-source.py capture "$GAME_PAGE" --output "$NEW_CAPTURE"
+python scripts/game-import/game-source.py fetch-github "$COMMIT_URL" --output "$NEW_SOURCE"
+python scripts/game-import/game-source.py register "$GAME_PAGE" "$VERIFIED_ZIP" \
+  --kind web-release --title "$GAME_TITLE" --version "$RELEASE_VERSION"
+```
+
+**CrazyGames 与 Poki** 使用页面声明的游戏 ID、版本或启动器识别游戏。在该详情页正常试玩，保存游戏框架中当前发布目录内的完整响应。Poki 会进一步核对启动器、游戏 UUID 和实际构建子帧。每次试玩写入 `observation-N.json`，文件清单及哈希见 `capture.json`。工具在本地以原字节启动 ZIP 对应的文件，公网断开，回放结果见 `replay.json`。
+
+给 `capture` 加上 `--actions 玩家操作.json`，线上和本地都会执行同一组操作。先用 `expect` 标识进入游戏，再用 `click`、`tap` 或 `press` 操作，最后用 `expect` 核对变化后的游戏状态。若资源按关卡或随机播放加载，可用 `--sessions 5` 合并同版本的多次试玩。已从游戏清单核实的资源相对路径可以通过 `--require-files 清单.json` 传入，此清单仅用于核对缺件。示例中的四份动作和资源清单可用于复测。[四款游戏实测](../ref/链接转工程_四款实测_2026-12-08/实测报告.md)
+
+| CrazyGames / Poki 的回执状态 | 处理方式 |
+| --- | --- |
+| `verified_runtime` | 已在原站及断网副本通过指定玩法，核对回执后可作为 `web-release` 登记。验收范围见具体操作和资源清单。 |
+| `observed_runtime` | 已取得发布文件，尚需提供或修正玩法断言。 |
+| `incomplete_runtime` | 查看缺件、未完成响应和运行错误，补做相应的试玩或取得开发者构建。 |
+| `host_bound` | 原版会跳转至外部宿主。归档可供分析，工厂等待独立渠道构建或开发工程。 |
+| `awaiting_source` | 仅有详情页、访问提示或未加载到游戏，保留诊断回执。 |
+
+这两个平台的 `capture` 命令通过验收返回 0，完成观察但仍需补源或补证返回 2，工具执行或输入发生错误时返回 1。带有此类回执的 ZIP 登记时会复查文件名、来源、包类型、摘要和验收状态。
+
+**Y8** 也可以沿用 `capture-y8`。工具识别已声明的托管 iframe，用匿名 Chromium 等待画布及资源响应，保留该构建实际返回的文件，输出 ZIP、`observation.json` 和 `capture.json`，覆盖标记为 `observed-runtime`。若已从作者工程生成同渠道 ZIP，加 `--compare-build "$CHANNEL_BUILD_ZIP"` 可按已知文件清单从 CDN 实取，逐项检查长度及 SHA-256，通过后覆盖标记为 `channel-build-match`。
+
+无对照包时使用服务器现有 Playwright 浏览器。可用 `GAME_IMPORT_BROWSER_PATH` 指向浏览器缓存，用 `GAME_IMPORT_PLAYWRIGHT_MODULE` 指向 Node 模块目录。Linux root 环境使用 Bubblewrap 启动隔离的浏览器。公开试玩受限或未捕获到游戏表面时，工具会报告获取失败。其他站点可直接登记已核实的团队 ZIP。使用 `--kind developer-source` 和固定提交 URL 可单独登记开发源工程。
+
+登记项与按 SHA-256 保存的 ZIP 位于 `resources/game-sources/records`、`resources/game-sources/archives`，部署时需要同时携带。维护者通过 `--replace` 显式切换链接的当前版本，已创建项目继续使用首次冻结的基线。[Pothole Party.io 实包与验证记录](../ref/PotholeParty_工程获取_2026-12-08/工程获取记录.md)
+
+### 直接上传 ZIP
 
 1. `get_capabilities` 确认 `workflow_features.project_import=true`。
 2. 调用 `get_upload_info({"kind":"project"})` 获取工程 ZIP 的上传地址、大小和认证要求。已有冻结 ZIP 时，可直接传 `{"kind":"project","sha256":"<该 ZIP 的 64 位 SHA-256>"}`。命中后用 `matched_upload.upload_id` 进入第 4 步。若返回 `null`，按第 3 步上传。本机脚本遇到 TLS 重置时，可在能打开工厂的系统浏览器访问返回的 `browser_upload_url`，用同一 MCP Token 上传，重试时填回原上传标识。上传后也可按 SHA-256 找回回执。[浏览器工程上传入口](https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind=projects&check=1)
@@ -63,7 +123,7 @@
      "name":"我的游戏迭代",
      "brief":"基于上传工程来开发，保留原结构和功能；增加暂停/继续，只调整金币贴图颜色，完成测试后发布。",
      "model_provider":"api-key",
-     "model_id":"gpt-6.1-sol",
+     "model_id":"gpt-6.2-sol",
      "source_import":{
        "upload_id":"0123456789abcdef0123456789abcdef",
        "project_root":"",
@@ -103,6 +163,8 @@
 如果用户要求每 15 分钟检查产出，由调用方定时查询 `get_project`，对 `stages[].run_id` 中出现的每个运行各存一个已读事件游标。每次从第一页重新检查产物，按运行 ID、产物 ID、SHA-256 辨认新增或更新的文件，终态再收取最后一批。客户端断开后服务器仍继续运行。
 
 需要停止或从失败、取消、中断处恢复时，先读 `get_project`（整个计划）或 `get_run`（所查看的阶段），将响应顶层的 `control_target` 原样作为 `cancel_task` 或 `resume_task` 的 `target`，另传 `request_id`。`kind=run` 作用于当轮运行，`kind=pipeline` 会作用于整条计划，按用户授权选择。目标为 `null` 表示当前无可操作目标。超时重试用原目标和请求标识，恢复后重新停止须取得新轮次的目标并使用新标识。
+
+要换模型继续修改同一份导入工程，在 `resume_task` 加上 `model_provider` 和 `model_id`。例如选 `api-key` 和 `gpt-6.2-sol`，就会使用服务器密钥，沿用该运行的原工程副本及其中已保存的改动和素材。多个独立任务各有副本，应先核对素材所属的运行 ID。
 
 ## 执行机制与交付证据
 
@@ -192,6 +254,12 @@ Nginx 的 `500m` 为二进制单位，略大于应用严格执行的 500,000,000
 远程客户端将项目 ID 和用户原话交给 `start_standalone_task`，例如“只换加载页 Logo，在手机和电脑确认新图可见，保留游戏内美术和玩法”。引擎由服务器识别。用户明确要求跨引擎重做时，可在创建项目的 `source_import.target_engine` 填 `cocos`、`unity` 或 `native-web`，把版本写入简报。
 
 在网页创建项目时选择「基于上传工程继续开发」，上传 ZIP 后可展开「识别依据」。仅有编辑器源码且缺少可用构建方式时，网页可保存项目，复制项目 ID 交给 MCP 做单项美术或原型分析。若 ZIP 同时包含可运行的导出目录，可以另选该目录修改 Web 版本。源工程换图后需要从修改后的源码生成构建才能验收。独立美术运行可对静态包调用内部工具 `preview_imported_art`，得到桌面、手机截图及实际收到的资源哈希；画布内的动画须另取播放证据。
+
+### 导入工程的最终验收与交付
+
+导入工程的代码和常规测试在正常收尾时，会按该次运行冻结的要求补做缺失或过期的验证。如果补构建改变了网页字节，工厂会在新构建上重新运行浏览器检查；已有失败命令会保留退出码。只读原包试玩走桌面和手机的专用检查，美术阶段按美术交付要求验收。
+
+从旧运行取回工程时，在 `query_artifacts` 查找 `releases/modified-project.zip`，用本次返回的 SHA-256 校验下载内容。曾经混入平台会话文件的交付包已有新的产物编号和校验值，`replaces_artifact_id` 对应旧编号。可用净化版 ZIP 开始下一次工程导入。
 
 ### Linux 服务器安装 Unity 素材导出工具
 

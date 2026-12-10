@@ -1,0 +1,72 @@
+{
+  "source": "交付 ZIP 解压后的原字节文件，在断公网环境通过本地 HTTP 启动",
+  "passed": true,
+  "views": [
+    {
+      "device": "桌面",
+      "viewport": [
+        1280,
+        800
+      ],
+      "input": "ArrowLeft",
+      "home": "CORAL COVE\n\nCoral Cove Challenge\n2048\n0 0\n\nJoin the numbers and get to the 2048 tile!\n\nNew Game\n2\n2\n\nCreated by Gabriele Cirulli.",
+      "opening_tiles": [
+        "4",
+        "4"
+      ],
+      "opening_positions_column_row": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "winning_tiles": [
+        "8"
+      ],
+      "winning_text": "CORAL COVE\n\nBack to Classic\n2048\n8\n+8\n\nSwipe left or press ← to merge the two 4s into an 8.\n\nRestart\n\nChallenge complete!\n\nPlay again\n4\n4\n8\n\nCreated by Gabriele Cirulli.",
+      "replay_tiles": [
+        "4",
+        "4"
+      ],
+      "local_http_errors": [],
+      "page_errors": []
+    },
+    {
+      "device": "手机",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "真实触摸事件向左滑动",
+      "home": "CORAL COVE\n\nCoral Cove Challenge\n2048\n0 0\n\nJoin the numbers and get to the 2048 tile!\n\nNew Game\n2\n2\n\nCreated by Gabriele Cirulli.",
+      "opening_tiles": [
+        "4",
+        "4"
+      ],
+      "opening_positions_column_row": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "winning_tiles": [
+        "8"
+      ],
+      "winning_text": "CORAL COVE\n\nBack to Classic\n2048\n8\n+8\n\nSwipe left or press ← to merge the two 4s into an 8.\n\nRestart\n\nChallenge complete!\n\nPlay again\n4\n4\n8\n\nCreated by Gabriele Cirulli.",
+      "replay_tiles": [
+        "4",
+        "4"
+      ],
+      "local_http_errors": [],
+      "page_errors": []
+    }
+  ]
+}

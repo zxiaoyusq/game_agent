@@ -73,7 +73,7 @@ try {
   await page.getByRole('heading', { name: '需要你补充后继续', exact: true }).waitFor()
   assert.equal(starts, 1); assert.equal(creation.model_provider, 'api-key')
   assert.equal(creation.start_immediately, true)
-  assert.equal(creation.model_id, 'gpt-6.1-sol'); assert(creation.request_id)
+  assert.equal(creation.model_id, 'gpt-6.2-sol'); assert(creation.request_id)
   assert(creation.production_plan.stages.art.skill_paths.includes('azure-image2-generation/SKILL.md'))
   assert.equal(await page.locator('.stage-chat,.review-panel').count(), 0)
   await page.reload(); await page.locator('.production-entry').click()

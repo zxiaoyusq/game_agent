@@ -86,6 +86,9 @@ IMAGE_AVAILABLE_MODELS = tuple(
 )
 
 
+# 新项目与未指定型号的模型查询共用此默认值。
+DEFAULT_WORKFLOW_MODEL = "gpt-6.2-sol"
+
 # 前端可选模型白名单。
 # 前端调用 LLM 时必须显式传入其中之一的 id；后端校验通过才会构造 chat model。
 # 字段含义：
@@ -122,6 +125,13 @@ LLM_AVAILABLE_MODELS: list[dict] = [
         "provider_max_output_tokens": 128_000,
         "label": "Claude Opus 5.5",
         "tags": ["推理", "代码"],
+    },
+    {
+        "id": "claude-sonnet-5-5-kiro",
+        "provider": "anthropic",
+        "provider_max_output_tokens": 32_000,
+        "label": "Claude Sonnet 5.5 · Kiro",
+        "tags": ["工具调用", "代码"],
     },
     {
         "id": "deepseek-v4-pro",

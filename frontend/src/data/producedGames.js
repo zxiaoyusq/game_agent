@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { request } from '../api/http.js'
+import { getWorkflowLibrary } from './workflowLibrary.js'
 
 // 首页数量与游戏列表共用真实目录，重新进入时刷新，不保存虚构的示例游戏。
 export const producedGames = reactive({ items: [], loaded: false, loading: false, error: '' })
@@ -34,7 +35,10 @@ export async function refreshGamesAfterDeletion(deletedIds) {
 }
 
 export async function deleteProducedGame(identifier) {
+  const library = getWorkflowLibrary()
   const result = await request(`/produced-games/${encodeURIComponent(identifier)}`, { method: 'DELETE' })
+  // 删除产出可连带清理项目，按服务端返回的项目标识同步更新工作台。
+  if (result.deleted_project_ids?.length) library?.removeProjects(result.deleted_project_ids)
   await refreshGamesAfterDeletion(result.deleted_ids)
   return result
 }
