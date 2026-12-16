@@ -1,0 +1,243 @@
+/* =================== Arsenal v2: rarezas, equipo de un vistazo, pedestal y sello =================== */
+/* Colores de rareza: común · rara · épica · legendaria */
+.r0 { --rc: #9fb2cc; --rc2: #5d6b82; }
+.r1 { --rc: #5dff8a; --rc2: #1f9b4a; }
+.r2 { --rc: #c07bff; --rc2: #7a2fd6; }
+.r3 { --rc: #ffc93c; --rc2: #ff7a1a; }
+.k-dmg { --kc: #ff5a5f; }
+.k-rate { --kc: #ffc93c; }
+.k-range { --kc: #4fb8ff; }
+
+/* Pestañas = tus 4 armas: número, hueco, nombre del arma y su miniatura */
+.a3-tabs { gap: 8px; padding: 6px; min-width: 0; }
+.a3-tab { position: relative; gap: 10px; padding: 7px 10px 7px 12px; min-width: 0; text-align: left; overflow: hidden;
+  border: 1px solid transparent; background: rgba(255, 255, 255, 0.04); }
+.a3-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rc); opacity: 0.8; }
+.a3-tab .a3-tn { font: italic 900 30px/1 var(--display); opacity: 0.55; }
+.a3-tt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.a3-tab .a3-tt em { display: flex; align-items: center; gap: 4px; font: 800 10px/1 var(--display); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.a3-tab .a3-tt em svg { width: 11px; height: 11px; fill: currentColor; }
+.a3-tt strong { font: italic 800 17px/1 var(--display); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.a3-ti { width: 64px; height: 36px; flex: none; position: relative; display: block; }
+.a3-ti img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.a3-tab.active { background: linear-gradient(180deg, #ffd75e, #ffb627); }
+.a3-tab.active .a3-tn { opacity: 0.9; }
+#arsenal .a3-tab.active .a3-tt em, #arsenal .a3-tab.active .a3-tt strong { color: var(--acc-ink); }
+.a3-tab.pop { animation: a3TabPop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes a3TabPop { 0% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* Panel del arma: pedestal y brillo del color de la rareza */
+.a3-panel { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--rc, #9fb2cc) 55%, transparent);
+  background: radial-gradient(80% 60% at 50% 62%, color-mix(in srgb, var(--rc, #9fb2cc) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 80px color-mix(in srgb, var(--rc, #9fb2cc) 14%, transparent), 0 0 0 1px rgba(0, 0, 0, 0.3); transition: border-color 0.3s, background 0.3s; }
+.a3-panel .a3-floor { background: radial-gradient(closest-side, color-mix(in srgb, var(--rc, #9fb2cc) 70%, transparent), transparent); }
+.a3-rays { position: absolute; inset: -20% 10% 20%; pointer-events: none; opacity: 0.35; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg at 50% 70%, transparent 0 20deg, color-mix(in srgb, var(--rc, #9fb2cc) 50%, transparent) 26deg, transparent 32deg,
+    transparent 80deg, color-mix(in srgb, var(--rc, #9fb2cc) 40%, transparent) 86deg, transparent 92deg, transparent 150deg,
+    color-mix(in srgb, var(--rc, #9fb2cc) 45%, transparent) 156deg, transparent 162deg, transparent 220deg, color-mix(in srgb, var(--rc, #9fb2cc) 40%, transparent) 226deg,
+    transparent 232deg, transparent 290deg, color-mix(in srgb, var(--rc, #9fb2cc) 45%, transparent) 296deg, transparent 302deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: a3Rays 18s linear infinite; }
+.a3-panel.r0 .a3-rays { opacity: 0.12; }
+.a3-panel.r3 .a3-rays { opacity: 0.55; }
+@keyframes a3Rays { to { transform: rotate(360deg); } }
+.a3-rtag, .a3-etag { margin-left: 8px; padding: 3px 7px; border-radius: 6px; font: 800 10px/1 var(--display); font-style: normal; letter-spacing: 0.12em; }
+.a3-rtag { background: var(--rc); color: #10131b; }
+.a3-etag { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.a3-panel .a3-name h3 { color: #fff; text-shadow: 0 0 24px color-mix(in srgb, var(--rc, #9fb2cc) 45%, transparent), 0 4px 18px rgba(0, 0, 0, 0.6); }
+.a3-stat .a3-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--kc) 70%, #000), var(--kc)); box-shadow: 0 0 12px color-mix(in srgb, var(--kc) 60%, transparent); }
+.a3-stat span { display: flex; align-items: center; gap: 6px; }
+.a3-stat span::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--kc); }
+/* Sello "¡EQUIPADA!" */
+.a3-stamp { position: absolute; left: 50%; top: 46%; z-index: 3; pointer-events: none; opacity: 0; padding: 6px 16px; border: 4px solid #5dff8a; border-radius: 10px;
+  color: #5dff8a; font: italic 900 34px/1 var(--display); letter-spacing: 0.04em; white-space: nowrap; transform: translate(-50%, -50%) rotate(-10deg) scale(2.2);
+  text-shadow: 0 0 18px rgba(93, 255, 138, 0.6); box-shadow: 0 0 22px rgba(93, 255, 138, 0.35), inset 0 0 14px rgba(93, 255, 138, 0.25); background: rgba(8, 20, 12, 0.55); }
+.a3-stamp.on { animation: a3Stamp 1.15s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes a3Stamp {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(2.2); }
+  18% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(0.92); }
+  26% { transform: translate(-50%, -50%) rotate(-10deg) scale(1.05); }
+  75% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(1.08); } }
+
+/* Columna derecha: leyenda de las barras y cartas */
+.a3-right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; min-width: 0; }
+.a3-legend { display: flex; justify-content: flex-end; gap: 14px; padding: 0 6px; font: 700 11px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.a3-legend span { display: flex; align-items: center; gap: 6px; }
+.a3-legend i { width: 14px; height: 5px; border-radius: 3px; background: var(--kc); }
+.a3-mini i { background: linear-gradient(90deg, var(--kc) calc(var(--v) * 100%), rgba(255, 255, 255, 0.1) 0); }
+
+/* Cartas con rareza */
+.a3-card { overflow: visible; border-color: color-mix(in srgb, var(--rc) 35%, rgba(255, 255, 255, 0.14));
+  background: radial-gradient(90% 70% at 50% 38%, color-mix(in srgb, var(--rc) 18%, transparent), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)); }
+.a3-card::before { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--rc); opacity: 0.85; }
+.a3-card:hover { border-color: var(--rc); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--rc) 35%, transparent); }
+.a3-card .a3-art img { transition: transform 0.25s var(--ease); }
+.a3-card:hover .a3-art img { transform: scale(1.08) rotate(-3deg); }
+.a3-rar { position: absolute; left: 12px; top: 10px; font: 800 9px/1 var(--display); letter-spacing: 0.16em; color: var(--rc); opacity: 0.9; z-index: 1; }
+.a3-card.r3 .a3-rar { text-shadow: 0 0 8px rgba(255, 201, 60, 0.7); }
+.a3-card.r3::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 230, 150, 0.22) 48%, transparent 60%); background-size: 260% 100%; animation: a3Shine 3.4s ease-in-out infinite; }
+@keyframes a3Shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+.a3-card .a3-lock { left: auto; right: 8px; top: 6px; display: flex; align-items: center; gap: 4px; font: 800 12px/1.3 var(--display); }
+.a3-lock .coin { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2a8, #ffc93c 55%, #c98a0c); box-shadow: 0 0 0 1px #8a5a00; }
+.a3-card.locked .a3-art img { filter: grayscale(0.9) brightness(0.45) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+.a3-padlock { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); padding: 7px; border-radius: 50%;
+  background: rgba(8, 11, 20, 0.85); border: 1px solid rgba(255, 255, 255, 0.25); }
+.a3-padlock svg { display: block; width: 100%; height: 100%; fill: #fff; opacity: 0.9; }
+.a3-card.locked:hover .a3-padlock { animation: a3Wiggle 0.4s; }
+@keyframes a3Wiggle { 25% { transform: translate(-50%, -50%) rotate(-12deg); } 75% { transform: translate(-50%, -50%) rotate(12deg); } }
+.a3-card.on { border-color: var(--acc); }
+
+@media (max-width: 980px) {
+  .a3-tab .a3-tt em { display: none; }
+  .a3-tt strong { font-size: 14px; max-width: 90px; }
+  .a3-ti { width: 44px; height: 26px; }
+}
+@media (max-width: 640px) {
+  .a3-tt, .a3-tab .a3-tn { display: none; }
+  .a3-ti { width: 46px; height: 30px; }
+  .a3-legend { justify-content: center; gap: 10px; font-size: 9px; }
+  .a3-stamp { font-size: 24px; }
+}
+
+/* Cabecera: el título no se corta y la X deja sitio al contador de monedas (que sirve para comprar) */
+.a3-head { grid-template-columns: auto minmax(0, 1fr) auto; padding-right: 120px; }
+.a3-head h2 { white-space: nowrap; }
+.a3-tabs { justify-self: center; max-width: 100%; }
+@media (max-width: 980px) { .a3-head { padding-right: 100px; } }
+
+/* En una arena: LA PARTIDA SIGUE (se ve el juego detrás y un aviso rojo latiendo arriba) */
+.a3.live { background: radial-gradient(90% 70% at 30% 35%, rgba(31, 42, 68, 0.86) 0%, rgba(13, 18, 28, 0.84) 62%, rgba(7, 10, 16, 0.9) 100%); backdrop-filter: blur(3px); }
+.a3.live { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.a3-live { justify-self: center; display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 999px;
+  background: rgba(255, 60, 70, 0.16); border: 1px solid rgba(255, 90, 95, 0.6); box-shadow: 0 0 22px rgba(255, 60, 70, 0.25);
+  font: 800 13px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+.a3-live i { width: 10px; height: 10px; border-radius: 50%; background: #ff3c46; box-shadow: 0 0 0 0 rgba(255, 60, 70, 0.7); animation: a3Live 1.2s infinite; }
+.a3-live b { color: #ff6b70; }
+.a3-live span { font-weight: 600; letter-spacing: 0.06em; text-transform: none; color: rgba(255, 255, 255, 0.75); font-size: 13px; }
+@keyframes a3Live { 70% { box-shadow: 0 0 0 9px rgba(255, 60, 70, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 60, 70, 0); } }
+body.hurt-ars .a3.live { animation: a3Hurt 0.35s; }
+@keyframes a3Hurt { 0% { box-shadow: inset 0 0 0 6px rgba(255, 50, 60, 0.8); } 100% { box-shadow: inset 0 0 0 0 rgba(255, 50, 60, 0); } }
+@media (max-width: 640px) { .a3-live span { display: none; } }
+
+/* =================== Rondas: tiempo, clasificación (TAB) y cartel del ganador =================== */
+#round-timer { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 5px 16px; border-radius: 10px; opacity: 0; transition: opacity 0.2s;
+  background: rgba(10, 14, 24, 0.66); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; pointer-events: none;
+  font: italic 800 26px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.04em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
+#round-timer.show { opacity: 1; }
+#round-timer.hurry { color: #ff5a5f; border-color: rgba(255, 90, 95, 0.7); animation: rtHurry 1s infinite; }
+@keyframes rtHurry { 50% { transform: translateX(-50%) scale(1.08); } }
+#round-board { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.96); width: min(460px, 92vw); max-height: 80vh; overflow: hidden;
+  padding: 14px 16px; border-radius: 16px; background: rgba(8, 11, 20, 0.88); border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.12s, transform 0.12s; z-index: 6; }
+#round-board.on { opacity: 1; transform: translate(-50%, -50%); }
+.rb-head, .rb-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px 64px; align-items: center; gap: 6px; }
+.rb-head { grid-template-columns: minmax(0, 1fr) 64px 64px; padding: 0 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 6px;
+  font: 800 12px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; }
+.rb-head b { font: italic 800 22px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.02em; color: #ffc93c; text-transform: none; }
+.rb-head span, .rb-row span { text-align: center; }
+.rb-row { padding: 5px 4px; border-radius: 8px; font: 700 16px/1.1 "Barlow Condensed", sans-serif; color: #fff; }
+.rb-row:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
+.rb-row em { font-style: normal; color: rgba(255, 255, 255, 0.5); text-align: center; }
+.rb-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-row span:first-of-type { color: #ffe14d; font-weight: 800; }
+.rb-row.first em { color: #ffc93c; }
+.rb-row.first em::before { content: "👑"; }
+.rb-row.first em { font-size: 0; } .rb-row.first em::before { font-size: 15px; }
+.rb-row.me { background: rgba(93, 255, 138, 0.16); box-shadow: inset 3px 0 0 #5dff8a; }
+.rb-row.me b { color: #5dff8a; }
+#round-end { position: fixed; inset: 0; z-index: 25; display: none; place-items: center; background: radial-gradient(closest-side, rgba(7, 10, 18, 0.55), rgba(7, 10, 18, 0.85)); overflow-y: auto; padding: 16px 0; }
+#round-end.on { display: grid; animation: reIn 0.4s ease-out both; }
+@keyframes reIn { from { opacity: 0; } }
+.re-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(480px, 92vw); text-align: center; }
+.re-kicker { font: 800 15px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.3em; color: rgba(255, 255, 255, 0.7); }
+.re-label { font: 800 18px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.22em; color: #ffc93c; margin-top: 6px; }
+.re-card h2 { margin: 0; font: italic 900 clamp(46px, 8vw, 84px)/0.95 "Barlow Condensed", sans-serif; color: #fff; text-shadow: 0 0 30px rgba(255, 201, 60, 0.55), 0 6px 0 rgba(0, 0, 0, 0.35);
+  animation: reName 0.7s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.re-card h2.me { color: #5dff8a; text-shadow: 0 0 30px rgba(93, 255, 138, 0.6), 0 6px 0 rgba(0, 0, 0, 0.35); }
+@keyframes reName { from { opacity: 0; transform: scale(2.2) rotate(-6deg); } }
+.re-score { font: 700 16px/1 "Barlow Condensed", sans-serif; color: rgba(255, 255, 255, 0.75); letter-spacing: 0.1em; }
+.re-table { width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(8, 11, 20, 0.8); border: 1px solid rgba(255, 255, 255, 0.14); max-height: 46vh; overflow: hidden; }
+
+/* Botones del fin de ronda: mismo tamaño y peso (el del anuncio lleva icono de vídeo, el otro no es "pequeño") */
+.re-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 14px; }
+.re-btns.one { grid-template-columns: 1fr; }
+.re-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 14px; border-radius: 14px; cursor: pointer;
+  font: italic 900 20px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.03em; color: #2a1a00; border: 0;
+  background: linear-gradient(180deg, #ffd75e, #ffb627); box-shadow: 0 5px 0 #b9790c; transition: transform 0.08s; }
+.re-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b9790c; }
+.re-x2 { background: linear-gradient(180deg, #7dffa6, #2fd46a); box-shadow: 0 5px 0 #168c41; color: #06240f; }
+.re-x2.done, .re-x2:disabled { opacity: 0.85; cursor: default; }
+.re-note { margin-top: 6px; font: 600 13px/1.2 system-ui, sans-serif; color: rgba(255, 255, 255, 0.65); }
+.re-table { max-height: none; }
+.re-banner { margin-top: 20px; }
+
+/* Probar arma con anuncio (▶) y marca de arma de prueba */
+.a3-try { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px;
+  background: linear-gradient(180deg, #7dffa6, #2fd46a); color: #06240f; font: 800 12px/1 var(--display); letter-spacing: 0.06em; white-space: nowrap; box-shadow: 0 3px 0 #168c41; }
+.a3-try:hover { filter: brightness(1.08); }
+.a3-trial { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 2; padding: 3px 8px; border-radius: 6px; background: #2fd46a; color: #06240f; font: 800 10px/1 var(--display); letter-spacing: 0.08em; white-space: nowrap; }
+
+/* Que nada se tape arriba: las bajas debajo de las monedas y los puntos debajo del tiempo de ronda */
+#killfeed { top: 58px; }
+body:not(.in-lab) #score { top: 58px; }
+body.touch #killfeed { top: 62px; }
+@media (orientation: portrait) {
+  body.touch:not(.in-lab) #score { top: calc(112px + env(safe-area-inset-top)); }
+  body.touch #killfeed { top: calc(150px + env(safe-area-inset-top)); }
+}
+
+/* Hueco del banner en el pie del Arsenal (abajo a la izquierda) */
+.a3-foot { justify-content: flex-end; }
+.a3-banner-slot { margin-right: auto; min-width: 0; }
+
+/* Comprar: botón claro en cada arma bloqueada (arriba a la derecha) y una línea que explica cómo */
+.a3-right { grid-template-rows: auto auto minmax(0, 1fr); }
+.a3-how { padding: 0 6px; font: 600 12px/1.3 system-ui, sans-serif; color: rgba(255, 255, 255, 0.7); }
+.a3-buy { position: absolute; right: 8px; top: 6px; z-index: 2; display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; cursor: pointer;
+  background: linear-gradient(180deg, #ffd75e, #ffb627); color: #2a1a00; font: 800 12px/1 var(--display); letter-spacing: 0.06em; white-space: nowrap; box-shadow: 0 3px 0 #b9790c; }
+.a3-buy:hover { filter: brightness(1.08); }
+.a3-buy .coin { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2a8, #ffc93c 55%, #c98a0c); box-shadow: 0 0 0 1px #8a5a00; }
+.a3-card .a3-lock { left: 12px; right: auto; top: 24px; font-size: 10px; letter-spacing: 0.08em; color: #5dff8a; background: none; padding: 0; }
+.a3-card.locked .a3-art img { filter: grayscale(0.6) brightness(0.6) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+@media (max-height: 520px) and (orientation: landscape) { .a3-how { display: none; } }
+
+/* Pestañas más grandes: el nombre del arma entero (hasta 2 líneas) en vez de "THUM…" */
+.a3-tab { padding: 8px 12px 8px 14px; min-height: 58px; }
+.a3-tt strong { max-width: 200px; white-space: normal; line-height: 1.02; font-size: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.a3-ti { width: 70px; height: 40px; }
+@media (max-width: 1280px) { .a3-tt strong { font-size: 16px; max-width: 150px; } .a3-ti { width: 54px; height: 34px; } }
+
+/* Fin de partida: cabe entero sin scroll; tres botones iguales (×2, Siguiente partida, Menú principal) */
+#round-end { overflow: hidden; padding: 10px 0; }
+.re-card { gap: 3px; max-height: calc(100vh - 20px); }
+.re-card h2 { font-size: clamp(34px, 7vh, 72px); }
+.re-kicker { font-size: 13px; }
+.re-label { font-size: 15px; margin-top: 2px; }
+.re-table { margin-top: 6px; padding: 8px 12px; }
+.re-table .rb-row { padding: 3px 4px; font-size: 15px; }
+.re-table .rb-head { padding-bottom: 5px; margin-bottom: 4px; }
+.re-btns { grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.re-btns.two { grid-template-columns: 1fr 1fr; }
+.re-btn { min-height: 48px; font-size: 18px; padding: 8px 10px; }
+.re-menu { background: linear-gradient(180deg, #4a5578, #2f3753); color: #fff; box-shadow: 0 5px 0 #1a2033; }
+.re-card { width: min(560px, 94vw); }
+@media (max-height: 520px) { .re-label, .re-score { display: none; } .re-card h2 { font-size: 30px; } .re-table .rb-row { font-size: 13px; padding: 2px 4px; } .re-btn { min-height: 40px; font-size: 15px; } }
+
+/* Menú de PAUSA (distinto del principal) */
+#pause-menu { position: fixed; inset: 0; z-index: 24; display: none; place-items: center; background: rgba(7, 10, 18, 0.62); backdrop-filter: blur(4px); }
+#pause-menu.on { display: grid; }
+.pm-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(340px, 86vw); padding: 22px 22px 16px; border-radius: 20px; text-align: center;
+  background: rgba(14, 19, 32, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: pmIn 0.25s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes pmIn { from { opacity: 0; transform: scale(0.92); } }
+.pm-card h2 { margin: 0 0 6px; font: italic 900 42px/1 "Barlow Condensed", sans-serif; color: #fff; letter-spacing: 0.04em; padding-right: 0.2em; }
+.pm-btn { min-height: 52px; border: 0; border-radius: 14px; cursor: pointer; font: italic 900 22px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.04em;
+  color: #fff; background: linear-gradient(180deg, #4a5578, #2f3753); box-shadow: 0 5px 0 #1a2033; transition: transform 0.08s; }
+.pm-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1a2033; }
+.pm-main { color: #2a1a00; background: linear-gradient(180deg, #ffd75e, #ffb627); box-shadow: 0 5px 0 #b9790c; }
+.pm-card small { margin-top: 2px; font: 600 12px/1 system-ui, sans-serif; color: rgba(255, 255, 255, 0.55); }
+.pm-card kbd { padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.15); font: 800 11px/1.4 Consolas, monospace; }
+.pm-btn, .re-btn { text-transform: uppercase; }

@@ -1,0 +1,1 @@
+const init=async()=>false,language=()=>null,available=()=>false;export{init as n,language as r,available as t};

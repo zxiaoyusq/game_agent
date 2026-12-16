@@ -53,6 +53,201 @@ class FeatureIterationTests(unittest.TestCase):
             s = self.submit(s, "approve_iteration_plan", {"plan_sha256": wb.iteration_plan_digest(s)})
         return s
 
+    def observed(self, state, signals, facts=()):
+        return {"project_id": state["project_id"], "revision": state["revision"],
+                "signals": {key: "observed in build A" for key in signals},
+                "facts": {key: {"verified": True, "evidence": "checked in build A"} for key in facts}}
+
+    def test_playtest_rules_require_all_evidence_and_resolve_real_modules(self):
+        catalog = self.state["feature_catalog"]
+        by_id = {item["id"]: item for item in catalog["features"]}
+        for rule in catalog["playtest_rules"]:
+            with self.subTest(signal=rule["signal"]):
+                types = by_id[rule["feature"]]["game_types"]
+                game_type = "puzzle" if "all" in types or "puzzle" in types else types[0]
+                state = self.submit(self.state, "save_iteration",
+                                    self.selection(game_type=game_type, selected=[], parameters={}))
+                obs = self.observed(state, [rule["signal"]], rule["needs"])
+                before = copy.deepcopy(state)
+                result = wb.diagnose_playtest(state, obs)
+                self.assertEqual(before, state)
+                self.assertEqual([r["id"] for r in result["recommendations"]], [rule["feature"]])
+                self.assertTrue(result["routes"])
+                self.assertTrue(all((SCRIPT.parents[3] / path).is_file() for path in result["routes"]))
+                for missing in rule["needs"]:
+                    partial = copy.deepcopy(obs)
+                    del partial["facts"][missing]
+                    blocked = wb.diagnose_playtest(state, partial)
+                    self.assertFalse(blocked["recommendations"])
+                    self.assertIn(catalog["playtest_facts"][missing], blocked["missing"])
+
+    def test_playtest_defers_ads_and_rejects_unverified_conditions(self):
+        state = self.submit(self.state, "save_iteration", self.selection())
+        obs = self.observed(state, ["empty_stock", "idle"], ["ads", "usable", "free_run"])
+        result = wb.diagnose_playtest(state, obs)
+        self.assertEqual(result["signal"], "idle")
+        self.assertEqual(result["deferred"], ["empty_stock"])
+        self.assertFalse(result["recommendations"])
+        del obs["signals"]["idle"]
+        for unconfirmed in ["not allowed", {"verified": False, "evidence": "disallowed"},
+                            {"verified": "true", "evidence": "unclear"}, {"verified": True, "evidence": " "}]:
+            obs["facts"]["ads"] = unconfirmed
+            self.assertFalse(wb.diagnose_playtest(state, obs)["recommendations"])
+        obs["signals"] = {}
+        self.assertFalse(wb.diagnose_playtest(state, obs)["recommendations"])
+
+    def test_one_catalog_routes_each_activity_and_guards_explicit_features(self):
+        catalog = self.state["feature_catalog"]
+        automatic = {rule["feature"] for rule in catalog["playtest_rules"]}
+        self.assertTrue({"analytics", "interstitial-policy", "banner-refresh", "release-cycle"}
+                        <= set(catalog["explicit_only"]))
+        self.assertTrue(automatic.isdisjoint(catalog["explicit_only"]))
+        self.assertEqual(automatic | set(catalog["explicit_only"]), {f["id"] for f in catalog["features"]})
+        for item in catalog["features"]:
+            if item["group"] == "回访与运营":
+                self.assertIn(item["id"], automatic)
+                self.assertEqual(item["routes"][:2], ["ops", "activity"])
+        routes = wb.feature_routes(catalog, ["weekly-race", "daily-gift", "daily-challenge"])
+        self.assertEqual(routes[0], catalog["routes"]["ops"])
+        self.assertIn(catalog["routes"]["leaderboard"], routes)
+        self.assertEqual(len(routes), len(set(routes)))
+        damaged = copy.deepcopy(catalog)
+        damaged["playtest_rules"][0]["feature"] = "analytics"
+        with self.assertRaises(ValueError):
+            wb.validate_feature_catalog(damaged)
+
+    def test_activity_keeps_core_problem_first_and_missing_preconditions_block_ads(self):
+        state = self.submit(self.state, "save_iteration", self.selection(selected=[], parameters={}))
+        facts = ["free_run", "event", "clock", "reward", "usable", "ads"]
+        obs = self.observed(state, ["empty_stock", "competition_gap", "lost_after_result"], facts)
+        result = wb.diagnose_playtest(state, obs)
+        self.assertEqual(result["signal"], "lost_after_result")
+        self.assertEqual(result["deferred"], ["competition_gap", "empty_stock"])
+        self.assertFalse(result["recommendations"])
+        del obs["signals"]["lost_after_result"]
+        self.assertTrue(wb.diagnose_playtest(state, obs)["missing"])
+        obs["facts"]["rank"] = {"verified": True, "evidence": "offline weekly score from real result"}
+        result = wb.diagnose_playtest(state, obs)
+        self.assertEqual([r["id"] for r in result["recommendations"]], ["weekly-race"])
+        self.assertIn(state["feature_catalog"]["routes"]["leaderboard"], result["routes"])
+
+    def test_existing_or_selected_activity_uses_one_plan_and_deferred_review(self):
+        state = self.submit(self.state, "save_iteration", self.selection())
+        obs = self.observed(state, ["continuity_gap"], ["free_run", "reward", "clock"])
+        result = wb.diagnose_playtest(state, obs)
+        self.assertFalse(result["recommendations"])
+        self.assertEqual(result["review"][0]["overlap"], ["每日礼物"])
+        self.assertIn(state["feature_catalog"]["routes"]["activity"], result["routes"])
+        direct = wb.diagnose_playtest(state, self.observed(state, []))
+        self.assertFalse(direct["recommendations"])
+        self.assertEqual(direct["routes"], wb.feature_routes(state["feature_catalog"], state["iteration"]["selected"]))
+        obs = self.observed(state, ["milestone_gap"], ["free_run", "event", "reward"])
+        obs["existing"] = {"level-chest": "existing in-game chest follows the same event"}
+        duplicate = wb.diagnose_playtest(state, obs)
+        self.assertTrue(duplicate["review"][0]["overlap"])
+        self.assertFalse(duplicate["recommendations"])
+        obs["existing"]["not-real"] = "invalid id"
+        with self.assertRaises(ValueError):
+            wb.diagnose_playtest(state, obs)
+
+    def test_review_is_display_only_and_discarded_when_selection_changes(self):
+        path = self.root / "reskin-state.json"
+        state = self.submit(self.state, "save_iteration", self.selection(mode="combined", selected=[], parameters={}))
+        wb.save_state(path, state)
+        obs = self.observed(state, ["milestone_gap", "empty_stock"], ["free_run", "event", "reward"])
+        digest = wb.iteration_plan_digest(state)
+        wb.save_playtest_recommendation(state, wb.diagnose_playtest(state, obs), path)
+        self.assertEqual(wb.iteration_plan_digest(state), digest)
+        self.assertEqual(len(state["iteration"]["playtest_review"]), 2)
+        self.assertFalse(state["iteration"]["selected"])
+        self.assertIsNone(state["iteration"]["approval"])
+        draft = self.submit(state, "save_iteration", self.selection(mode="combined", selected=["achievements"], parameters={}))
+        self.assertNotIn("playtest_review", draft["iteration"])
+        self.assertFalse(draft["iteration"]["recommendations"])
+        self.assertEqual(draft["iteration"]["selected"], ["achievements"])
+
+    def test_playtest_skips_incompatible_scope_type_and_snapshot(self):
+        state = self.submit(self.state, "save_iteration", self.selection(game_type="board"))
+        obs = self.observed(state, ["repeat_power"], ["ads", "usable", "free_run", "tried", "ability"])
+        self.assertTrue(wb.diagnose_playtest(state, obs)["missing"])
+        for change in ({"revision": 0}, {"project_id": "other"}, {"signals": {"typo": "observed"}}):
+            with self.assertRaises(ValueError):
+                wb.diagnose_playtest(state, {**obs, **change})
+        for mode, paused in [("art_only", False), ("", False), ("combined", True)]:
+            invalid = copy.deepcopy(state)
+            invalid["iteration"]["mode"] = mode
+            invalid["paused"] = paused
+            with self.assertRaises(ValueError):
+                wb.diagnose_playtest(invalid, obs)
+        old = state["feature_catalog"]
+        for key in ("playtest_rules", "playtest_facts", "playtest_overlap", "explicit_only"):
+            old.pop(key)
+        old["features"] = [f for f in old["features"] if f["id"] != "next-action"]
+        wb.validate_feature_catalog(old)
+        result = wb.diagnose_playtest(state, self.observed(state, ["lost_after_result"], ["next"]))
+        self.assertTrue(result["missing"])
+        self.assertFalse(result["recommendations"])
+
+    def test_playtest_save_preserves_manual_selection_and_rejects_stale_state(self):
+        path = self.root / "reskin-state.json"
+        state = self.submit(self.state, "save_iteration", self.selection())
+        i = state["iteration"]
+        manual = {"id": "daily-gift", "reason": "manual suggestion"}
+        i["recommendations"] = [manual]
+        wb.save_state(path, state)
+        result = wb.diagnose_playtest(state, self.observed(state, ["lost_after_result"], ["next"]))
+        stale = copy.deepcopy(state)
+        wb.save_playtest_recommendation(state, result, path)
+        updated = wb.read_json(path)
+        self.assertEqual(updated["iteration"]["selected"], stale["iteration"]["selected"])
+        self.assertEqual(updated["iteration"]["recommendations"], [manual, *result["recommendations"]])
+        self.assertEqual(updated["revision"], stale["revision"] + 1)
+        self.assertIn("observed in build A", (self.root / "index.html").read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            wb.save_playtest_recommendation(stale, result, path)
+        self.assertEqual(wb.read_json(path), updated)
+        for stage in ("plan", "approved", "implementation", "qa", "delivery"):
+            i["stage"] = stage
+            with self.assertRaises(ValueError):
+                wb.save_playtest_recommendation(state, result, path)
+
+    def test_playtest_old_draft_without_recommendations_and_manual_duplicate(self):
+        path = self.root / "reskin-state.json"
+        state = self.submit(self.state, "save_iteration", self.selection())
+        del state["iteration"]["recommendations"]
+        wb.save_state(path, state)
+        result = wb.diagnose_playtest(state, self.observed(state, ["startup"]))
+        wb.save_playtest_recommendation(state, result, path)
+        state["iteration"].pop("playtest_review", None)
+        state["iteration"]["recommendations"] = [{"id": "runtime-budget", "reason": "manual"}]
+        wb.save_state(path, state)
+        before = copy.deepcopy(state)
+        wb.save_playtest_recommendation(state, result, path)
+        self.assertEqual(state, before)
+
+    def test_reordered_goals_or_reapproval_do_not_erase_qa(self):
+        values = self.selection(goals=["retention", "engagement"])
+        s = self.submit(self.state, "save_iteration", values)
+        s["iteration"]["plan"] = [self.step(fid) for fid in values["selected"]]
+        approved = {"plan_sha256": wb.iteration_plan_digest(s)}
+        s = self.submit(s, "approve_iteration_plan", approved)
+        s["iteration"]["stage"] = "qa"
+        s["iteration"]["progress"] = [{"feature_id": "daily-gift", "implementation": "PASS",
+                                        "implementation_evidence": ["implementation receipt"]}]
+        values["selected"].reverse()
+        values["goals"].reverse()
+        self.assertEqual(self.submit(s, "save_iteration", values), s)
+        self.assertEqual(self.submit(s, "approve_iteration_plan", approved), s)
+
+    def test_refresh_keeps_manual_recommendations_and_blocks_unknown_ids(self):
+        s = self.old_locale_state()
+        manual = {"id": "daily-gift", "reason": "confirmed project request"}
+        s["iteration"]["recommendations"] = [manual, {"id": "win-streak", "source": "playtest"}]
+        self.assertEqual(wb.refresh_feature_catalog(s)["iteration"]["recommendations"], [manual])
+        manual["id"] = "retired-id"
+        with self.assertRaises(ValueError):
+            wb.refresh_feature_catalog(s)
+
     def test_catalog_has_real_specialist_routes_and_no_implicit_selection(self):
         self.assertFalse(self.state["iteration"]["selected"])
         catalog = self.state["feature_catalog"]
@@ -75,6 +270,36 @@ class FeatureIterationTests(unittest.TestCase):
                     self.assertTrue((wb.MODULE.parents[1] / path).is_file(), path)
         self.assertTrue(any(p.endswith("ad-fallback-and-reward-lifecycle.md")
                             for p in wb.feature_routes(catalog, ["host-adapter"])))
+
+    def test_approved_weekly_race_gets_new_guides_without_changing_approved_plan(self):
+        old = copy.deepcopy(self.state)
+        catalog = old["feature_catalog"]
+        catalog["version"] = "1.2.1"
+        for key in ("playtest_rules", "playtest_facts", "playtest_overlap", "explicit_only"):
+            catalog.pop(key)
+        catalog["sha256"] = "0" * 64
+        for route in ("activity", "leaderboard"):
+            del catalog["routes"][route]
+        for feature in catalog["features"]:
+            feature["routes"] = [route for route in feature["routes"]
+                                 if route not in ("activity", "leaderboard") and not (feature["id"] == "weekly-race" and route == "ops")]
+        params = {"weekly-race": {"score": "best score from a settled run"}}
+        old = self.submit(old, "save_iteration", self.selection(
+            game_type="runner", goals=["retention"], selected=["weekly-race"], parameters=params))
+        old["iteration"]["plan"] = [self.step("weekly-race")]
+        old = self.submit(old, "approve_iteration_plan", {"plan_sha256": wb.iteration_plan_digest(old)})
+        prior = copy.deepcopy(old)
+
+        html = wb.render(old, self.root)
+        payload = json.loads(re.search(
+            r'<script type="application/json" id="project-data">(.*?)</script>', html, re.S).group(1))
+        routes = payload["feature_route_context"]["supplemental_routes"]
+        self.assertEqual({Path(path).name for path in routes},
+                         {"aha-feature-planning.md", "aha-activity-reference-and-delivery.md", "aha-leaderboard-design-and-qa.md"})
+        self.assertEqual(payload["state"]["iteration"], prior["iteration"])
+        self.assertEqual(payload["state"]["feature_catalog"], prior["feature_catalog"])
+        self.assertEqual(payload["iteration_plan_sha256"], wb.iteration_plan_digest(prior))
+        self.assertEqual(old, prior)
 
     def test_simulation_wait_and_trial_are_opt_in_with_operational_routes(self):
         self.assertFalse(self.state["iteration"]["selected"])

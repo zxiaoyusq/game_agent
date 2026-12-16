@@ -44,7 +44,7 @@ class ProductionLibraryTests(unittest.TestCase):
         self.assertEqual(library.get_catalog()["documents"], [])
 
     def test_snapshot_preserves_exact_bytes_and_is_detached(self):
-        target = knowledge._category_dir("genre", "docs") / "general.md"
+        target = knowledge.category_directory("genre", "docs") / "general.md"
         original = "# 规则\r\n旧版\r\n".encode()
         target.write_bytes(original)
         snapshot = library.snapshot_knowledge(["genre/docs/general.md", "genre/docs/general.md"])
@@ -57,7 +57,7 @@ class ProductionLibraryTests(unittest.TestCase):
         self.assertEqual(len(library.resolve_profile("block-placement", "canvas-web")["framework"]["required_validations"]), 3)
 
     def test_only_selected_text_libraries_are_readable(self):
-        base = knowledge._category_dir("genre", "docs")
+        base = knowledge.category_directory("genre", "docs")
         (base / "good.md").write_text("# 合法文件")
         (base / "linked.md").symlink_to(base / "good.md")
         for path in ["../secret.md", "/genre/docs/good.md", "skill/docs/good.md", "genre/docs/index.json",

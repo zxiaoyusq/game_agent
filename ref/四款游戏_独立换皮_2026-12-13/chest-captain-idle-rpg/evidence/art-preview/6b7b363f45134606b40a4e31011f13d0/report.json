@@ -1,0 +1,25 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "asset": "public/assets/goldcoast-loading-wide.webp",
+      "expectedSha256": "f33ea4c1a55796b2133b5f3055b1c6cf945f2243b8434c57045fd24cf7b52625",
+      "status": 200,
+      "receivedSha256": "f33ea4c1a55796b2133b5f3055b1c6cf945f2243b8434c57045fd24cf7b52625",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/6b7b363f45134606b40a4e31011f13d0/desktop.png"
+    },
+    {
+      "name": "mobile",
+      "asset": "public/assets/goldcoast-loading.webp",
+      "expectedSha256": "bd8062e1828f8ea3c629da1543855778fc72523fe23a22c69fcf9c7a9a973329",
+      "status": 200,
+      "receivedSha256": "bd8062e1828f8ea3c629da1543855778fc72523fe23a22c69fcf9c7a9a973329",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/6b7b363f45134606b40a4e31011f13d0/mobile.png"
+    }
+  ],
+  "passed": true,
+  "entry": "index.html"
+}

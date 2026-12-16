@@ -1,7 +1,8 @@
 // 在隔离的 Chromium 中，只通过玩家输入操作页面；每步截图供原型阶段复核。
-export async function probeGameplay(page, actions, mobile, directory) {
+export async function probeGameplay(page, actions, mobile, directory, offset = 0) {
   const { width, height } = page.viewportSize()
-  const touch = mobile ? await page.context().newCDPSession(page) : null
+  const touch = mobile && actions.some(step => step.action === 'swipe')
+    ? await page.context().newCDPSession(page) : null
   const screenshots = []
   for (const [index, step] of actions.entries()) {
     const x = Math.round(step.x * (width - 1)), y = Math.round(step.y * (height - 1))
@@ -30,9 +31,10 @@ export async function probeGameplay(page, actions, mobile, directory) {
       // 在玩家操作后读取真实可见状态，关卡或计分文字没有出现时，浏览器验收返回失败。
       await page.getByText(step.expect_text, {exact: false}).filter({visible: true}).first().waitFor({state: 'visible', timeout: 5000})
     }
-    const file = directory + '/step-' + (index + 1) + '.png'
+    const file = directory + '/step-' + (offset + index + 1) + '.png'
     await page.screenshot({path: file})
     screenshots.push(file)
   }
+  if (touch) await touch.detach()
   return screenshots
 }

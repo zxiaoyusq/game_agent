@@ -30,7 +30,7 @@
 
 ## 已接入客户端怎样更新
 
-工厂 **3.1.4** 提供 **21 个工具**。用现有地址和令牌重连，刷新 `tools/list`，再调用 `query_catalog({"kind":"guide"})` 获取随服务更新的说明。已有项目、运行和单图作业都用原 ID 查询。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。尚未接通的客户端按上面的速查完成首次接入。
+工厂 **3.1.5** 提供 **21 个工具**。用现有地址和令牌重连，刷新 `tools/list`，再调用 `query_catalog({"kind":"guide"})` 获取随服务更新的说明。已有项目、运行和单图作业都用原 ID 查询。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。尚未接通的客户端按上面的速查完成首次接入。
 
 | 2.x 调用 | 3.0 调用 |
 | --- | --- |
@@ -338,7 +338,7 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | `query_artifacts` | `run_id` | 列出产物、大小、SHA-256 和下载地址。加 `artifact_id` 校验文件，并可分页读取文本。 |
 | `start_image_job` / `get_image_job` | `request_id`、`prompt`；查询用 `job_id` | 直接生成或编辑一张图，不改工程；完成后领取 PNG |
 | `publish_project` | `project_id`、`slug`、`request_id` | 将验收通过的构建发布到独立网页路径 |
-| `preview_skill_selection` | `project_id`、`stage` | 只读预览建议技能和能力限制 |
+| `preview_skill_selection` | `project_id`、`stage` | 只读预览建议技能和能力限制。独立任务可传 `execution_mode="standalone"` 和本次 `prompt`。 |
 | `start_standalone_task` | `project_id`、`request_id`，以及自然语言 `prompt` 或明确的 `stage` | 在副本工作。只给原话时自动选阶段和 Skill，明确阶段时直接启动，也可指定 Skill。 |
 | `start_stage` | `project_id`、`stage`、`request_id` | 手动推进正式工作区中的一个阶段。 |
 | `apply_unity_web_replacements` | `project_id`、`request_id`、`plan_reference` | 把交接清单指定的资源写回已授权的 Unity 验收项目。多个数据入口时再指定 `data_path`。 |

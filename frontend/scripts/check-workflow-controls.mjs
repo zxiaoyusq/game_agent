@@ -30,12 +30,25 @@ const runs = projects.map(project => ({
   created_at: new Date().toISOString(), updated_at: new Date().toISOString(), events: [], artifacts: [],
   metrics: taskMetrics(12, 8_000),
 }))
+const runPreview = id => ({ status: 'ready', revision: 'v1', url: `/api/workflow/runs/${id}/preview/test-ticket/index.html` })
 const artCopies = ['first-art-copy', 'second-art-copy'].map((id, index) => ({
-  ...runs[1], id, stage: 'art', status: 'failed', execution_mode: 'standalone',
+  ...runs[1], id, stage: 'art', status: index ? 'completed' : 'failed', execution_mode: 'standalone',
   created_at: `2026-01-0${index + 1}`, artifacts: [{ id: 'atlas', name: id + '.png' }],
+  preview: index ? runPreview(id) : { status: 'unavailable', reason: '本次运行只交付了图集。' },
   metrics: taskMetrics(index === 0 ? 65 : 12, index === 0 ? 3_200 : null, false, false),
 }))
+const olderCopy = { ...artCopies[1], id: 'older-art-copy', created_at: '2025-11-01', preview: runPreview('older-art-copy') }
+const reportRun = {
+  ...artCopies[1], id: 'analysis-only', stage: 'prototype', created_at: '2025-12-01',
+  preview: { status: 'unavailable', reason: '这次运行交付了分析报告。' }, artifacts: [{ id: 'report', name: 'analysis.md' }],
+}
 let failNext = false, holdNext = false, release, activityGate, frameLoads = 0
+let previewGate
+const runPreflights = []
+function holdRunPreview(id) {
+  previewGate = { id, release: Promise.withResolvers() }
+  return previewGate
+}
 page.on('pageerror', error => errors.push(error.message))
 page.on('framenavigated', frame => { if (frame !== page.mainFrame()) frameLoads++ })
 function setStatus(index, status) {
@@ -95,7 +108,16 @@ await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const { metrics: _pipelineMetrics, ...pipelineReceipt } = projects[index].pipeline
     return route.fulfill({ json: { ...projects[index], pipeline: pipelineReceipt } })
   }
-  if (pathname.includes('/preview/')) return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>试玩状态验收</title><button onclick="this.textContent=\'游戏已开始\'">开始游戏</button>' })
+  if (pathname.includes('/preview/')) {
+    const owner = pathname.split('/')[4]
+    if (pathname.startsWith('/api/workflow/runs/') && request.resourceType() === 'fetch') {
+      runPreflights.push(owner)
+      if (previewGate?.id === owner) {
+        await previewGate.release.promise
+      }
+    }
+    return route.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><h1>${owner}</h1><button onclick="this.textContent='游戏已开始'">开始游戏</button>` })
+  }
   if (pathname.endsWith('/projects')) return route.fulfill({ json: projects })
   if (pathname.endsWith('/activity')) {
     if (activityGate) {
@@ -103,7 +125,7 @@ await page.route(url => url.pathname.startsWith('/api/'), async route => {
       activityGate = null
       await gate
     }
-    return route.fulfill({ json: { project: projects[index], runs: index === 1 ? [runs[1], ...artCopies] : [runs[0]] } })
+    return route.fulfill({ json: { project: projects[index], runs: index === 1 ? [runs[1], ...artCopies, olderCopy, reportRun] : [runs[0]] } })
   }
   if (pathname.includes('/projects/')) return route.fulfill({ json: projects[index] })
   return route.fulfill({ json: {} })
@@ -127,6 +149,7 @@ try {
   assert.equal(await statistics.getByText('8,000', { exact: true }).count(), 0)
   const frame = page.frameLocator('.live-preview iframe')
   await frame.getByRole('button', { name: '开始游戏' }).click()
+  assert.match(await page.locator('.live-preview iframe').getAttribute('sandbox'), /allow-same-origin/)
   const initialFrameLoads = frameLoads
   await artifactsTab().click()
   assert(await previewTab().isVisible())
@@ -238,34 +261,72 @@ try {
   // 同项目多次独立换皮时，产物、恢复按钮和目标 ID 必须属于所选的同一份副本。
   await page.getByRole('button', { name: '返回我的项目', exact: true }).click()
   await openProject(1)
+  const slowPreview = holdRunPreview(artCopies[1].id)
   await page.getByRole('button', { name: '查看独立任务' }).click()
   const runSelector = page.getByLabel('当前独立运行')
-  await runSelector.selectOption(artCopies[1].id)
+  await page.getByText('正在加载新构建…', { exact: true }).waitFor()
+  await page.waitForResponse(response => response.url().endsWith('/manual-control/activity'))
+  slowPreview.release.resolve()
+  await frame.getByRole('heading', { name: artCopies[1].id }).waitFor()
+  assert.deepEqual(runPreflights, [artCopies[1].id], '轮询不能打断耗时的试玩入口检查')
+  assert.equal(await runSelector.inputValue(), artCopies[1].id)
+  assert.equal(await previewTab().getAttribute('aria-selected'), 'true', '已完成的可玩副本应默认打开预览')
+  assert.equal(await page.locator('.live-preview iframe').getAttribute('sandbox'), 'allow-scripts allow-pointer-lock')
+  await page.getByText('本次运行版本', { exact: true }).waitFor()
   await statistics.getByText('—', { exact: true }).waitFor()
-  await runSelector.selectOption(artCopies[0].id)
-  assert(await page.getByText('first-art-copy.png', { exact: true }).isVisible())
-  assert.match(await statistics.innerText(), /1 分 5 秒[\s\S]*3,200\s*已记录/)
-  await previewTab().click()
-  await page.getByText('项目开发版本', { exact: true }).waitFor()
   await frame.getByRole('button', { name: '开始游戏' }).click()
   const standaloneFrameLoads = frameLoads
   await artifactsTab().click()
-  assert(await page.getByText('first-art-copy.png', { exact: true }).isVisible())
+  assert(await page.getByText('second-art-copy.png', { exact: true }).isVisible())
   await artifactsTab().press('ArrowLeft')
   assert.equal(await previewTab().getAttribute('aria-selected'), 'true')
   assert(await frame.getByRole('button', { name: '游戏已开始' }).isVisible())
   assert.equal(frameLoads, standaloneFrameLoads, '独立任务切换页签也应保留试玩')
+  // 两次运行即使用同一个 revision，也必须加载各自的入口和全新游戏状态。
+  await runSelector.selectOption(olderCopy.id)
+  await frame.getByRole('heading', { name: olderCopy.id }).waitFor()
+  assert(await frame.getByRole('button', { name: '开始游戏' }).isVisible())
+  await runSelector.selectOption(artCopies[1].id)
+  await frame.getByRole('heading', { name: artCopies[1].id }).waitFor()
+  const stalePreview = holdRunPreview(olderCopy.id)
+  await runSelector.selectOption(olderCopy.id)
+  await page.getByText('正在加载新构建…', { exact: true }).waitFor()
+  // 已完成的报告只展示该次运行的产物。慢请求稍后返回也不能让上一个游戏重新出现。
+  await runSelector.selectOption(reportRun.id)
+  await page.getByText('analysis.md', { exact: true }).waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await artifactsTab().getAttribute('aria-selected'), 'true')
+  await previewTab().click()
+  await page.getByRole('heading', { name: '本次运行没有可试玩版本' }).waitFor()
+  assert(await page.getByText(reportRun.preview.reason, { exact: true }).isVisible())
+  stalePreview.release.resolve()
+  await page.waitForResponse(response => response.url().endsWith('/manual-control/activity'))
+  assert.equal(await page.locator('.live-preview iframe').count(), 0)
+  assert.equal(await page.getByRole('link', { name: '独立窗口试玩' }).count(), 0)
+  await page.getByRole('button', { name: '查看任务产物' }).click()
+  assert(await page.getByText('analysis.md', { exact: true }).isVisible())
+  await page.setViewportSize({ width: 1440, height: 900 })
+  // 若服务端错误关联同项目另一运行的试玩入口，前端拒绝跨副本加载。
+  reportRun.preview = artCopies[1].preview
+  const beforeInvalid = runPreflights.length
+  await previewTab().click()
+  await page.getByText('本次试玩地址无效，请刷新后重试。', { exact: true }).waitFor()
+  assert.equal(runPreflights.length, beforeInvalid)
+  await runSelector.selectOption(artCopies[0].id)
+  await page.getByText('first-art-copy.png', { exact: true }).waitFor()
+  assert.match(await statistics.innerText(), /1 分 5 秒[\s\S]*3,200\s*已记录/)
   await page.getByRole('button', { name: '更换模型' }).click()
   await page.getByLabel('恢复模型', { exact: true }).selectOption('gpt-6.2-sol')
   await resume().click()
   await stop().waitFor()
   assert.equal(requests.at(-1), '/api/workflow/runs/first-art-copy/resume')
   assert.deepEqual(requestBodies.at(-1), { model_provider: 'api-key', model_id: 'gpt-6.2-sol' })
-  assert.equal(artCopies[1].status, 'failed', '其他独立任务应保留原状态')
+  assert.equal(artCopies[1].status, 'completed', '其他独立任务应保留原状态')
   assert.deepEqual(errors, [])
   assert.deepEqual(unexpectedWrites, [])
   console.log('任务控制验收通过：' + JSON.stringify({ requests, initialFrameLoads, restoredLoads, errors, unexpectedWrites }))
 } finally {
   release?.()
+  previewGate?.release.resolve()
   await browser.close()
 }

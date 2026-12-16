@@ -32,7 +32,32 @@ export const fetchReferenceGame = (id) => request(`${base}/reference-games/${seg
 export const fetchResearchDocument = (path) => request(`${base}/reference-games/research-document?${new URLSearchParams({ path })}`)
 export const createWorkflowProject = (body) => request(`${base}/projects`, { method: 'POST', body })
 export const fetchWorkflowProject = (id) => request(`${base}/projects/${segment(id)}`)
-export const fetchWorkflowActivity = (id) => request(`${base}/projects/${segment(id)}/activity`)
+// 仅复用调用方保留的本项目历史。运行状态、耗时、预览和产物始终采用最新响应。
+export async function fetchWorkflowActivity(id, previous) {
+  const path = `${base}/projects/${segment(id)}/activity`
+  const runs = previous?.project?.id === id ? previous.runs : []
+  const history = new Map()
+  const cursors = Object.create(null)
+  let remaining = 4000 - 2
+  for (const run of runs) {
+    if (!Number.isSafeInteger(run.event_cursor) || run.event_cursor < 0 || !Array.isArray(run.events)) continue
+    if (!/^[a-zA-Z0-9_-]+$/.test(run.id)) continue
+    // 请求头只用 ASCII。预算计入引号、冒号和逗号，未附带游标的运行由服务端完整返回。
+    remaining -= run.id.length + String(run.event_cursor).length + 4
+    if (remaining < 0) break
+    cursors[run.id] = run.event_cursor
+    history.set(run.id, run)
+  }
+  const result = await request(path, { headers: { 'X-Workflow-Cursors': JSON.stringify(cursors) } })
+  for (const run of result.runs) {
+    if (!run.events_after) continue
+    const prior = history.get(run.id)
+    // 基线不匹配时重新同步，避免断线或切换运行后拼错事件。
+    if (prior?.event_cursor !== run.events_after) return request(path)
+    run.events = run.events.length ? prior.events.concat(run.events) : prior.events
+  }
+  return result
+}
 export const fetchWorkflowRuns = (id) => request(`${base}/projects/${segment(id)}/runs`)
 // 只读计算下一次运行的 Skill 选择；最终启动仍由后端重新计算并冻结。
 export const fetchWorkflowSkillSelection = (id, body) => request(`${base}/projects/${segment(id)}/skill-selection`, { method: 'POST', body })

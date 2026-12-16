@@ -21,10 +21,19 @@ Y8_GAME_PATH = re.compile(r"/games/([A-Za-z0-9_-]+)/?")
 # 只在需求中识别明显的原版操作，协调方仍可显式给 source_url 消除产品和意图歧义。
 BRIEF_LINK = re.compile(r"""https?://[^\s<>"'`\[\]（）()，。！？、；：“”‘’《》]+""", re.I)
 GAME_TARGET = r"(?:该|这[个款]|此|链接(?:中|里|对应)?的?|原版?)(?:小游戏|游戏|工程|项目|包)|原版|该链接|链接中的原包|页面链接"
-EDIT_ACTION = r"换皮|换肤|改版|改造|继续开发|二开|二次开发|(?:更改|修改|调整|改|新增|增加)(?:它的|其|原有|游戏|新的)?(?:玩法|关卡|地图|美术|皮肤)"
+EDIT_ACTION = r"换皮|换肤|重构|改版|改造|继续开发|二开|二次开发|(?:更改|修改|调整|改|新增|增加)(?:它的|其|原有|游戏|新的)?(?:玩法|关卡|地图|美术|皮肤)"
 TAKE_ACTION = r"(?:获取|取得|导入|下载|捕获|找回|提取).{0,24}(?:原包|工程|源码|游戏包|发布包|运行包|代码|的包)"
 REFERENCE_USE = re.compile(r"参考|借鉴|灵感|仿做|类似|use as (?:a )?reference|inspired by", re.I)
 NEGATED_USE = re.compile(r"(?:不(?:要|用|必|允许|需要|想)?|无需|请勿|禁止|别).{0,6}(?:换皮|换肤|改|二开|获取|下载|导入|提取|迭代)")
+
+
+SKIP_TEST = r"(?:不要|不用|无需|跳过|不必|不做|不)(?:再|额外)?(?:测试|验证|试玩)"
+
+
+def excludes_recovery(brief: str | dict) -> bool:
+    """原文明确排除重构、代码或测试时，不能因包体限制擅自扩大执行范围。"""
+    text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
+    return bool(re.search(SKIP_TEST + r"|(?:不要|不用|无需|禁止|别|不做|不|跳过)(?:做)?(?:重构|改代码|开发|全流程|流水线)|仅做美术|只做美术", BRIEF_LINK.sub("", text)))
 
 
 def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
@@ -36,12 +45,14 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
     # 测试目标常写成“测试能否正常运行”。保留这类肯定命令，同时避免把咨询、讨论和否定转换成执行。
     words = re.sub(r"((?:测试|验证|检查|试玩)[^，。！？\n]{0,22})(?:能否|是否|能不能)", r"\1", words)
     words = re.sub(r"(?:其他|其余|无关)(?:的)?(?:游戏)?(?:功能|代码|玩法|素材|部分|内容)(?:都|一律)?(?:不要|不用|不需|不许|无需|别)(?:改动|修改|改|动)", "", words)
+    # 保留平台限制和排除只换封面的限定语不等于取消改版。
+    words = re.sub(r"(?:不能|不要|不许|禁止)(?:只|仅)(?:改|换)(?:封面|加载页|启动图)|"
+                   r"(?:不|不要|禁止)(?:修改|改动)(?:原站|平台|宿主)(?:限制|约束)", "", words)
     # “只换皮，不改玩法”和“不要换皮，只加关卡”均只保留实际要做的一项。
     # 只移除精确的禁止事项，整句禁止实施或等待确认仍在下方拦截。
     words = re.sub(r"(?:不要|不用|无需|不必|别|不)(?:改(?:动)?(?:玩法|关卡|美术|皮肤)|加(?:新)?关卡|换皮|换肤)(?=[，,。；;、！\n\s]|$)", "", words)
-    skip_test = r"(?:不要|不用|无需|跳过|不必|不做|不)(?:再|额外)?(?:测试|验证|试玩)"
-    test_excluded = bool(re.search(skip_test, words))
-    words = re.sub(skip_test, "", words)
+    test_excluded = bool(re.search(SKIP_TEST, words))
+    words = re.sub(SKIP_TEST, "", words)
     inquiry = re.search(r"(?:分析|评估|估算|讨论|解释|拆解|可行性|成本|预算|工期|人天|多少钱|需要多久)|"
                         r"(?:只(?:需|要)?|仅(?:需|要)?|先)(?:出|写|做|给|保存|建)[^，。！？\n]{0,15}(?:方案|设计稿|草稿|计划)|"
                         r"(?:只(?:需|要)?|仅(?:需|要)?)(?:试玩|测试|验证|检查)|"
@@ -63,7 +74,7 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
             r"\b(?:if|without|not|only plan|draft|estimate|cost|before|explain|reference)\b", english, re.I):
         art = art or re.search(r"\breskin\b", english, re.I)
         feature = feature or re.search(r"\b(?:add|implement)\s+[^.!?\n]{0,50}\b(?:levels?|maps?|gameplay)\b", english, re.I)
-    if art and feature:
+    if art and (feature or ("重构" in words and not excludes_recovery(brief))):
         return None if test_excluded else "pipeline"
     # 不能把明确要求的额外阶段吞掉，单项入口只接收目标唯一的请求。
     if re.search(r"测试|验证|试玩|\b(?:test|verify|playtest)\b", words, re.I):
@@ -76,7 +87,7 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
 
 
 def requests_link_pipeline(brief: str | dict) -> bool:
-    """同时要求换皮和玩法修改时才启动四阶段。"""
+    """显式要求换皮与玩法修改或重构时使用四阶段。实际取包后还要检查工程形态。"""
     return link_work(brief) == "pipeline"
 
 

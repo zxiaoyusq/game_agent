@@ -122,13 +122,13 @@ function Start-Frontend {
         Write-Err "未找到 $pkgJson"
         return $false
     }
-    # 2) 首次启动自动 npm install
+    # 2) 首次启动自动 npm ci --ignore-scripts
     if (-not (Test-Path (Join-Path $FrontendDir 'node_modules'))) {
-        Write-Warn "未发现 node_modules，先执行 npm install（首次启动）"
-        $install = Start-DirectCommand 'npm install' $FrontendDir
+        Write-Warn "未发现 node_modules，先执行 npm ci --ignore-scripts（首次启动）"
+        $install = Start-DirectCommand 'npm ci --ignore-scripts' $FrontendDir
         $install.WaitForExit()
         if ($install.ExitCode -ne 0) {
-            Write-Err "npm install 失败"
+            Write-Err "npm ci --ignore-scripts 失败"
             return $false
         }
     }

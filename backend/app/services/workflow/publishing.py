@@ -4,6 +4,7 @@
 本模块只处理构建门禁、私有归属记录和文件发布，不创建另一套 Agent。
 """
 
+import errno
 import hashlib
 import json
 import os
@@ -16,6 +17,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from app.services import documents
+from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.validation import require_checked_build, verify_validation_evidence
 from app.services.workflow.web_resources import verify_resource_links
 from app.services.workflow.workspace import resolve_workspace, source_fingerprint
@@ -27,6 +30,8 @@ STATIC_SUFFIXES = {
     ".wav", ".mp3", ".ogg", ".m4a", ".aac", ".flac", ".mp4", ".webm",
     ".woff", ".woff2", ".ttf", ".otf", ".wasm", ".bin", ".glb", ".gltf",
     ".gb", ".atlas", ".skel", ".cconb", ".fnt", ".txt", ".xml", ".unityweb",
+    # Defold 动画与粒子配置可由前端作为数据读取，脚本源文件不随静态资源暴露。
+    ".spinejson", ".spinescene", ".particlefx",
 }
 # 管理员可为部署追加游戏资产格式，上传者不能改变公开文件策略。
 STATIC_SUFFIXES.update(
@@ -129,7 +134,7 @@ def _verify_ready(project: dict, test_run: dict, workspace: Path,
     """先验证阶段交接，再同时验证当前源码与真正测试过的构建文件。"""
     stages = {stage["id"]: stage for stage in project.get("stages", [])}
     if any(stages.get(name, {}).get("status") != "completed" or not stages.get(name, {}).get("confirmed_at")
-           for name in ("prototype", "art", "code", "test")):
+           for name in STAGE_IDS):
         raise ValueError("必须先确认全部四个阶段，才能发布游戏")
     if (test_run.get("stage") != "test" or test_run.get("status") != "completed"
             or test_run.get("project_id") != project.get("id")
@@ -145,6 +150,24 @@ def _verify_ready(project: dict, test_run: dict, workspace: Path,
     manifest = build_manifest(workspace)
     require_checked_build(test_run, manifest["sha256"], for_publication=True)
     return manifest
+
+
+def _retain_previous(target: Path, backup: Path) -> Path:
+    """保存私有备份，返回能在原挂载点直接改名回滚的旧目录。"""
+    try:
+        return target.rename(backup)
+    except OSError as error:
+        if error.errno != errno.EXDEV:
+            raise
+
+    # Docker 独立挂载间不能改名。复制期间旧版仍在线，只有备份完整后才在公开卷内切换。
+    backup.mkdir()
+    try:
+        shutil.copytree(target, backup, symlinks=True, dirs_exist_ok=True)
+        return target.rename(target.with_name(f".{backup.name}"))
+    except Exception:
+        shutil.rmtree(backup, ignore_errors=True)
+        raise
 
 
 def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slug: str,
@@ -168,7 +191,7 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
     _require_plain_directory(root, private_root)
     if owner_file.is_symlink():
         raise ValueError("发布归属记录不能使用符号链接")
-    previous = json.loads(owner_file.read_text(encoding="utf-8")) if owner_file.exists() else None
+    previous = documents.read(owner_file) if documents.exists(owner_file) else None
     if previous and previous.get("project_id") != project["id"]:
         raise ValueError("该发布路径已属于其他项目，请选择新的路径")
     if target.exists() and previous is None:
@@ -176,10 +199,9 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
     public_root.mkdir(parents=True, exist_ok=True)
     private_root.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{slug}-", dir=public_root))
-    record_tmp = private_root / f".{slug}-{uuid4().hex}.tmp"
     backup = private_root / "backups" / f"{slug}-{uuid4().hex}"
     published = False
-    backed_up = False
+    rollback = None
     try:
         # 复制后逐文件对照已验证哈希，防止验证与复制之间原文件被外部修改。
         dist = build_directory(workspace)
@@ -196,23 +218,27 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
                        "url": public_url, "bytes": manifest["bytes"], "file_count": manifest["file_count"],
                        "sha256": manifest["sha256"], "source_fingerprint": source_hash,
                        "published_at": datetime.now(timezone.utc).isoformat(), "files": manifest["files"]}
-        record_tmp.write_text(json.dumps(publication, ensure_ascii=False, indent=2), encoding="utf-8")
         if target.exists():
+            _require_plain_directory(root, backup.parent)
             backup.parent.mkdir(parents=True, exist_ok=True)
-            target.rename(backup)
-            backed_up = True
+            rollback = _retain_previous(target, backup)
         staging.rename(target)
         published = True
-        record_tmp.replace(owner_file)
-        return publication
+        documents.write(owner_file, publication)
     except Exception:
-        # 公开目录和私有归属记录作为一个发布结果处理；记录失败时恢复旧目录。
+        # 先用同卷改名恢复服务，再清理未登记的新版和重复备份。
         if published:
-            shutil.rmtree(target)
-        if backed_up:
-            backup.rename(target)
+            target.rename(staging)
+        if rollback is not None:
+            rollback.rename(target)
+            if rollback != backup:
+                shutil.rmtree(backup, ignore_errors=True)
         raise
+    else:
+        # 私有备份保留；只有跨挂载发布才会多出一份公开卷内的隐藏旧目录。
+        if rollback is not None and rollback != backup:
+            shutil.rmtree(rollback, ignore_errors=True)
+        return publication
     finally:
         if staging.exists():
             shutil.rmtree(staging)
-        record_tmp.unlink(missing_ok=True)

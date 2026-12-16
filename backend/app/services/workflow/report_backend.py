@@ -1,36 +1,102 @@
-"""原包试玩的 DeepAgents 文件后端。模型和子 Agent 可以阅读工程，只能新建或编辑报告。"""
+"""DeepAgents 文件权限。运行私有文件、普通工程和原包试玩各自限制写入。"""
 
+import hashlib
+from dataclasses import dataclass
 from pathlib import Path
 
 from deepagents.backends import FilesystemBackend
-from deepagents.backends.protocol import EditResult, FileUploadResponse, WriteResult
+from deepagents.backends.protocol import PERMISSION_DENIED, DeleteResult, EditResult, FileUploadResponse, WriteResult
+
+from app.services.workflow.workspace import checked_child
 
 
-class RuntimeReportBackend(FilesystemBackend):
-    def __init__(self, workspace: Path, original_files: dict):
-        super().__init__(root_dir=workspace, virtual_mode=True)
-        self.original_files = original_files
+@dataclass(frozen=True)
+class FileWrite:
+    """单次落盘的结果。工具守卫在同一把文件锁内将它与调用 ID 配对。"""
 
-    def _can_write_report(self, file_path: str) -> bool:
-        # 先用框架的虚拟路径解析规则定位最终目标，已有 docs 原件同样受保护。
-        try:
-            relative = self._resolve_path(file_path).relative_to(self.cwd)
-        except (OSError, RuntimeError, ValueError):
-            return False
-        return (len(relative.parts) >= 2 and relative.parts[0] in {"workflow", "docs"}
-                and not any(part.startswith(".") for part in relative.parts)
-                and relative.suffix.lower() in {".md", ".json"} and relative.as_posix() not in self.original_files)
+    path: str
+    tool: str
+    sha256: str
+
+
+class RuntimeFiles(FilesystemBackend):
+    """只允许访问指定虚拟根目录。SDK 的异步文件操作委派给对应的同步方法。"""
+
+    def __init__(self, root: Path):
+        super().__init__(root_dir=root, virtual_mode=True)
+
+    def delete(self, file_path: str) -> DeleteResult:
+        # 新版 SDK 默认可以递归删除。工程清理和运行数据回收只能由平台发起。
+        return DeleteResult(error="工作流不允许删除文件或目录")
+
+
+class WorkspaceBackend(RuntimeFiles):
+    """工程改动只能经由新建或精确编辑，二进制素材另由工作流工具生成。"""
+
+    # 每次运行独享后端，只有完成写入才产生新回执。私有摘要使用单独的 RuntimeFiles。
+    last_write: FileWrite | None = None
+
+    def _write_path(self, file_path: str) -> Path:
+        # 拒绝间接写入，防止链接将已核准的报告路径指向另一个文件。
+        target = checked_child(self.cwd, file_path)
+        if target == self.cwd or target != self.cwd / file_path.lstrip("/") or ".." in file_path:
+            raise ValueError("工程写入路径无效或包含符号链接")
+        return target
 
     def write(self, file_path: str, content: str) -> WriteResult:
-        if not self._can_write_report(file_path):
-            return WriteResult(error="原包只读，只可在 workflow 或 docs 目录写新报告")
-        return super().write(file_path, content)
+        try:
+            target = self._write_path(file_path)
+            payload = content.encode("utf-8")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # 工具锁负责同一运行内的顺序，排他创建同时防止其他进程抢先写入后被覆盖。
+            with target.open("xb") as stream:
+                stream.write(payload)
+            self.last_write = FileWrite(target.relative_to(self.cwd).as_posix(), "write_file",
+                                        hashlib.sha256(payload).hexdigest())
+            return WriteResult(path=file_path)
+        except FileExistsError:
+            return WriteResult(error="文件已存在，请先读取并使用 edit_file 编辑")
+        except ValueError as error:
+            return WriteResult(error=str(error))
+        except (OSError, RuntimeError):
+            return WriteResult(error="无法新建工程文件，请检查路径和目录权限")
 
     def edit(self, file_path: str, old_string: str, new_string: str, replace_all: bool = False) -> EditResult:
-        if not self._can_write_report(file_path):
-            return EditResult(error="原包只读，只可编辑本次新建的报告")
-        return super().edit(file_path, old_string, new_string, replace_all)
+        try:
+            target = self._write_path(file_path)
+            if target.stat().st_nlink > 1:
+                return EditResult(error="不允许编辑具有多个硬链接的文件")
+            if old_string.replace("\r\n", "\n").replace("\r", "\n") == new_string.replace("\r\n", "\n").replace("\r", "\n"):
+                return EditResult(error="替换前后的文本相同，文件未修改")
+            result = super().edit(file_path, old_string, new_string, replace_all)
+            if not result.error and result.occurrences:
+                # SDK 可能归一化换行符，编辑凭据使用最终字节。哈希计算留在 SDK 文件线程内。
+                with target.open("rb") as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                self.last_write = FileWrite(target.relative_to(self.cwd).as_posix(), "edit_file", digest)
+            return result
+        except ValueError as error:
+            return EditResult(error=str(error))
+        except (OSError, RuntimeError):
+            return EditResult(error="工程文件不存在或无法访问")
 
     def upload_files(self, files: list[tuple[str, bytes]]) -> list[FileUploadResponse]:
-        # 试玩交付由文本报告与可信浏览器工具生成，文件传入接口不能覆盖原件或安装的浏览器。
-        return [FileUploadResponse(path=name, error="permission_denied") for name, _ in files]
+        # 批量上传绕过编辑校验，仅允许 SDK 在运行私有目录存放媒体。
+        return [FileUploadResponse(path=name, error=PERMISSION_DENIED) for name, _ in files]
+
+
+class RuntimeReportBackend(WorkspaceBackend):
+    """原包试玩只可写报告，原包自带的同名文档也受保护。"""
+
+    def __init__(self, workspace: Path, original_files: dict):
+        super().__init__(workspace)
+        self.original_files = original_files
+
+    def _write_path(self, file_path: str) -> Path:
+        target = super()._write_path(file_path)
+        relative = target.relative_to(self.cwd)
+        if (len(relative.parts) < 2 or relative.parts[0] not in {"workflow", "docs"}
+                or any(part.startswith(".") for part in relative.parts)
+                or relative.suffix.lower() not in {".md", ".json"} or relative.as_posix() in self.original_files):
+            raise ValueError("原包只读，只可在 workflow 或 docs 目录新建和编辑报告")
+        return target

@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/bomb_barker/bomb_barker.go"
+load_dynamically: false
+dynamic_prototype: false

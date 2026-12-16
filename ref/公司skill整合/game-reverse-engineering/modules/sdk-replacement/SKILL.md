@@ -2,8 +2,8 @@
 name: sdk-replacement
 description: Use when 用户要替换或切断游戏联网与 SDK、接入替代 SDK，或调整现成游戏的 AHA/H5 IAA 广告策略（激励补给、续关、Banner、首次插屏/积分频控、预加载、无回调、跨期及重复领奖、行为埋点）；按任务选择实际专项，非 SDK 替换任务不进入完整替换流程。
 metadata:
-  version: "1.6.0"
-  updated: "2026-12-03"
+  version: "1.7.0"
+  updated: "2026-12-14"
 ---
 
 # 完全替换 SDK 一条龙工作流
@@ -35,7 +35,7 @@ metadata:
 
 **卡住时按顺序读**：
 - 广告无反馈、奖励回调、重复领取、后台弹窗 → `modules/sdk-replacement/references/ad-fallback-and-reward-lifecycle.md`。
-- SeedCopier 固化模式 → `modules/cocos-reverse-engineering/references/android-reskin-repack.md` §三。
+- SeedCopier 固化模式 → `modules/cocos-reverse-engineering/references/android-reskin-repack.md` `三。
 - 抓包该留什么、不该留什么 → `modules/vision-device-testing/references/collection-boundaries.md`。
 - JNI、二进制消息、非 JSON 协议取证 → `modules/sdk-replacement/references/custom-protocol-evidence.md`。
 
@@ -44,6 +44,8 @@ metadata:
 范围：方法属于 `GENERALIZED_PATTERN`，可迁移到同类项目；包名、域名、appId、证书、路径、Trait 名、事件名、hook 偏移、资源数量属于 `DO_NOT_COPY_LITERAL_VALUES`，每个项目必须重新取证。BlockMaster V35 案例的证据形态见 `modules/cocos-reverse-engineering/references/android-blockmaster-v35-vendor-isolation-and-real-device-qa.md`（只抄方法，不抄数值）。
 
 ## 广告反馈专项入口
+
+先核对[激励视频与下一次有效使用](references/aha-commercialization-policy.md#激励视频与下一次有效使用)，确认免费路径、实际用途和到账后的第一次使用。
 
 单纯 AHA 商业化运营配置、频控、Banner 与广告预加载的策略入口见 [aha-commercialization-policy.md](references/aha-commercialization-policy.md)。
 
@@ -71,7 +73,7 @@ metadata:
 ## 3. 前置与依赖
 
 1. 已读 `modules/cocos-reverse-engineering/SKILL.md`（Phase 1-3 提包/解密）与 `modules/gameplay-logic-reverse/SKILL.md`（远端 bundle/Trait 证据链）。
-2. 本项目前置阅读：`modules/cocos-reverse-engineering/references/android-jsb-reskin-pitfalls.md`（DEX/JS-Java 桥/SeedCopier/SDK 注入踩坑）、`android-reskin-repack.md` §三（SeedCopier 模式）。
+2. 本项目前置阅读：`modules/cocos-reverse-engineering/references/android-jsb-reskin-pitfalls.md`（DEX/JS-Java 桥/SeedCopier/SDK 注入踩坑）、`android-reskin-repack.md` `三（SeedCopier 模式）。
 3. 工具：apktool（或 jadx→smali 编译链）、adb、zipalign/apksigner、Python（本项目脚本均走 `python`）、真机 + 抓包（PCAPdroid / mitmproxy / Charles 之一）、可写主机跑下载。
 4. 所有脚本都是**参数化通用模板**：默认示例值属于案例，使用前用 `--help` 核对；涉及项目私有值（包名、域族、appId、证书、路径）必须传入你自己的配置，禁止直接照搬示例。
 
@@ -138,7 +140,7 @@ shasum -a 256 <apk>
 2. 批量下载：`python modules/gameplay-logic-reverse/scripts/download_remote_trait_bundles.py --manifest remote_manifest_full.json --out remote_traits/raw`（断点续传、403 记账、重试）。
 3. 关联本地目录：`python modules/gameplay-logic-reverse/scripts/associate_trait_dirs.py --local <decoded>/assets --remote remote_manifest_full.json --out local_dir_to_remote_bundle.json`。
 4. 逐目录证据：`python modules/gameplay-logic-reverse/scripts/trait_dir_evidence.py --heap code_windows.json --catalog trait_catalog.txt --json-out trait_dir_evidence.json`。
-5. **SeedCopier 固化**（参考 `modules/cocos-reverse-engineering/references/android-reskin-repack.md` §三）：
+5. **SeedCopier 固化**（参考 `modules/cocos-reverse-engineering/references/android-reskin-repack.md` `三）：
 
 - 真机跑一次原版，等远程内容下载完，pull `files/patch` + `files/gamecaches`；
 - 放进 `assets/remote_seed/patch`、`assets/remote_seed/gamecaches`；

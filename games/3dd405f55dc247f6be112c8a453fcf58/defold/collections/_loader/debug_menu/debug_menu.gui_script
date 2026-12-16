@@ -1,0 +1,452 @@
+local msgs = require "modules.msgs"
+local cfg = require "modules.onet.config"
+local ui_factory = require "modules.ui.ui_factory"
+local monarch = require "monarch.monarch"
+local save = require "modules.save_data.save"
+local ads_wrapper = require("ads_wrapper.ads_wrapper")
+local user_data = require "modules.save_data.user_data"
+local sharelog = require "sharelog.sharelog"
+
+local main = {}
+
+local function set_button_enabled(button, value)
+    button.disabled = not value
+    gui.set_enabled(button.node, value)
+end
+
+local function load_level(self, col, lvl)
+  msg.post(msgs.PATH_LOADER, msgs.C_SHOW, {
+    id = msgs.SCREEN_GAME,
+    options = {clear = true, reload = true},
+    collection = col,
+    level = lvl
+  })
+  main.toggle_debug_menu(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+local function level_choose(self, param)
+  self.current_lvl = param
+  load_level(self, self.current_col, self.current_lvl)
+end
+
+local function create_lvl_if_need(self)
+  local data = require "modules.data"
+  if not self.btns_lvl then
+    self.btns_lvl = {}
+    local max, num = 0, 0
+    for k, v in pairs(data.BALANCE.SCORE) do
+      if k ~= "ver" then
+        if #v > max then
+          max = #v
+          num = k
+        end
+      end
+    end
+    for k, v in pairs(data.BALANCE.SCORE[num]) do
+      if k ~= "ver" then
+        if #self.btns_lvl == 0 then
+          self.btns_lvl[#self.btns_lvl + 1] = self.ui_factory:new_button("btn_lvl", level_choose, k)
+          gui.set_text(gui.get_node("txt_lvl"), k)
+        else
+          local clon = gui.clone_tree(gui.get_node("btn_lvl"))
+          local btn = hash("btn_lvl")
+          local txt = hash("txt_lvl")
+          local pos = gui.get_position(clon[btn])
+          pos.x = pos.x + (gui.get_size(clon[btn]).x + 28) * (#self.btns_lvl % 10)
+          if #self.btns_lvl >= 10 then
+            pos.y = pos.y - (gui.get_size(clon[btn]).y + 30) * (math.floor(#self.btns_lvl / 10))
+          end
+          gui.set_text(clon[txt], k)
+          gui.set_position(clon[btn], pos)
+          self.btns_lvl[#self.btns_lvl + 1] = self.ui_factory:new_button(clon[btn], level_choose, k)
+        end
+        self.all_btns.lvl[#self.all_btns.lvl + 1] = self.btns_lvl[#self.btns_lvl]
+      end
+    end
+  end
+  for k, v in pairs(self.btns_lvl) do
+    if k <= #data.BALANCE.SCORE[self.current_col] then
+        set_button_enabled(v, true)
+    else
+        set_button_enabled(v, false)
+    end
+  end
+end
+
+local function toggle_all_btns(self, is_on, page)
+  if not page then
+    for k, v in pairs(self.all_btns) do
+      for key, value in pairs(v) do
+        set_button_enabled(value, is_on)
+      end
+    end
+  else
+    for key, value in pairs(self.all_btns[page]) do
+        set_button_enabled(value, is_on)
+    end
+  end
+end
+
+local function col_choose(self, param)
+  self.current_col = param
+  toggle_all_btns(self, false, "menu")
+  toggle_all_btns(self, false, "col")
+  gui.set_enabled(self.n_lvl, true)
+  gui.set_enabled(self.n_col, false)
+  create_lvl_if_need(self)
+end
+
+local function create_col_if_need(self)
+  if not self.btns_col then
+    self.btns_col = {}
+    local data = require "modules.data"
+    for k, v in pairs(data.BALANCE.SCORE) do
+      if k ~= "ver" then
+        if #self.btns_col == 0 then
+          self.btns_col[#self.btns_col + 1] = self.ui_factory:new_button("btn_col", col_choose, k)
+          gui.set_text(gui.get_node("txt_col"), k)
+        else
+          local clon = gui.clone_tree(gui.get_node("btn_col"))
+          local btn = hash("btn_col")
+          local txt = hash("txt_col")
+          local pos = gui.get_position(clon[btn])
+          pos.x = pos.x + (gui.get_size(clon[btn]).x + 28) * (#self.btns_col % 10)
+          if #self.btns_col >= 10 then
+            pos.y = pos.y - (gui.get_size(clon[btn]).y + 30) * (math.floor(#self.btns_col / 10))
+          end
+          gui.set_text(clon[txt], k)
+          gui.set_position(clon[btn], pos)
+          self.btns_col[#self.btns_col + 1] = self.ui_factory:new_button(clon[btn], col_choose, k)
+        end
+        self.all_btns.col[#self.all_btns.col + 1] = self.btns_col[#self.btns_col]
+      end
+    end
+  end
+end
+
+local function activate_btns(self)
+  local level_info = require "modules.save_data.user_data".level.info
+  local can_win = false
+  if monarch.is_top(msgs.SCREEN_GAME) then
+    can_win = true
+  end
+  set_button_enabled(self.btn_win_1, can_win)
+  set_button_enabled(self.btn_win_2, can_win)
+  set_button_enabled(self.btn_win_3, can_win)
+  set_button_enabled(self.shuffle, can_win)
+  set_button_enabled(self.no_time, can_win and level_info.lvl_mode == cfg.MODE_TIME)
+end
+
+function main.toggle_debug_menu(self)
+  self.is_showed = not self.is_showed
+  gui.set_enabled(self.n_menu, self.is_showed)
+  if self.is_showed then
+    for k, v in pairs(self.other_scr) do
+      gui.set_enabled(v, false)
+    end
+    toggle_all_btns(self, true, "menu")
+    activate_btns(self)
+  else
+    toggle_all_btns(self, false)
+  end
+end
+
+function update(self, dt)
+  self.counter = self.counter + dt
+  if self.counter > 0.1 then
+    self.counter = 0
+    msg.post("main_loader:/loader/_debug#debug_menu", "input_pls", {is_on = true })
+  end
+end
+
+local function win_level(self, param)
+  main.toggle_debug_menu(self)
+  local level_info = require "modules.save_data.user_data".level.info
+  local data = require "modules.data"
+  if level_info.lvl_mode == cfg.MODE_LEISURE then
+    local chest_bar_score = data.BALANCE.SCORE[level_info.lvl_col][level_info.lvl_num].chest
+    if param == 1 then
+      level_info.total_score = chest_bar_score - 1
+    elseif param == 2 then
+      level_info.total_score = chest_bar_score + 1
+    elseif param == 3 then
+      local key_bar_score = data.BALANCE.SCORE[level_info.lvl_col][level_info.lvl_num].key
+      level_info.total_score = key_bar_score + 1
+    end
+  elseif level_info.lvl_mode == cfg.MODE_TIME then
+    local chest_bar_time = data.BALANCE.SCORE[level_info.lvl_col][level_info.lvl_num].chest
+    if param == 1 then
+      level_info.time_in_bar = chest_bar_time - 1
+    elseif param == 2 then
+      level_info.time_in_bar = chest_bar_time + 1
+    elseif param == 3 then
+      local key_bar_time = data.BALANCE.SCORE[level_info.lvl_col][level_info.lvl_num].key
+      level_info.time_in_bar = key_bar_time + 1
+    end
+  end
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.C_END_LEVEL)
+end
+
+local function update_bar(self)
+  local stack = monarch.get_stack()
+  local count = #stack
+  local v
+  for i = count, 1, - 1 do
+    v = stack[i]
+    if v == msgs.SCREEN_GAME then
+      msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+      return
+    elseif v == msgs.SCREEN_MAP then
+      msg.post(msgs.PATH_MAIN_MENU_UI, msgs.C_UPDATE_WALLET)
+      return
+    end
+  end
+end
+
+local function load_level_scenarion(self, param)
+  toggle_all_btns(self, false, "menu")
+  gui.set_enabled(self.n_col, true)
+  create_col_if_need(self)
+  toggle_all_btns(self, true, "col")
+end
+
+local function add_gems(self)
+  local wallet = require "modules.save_data.user_data".wallet
+  wallet.gems = wallet.gems + 9999
+  save.wallet()
+  update_bar(self)
+  main.toggle_debug_menu(self)
+end
+
+local function add_keys(self)
+  local wallet = require "modules.save_data.user_data".wallet
+  wallet.keys = wallet.keys + 99
+  save.wallet()
+  update_bar(self)
+  main.toggle_debug_menu(self)
+end
+
+local function add_coins(self)
+  local wallet = require "modules.save_data.user_data".wallet
+  wallet.coins = wallet.coins + 9999
+  save.wallet()
+  update_bar(self)
+  main.toggle_debug_menu(self)
+end
+
+local function complete_tutors(self)
+    local transactions = require "modules.transactions"
+  for k, v in pairs(cfg.TUTORS) do
+    transactions.tutorial_step_done(v,
+    function()end)
+  end
+  main.toggle_debug_menu(self)
+end
+
+local function clear_save(self)
+--   for k, v in pairs(user_data) do
+--     user_data[k] = {}
+--   end
+--   for k, v in pairs(save.files) do
+--     save[v]()
+--   end
+  save.clear_all()
+  main.toggle_debug_menu(self)
+  if html5 then
+      timer.delay(1, false, function ()
+          html5.run('document.location.reload();')
+      end)
+  else
+    msg.post("@system:", "reboot")
+  end
+end
+
+local function show_shuffle(self)
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.C_SHOW_SHUFFLE)
+  main.toggle_debug_menu(self)
+end
+
+local function show_no_time(self)
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.C_SHOW_NO_TIME)
+  main.toggle_debug_menu(self)
+end
+
+local function on_amount(self, count)
+  local col = user_data.options.lvl_col
+  local progress = require "modules.save_data.user_data".progress
+  progress[col].amount_lvl = progress[col].amount_lvl + count
+  save.progress()
+  main.toggle_debug_menu(self)
+end
+
+local function add_free_mob(self, count)
+  local col = user_data.options.lvl_col
+  local collection = require "modules.save_data.user_data".collection
+  for num, item in ipairs(collection[col]) do
+    if collection[col][num].free and collection[col][num].free == 0 and collection[col][num].lvl == 0 then
+      collection[col][num].free = 1
+      save.collection()
+      main.toggle_debug_menu(self)
+      return
+    end
+  end
+end
+
+local function share_log(self)
+    if sharelog.is_share_work() then
+        sharelog.share_file()
+    else
+        sharelog.share_to_email("support@potatojam.com")
+    end
+end
+
+local function save_log(self)
+    sharelog.save_to_file()
+end
+
+local function load_banner()
+    local ads = require("modules.ads")
+    ads.load_banner(function (result)
+        pprint("Load banner", result)
+    end)
+end
+
+local function unload_banner()
+    local ads = require("modules.ads")
+    ads.unload_banner(function (result)
+        pprint("Unload banner", result)
+    end)
+end
+
+local function show_banner()
+    local ads = require("modules.ads")
+    ads.show_banner(function (result)
+        pprint("Show banner", result)
+    end)
+end
+
+local function show_rewarded()
+    local ads = require("modules.ads")
+    ads.show_rewarded(function (result)
+        pprint("Show rewarded", result)
+    end)
+end
+
+local function show_interstitial()
+    local ads = require("modules.ads")
+    ads.show_interstitial(function (result)
+        pprint("Show interstitial", result)
+    end, nil, true)
+end
+
+local function hide_banner()
+    local ads = require("modules.ads")
+    ads.hide_banner(function (result)
+        pprint("Hide banner", result)
+    end)
+  end
+
+  local function show_info_popup(self)
+    main.toggle_debug_menu(self)
+    local ads = require("modules.ads")
+    ads.show_info_popup({key = "txt_oops"})
+  end
+
+local function set_ads(self, force)
+    if ads_wrapper.is_banner_setup() or force then
+        self.load_banner = self.ui_factory:new_button("load_banner", load_banner)
+        self.unload_banner = self.ui_factory:new_button("unload_banner", unload_banner)
+        self.show_banner = self.ui_factory:new_button("show_banner", show_banner)
+        self.hide_banner = self.ui_factory:new_button("hide_banner", hide_banner)
+        local banner = gui.get_node("banner")
+        gui.set_color(banner, vmath.vector4(1, 1, 1, 1))
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.load_banner
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.unload_banner
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.show_banner
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.hide_banner
+    end
+    if ads_wrapper.is_video_setup() or force then
+        self.show_interstitial = self.ui_factory:new_button("show_interstitial", show_interstitial)
+        self.show_rewarded = self.ui_factory:new_button("show_rewarded", show_rewarded)
+        local video = gui.get_node("video")
+        gui.set_color(video, vmath.vector4(1, 1, 1, 1))
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.show_interstitial
+        self.all_btns.menu[#self.all_btns.menu + 1] = self.show_rewarded
+    end
+end
+
+function init(self)
+  self.counter = 0
+  gui.set_render_order(15)
+
+  self.txt_log = gui.get_node("log")
+  
+  self.n_menu = gui.get_node("menu")
+  self.n_main = gui.get_node("main")
+  self.n_col = gui.get_node("collection")
+  self.n_lvl = gui.get_node("level")
+  self.other_scr = {self.n_col, self.n_lvl}
+
+  self.all_btns = {menu = {}, col = {}, lvl = {}}
+
+  self.ui_factory = ui_factory.new(self)
+  self.btn_back = self.ui_factory:new_button("btn", main.toggle_debug_menu)
+  self.btn_win_1 = self.ui_factory:new_button("win_1", win_level, 1)
+  self.btn_win_2 = self.ui_factory:new_button("win_2", win_level, 2)
+  self.btn_win_3 = self.ui_factory:new_button("win_3", win_level, 3)
+  self.btn_gems = self.ui_factory:new_button("gems", add_gems)
+  self.btn_coins = self.ui_factory:new_button("coins", add_coins)
+  self.btn_keys = self.ui_factory:new_button("keys", add_keys)
+  self.btn_tutors = self.ui_factory:new_button("tutors", complete_tutors)
+  self.clear_save = self.ui_factory:new_button("clear_save", clear_save)
+  self.shuffle = self.ui_factory:new_button("shuffle", show_shuffle)
+  self.no_time = self.ui_factory:new_button("no_time", show_no_time)
+  self.amount = self.ui_factory:new_button("amount", on_amount, 10)
+  self.amount1 = self.ui_factory:new_button("amount1", on_amount, 1)
+  self.add_free_mob = self.ui_factory:new_button("add_free_mob", add_free_mob, 1)
+  self.save_log = self.ui_factory:new_button("save_log", save_log, 1)
+  self.share_log = self.ui_factory:new_button("share_log", share_log, 1)
+  self.show_info_popup = self.ui_factory:new_button("show_info_popup", show_info_popup)
+  
+  set_ads(self, true)
+
+  self.btn_load_level = self.ui_factory:new_button("load_level", load_level_scenarion, 1)
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_win_1
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_win_2
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_win_3
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_load_level
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_gems
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_coins
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_keys
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.btn_tutors
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.clear_save
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.shuffle
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.no_time
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.amount
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.amount1
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.add_free_mob
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.save_log
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.share_log
+  self.all_btns.menu[#self.all_btns.menu + 1] = self.show_info_popup
+
+  self.is_showed = true
+  main.toggle_debug_menu(self)
+  gui.set_text(gui.get_node("txt_version"), sys.get_engine_info().version.." "..sys.get_config("project.version"))
+end
+
+function on_input(self, action_id, action)
+  self.ui_factory:on_input(action_id, action)
+  return self.is_showed
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == hash("log") then
+    self.log_text = self.log_text or ""
+    self.log_text = self.log_text.."\n- "
+    for k, v in pairs(message) do
+      self.log_text = self.log_text..tostring(v).." "
+    end
+    gui.set_text(self.txt_log, self.log_text)
+  end
+end

@@ -1,0 +1,51 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local ui_animate = require "modules.ui.ui_animate"
+
+local function on_btn_got_it(self)
+  monarch.back()
+end
+
+function init(self)
+  self.ex_data = monarch.data(msgs.POPUP_TUTORIAL_TIPS)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_got_it)
+  self.btn_got_it = self.ui_factory:new_button("btn_got_it", on_btn_got_it)
+
+  self.ui_factory:new_text_field("txt_tutorial_got_it")
+  self.ui_factory:new_text_field("txt_monster_tips")
+  self.ui_factory:translate()
+
+  gui.set_enabled(self.btn_got_it.node, false)
+
+  self.fx = gui.get_node("fx")
+  gui.play_particlefx(self.fx)
+
+  gui.set_render_order(cfg.GUI_ORDER_POPUP_UNDER_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.fade_in_popup(self, 1)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+  if message_id == monarch.TRANSITION.DONE then
+    if message.transition == monarch.TRANSITION.SHOW_IN then
+      timer.delay(1, false,
+        function()
+          gui.set_enabled(self.btn_got_it.node, true)
+          gui.set_color(self.btn_got_it.node, ui_animate.TINT_HIDE)
+          ui_animate.alpha(self, self.btn_got_it.node, 1, nil, 0.5, 0)
+        end
+      )
+    end
+  end
+end

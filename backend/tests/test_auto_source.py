@@ -54,6 +54,35 @@ class AutoSourceTests(unittest.TestCase):
         path.write_text(json.dumps({"entry_status": 200, "surface": {"kind": "canvas", "width": 320, "height": 320},
                                     "gameplay_verified": False, "local_failures": [], "page_errors": []}))
 
+    def test_packed_defold_loader_is_not_a_gameplay_baseline(self):
+        def capture(argv, work, timeout):
+            self.simulate_channels(argv, work, timeout)
+            dest = Path(argv[-1])
+            archive = dest / "puzzle.zip"
+            with zipfile.ZipFile(archive, "a") as package:
+                for name in ("dmloader.js", "archive/archive_files.json", "archive/game.arci0", "archive/game.arcd0"):
+                    package.writestr(name, b"fixture")
+                if editable:
+                    package.writestr("game/board.atlas", b"fixture")
+            info = json.loads((dest / "capture.json").read_bytes())
+            info.update(files=project_imports.archive_manifest(archive)["files"],
+                        archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+            if verified:
+                info["status"] = "verified_runtime"
+                replay = json.loads((dest / "replay.json").read_bytes())
+                (dest / "replay.json").write_text(json.dumps({**replay, "gameplay_verified": True}))
+            (dest / "capture.json").write_text(json.dumps(info))
+            return 0 if verified else 2
+
+        with patch.object(auto_source, "_run", capture):
+            for verified, editable in [(False, False), (True, False), (False, True)]:
+                result, reason = auto_source._capture(self.root, "client", "crazygames", self.url)
+                if verified or editable:
+                    self.assertTrue(result)
+                else:
+                    self.assertIsNone(result)
+                    self.assertEqual(reason.status, "packed_defold")
+
     def test_source_is_private_and_online_identity_is_canonical(self):
         with patch.object(auto_source, "_run", self.simulate_channels):
             resolved, reason = auto_source.acquire_source(self.root, "one", self.url + "?utm_medium=test")
@@ -87,6 +116,7 @@ class AutoSourceTests(unittest.TestCase):
                 ({"source_url": self.url + "-other"}, {}),
                 ({"status": "host_bound"}, {}),
                 ({"status": "incomplete_runtime"}, {}),
+                ({"missing_required": ["board.png"]}, {}),
                 ({"failures": [{"path": "sfx.mp3"}]}, {}),
                 ({}, {"host_redirect": "https://poki.com/sitelock"}),
                 ({}, {"surface": None}),

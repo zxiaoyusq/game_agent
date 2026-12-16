@@ -1,14 +1,14 @@
 ---
 name: game-reverse-engineering
-description: Use when 用户要识别、解包、逆向、恢复、修复、换皮、对标分析、二次开发（SDK/广告/玩法移植）、UI prefab 烘焙固化、构建出包或验收游戏，尤其涉及 Cocos Creator、Unity IL2CPP、Android APK、远程 bundle、玩法算法、Trait、材质/特效生命周期、DragonBones/Spine 转换、广告/埋点或真机网络/视觉验证时；或用 Unity/Cocos 提取物在 Godot 4.6.2 重建可开发工程、做引擎迁移/Godot 二开，以及任何"做游戏/立项/策划/美术管线/游戏工作室流程"需要路由到 Godot 与工作流技能时。也适用于 Mono/IL2CPP 方法体取证、JNI/运行时 DEX 恢复、原生地址映射、跨版本符号迁移与自定义协议还原。也适用于 Cocos MCP 编辑器通道、宿主 App 内嵌功能识别、Transsion SDK 与 Unity AB 报告。也适用于 H5 包体、加载与低内存优化，以及 Phaser/HTML5 web 游戏识别、Phaser 3→4 迁移与 Phaser Agent MCP 云构建路由。也适用于新建或规范一个 Cocos Creator 工程：工程架构设计、代码与命名规范、框架接口边界、Luban 配置链路、用户数据模块、UI 预制体生成、资源目录契约、多语言、引擎与构建、交付自检。也适用于 AHA/H5 成品游戏长线功能、留存、联网权益、运营配置、广告策略、新功能 UI、平台语言同步、正式发布与持续版本迭代。 也适用于 Three.js、PixiJS/Planck/Odie、Construct 2、PlayCanvas H5 引擎开发、3D 建模导出与真实运行集成。
+description: Use when 识别、解包、逆向、修复、换皮、对标、迁移、二开、构建或验收游戏。涵盖游戏立项与策划、美术管线、引擎开发、玩法算法、资源与远程 bundle、Trait、材质特效、UI prefab 烘焙、DragonBones/Spine、3D 建模与运行集成。支持 Android APK、Unity Mono/IL2CPP、JNI/DEX、原生地址与跨版本符号、协议与 Unity AB 报告，Cocos Creator 工程规范、Luban、多语言与 MCP，Godot 4.6.2 工程重建，Phaser 迁移及云构建、Three.js、PixiJS/Planck/Odie、Construct 2 和 PlayCanvas。用于宿主内嵌游戏、Poki 门户原包与包体评估、Transsion SDK、AHA/H5 自动化玩法优化、游戏时长、运营功能、广告与激励、联网权益、低内存和加载优化、真机网络及视觉验证、发布与持续迭代。
 metadata:
-  version: "11.2.0"
-  updated: "2026-12-03"
+  version: "12.0.0"
+  updated: "2026-12-14"
   base_version: "8.5.0"
   distribution: "portable-local-merge"
   author: bai-lian
-  tags: [reverse-engineering, game-engine, engine-detection, cocos, cocos-creator, unity, il2cpp, assetripper, jsc, xxtea, hek, spine, dragonbones, asset-extract, reskin, skinning, sprite-atlas, replace, rollback, diff, verify, qa, android, adb, screenshot, ocr, logcat, visual-regression, content-mapping, story-audit, level-editor, trait, gameplay, prefab, bake, wysiwyg, ui-bake, competitive-analysis, sdk, sdk-replacement, vendor-isolation, offline-seed, secondary-development, godot, godot-rebuild, godot-migration, migration, hub, external-skill-router, landing-log, game-dev, cocos-mcp, funplay, editor-automation, mcp-channel, transsion, hisavana, athena, ahapush, palm, host-app-embedded, kuikly, ergo, filament, gltf-preview, model-viewer, phaser, phaser3, phaser4, html5, web-game, phaser-mcp, game-agent, hosted-minigame-harvest, minigame, storefront, bulk-harvest, asset-catalog, index-page, zip-game, h5game, cocos-project-standards, project-standards, project-architecture, code-conventions, project-scaffold, luban, naming-conventions, resource-contract, live-ops, retention, feature-planning, daily-challenge, feature-runtime, monetization, host-language, startup-latency, release-lifecycle, ui-first-frame, threejs, pixijs, planck, odie, construct2, playcanvas, glb-authoring]
-  triggers: [游戏逆向, 识别引擎, 反编译 cocos, 解包 cocos, 解密 jsc, xxtea, HEK, 重建 cocos 工程, unity il2cpp, assetripper, 提取游戏资源, 换皮, 图集重建, skin_map, 回滚, 差异报告, .fire 场景修复, dragonbones 转 spine, db2spine, 真机视觉回归, 截图验收, ocr, logcat, 关卡图片配文, 图片配文错位, 剧情错配, 内容映射, 关卡配置表, 关卡编辑器, 广告隔离, athena, hisavana, blockmaster, block blast, trait, 玩法算法, UI 烘焙, prefab 固化, 烘焙, WYSIWYG, 编辑器看不到新界面, 美术无法编辑, 对标分析, 竞品拆解, 功能移植, SDK 修改, 二开, SDK 替换, 完全替换 SDK, 完全切断联网, 断网离线内置, 断网版, 原厂隔离, 原厂联网隔离, 换成自己的 SDK, 自定义 SDK 接入, 游戏构建, 出包, godot, godot 重建, 还原 godot 工程, unity 转 godot, 迁移到 godot, godot 二开, 做游戏, 游戏立项, 游戏策划, GDD, 游戏工作室, 美术管线, 游戏代码评审, 技能迭代, landing-log, flver, ba2, forge, EZST, 提取3D模型, 辐射4, 黑魂3, 尼尔, 命运2, DMC5, cocos MCP, funplay, AI 操控 cocos, MCP 通道, MCP 实时驱动编辑器, 无人值守 Cocos 开发, 宿主内嵌, QQ宠物, 社交App内置, Kuikly, Ergo引擎, Filament, gltf 预览, 3D模型预览, model-viewer, phaser, phaser 3, phaser 4, phaser迁移, html5游戏, web游戏, phaser mcp, 美术差异复核, 差异报告回写, 运行态复测, 小游戏包体, 拉取包体, 内嵌小游戏, 即点即玩, 批量拉游戏, 小游戏素材, 游戏介绍页, 索引页, aha games, 宿主小游戏, 工程规范, 代码规范, 接口规范, 分层规范, 目录规范, 命名规范, 配置规范, 数据规范, 资源规范, 预制体规范, 新工程, 工程架构, 工程评审, 规范沉淀, 框架引用规范, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 运营配置, 功能选型, 原生领奖动画, 广告频控, AHA平台语言, 宿主语言同步, X-Language, 首次插屏, 广告无回调, AHA点击至可操作, AHA发包, SDK模板, 线上部署, UI首帧重叠, 改完UI截图, Three.js, PixiJS, Planck.js, Odie, Construct 2, PlayCanvas, GLB 模型, 3D H5开发]
+  tags: [reverse-engineering, game-engine, engine-detection, cocos, cocos-creator, unity, il2cpp, assetripper, jsc, xxtea, hek, spine, dragonbones, asset-extract, reskin, skinning, sprite-atlas, replace, rollback, diff, verify, qa, android, adb, screenshot, ocr, logcat, visual-regression, content-mapping, story-audit, level-editor, trait, gameplay, prefab, bake, wysiwyg, ui-bake, competitive-analysis, sdk, sdk-replacement, vendor-isolation, offline-seed, secondary-development, godot, godot-rebuild, godot-migration, migration, hub, external-skill-router, landing-log, game-dev, cocos-mcp, funplay, editor-automation, mcp-channel, transsion, hisavana, athena, ahapush, palm, host-app-embedded, kuikly, ergo, filament, gltf-preview, model-viewer, phaser, phaser3, phaser4, html5, web-game, phaser-mcp, game-agent, hosted-minigame-harvest, minigame, storefront, bulk-harvest, asset-catalog, index-page, zip-game, h5game, cocos-project-standards, project-standards, project-architecture, code-conventions, project-scaffold, luban, naming-conventions, resource-contract, live-ops, retention, feature-planning, daily-challenge, feature-runtime, monetization, host-language, startup-latency, release-lifecycle, ui-first-frame, threejs, pixijs, planck, odie, construct2, playcanvas, glb-authoring, poki, portal-harvest, content-host, package-size, engine-manifest]
+  triggers: [游戏逆向, 识别引擎, 反编译 cocos, 解包 cocos, 解密 jsc, xxtea, HEK, 重建 cocos 工程, unity il2cpp, assetripper, 提取游戏资源, 换皮, 图集重建, skin_map, 回滚, 差异报告, .fire 场景修复, dragonbones 转 spine, db2spine, 真机视觉回归, 截图验收, ocr, logcat, 关卡图片配文, 图片配文错位, 剧情错配, 内容映射, 关卡配置表, 关卡编辑器, 广告隔离, athena, hisavana, blockmaster, block blast, trait, 玩法算法, UI 烘焙, prefab 固化, 烘焙, WYSIWYG, 编辑器看不到新界面, 美术无法编辑, 对标分析, 竞品拆解, 功能移植, SDK 修改, 二开, SDK 替换, 完全替换 SDK, 完全切断联网, 断网离线内置, 断网版, 原厂隔离, 原厂联网隔离, 换成自己的 SDK, 自定义 SDK 接入, 游戏构建, 出包, godot, godot 重建, 还原 godot 工程, unity 转 godot, 迁移到 godot, godot 二开, 做游戏, 游戏立项, 游戏策划, GDD, 游戏工作室, 美术管线, 游戏代码评审, 技能迭代, landing-log, flver, ba2, forge, EZST, 提取3D模型, 辐射4, 黑魂3, 尼尔, 命运2, DMC5, cocos MCP, funplay, AI 操控 cocos, MCP 通道, MCP 实时驱动编辑器, 无人值守 Cocos 开发, 宿主内嵌, QQ宠物, 社交App内置, Kuikly, Ergo引擎, Filament, gltf 预览, 3D模型预览, model-viewer, phaser, phaser 3, phaser 4, phaser迁移, html5游戏, web游戏, phaser mcp, 美术差异复核, 差异报告回写, 运行态复测, 小游戏包体, 拉取包体, 内嵌小游戏, 即点即玩, 批量拉游戏, 小游戏素材, 游戏介绍页, 索引页, aha games, 宿主小游戏, 工程规范, 代码规范, 接口规范, 分层规范, 目录规范, 命名规范, 配置规范, 数据规范, 资源规范, 预制体规范, 新工程, 工程架构, 工程评审, 规范沉淀, 框架引用规范, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 运营配置, 功能选型, 原生领奖动画, 广告频控, AHA平台语言, 宿主语言同步, X-Language, 首次插屏, 广告无回调, AHA点击至可操作, AHA发包, SDK模板, 线上部署, UI首帧重叠, 改完UI截图, Three.js, PixiJS, Planck.js, Odie, Construct 2, PlayCanvas, GLB 模型, 3D H5开发, Poki取包, 门户站取包, 原包获取, 包体评估, 内容宿主, 游玩页链接, AHA 玩法优化, 首局, 游戏时长, 自愿激励]
 ---
 
 # 游戏研发·逆向与二开总集 (game-reverse-engineering)
@@ -18,6 +18,27 @@ metadata:
 路径约定：正文中反引号路径一律相对本总集根目录（如 `modules/skinning-pipeline/SKILL.md`）；markdown 链接 `[]()` 相对所在文件。
 
 涉及 BlockMaster/Block Blast 离线体验恢复时，必须同时读取 [BlockMaster 案例规则](references/blockmaster-case-rules.md)（`CASE_ONLY_BLOCKMASTER`）与玩法逻辑模块及其最新生命周期回归参考。
+
+## AHA 开工与验收速查
+
+开工记录 **候选版本、自然入口、实际处理事件的组件、复测步骤**。只加载命中的专项。新计划把首证和验收动作写进依赖、交付物和 QA；计划已批准时把执行与复测证据追加到进度或验收记录。
+
+AHA 换皮、玩法优化、运营活动与混合开发统一进入 [AHA 研发流程](modules/h5-canvas-reskin/SKILL.md#aha-统一研发流程)。先恢复已有状态和授权范围，按实际问题读取下表专项。已有计划直接补执行与 QA 证据，仅改语言时按实际文字层验收。
+
+| 当前任务 | 开工前的第一个证据 | 交付前的复测 | 读这一份 |
+|---|---|---|---|
+| 找方向或纯换皮 | 确认市场、定位、风格及代表屏，盘点现有引擎和资源契约 | 真正合入代表屏、完整主线和目标画幅 | [H5 换皮执行卡](modules/h5-canvas-reskin/SKILL.md) |
+| 玩法优化、运营活动、续玩与自愿激励 | [统一选型](modules/hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型)先看已选项，再用同一次实玩找最早问题 | 复测免费第二轮、活动原生进度及所选激励的实际使用 | [工作台诊断](modules/h5-canvas-reskin/references/html-workbench.md#试玩诊断与自动推荐) |
+| 对标 AHA 时长、次留、ARPU 或加载 | 对齐报告口径和基线，实走首次操作到免费续玩，定位实际加载依赖 | 按品类验首局、回访、可选激励、真实首触；有现成报表再同口径比较 | [跨品类数据对标](modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md) |
+| 已指定活动或参考项目 | 直接核对原有功能、构建、事件和奖励归属，复用同一份计划 | 达标、领取、重进、继续主线，按需测试跨期或升级 | [活动实现与验收](modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md) |
+| 道具或货币到账反馈 | 定位实际提交事件，确认领取/自动结算起点与道具栏/货币 HUD 落点 | 成功、取消、重复结果、弹窗层级、窄屏及减弱动态 | [获得道具与货币的到账反馈](modules/ui-feature-pipeline/references/h5-ui-feature.md#获得道具与货币的到账反馈) |
+| 排行榜、地区榜、周赛 | 写明计分、榜页打开和真实结算各自会如何变化 | 同局开关榜、两次真实结算、拖到末行、榜内外本人、领取后重进 | [排行榜设计与 QA](modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md) |
+| 联网接口、活动资格或广告不可用 | 确认正式服务契约，区分设备、业务和广告状态，并标出原生免费路径 | 断网完成一局、结算并重赛；复网恢复活动，无重复发奖 | [统一联网状态与离线降级](modules/hosted-minigame-harvest/references/aha-feature-integration.md#统一联网状态与离线降级) |
+| 多语言、剧情或画布文字 | 分清 H5 词表和引擎渲染层，先证明一条原生文字和一个可开关弹窗 | 切语言、关窗、恢复原文、长文及 RTL、存档不变 | [宿主语言与 Unity WebGL 画布覆盖](modules/hosted-minigame-harvest/references/aha-platform-language.md) |
+| 新增弹窗、动效或文字卡顿 | 同环境记录原生和空闲；已有问题弹窗则记录其冷首开，新增界面在最小候选首次运行时取样 | 同条件核对最大帧间隔、首开/再开、关窗、切语言和可操作时机 | [UI 动效和卡顿诊断](modules/ui-feature-pipeline/references/h5-ui-feature.md) |
+| 发布验证或老用户更新 | 确认最终包、真实服务的构建身份及需保留的旧档 | 空白首开与带原缓存旧档升级各跑一次，宿主和真机分开验 | [H5 发布包与运行对账](modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md) |
+
+继续通用游戏研发、逆向或其它引擎任务时使用下方任务分发表和 [执行协议](references/execution-protocol.md)。
 
 ## 适用范围标签
 
@@ -62,7 +83,9 @@ metadata:
 | "移植玩法 / 移植机制 / 出块算法 / Trait 开关" | 实际引擎专项；Cocos 才走 gameplay-logic-reverse 专属工具 | 定位真实执行路径与 owner | 找到原版唯一 owner 与稳定提交边界，行为对照原版可复现 |
 | "换皮 / 替换图片 / 图集重建" | skinning-pipeline | skinpipe manifest（默认 dry-run） | dry-run manifest 覆盖全部目标，可回滚，verify 通过 |
 | **"AHA/H5 换皮方向未定 / 没有效果图 / 先选市场与风格 / 全程 HTML 评审"** | **h5-canvas-reskin** → `intake-and-direction.md` | 读取已有选择；缺方向先在 HTML 提问市场、用户与产品定位，复用 GPT 生图风格库 | 真实选择形成简报、具体概念图和实施范围；页面选择实际回传，不能缺图就直接进入全库生产 |
-| **"AHA 新游戏运营 / 游玩时长、玩法节奏、自愿激励、广告位置 / 活动选型与配置"** | **hosted-minigame-harvest** → [玩法与商业化位置](modules/hosted-minigame-harvest/references/aha-feature-planning.md)；按选定 ID 联动原生运行、UI、广告与性能 | 自然玩完一局或一个目标并继续，先找玩法断点，再选一个有价值的广告位置 | 玩法可继续、免费离线主线正常、位置与奖励逐项实走；埋点/A/B/收入报表非前置，不作增长承诺 |
+| **"AHA 新游戏运营 / 游玩时长、玩法节奏、自愿激励、活动选型与配置"** | [AHA 统一研发流程](modules/h5-canvas-reskin/SKILL.md#aha-统一研发流程) → [玩法与运营统一选型](modules/hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型) | 范围明确后实走首轮到免费下一轮，按现象核对已有功能和前提 | 一份计划覆盖已选范围，按功能记录运行及宿主证据，缺报表不作增长承诺 |
+| **"AHA 参考已有项目做运营活动 / 排行榜、地区榜、周赛、本人与国旗、前三宝箱"** | [统一研发流程](modules/h5-canvas-reskin/SKILL.md#aha-统一研发流程) → [活动立项与交付](modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md) · [排行榜设计与 QA](modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md) | 核实参考版本和自然入口，逐项映射采用的交互、状态、原生事件及验收 | 真实结算前后、开关榜页、榜内外本人、滚至末行、领奖和重进逐项取证 |
+| **"Unity WebGL 画布内多语言 / 布局重叠 / 新弹窗开关及文字卡顿"** | **hosted-minigame-harvest** → [语言与画布内文本](modules/hosted-minigame-harvest/references/aha-platform-language.md) · **ui-feature-pipeline** → [H5 UI 性能](modules/ui-feature-pipeline/references/h5-ui-feature.md) | 先分文字层和渲染归属，验证一条原生文字的运行态位置与可见性；卡顿先实测原生、空闲与新增 UI | 原生弹窗开关/切语言、长文 RTL 与旧档；首开/再开、最大帧间隔和真实入口复测 |
 | **"AHA 每日挑战沿用原玩法 / 活动存档隔离 / 领奖重复、跨日跨周 / 原生奖励动画"** | **hosted-minigame-harvest** → [功能运行契约](modules/hosted-minigame-harvest/references/aha-feature-integration.md) | 先定位当前引擎的对局、主线、奖励及原生演出 owner，列功能状态和写入边界 | 自然进入、原生对局/结算、精确奖励、隔离、跨期与回归证据；真实宿主单独验收 |
 | **"AHA 广告策略 / 频控、预加载、积分插屏、Banner 刷新、广告补给、复活、翻倍"** | **sdk-replacement** → [AHA 商业化策略](modules/sdk-replacement/references/aha-commercialization-policy.md)；按需联动宿主模板与广告生命周期 | 核实现有合同、自然业务触发及免费、失败分支；不启动全量 SDK 替换或分析系统 | 自然对局、策略/频控、时机、失败/成功回调、精确奖励及继续游玩分层验证 |
 | **"AHA 平台多语言 / 宿主语言切换、X-Language、默认英文、已有手选语言应跟随平台"** | **hosted-minigame-harvest** → [宿主语言契约](modules/hosted-minigame-harvest/references/aha-platform-language.md)；有 UI 变动联动 H5 UI | 先核对当前真实宿主接口、语言来源/优先级和安全同步时机，不重走全量 SDK 替换或美术 | 平台跟随、回退、切换不打断对局/不重复 SDK 初始化及正确实景证据；真实宿主独立验收 |
@@ -73,6 +96,7 @@ metadata:
 | **"AI 操控 Cocos 编辑器 / MCP 实时通道 / 无人值守 Cocos 开发 / 编辑器起不来 / 进程秒退 / 自动拉起编辑器 / 不用手点扩展面板 / 编辑器老崩溃要自愈续跑 / 批量截运行态画面比设计稿 / 美术差异报告复核 / 差异清单回写与回归复测"** | **cocos-mcp-channel** | 确认 Creator 版本；要自己拉壳先读第 9 节 + `modules/cocos-mcp-channel/references/autonomous-startup.md`，跑 `modules/cocos-mcp-channel/scripts/ensure_cocos_mcp.py`；再用 `get_editor_state` 或 `server_status` 核对工程 | 3.8.x 服务与工程归属有返回证据；最终构建与设备验收仍走 QA |
 | "宿主 App 内嵌小游戏 / QQ 宠物 / Kuikly / Ergo / Filament" | engine-identification + [宿主内嵌案例](references/host-app-embedded-qqpet-case.md) | 按前台窗口与 Activity 归属过滤后识别 | 引擎与目标归属有证据，案例路径与开关重新取证 |
 | **"拉小游戏包体 / 内嵌小游戏批量出库 / 小游戏素材+介绍页 / 按 gameId 拉游戏 / AHA Games 拉取"** | **hosted-minigame-harvest** | 先判形态 A/B/C（缓存里有没有每游戏元数据文件），再挖商店匿名接口拿 `bundles[]` 直链 | 原包体逐个 MD5 通过、素材 magic bytes 与后缀一致、索引页 0 缺失 0 乱码 |
+| **"Poki 取包 / 门户站取原包 / 只有游玩页链接 / 评估某款游戏包体值不值得拉"** | **h5-canvas-reskin** → [门户取原包](modules/h5-canvas-reskin/references/poki-source-harvest.md) | 三段解析（门户页 → 内容壳 → 内容宿主）拿到真实包；按引擎权威清单枚举，先判状态码再取长度 | 包体逐文件落盘、zip 往返哈希一致、引擎版本有决定性证据、真实浏览器实跑进玩法；门户页体积不等于包体 |
 | **"H5 包体优化 / 减少加载与下载 / AHA 点击游戏到可操作 / 低内存手机优化，保持现有体验"** | **hosted-minigame-harvest** → [包体与运行优化](modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md) | 对账当前磁盘输入、Git、开发/预览入口和构建，确认用户首要目标及硬约束，再备份并建立前后测量 | 下载包、解包、HTTP、宿主点击到真实操作与运行内存分证据；资源可达性、输入与缓存回归，目标真机/宿主未覆盖则明确登记 |
 | **"AHA 小游戏从采集、拆解到还原和持续迭代 / 已有宿主 H5 包需要二开"** | **hosted-minigame-harvest** → `hosted-game-lifecycle.md` | 先核对目标、原包与已有成果；缺包才做采集，再按实际引擎拆解和自然运行 | 可追溯的原版基线、路线实验、模块接口、可运行回归与未知清单；真实宿主/SDK 不由模拟替代 |
 | "传音 SDK / Transsion / Hisavana / Athena / AhaPush / PalmUpdate" | sdk-replacement | 读供应商参考与素材索引，核对当前契约 | 接入与隔离分别验证，示例配置和密钥按当前项目复核 |
@@ -113,6 +137,7 @@ metadata:
 | 完全替换/切断原厂 SDK 与联网、断网离线内置远程内容、接入新 SDK | sdk-replacement | `modules/sdk-replacement/SKILL.md` |
 | 美术换皮、图集重建、替换/回滚/diff/verify | skinning-pipeline | `modules/skinning-pipeline/SKILL.md` |
 | AHA/H5/canvas 换皮：HTML 方向引导与设计评审、GPT 生图、代表屏、批量替换合入、分层运行 QA；支持可选功能迭代选型入口，纯美术仍锁定代码 | h5-canvas-reskin | `modules/h5-canvas-reskin/SKILL.md` |
+| 门户站（Poki 等）取未修改原包：三段解析、按引擎清单枚举包体、归档规格与完整性门禁 | h5-canvas-reskin | `modules/h5-canvas-reskin/references/poki-source-harvest.md` |
 | 新功能 UI 全链路（效果图/控件拆分/重组/视觉还原/开发顺序） | ui-feature-pipeline | `modules/ui-feature-pipeline/SKILL.md` |
 | 新建/规范 Cocos 工程：架构、代码、接口、引擎、资源配置规范与工程评审 | cocos-project-standards | `modules/cocos-project-standards/SKILL.md` |
 | 运行时代码换肤回写 prefab、WYSIWYG、美术可编辑、控件拆分复用 | prefab-bake | `modules/prefab-bake/SKILL.md` |

@@ -1,0 +1,1 @@
+import{u as e}from"./signals-core.module-I0WOeZe6.js";import{i as t}from"./reactive-DF436CT6.js";function n(n=6e4){let r=e(Date.now()),i;function a(){clearTimeout(i),r.value=Date.now(),i=setTimeout(a,n-r.peek()%n)}return a(),document.addEventListener(`visibilitychange`,a),t(()=>{clearTimeout(i),document.removeEventListener(`visibilitychange`,a)}),r}export{n as t};

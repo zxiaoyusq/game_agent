@@ -3,7 +3,7 @@
 import json
 
 from langchain_core.tools import tool
-from langgraph.types import interrupt
+from langgraph.types import StateSnapshot, interrupt
 
 
 def _validate_question(question: str, context: str, options: list[str] | None) -> None:
@@ -48,7 +48,6 @@ def create_user_input_tool(run: dict, emit):
     return decide_autonomously
 
 
-def pending_interrupts(state) -> list[dict]:
-    """从持久检查点读取问题，而非解析模型自然语言来猜测是否需要用户输入。"""
-    return [{"id": item.id, "value": item.value}
-            for task in getattr(state, "tasks", ()) for item in task.interrupts]
+def pending_interrupts(state: StateSnapshot) -> list[dict]:
+    """快照已汇总所有并行节点的待答问题，保留原 ID 供 Command 精确恢复。"""
+    return [{"id": item.id, "value": item.value} for item in state.interrupts]

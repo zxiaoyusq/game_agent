@@ -1,0 +1,1579 @@
+﻿file,name,args,line,end
+ads_wrapper/ads_networks/helper.lua,M.success,"message, data",9,19
+ads_wrapper/ads_networks/helper.lua,M.abort,message,24,31
+ads_wrapper/ads_networks/helper.lua,M.skipped,message,36,44
+ads_wrapper/ads_networks/helper.lua,M.error,"message, code",50,58
+ads_wrapper/ads_networks/poki.lua,callback_once,response,16,24
+ads_wrapper/ads_networks/poki.lua,callback_once_delay,response,29,35
+ads_wrapper/ads_networks/poki.lua,adv_close,self,39,45
+ads_wrapper/ads_networks/poki.lua,rewarded_close,"self, success",49,59
+ads_wrapper/ads_networks/poki.lua,M.setup,params,63,65
+ads_wrapper/ads_networks/poki.lua,M.init,callback,69,81
+ads_wrapper/ads_networks/poki.lua,M.is_supported,,85,87
+ads_wrapper/ads_networks/poki.lua,M.is_initialized,,91,93
+ads_wrapper/ads_networks/poki.lua,M.show_rewarded,callback,97,104
+ads_wrapper/ads_networks/poki.lua,M.load_rewarded,callback,108,111
+ads_wrapper/ads_networks/poki.lua,M.is_rewarded_loaded,,115,117
+ads_wrapper/ads_networks/poki.lua,M.show_interstitial,callback,121,128
+ads_wrapper/ads_networks/poki.lua,M.load_interstitial,callback,132,135
+ads_wrapper/ads_networks/poki.lua,M.is_interstitial_loaded,,139,141
+ads_wrapper/ads_networks/poki.lua,M.is_banner_setup,,145,147
+ads_wrapper/ads_networks/poki.lua,M.load_banner,callback,151,154
+ads_wrapper/ads_networks/poki.lua,M.unload_banner,callback,158,161
+ads_wrapper/ads_networks/poki.lua,M.is_banner_loaded,,165,167
+ads_wrapper/ads_networks/poki.lua,M.show_banner,callback,171,174
+ads_wrapper/ads_networks/poki.lua,M.hide_banner,callback,178,181
+ads_wrapper/ads_networks/poki.lua,M.set_banner_position,position,186,188
+ads_wrapper/ads_networks/poki.lua,M.set_banner_size,size,193,195
+ads_wrapper/ads_networks/poki.lua,M.is_banner_showed,,199,201
+ads_wrapper/ads_networks/test.lua,dprint,"name, func",7,11
+ads_wrapper/ads_wrapper.lua,mediator_error,"name, callback",34,40
+ads_wrapper/ads_wrapper.lua,handle,"callback, result",46,52
+ads_wrapper/ads_wrapper.lua,M.is_internet_connected,,56,58
+ads_wrapper/ads_wrapper.lua,create_init,,62,68
+ads_wrapper/ads_wrapper.lua,create_load_interstitial,,72,76
+ads_wrapper/ads_wrapper.lua,create_show_interstitial,,80,84
+ads_wrapper/ads_wrapper.lua,create_load_rewarded,,88,92
+ads_wrapper/ads_wrapper.lua,create_show_rewarded,,96,100
+ads_wrapper/ads_wrapper.lua,create_load_banner,,104,108
+ads_wrapper/ads_wrapper.lua,create_show_banner,,112,121
+ads_wrapper/ads_wrapper.lua,create_unload_banner,,125,129
+ads_wrapper/ads_wrapper.lua,create_hide_banner,,133,137
+ads_wrapper/ads_wrapper.lua,M.clear_networks,,140,142
+ads_wrapper/ads_wrapper.lua,M.register_network,"network, params",148,158
+ads_wrapper/ads_wrapper.lua,M.setup_video,"order, repeat_count",163,166
+ads_wrapper/ads_wrapper.lua,M.setup_banner,"order, repeat_count, _banner_auto_hide",172,176
+ads_wrapper/ads_wrapper.lua,M.init,"initilize_video, initilize_banner, callback",182,212
+ads_wrapper/ads_wrapper.lua,M.init_video_networks,callback,216,222
+ads_wrapper/ads_wrapper.lua,M.init_banner_networks,callback,226,232
+ads_wrapper/ads_wrapper.lua,M.load_rewarded,callback,237,244
+ads_wrapper/ads_wrapper.lua,M.show_rewarded,callback,249,256
+ads_wrapper/ads_wrapper.lua,M.load_interstitial,callback,261,268
+ads_wrapper/ads_wrapper.lua,M.show_interstitial,callback,273,280
+ads_wrapper/ads_wrapper.lua,M.load_banner,callback,285,292
+ads_wrapper/ads_wrapper.lua,M.show_banner,callback,297,310
+ads_wrapper/ads_wrapper.lua,M.hide_banner,callback,314,321
+ads_wrapper/ads_wrapper.lua,M.unload_banner,callback,325,331
+ads_wrapper/ads_wrapper.lua,M.is_banner_setup,,335,337
+ads_wrapper/ads_wrapper.lua,M.is_video_setup,,341,343
+ads_wrapper/ads_wrapper.lua,M.is_initialized,,347,349
+ads_wrapper/ads_wrapper.lua,M.is_interstitial_loaded,check_current,355,361
+ads_wrapper/ads_wrapper.lua,M.is_rewarded_loaded,check_current,367,373
+ads_wrapper/ads_wrapper.lua,M.is_banner_loaded,check_current,379,385
+ads_wrapper/ads_wrapper.lua,M.get_current_network,check_banner,391,398
+ads_wrapper/ads_wrapper.lua,M.get_next_network,check_banner,404,411
+ads_wrapper/ads_wrapper.lua,M.cancel,id,415,417
+ads_wrapper/mediator.lua,get_id,,14,20
+ads_wrapper/mediator.lua,save_coroutine,co,25,32
+ads_wrapper/mediator.lua,save_other,"id, other_id",37,43
+ads_wrapper/mediator.lua,handle,"callback, ...",47,51
+ads_wrapper/mediator.lua,resume,"co, ...",56,61
+ads_wrapper/mediator.lua,M.create_mediator,,65,73
+ads_wrapper/mediator.lua,M.setup,"mediator, networks, order, repeat_count",80,101
+ads_wrapper/mediator.lua,M.get_next_network,"mediator, leave_pointer",107,120
+ads_wrapper/mediator.lua,M.get_current_network,mediator,125,130
+ads_wrapper/mediator.lua,M.call,"mediator, q, callback",137,170
+ads_wrapper/mediator.lua,M.call_current,"mediator, q, callback",177,196
+ads_wrapper/mediator.lua,M.call_next,"mediator, q, callback",203,222
+ads_wrapper/mediator.lua,M.call_all,"mediator, q, callback",228,251
+ads_wrapper/mediator.lua,M.add_networks,"to, from",256,262
+ads_wrapper/mediator.lua,M.cancel,id,266,274
+ads_wrapper/platform.lua,M.is_same,value,27,29
+ads_wrapper/platform.lua,M.get,,33,35
+ads_wrapper/queue.lua,get_id,,15,21
+ads_wrapper/queue.lua,save_coroutine,co,26,30
+ads_wrapper/queue.lua,resume,"co, ...",35,40
+ads_wrapper/queue.lua,call,"fn, network",46,56
+ads_wrapper/queue.lua,M.set_verbose_mode,mode,60,67
+ads_wrapper/queue.lua,M.create,,71,74
+ads_wrapper/queue.lua,M.run,"queue, network, callback",81,118
+ads_wrapper/queue.lua,M.add,"queue, fn",123,125
+ads_wrapper/queue.lua,M.cancel,id,129,131
+ads_wrapper/wrapper.lua,handle,"callback, result",13,19
+ads_wrapper/wrapper.lua,M.is_internet_connected,,23,25
+ads_wrapper/wrapper.lua,M.get_idfa_result,,29,31
+ads_wrapper/wrapper.lua,M.check_connection,"network, callback",36,44
+ads_wrapper/wrapper.lua,M.request_idfa,"network, callback",49,64
+ads_wrapper/wrapper.lua,M.init,"network, callback",69,75
+ads_wrapper/wrapper.lua,M.load_interstitial,"network, callback",80,86
+ads_wrapper/wrapper.lua,M.show_interstitial,"network, callback",91,93
+ads_wrapper/wrapper.lua,M.load_rewarded,"network, callback",98,104
+ads_wrapper/wrapper.lua,M.show_rewarded,"network, callback",109,111
+ads_wrapper/wrapper.lua,M.load_banner,"network, callback",116,122
+ads_wrapper/wrapper.lua,M.unload_banner,"network, callback",127,133
+ads_wrapper/wrapper.lua,M.is_banner_showed,"network, callback",138,144
+ads_wrapper/wrapper.lua,M.hide_network_banner,"network, callback",149,157
+ads_wrapper/wrapper.lua,M.show_network_banner,"network, callback",162,169
+ads_wrapper/wrapper.lua,M.show_banner,"network, callback",174,183
+ads_wrapper/wrapper.lua,M.hide_banner,"network, callback",188,190
+ads_wrapper/wrapper.lua,M.get_banner_network,,194,196
+ads_wrapper/wrapper.lua,M.clear_banner_network,,199,201
+collections/_loader/app_entry_point.script,set_start_values,,18,26
+collections/_loader/app_entry_point.script,start_tutorial,,28,32
+collections/_loader/app_entry_point.script,on_iaps_init,,34,60
+collections/_loader/app_entry_point.script,ui_factory.BTN_SOUND_FUNC,,40,42
+collections/_loader/app_entry_point.script,ui_factory.BTN_SOUND_DISABLE_FUNC,,43,45
+collections/_loader/app_entry_point.script,start_game,self,62,73
+collections/_loader/app_entry_point.script,on_ads_loaded,self,75,100
+collections/_loader/app_entry_point.script,on_save_loaded,self,102,114
+collections/_loader/app_entry_point.script,init_service,self,116,123
+collections/_loader/app_entry_point.script,init,self,125,143
+collections/_loader/app_entry_point.script,update,"self, dt",147,158
+collections/_loader/app_entry_point.script,on_message,"self, message_id, message, sender",160,180
+collections/_loader/debug_menu/debug_menu.gui_script,set_button_enabled,"button, value",12,15
+collections/_loader/debug_menu/debug_menu.gui_script,load_level,"self, col, lvl",17,26
+collections/_loader/debug_menu/debug_menu.gui_script,level_choose,"self, param",28,31
+collections/_loader/debug_menu/debug_menu.gui_script,create_lvl_if_need,self,33,75
+collections/_loader/debug_menu/debug_menu.gui_script,toggle_all_btns,"self, is_on, page",77,89
+collections/_loader/debug_menu/debug_menu.gui_script,col_choose,"self, param",91,98
+collections/_loader/debug_menu/debug_menu.gui_script,create_col_if_need,self,100,126
+collections/_loader/debug_menu/debug_menu.gui_script,activate_btns,self,128,139
+collections/_loader/debug_menu/debug_menu.gui_script,main.toggle_debug_menu,self,141,153
+collections/_loader/debug_menu/debug_menu.gui_script,update,"self, dt",155,161
+collections/_loader/debug_menu/debug_menu.gui_script,win_level,"self, param",163,189
+collections/_loader/debug_menu/debug_menu.gui_script,update_bar,self,191,205
+collections/_loader/debug_menu/debug_menu.gui_script,load_level_scenarion,"self, param",207,212
+collections/_loader/debug_menu/debug_menu.gui_script,add_gems,self,214,220
+collections/_loader/debug_menu/debug_menu.gui_script,add_keys,self,222,228
+collections/_loader/debug_menu/debug_menu.gui_script,add_coins,self,230,236
+collections/_loader/debug_menu/debug_menu.gui_script,complete_tutors,self,238,245
+collections/_loader/debug_menu/debug_menu.gui_script,clear_save,self,247,263
+collections/_loader/debug_menu/debug_menu.gui_script,show_shuffle,self,265,268
+collections/_loader/debug_menu/debug_menu.gui_script,show_no_time,self,270,273
+collections/_loader/debug_menu/debug_menu.gui_script,on_amount,"self, count",275,281
+collections/_loader/debug_menu/debug_menu.gui_script,add_free_mob,"self, count",283,294
+collections/_loader/debug_menu/debug_menu.gui_script,share_log,self,296,302
+collections/_loader/debug_menu/debug_menu.gui_script,save_log,self,304,306
+collections/_loader/debug_menu/debug_menu.gui_script,load_banner,,308,313
+collections/_loader/debug_menu/debug_menu.gui_script,unload_banner,,315,320
+collections/_loader/debug_menu/debug_menu.gui_script,show_banner,,322,327
+collections/_loader/debug_menu/debug_menu.gui_script,show_rewarded,,329,334
+collections/_loader/debug_menu/debug_menu.gui_script,show_interstitial,,336,341
+collections/_loader/debug_menu/debug_menu.gui_script,hide_banner,,343,348
+collections/_loader/debug_menu/debug_menu.gui_script,show_info_popup,self,350,354
+collections/_loader/debug_menu/debug_menu.gui_script,set_ads,"self, force",356,377
+collections/_loader/debug_menu/debug_menu.gui_script,init,self,379,436
+collections/_loader/debug_menu/debug_menu.gui_script,on_input,"self, action_id, action",438,441
+collections/_loader/debug_menu/debug_menu.gui_script,on_message,"self, message_id, message, sender",443,452
+collections/_loader/debug_menu/debug_menu.script,on_message,"self, message_id, message, sender",8,21
+collections/_loader/debug_menu/debug_menu.script,init,self,23,28
+collections/_loader/grass/grass.gui_script,hide_preloader,self,15,20
+collections/_loader/grass/grass.gui_script,init,self,22,29
+collections/_loader/grass/grass.gui_script,show,"self, message, sender",31,57
+collections/_loader/grass/grass.gui_script,end_function,,36,47
+collections/_loader/grass/grass.gui_script,hide,"self, sender",59,79
+collections/_loader/grass/grass.gui_script,end_function,,66,75
+collections/_loader/grass/grass.gui_script,on_message,"self, message_id, message, sender",81,95
+collections/_loader/grass/grass.gui_script,on_input,"self, action_id, action",97,99
+collections/_loader/grass/grass.gui_script,update,"self, dt",101,105
+collections/_loader/popup_bkg/popup_bkg.gui_script,init,self,5,8
+collections/_loader/popup_bkg/popup_bkg.gui_script,show,self,10,14
+collections/_loader/popup_bkg/popup_bkg.gui_script,hide,"self, sender",16,22
+collections/_loader/popup_bkg/popup_bkg.gui_script,on_message,"self, message_id, message, sender",24,30
+collections/_loader/popup_bkg/popup_bkg.script,show,"self, message",8,18
+collections/_loader/popup_bkg/popup_bkg.script,hide,"self, message",20,35
+collections/_loader/popup_bkg/popup_bkg.script,on_message,"self, message_id, message, sender",37,51
+collections/_loader/popup_bkg/popup_bkg.script,on_input,"self, action_id, action",53,55
+collections/_loader/popup_bkg/popup_bkg.script,init,self,57,59
+collections/_loader/spiner/spiner.gui_script,init,self,5,9
+collections/_loader/spiner/spiner.gui_script,start_anim,self,11,17
+collections/_loader/spiner/spiner.gui_script,hide,"self, sender",19,25
+collections/_loader/spiner/spiner.gui_script,on_message,"self, message_id, message, sender",27,33
+collections/_loader/spiner/spiner.script,show,"self, message",8,13
+collections/_loader/spiner/spiner.script,hide,"self, message",15,23
+collections/_loader/spiner/spiner.script,on_message,"self, message_id, message, sender",25,39
+collections/_loader/spiner/spiner.script,on_input,"self, action_id, action",41,43
+collections/_loader/tutor_finger/tutor_finger.gui_script,init,self,5,7
+collections/_loader/tutor_finger/tutor_finger.gui_script,start_anim,"self, message",9,20
+collections/_loader/tutor_finger/tutor_finger.gui_script,hide,"self, sender",22,25
+collections/_loader/tutor_finger/tutor_finger.gui_script,on_message,"self, message_id, message, sender",27,33
+collections/_loader/tutor_finger/tutor_finger.script,show,"self, message",7,18
+collections/_loader/tutor_finger/tutor_finger.script,hide,"self, message, sender",20,31
+collections/_loader/tutor_finger/tutor_finger.script,on_message,"self, message_id, message, sender",33,48
+collections/_loader/web_loader/web_loader.script,init,self,5,9
+collections/_loader/web_loader/web_loader.script,on_message,"self, message_id, message, sender",11,13
+collections/_loader/web_loader/web_loader.script,update,"self, dt",15,17
+collections/gems_pack_template/gems_pack.lua,on_btn_gems,self,9,14
+collections/gems_pack_template/gems_pack.lua,M.hide,self,16,18
+collections/gems_pack_template/gems_pack.lua,M.show,self,20,25
+collections/gems_pack_template/gems_pack.lua,M.init,"self, name",27,33
+collections/popups/GDPR/GDPR.gui_script,on_btn_back,self,7,9
+collections/popups/GDPR/GDPR.gui_script,on_btn_privacy_policy,self,11,13
+collections/popups/GDPR/GDPR.gui_script,on_btn_eula,self,15,17
+collections/popups/GDPR/GDPR.gui_script,on_btn_tos,self,19,21
+collections/popups/GDPR/GDPR.gui_script,init,self,23,42
+collections/popups/GDPR/GDPR.gui_script,on_input,"self, action_id, action",44,46
+collections/popups/GDPR/GDPR.gui_script,on_message,"self, message_id, message, sender",48,51
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,on_btn_back,self,19,24
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,back_with_attension,self,26,35
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,on_btn_many_keys,self,37,48
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,on_btn_free_key,self,50,60
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,final,self,62,64
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,init,self,66,94
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,on_input,"self, action_id, action",96,103
+collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script,on_message,"self, message_id, message, sender",105,111
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,on_btn_back,self,19,24
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,back_with_attension,self,26,35
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,on_btn_many_keys,self,37,48
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,on_btn_free_key,self,50,60
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,final,self,62,64
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,init,self,66,94
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,on_input,"self, action_id, action",96,103
+collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script,on_message,"self, message_id, message, sender",105,111
+collections/popups/confirm/confirm.gui_script,on_btn_yes,self,7,9
+collections/popups/confirm/confirm.gui_script,on_btn_no,self,11,13
+collections/popups/confirm/confirm.gui_script,init,self,15,29
+collections/popups/confirm/confirm.gui_script,on_input,"self, action_id, action",31,33
+collections/popups/confirm/confirm.gui_script,on_message,"self, message_id, message, sender",35,38
+collections/popups/confirm/confirm.gui_script,final,self,40,42
+collections/popups/end_level/end_level.gui_script,on_btn_get_reward,self,17,26
+collections/popups/end_level/end_level.gui_script,on_btn_main_menu,self,28,30
+collections/popups/end_level/end_level.gui_script,on_btn_restart,self,32,36
+collections/popups/end_level/end_level.gui_script,on_btn_offer,self,38,40
+collections/popups/end_level/end_level.gui_script,final,self,42,45
+collections/popups/end_level/end_level.gui_script,init,self,47,155
+collections/popups/end_level/end_level.gui_script,on_input,"self, action_id, action",157,164
+collections/popups/end_level/end_level.gui_script,on_message,"self, message_id, message, sender",166,208
+collections/popups/end_level/popup_stars.lua,M.init,self,19,34
+collections/popups/end_level/popup_stars.lua,M.show,"self, num, cb",36,53
+collections/popups/end_level/popup_stars.lua,M.fly_star,"self, num, cb",55,70
+collections/popups/end_level/popup_stars.lua,M.hide_particles,self,72,81
+collections/popups/gems_offer_1/gems_offer_1.gui_script,on_btn_continue,self,16,23
+collections/popups/gems_offer_1/gems_offer_1.gui_script,on_btn_buy,"self, num",25,52
+collections/popups/gems_offer_1/gems_offer_1.gui_script,set_currency,"self, info, i",58,64
+collections/popups/gems_offer_1/gems_offer_1.gui_script,init,self,66,110
+collections/popups/gems_offer_1/gems_offer_1.gui_script,on_input,"self, action_id, action",112,114
+collections/popups/gems_offer_1/gems_offer_1.gui_script,on_message,"self, message_id, message, sender",116,121
+collections/popups/gems_offer_1/gems_offer_1.gui_script,final,self,123,128
+collections/popups/gems_offer_2/gems_offer_2.gui_script,on_btn_continue,self,12,14
+collections/popups/gems_offer_2/gems_offer_2.gui_script,on_btn_buy,"self, num",16,39
+collections/popups/gems_offer_2/gems_offer_2.gui_script,init,self,41,75
+collections/popups/gems_offer_2/gems_offer_2.gui_script,on_input,"self, action_id, action",77,79
+collections/popups/gems_offer_2/gems_offer_2.gui_script,on_message,"self, message_id, message, sender",81,84
+collections/popups/gems_offer_2/gems_offer_2.gui_script,final,self,86,91
+collections/popups/gems_offer_3/gems_offer_3.gui_script,on_btn_continue,self,19,24
+collections/popups/gems_offer_3/gems_offer_3.gui_script,on_btn_buy,"self, num",26,48
+collections/popups/gems_offer_3/gems_offer_3.gui_script,update_timer,self,50,54
+collections/popups/gems_offer_3/gems_offer_3.gui_script,set_currency,"self, info, i",60,66
+collections/popups/gems_offer_3/gems_offer_3.gui_script,init,self,68,117
+collections/popups/gems_offer_3/gems_offer_3.gui_script,self.window_listener,"_self, event, message",69,73
+collections/popups/gems_offer_3/gems_offer_3.gui_script,on_input,"self, action_id, action",119,121
+collections/popups/gems_offer_3/gems_offer_3.gui_script,update,"self, dt",123,125
+collections/popups/gems_offer_3/gems_offer_3.gui_script,on_message,"self, message_id, message, sender",128,133
+collections/popups/gems_offer_3/gems_offer_3.gui_script,final,self,135,141
+collections/popups/gems_shop/gems_shop.gui_script,activate_button,self,28,34
+collections/popups/gems_shop/gems_shop.gui_script,deactivate_button,self,38,45
+collections/popups/gems_shop/gems_shop.gui_script,on_btn_continue,self,47,50
+collections/popups/gems_shop/gems_shop.gui_script,start_timer,self,54,64
+collections/popups/gems_shop/gems_shop.gui_script,buy_gems,"self, num",69,84
+collections/popups/gems_shop/gems_shop.gui_script,show_rewarded,self,88,107
+collections/popups/gems_shop/gems_shop.gui_script,on_btn_buy,"self, num",109,115
+collections/popups/gems_shop/gems_shop.gui_script,set_free_gems,self,119,146
+collections/popups/gems_shop/gems_shop.gui_script,self.window_listener,"_self, event, message",126,132
+collections/popups/gems_shop/gems_shop.gui_script,set_currency,"self, info, i",152,158
+collections/popups/gems_shop/gems_shop.gui_script,init,self,160,205
+collections/popups/gems_shop/gems_shop.gui_script,update,"self, dt",207,209
+collections/popups/gems_shop/gems_shop.gui_script,on_input,"self, action_id, action",211,213
+collections/popups/gems_shop/gems_shop.gui_script,on_message,"self, message_id, message, sender",215,220
+collections/popups/gems_shop/gems_shop.gui_script,final,self,222,233
+collections/popups/info/info.gui_script,on_btn_play,self,8,13
+collections/popups/info/info.gui_script,init,self,15,44
+collections/popups/info/info.gui_script,on_input,"self, action_id, action",46,53
+collections/popups/info/info.gui_script,on_message,"self, message_id, message, sender",55,58
+collections/popups/loose_level/loose_level.gui_script,on_btn_restart,self,8,15
+collections/popups/loose_level/loose_level.gui_script,on_btn_main_menu,self,17,19
+collections/popups/loose_level/loose_level.gui_script,init,self,21,45
+collections/popups/loose_level/loose_level.gui_script,on_input,"self, action_id, action",47,49
+collections/popups/loose_level/loose_level.gui_script,on_message,"self, message_id, message, sender",51,54
+collections/popups/loose_level/loose_level.gui_script,final,self,57,59
+collections/popups/no_more_moves/no_more_moves.gui_script,on_btn_give_up,self,25,34
+collections/popups/no_more_moves/no_more_moves.gui_script,set_price_button,self,36,40
+collections/popups/no_more_moves/no_more_moves.gui_script,successfully,self,42,51
+collections/popups/no_more_moves/no_more_moves.gui_script,buy_shuffle,self,53,61
+collections/popups/no_more_moves/no_more_moves.gui_script,on_btn_shuffle,self,63,79
+collections/popups/no_more_moves/no_more_moves.gui_script,init,self,81,138
+collections/popups/no_more_moves/no_more_moves.gui_script,on_input,"self, action_id, action",140,157
+collections/popups/no_more_moves/no_more_moves.gui_script,on_message,"self, message_id, message, sender",159,162
+collections/popups/no_more_moves/no_more_moves.gui_script,final,self,164,166
+collections/popups/no_more_time/no_more_times.gui_script,on_btn_give_up,self,22,31
+collections/popups/no_more_time/no_more_times.gui_script,set_price_button,self,33,38
+collections/popups/no_more_time/no_more_times.gui_script,successfully,self,40,49
+collections/popups/no_more_time/no_more_times.gui_script,buy_time,self,51,59
+collections/popups/no_more_time/no_more_times.gui_script,on_btn_bonus_time,self,61,76
+collections/popups/no_more_time/no_more_times.gui_script,init,self,78,121
+collections/popups/no_more_time/no_more_times.gui_script,on_input,"self, action_id, action",123,125
+collections/popups/no_more_time/no_more_times.gui_script,on_message,"self, message_id, message, sender",127,130
+collections/popups/no_more_time/no_more_times.gui_script,final,self,132,134
+collections/popups/pause/pause.gui_script,on_btn_continue,self,13,16
+collections/popups/pause/pause.gui_script,on_btn_main_menu,self,18,21
+collections/popups/pause/pause.gui_script,on_btn_restart,self,23,27
+collections/popups/pause/pause.gui_script,final,self,29,33
+collections/popups/pause/pause.gui_script,on_btn_sound,self,35,40
+collections/popups/pause/pause.gui_script,on_btn_music,self,42,47
+collections/popups/pause/pause.gui_script,init,self,49,84
+collections/popups/pause/pause.gui_script,on_input,"self, action_id, action",86,93
+collections/popups/pause/pause.gui_script,on_message,"self, message_id, message, sender",95,98
+collections/popups/privacy_eula/privacy_eula.gui_script,on_btn_back,self,6,8
+collections/popups/privacy_eula/privacy_eula.gui_script,on_btn_privacy_policy,self,10,12
+collections/popups/privacy_eula/privacy_eula.gui_script,on_btn_eula,self,14,16
+collections/popups/privacy_eula/privacy_eula.gui_script,init,self,18,38
+collections/popups/privacy_eula/privacy_eula.gui_script,on_input,"self, action_id, action",40,42
+collections/popups/privacy_eula/privacy_eula.gui_script,on_message,"self, message_id, message, sender",44,47
+collections/popups/quit/quit.gui_script,on_btn_yes,self,7,9
+collections/popups/quit/quit.gui_script,on_btn_no,self,11,13
+collections/popups/quit/quit.gui_script,init,self,15,29
+collections/popups/quit/quit.gui_script,on_input,"self, action_id, action",31,33
+collections/popups/quit/quit.gui_script,on_message,"self, message_id, message, sender",35,38
+collections/popups/rate_us/rate_us.gui_script,on_btn_rate_us,self,8,11
+collections/popups/rate_us/rate_us.gui_script,on_btn_back,self,13,15
+collections/popups/rate_us/rate_us.gui_script,init,self,17,34
+collections/popups/rate_us/rate_us.gui_script,on_input,"self, action_id, action",36,38
+collections/popups/rate_us/rate_us.gui_script,on_message,"self, message_id, message, sender",40,48
+collections/popups/reward/reward.gui_script,on_btn_play,self,32,35
+collections/popups/reward/reward.gui_script,init,self,37,68
+collections/popups/reward/reward.gui_script,on_input,"self, action_id, action",70,72
+collections/popups/reward/reward.gui_script,on_message,"self, message_id, message, sender",74,82
+collections/popups/rewarded_video/rewarded_video.gui_script,activate_button,self,29,35
+collections/popups/rewarded_video/rewarded_video.gui_script,deactivate_button,self,39,45
+collections/popups/rewarded_video/rewarded_video.gui_script,on_btn_give_up,self,47,49
+collections/popups/rewarded_video/rewarded_video.gui_script,update_bar,self,51,65
+collections/popups/rewarded_video/rewarded_video.gui_script,fly_gems,self,67,81
+collections/popups/rewarded_video/rewarded_video.gui_script,start_timer,self,85,95
+collections/popups/rewarded_video/rewarded_video.gui_script,check_free_gems,self,97,105
+collections/popups/rewarded_video/rewarded_video.gui_script,on_btn_bonus_time,self,107,126
+collections/popups/rewarded_video/rewarded_video.gui_script,set_timer_button,self,130,158
+collections/popups/rewarded_video/rewarded_video.gui_script,self.window_listener,"_self, event, message",137,143
+collections/popups/rewarded_video/rewarded_video.gui_script,init,self,160,198
+collections/popups/rewarded_video/rewarded_video.gui_script,update,"self, dt",200,202
+collections/popups/rewarded_video/rewarded_video.gui_script,on_input,"self, action_id, action",204,206
+collections/popups/rewarded_video/rewarded_video.gui_script,on_message,"self, message_id, message, sender",208,217
+collections/popups/rewarded_video/rewarded_video.gui_script,final,self,219,221
+collections/popups/settings/settings.gui_script,on_btn_continue,self,20,23
+collections/popups/settings/settings.gui_script,on_btn_rate,self,25,27
+collections/popups/settings/settings.gui_script,on_btn_info,self,29,31
+collections/popups/settings/settings.gui_script,get_current_lang_num,,33,37
+collections/popups/settings/settings.gui_script,on_btn_language,self,39,62
+collections/popups/settings/settings.gui_script,on_btn_help,self,64,83
+collections/popups/settings/settings.gui_script,on_btn_sound,self,85,90
+collections/popups/settings/settings.gui_script,on_btn_music,self,92,97
+collections/popups/settings/settings.gui_script,init,self,99,155
+collections/popups/settings/settings.gui_script,on_input,"self, action_id, action",157,164
+collections/popups/settings/settings.gui_script,on_message,"self, message_id, message, sender",166,169
+collections/popups/settings/settings.gui_script,final,self,171,174
+collections/popups/start/start.gui_script,hide_banner,,25,33
+collections/popups/start/start.gui_script,on_btn_play,self,35,43
+collections/popups/start/start.gui_script,show_button,self,47,51
+collections/popups/start/start.gui_script,start_cooldown,self,55,65
+collections/popups/start/start.gui_script,show_banner,self,69,86
+collections/popups/start/start.gui_script,init,self,88,136
+collections/popups/start/start.gui_script,on_input,"self, action_id, action",138,152
+collections/popups/start/start.gui_script,on_message,"self, message_id, message, sender",154,157
+collections/popups/tutorial/tutorial.gui_script,on_btn_next,self,9,21
+collections/popups/tutorial/tutorial.gui_script,final,self,23,25
+collections/popups/tutorial/tutorial.gui_script,init,self,27,43
+collections/popups/tutorial/tutorial.gui_script,on_input,"self, action_id, action",45,47
+collections/popups/tutorial/tutorial.gui_script,on_message,"self, message_id, message, sender",49,52
+collections/popups/tutorial_tips/tutorial_tips.gui_script,on_btn_got_it,self,8,10
+collections/popups/tutorial_tips/tutorial_tips.gui_script,init,self,12,31
+collections/popups/tutorial_tips/tutorial_tips.gui_script,on_input,"self, action_id, action",33,35
+collections/popups/tutorial_tips/tutorial_tips.gui_script,on_message,"self, message_id, message, sender",37,51
+collections/popups/well_done/well_done.gui_script,init,self,11,31
+collections/popups/well_done/well_done.gui_script,on_message,"self, message_id, message, sender",33,39
+collections/popups/win/win.gui_script,on_btn_next,self,9,11
+collections/popups/win/win.gui_script,init,self,13,41
+collections/popups/win/win.gui_script,final,self,43,46
+collections/popups/win/win.gui_script,on_input,"self, action_id, action",48,50
+collections/popups/win/win.gui_script,on_message,"self, message_id, message, sender",52,56
+collections/popups/win_chest/chest.lua,M.hide_collect_button,self,21,24
+collections/popups/win_chest/chest.lua,M.on_btn_collect,self,26,46
+collections/popups/win_chest/chest.lua,M.track_chest_anl,"self, is_drop",48,50
+collections/popups/win_chest/chest.lua,M.is_in_game,self,52,54
+collections/popups/win_chest/chest.lua,M.show_finger,"self, pos",56,64
+collections/popups/win_chest/chest.lua,M.hide_finger,"self, no_need",66,72
+collections/popups/win_chest/chest.lua,M.update_ui,self,74,81
+collections/popups/win_chest/chest.lua,M.send_msg_to_bar,"self, message, props",83,90
+collections/popups/win_chest/chest.lua,M.add_prize,"self, callback",94,98
+collections/popups/win_chest/chest.lua,M.open_chest,self,100,148
+collections/popups/win_chest/chest.lua,show_minus_key_anim,self,150,156
+collections/popups/win_chest/chest.lua,show_soft_tutor,self,158,172
+collections/popups/win_chest/chest.lua,play_particle_for_lock,"self, num",174,182
+collections/popups/win_chest/chest.lua,M.change_tap_text,"self, key",184,191
+collections/popups/win_chest/chest.lua,M.on_btn_chest,self,193,223
+collections/popups/win_chest/chest.lua,init_key_anim,self,225,232
+collections/popups/win_chest/chest.lua,M.init,"self, ex_data, on_chest_open",234,272
+collections/popups/win_chest/chest.lua,tutorial_activate,self,274,315
+collections/popups/win_chest/chest.lua,M.hide_chest_in_menu,"self, callback",317,347
+collections/popups/win_chest/chest.lua,M.show_chest_in_menu,self,349,410
+collections/popups/win_chest/chest.lua,M.show_chest,self,412,507
+collections/popups/win_chest/chest.lua,self.callback_after_anims,,483,488
+collections/popups/win_chest/chest_prizes.lua,creators.cards,"self, value, prize",42,50
+collections/popups/win_chest/chest_prizes.lua,creators.keys,"self, value, prize",52,56
+collections/popups/win_chest/chest_prizes.lua,creators.coins,"self, value, prize",58,62
+collections/popups/win_chest/chest_prizes.lua,creators.hints,"self, value, prize",64,70
+collections/popups/win_chest/chest_prizes.lua,creators.rockets,"self, value, prize",72,78
+collections/popups/win_chest/chest_prizes.lua,creators.gems,"self, value, prize",80,84
+collections/popups/win_chest/chest_prizes.lua,M.get_top,self,88,90
+collections/popups/win_chest/chest_prizes.lua,M.take_card,"self, card",92,99
+collections/popups/win_chest/chest_prizes.lua,card_click,"self, card",101,118
+collections/popups/win_chest/chest_prizes.lua,create,"self, prize_type, value, card",120,132
+collections/popups/win_chest/chest_prizes.lua,sort_cards,"chest_count, cards_col",134,155
+collections/popups/win_chest/chest_prizes.lua,M.hide_template,self,157,159
+collections/popups/win_chest/chest_prizes.lua,M.create_cards,"self, chest_count, prizes, layers, saved_data",161,186
+collections/popups/win_chest/chest_prizes.lua,M.show_cards,"self, cb",188,219
+collections/popups/win_chest/chest_prizes.lua,counter,,190,195
+collections/popups/win_chest/chest_prizes.lua,M.double_prize,"self, callback",224,260
+collections/popups/win_chest/chest_prizes.lua,counter,self,244,249
+collections/popups/win_chest/win_chest.gui_script,on_btn_next,self,27,68
+collections/popups/win_chest/win_chest.gui_script,on_btn_gems,self,70,72
+collections/popups/win_chest/win_chest.gui_script,on_btn_keys,self,74,76
+collections/popups/win_chest/win_chest.gui_script,on_btn_coins,self,78,80
+collections/popups/win_chest/win_chest.gui_script,start_fly_keys,"self, param",82,101
+collections/popups/win_chest/win_chest.gui_script,init_fly_keys,self,103,116
+collections/popups/win_chest/win_chest.gui_script,on_btn_get_keys,"self, param",118,140
+collections/popups/win_chest/win_chest.gui_script,on_btn_offer,self,142,144
+collections/popups/win_chest/win_chest.gui_script,update_timer,self,146,152
+collections/popups/win_chest/win_chest.gui_script,update_app_listener,self,154,161
+collections/popups/win_chest/win_chest.gui_script,self.window_listener,"_self, event, message",155,159
+collections/popups/win_chest/win_chest.gui_script,hide_offer,"self, callback",163,167
+collections/popups/win_chest/win_chest.gui_script,on_timer_end,self,169,175
+collections/popups/win_chest/win_chest.gui_script,show_double_button,self,177,181
+collections/popups/win_chest/win_chest.gui_script,hide_double_button,self,183,193
+collections/popups/win_chest/win_chest.gui_script,on_chest_showed,self,195,199
+collections/popups/win_chest/win_chest.gui_script,on_btn_double,self,201,212
+collections/popups/win_chest/win_chest.gui_script,init,self,214,297
+collections/popups/win_chest/win_chest.gui_script,update,"self, dt",299,301
+collections/popups/win_chest/win_chest.gui_script,on_input,"self, action_id, action",303,310
+collections/popups/win_chest/win_chest.gui_script,on_message,"self, message_id, message, sender",312,357
+collections/popups/win_chest/win_chest.gui_script,final,self,359,367
+collections/scenes/game/camera/camera.script,init,self,8,13
+collections/scenes/game/camera/camera.script,final,self,15,17
+collections/scenes/game/camera/camera.script,update,"self, dt",19,36
+collections/scenes/game/camera/camera.script,shake,"self, duration",38,41
+collections/scenes/game/camera/camera.script,on_message,"self, message_id, message, sender",52,58
+collections/scenes/game/entry_point.script,init_levels,"self, collection, number",30,76
+collections/scenes/game/entry_point.script,restart,self,78,82
+collections/scenes/game/entry_point.script,next_lvl,self,84,99
+collections/scenes/game/entry_point.script,win_level,"self, ads_shown",101,113
+collections/scenes/game/entry_point.script,show_end_game_popup,"self, popup, message",115,124
+collections/scenes/game/entry_point.script,update_orientation,"self, width, height, is_need_to_hide_tiles",126,132
+collections/scenes/game/entry_point.script,show_shuffle_popup,self,134,137
+collections/scenes/game/entry_point.script,move_handler,"self, message_id, message",139,163
+collections/scenes/game/entry_point.script,window_listener,"self, event, message",165,171
+collections/scenes/game/entry_point.script,init,self,173,208
+collections/scenes/game/entry_point.script,self.continue_loader,,189,198
+collections/scenes/game/entry_point.script,update,"self, dt",210,222
+collections/scenes/game/entry_point.script,on_input,"self, action_id, action",224,228
+collections/scenes/game/entry_point.script,final,self,230,234
+collections/scenes/game/entry_point.script,on_message,"self, message_id, message",236,342
+collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script,init,self,15,32
+collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script,stop_anim,"self, frame",34,39
+collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script,play_frame_anim,"self, frame",41,55
+collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script,on_message,"self, message_id, message, sender",57,75
+collections/scenes/game/ui/left_bar.gui_script,hide_finger,self,30,35
+collections/scenes/game/ui/left_bar.gui_script,show_finger,"self, pos",37,42
+collections/scenes/game/ui/left_bar.gui_script,reset_finger_help,self,44,53
+collections/scenes/game/ui/left_bar.gui_script,play_attension_anim,"self, instance",55,70
+collections/scenes/game/ui/left_bar.gui_script,on_level_restart,self,72,81
+collections/scenes/game/ui/left_bar.gui_script,sublevel_done,"self, lvl",83,88
+collections/scenes/game/ui/left_bar.gui_script,on_hint_click,self,90,101
+collections/scenes/game/ui/left_bar.gui_script,on_rocket_click,self,103,110
+collections/scenes/game/ui/left_bar.gui_script,back_handler,self,112,114
+collections/scenes/game/ui/left_bar.gui_script,update_boosters,self,116,133
+collections/scenes/game/ui/left_bar.gui_script,init_ui_elements,self,135,158
+collections/scenes/game/ui/left_bar.gui_script,update_hints,"self, count, is_animate",160,176
+collections/scenes/game/ui/left_bar.gui_script,update_rockets,"self, count, is_animate",178,195
+collections/scenes/game/ui/left_bar.gui_script,reward_tutorial_popup_result,"self, type",197,237
+collections/scenes/game/ui/left_bar.gui_script,init,self,239,248
+collections/scenes/game/ui/left_bar.gui_script,final,self,250,253
+collections/scenes/game/ui/left_bar.gui_script,on_input,"self, action_id, action",255,259
+collections/scenes/game/ui/left_bar.gui_script,update,"self, dt",261,281
+collections/scenes/game/ui/left_bar.gui_script,on_message,"self, message_id, message, sender",283,326
+collections/scenes/game/ui/tip.lua,M.on_btn_tip,"self, tip",4,19
+collections/scenes/game/ui/tip.lua,M.init,"self, tip_node_name, text_node_name",21,27
+collections/scenes/game/ui/top_bar.gui_script,hide_active_elements,self,16,18
+collections/scenes/game/ui/top_bar.gui_script,show_active_elements,self,20,22
+collections/scenes/game/ui/top_bar.gui_script,on_level_restart,self,24,31
+collections/scenes/game/ui/top_bar.gui_script,on_btn_settings,self,33,35
+collections/scenes/game/ui/top_bar.gui_script,on_level_end,self,37,40
+collections/scenes/game/ui/top_bar.gui_script,init_ui_elements,self,42,82
+collections/scenes/game/ui/top_bar.gui_script,check_multiplier,"self, mult",84,108
+collections/scenes/game/ui/top_bar.gui_script,start_bar,,87,101
+collections/scenes/game/ui/top_bar.gui_script,init,self,110,122
+collections/scenes/game/ui/top_bar.gui_script,on_input,"self, action_id, action",124,128
+collections/scenes/game/ui/top_bar.gui_script,update,"self, dt",130,135
+collections/scenes/game/ui/top_bar.gui_script,show_coins_star,"self, cb, count",137,151
+collections/scenes/game/ui/top_bar.gui_script,send_coordinates,"self, message, sender",153,180
+collections/scenes/game/ui/top_bar.gui_script,on_message,"self, message_id, message, sender",182,220
+collections/scenes/main_menu/cards.lua,disable_buttons,"self, disable",33,43
+collections/scenes/main_menu/cards.lua,open_all_monsters_start,self,45,64
+collections/scenes/main_menu/cards.lua,start_fly_gems,"self, pos",66,95
+collections/scenes/main_menu/cards.lua,fly_monster,"self, icon, cb",97,126
+collections/scenes/main_menu/cards.lua,open_card,"self, param",128,174
+collections/scenes/main_menu/cards.lua,M.scroll_to_next_free,self,176,196
+collections/scenes/main_menu/cards.lua,M.create,self,198,225
+collections/scenes/main_menu/cards.lua,M.show_tutorial,self,227,245
+collections/scenes/main_menu/cards.lua,M.hide_tutorial,self,247,252
+collections/scenes/main_menu/cards.lua,M.update_data,self,254,277
+collections/scenes/main_menu/cards.lua,M.on_message,"self, message_id, message, sender",279,283
+collections/scenes/main_menu/main_menu.gui_script,init_fly_gems,self,28,36
+collections/scenes/main_menu/main_menu.gui_script,init_fly_coins,self,38,48
+collections/scenes/main_menu/main_menu.gui_script,start_fly_coins,self,50,82
+collections/scenes/main_menu/main_menu.gui_script,on_btn_play,self,84,90
+collections/scenes/main_menu/main_menu.gui_script,on_btn_chest,"self, param, btn",92,106
+collections/scenes/main_menu/main_menu.gui_script,on_btn_back,"self, back_data",108,114
+collections/scenes/main_menu/main_menu.gui_script,on_btn_gems,self,116,119
+collections/scenes/main_menu/main_menu.gui_script,on_btn_keys,self,121,123
+collections/scenes/main_menu/main_menu.gui_script,on_btn_coins,self,125,127
+collections/scenes/main_menu/main_menu.gui_script,tm.update_timer,self,131,152
+collections/scenes/main_menu/main_menu.gui_script,tm.on_btn_claim,self,154,163
+collections/scenes/main_menu/main_menu.gui_script,tm.on_timer_end,self,165,173
+collections/scenes/main_menu/main_menu.gui_script,scrolling_callback,"self, event, type, param",175,185
+collections/scenes/main_menu/main_menu.gui_script,check_monster_count,self,187,212
+collections/scenes/main_menu/main_menu.gui_script,init,self,214,291
+collections/scenes/main_menu/main_menu.gui_script,self.window_listener,"_self, event, message",254,258
+collections/scenes/main_menu/main_menu.gui_script,on_popup_opened,self,293,297
+collections/scenes/main_menu/main_menu.gui_script,on_message,"self, message_id, message, sender",299,346
+collections/scenes/main_menu/main_menu.gui_script,on_input,"self, action_id, action",348,363
+collections/scenes/main_menu/main_menu.gui_script,update,"self, dt",365,367
+collections/scenes/main_menu/main_menu.gui_script,final,self,369,376
+collections/scenes/map/map.gui_script,show_finger,"self, pos, anim",21,29
+collections/scenes/map/map.gui_script,hide_finger,self,31,40
+collections/scenes/map/map.gui_script,show_swipe_finger_if_need,"self, ex_data",42,61
+collections/scenes/map/map.gui_script,show_finger_anim,self,63,67
+collections/scenes/map/map.gui_script,show_first_tutorial_if_need,self,69,78
+collections/scenes/map/map.gui_script,find_index,"self, num",80,93
+collections/scenes/map/map.gui_script,update_paralax,self,95,101
+collections/scenes/map/map.gui_script,back_handler,self,103,105
+collections/scenes/map/map.gui_script,change_tree,"self, num, is_save",107,132
+collections/scenes/map/map.gui_script,show_gui,self,134,142
+collections/scenes/map/map.gui_script,hide_gui,self,144,150
+collections/scenes/map/map.gui_script,on_btn_change_tree,"self, param",152,173
+collections/scenes/map/map.gui_script,on_btn_play,self,175,177
+collections/scenes/map/map.gui_script,scrolling_callback,"self, event, type, param",179,200
+collections/scenes/map/map.gui_script,init,self,202,265
+collections/scenes/map/map.gui_script,end_load,,255,257
+collections/scenes/map/map.gui_script,on_message,"self, message_id, message, sender",267,330
+collections/scenes/map/map.gui_script,on_input,"self, action_id, action",332,358
+collections/scenes/map/map.gui_script,update,"self, dt",360,365
+collections/scenes/map/trees.lua,M.on_click_on_tree,"self, param",29,42
+collections/scenes/map/trees.lua,M.get_tree_anim_pos,"self, num",44,47
+collections/scenes/map/trees.lua,M.play_start_fx,"self, num",49,52
+collections/scenes/map/trees.lua,M.play_tree_anim,"self, num",54,59
+collections/scenes/map/trees.lua,M.just_open_tree,"self, num",61,66
+collections/scenes/map/trees.lua,M.init,self,68,103
+collections/scenes/map/trees.lua,M.update_activity,self,105,115
+collections/scenes/map/trees.lua,M.hide_tree,"self, num",117,124
+collections/scenes/map/trees.lua,M.show_tree,"self, num",126,137
+collections/scenes/map/trees.lua,M.tap_effect_tree,"self, num, is_show",139,147
+collections/scenes/money_top_bar/money_top_bar.gui_script,on_btn_gems_click,self,18,20
+collections/scenes/money_top_bar/money_top_bar.gui_script,on_btn_menu_click,self,22,24
+collections/scenes/money_top_bar/money_top_bar.gui_script,hide_btn,"self, btn_name, sender",26,38
+collections/scenes/money_top_bar/money_top_bar.gui_script,show_btn,"self, btn_name, sender",40,52
+collections/scenes/money_top_bar/money_top_bar.gui_script,attention,"self, el1, ui_el2, bounce, time",54,64
+collections/scenes/money_top_bar/money_top_bar.gui_script,start_timer,self,66,83
+collections/scenes/money_top_bar/money_top_bar.gui_script,update_values,"self, animate",85,96
+collections/scenes/money_top_bar/money_top_bar.gui_script,init_ui_elements,self,98,137
+collections/scenes/money_top_bar/money_top_bar.gui_script,init,self,139,158
+collections/scenes/money_top_bar/money_top_bar.gui_script,self.window_listener,"_self, event, message",144,148
+collections/scenes/money_top_bar/money_top_bar.gui_script,final,self,160,162
+collections/scenes/money_top_bar/money_top_bar.gui_script,on_message,"self, message_id, message, sender",164,210
+collections/scenes/money_top_bar/money_top_bar.gui_script,on_input,"self, action_id, action",212,214
+collections/scenes/money_top_bar/money_top_bar.gui_script,update,"self, dt",216,218
+liveupdate_reszip/reszip.lua,call_callback_and_cleanup,"self, err",7,15
+liveupdate_reszip/reszip.lua,store_missing_resource_from_zip,"self, hexdigest, status",17,64
+liveupdate_reszip/reszip.lua,request_file_progress_handler,"self, loaded, total",66,70
+liveupdate_reszip/reszip.lua,request_file_error_handler,"self, err",72,74
+liveupdate_reszip/reszip.lua,request_file_load_handler,"self, response",76,93
+liveupdate_reszip/reszip.lua,http_request_handler,"self, id, response",95,101
+liveupdate_reszip/reszip.lua,M.request_and_load_zip,"filename, missing_resources, callback, progress_callback, store_callback",115,139
+liveupdate_reszip/reszip.lua,M.clear_cache,,142,144
+ludobits/m/app.lua,create_listener,,3,23
+ludobits/m/app.lua,instance.add,fn,8,10
+ludobits/m/app.lua,instance.remove,fn,12,14
+ludobits/m/app.lua,instance.trigger,...,16,20
+ludobits/m/app.lua,M.iac.add_listener,fn,33,37
+ludobits/m/app.lua,M.iac.remove_listener,fn,39,41
+ludobits/m/app.lua,M.iap.add_listener,fn,48,52
+ludobits/m/app.lua,M.iap.remove_listener,fn,54,56
+ludobits/m/app.lua,M.window.add_listener,fn,64,68
+ludobits/m/app.lua,M.window.remove_listener,fn,70,72
+ludobits/m/app.lua,M.push.add_listener,fn,79,83
+ludobits/m/app.lua,M.push.remove_listener,fn,85,87
+ludobits/m/broadcast.lua,ensure_hash,string_or_hash,5,7
+ludobits/m/broadcast.lua,url_to_key,url,9,11
+ludobits/m/broadcast.lua,M.send,"message_id, message",16,25
+ludobits/m/broadcast.lua,M.register,"message_id, on_message_handler",33,39
+ludobits/m/broadcast.lua,M.unregister,message_id,43,49
+ludobits/m/broadcast.lua,M.on_message,"message_id, message, sender",58,72
+ludobits/m/flow.lua,ensure_url,url,48,50
+ludobits/m/flow.lua,ensure_hash,s,52,54
+ludobits/m/flow.lua,ensure_hashes,t,56,61
+ludobits/m/flow.lua,table_pack,...,63,65
+ludobits/m/flow.lua,table_unpack,args,67,73
+ludobits/m/flow.lua,resume,instance,76,88
+ludobits/m/flow.lua,update_flow,"dt, co",90,108
+ludobits/m/flow.lua,create_or_get,co,112,131
+ludobits/m/flow.lua,M.start,"fn, options, on_error",143,158
+ludobits/m/flow.lua,M.parallel,"fn, on_error",161,163
+ludobits/m/flow.lua,M.stop,instance,170,184
+ludobits/m/flow.lua,M.delay,seconds,189,198
+ludobits/m/flow.lua,instance.condition,dt,193,196
+ludobits/m/flow.lua,M.frames,frames,203,212
+ludobits/m/flow.lua,instance.condition,,207,210
+ludobits/m/flow.lua,M.yield,,215,217
+ludobits/m/flow.lua,M.until_true,fn,222,228
+ludobits/m/flow.lua,M.until_any_message,,235,245
+ludobits/m/flow.lua,instance.on_message,"message_id, message, sender",238,243
+ludobits/m/flow.lua,M.until_message,...,255,271
+ludobits/m/flow.lua,instance.on_message,"message_id, message, sender",259,269
+ludobits/m/flow.lua,M.until_input_pressed,...,280,309
+ludobits/m/flow.lua,instance.on_input,"action_id, action",285,292
+ludobits/m/flow.lua,instance.on_input,"action_id, action",294,306
+ludobits/m/flow.lua,M.until_input_released,...,318,347
+ludobits/m/flow.lua,instance.on_input,"action_id, action",323,330
+ludobits/m/flow.lua,instance.on_input,"action_id, action",332,344
+ludobits/m/flow.lua,M.until_callback,"fn, ...",355,364
+ludobits/m/flow.lua,load_collection_proxy,"collection_url, method",367,382
+ludobits/m/flow.lua,instance.on_message,"message_id, message, sender",373,379
+ludobits/m/flow.lua,M.load,collection_url,386,388
+ludobits/m/flow.lua,M.load_async,collection_url,393,395
+ludobits/m/flow.lua,M.unload,collection_url,399,411
+ludobits/m/flow.lua,instance.on_message,"message_id, message, sender",404,408
+ludobits/m/flow.lua,M.load_factory,factory_url,416,423
+ludobits/m/flow.lua,M.load_collection_factory,collectionfactory_url,428,435
+ludobits/m/flow.lua,M.go_animate,"url, property, playback, to, easing, duration, delay",445,455
+ludobits/m/flow.lua,M.gui_animate,"node, property, playback, to, easing, duration, delay",468,478
+ludobits/m/flow.lua,M.play_animation,"sprite_url, id",484,491
+ludobits/m/flow.lua,M.until_flows,flows,495,512
+ludobits/m/flow.lua,M.ray_cast,,514,516
+ludobits/m/flow.lua,M.update,,518,520
+ludobits/m/flow.lua,M.on_message,"message_id, message, sender",524,531
+ludobits/m/flow.lua,M.on_input,"action_id, action",533,540
+ludobits/m/listener.lua,ensure_hash,s,5,7
+ludobits/m/listener.lua,trigger_url,"url, message_id, message",9,11
+ludobits/m/listener.lua,trigger_function,"fn, message_id, message",13,15
+ludobits/m/listener.lua,M.create,,19,87
+ludobits/m/listener.lua,instance.add,"url_or_fn_to_add, message_id",28,38
+ludobits/m/listener.lua,instance.remove,"url_or_fn_to_remove, message_id",43,68
+ludobits/m/listener.lua,instance.trigger,"message_id, message",73,84
+modules/adblock.lua,adblock_listener,"self, result",11,15
+modules/adblock.lua,M.get_key,,19,26
+modules/adblock.lua,M.is_active,,30,32
+modules/adblock.lua,M.detect,,35,39
+modules/ads.lua,show_spiner,,37,42
+modules/ads.lua,hide_spiner,,44,51
+modules/ads.lua,M.setup,,53,59
+modules/ads.lua,M.init,callback,61,63
+modules/ads.lua,interstitial_counter_step,step,65,81
+modules/ads.lua,M.load_rewarded,callback,83,89
+modules/ads.lua,M.show_info_popup,show_after,91,93
+modules/ads.lua,M.show_rewarded,"callback, show_after",95,131
+modules/ads.lua,M.is_no_payments,,133,135
+modules/ads.lua,M.update_const_data,,138,142
+modules/ads.lua,need_to_show_interstitial,,144,149
+modules/ads.lua,need_to_show_next_interstitial,,151,153
+modules/ads.lua,M.load_interstitial,callback,155,168
+modules/ads.lua,M.show_interstitial,"callback, data, force",170,199
+modules/ads.lua,M.load_banner,callback,203,209
+modules/ads.lua,M.show_banner,callback,213,219
+modules/ads.lua,M.hide_banner,callback,223,229
+modules/ads.lua,M.hide_banners,callback,233,239
+modules/ads.lua,M.unload_banner,callback,243,249
+modules/analytics/anl.lua,M.init,,8,16
+modules/analytics/anl.lua,M.add,anl,20,22
+modules/analytics/anl.lua,M.post,"event, params",27,31
+modules/analytics/anl.lua,M.screen,screen,35,39
+modules/analytics/google_updater.script,setup_error_handling,,3,16
+modules/analytics/google_updater.script,init,self,19,24
+modules/analytics/google_updater.script,update,"self, dt",26,28
+modules/analytics/systems/anl_debug.lua,M.init,is_debug,5,6
+modules/analytics/systems/anl_debug.lua,M.post,"event, params",8,10
+modules/analytics/systems/anl_debug.lua,M.screen,screen,12,14
+modules/analytics/systems/anl_google.lua,post[e.FIRST_COMMERCIAL_BREAK],"event, params",32,34
+modules/analytics/systems/anl_google.lua,post[e.FIRST_GAME_START],"event, params",36,38
+modules/analytics/systems/anl_google.lua,post[e.LVL_WIN],"event, params",40,43
+modules/analytics/systems/anl_google.lua,post[e.LVL_START],"event, params",45,47
+modules/analytics/systems/anl_google.lua,post[e.LVL_WIN],"event, params",49,52
+modules/analytics/systems/anl_google.lua,post[e.LVL_DATA],"event, params",54,56
+modules/analytics/systems/anl_google.lua,post[e.SPENT_GEMS],"event, params",58,60
+modules/analytics/systems/anl_google.lua,post[e.EARN_GEMS],"event, params",62,64
+modules/analytics/systems/anl_google.lua,post[e.SHOW_AD],"event, params",66,68
+modules/analytics/systems/anl_google.lua,post[e.IAP],"event, params",70,72
+modules/analytics/systems/anl_google.lua,post[e.TUTOR],"event, params",74,76
+modules/analytics/systems/anl_google.lua,post[e.CHEST_GAME],"event, params",78,82
+modules/analytics/systems/anl_google.lua,M.init,is_debug,84,100
+modules/analytics/systems/anl_google.lua,track,"category, action, label, value",86,89
+modules/analytics/systems/anl_google.lua,show_screen,screen,90,92
+modules/analytics/systems/anl_google.lua,track,,97,97
+modules/analytics/systems/anl_google.lua,show_screen,,98,98
+modules/analytics/systems/anl_google.lua,M.post,"event, params",102,107
+modules/analytics/systems/anl_google.lua,M.screen,screen,109,114
+modules/animate.lua,M.obj_shake,"self, obj, callback, str, time",18,30
+modules/animate.lua,M.obj_cancel_scale,"self, obj",32,35
+modules/animate.lua,M.obj_attension,"obj, time, scale_coef",37,44
+modules/animate.lua,M.obj_fly_to,"self, obj, to_pos, speed, callback, delay, easing",46,56
+modules/animate.lua,M.obj_flip,"self, obj, middle_callback, callback, speed",58,73
+modules/animate.lua,M.obj_bounce_hide,"self, obj, callback, time, easing, delay",75,86
+modules/animate.lua,M.obj_bounce_show,"self, obj, callback, time, easing, delay",88,99
+modules/animate.lua,M.obj_touch,"self, obj, callback, time",101,111
+modules/animate.lua,M.sprite_show,"self, spr, time, callback, delay, easing, color",113,124
+modules/animate.lua,M.sprite_hide,"self, spr, time, callback, delay, easing, color",126,137
+modules/animate.lua,M.sprite_blink,"self, spr, time_show, time_hide, callback",139,153
+modules/debug/debug_log.lua,add_scene_breadcrumb,"screen, event_name, event_value",13,16
+modules/debug/debug_log.lua,on_soft_crash,error_src,18,24
+modules/debug/debug_log.lua,M.init,,27,36
+modules/debug/debug_log.lua,M.add_breadcrumb,"category, message",41,43
+modules/debug/debug_log.lua,M.log_screen,"screen, message_id, message, sender",50,56
+modules/debug/debug_log.lua,M.send_log,data,60,67
+modules/double_offer.lua,save_time,,12,15
+modules/double_offer.lua,M.get_remaining_time,,19,21
+modules/double_offer.lua,M.apply,callback,23,28
+modules/double_offer.lua,M.try_to_start,chest_type,30,41
+modules/game_transitions.lua,M.create_transaction,"self, container_node_name",10,14
+modules/game_transitions.lua,M.fade_in_popup,"self, delay",16,23
+modules/game_transitions.lua,M.standart,"self, delay_before, duration",25,41
+modules/game_transitions.lua,M.top,"self, container_node_name, order_layer",43,59
+modules/game_transitions.lua,M.bottom,self,61,77
+modules/game_transitions.lua,M.top_bar,"self, container_node_name, order_layer",79,85
+modules/game_transitions.lua,M.popup_to_popup,self,87,103
+modules/game_transitions.lua,M.close_popup_to_popup,self,105,109
+modules/game_transitions.lua,M.game_top_menu_revert,self,111,117
+modules/game_transitions.lua,M.game_top_menu_revert_fast_do_not_hide,self,119,125
+modules/game_transitions.lua,M.fast_show,self,127,138
+modules/game_transitions.lua,M.no_time,self,140,146
+modules/game_transitions.lua,M.game_top_menu,self,148,154
+modules/game_transitions.lua,M.fast_hide,self,156,162
+modules/game_transitions.lua,M.create_well_done,"self, node_name",164,170
+modules/global_events/global_events.lua,L.register,message,11,13
+modules/global_events/global_events.lua,L.gameplay_start,,16,21
+modules/global_events/global_events.lua,L.gameplay_stop,,24,29
+modules/iap/iaps.lua,handle,"callback, ...",23,27
+modules/iap/iaps.lua,purchase_done,"callback, transaction",32,44
+modules/iap/iaps.lua,convert_items,items,48,54
+modules/iap/iaps.lua,list_callback,"callback, products",59,62
+modules/iap/iaps.lua,on_error,error,66,77
+modules/iap/iaps.lua,M.init,callback,81,97
+modules/iap/iaps.lua,M.buy,"id, callback",102,112
+modules/iap/iaps.lua,M.consume_purchase,"transaction, callback",117,126
+modules/iap/iaps.lua,M.receive_list,callback,130,139
+modules/iap/iaps.lua,M.get_purchases,callback,143,152
+modules/iap/iaps_data.lua,M.get_purchaise_info,iap_id,31,39
+modules/iap/iaps_data.lua,M.get_string_price,iap_info,41,50
+modules/iap/iaps_data.lua,M.is_special_currency,iap_info,52,54
+modules/iap/iaps_manager.lua,callback_delay,"callback, responce",17,23
+modules/iap/iaps_manager.lua,check_connection,,27,34
+modules/iap/iaps_manager.lua,check_network,,38,44
+modules/iap/iaps_manager.lua,M.init,"used_network, callback",49,60
+modules/iap/iaps_manager.lua,M.is_internet_connected,,64,66
+modules/iap/iaps_manager.lua,M.buy,"id, callback",71,81
+modules/iap/iaps_manager.lua,M.receive_list,"items, callback",86,92
+modules/iap/iaps_manager.lua,M.get_purchases,callback,96,102
+modules/iap/iaps_manager.lua,M.consume_purchase,"transaction, callback",107,113
+modules/iap/iaps_networks/iaps_mobile.lua,callback_once,response,10,16
+modules/iap/iaps_networks/iaps_mobile.lua,handle,"callback, response",22,28
+modules/iap/iaps_networks/iaps_mobile.lua,iap_listener,"self, transaction, error",34,48
+modules/iap/iaps_networks/iaps_mobile.lua,list_callback,"self, products, error",54,64
+modules/iap/iaps_networks/iaps_mobile.lua,M.init,callback,68,76
+modules/iap/iaps_networks/iaps_mobile.lua,M.is_initialized,,80,82
+modules/iap/iaps_networks/iaps_mobile.lua,M.buy,"id, callback",87,99
+modules/iap/iaps_networks/iaps_mobile.lua,M.receive_list,"items, callback",104,111
+modules/iap/iaps_networks/iaps_mobile.lua,M.get_purchases,callback,115,121
+modules/iap/iaps_networks/iaps_mobile.lua,M.consume_purchase,"transaction, callback",126,133
+modules/iap/iaps_networks/iaps_test.lua,handle,"callback, response",15,21
+modules/iap/iaps_networks/iaps_test.lua,create_purchase,id,26,35
+modules/iap/iaps_networks/iaps_test.lua,create_item,id,40,47
+modules/iap/iaps_networks/iaps_test.lua,M.init,callback,51,55
+modules/iap/iaps_networks/iaps_test.lua,M.is_initialized,,59,61
+modules/iap/iaps_networks/iaps_test.lua,M.buy,"id, callback",66,71
+modules/iap/iaps_networks/iaps_test.lua,M.receive_list,"items, callback",76,85
+modules/iap/iaps_networks/iaps_test.lua,M.get_purchases,callback,89,91
+modules/iap/iaps_networks/iaps_test.lua,M.consume_purchase,"transaction, callback",96,110
+modules/info.lua,M.show,popup_data,10,14
+modules/info.lua,M.block,,17,19
+modules/info.lua,M.unblock,,22,24
+modules/input/input.lua,M.focus,,18,20
+modules/input/input.lua,M.remove,,22,24
+modules/localize/i18n/init.lua,dotSplit,str,18,25
+modules/localize/i18n/init.lua,isPluralTable,t,27,29
+modules/localize/i18n/init.lua,isPresent,str,31,33
+modules/localize/i18n/init.lua,assertPresent,"functionName, paramName, value",35,40
+modules/localize/i18n/init.lua,assertPresentOrPlural,"functionName, paramName, value",42,47
+modules/localize/i18n/init.lua,assertPresentOrTable,"functionName, paramName, value",49,54
+modules/localize/i18n/init.lua,assertFunctionOrNil,"functionName, paramName, value",56,61
+modules/localize/i18n/init.lua,defaultPluralizeFunction,count,63,65
+modules/localize/i18n/init.lua,pluralize,"t, data",67,73
+modules/localize/i18n/init.lua,treatNode,"node, data",75,82
+modules/localize/i18n/init.lua,recursiveLoad,"currentContext, data",84,96
+modules/localize/i18n/init.lua,localizedTranslate,"key, locale, data",98,108
+modules/localize/i18n/init.lua,i18n.set,"key, value",112,127
+modules/localize/i18n/init.lua,i18n.translate,"key, data",129,142
+modules/localize/i18n/init.lua,i18n.setLocale,"newLocale, newPluralizeFunction",144,149
+modules/localize/i18n/init.lua,i18n.setFallbackLocale,newFallbackLocale,151,154
+modules/localize/i18n/init.lua,i18n.getFallbackLocale,,156,158
+modules/localize/i18n/init.lua,i18n.getLocale,,160,162
+modules/localize/i18n/init.lua,i18n.reset,,164,169
+modules/localize/i18n/init.lua,i18n.load,data,171,173
+modules/localize/i18n/init.lua,i18n.loadFile,path,175,179
+modules/localize/i18n/interpolate.lua,interpolateValue,"string, variables",4,13
+modules/localize/i18n/interpolate.lua,interpolateField,"string, variables",16,25
+modules/localize/i18n/interpolate.lua,interpolate,"pattern, variables",27,36
+modules/localize/i18n/plural.lua,assertPresentString,"functionName, paramName, value",5,10
+modules/localize/i18n/plural.lua,assertNumber,"functionName, paramName, value",12,17
+modules/localize/i18n/plural.lua,words,str,20,27
+modules/localize/i18n/plural.lua,isInteger,n,29,31
+modules/localize/i18n/plural.lua,between,"value, min, max",33,35
+modules/localize/i18n/plural.lua,inside,"v, list",37,42
+modules/localize/i18n/plural.lua,f1,n,49,51
+modules/localize/i18n/plural.lua,f2,n,61,63
+modules/localize/i18n/plural.lua,f3,n,66,74
+modules/localize/i18n/plural.lua,f4,n,77,79
+modules/localize/i18n/plural.lua,f5,n,85,92
+modules/localize/i18n/plural.lua,f6,n,95,107
+modules/localize/i18n/plural.lua,f7,n,110,114
+modules/localize/i18n/plural.lua,f8,n,117,124
+modules/localize/i18n/plural.lua,f9,n,127,130
+modules/localize/i18n/plural.lua,f10,n,133,139
+modules/localize/i18n/plural.lua,f11,n,142,147
+modules/localize/i18n/plural.lua,f12,n,150,154
+modules/localize/i18n/plural.lua,f13,n,157,161
+modules/localize/i18n/plural.lua,f14,n,164,168
+modules/localize/i18n/plural.lua,f15,n,171,175
+modules/localize/i18n/plural.lua,f16,n,178,185
+modules/localize/i18n/plural.lua,f17,n,188,192
+modules/localize/i18n/plural.lua,f18,n,195,198
+modules/localize/i18n/plural.lua,f19,n,201,207
+modules/localize/i18n/plural.lua,f20,n,210,217
+modules/localize/i18n/plural.lua,f21,n,220,228
+modules/localize/i18n/plural.lua,f22,n,231,234
+modules/localize/i18n/plural.lua,f23,n,237,243
+modules/localize/i18n/plural.lua,f24,n,246,249
+modules/localize/i18n/plural.lua,plural.get,"locale, n",261,268
+modules/localize/i18n/plural.lua,plural.setDefaultFunction,f,270,272
+modules/localize/i18n/plural.lua,plural.reset,,274,276
+modules/localize/i18n/variants.lua,reverse,"arr, length",3,7
+modules/localize/i18n/variants.lua,concat,"arr1, len1, arr2, len2",9,14
+modules/localize/i18n/variants.lua,variants.ancestry,locale,16,24
+modules/localize/i18n/variants.lua,variants.isParent,"parent, child",26,28
+modules/localize/i18n/variants.lua,variants.root,locale,30,32
+modules/localize/i18n/variants.lua,variants.fallbacks,"locale, fallbackLocale",34,47
+modules/localize/lang.lua,load_file,filename,20,33
+modules/localize/lang.lua,load_lang,lang,35,48
+modules/localize/lang.lua,M.init,"loaded_language, resources_path, option_file",50,71
+modules/localize/lang.lua,M.by_key,"node, param, key",73,78
+modules/localize/lang.lua,M.set_node_properties,"node, key",80,97
+modules/localize/lang.lua,M.get_all_lang_list,,99,101
+modules/localize/lang.lua,M.get_current_lang,,103,105
+modules/localize/lang.lua,M.by_node_name,"node_name, param",107,109
+modules/localize/lang.lua,M.by_node_text,"node, param",111,113
+modules/localize/lang.lua,M.by_names,"node_names, params",115,125
+modules/localize/lang.lua,M.txt,key,127,129
+modules/localize/lang.lua,M.txp,"key, param",131,136
+modules/onet/config.lua,M.get_icon_name,"col, num, lvl",287,293
+modules/onet/logic/cell_effects.lua,M.wind,"tiles, cells",21,52
+modules/onet/logic/cell_effects.lua,M.convey,"tiles, cells",54,158
+modules/onet/logic/cell_effects.lua,M.approve_cell_effects,"field, cells",160,175
+modules/onet/logic/ice.lua,is_need_unfreez,tile,4,8
+modules/onet/logic/ice.lua,unfreen_one_neighbor,"field, tile, save_to, save_from",10,37
+modules/onet/logic/ice.lua,M.find_for_unfreez,"field, tile1, tile2, save_to, save_from",39,47
+modules/onet/logic/l_hint.lua,find,"tiles_scheme, response, cells_scheme, is_first",14,74
+modules/onet/logic/l_hint.lua,M.get_hint_pair,"tiles_scheme, response, cells_scheme",76,99
+modules/onet/logic/l_rocket.lua,add_pair,"count, tiles_scheme, array",17,45
+modules/onet/logic/l_rocket.lua,fill,"tiles_scheme, array, specials",47,68
+modules/onet/logic/l_rocket.lua,check_next_move_deeper,"tiles_scheme, cells_scheme",70,120
+modules/onet/logic/l_rocket.lua,find,"tiles_scheme, rockets, cells_scheme, is_first, specials",122,140
+modules/onet/logic/l_rocket.lua,M.find_pairs,"tiles_scheme, response, cells_scheme, specials",142,190
+modules/onet/logic/level_creator.lua,get_path,"col, number, stage",14,19
+modules/onet/logic/level_creator.lua,M.load,"col, number, stage, save_to, loaded_data",21,67
+modules/onet/logic/level_creator.lua,generate,"level_data, col",69,169
+modules/onet/logic/level_creator.lua,tutor_read,"level_data, col",171,173
+modules/onet/logic/level_creator.lua,M.prepair_data,level,181,200
+modules/onet/logic/level_creator.lua,find_next,"from, to, levels, new_circle",202,213
+modules/onet/logic/level_creator.lua,M.get_next_level_num,"col, curr_level, amount",215,223
+modules/onet/logic/logic.lua,init,,42,46
+modules/onet/logic/logic.lua,add_frame_to_tile,tile,48,53
+modules/onet/logic/logic.lua,specials_move,,55,66
+modules/onet/logic/logic.lua,check_is_special_removed,"tile1, tile2",68,90
+modules/onet/logic/logic.lua,mult_calculate,,92,108
+modules/onet/logic/logic.lua,remove_tile_frame,,110,114
+modules/onet/logic/logic.lua,click_to_tile,message,116,174
+modules/onet/logic/logic.lua,check_is_end_level,,176,191
+modules/onet/logic/logic.lua,check_is_no_moves,,193,222
+modules/onet/logic/logic.lua,shuffle,,224,230
+modules/onet/logic/logic.lua,M.restart,,232,236
+modules/onet/logic/logic.lua,logic[omsgs.INITED],message,243,246
+modules/onet/logic/logic.lua,logic[omsgs.END_MOVE],message,248,254
+modules/onet/logic/logic.lua,logic[omsgs.HINT],message,256,262
+modules/onet/logic/logic.lua,logic[omsgs.ROCKET],message,264,277
+modules/onet/logic/logic.lua,logic[omsgs.END_ROCKET],message,279,282
+modules/onet/logic/logic.lua,M.handleGameMove,"message_id, message",284,295
+modules/onet/logic/modes/l_howtoplay.lua,cancel_timer,self,15,20
+modules/onet/logic/modes/l_howtoplay.lua,show_help,self,22,28
+modules/onet/logic/modes/l_howtoplay.lua,show_finger,"self, tile",30,35
+modules/onet/logic/modes/l_howtoplay.lua,complete_tutorial,self,37,46
+modules/onet/logic/modes/l_howtoplay.lua,update_finger,"self, clicked_tile",48,56
+modules/onet/logic/modes/l_howtoplay.lua,show_hint,"self, clicked_tiles",58,71
+modules/onet/logic/modes/l_howtoplay.lua,M.init,self,73,83
+modules/onet/logic/modes/l_howtoplay.lua,M.move_handler,"self, message_id, response",85,93
+modules/onet/logic/modes/l_howtoplay.lua,M.match2tiles,"self, response",95,114
+modules/onet/logic/modes/l_howtoplay.lua,M.end_game,self,116,120
+modules/onet/logic/modes/l_howtoplay.lua,M.get_win_popup,self,122,124
+modules/onet/logic/modes/l_howtoplay.lua,M.on_message,"self, message_id, message, sender",126,137
+modules/onet/logic/modes/l_leisure.lua,M.init,self,11,14
+modules/onet/logic/modes/l_leisure.lua,M.match2tiles,"self, response",16,40
+modules/onet/logic/modes/l_leisure.lua,M.get_win_popup,,42,50
+modules/onet/logic/modes/l_time.lua,M.init,self,14,17
+modules/onet/logic/modes/l_time.lua,M.show_no_time,self,19,22
+modules/onet/logic/modes/l_time.lua,M.update,"self, dt",24,31
+modules/onet/logic/modes/l_time.lua,M.match2tiles,"self, response",33,55
+modules/onet/logic/modes/l_time.lua,M.on_message,"self, message_id, message",57,71
+modules/onet/logic/modes/l_time.lua,M.move_handler,"self, message_id, response",73,77
+modules/onet/logic/modes/l_time.lua,M.get_win_popup,,79,87
+modules/onet/logic/passable_state.lua,change_effect_place,"effects, copy",15,28
+modules/onet/logic/passable_state.lua,create_passable_state,"response, level",30,182
+modules/onet/logic/passable_state.lua,get,"px, py, mn",63,86
+modules/onet/logic/passable_state.lua,hand_made_level,"response, level",184,202
+modules/onet/logic/passable_state.lua,create_copy,level,204,219
+modules/onet/logic/passable_state.lua,generate_tileset,level,221,250
+modules/onet/logic/passable_state.lua,M.create,"response, level, is_need_to_generate_tileset",252,262
+modules/onet/logic/pathfinding.lua,isPathClear,"x1, y1, x2, y2, field",3,21
+modules/onet/logic/pathfinding.lua,buildPath,"x1, y1, x2, y2, index, saveto",23,30
+modules/onet/logic/pathfinding.lua,M.find_path,"x1, y1, x2, y2, field, saveto",32,104
+modules/onet/modes.lua,M.get_current_logic,lvl_mode,5,15
+modules/onet/modes.lua,M.get_current_view,lvl_mode,17,27
+modules/onet/view/blocks.lua,M.create,self,12,20
+modules/onet/view/blocks.lua,M.init,"self, scheme, is_need_to_hide_blocks",22,54
+modules/onet/view/blocks.lua,M.remove_blocks,self,56,60
+modules/onet/view/cell_icons.lua,M.create,self,13,21
+modules/onet/view/cell_icons.lua,M.init,"self, scheme, is_need_to_hide_blocks",23,53
+modules/onet/view/cell_icons.lua,M.remove_all,self,55,60
+modules/onet/view/field_anim.lua,play_anim_show,"item, time, easing, delay",10,24
+modules/onet/view/field_anim.lua,play_anim_hide,"item, time, easing, delay",26,39
+modules/onet/view/field_anim.lua,M.show_random_anim,"self, delay, tiles, frames, callback",41,71
+modules/onet/view/field_anim.lua,M.hide,"self, delay, tiles, frames, callback, without_tile_icons",73,106
+modules/onet/view/field_anim.lua,M.show,"self, delay, tiles, frames, callback",108,143
+modules/onet/view/frames.lua,reset_scale,"self, num",14,17
+modules/onet/view/frames.lua,M.create,self,19,30
+modules/onet/view/frames.lua,M.show,"self, num, pos, with_anim, callback",32,50
+modules/onet/view/frames.lua,M.hide,"self, num, with_anim, callback",52,66
+modules/onet/view/frames.lua,M.hide_animation,"self, tiles, callback",68,73
+modules/onet/view/lines.lua,M.create,self,12,32
+modules/onet/view/lines.lua,M.draw,"self, path",34,57
+modules/onet/view/modes/v_howtoplay.lua,M.init,self,5,14
+modules/onet/view/modes/v_howtoplay.lua,M.on_message,"self, message_id, message, sender",16,18
+modules/onet/view/modes/v_leisure.lua,on_level_restart,self,15,18
+modules/onet/view/modes/v_leisure.lua,update_bar,"self, message",20,52
+modules/onet/view/modes/v_leisure.lua,match2ui_reaction,"self, message",54,72
+modules/onet/view/modes/v_leisure.lua,M.init,self,74,108
+modules/onet/view/modes/v_leisure.lua,M.on_message,"self, message_id, message, sender",110,116
+modules/onet/view/modes/v_time.lua,on_level_restart,self,14,20
+modules/onet/view/modes/v_time.lua,update_bar,"self, message",22,73
+modules/onet/view/modes/v_time.lua,M.init,self,75,110
+modules/onet/view/modes/v_time.lua,M.update,"self, dt",112,114
+modules/onet/view/modes/v_time.lua,M.on_message,"self, message_id, message, sender",116,122
+modules/onet/view/sizes.lua,M.get_position,"x, y, layer, vector",32,45
+modules/onet/view/sizes.lua,M.get_line_rotation,"from, to",47,59
+modules/onet/view/sizes.lua,M.AABB,"tile_pos, click_pos",61,69
+modules/onet/view/sizes.lua,M.set_orientation,orient,71,73
+modules/onet/view/tiles.lua,hide_tile,"self, tile, callback",21,33
+modules/onet/view/tiles.lua,M.remove_effect[cfg.TILE_TYPE_UNKNOWN],"self, tiles_table, cb",37,44
+modules/onet/view/tiles.lua,M.create,self,46,75
+modules/onet/view/tiles.lua,M.update_tile_effect,"self, tile, sprite, is_animate",77,91
+modules/onet/view/tiles.lua,M.unfreez,"self, tiles_table",93,101
+modules/onet/view/tiles.lua,get_icon_name,type,103,109
+modules/onet/view/tiles.lua,get_prev_icon,tile,111,126
+modules/onet/view/tiles.lua,M.init,"self, scheme, is_need_to_hide_tiles",128,174
+modules/onet/view/tiles.lua,M.specials_update,"self, specials, is_need_sound",176,205
+modules/onet/view/tiles.lua,M.up_neighbor_reaction,"self, tile",207,219
+modules/onet/view/tiles.lua,M.neighbors_reaction,"self, tile, power, deep",221,265
+modules/onet/view/tiles.lua,M.destroy_tile,"self, tile",267,274
+modules/onet/view/tiles.lua,M.hide_animation,"self, tiles, callback",276,284
+modules/onet/view/tiles.lua,M.match_animation,"self, tiles, power",286,292
+modules/onet/view/tiles.lua,M.convey_move,"self, tile, data_tile, callback",294,312
+modules/onet/view/tiles.lua,M.wind_fly_tile,"self, tile, data_tile, callback",314,325
+modules/onet/view/tiles.lua,M.reset_just_updated,self,327,332
+modules/onet/view/tiles.lua,M.show_just_updated,"self, callback",334,407
+modules/onet/view/tiles.lua,counter,,344,369
+modules/onet/view/tiles.lua,M.shake_tiles,"self, cb",409,421
+modules/onet/view/tiles.lua,counter,,411,416
+modules/onet/view/v_bomb.lua,M.show_explosions,"self, specials, cb",12,50
+modules/onet/view/v_bomb.lua,counter,,15,20
+modules/onet/view/v_hint.lua,M.restart,self,10,15
+modules/onet/view/v_hint.lua,M.init,self,17,31
+modules/onet/view/v_hint.lua,move_particle,fx,33,42
+modules/onet/view/v_hint.lua,M.hint,"self, response",44,61
+modules/onet/view/v_hint.lua,M.cancel_hint_anim,self,63,71
+modules/onet/view/v_rocket.lua,M.init,self,15,24
+modules/onet/view/v_rocket.lua,M.run,"self, response, scheme, cb, cb_step",26,85
+modules/onet/view/v_rocket.lua,counter,,35,50
+modules/onet/view/view.lua,change_field_state,self,31,66
+modules/onet/view/view.lua,counter,,35,40
+modules/onet/view/view.lua,M.end_move_callback,self,68,78
+modules/onet/view/view.lua,show_lines_and_frames,"self, response, cb",80,98
+modules/onet/view/view.lua,counter,,84,89
+modules/onet/view/view.lua,M.before_shuffle_anim,"self, cb",100,113
+modules/onet/view/view.lua,M.shuffle,self,115,131
+modules/onet/view/view.lua,click_to_tile_result,"self, response",133,183
+modules/onet/view/view.lua,M.on_click,"self, action",185,206
+modules/onet/view/view.lua,M.init,"self, callback",208,225
+modules/onet/view/view.lua,M.hide,"self, delay, callback",227,230
+modules/onet/view/view.lua,M.show,self,232,242
+modules/onet/view/view.lua,M.update_orient,"self, orientation, is_need_to_hide_tiles",244,255
+modules/particle.script,particle_callback,"self, particlefx_url, emitter_id, state",4,13
+modules/particle.script,init,self,15,22
+modules/perlin.lua,M.noise,"x, y, z",3,32
+modules/perlin.lua,M.fade,t,35,37
+modules/perlin.lua,M.lerp,"t, a, b",40,42
+modules/perlin.lua,M.grad,"hash, x, y, z",45,57
+modules/poki/iaps_poki.lua,handle,"callback, response",11,17
+modules/poki/iaps_poki.lua,M.init,callback,21,24
+modules/poki/iaps_poki.lua,M.is_initialized,,28,30
+modules/poki/iaps_poki.lua,M.buy,"id, callback",35,37
+modules/poki/iaps_poki.lua,M.receive_list,"items, callback",42,44
+modules/poki/iaps_poki.lua,M.get_purchases,callback,48,50
+modules/poki/iaps_poki.lua,M.consume_purchase,"transaction, callback",55,57
+modules/poki/poki_sdk.script,is_supported,,12,14
+modules/poki/poki_sdk.script,sitelock,,17,22
+modules/poki/poki_sdk.script,events[global_events.GAMEPLAY_START],self,29,33
+modules/poki/poki_sdk.script,events[global_events.GAMEPLAY_STOP],self,37,39
+modules/poki/poki_sdk.script,events[global_events.FIRST_START],self,41,43
+modules/poki/poki_sdk.script,init,self,45,51
+modules/poki/poki_sdk.script,on_message,"self, message_id, message, sender",53,57
+modules/poki/poki_sdk.script,on_input,"self, action_id, action",59,67
+modules/poki/poki_service.lua,M.async_handle,"callback, ...",19,26
+modules/poki/poki_service.lua,on_error_handler,"error_data, error_string",31,33
+modules/poki/poki_service.lua,M.init,callback,37,40
+modules/poki/poki_service.lua,M.init_save,callback,44,46
+modules/poki/poki_service.lua,M.register_ads_network,,49,56
+modules/poki/poki_service.lua,M.get_search_storages,,60,62
+modules/poki/poki_service.lua,M.get_save_storages,,66,72
+modules/poki/poki_service.lua,M.request_review,callback,76,78
+modules/poki/poki_service.lua,M.init_server,callback,82,84
+modules/poki/poki_service.lua,M.verify_domain,,87,91
+modules/poki/poki_service.lua,M.get_lang,,95,97
+modules/poki/poki_service.lua,M.is_server_available,,101,103
+modules/poki/poki_service.lua,M.get_save_count,callback,107,109
+modules/poki/poki_service.lua,M.set_save_count,save_count,113,114
+modules/poki/poki_service.lua,M.get_server_storage,,118,120
+modules/poki/poki_service.lua,M.get_app_id,,124,132
+modules/poki/poki_service.lua,M.gets_iap_network,,136,138
+modules/poki/poki_service.lua,M.is_show_free_gems,,142,144
+modules/poki/poki_service.lua,M.is_show_banner,,148,150
+modules/poki/poki_service.lua,M.is_get_rewarded_shuffle,,154,156
+modules/poki/poki_service.lua,M.setup_analytics,,159,162
+modules/poki/poki_service.lua,M.is_adblock_active,,166,171
+modules/poki/poki_service.lua,M.before_start_tutorial,callback,175,180
+modules/poki/poki_service.lua,M.is_show_money_offers,,184,186
+modules/poki/poki_service.lua,M.get_ads_constants,,190,193
+modules/poki/poki_service.lua,M.get_manifest,,197,199
+modules/poki/poki_service.lua,M.is_show_rate,,203,205
+modules/poki/poki_service.lua,M.is_show_special_ads,,209,211
+modules/poki/poki_service.lua,M.wait_iaps,,215,217
+modules/push_notif.lua,remove_notifications,type,51,59
+modules/push_notif.lua,get_possible_time,need_time,61,69
+modules/push_notif.lua,register,"time, key",71,86
+modules/push_notif.lua,M.is_avaliable,,88,94
+modules/push_notif.lua,M.register_key,time,96,98
+modules/push_notif.lua,M.register_6_h,time,100,103
+modules/push_notif.lua,M.register_24_h,time,105,108
+modules/push_notif.lua,M.is_need_to_register,,110,120
+modules/push_notif.lua,push_listener,"self, payload, origin",122,124
+modules/push_notif.lua,M.init,,126,146
+modules/push_notif.lua,M.reg,,148,153
+modules/rate_us.lua,handle,"callback, result",15,19
+modules/rate_us.lua,M.show_own,"callback, pause",24,27
+modules/rate_us.lua,M.show_defreview,callback,31,38
+modules/rate_us.lua,M.show_service,callback,42,46
+modules/rate_us.lua,M.show_review,,49,59
+modules/rate_us.lua,M.go_to_the_store,,61,65
+modules/rate_us.lua,M.is_need_to_show,,67,80
+modules/render/custom.render_script,update_window,self,5,41
+modules/render/custom.render_script,init,self,43,69
+modules/render/custom.render_script,update,self,71,105
+modules/render/custom.render_script,on_message,"self, message_id, message, sender",107,117
+modules/render/helper.lua,M.action_to_mode,"action, adj, isSize",30,36
+modules/render/helper.lua,M.world_to_mode,"pos, adj",38,40
+modules/render/helper.lua,M.screen_to_gui,"pos, adj, isSize",42,51
+modules/save_data/file_loader.lua,M.load_file,path,10,29
+modules/save_data/file_loader.lua,M.process,sate_to,56,64
+modules/save_data/file_loader.lua,M.init,path,66,75
+modules/save_data/file_loader.lua,M.final,,77,79
+modules/save_data/get_data.lua,M.col_reached_lvl,"col, lvl, castom_data",5,15
+modules/save_data/get_data.lua,M.collection_has_free,"from_col, to_col, castom_data",17,30
+modules/save_data/get_data.lua,M.has_free_card,castom_data,32,36
+modules/save_data/get_data.lua,M.last_opened_col,castom_data,38,49
+modules/save_data/get_data.lua,M.collection_count_opened_card,"col, castom_data",51,61
+modules/save_data/get_data.lua,M.count_opened_card,castom_data,63,71
+modules/save_data/get_data.lua,M.get_tutorial_step_value,"step, castom_data",73,76
+modules/save_data/get_data.lua,M.total_levels,castom_data,78,87
+modules/save_data/get_data.lua,check_data_valid,data,92,95
+modules/save_data/get_data.lua,M.get_latest_data,all_data,100,119
+modules/save_data/save.lua,get_save_count,callback,122,134
+modules/save_data/save.lua,set_save_count,,137,146
+modules/save_data/save.lua,check_save_count,"handle, success_callback",151,178
+modules/save_data/save.lua,M.start_check_save,,181,199
+modules/save_data/save.lua,on_save_data_loaded,all_data,203,215
+modules/save_data/save.lua,save,"name, value",217,225
+modules/save_data/save.lua,M.check_server_saves,,227,248
+modules/save_data/save.lua,M.init,callback,252,276
+modules/save_data/save.lua,M.clear_all,,279,281
+modules/save_data/save.lua,M.options,,283,285
+modules/save_data/save.lua,M.wallet,,287,289
+modules/save_data/save.lua,M.collection,,291,293
+modules/save_data/save.lua,M.progress,,295,297
+modules/save_data/save.lua,M.stats,,299,301
+modules/save_data/save.lua,M.set_session,,303,306
+modules/save_data/save_wrapper.lua,set_all_storages,storages,16,26
+modules/save_data/save_wrapper.lua,M.add_key,name,30,35
+modules/save_data/save_wrapper.lua,M.init,"f_storages, s_storages, folder, file_prefix, callback",43,62
+modules/save_data/save_wrapper.lua,M.add_save_storage,storage,66,78
+modules/save_data/save_wrapper.lua,M.set,"name, value",83,85
+modules/save_data/save_wrapper.lua,M.save,"name, value, ignore_list",94,110
+modules/save_data/save_wrapper.lua,M.set_verbose_mode,value,114,118
+modules/save_data/save_wrapper.lua,M.set_pprint_mode,value,122,126
+modules/save_data/save_wrapper.lua,M.save_all,,130,135
+modules/save_data/save_wrapper.lua,M.clear_all,,139,144
+modules/save_data/save_wrapper.lua,M.get,name,149,163
+modules/save_data/save_wrapper.lua,M.load,callback,167,188
+modules/save_data/stats_hub.lua,M.init_level_data_stats,"self, lvl",20,30
+modules/save_data/stats_hub.lua,M.data_event_post,"self, lvl",35,49
+modules/save_data/stats_hub.lua,increase_stat,"object, name, error_info",55,72
+modules/save_data/stats_hub.lua,M.record_stat_data,"self, name",77,88
+modules/save_data/stats_hub.lua,M.add_shuffle_show,self,92,94
+modules/save_data/stats_hub.lua,M.add_shuffle_made,self,98,100
+modules/save_data/stats_hub.lua,M.add_hint,self,104,106
+modules/save_data/stats_hub.lua,M.add_rocket,self,110,112
+modules/save_data/stats_hub.lua,M.start_level,"self, col",117,124
+modules/save_data/stats_hub.lua,M.starts_counter,"self, col",129,136
+modules/save_data/stats_hub.lua,M.save_level_stat,"lvl, prize, percent, bar_value",143,153
+modules/save_data/stats_hub.lua,check_offset,col,157,161
+modules/save_data/stats_hub.lua,M.get_stat_offset,col,166,169
+modules/save_data/stats_hub.lua,M.set_stat_offset,"col, value",174,177
+modules/save_data/stats_hub.lua,M.check_stat_array,col,181,191
+modules/save_data/stats_hub.lua,M.check_all_stats_arrays,,194,199
+modules/save_data/stats_hub.lua,M.create_stat_data,"col, lvl_number",205,220
+modules/save_data/stats_hub.lua,M.get_stat_data,"col, lvl_number",226,233
+modules/save_data/stats_hub.lua,M.get_special_stat_data,"col, lvl_number, lvl",240,246
+modules/save_data/stats_hub.lua,M.clear_special_stat_data,"col, lvl_number, lvl",252,256
+modules/save_data/stats_hub.lua,M.set_just_upd_value,"col, num, value",262,268
+modules/save_data/stats_hub.lua,M.reset_just_upd_value,,271,274
+modules/save_data/stats_hub.lua,M.clear_signatures,,277,288
+modules/save_data/stats_hub.lua,M.save_payment,item,292,298
+modules/save_data/storages/localstorage.lua,set_item,"field, value",17,23
+modules/save_data/storages/localstorage.lua,get_item,field,28,37
+modules/save_data/storages/localstorage.lua,remove_item,field,42,48
+modules/save_data/storages/localstorage.lua,load,field,53,64
+modules/save_data/storages/localstorage.lua,print_info,"mode, name, message, ...",71,73
+modules/save_data/storages/localstorage.lua,get_key,key,78,83
+modules/save_data/storages/localstorage.lua,get_data,external_key,88,97
+modules/save_data/storages/localstorage.lua,M.set_verbose_mode,value,101,103
+modules/save_data/storages/localstorage.lua,M.set_pprint_mode,value,107,109
+modules/save_data/storages/localstorage.lua,M.get_folder_name,,113,115
+modules/save_data/storages/localstorage.lua,M.get_external_key,key,120,122
+modules/save_data/storages/localstorage.lua,M.add_key,name,126,128
+modules/save_data/storages/localstorage.lua,M.init,"folder, file_prefix, callback",134,138
+modules/save_data/storages/localstorage.lua,M.save,data,143,155
+modules/save_data/storages/localstorage.lua,M.save_all,all_data,160,175
+modules/save_data/storages/localstorage.lua,M.clear_all,,178,188
+modules/save_data/storages/localstorage.lua,M.get,key,193,199
+modules/save_data/storages/localstorage.lua,M.load,callback,203,210
+modules/save_data/storages/localstorage.lua,M.use_encode,,214,216
+modules/save_data/storages/storage.lua,get_item,name,15,20
+modules/save_data/storages/storage.lua,M.add_key,name,24,26
+modules/save_data/storages/storage.lua,M.set,"name, value",31,37
+modules/save_data/storages/storage.lua,M.clear_all,,40,42
+modules/save_data/storages/storage.lua,M.get,"name, encode",48,57
+modules/save_data/storages/storage.lua,M.get_all_data,encode,62,74
+modules/save_data/storages/storage_helper.lua,M.handle,"callback, ...",10,14
+modules/save_data/storages/storage_helper.lua,M.async_handle,"callback, ...",18,25
+modules/save_data/storages/storage_helper.lua,M.get_user_data,save_data,30,36
+modules/save_data/storages/storage_helper.lua,M.serialize,data,41,53
+modules/save_data/storages/storage_helper.lua,M.deserialize,data,58,70
+modules/save_data/storages/storage_helper.lua,M.base64_encode,data,75,83
+modules/save_data/storages/storage_helper.lua,M.base64_decode,data,88,96
+modules/save_data/storages/storage_helper.lua,M.encode,data,101,112
+modules/save_data/storages/storage_helper.lua,M.decode,data,117,128
+modules/save_data/storages/sys_storage.lua,print_info,"mode, name, message, ...",18,20
+modules/save_data/storages/sys_storage.lua,get_key,key,25,30
+modules/save_data/storages/sys_storage.lua,get_data,external_key,35,44
+modules/save_data/storages/sys_storage.lua,M.set_verbose_mode,value,48,50
+modules/save_data/storages/sys_storage.lua,M.set_pprint_mode,value,54,56
+modules/save_data/storages/sys_storage.lua,M.get_folder_name,,60,62
+modules/save_data/storages/sys_storage.lua,M.get_external_key,key,67,69
+modules/save_data/storages/sys_storage.lua,M.add_key,name,73,75
+modules/save_data/storages/sys_storage.lua,M.init,"folder, file_prefix, callback",81,85
+modules/save_data/storages/sys_storage.lua,M.save,data,90,102
+modules/save_data/storages/sys_storage.lua,M.save_all,all_data,107,122
+modules/save_data/storages/sys_storage.lua,M.clear_all,,125,135
+modules/save_data/storages/sys_storage.lua,M.get,key,140,146
+modules/save_data/storages/sys_storage.lua,M.load,callback,150,157
+modules/save_data/storages/sys_storage.lua,M.use_encode,,161,163
+modules/save_data/storages/verbose.lua,M.create,,15,20
+modules/save_data/storages/verbose.lua,M.set_verbose_mode,"verbose, value",32,34
+modules/save_data/storages/verbose.lua,M.set_pprint_mode,"verbose, value",39,41
+modules/save_data/storages/verbose.lua,M.print_info,"verbose, mode, name, message, ...",49,61
+modules/services/default_service.lua,M.async_handle,"callback, ...",15,22
+modules/services/default_service.lua,M.init,callback,26,28
+modules/services/default_service.lua,M.init_save,callback,32,34
+modules/services/default_service.lua,M.register_ads_network,,37,43
+modules/services/default_service.lua,M.get_search_storages,,47,49
+modules/services/default_service.lua,M.get_save_storages,,53,55
+modules/services/default_service.lua,M.request_review,callback,59,61
+modules/services/default_service.lua,M.init_server,callback,65,67
+modules/services/default_service.lua,M.verify_domain,,70,71
+modules/services/default_service.lua,M.get_lang,,75,77
+modules/services/default_service.lua,M.is_server_available,,81,83
+modules/services/default_service.lua,M.get_save_count,callback,87,89
+modules/services/default_service.lua,M.set_save_count,save_count,93,94
+modules/services/default_service.lua,M.get_server_storage,,98,100
+modules/services/default_service.lua,M.get_app_id,,104,113
+modules/services/default_service.lua,M.gets_iap_network,,117,123
+modules/services/default_service.lua,M.is_show_free_gems,,127,129
+modules/services/default_service.lua,M.is_show_banner,,133,135
+modules/services/default_service.lua,M.is_get_rewarded_shuffle,,139,141
+modules/services/default_service.lua,M.setup_analytics,,144,146
+modules/services/default_service.lua,M.is_show_money_offers,,150,152
+modules/services/default_service.lua,M.get_ads_constants,,156,159
+modules/services/default_service.lua,M.get_manifest,,163,165
+modules/services/default_service.lua,M.is_show_rate,,169,171
+modules/services/default_service.lua,M.is_show_special_ads,,175,177
+modules/services/default_service.lua,M.wait_iaps,,181,183
+modules/services/default_service.lua,M.is_adblock_active,,187,189
+modules/services/service.lua,M.set_service,_service,9,11
+modules/services/service.lua,M.get_service,,15,17
+modules/services/service.lua,M.init,callback,21,23
+modules/services/service.lua,M.init_save,callback,27,29
+modules/services/service.lua,M.register_ads_network,,32,34
+modules/services/service.lua,M.get_search_storages,,38,40
+modules/services/service.lua,M.get_save_storages,,44,46
+modules/services/service.lua,M.request_review,callback,50,52
+modules/services/service.lua,M.init_server,callback,56,58
+modules/services/service.lua,M.verify_domain,,61,63
+modules/services/service.lua,M.get_lang,,67,69
+modules/services/service.lua,M.is_server_available,,73,75
+modules/services/service.lua,M.get_save_count,callback,79,81
+modules/services/service.lua,M.set_save_count,save_count,85,87
+modules/services/service.lua,M.get_server_storage,,91,93
+modules/services/service.lua,M.get_app_id,,97,99
+modules/services/service.lua,M.gets_iap_network,,103,105
+modules/services/service.lua,M.is_show_free_gems,,109,111
+modules/services/service.lua,M.is_show_banner,,115,117
+modules/services/service.lua,M.is_get_rewarded_shuffle,,121,123
+modules/services/service.lua,M.setup_analytics,,126,128
+modules/services/service.lua,M.is_adblock_active,,132,134
+modules/services/service.lua,M.before_start_tutorial,callback,138,140
+modules/services/service.lua,M.is_show_money_offers,,144,146
+modules/services/service.lua,M.get_ads_constants,,150,152
+modules/services/service.lua,M.get_manifest,,156,158
+modules/services/service.lua,M.is_show_rate,,162,164
+modules/services/service.lua,M.is_show_special_ads,,168,170
+modules/services/service.lua,M.wait_iaps,,174,176
+modules/services/set_service.lua,M.init,,6,9
+modules/sounds/snd.lua,get_name,"value, name",26,31
+modules/sounds/snd.lua,set_paths,sound_data,33,45
+modules/sounds/snd.lua,M.set_live_sounds_path,path,47,49
+modules/sounds/snd.lua,M.all_sounds_loaded,,51,58
+modules/sounds/snd.lua,M.init,,60,64
+modules/sounds/snd.lua,play_sound,"path, snd",66,77
+modules/sounds/snd.lua,M.play_snd,snd,79,88
+modules/sounds/snd.lua,M.fade_in_and_play_msc,"snd, time",90,118
+modules/sounds/snd.lua,M.fade_out_and_stop_music,"path, time",120,141
+modules/sounds/snd.lua,M.turn_music,"is_on, is_ignore_gain",143,155
+modules/sounds/snd.lua,M.turn_sound,"is_on, is_ignore_gain",157,163
+modules/sounds/snd.lua,M.off_all,,166,169
+modules/sounds/snd.lua,M.on_all,,172,179
+modules/sounds/sound_loader.lua,log_error,"self, err",18,21
+modules/sounds/sound_loader.lua,show_loader,self,25,30
+modules/sounds/sound_loader.lua,hide_loader,self,34,39
+modules/sounds/sound_loader.lua,set_progress,value,43,47
+modules/sounds/sound_loader.lua,http_loading_progress_handler,"self, loaded, total",53,55
+modules/sounds/sound_loader.lua,on_error,"self, err",57,65
+modules/sounds/sound_loader.lua,start_load,"self, missing_resources",67,83
+modules/sounds/sound_loader.lua,M.load_sounds,self,87,100
+modules/sounds/sound_loader.lua,check_music_play,self,104,108
+modules/sounds/sound_loader.lua,M.init,self,110,115
+modules/sounds/sound_loader.lua,M.on_message,"self, message_id, message, sender",117,123
+modules/special_offer.lua,M.get_shop,,14,22
+modules/special_offer.lua,M.try_to_start_offer_3,,24,42
+modules/special_offer.lua,M.reset_offer_3,,44,51
+modules/time.lua,M.init,,8,17
+modules/time.lua,M.update,dt,21,31
+modules/time.lua,M.get_difference,"object, name",36,50
+modules/time.lua,M.set_actual_time,"object, name",54,64
+modules/time.lua,M.set_plus_time,"object, name, plus",70,77
+modules/transactions.lua,monster_first_update_check,"col, num",28,33
+modules/transactions.lua,upgrade_card_for_gems,"col, num, callback",35,51
+modules/transactions.lua,upgrade_card_for_free,"col, num, callback",53,73
+modules/transactions.lua,M.upgrade_card,"col, num, callback",75,94
+modules/transactions.lua,cb,"scs, type",77,88
+modules/transactions.lua,M.use_key,"chest_num, is_extra_key, callback",96,122
+modules/transactions.lua,M.check_keys,callback,124,137
+modules/transactions.lua,M.check_free_coins,callback,139,150
+modules/transactions.lua,M.get_free_coins,callback,152,157
+modules/transactions.lua,M.check_free_gems,callback,161,172
+modules/transactions.lua,M.reset_gems_time,callback,176,183
+modules/transactions.lua,M.get_free_gems,callback,187,199
+modules/transactions.lua,M.get_free_gems_time,,203,205
+modules/transactions.lua,M.get_full_keys_restore_time,,207,216
+modules/transactions.lua,M.get_chest,callback,218,265
+modules/transactions.lua,M.on_user_get_reward,callback,267,316
+modules/transactions.lua,M.buy_hints,callback,318,329
+modules/transactions.lua,M.buy_chest_for_coins,callback,331,348
+modules/transactions.lua,M.buy_rockets,callback,350,361
+modules/transactions.lua,M.add_free_hints,callback,363,367
+modules/transactions.lua,M.add_free_rockets,callback,369,373
+modules/transactions.lua,M.add_free_gems,"callback, reset_time",375,383
+modules/transactions.lua,M.buy_shuffle,callback,387,405
+modules/transactions.lua,M.buy_keys,"param, callback",407,425
+modules/transactions.lua,get_card_number,col,427,453
+modules/transactions.lua,M.add_prize,"chest_name, prize, callback",459,479
+modules/transactions.lua,M.take_chest_prizes,"chest_name, callback, slot",481,564
+modules/transactions.lua,M.iap_buy,"transaction, callback",566,595
+modules/transactions.lua,M.tutorial_step_done,"step, callback, set_num",597,603
+modules/trust_shuffle.lua,M.init,self,10,14
+modules/trust_shuffle.lua,M.hide,self,16,26
+modules/trust_shuffle.lua,M.show,self,28,37
+modules/trust_shuffle.lua,M.on_click,"self, action",39,45
+modules/ui/components/andr_back_btn.lua,M.on_input,"instance, action_id, action",6,9
+modules/ui/components/button.lua,M.on_input,"instance, action_id, action",18,29
+modules/ui/components/button.lua,M.tap_scale_animation,instance,31,40
+modules/ui/components/button.lua,M.back_scale_animation,instance,42,44
+modules/ui/components/button.lua,M.tap_tab_animation,"instance, force",46,57
+modules/ui/components/button.lua,M.back_tab_animation,instance,59,63
+modules/ui/components/button.lua,M.deactivate,"instance, is_animate, callback",65,88
+modules/ui/components/button.lua,clbk,,69,74
+modules/ui/components/button.lua,M.activate,"instance, is_animate, callback",90,116
+modules/ui/components/button.lua,clbk,,93,101
+modules/ui/components/counter.lua,M.on_layout_updated,instance,23,28
+modules/ui/components/counter.lua,M.animate_to,"instance, set_to, frames",32,47
+modules/ui/components/counter.lua,M.on_updated,"instance, dt",51,65
+modules/ui/components/flying_particles.lua,fly_to,"instance, pos_from, speed, callback",5,30
+modules/ui/components/flying_particles.lua,M.fly_to,"instance, pos_from, speed, callback",36,38
+modules/ui/components/flying_particles.lua,M.on_layout_updated,instance,41,49
+modules/ui/components/image.lua,M.bounce,instance,6,9
+modules/ui/components/image.lua,M.set_to,"instance, set_to",13,16
+modules/ui/components/image.lua,M.set_pos,"instance, pos",20,23
+modules/ui/components/image.lua,M.set_color,"instance, color",27,30
+modules/ui/components/image.lua,M.on_layout_updated,instance,33,43
+modules/ui/components/pie_progress_bar.lua,set_bar_to,"instance, set_to",5,9
+modules/ui/components/pie_progress_bar.lua,M.fill_bar,instance,12,14
+modules/ui/components/pie_progress_bar.lua,M.empty_bar,instance,17,19
+modules/ui/components/pie_progress_bar.lua,M.set_to,"instance, to",23,25
+modules/ui/components/pie_progress_bar.lua,M.start_progress_to,"instance, to, duration, callback",31,42
+modules/ui/components/pie_progress_bar.lua,M.on_layout_updated,instance,45,49
+modules/ui/components/progress_bar.lua,set_bar_to,"instance, set_to",3,8
+modules/ui/components/progress_bar.lua,circle_anim,"instance, full, steps, num, full_duration, callback",10,18
+modules/ui/components/progress_bar.lua,M.fill_bar,instance,21,23
+modules/ui/components/progress_bar.lua,M.empty_bar,instance,26,28
+modules/ui/components/progress_bar.lua,M.set_to,"instance, to",32,34
+modules/ui/components/progress_bar.lua,M.start_progress_to,"instance, to, duration, callback, callback_values",41,83
+modules/ui/components/progress_bar.lua,_callback,"num, _callback",70,80
+modules/ui/components/progress_bar.lua,M.on_layout_updated,instance,86,90
+modules/ui/components/scrolling_box.lua,callback,"instance, event, type, param",17,21
+modules/ui/components/scrolling_box.lua,checkSwipeDirection,"swipe, action",23,63
+modules/ui/components/scrolling_box.lua,back_move,instance,65,127
+modules/ui/components/scrolling_box.lua,M.on_input,"instance, action_id, action",132,171
+modules/ui/components/scrolling_box.lua,M.on_updated,"instance, dt",175,218
+modules/ui/components/scrolling_box.lua,M.scroll_to,"instance, pos, is_animate, cb, time_scrolling",223,235
+modules/ui/components/spine_anim.lua,M.set_scene,"instance, scene",5,8
+modules/ui/components/spine_anim.lua,M.play_idle,"instance, anim, properties",14,22
+modules/ui/components/spine_anim.lua,M.play_active,"instance, anim, callback, idle_after",28,43
+modules/ui/components/spine_anim.lua,M.on_layout_updated,instance,46,59
+modules/ui/components/tab_page.lua,M.slide_in,"instance, out_pos, is_force",31,54
+modules/ui/components/tab_page.lua,M.slide_out,"instance, out_pos, is_force",56,80
+modules/ui/components/tab_page.lua,M.on_message,"instance, message_id, message, sender",82,90
+modules/ui/components/tabs_container.lua,M.update_sizes,"instance, width",8,12
+modules/ui/components/tabs_container.lua,M.on_layout_updated,"instance, message",15,18
+modules/ui/components/tabs_container.lua,M.switch_tab,"instance, params, force",20,37
+modules/ui/components/tabs_container.lua,M.select,"instance, node_name",40,48
+modules/ui/components/text_field.lua,M.bounce,"instance, callback",6,9
+modules/ui/components/text_field.lua,M.set_to,"instance, set_to",13,16
+modules/ui/components/text_field.lua,M.set_color,"instance, color",20,23
+modules/ui/components/text_field.lua,M.set_scale,"instance, scale",27,30
+modules/ui/components/text_field.lua,M.on_layout_updated,instance,33,40
+modules/ui/components/timer.lua,M.set_to,"instance, set_to",7,10
+modules/ui/components/timer.lua,M.set_color,"instance, color",14,17
+modules/ui/components/timer.lua,M.on_layout_updated,instance,20,22
+modules/ui/components/timer.lua,M.set_work_mode,"instance, is_on",26,28
+modules/ui/components/timer.lua,M.get_mode,is_hours,30,35
+modules/ui/components/timer.lua,M.set_interval,"instance, from, to",40,48
+modules/ui/components/timer.lua,M.on_updated,"instance, dt",52,65
+modules/ui/ui_animate.lua,M.alpha,"self, node, alpha, callback, time, delay, easing, playback",22,34
+modules/ui/ui_animate.lua,M.color,"self, node, color, callback, time, delay, easing, playback",36,48
+modules/ui/ui_animate.lua,M.shake,"self, node, callback, str, time",50,64
+modules/ui/ui_animate.lua,M.bounce,"self, node, change_to, callback, time, easing, playback, delaly",66,78
+modules/ui/ui_animate.lua,M.fly_to,"self, node, to_pos, speed, callback, delay, easing",80,90
+modules/ui/ui_animate.lua,M.fly_to_x_arc,"self, node, to_pos, speed, callback, delay, easing",92,103
+modules/ui/ui_animate.lua,M.fly_by_x,"self, node, to_x, time, callback, delay, easing, playback",105,116
+modules/ui/ui_animate.lua,M.fly_by_y,"self, node, to_y, time, callback, delay, easing, playback",118,130
+modules/ui/ui_animate.lua,M.scale_to,"self, node, to, callback, time, delay, easing",132,144
+modules/ui/ui_animate.lua,M.scale_x_from_to,"self, node, from, to, callback, time, easing, delay, playback",146,162
+modules/ui/ui_animate.lua,M.scale_y_from_to,"self, node, from, to, callback, time, easing, delay, playback",164,180
+modules/ui/ui_factory.lua,M.translate,factory,35,54
+modules/ui/ui_factory.lua,M.on_message,"factory, message_id, message, sender",57,74
+modules/ui/ui_factory.lua,M.on_input,"factory, action_id, action",77,101
+modules/ui/ui_factory.lua,M.on_update,"factory, dt",104,110
+modules/ui/ui_factory.lua,M.new,self,114,118
+modules/ui/ui_factory.lua,input_init,factory,120,125
+modules/ui/ui_factory.lua,create,"meta, factory, name, ...",129,151
+modules/ui/ui_factory.lua,M.remove,"factory, instance",153,164
+modules/ui/ui_factory.lua,M.new_text_field,"factory, name, init_value, bounce_in",171,177
+modules/ui/ui_factory.lua,M.new_counter,"factory, name, init_value",184,190
+modules/ui/ui_factory.lua,M.new_image,"factory, name, anim_table, init_frame, bounce_in",198,209
+modules/ui/ui_factory.lua,M.new_timer,"factory, name, second_from, seconds_to, callback, is_hours",218,226
+modules/ui/ui_factory.lua,M.new_pie_progress,"factory, name, init_value",233,237
+modules/ui/ui_factory.lua,M.new_progress_bar,"factory, name, key, init_value",245,253
+modules/ui/ui_factory.lua,M.new_flying_particles,"factory, name, count, get_pos_func",261,274
+modules/ui/ui_factory.lua,M.BTN_SOUND_FUNC,,276,276
+modules/ui/ui_factory.lua,M.BTN_SOUND_DISABLE_FUNC,,277,277
+modules/ui/ui_factory.lua,M.new_button,"factory, name, callback, params, animate_node_name, event, action, sound, sound_disable",286,302
+modules/ui/ui_factory.lua,M.new_back_handler,"factory, callback",307,314
+modules/ui/ui_factory.lua,M.new_tab_page,"factory, name, easing, duration, callback",323,331
+modules/ui/ui_factory.lua,M.new_tabs_container,"factory, name, callback",337,365
+modules/ui/ui_factory.lua,instance.new_tab_btn,"_instance, _name, url, index",344,362
+modules/ui/ui_factory.lua,btn.callback,"_, _, force",350,355
+modules/ui/ui_factory.lua,M.new_spine_anim,"factory, name, idle_table, active_table, init_idle",374,380
+modules/ui/ui_factory.lua,M.new_scrolling_box,"factory, name, zone_name, speed_coef, maximum, points_of_interest, callback",391,436
+modules/ui/ui_helper.lua,M.centrate_text_with_icon,"text_node, icon_node",6,17
+modules/ui/ui_helper.lua,M.centrate_text_with_img,"text_node, icon_node, distance, x",24,44
+modules/utils/extra_math.lua,extra_math.round,"num, idp",6,9
+modules/utils/extra_math.lua,extra_math.random_drop_item,items,14,32
+modules/utils/extra_math.lua,extra_math.lenght,"x1, y1, x2, y2",39,42
+modules/utils/formats.lua,M.add_prefix_zeros,"num, count",9,15
+modules/utils/formats.lua,M.second_string_min,sec,20,24
+modules/utils/formats.lua,M.second_string_hours_min,sec,29,34
+modules/utils/formats.lua,M.interpolate_strinng,"s, tab",40,42
+modules/utils/umonarch.lua,M.get_and_clean_data,scene_name,5,17
+modules/utils/utable.lua,M.shuffle,_table,6,14
+modules/utils/utable.lua,M.find_index_by_key,"_table, key",20,29
+modules/utils/utable.lua,M.find_key_by_value,"_table, value",35,45
+modules/utils/utable.lua,M.find_element_by_value_in_field,"_table, field, value",52,62
+modules/utils/utable.lua,M.find2d_element_by_value_in_field,"_table, field, value",69,81
+modules/utils/utable.lua,M.to_2d_table,"_table, width, height",87,98
+modules/utils/utable.lua,M.copy_3d_table,_table,102,119
+modules/utils/utable.lua,M.deepcopy,orig,123,136
+modules/utils/utable.lua,M.copy,orig,140,148
+modules/utils/utable.lua,M.table_merge,"t1, t2",154,167
+modules/utils/utable.lua,M.table_merge_only_new,"t1, t2",173,190
+modules/utils/utable.lua,M.print2d,"_table, variable_name",195,214
+modules/utils/utable.lua,M.tostring,"t, new_line, space, brace_l, brace_r",222,246
+modules/utils/utable.lua,M.serialize_table,"val, name, skipnewlines, depth",255,278
+modules/utils/utable.lua,M.merge,...,283,294
+monarch/monarch.lua,log,...,49,49
+monarch/monarch.lua,M.debug,,51,53
+monarch/monarch.lua,tohash,s,58,61
+monarch/monarch.lua,notify_listeners,"message_id, message",63,68
+monarch/monarch.lua,screen_from_proxy,proxy,70,76
+monarch/monarch.lua,screen_from_script,,78,85
+monarch/monarch.lua,M.in_stack,id,91,100
+monarch/monarch.lua,M.is_top,id,107,112
+monarch/monarch.lua,register,"id, settings",115,127
+monarch/monarch.lua,M.register_proxy,"id, proxy, settings",145,151
+monarch/monarch.lua,M.register_factory,"id, factory, settings",170,176
+monarch/monarch.lua,M.unregister,id,181,186
+monarch/monarch.lua,acquire_input,screen,188,200
+monarch/monarch.lua,release_input,screen,202,214
+monarch/monarch.lua,change_context,screen,216,222
+monarch/monarch.lua,unload,screen,224,241
+monarch/monarch.lua,preload,screen,244,271
+monarch/monarch.lua,load,screen,273,298
+monarch/monarch.lua,transition,"screen, message_id, message",300,310
+monarch/monarch.lua,focus_gained,"screen, previous_screen",312,319
+monarch/monarch.lua,focus_lost,"screen, next_screen",321,328
+monarch/monarch.lua,change_timestep,screen,330,335
+monarch/monarch.lua,reset_timestep,screen,337,342
+monarch/monarch.lua,disable,"screen, next_screen",344,361
+monarch/monarch.lua,enable,"screen, previous_screen",363,376
+monarch/monarch.lua,show_out,"screen, next_screen, cb",378,405
+monarch/monarch.lua,show_in,"screen, previous_screen, reload, cb",407,431
+monarch/monarch.lua,back_in,"screen, previous_screen, cb",433,454
+monarch/monarch.lua,back_out,"screen, next_screen, cb",456,477
+monarch/monarch.lua,M.data,id,483,488
+monarch/monarch.lua,M.screen_exists,id,494,498
+monarch/monarch.lua,M.is_busy,,503,505
+monarch/monarch.lua,M.show,"id, options, data, cb",517,574
+monarch/monarch.lua,M.back,"data, cb",581,616
+monarch/monarch.lua,M.preload,"id, cb",623,642
+monarch/monarch.lua,M.on_message,"message_id, message, sender",645,671
+monarch/monarch.lua,M.get_stack,,677,683
+monarch/monarch.lua,M.top,offset,689,692
+monarch/monarch.lua,M.bottom,offset,698,701
+monarch/monarch.lua,url_to_key,url,703,705
+monarch/monarch.lua,M.add_listener,url,710,713
+monarch/monarch.lua,M.remove_listener,url,718,721
+monarch/monarch.lua,M.dump_stack,,724,730
+monarch/screen_proxy.script,init,self,12,28
+monarch/screen_proxy.script,final,self,30,32
+monarch/screen_proxy.script,on_message,"self, message_id, message, sender",34,44
+monarch/transitions/easings.lua,create,name,4,11
+monarch/transitions/easings.lua,M.BACK,,14,14
+monarch/transitions/easings.lua,M.BOUNCE,,15,15
+monarch/transitions/easings.lua,M.CIRC,,16,16
+monarch/transitions/easings.lua,M.CUBIC,,17,17
+monarch/transitions/easings.lua,M.ELASTIC,,18,18
+monarch/transitions/easings.lua,M.EXPO,,19,19
+monarch/transitions/easings.lua,M.QUAD,,20,20
+monarch/transitions/easings.lua,M.QUART,,21,21
+monarch/transitions/easings.lua,M.QUINT,,22,22
+monarch/transitions/easings.lua,M.SINE,,23,23
+monarch/transitions/gui.lua,M.window_resized,"width, height",20,27
+monarch/transitions/gui.lua,M.instant,"node, to, easing, duration, delay, cb",32,34
+monarch/transitions/gui.lua,slide_in,"direction, node, to, easing, duration, delay, cb",36,40
+monarch/transitions/gui.lua,M.slide_in_left,"node, to, easing, duration, delay, cb",42,44
+monarch/transitions/gui.lua,M.slide_in_right,"node, to, easing, duration, delay, cb",46,48
+monarch/transitions/gui.lua,M.slide_in_top,"node, to, easing, duration, delay, cb",50,52
+monarch/transitions/gui.lua,M.slide_in_bottom,"node, to, easing, duration, delay, cb",54,56
+monarch/transitions/gui.lua,slide_out,"direction, node, from, easing, duration, delay, cb",59,63
+monarch/transitions/gui.lua,M.slide_out_left,"node, from, easing, duration, delay, cb",65,67
+monarch/transitions/gui.lua,M.slide_out_right,"node, from, easing, duration, delay, cb",69,71
+monarch/transitions/gui.lua,M.slide_out_top,"node, from, easing, duration, delay, cb",73,75
+monarch/transitions/gui.lua,M.slide_out_bottom,"node, from, easing, duration, delay, cb",77,79
+monarch/transitions/gui.lua,M.scale_in,"node, to, easing, duration, delay, cb",81,84
+monarch/transitions/gui.lua,M.scale_out,"node, from, easing, duration, delay, cb",86,89
+monarch/transitions/gui.lua,M.fade_out,"node, from, easing, duration, delay, cb",91,97
+monarch/transitions/gui.lua,M.fade_in,"node, from, easing, duration, delay, cb",99,105
+monarch/transitions/gui.lua,M.create,node,109,216
+monarch/transitions/gui.lua,create_transition,"fn, easing, duration, delay",122,132
+monarch/transitions/gui.lua,finish_transition,transition,134,141
+monarch/transitions/gui.lua,start_transition,"transition, transition_id, url",143,154
+monarch/transitions/gui.lua,instance.handle,"message_id, message, sender",157,175
+monarch/transitions/gui.lua,instance.show_in,"fn, easing, duration, delay",183,186
+monarch/transitions/gui.lua,instance.show_out,"fn, easing, duration, delay",190,193
+monarch/transitions/gui.lua,instance.back_in,"fn, easing, duration, delay",197,200
+monarch/transitions/gui.lua,instance.back_out,"fn, easing, duration, delay",204,207
+monarch/transitions/gui.lua,M.in_right_out_left,"node, duration, delay, easing",226,235
+monarch/transitions/gui.lua,M.in_left_out_right,"node, duration, delay, easing",238,247
+monarch/transitions/gui.lua,M.in_right_out_right,"node, duration, delay, easing",250,259
+monarch/transitions/gui.lua,M.in_left_out_left,"node, duration, delay, easing",262,271
+monarch/transitions/gui.lua,M.fade_in_out,"node, duration, delay, easing",274,283
+monarch/utils/callback_tracker.lua,M.create,,4,32
+monarch/utils/callback_tracker.lua,instance.track,,12,20
+monarch/utils/callback_tracker.lua,instance.when_done,cb,24,29
+sentinel/json.lua,escape_char,c,29,31
+sentinel/json.lua,encode_nil,,34,36
+sentinel/json.lua,encode_table,"val, stack",39,78
+sentinel/json.lua,encode_string,val,81,83
+sentinel/json.lua,encode_number,val,86,92
+sentinel/json.lua,encode,"val, stack",104,111
+sentinel/json.lua,json.encode,val,114,116
+sentinel/sentry.lua,generate_event_id,,23,29
+sentinel/sentry.lua,log_print,v,31,37
+sentinel/sentry.lua,merge_kv,"dest, src",39,47
+sentinel/sentry.lua,add_transaction,transactions,50,66
+sentinel/sentry.lua,parse_host_port,"protocol, host",68,81
+sentinel/sentry.lua,parse_dsn,"dsn, obj",84,111
+sentinel/sentry.lua,request_callback,next,113,137
+sentinel/sentry.lua,new_event,,140,197
+sentinel/sentry.lua,send,"json_str, callback",199,220
+sentinel/sentry.lua,M.init,config,230,290
+sentinel/sentry.lua,M.add_breadcrumb,breadcrumb,295,314
+sentinel/sentry.lua,M.set_tag,"key, value",316,323
+sentinel/sentry.lua,M.set_extra,"key, value",325,332
+sentinel/sentry.lua,M.capture_exception,err,334,395
+sentinel/sentry.lua,M.capture_message,msg,401,446
+sharelog/sharelog.lua,print_text,message,5,9
+sharelog/sharelog.lua,M.save_to_file,"name, path",15,38
+sharelog/sharelog.lua,M.get_log,,42,48
+sharelog/sharelog.lua,M.share_text,,51,59
+sharelog/sharelog.lua,M.share_to_email,email,63,73
+sharelog/sharelog.lua,M.share_file,,76,91
+sharelog/sharelog.lua,M.is_share_work,,95,101

@@ -1,0 +1,1 @@
+var e=new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]),t=void 0;function n(n=WebAssembly){if(t!==void 0)return t;try{return t=n.validate(e)}catch{return t=!1}}export{n as t};

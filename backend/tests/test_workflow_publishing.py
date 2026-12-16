@@ -1,5 +1,6 @@
 """独立静态发布的门禁、路径归属和回滚验证；所有写入都在临时目录。"""
 
+import errno
 import hashlib
 import json
 import tempfile
@@ -7,6 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from app.services import documents
 from app.services.workflow.publishing import MAX_BUILD_BYTES, build_manifest, publish_game
 from app.services.workflow.workspace import source_fingerprint
 
@@ -50,6 +52,18 @@ class WorkflowPublishingTests(unittest.TestCase):
     def publish(self, slug="oasis-demo"):
         return publish_game(self.root, self.workspace, self.project, self.run, slug,
                             verify_dependencies=self.verify_dependencies)
+
+    def separate_public_mount(self):
+        """模拟两个独立绑定挂载，正向发布和反向回滚都不能跨卷改名。"""
+        public = self.root / "frontend/public/games"
+        rename = Path.rename
+
+        def checked_rename(source, destination):
+            if source.is_relative_to(public) != Path(destination).is_relative_to(public):
+                raise OSError(errno.EXDEV, "不能跨挂载点改名")
+            return rename(source, destination)
+
+        return patch.object(Path, "rename", checked_rename)
 
     def test_complete_build_is_published_with_private_ownership(self):
         result = self.publish()
@@ -182,6 +196,44 @@ class WorkflowPublishingTests(unittest.TestCase):
         backups = list((self.root / "backend/data/workflow/publications/backups").glob("oasis-demo-*/assets/main.js"))
         self.assertEqual(len(backups), 1)
         self.assertEqual(backups[0].read_bytes(), old)
+
+    def test_cross_mount_republish_keeps_private_backup_and_rolls_back_failed_update(self):
+        public = self.root / "frontend/public/games"
+        private = self.root / "backend/data/workflow/publications"
+        index = public / "oasis-demo/index.html"
+        self.publish()
+        old = index.read_bytes()
+        (self.workspace / "dist/index.html").write_bytes(b"<html>v2</html>")
+        self.refresh_evidence()
+        with self.separate_public_mount():
+            current = self.publish()
+            self.assertEqual(index.read_bytes(), b"<html>v2</html>")
+            (self.workspace / "dist/index.html").write_bytes(b"<html>v3</html>")
+            self.refresh_evidence()
+            with patch.object(documents, "write", side_effect=OSError("登记失败")), self.assertRaisesRegex(OSError, "登记失败"):
+                self.publish()
+        self.assertEqual(index.read_bytes(), b"<html>v2</html>")
+        self.assertEqual(documents.read(private / "oasis-demo.json"), current)
+        self.assertEqual([p.read_bytes() for p in (private / "backups").glob("*/index.html")], [old])
+        self.assertEqual(list(public.iterdir()), [index.parent])
+
+    def test_cross_mount_backup_failure_does_not_detach_live_game(self):
+        self.publish()
+        public = self.root / "frontend/public/games"
+        private = self.root / "backend/data/workflow/publications"
+        index = public / "oasis-demo/index.html"
+        old = index.read_bytes()
+
+        def fail_copy(source, destination, **kwargs):
+            self.assertEqual(index.read_bytes(), old)
+            (destination / "partial.js").write_bytes(b"")
+            raise OSError(errno.ENOSPC, "备份空间不足")
+
+        with self.separate_public_mount(), patch("shutil.copytree", fail_copy), self.assertRaisesRegex(OSError, "备份空间不足"):
+            self.publish()
+        self.assertEqual(index.read_bytes(), old)
+        self.assertEqual(list((private / "backups").iterdir()), [])
+        self.assertEqual(list(public.iterdir()), [index.parent])
 
     def test_failed_owner_commit_restores_previous_public_files(self):
         first = self.publish()

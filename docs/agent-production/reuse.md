@@ -51,4 +51,4 @@
 
 新技术栈先准备构建环境、可重复命令、预览或设备验收入口，拿到真实运行证据，再登记执行适配。当前执行器只支持约定的 Node/Web 命令；不能仅添加 Unity/Godot 文档或改名便宣称已支持原生构建。
 
-DeepAgents 保持项目安装的 0.5.9，不为此改成复杂插件体系。实现参考官方的[定制入口](https://docs.langchain.com/oss/python/deepagents/customization)和[按需知识加载模式](https://docs.langchain.com/oss/python/langchain/multi-agent/skills#extending-the-pattern)，沿用普通工具、系统上下文和检查点。运行环境仍是可信本机、单用户、单后端进程。
+DeepAgents 版本由[后端依赖清单](../../backend/requirements.txt)固定。实现参考官方的[定制入口](https://docs.langchain.com/oss/python/deepagents/customization)和[按需知识加载模式](https://docs.langchain.com/oss/python/langchain/multi-agent/skills#extending-the-pattern)，沿用普通工具、系统上下文和检查点。同一个 PostgreSQL 工作流库只允许一个执行实例持锁运行。

@@ -1,0 +1,291 @@
+{
+  "project_id": "eaff4d6ffdd84a6dbb7f30d391ba474a",
+  "id": "4c404ec256024db781bd8e0672f59285",
+  "stage": "art",
+  "model_provider": "api-key",
+  "model_id": "gpt-6.2-sol",
+  "attempt": 1,
+  "execution_mode": "standalone",
+  "status": "completed",
+  "created_at": "2026-12-13T07:24:04.380908+00:00",
+  "updated_at": "2026-12-13T10:13:21.964534+00:00",
+  "source_sha256": "130f2540ee58d309859c2b9b2e3ec4692d052741411ac299f98f703bc2f0376d",
+  "original_file_count": 733,
+  "shipped_file_count": 751,
+  "changed": [
+    "assets/avatar.webp",
+    "assets/bg_shallows.webp",
+    "gl.js",
+    "index.html",
+    "langs.js",
+    "ui.js"
+  ],
+  "added": [
+    "assets/goldcoast-weave.svg",
+    "coast-art.css",
+    "coast-art.js",
+    "public/assets/goldcoast-avatar.webp",
+    "public/assets/goldcoast-boot-portrait.png",
+    "public/assets/goldcoast-boot-wide.png",
+    "public/assets/goldcoast-chest-closed.png",
+    "public/assets/goldcoast-chest-open.png",
+    "public/assets/goldcoast-chest-raised.webp",
+    "public/assets/goldcoast-chest-shut.webp",
+    "public/assets/goldcoast-loading-wide.webp",
+    "public/assets/goldcoast-loading.webp",
+    "public/assets/goldcoast-sail-draft.png",
+    "public/assets/goldcoast-sail.webp",
+    "public/assets/goldcoast-shallows-final.webp",
+    "public/assets/goldcoast-shallows-master.png",
+    "public/assets/goldcoast-shallows.webp",
+    "tools/art-review.html"
+  ],
+  "removed": [],
+  "artifacts": [
+    {
+      "path": "evidence/import-changes.json",
+      "size": 957,
+      "sha256": "de4e2decaf39b329d8f969c46cbea3f5d1ce99f10365a638b9473e8c3cb8075d"
+    },
+    {
+      "path": "evidence/art-preview/e0f71fbf40894db487c6cafff5992747/desktop.png",
+      "size": 499913,
+      "sha256": "402910c3a107d652e4a3b2f9927e3d126ec84dfe1a17914a420bc0f612b3e13d"
+    },
+    {
+      "path": "evidence/art-preview/e0f71fbf40894db487c6cafff5992747/mobile.png",
+      "size": 206658,
+      "sha256": "286d9ddc3565dda5aff86ea3e421d1e9e761d094dc6105be3e80a37ba89dbafe"
+    },
+    {
+      "path": "evidence/art-preview/e0f71fbf40894db487c6cafff5992747/report.json",
+      "size": 625,
+      "sha256": "db830f6febb580465de7610c9e6ee3bd27c338a6038db5646b39025e680be36f"
+    },
+    {
+      "path": "evidence/art-preview/12f1e8477def4e85a088eaba4e4ed7d9/desktop.png",
+      "size": 543920,
+      "sha256": "3d64b6f14f8c4dedb405f6530ce99377da562c3654f1be06711bf4f7319072ec"
+    },
+    {
+      "path": "evidence/art-preview/12f1e8477def4e85a088eaba4e4ed7d9/mobile.png",
+      "size": 223015,
+      "sha256": "82ce3c9b26a68528939c464809a0c9011181110727856d5b86b604f2692a8125"
+    },
+    {
+      "path": "evidence/art-preview/12f1e8477def4e85a088eaba4e4ed7d9/report.json",
+      "size": 625,
+      "sha256": "22b4e482c655ccdb38fae124d155ce810af4f7884cb6fbe4310722f8af402ac5"
+    },
+    {
+      "path": "evidence/art-preview/d1bf84c2ebbb47c78b102e1a16037d00/desktop.png",
+      "size": 623101,
+      "sha256": "bc5e996ae13f702be3c538a37336beebf9fa39f7f8346b21ecb0da725056402e"
+    },
+    {
+      "path": "evidence/art-preview/d1bf84c2ebbb47c78b102e1a16037d00/mobile.png",
+      "size": 261320,
+      "sha256": "cdb39d0575c679bb98ad5527c2a1e6520ac451597d60ac694ee90d87c6675a2d"
+    },
+    {
+      "path": "evidence/art-preview/d1bf84c2ebbb47c78b102e1a16037d00/report.json",
+      "size": 893,
+      "sha256": "afdcea9fbde631be85e52cb5bd14f4b4c2e9a85aaf4d4d52a4a42aa7d5b95702"
+    },
+    {
+      "path": "evidence/art-preview/0f1fec8e06d9428b98a0b8c7d1586a7d/desktop.png",
+      "size": 623912,
+      "sha256": "a3fcc73c72b6cfc10995ac7b31ba5e09074747883b91e5a38059f084e882e0a8"
+    },
+    {
+      "path": "evidence/art-preview/0f1fec8e06d9428b98a0b8c7d1586a7d/mobile.png",
+      "size": 261467,
+      "sha256": "b3c38ffe43ad417cf57342332be0074404264b9c80edd3a492341fef789d273d"
+    },
+    {
+      "path": "evidence/art-preview/0f1fec8e06d9428b98a0b8c7d1586a7d/report.json",
+      "size": 625,
+      "sha256": "88dcd1da8dace20c1e644d93667f49be91a12b7eb0c46916e23318cc56c10c8c"
+    },
+    {
+      "path": "evidence/art-preview/851bfb19484f496b946648709717a89d/desktop.png",
+      "size": 622580,
+      "sha256": "e367c9aa29c51a1608a077fa506101333876262a3944a94747ff124e5fc815a7"
+    },
+    {
+      "path": "evidence/art-preview/851bfb19484f496b946648709717a89d/mobile.png",
+      "size": 261541,
+      "sha256": "1999de1237bd5dea1b96056dcecb689a162cbbd7cf09dd7673ddb62df116a85b"
+    },
+    {
+      "path": "evidence/art-preview/851bfb19484f496b946648709717a89d/report.json",
+      "size": 564,
+      "sha256": "b6c1533400b4868e56b21a64321af75008aa6f1e2d071c649ce031e010f219c1"
+    },
+    {
+      "path": "evidence/art-preview/ae8f87c8767e4d8796eb03901484102f/desktop.png",
+      "size": 1337462,
+      "sha256": "6eb72262c117292c48f86e77280dfd67ef3293670a876d96b334f88f26f06e7e"
+    },
+    {
+      "path": "evidence/art-preview/ae8f87c8767e4d8796eb03901484102f/mobile.png",
+      "size": 426241,
+      "sha256": "f64761457cbbcb13f70b965318fc0fd6c0cdd46fa16a4293a4621ea77d6cd113"
+    },
+    {
+      "path": "evidence/art-preview/ae8f87c8767e4d8796eb03901484102f/report.json",
+      "size": 893,
+      "sha256": "b55d3d59ac15b0281e6c6695298ac7d803fdfdce3d00dc7a5f1719bdf196927b"
+    },
+    {
+      "path": "evidence/art-preview/c16aeb0bbc694bb9a782e6b9ea4d591e/desktop.png",
+      "size": 572619,
+      "sha256": "6f9ba7b4e38728801d139f74616735588e76be307b0955ecfd3321141fd68073"
+    },
+    {
+      "path": "evidence/art-preview/c16aeb0bbc694bb9a782e6b9ea4d591e/mobile.png",
+      "size": 440450,
+      "sha256": "da61664623e05e5bce55ffbd057655983ed146164d3e22825f7fe61ff33cd41a"
+    },
+    {
+      "path": "evidence/art-preview/c16aeb0bbc694bb9a782e6b9ea4d591e/report.json",
+      "size": 868,
+      "sha256": "2f410e5ed4301bbb764a7b24681b017764afa3baa8a95bc8f148841f33d8ff4d"
+    },
+    {
+      "path": "evidence/art-preview/4ef35bbe700b41eab4a5bacc9c130f59/desktop.png",
+      "size": 1076515,
+      "sha256": "5ea7a79b9b005f95629526d25ae65b545ee5ecb70d3246845849e0c06c94d572"
+    },
+    {
+      "path": "evidence/art-preview/4ef35bbe700b41eab4a5bacc9c130f59/mobile.png",
+      "size": 474951,
+      "sha256": "fdd91e54f6937ea69fdb262fe78b0d12eb6f25614e31cbc27f42e9098c15a38f"
+    },
+    {
+      "path": "evidence/art-preview/4ef35bbe700b41eab4a5bacc9c130f59/report.json",
+      "size": 858,
+      "sha256": "a544949a8ff9b9a67e9779427dd579c1b06f10909a7f2d5072e772cca3649317"
+    },
+    {
+      "path": "evidence/art-preview/f5f4edf0b0354ad9ababbf6672f7e99a/desktop.png",
+      "size": 947351,
+      "sha256": "521776db4f6f86fb1c2255951e28319f0fecffc7da261faef0c27b9c97edc80c"
+    },
+    {
+      "path": "evidence/art-preview/f5f4edf0b0354ad9ababbf6672f7e99a/mobile.png",
+      "size": 367736,
+      "sha256": "43b301171c10e36370f83ef52b30f45459e49210ac5ed9fa4aa928fff3833867"
+    },
+    {
+      "path": "evidence/art-preview/f5f4edf0b0354ad9ababbf6672f7e99a/report.json",
+      "size": 893,
+      "sha256": "b001d09ef59ae8d7fc6eda91710ac32e58a78e96c4d0a76a1cb0518ce5082611"
+    },
+    {
+      "path": "evidence/art-preview/40bc1d950f3443509b7acae30a8be1b2/desktop.png",
+      "size": 622673,
+      "sha256": "ae7e5132865fb90bda93c52e1767e26d22674f2d792a93a3ad174b77e1957025"
+    },
+    {
+      "path": "evidence/art-preview/40bc1d950f3443509b7acae30a8be1b2/mobile.png",
+      "size": 260816,
+      "sha256": "510b3a698d00581ccb5b4136bfb3d12ef12d6feef67d6e9176f2c34a766636cf"
+    },
+    {
+      "path": "evidence/art-preview/40bc1d950f3443509b7acae30a8be1b2/report.json",
+      "size": 564,
+      "sha256": "d1736a5dd96602922c0a330b7e4e9102dcf5ac30e57d5a75ed2cb010a3570566"
+    },
+    {
+      "path": "evidence/art-preview/de9ca902d46c4441b021cc2d130231a0/desktop.png",
+      "size": 622128,
+      "sha256": "03ea1f4ea4ce627a50489c4b355f0b22317c5c0293c8aa10669fb282fe9956e1"
+    },
+    {
+      "path": "evidence/art-preview/de9ca902d46c4441b021cc2d130231a0/mobile.png",
+      "size": 261242,
+      "sha256": "d62c8f9da4acdde741ce65362544881967ce4b25f041a14fa8fa6e7933eecdcb"
+    },
+    {
+      "path": "evidence/art-preview/de9ca902d46c4441b021cc2d130231a0/report.json",
+      "size": 625,
+      "sha256": "0ec22fc2eac0c2d63a55d74097e3207c9831a6fabede40a83fead69cdf8ab914"
+    },
+    {
+      "path": "evidence/art-preview/cade96ea705c4ecea17cd0aadde66855/desktop.png",
+      "size": 948432,
+      "sha256": "06151fda73da028b470e941e941a973301961d5822227cbc1423b64412229c82"
+    },
+    {
+      "path": "evidence/art-preview/cade96ea705c4ecea17cd0aadde66855/mobile.png",
+      "size": 290011,
+      "sha256": "d20ea3644191cd194956d4c069578b378e26521acc4ac9068b6b6bc044db442e"
+    },
+    {
+      "path": "evidence/art-preview/cade96ea705c4ecea17cd0aadde66855/report.json",
+      "size": 893,
+      "sha256": "8cfc4e84848f449d2446693c48e3e82fd0e67f323f663d23d12f14017f38205a"
+    },
+    {
+      "path": "evidence/art-preview/33ff81d748b441b1b83353627df884f7/desktop.png",
+      "size": 541502,
+      "sha256": "4a0c67d2a40e02029ca5136d184a333a2b5eaea483e112c4779adb90cfe51564"
+    },
+    {
+      "path": "evidence/art-preview/33ff81d748b441b1b83353627df884f7/mobile.png",
+      "size": 219914,
+      "sha256": "e6ae47bee7ab26ef618be9e548edfa398bdb82a1b57910d25bbb9a970ee433c3"
+    },
+    {
+      "path": "evidence/art-preview/33ff81d748b441b1b83353627df884f7/report.json",
+      "size": 625,
+      "sha256": "18d5ffa90d605da2e193fa8aa2b236cb024fed647f7b5194ea8da1aded7c84ce"
+    },
+    {
+      "path": "evidence/art-preview/8283cc0ed122495bbb41b12abe6dadce/desktop.png",
+      "size": 572808,
+      "sha256": "3136b97c8d9df5c63fbb14ad29561d901510492f0be86d3dca861360b216867b"
+    },
+    {
+      "path": "evidence/art-preview/8283cc0ed122495bbb41b12abe6dadce/mobile.png",
+      "size": 290347,
+      "sha256": "5bddeba854d5b6a802f33c8032baa94b25a75803a286a0573127c8db3bcc0ad6"
+    },
+    {
+      "path": "evidence/art-preview/8283cc0ed122495bbb41b12abe6dadce/report.json",
+      "size": 893,
+      "sha256": "a2b88f4eb8a8e2707f4d45b4041a2f96a6ef872c0caf8e89735ebbbdfd127729"
+    },
+    {
+      "path": "evidence/art-preview/d046c6e306264a1685e8a433618f91a1/desktop.png",
+      "size": 572614,
+      "sha256": "b322b3c6372339e53189793941d2001261e91270e654fa999c6c3673cbdf2d60"
+    },
+    {
+      "path": "evidence/art-preview/d046c6e306264a1685e8a433618f91a1/mobile.png",
+      "size": 290790,
+      "sha256": "efe4edbf81b93fa531552b1ee0c4de48e4842cd02310631eab8984251a0405c9"
+    },
+    {
+      "path": "evidence/art-preview/d046c6e306264a1685e8a433618f91a1/report.json",
+      "size": 893,
+      "sha256": "5633b13d654f2a09880c608fcc86a99a3b22671d803f1d2130c474f1da5a5193"
+    },
+    {
+      "path": "workflow/art.md",
+      "size": 5040,
+      "sha256": "4a7eac914d41212e66c9271455ddf2ccf39511af2debf4105519e0e4f84bd7dd"
+    },
+    {
+      "path": "workflow/art-manifest.json",
+      "size": 6392,
+      "sha256": "4f40ddc8f9cf5e6fcdf45249b6f5f6c0b71f0ad9134f5b83da6efb4369a9ace4"
+    },
+    {
+      "path": "releases/modified-project.zip",
+      "size": 43818432,
+      "sha256": "d70ce9f3d0d86f3c25a7f29392c1870d84b9ea490de2c2c1d96c83241ea92fb2"
+    }
+  ]
+}

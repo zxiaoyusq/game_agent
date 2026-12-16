@@ -3,7 +3,7 @@
 #
 # 用法：
 #   ./start.sh local       # 本地模式：前端 http://127.0.0.1:15173/
-#   ./start.sh domain      # 域名模式：监听 24681，由 http://pagent.ahagamecenter.com/ 转发访问
+#   ./start.sh domain      # 域名模式：正式构建由 Nginx 提供，默认只允许本机网关访问
 #   ./start.sh             # 默认域名模式，保持原有部署习惯
 #
 # 可选环境变量：
@@ -11,6 +11,12 @@
 #   CONDA_ENV=base BACKEND_PORT=8003 FRONTEND_PORT=24681 ./start.sh domain
 
 set -u
+
+# 隔离开发工具和服务权限，避免子进程继承服务器管理权限。
+if (( EUID == 0 )); then
+  echo '请使用项目专用普通用户启动服务。' >&2
+  exit 1
+fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
@@ -30,8 +36,8 @@ case "$DEPLOY_MODE" in
     ;;
   domain)
     FRONTEND_PORT="${FRONTEND_PORT:-24681}"
-    FRONTEND_HOST="0.0.0.0"
-    FRONTEND_URL="http://$FRONTEND_DOMAIN/"
+    FRONTEND_HOST="静态站点"
+    FRONTEND_URL="https://$FRONTEND_DOMAIN/"
     ;;
   *)
     echo "用法: $0 [local|domain]" >&2
@@ -39,7 +45,13 @@ case "$DEPLOY_MODE" in
     ;;
 esac
 
+umask 077
 mkdir -p "$LOG_DIR"
+export FRONTEND_DOMAIN BACKEND_PORT FRONTEND_PORT
+if [[ "$DEPLOY_MODE" == domain ]]; then
+  # 缺少构建产物、网关地址不合法等问题须在持有业务锁之前暴露。
+  python3 -I -S "$ROOT_DIR/scripts/static_frontend.py" --check || exit 1
+fi
 BACKEND_LOG="$LOG_DIR/backend-$DEPLOY_MODE.log"
 FRONTEND_LOG="$LOG_DIR/frontend-$DEPLOY_MODE.log"
 BACKEND_PID_FILE="$LOG_DIR/backend-$DEPLOY_MODE.pid"
@@ -83,7 +95,7 @@ kill_pg_or_pid() {
 
   [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null || return 0
   pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')"
-  if [[ -n "$pgid" ]]; then
+  if [[ "$pgid" == "$pid" ]]; then
     kill -- "-$pgid" 2>/dev/null || kill "$pid" 2>/dev/null || true
   else
     kill "$pid" 2>/dev/null || true
@@ -111,7 +123,8 @@ cleanup() {
   remove_own_pid_file "$WATCH_PID_FILE" "${WATCH_PID:-}"
   info "已退出。"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 start_backend() {
   if port_in_use "$BACKEND_PORT"; then
@@ -131,13 +144,13 @@ start_backend() {
   (
     cd "$BACKEND_DIR" &&
     exec python3 "$DIRECT_RUNNER" setsid uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT"
-  ) >"$BACKEND_LOG" 2>&1 &
+  ) >>"$BACKEND_LOG" 2>&1 &
   BACKEND_PID=$!
   echo "$BACKEND_PID" > "$BACKEND_PID_FILE"
 }
 
 start_frontend() {
-  if [[ ! -f "$FRONTEND_DIR/package.json" ]]; then
+  if [[ "$DEPLOY_MODE" == local && ! -f "$FRONTEND_DIR/package.json" ]]; then
     error "未找到 $FRONTEND_DIR/package.json"
     return 1
   fi
@@ -145,16 +158,20 @@ start_frontend() {
     error "前端端口 $FRONTEND_PORT 已被占用。请先执行 ./stop.sh $DEPLOY_MODE，或设置 FRONTEND_PORT。"
     return 1
   fi
-  if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-    warn "未发现 node_modules，正在执行 npm install..."
-    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm install) || { error "npm install 失败"; return 1; }
+  if [[ "$DEPLOY_MODE" == local && ! -d "$FRONTEND_DIR/node_modules" ]]; then
+    warn "未发现 node_modules，正在执行 npm ci --ignore-scripts..."
+    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm ci --ignore-scripts) || { error "npm ci --ignore-scripts 失败"; return 1; }
   fi
 
   info "启动前端 @ $(c_green "$FRONTEND_HOST:$FRONTEND_PORT")，日志: $(c_dim "$FRONTEND_LOG")"
   (
-    cd "$FRONTEND_DIR" &&
+    if [[ "$DEPLOY_MODE" == domain ]]; then
+      cd "$ROOT_DIR" || exit 1
+      exec setsid python3 -I -S "$ROOT_DIR/scripts/static_frontend.py"
+    fi
+    cd "$FRONTEND_DIR" || exit 1
     exec env BACKEND_PORT="$BACKEND_PORT" python3 "$DIRECT_RUNNER" setsid npm run dev -- --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
-  ) >"$FRONTEND_LOG" 2>&1 &
+  ) >>"$FRONTEND_LOG" 2>&1 &
   FRONTEND_PID=$!
   echo "$FRONTEND_PID" > "$FRONTEND_PID_FILE"
 }

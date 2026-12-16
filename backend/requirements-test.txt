@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# SQLite 仅用于离线图测试，正式服务使用 PostgreSQL 保存器。
+langgraph-checkpoint-sqlite==3.2.0
+pytest>=9,<10

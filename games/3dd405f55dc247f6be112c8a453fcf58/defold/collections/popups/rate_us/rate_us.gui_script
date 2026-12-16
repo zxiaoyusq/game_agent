@@ -1,0 +1,48 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local rate_us = require "modules.rate_us"
+local msgs = require "modules.msgs"
+
+local function on_btn_rate_us(self)
+  rate_us.go_to_the_store()
+  monarch.back()
+end
+
+local function on_btn_back(self)
+  monarch.back()
+end
+
+function init(self)
+  self.ex_data = monarch.data(msgs.POPUP_RATE_US)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_back)
+  self.ui_factory:new_button("btn_rate_us", on_btn_rate_us)
+  self.ui_factory:new_button("btn_back", on_btn_back)
+
+  self.ui_factory:new_text_field("txt_btn_later")
+  self.ui_factory:new_text_field("txt_btn_yes")
+  self.ui_factory:new_text_field("txt_rate_us_title")
+  self.particlefx = gui.get_node("particlefx")
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_POPUP_UNDER_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self, self.ex_data.pause)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == monarch.TRANSITION.DONE then
+    if message.transition == monarch.TRANSITION.SHOW_IN then
+      gui.play_particlefx(self.particlefx)
+    end
+  end
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end

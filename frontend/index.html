@@ -2,6 +2,14 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // 线上入口仅使用 HTTPS，保留本地开发和预览地址。
+      if (location.hostname === 'pagent.ahagamecenter.com' && location.protocol === 'http:') {
+        const secure = new URL(location.href)
+        secure.protocol = 'https:'
+        location.replace(secure.href)
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>游戏全链路 AI Agent 产研系统</title>

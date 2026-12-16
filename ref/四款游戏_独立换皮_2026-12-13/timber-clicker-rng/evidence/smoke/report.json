@@ -1,0 +1,21 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "status": 200,
+      "receivedSha256": "53ad9d20ae3017ba7963ee55a948d1e3a56606adc3afb66c46146b542ee61dbf",
+      "imageScreenshot": null,
+      "screenshot": "evidence/smoke/desktop.png"
+    },
+    {
+      "name": "mobile",
+      "status": 200,
+      "receivedSha256": "53ad9d20ae3017ba7963ee55a948d1e3a56606adc3afb66c46146b542ee61dbf",
+      "imageScreenshot": null,
+      "screenshot": "evidence/smoke/mobile.png"
+    }
+  ],
+  "passed": true,
+  "entry": "index.html"
+}

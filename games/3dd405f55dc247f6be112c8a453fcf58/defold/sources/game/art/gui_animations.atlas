@@ -1,0 +1,103 @@
+images {
+  image: "/sources/game/art/images/gui_animations/chest_epic_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_epic_closed.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_epic_key.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_epic_opened.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_gold_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_gold_closed.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_gold_key1.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_gold_opened.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_key_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_silver_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_silver_closed.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_silver_key.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_silver_opened.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/finger.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/finger_tap_1.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/finger_tap_2.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_lucky_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_lucky_closed.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_lucky_opened.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_king_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_king_closed.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/chest_king_opened.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_1.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_1_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_2.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_2_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_3.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_3_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_4.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_4_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plant_5.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/finger_swipe.png"
+}
+images {
+  image: "/sources/game/art/images/gui_animations/plants.png"
+}
+extrude_borders: 2

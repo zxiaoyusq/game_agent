@@ -1,0 +1,22 @@
+go.property("path", msg.url("#particle_fx"))
+go.property("need_to_remove", 1)
+
+local function particle_callback(self, particlefx_url, emitter_id, state)
+  if state == particlefx.EMITTER_STATE_PRESPAWN then
+    self.counter = self.counter + 1
+  elseif state == particlefx.EMITTER_STATE_SLEEPING then
+    self.counter = self.counter - 1
+    if self.counter == 0 then
+      go.delete(".")
+    end
+  end
+end
+
+function init(self)
+  self.counter = 0
+  if self.need_to_remove == 1 then
+    particlefx.play(self.path, particle_callback)
+  else
+    particlefx.play(self.path)
+  end
+end

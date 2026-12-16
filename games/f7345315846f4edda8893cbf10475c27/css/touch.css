@@ -1,0 +1,324 @@
+/* ---------- Controles táctiles (móvil / tablet): pocos botones, grandes y con nombre ---------- */
+#touch { position: fixed; inset: 0; z-index: 30; display: none; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#touch.show { display: block; }
+#touch .tc-zone { position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+#touch .tc-left { left: 0; width: 45%; }
+#touch .tc-right { right: 0; width: 55%; }
+/* Joystick: aparece donde pones el pulgar; en reposo se ve una guía tenue donde suele ir */
+.tc-stick, .tc-ghost { position: absolute; width: 136px; height: 136px; margin: -68px 0 0 -68px; border-radius: 50%; pointer-events: none; }
+.tc-stick { background: radial-gradient(circle, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 70%); border: 2px solid rgba(255, 255, 255, 0.35);
+  opacity: 0; transition: opacity 0.1s; }
+.tc-stick.on { opacity: 1; }
+.tc-ghost { left: calc(130px + env(safe-area-inset-left)); bottom: 32px; margin: 0 0 0 -68px; border: 2px dashed rgba(255, 255, 255, 0.18); transition: opacity 0.2s; }
+#touch.moving .tc-ghost { opacity: 0; }
+.tc-stick i, .tc-ghost i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+.tc-ghost i { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+/* Botones: a la derecha, al alcance del pulgar */
+.tc-btn { position: absolute; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: 50%; padding: 0; border: 2px solid rgba(255, 255, 255, 0.4); background: rgba(12, 16, 28, 0.42); color: #fff;
+  -webkit-tap-highlight-color: transparent; transition: transform 0.06s, background 0.06s; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.tc-btn svg { width: 40%; height: 40%; }
+.tc-btn em { font: 800 10px/1 "Barlow Condensed", system-ui, sans-serif; font-style: normal; letter-spacing: 0.08em; opacity: 0.9; }
+.tc-btn.on { transform: scale(0.9); background: rgba(255, 201, 60, 0.6); border-color: #ffd23c; }
+.tc-btn.lock { background: rgba(127, 227, 255, 0.5); border-color: #7fe3ff; }
+.tc-fire { right: calc(26px + env(safe-area-inset-right)); bottom: 26px; width: 112px; height: 112px; background: rgba(255, 77, 109, 0.4); border: 3px solid rgba(255, 150, 170, 0.85); }
+.tc-fire svg { width: 48%; height: 48%; }
+.tc-jump { right: calc(152px + env(safe-area-inset-right)); bottom: 20px; width: 78px; height: 78px; }
+.tc-crouch { right: calc(158px + env(safe-area-inset-right)); bottom: 112px; width: 62px; height: 62px; }
+.tc-aim { right: calc(52px + env(safe-area-inset-right)); bottom: 152px; width: 64px; height: 64px; display: none; }
+#touch.has-aim .tc-aim { display: flex; }
+.tc-pause { left: calc(12px + env(safe-area-inset-left)); top: 10px; width: 46px; height: 46px; border-radius: 14px; }
+.tc-pause svg { width: 46%; height: 46%; }
+/* Guía de la primera vez */
+.tc-coach { position: absolute; inset: 0; pointer-events: none; display: none; }
+.tc-coach.on { display: block; }
+.tc-coach > div { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; text-align: center;
+  font: 800 16px/1.15 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.04em; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); transition: opacity 0.3s, transform 0.3s; }
+.tc-coach > div.done { opacity: 0; transform: scale(0.8); }
+.tc-coach b { font-size: 38px; line-height: 1; animation: tcSwipe 1.4s ease-in-out infinite; }
+.tcc-move { left: calc(130px + env(safe-area-inset-left)); bottom: 180px; transform: translateX(-50%); width: 170px; }
+.tcc-move.done { transform: translateX(-50%) scale(0.8); }
+.tcc-look { left: 64%; top: 34%; width: 170px; transform: translateX(-50%); }
+.tcc-look.done { transform: translateX(-50%) scale(0.8); }
+.tcc-look b { animation-name: tcSwipeX; }
+.tcc-fire { right: calc(30px + env(safe-area-inset-right)); bottom: 146px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 77, 109, 0.85); font-size: 15px; animation: tcBob 1s ease-in-out infinite; }
+@keyframes tcSwipe { 0%, 100% { transform: translate(-14px, 10px); } 50% { transform: translate(14px, -10px); } }
+@keyframes tcSwipeX { 0%, 100% { transform: translateX(-24px); } 50% { transform: translateX(24px); } }
+@keyframes tcBob { 50% { transform: translateY(-5px); } }
+
+/* HUD en táctil: vida arriba a la izquierda (junto a pausa), armas como miniaturas abajo en el centro */
+#slots img { display: none; }
+body.touch #weapon-panel { right: auto; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: flex-end; gap: 10px; text-align: center; }
+body.touch #slots { justify-content: center; gap: 8px; margin: 0; }
+body.touch #slots div { pointer-events: auto; position: relative; width: 66px; height: 50px; padding: 0; justify-content: center; border-radius: 12px; opacity: 0.8;
+  background: rgba(10, 15, 35, 0.55); border: 2px solid rgba(255, 255, 255, 0.2); }
+body.touch #slots div.active { opacity: 1; background: rgba(255, 201, 60, 0.32); border-color: #ffd23c; }
+body.touch #slots div span { position: absolute; left: 5px; top: 3px; font-size: 11px; color: #fff; }
+body.touch #slots img { display: block; width: 54px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+body.touch #slots em { display: none; }
+body.touch #weapon-name { display: none; }
+body.touch #ammo { order: -1; min-width: 54px; }
+body.touch #ammo b { font-size: 28px; }
+body.touch #ammo span { font-size: 13px; }
+body.touch #reload-bar { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); margin: 0; }
+body.touch #health { left: calc(68px + env(safe-area-inset-left)); top: 14px; bottom: auto; transform: scale(0.75); transform-origin: top left; }
+body.touch #coins { top: 8px; right: 10px; transform: scale(0.85); transform-origin: top right; }
+body.touch .lb-keys { display: none !important; }
+body.touch #killfeed { top: 62px; }
+body.touch #round-timer { top: 8px; font-size: 22px; }
+
+/* Ya no se pide girar el móvil: se juega en vertical y en horizontal */
+#rotate { display: none !important; }
+@keyframes rot { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+/* ---------- Menú en móvil horizontal (pantallas bajas): dos columnas compactas, sin scroll ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lb-grid { grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.15fr) !important; gap: 14px !important; align-items: start !important;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)) !important; }
+  .lb-side { gap: 8px !important; justify-content: flex-start !important; }
+  .lb-kicker { display: none !important; }
+  .lb-logo span { font-size: 16px !important; }
+  .lb-logo b { font-size: 34px !important; line-height: 0.95 !important; }
+  .lb-play { padding: 9px 12px !important; }
+  .lb-play svg { width: 30px !important; height: 30px !important; }
+  .lb-play-txt b { font-size: 26px !important; }
+  .lb-btn { padding: 8px 10px !important; font-size: 14px !important; min-height: 40px; }
+  .lb-btn kbd { display: none; }
+  .lb-daily { padding: 8px 10px !important; font-size: 12px; }
+  .lb-daily .dl-week { margin: 4px 0 !important; }
+  .lb-daily .dl-day { padding: 2px 0 !important; font-size: 10px !important; }
+  .lb-daily .dl-bar { margin-top: 4px !important; }
+  .lb-hub { gap: 8px !important; align-self: start !important; padding-top: 30px; }
+  .lb-daily .dl-sub, .lb-daily .dl-total { display: none; }
+  .hub-lab { padding: 12px 12px !important; gap: 10px !important; }
+  .hub-lab-icon { font-size: 32px !important; }
+  .hub-lab-txt b { font-size: 22px !important; }
+  .hub-lab-txt small { font-size: 12px !important; }
+  .hub-go { padding: 8px 10px !important; font-size: 16px !important; }
+  .hub-next { padding: 8px 12px !important; }
+  .hub-next-n { font-size: 16px !important; }
+  .hub-h { margin-top: 0 !important; }
+  .hub-maps { grid-template-columns: repeat(5, 1fr) !important; gap: 6px !important; }
+  .hub-map { padding: 7px 6px !important; gap: 1px !important; }
+  .hub-map i { font-size: 20px !important; }
+  .hub-map b { font-size: 13px !important; }
+  .hub-map small { font-size: 9px !important; }
+  .lobby { overflow-y: auto; }
+  #coins { top: 6px; right: 8px; transform: scale(0.8); transform-origin: top right; }
+}
+body.touch .lb-keys-wrap { display: none !important; }
+
+/* Móviles estrechos: miniaturas algo más pequeñas y desplazadas a la izquierda (sin tocar SALTAR) */
+@media (max-width: 760px) {
+  body.touch #weapon-panel { left: calc(50% - 44px); gap: 6px; }
+  body.touch #slots { gap: 5px; }
+  body.touch #slots div { width: 54px; height: 42px; border-radius: 10px; }
+  body.touch #slots img { width: 46px; height: 32px; }
+  body.touch #ammo b { font-size: 22px; }
+  .tc-fire { width: 98px; height: 98px; right: calc(18px + env(safe-area-inset-right)); bottom: 20px; }
+  .tc-jump { width: 70px; height: 70px; right: calc(130px + env(safe-area-inset-right)); bottom: 16px; }
+  .tc-crouch { width: 56px; height: 56px; right: calc(136px + env(safe-area-inset-right)); bottom: 96px; }
+  .tc-aim { width: 58px; height: 58px; right: calc(38px + env(safe-area-inset-right)); bottom: 130px; }
+  .tcc-fire { bottom: 128px; }
+  .tc-ghost { left: calc(100px + env(safe-area-inset-left)); width: 120px; height: 120px; margin-left: -60px; }
+  .tcc-move { left: calc(100px + env(safe-area-inset-left)); bottom: 160px; }
+}
+@media (max-height: 340px) {
+  .tcc-move { bottom: 140px; }
+  .tc-crouch { bottom: 88px; }
+}
+
+/* Móviles bajos (≤ 420 px de alto en horizontal): todo el menú cabe sin scroll */
+@media (max-height: 420px) and (orientation: landscape) {
+  .lb-grid { gap: 10px !important; padding-top: max(8px, env(safe-area-inset-top)) !important; padding-bottom: 6px !important; }
+  .lb-side { gap: 6px !important; }
+  .lb-brand { margin: 0 !important; }
+  .lb-logo span { font-size: 12px !important; }
+  .lb-logo b { font-size: 26px !important; }
+  .lb-play { padding: 6px 10px !important; }
+  .lb-play svg { width: 24px !important; height: 24px !important; }
+  .lb-play-txt b { font-size: 22px !important; }
+  .lb-play-txt small, .lb-play-txt span { font-size: 10px !important; }
+  .lb-btn { min-height: 34px; padding: 6px 8px !important; font-size: 13px !important; }
+  .lb-daily { padding: 6px 9px !important; }
+  .lb-daily .dl-week, .lb-daily .dl-sub { display: none !important; }
+  .lb-daily .dl-title { font-size: 11px !important; margin-top: 2px !important; }
+  .lb-daily .dl-text { font-size: 13px !important; }
+  .lb-hub { gap: 6px !important; padding-top: 26px; }
+  .hub-lab { padding: 7px 10px !important; }
+  .hub-lab-txt small { display: none !important; }
+  .hub-lab-txt b { font-size: 19px !important; }
+  .hub-lab-icon { font-size: 24px !important; }
+  .hub-go { padding: 6px 9px !important; font-size: 14px !important; }
+  .hub-next { padding: 5px 10px !important; }
+  .hub-next-n { font-size: 14px !important; }
+  .hub-maps { gap: 5px !important; }
+  .hub-map { padding: 5px 4px !important; }
+  .hub-map i { font-size: 17px !important; }
+  .hub-map b { font-size: 12px !important; }
+  .hub-map small { display: none !important; }
+}
+
+/* Arsenal en móvil: sin atajos de teclado, sin botón LISTO gigante (está la X), 3 armas por fila y el arma girando a la vista */
+body.touch .a3-foot span { display: none; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .a3 { gap: 6px !important; padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
+  .a3.live { grid-template-rows: auto auto minmax(0, 1fr) !important; }
+  .a3-foot { display: none !important; }
+  .a3-head { padding-right: 96px !important; }
+  .a3-tab { padding: 5px 8px !important; }
+  .a3-x { width: 36px !important; height: 36px !important; }
+  .a3-body { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr) !important; grid-template-rows: minmax(0, 1fr) !important; gap: 8px !important; }
+  .a3-panel { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(70px, 1fr) auto !important; padding: 8px 10px !important; gap: 4px !important; }
+  .a3-name h3 { font-size: 19px !important; margin: 0 !important; }
+  .a3-view { display: grid !important; grid-row: 2 !important; grid-column: 1 !important; min-height: 70px; }
+  .a3-stats { grid-row: 3 !important; grid-column: 1 !important; gap: 3px !important; }
+  .a3-stat { grid-template-columns: 70px minmax(0, 1fr) 44px !important; gap: 4px !important; }
+  .a3-stat span { grid-column: auto !important; font-size: 10px !important; }
+  .a3-stat b { font-size: 12px !important; }
+  .a3-legend { display: none !important; }
+  .a3-right { grid-template-rows: minmax(0, 1fr) !important; }
+  .a3-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: 92px !important; gap: 6px !important; padding-top: 6px !important; }
+  .a3-card { padding: 6px !important; }
+  .a3-card b { font-size: 12px !important; }
+  .a3-live { padding: 3px 10px !important; font-size: 11px !important; }
+}
+
+/* Guía de gestos ligada al tutorial: solo el gesto del paso actual */
+body.tut-s1 .tc-coach, body.tut-s2 .tc-coach, body.tut-s3 .tc-coach, body.tut-s6 .tc-coach { display: block; }
+.tc-coach > div { display: none; }
+body.tut-s1 .tcc-move, body.tut-s2 .tcc-look, body.tut-s3 .tcc-fire, body.tut-s6 .tcc-fire { display: flex; }
+
+/* =================== Móvil en VERTICAL =================== */
+@media (orientation: portrait) {
+  /* Controles: joystick abajo a la izquierda; DISPARAR, SALTAR y AGACHAR abajo a la derecha */
+  #touch .tc-left { width: 50%; }
+  #touch .tc-right { width: 50%; }
+  .tc-ghost { left: calc(84px + env(safe-area-inset-left)); bottom: calc(40px + env(safe-area-inset-bottom)); width: 124px; height: 124px; margin-left: -62px; }
+  .tc-stick { width: 124px; height: 124px; margin: -62px 0 0 -62px; }
+  .tc-fire { width: 96px; height: 96px; right: calc(16px + env(safe-area-inset-right)); bottom: calc(34px + env(safe-area-inset-bottom)); }
+  .tc-jump { width: 68px; height: 68px; right: calc(122px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .tc-crouch { width: 56px; height: 56px; right: calc(128px + env(safe-area-inset-right)); bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .tc-aim { width: 58px; height: 58px; right: calc(36px + env(safe-area-inset-right)); bottom: calc(144px + env(safe-area-inset-bottom)); }
+  .tc-pause { top: calc(10px + env(safe-area-inset-top)); }
+  /* HUD: vida arriba, armas debajo (abajo no caben con los botones) */
+  body.touch #health { top: calc(14px + env(safe-area-inset-top)); transform: scale(0.62); }
+  body.touch #health .hp-bar { width: 150px; }
+  body.touch #round-timer { top: calc(62px + env(safe-area-inset-top)); left: auto; right: 10px; transform: none; font-size: 18px; padding: 4px 10px; }
+  body.touch #round-timer.hurry { animation: none; }
+  body.touch #weapon-panel { top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: calc(10px + env(safe-area-inset-left)); transform: none; flex-direction: row-reverse; align-items: center; gap: 8px; }
+  body.touch #slots { gap: 5px; }
+  body.touch #slots div { width: 52px; height: 40px; border-radius: 10px; }
+  body.touch #slots img { width: 44px; height: 30px; }
+  body.touch #ammo b { font-size: 20px; }
+  body.touch #ammo span { font-size: 11px; }
+  body.touch #reload-bar { top: 46px; bottom: auto; left: 0; transform: none; }
+  body.touch #killfeed { top: calc(120px + env(safe-area-inset-top)); }
+  body.touch #coins { top: calc(10px + env(safe-area-inset-top)); }
+  /* Guía de gestos y tutorial */
+  .tcc-move { left: calc(84px + env(safe-area-inset-left)); bottom: calc(180px + env(safe-area-inset-bottom)); width: 150px; }
+  .tcc-look { left: 70%; top: 42%; width: 150px; }
+  .tcc-fire { right: calc(20px + env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); }
+  body.touch.tut-s3 .tc-aim, body.touch.tut-s6 .tc-aim { visibility: hidden; }
+  body.touch #tutorial { top: calc(118px + env(safe-area-inset-top)); max-width: 92vw; width: 92vw; }
+  body.touch .tut-text { font-size: 15px; }
+  #to-arena { top: 34%; width: 88vw; padding: 14px 16px; }
+  #to-arena b { font-size: 38px; }
+  #to-arena span { font-size: 15px; text-align: center; }
+  /* Rondas y aviso de la partida */
+  #round-board { width: 94vw; }
+  .rb-head, .rb-row { grid-template-columns: 24px minmax(0, 1fr) 52px 52px; }
+  .rb-head { grid-template-columns: minmax(0, 1fr) 52px 52px; }
+  .re-card h2 { font-size: 44px; }
+}
+body.touch .lb-btn kbd, body.touch #menu-key { display: none !important; }
+
+/* Menú en móvil VERTICAL: todo en una pantalla, sin scroll */
+@media (orientation: portrait) and (max-width: 700px) {
+  .lb-grid { gap: 10px !important; padding-top: max(10px, env(safe-area-inset-top)) !important; padding-bottom: 8px !important; }
+  .lb-side, .lb-hub { gap: 8px !important; }
+  .lb-kicker { display: none !important; }
+  .lb-logo span { font-size: 16px !important; }
+  .lb-logo b { font-size: 36px !important; }
+  .lb-play { padding: 8px 12px !important; }
+  .lb-play svg { width: 30px !important; height: 30px !important; }
+  .lb-play-txt b { font-size: 28px !important; }
+  .lb-btn { padding: 8px 10px !important; min-height: 40px; }
+  .lb-daily { padding: 8px 10px !important; }
+  .lb-daily .dl-week, .lb-daily .dl-sub { display: none !important; }
+  .hub-lab { padding: 10px 12px !important; }
+  .hub-lab-txt small { display: none !important; }
+  .hub-next { display: none !important; }
+  .hub-maps { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+  .hub-map { padding: 6px 4px !important; min-height: 0 !important; }
+  .hub-map i { font-size: 18px !important; }
+  .hub-map b { font-size: 12px !important; }
+  .hub-map small { display: none !important; }
+}
+
+
+/* =================== MÓVIL DEFINITIVO: solo horizontal, joystick fijo, nada se pisa =================== */
+@media (orientation: portrait) {
+  body.touch #rotate { display: grid !important; position: fixed; inset: 0; z-index: 100000; place-items: center; text-align: center; padding: 24px;
+    background: #0b0f1a; color: #fff; font: 800 22px/1.3 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.04em; }
+  body.touch #rotate i { display: block; font-size: 64px; font-style: normal; animation: rot 1.6s ease-in-out infinite; margin-bottom: 12px; }
+}
+#rotate { display: none; }
+#touch .tc-left { width: 45% !important; } #touch .tc-right { width: 55% !important; }
+.tc-ghost { display: none !important; }
+.tc-stick { left: calc(92px + env(safe-area-inset-left)) !important; top: auto !important; bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+  width: 128px !important; height: 128px !important; margin: 0 0 0 -64px !important; opacity: 0.85 !important; }
+.tc-stick.on { opacity: 1 !important; }
+.tc-fire { width: 100px !important; height: 100px !important; right: calc(18px + env(safe-area-inset-right)) !important; bottom: calc(18px + env(safe-area-inset-bottom)) !important; }
+.tc-jump { width: 72px !important; height: 72px !important; right: calc(128px + env(safe-area-inset-right)) !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+.tc-crouch { width: 58px !important; height: 58px !important; right: calc(134px + env(safe-area-inset-right)) !important; bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+.tc-aim { width: 58px !important; height: 58px !important; right: calc(40px + env(safe-area-inset-right)) !important; bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
+.tc-pause { width: 42px !important; height: 42px !important; top: calc(6px + env(safe-area-inset-top)) !important; left: calc(8px + env(safe-area-inset-left)) !important; }
+/* Armas arriba en el centro: nunca chocan con joystick ni botones */
+body.touch #weapon-panel { top: calc(5px + env(safe-area-inset-top)) !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0 !important; }
+body.touch #slots { gap: 4px !important; }
+body.touch #slots div { width: 48px !important; height: 36px !important; border-radius: 9px !important; }
+body.touch #slots img { width: 40px !important; height: 27px !important; }
+body.touch #slots div span { font-size: 9px !important; left: 3px !important; top: 1px !important; }
+body.touch #ammo { order: 2 !important; min-width: 0 !important; line-height: 1 !important; }
+body.touch #ammo b { font-size: 15px !important; } body.touch #ammo span { font-size: 10px !important; }
+body.touch #reload-bar { position: relative !important; inset: auto !important; transform: none !important; order: 3; width: 90px !important; height: 3px !important; margin: 1px 0 0 !important; }
+body.touch #health { left: calc(54px + env(safe-area-inset-left)) !important; top: calc(10px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; gap: 5px !important; }
+body.touch #health b { font-size: 19px !important; min-width: 30px !important; }
+body.touch #health .hp-bar { width: clamp(44px, 10vw, 110px) !important; height: 7px !important; }
+body.touch #round-timer { top: calc(7px + env(safe-area-inset-top)) !important; left: auto !important; right: calc(92px + env(safe-area-inset-right)) !important; transform: none !important; font-size: 17px !important; padding: 4px 8px !important; }
+body.touch #round-timer.hurry { animation: none !important; }
+body.touch #coins { top: calc(6px + env(safe-area-inset-top)) !important; right: calc(6px + env(safe-area-inset-right)) !important; transform: scale(0.72) !important; transform-origin: top right !important; }
+body.touch:not(.in-lab) #score, body.touch #score { top: calc(54px + env(safe-area-inset-top)) !important; left: calc(10px + env(safe-area-inset-left)) !important; transform: none !important; font-size: 15px !important; }
+body.touch #killfeed { top: calc(44px + env(safe-area-inset-top)) !important; right: calc(6px + env(safe-area-inset-right)) !important; transform: scale(0.75); transform-origin: top right; }
+/* Tutorial compacto: no tapa la vista */
+body.touch #tutorial { top: calc(64px + env(safe-area-inset-top)) !important; width: auto !important; min-width: 0 !important; max-width: min(44vw, 380px) !important; padding: 4px 9px 5px !important; border-width: 1px !important; border-radius: 9px !important; }
+body.touch .tut-top { font-size: 8px !important; }
+body.touch .tut-text { font-size: 12px !important; line-height: 1.1 !important; margin: 2px 0 3px !important; }
+body.touch .tut-bar i { height: 2px !important; }
+body.tut-s5 #slots div:first-child { border-color: #5dff8a !important; animation: tutSlot 0.8s ease-in-out infinite; }
+@keyframes tutSlot { 50% { box-shadow: 0 0 0 5px rgba(93, 255, 138, 0.5); transform: scale(1.1); } }
+.tcc-move { left: calc(92px + env(safe-area-inset-left)) !important; bottom: calc(154px + env(safe-area-inset-bottom)) !important; font-size: 13px; width: 130px !important; }
+.tcc-look { left: 66% !important; top: 42% !important; font-size: 13px; width: 130px !important; }
+.tcc-fire { right: calc(32px + env(safe-area-inset-right)) !important; bottom: calc(124px + env(safe-area-inset-bottom)) !important; font-size: 12px !important; }
+.tc-coach b { font-size: 24px !important; }
+/* Teléfonos muy bajos */
+@media (max-height: 340px) {
+  .tc-stick { width: 104px !important; height: 104px !important; margin-left: -52px !important; left: calc(72px + env(safe-area-inset-left)) !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+  .tc-stick i { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .tc-fire { width: 82px !important; height: 82px !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+  .tc-jump { width: 60px !important; height: 60px !important; right: calc(106px + env(safe-area-inset-right)) !important; bottom: calc(6px + env(safe-area-inset-bottom)) !important; }
+  .tc-crouch { width: 48px !important; height: 48px !important; right: calc(112px + env(safe-area-inset-right)) !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+  .tc-aim { width: 46px !important; height: 46px !important; right: calc(36px + env(safe-area-inset-right)) !important; bottom: calc(98px + env(safe-area-inset-bottom)) !important; }
+  .tc-btn em { font-size: 8px; }
+}
+/* Sin teclas en móvil */
+body.touch kbd, body.touch .a3-foot span, body.touch .lb-keys-wrap, body.touch #menu-key, body.touch #aim-hint, body.touch .pm-card small { display: none !important; }
+/* Arsenal en móvil: pestañas con miniatura */
+.a3-tab .a3-ti { display: block !important; }
+@media (max-width: 980px) { .a3-tab { min-height: 42px; padding: 3px 7px !important; } .a3-tab .a3-tn { display: block !important; font-size: 18px !important; } .a3-ti { width: 42px !important; height: 28px !important; } }
+@media (max-width: 760px) { body.touch #killfeed { transform: scale(0.6); } body.touch #tutorial { max-width: 38vw !important; } }
+@media (max-height: 300px) and (orientation: landscape) { .a3-panel { grid-template-rows: auto minmax(0, 1fr) auto !important; padding: 5px 8px !important; } .a3-view { min-height: 0 !important; } .a3-stats { gap: 1px !important; } .a3-stat b, .a3-stat span { font-size: 9px !important; line-height: 1 !important; } .a3-name h3 { font-size: 15px !important; } .a3-tag, .a3-rtag, .a3-etag { font-size: 8px !important; } }
+@media (max-height: 520px) { .a3-card .a3-lock { display: none !important; } }

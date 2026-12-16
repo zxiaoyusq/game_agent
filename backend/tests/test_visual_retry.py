@@ -40,6 +40,12 @@ class VisualRetryStepTests(unittest.TestCase):
     def test_transport_evidence_only(self):
         cases = [
             ({"error_type": "APITimeoutError"}, 119),
+            ({"error_type": "OpenAITimeoutError"}, 119),
+            ({"error_type": "AnthropicConnectionError"}, 119),
+            ({"error_type": "StreamChunkTimeoutError"}, 119),
+            ({"error_type": "OpenAIAuthenticationError", "error_cause_types": ["httpx.ReadTimeout"]}, None),
+            ({"error_type": "AnthropicPermissionDeniedError", "error_cause_types": ["httpx.ReadTimeout"]}, None),
+            ({"error_type": "OpenAIRateLimitError", "error_cause_types": ["httpx.ReadTimeout"]}, None),
             ({"error_type": "APIError", "error_cause_types": ["httpx.WriteTimeout"]}, 119),
             ({"error_type": "APIStatusError", "http_status": 408}, 119),
             ({"error_type": "InternalServerError", "http_status": 504}, 119),

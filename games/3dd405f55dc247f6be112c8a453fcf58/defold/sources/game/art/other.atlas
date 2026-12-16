@@ -1,0 +1,10 @@
+images {
+  image: "/sources/game/art/images/other/tips_tree.png"
+}
+images {
+  image: "/sources/game/art/images/other/tips_monsters.png"
+}
+images {
+  image: "/sources/game/art/images/other/tips_pointer.png"
+}
+extrude_borders: 2

@@ -1,0 +1,83 @@
+[
+  {
+    "project_id": "eaff4d6ffdd84a6dbb7f30d391ba474a",
+    "id": "4c404ec256024db781bd8e0672f59285",
+    "stage": "art",
+    "status": "completed",
+    "model_provider": "api-key",
+    "model_id": "gpt-6.2-sol",
+    "attempt": 1,
+    "execution_mode": "standalone",
+    "created_at": "2026-12-13T07:24:04.380908+00:00",
+    "updated_at": "2026-12-13T10:13:21.964534+00:00",
+    "pipeline_id": null,
+    "name": "Chest Captain: Idle RPG",
+    "source": "https://www.crazygames.com/game/chest-captain-idle-rpg",
+    "model_replies": 79,
+    "image_replies": {
+      "gpt-image-2": 6
+    },
+    "publication_events": 0,
+    "page_title": "Gold Coast Voyagers: Idle RPG",
+    "package": "chest-captain-idle-rpg/releases/modified-project.zip",
+    "zip_sha256": "d70ce9f3d0d86f3c25a7f29392c1870d84b9ea490de2c2c1d96c83241ea92fb2",
+    "source_sha256": "130f2540ee58d309859c2b9b2e3ec4692d052741411ac299f98f703bc2f0376d",
+    "changed_count": 6,
+    "added_count": 18,
+    "removed_count": 0
+  },
+  {
+    "project_id": "f7345315846f4edda8893cbf10475c27",
+    "id": "03615d81d6b64f968fc6270c630c0d77",
+    "stage": "art",
+    "status": "completed",
+    "model_provider": "api-key",
+    "model_id": "gpt-6.2-sol",
+    "attempt": 2,
+    "execution_mode": "standalone",
+    "created_at": "2026-12-13T07:24:06.191076+00:00",
+    "updated_at": "2026-12-13T08:45:55.176338+00:00",
+    "pipeline_id": null,
+    "name": "Dummy Smash Arena",
+    "source": "https://www.crazygames.com/game/dummy-smash-arena",
+    "model_replies": 45,
+    "image_replies": {
+      "gpt-image-2": 1
+    },
+    "publication_events": 0,
+    "page_title": "Sunclay Arena",
+    "package": "dummy-smash-arena/releases/modified-project.zip",
+    "zip_sha256": "b64d028552acc7a326c6a211571e533f965f7fcd7cad4feeeac4650e11ec8013",
+    "source_sha256": "ea7ee6f2115acc640e51b92e12a4fe58e9a28b58439725505e3c1014709d4396",
+    "changed_count": 5,
+    "added_count": 6,
+    "removed_count": 0
+  },
+  {
+    "project_id": "f086a0895b7c4a02a51320cee71b07b7",
+    "id": "c55761f9fede48299986a57bad6b9731",
+    "stage": "art",
+    "status": "completed",
+    "model_provider": "api-key",
+    "model_id": "gpt-6.2-sol",
+    "attempt": 1,
+    "execution_mode": "standalone",
+    "created_at": "2026-12-13T07:24:07.179845+00:00",
+    "updated_at": "2026-12-13T08:26:16.181918+00:00",
+    "pipeline_id": null,
+    "name": "Timber Clicker RNG",
+    "source": "https://www.crazygames.com/game/timber-clicker-rng",
+    "model_replies": 43,
+    "image_replies": {
+      "gpt-image-2": 1
+    },
+    "publication_events": 0,
+    "page_title": "Savanna Axes RNG",
+    "package": "timber-clicker-rng/releases/modified-project.zip",
+    "zip_sha256": "667d43ac1dfbf4128047a050b0f04bb0d261b9b4474db4df9723346bb51809f9",
+    "source_sha256": "c7608dafc1cd2e22a78a5f02524096b4d9d32c547762c9a333e38b91e3f3c418",
+    "changed_count": 3,
+    "added_count": 2,
+    "removed_count": 0
+  }
+]

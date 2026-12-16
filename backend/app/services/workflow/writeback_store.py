@@ -8,7 +8,9 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from app.services.workflow import engine, import_runtime, pipeline, standalone
+from app.services import documents
+from app.services.workflow import engine, import_runtime, standalone
+from app.services.workflow.ownership import require_owner
 from app.services.workflow.workspace import fingerprint_snapshot
 
 ARTIFACTS = ("report.json", "rollback.zip", "verification.zip", "game.zip")
@@ -21,6 +23,9 @@ def digest(path: Path) -> str:
 
 def save_json(path: Path, record: dict) -> None:
     """回执先落私有临时文件，再原子替换；恢复时只读取完整 JSON。"""
+    if documents.manages(path):
+        documents.write(path, record)
+        return
     temporary = path.with_suffix(".tmp")
     with temporary.open("w", encoding="utf-8") as file:
         json.dump(record, file, ensure_ascii=False, indent=2)
@@ -77,7 +82,7 @@ def commit(directory: Path, workspace: Path, entry: str, changes: dict, replacem
     """重验操作时的项目版本。应用期间持有工作流同一把锁，目录和备份同时准备好才切换。"""
     with engine.LOCK:
         project = engine.load("projects", receipt["project_id"])
-        pipeline.require_owner(project, None)
+        require_owner(project, None)
         engine.ensure_workspace_available(project)
         if standalone.input_hashes(workspace) != before:
             raise ValueError("验证期间工程已被更新，请基于当前文件重新核对替换清单")
@@ -115,7 +120,7 @@ def finish(directory: Path, workspace: Path, receipt: dict) -> dict:
         return receipt
     with engine.LOCK:
         project = engine.load("projects", receipt["project_id"])
-        pipeline.require_owner(project, None)
+        require_owner(project, None)
         engine.ensure_workspace_available(project, writeback_id=receipt["id"])
         current = import_runtime.plain_path(workspace, receipt["runtime_root"])
         shadow = directory / "exchange"

@@ -19,6 +19,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.config import KB_MAX_UPLOAD_BYTES, KB_MODULE_CATEGORIES
@@ -37,8 +38,10 @@ router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
 # ---- 工具：把 service 抛出的 ValueError 转 HTTP 400 -----------------------
 
-def _bad_request(msg: str) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+def _bad_request(error: str | ValueError) -> HTTPException:
+    # 请求参数错误与服务端索引损坏分别呈现；损坏时不允许重建覆盖。
+    code = status.HTTP_503_SERVICE_UNAVAILABLE if isinstance(error, kb_service.KnowledgeIndexError) else status.HTTP_400_BAD_REQUEST
+    return HTTPException(status_code=code, detail=str(error))
 
 
 def _not_found(msg: str) -> HTTPException:
@@ -68,7 +71,7 @@ def list_all_items(
     try:
         items = kb_service.list_items(module=module, category=category)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     return ApiResponse(data=KbItemList(total=len(items), items=items))
 
 
@@ -90,7 +93,7 @@ def list_category_items(
     try:
         items = kb_service.list_items(module=module, category=category, folder=folder)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     return ApiResponse(data=KbItemList(total=len(items), items=items))
 
 
@@ -117,15 +120,13 @@ async def upload_item(
         - tags:    选填，使用英文/中文逗号分隔
         - folder:  选填，目标文件夹相对路径（必须已创建）
     """
-    # 读取文件全量到内存。当前 DEMO 阶段单文件 <50MB，可直接缓存；
-    # 后续如需大文件分片，这一段应改为流式落盘。
-    raw = await file.read()
+    # 即使文件大小未知，也只读取上限外一个字节来判定超限，避免整份大文件进入内存。
+    limit = max(0, KB_MAX_UPLOAD_BYTES)
+    raw = await file.read(limit + 1)
     if not raw:
         raise _bad_request("文件内容为空")
-    if len(raw) > KB_MAX_UPLOAD_BYTES:
-        raise _bad_request(
-            f"文件过大：{len(raw)} 字节，超过上限 {KB_MAX_UPLOAD_BYTES} 字节"
-        )
+    if len(raw) > limit:
+        raise _bad_request(f"文件过大，超过上限 {limit} 字节")
 
     # 标签：同时支持中英文逗号
     parsed_tags: List[str] = []
@@ -136,7 +137,8 @@ async def upload_item(
                 parsed_tags.append(t)
 
     try:
-        item = kb_service.create_item(
+        item = await run_in_threadpool(
+            kb_service.create_item,
             module=module,
             category=category,
             filename=file.filename or "untitled",
@@ -148,7 +150,7 @@ async def upload_item(
             folder=folder,
         )
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
 
     return ApiResponse(data=item)
 
@@ -164,7 +166,7 @@ def get_item_detail(module: str, category: str, item_id: str) -> ApiResponse[KbI
     try:
         item = kb_service.get_item(module, category, item_id)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     if item is None:
         raise _not_found(f"条目不存在：{item_id}")
     return ApiResponse(data=item)
@@ -182,12 +184,12 @@ def download_item_raw(
     - download=1 时附 attachment 头，触发浏览器下载到本地。
     """
     try:
-        item = kb_service.get_item(module, category, item_id)
-        path = kb_service.get_raw_path(module, category, item_id)
+        result = kb_service.get_item_with_path(module, category, item_id)
     except ValueError as e:
-        raise _bad_request(str(e))
-    if item is None or path is None:
+        raise _bad_request(e)
+    if result is None:
         raise _not_found(f"文件不存在：{item_id}")
+    item, path = result
     return FileResponse(
         path=str(path),
         filename=item.filename,
@@ -207,7 +209,7 @@ def delete_item(
     try:
         ok = kb_service.delete_item(module, category, item_id)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     if not ok:
         raise _not_found(f"条目不存在：{item_id}")
     return ApiResponse(data=KbDeleteResult(id=item_id, deleted=True))
@@ -231,7 +233,7 @@ def list_category_folders(module: str, category: str) -> ApiResponse[KbFolderLis
     try:
         folders = kb_service.list_folders(module, category)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     return ApiResponse(data=KbFolderList(total=len(folders), folders=folders))
 
 
@@ -251,7 +253,7 @@ def create_category_folder(
             module, category, path=body.path, desc=body.desc
         )
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     return ApiResponse(data=folder)
 
 
@@ -268,7 +270,7 @@ def delete_category_folder(
     try:
         ok = kb_service.delete_folder(module, category, path=path)
     except ValueError as e:
-        raise _bad_request(str(e))
+        raise _bad_request(e)
     if not ok:
         raise _not_found(f"文件夹不存在：{path}")
     # 复用 KbDeleteResult，把 path 借给 id 字段使用即可

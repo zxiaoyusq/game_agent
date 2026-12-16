@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import os
 import unittest
 from datetime import date
 from unittest.mock import patch
@@ -60,6 +61,17 @@ class H5ReportApiTests(unittest.TestCase):
         row, = self.call(lambda _: page(1, [report("20261202", **metrics)]))
         self.assertEqual({field: row[field] for field in metrics}, metrics)
 
+    def test_arpu10k_keeps_the_upstream_metric_without_recalculating(self):
+        # 使用上游口径；即使有收入与游玩人数，也不能推算缺失值。
+        for value in (0.03, 0.0, None):
+            with self.subTest(value=value):
+                raw = report("20261213", grossIncome=0.05, h5PlayUv=15589)
+                if value is not None:
+                    raw["arpu10k"] = value
+                row, = self.call(lambda _: page(1, [raw]))
+                self.assertEqual(row["arpu10k"], value)
+                self.assertNotIn("grossIncome", row)
+
     def test_date_query_reads_remaining_pages(self):
         seen = []
 
@@ -89,3 +101,33 @@ class H5ReportApiTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ReportUpstreamError, r"^日报接口未返回成功结果（状态码 41000）。$"):
             self.call(fail)
+
+    def test_local_reports_only_send_filters_and_keep_normalized_fields(self):
+        def handler(request):
+            self.assertEqual(str(request.url), "http://localhost/reports")
+            self.assertEqual(json.loads(request.content), {
+                "game_id": "96777", "date_from": "2026-11-27", "date_to": "2026-11-28",
+            })
+            self.assertNotIn("X-App-Id", request.headers)
+            self.assertNotIn("X-Signature", request.headers)
+            return httpx.Response(200, json=[report("20261128", arpu10k=0, pctr=0.05, grossIncome=1)])
+
+        env = {"H5_REPORT_SOCKET": "/run/test.sock", "H5_REPORT_APP_ID": "test", "H5_REPORT_APP_SECRET": "unused"}
+        with patch.dict(os.environ, env), patch.object(httpx, "HTTPTransport", return_value=httpx.MockTransport(handler)) as transport:
+            client = H5ReportClient.from_env()
+            self.assertTrue(client.configured)
+            row, = client.fetch("96777", date(2026, 11, 27), date(2026, 11, 28))
+            transport.assert_called_once_with(uds=env["H5_REPORT_SOCKET"], trust_env=False)
+        self.assertEqual(row["arpu10k"], 0)
+        self.assertEqual(row["pctr"], 0.05)
+        self.assertNotIn("grossIncome", row)
+
+    def test_local_failure_never_falls_back_to_direct_requests(self):
+        client = H5ReportClient("", "", socket_path="/run/test.sock")
+        for response in (httpx.Response(502), httpx.Response(307, headers={"Location": REPORT_URL}),
+                         httpx.Response(200, json=[report("20261128", gameId="1")])):
+            with self.subTest(status=response.status_code), patch.object(httpx.Client, "post", return_value=response) as post:
+                response.request = httpx.Request("POST", "http://localhost/reports")
+                with self.assertRaises(ReportUpstreamError):
+                    client.fetch("96777", None, None)
+                post.assert_called_once_with("http://localhost/reports", json={"game_id": "96777"})

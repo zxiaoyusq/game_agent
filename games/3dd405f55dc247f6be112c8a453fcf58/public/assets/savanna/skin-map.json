@@ -1,0 +1,61 @@
+{
+  "name": "Savanna Pair Trail",
+  "credit": "Original game: Monster Duo — PotatoJam",
+  "scope": "independent H5 presentation only; never overwrite Defold sources",
+  "wholeImages": {
+    "gameBackground": {"file":"grassland.webp","size":[1536,1024],"fit":"cover","replaces":"collections/scenes/game/bkg/bkg.gui wood_* instances only"},
+    "bkg/play_board": {"file":"board.svg","size":[1200,800],"fit":"nine-slice","sourceInsetsLTRB":[64,52,64,74],"targetInsetsLTRBAtDesignScale":[90,90,90,90]},
+    "collections/blur": {"file":"dust.svg","size":[128,128],"scope":"match_1fx, match_2fx, match_3fx burst only"}
+  },
+  "sheets": {
+    "fauna": {"file":"fauna.svg","size":[1000,400],"cell":[100,100],"columns":10},
+    "eggs": {"file":"eggs.svg","size":[1000,300],"cell":[100,100],"columns":10},
+    "terrain": {"file":"terrain.svg","size":[600,300],"cell":[100,100],"columns":6},
+    "interface": {"file":"interface.svg","size":[800,600],"cell":[100,100],"columns":8},
+    "flora": {"file":"flora.svg","size":[720,240],"cell":[240,240],"columns":3}
+  },
+  "indices": {
+    "terrain": ["play_board_cell","play_tile","play_block","play_ice","play_unknown","play_bomb","play_tile_active","play_icon_wind","play_icon_convey","play_board_crack_1","play_board_crack_2","play_bomb_effect","play_tile_line","play_tile_turn","part_ice","part_wood","part_shine_blob","part_star"],
+    "interface": ["panel","heading","button_primary","button_secondary","button_danger","button_disabled","hud_trim","meter_empty","meter_score","meter_time","star_on","star_off","pause","settings","hint","rocket","clock","lock_icon","check","close","play","back","shuffle","key_icon","coin","gem","sound","music","switch_on","switch_off","map_selected","map_locked","map_complete","collection_card","collection_locked","chest_badge","alert","info","map_badge","collection_badge","reward_leaf","bonus_time","menu_crest","egg_origin_0","egg_origin_2"],
+    "flora": ["acacia","reeds","dry_margin"]
+  },
+  "originalFrameRanges": [
+    {"atlas":"collections","prefix":"00_monster_","suffixStart":1,"count":10,"sheet":"fauna","startIndex":0,"scope":"tutorial illustrations and GUI artwork only"},
+    {"atlas":"collections","prefix":"start_egg_","suffixStart":1,"count":10,"sheet":"fauna","startIndex":0,"scope":"collection 0 upgraded; shares tutorial visual alias, not an extra playfield group"},
+    {"atlas":"collections","prefix":"01_monster_","suffixStart":1,"count":10,"sheet":"fauna","startIndex":10},
+    {"atlas":"collections","prefix":"02_monster_","suffixStart":1,"count":10,"sheet":"fauna","startIndex":20},
+    {"atlas":"collections","prefix":"03_monster_","suffixStart":1,"count":10,"sheet":"fauna","startIndex":30},
+    {"atlas":"collections","prefix":"egg_","suffixStart":1,"count":30,"sheet":"eggs","startIndex":0}
+  ],
+  "tileFrameContract": {
+    "selector":"authoritative modules/onet/config.lua TILE_SPRITES / get_icon_name; keep old and new upgrade frames",
+    "eggNumbersByCollectionAndNum":[[2,11,6,20,3,7,19,16,10,17],[12,15,1,13,18,9,8,5,14,4],[2,11,6,20,3,7,19,16,10,17],[21,22,23,24,25,26,27,28,29,30]],
+    "sharedEggOverlay": {"collections":[0,2],"byCollection":{"0":"egg_origin_0","2":"egg_origin_2"},"relativeBox":[0.68,0.06,0.27,0.27],"overlayOnlyWhen":"resolved frame starts with egg_ and is not hidden by play_unknown; presentation only"},
+    "defaultTerrainAtlas":"collections",
+    "bkgTerrainExceptions":["play_board_cell","play_board_crack_1","play_board_crack_2"],
+    "directionMarker":{"zeroPoints":"right","cssClockwiseDegreesByTerrainCode":{"3":0,"4":270,"5":180,"6":90,"7":0,"8":270,"9":180,"10":90}},
+    "lineOrientation":"terrain frame is horizontal; align long axis to original segment and keep stroke thickness uniform; center turn frame at actual bend"
+  },
+  "guiAliases": {
+    "gui/bar_back":"hud_trim","gui/hud_back":"hud_trim","gui/bar_empty":"meter_empty","gui/bar_filler_blue":"meter_score","gui/bar_filler_red":"meter_time","gui/bar_mult_blue":"meter_score","gui/bar_mult_red":"meter_time","gui/bar_star_on":"star_on","gui/bar_star_off":"star_off","gui/star_on":"star_on","gui/star_off":"star_off",
+    "gui/btn_back":"button_secondary","gui/btn_booster_back":"button_secondary","gui/btn_booster_niche":"hud_trim","gui/btn_booster_count":"hud_trim","gui/btn_icon_pause":"pause","gui/btn_icon_sett":"settings","gui/booster_1":"hint","gui/booster_2":"rocket","gui/booster_4":"shuffle","gui/icon_time":"clock","gui/booster_5":"bonus_time","gui/bonus_time":"bonus_time","gui/icon_lock":"lock_icon","gui/icon_done":"check",
+    "gui/btn_yellow_body":"button_primary","gui/btn_green_body":"button_primary","gui/btn_blue_body":"button_secondary","gui/btn_red_body":"button_danger","gui/btn_yellow_small":"button_secondary","gui/popup_niche_2":"panel","gui/popup_chest_back":"panel","gui/popup_ribbon":"heading","gui/popup_edge_light":"heading","gui/hud_coin":"coin","gui/hud_gems":"gem","gui/hud_key":"key_icon","gui/settings_music":"music","gui/settings_sound":"sound","gui/settings_info":"info","gui/star_coins":"coin","gui/star_chest":"chest_badge","gui/star_key":"key_icon",
+    "collections/btn_icon_close":"close","collections/collection_lock":"lock_icon","collections/decks_tile_title":"heading","collections/decks_tile":"collection_card","collections/decks_tile_back":"collection_card","collections/decks_tile_btn":"button_primary","collections/decks_tile_btn_grey":"button_disabled","collections/btn_play_back":"button_primary","collections/decks_tile_title_grey":"collection_locked","collections/switch_btn":"switch_on"
+  },
+  "guiStates": {
+    "popupBase": "panel",
+    "disabledButton": "button_disabled",
+    "audioOn": "switch_on",
+    "audioOff": "switch_off",
+    "mapPins": {"selected":"map_selected","locked":"map_locked","complete":"map_complete"},
+    "menuIcons": ["menu_crest","map_badge","collection_badge","play"],
+    "reward": ["star_on","star_off","reward_leaf","key_icon","coin","chest_badge"],
+    "failure": ["alert","shuffle","clock","back"]
+  },
+  "sceneDecor": {
+    "mapLandmark": {"atlas":"trees","originalFrames":["main_tree_2","main_tree_3","main_tree_4"],"sheet":"flora","frame":"acacia","scope":"static landmarks; preserve original trunk anchor and overlay tree_heart animation"},
+    "nearLayer": {"atlas":"bkg","originalFrames":["leaves_front","leaves_front_part"],"sheet":"flora","frame":"reeds"},
+    "middleFarLayer": {"atlas":"bkg","originalFrames":["leaves_middle","leaves_back_1","leaves_back_2"],"sheet":"flora","frame":"dry_margin"}
+  },
+  "fallback": "Resolve alias per scene and state; absent mapping uses original source resource. Spine attachments and materials stay on original resources. Do not remap shared blur outside its explicitly named scope."
+}

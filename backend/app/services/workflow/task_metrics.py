@@ -77,7 +77,12 @@ def _stored_spans(record: dict, at: float) -> list[tuple[float, float, bool]]:
 def _run_spans(run: dict, at: float) -> tuple[list[tuple[float, float, bool]], bool]:
     stored = _stored_spans(run, at)
     cutoff = stored[0][0] if stored else None
-    historical = _legacy_spans(run, at, cutoff)
+    early = run.get("legacy_timing")
+    if early is not None and not early["intervals"]:
+        # 未闭合的单一区间有精确起止时间，仍可与其他运行取并集。
+        historical = _early_spans(early, run, at, stored)
+    else:
+        historical = _legacy_spans(run, at, cutoff)
     # 新记录的全部活跃时间有明确边界，旧日志仅可还原已观察到的区间。
     complete = bool(stored) and not historical and not any(span.get("estimated_end") for span in run.get("active_spans", []))
     return historical + stored, complete
@@ -102,6 +107,9 @@ def _usage_tokens(usage) -> int | None:
 
 
 def _token_usage(run: dict, windows: list[tuple[float, float]] | None = None) -> tuple[int | None, bool]:
+    # 单一运行与手工项目可直接复用事件事务统计；流程按请求开始时间归属，仍需核对窗口。
+    if windows is None and (summary := run.get("usage_summary")) is not None:
+        return summary["total_tokens"], summary["usage_complete"]
     totals = {}
     excluded = set()
     anonymous_pending = 0
@@ -154,9 +162,23 @@ def _summary(spans, elapsed_complete: bool, tokens: int | None, usage_complete: 
             "total_tokens": tokens, "usage_complete": usage_complete}
 
 
+def _early_spans(early, run, at, stored):
+    """恢复旧日志末尾仍未关闭的活动区间。"""
+    start = early["start"]
+    live = not stored and run.get("status") == "running"
+    end = at if live else early["last"]
+    return [(start, end, live)] if start is not None and end is not None and end >= start else []
+
+
 def run_metrics(run: dict, at: float) -> dict:
     """单次任务保留同一个运行标识下各轮时间与已知用量。"""
-    spans, complete = _run_spans(run, at)
+    if (early := run.get("legacy_timing")) is not None and early["intervals"]:
+        # 只有单次运行可以直接使用历史累计时长，跨运行必须按真实时间取并集。
+        stored = _stored_spans(run, at)
+        spans = [(0.0, early["elapsed"], False)] + _early_spans(early, run, at, stored) + stored
+        complete = False
+    else:
+        spans, complete = _run_spans(run, at)
     return _summary(spans, complete, *_token_usage(run))
 
 

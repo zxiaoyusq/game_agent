@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from app.config import DATA_DIR
+from app.services import documents
 
 ROOT = Path(__file__).resolve().parents[3]
 PROJECTS_DIR = DATA_DIR / "workflow" / "projects"
@@ -79,11 +80,11 @@ class _PageMetadata(HTMLParser):
 def _project_metadata() -> dict:
     """损坏或尚在创建的记录不会影响已存在游戏；同工作区仅展示一个条目。"""
     projects = {}
-    for path in sorted(PROJECTS_DIR.glob("*.json")):
+    for path in sorted(documents.paths(PROJECTS_DIR)):
         if path.is_symlink():
             continue
         try:
-            project = json.loads(path.read_text(encoding="utf-8"))
+            project = documents.read(path)
             if isinstance(project, dict) and isinstance(project.get("workspace"), str):
                 previous = projects.get(project["workspace"], {})
                 if str(project.get("created_at", "")) >= str(previous.get("created_at", "")):
@@ -139,11 +140,11 @@ def _pending_deletions() -> dict:
     """保留清理失败的入口，刷新页面后仍可重试，且不会误启动残缺的运行包。"""
     directory = _child(PROJECTS_DIR.parent, "deletions")
     pending = {}
-    for path in sorted(directory.glob("*.json")):
+    for path in sorted(documents.paths(directory)):
         if path.is_symlink() or not IDENTIFIER.fullmatch(path.stem):
             continue
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            record = documents.read(path)
             if not isinstance(record, dict):
                 continue
             aliases = record.get("aliases", [])

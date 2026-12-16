@@ -1,0 +1,156 @@
+"""MCP 工程与参考资料上传、图片与产物下载的 HTTP 传输入口。"""
+
+import asyncio
+
+from fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse
+
+from app.mcp.auth import ClientTokenVerifier
+from app.mcp.task_tools import image_job_record
+from app.services.image_jobs import ImageJobs
+from app.services.workflow import engine, model_runtime, project_imports, reference_inputs, remote, writeback_store
+
+
+def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_jobs: ImageJobs) -> None:
+    """文件接口独立于工具请求，复用服务的令牌校验器和单图作业表。"""
+
+    async def http_token(request: Request):
+        """文件接口与调用记录共用一次身份校验，只将已验证的客户端标识交给监控。"""
+        scheme, _, credential = request.headers.get("authorization", "").partition(" ")
+        token = await verifier.verify_token(credential) if scheme.lower() == "bearer" and credential else None
+        if token:
+            request.state.mcp_client = token.client_id
+        return token
+
+    @server.custom_route("/projects/upload", methods=["POST"])
+    async def upload_project(request: Request):
+        """上传已有游戏工程 ZIP，供后续检查和导入。"""
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的Bearer令牌"}, status_code=401)
+        client = verifier.clients[token.client_id]
+        if not client.can_create_projects:
+            return JSONResponse({"error": "当前客户端无权上传工程"}, status_code=403)
+        try:
+            if int(request.headers.get("content-length", "0")) > project_imports.MAX_UPLOAD_BYTES:
+                return JSONResponse({"error": "工程ZIP超过500MB限制"}, status_code=413)
+            result = await project_imports.upload_project(engine.ROOT, "mcp:" + client.client_id,
+                request.query_params.get("filename", ""), request.query_params.get("request_id", ""), request.stream())
+            return JSONResponse(result, headers={"Cache-Control": "no-store"})
+        except (ValueError, FileNotFoundError) as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409)
+
+    @server.custom_route("/projects/{upload_id}/source.zip", methods=["GET"])
+    async def download_original(request: Request):
+        """使用签收工程的同一 MCP 身份下载冻结的运行包或可编辑工程。"""
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
+                                headers={**headers, "WWW-Authenticate": "Bearer"})
+        try:
+            # 上传者失去工程权限后，原下载链接随之失效。项目白名单无权代领他人的 ZIP。
+            if not verifier.clients[token.client_id].can_create_projects:
+                raise PermissionError
+            filename, path = await asyncio.to_thread(
+                project_imports.original_file, engine.ROOT, "mcp:" + token.client_id, request.path_params["upload_id"])
+            return FileResponse(path, filename=filename, media_type="application/zip", headers=headers)
+        except PermissionError:
+            return JSONResponse({"error": "无权访问该工程 ZIP"}, status_code=403, headers=headers)
+        except FileNotFoundError:
+            return JSONResponse({"error": "工程 ZIP 不存在"}, status_code=404, headers=headers)
+        except ValueError as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409, headers=headers)
+
+    @server.custom_route("/references/upload", methods=["POST"])
+    async def upload_reference(request: Request):
+        """上传项目参考资料，取得可在 MCP 工具中使用的引用路径。"""
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
+                                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
+        client = verifier.clients[token.client_id]
+        if not client.can_create_projects:
+            return JSONResponse({"error": "当前客户端没有上传项目参考资料的权限"}, status_code=403)
+        try:
+            content_length = request.headers.get("content-length")
+            if content_length is not None and int(content_length) > reference_inputs.MAX_UPLOAD_BYTES:
+                return JSONResponse({"error": "参考文件超过64MB限制"}, status_code=413)
+            result = await reference_inputs.upload_reference(
+                engine.ROOT, client.client_id, request.query_params.get("filename", ""),
+                request.query_params.get("request_id", ""), request.stream())
+            return JSONResponse(result, headers={"Cache-Control": "no-store"})
+        except PermissionError as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=403)
+        except (ValueError, FileNotFoundError) as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409)
+
+    @server.custom_route("/image-jobs/{job_id}/image", methods=["GET"])
+    async def download_job_image(request: Request):
+        """只交付同一调用方已完成的 PNG，重新检查项目授权，不公开任何工作区路径。"""
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
+                                headers={**headers, "WWW-Authenticate": "Bearer"})
+        client = verifier.clients[token.client_id]
+        job_id = request.path_params["job_id"]
+        try:
+            await asyncio.to_thread(image_job_record, image_jobs, client, job_id)
+            _, path = await asyncio.to_thread(image_jobs.file, job_id, client.client_id)
+            return FileResponse(path, filename=f"{job_id}.png", media_type="image/png", headers=headers)
+        except PermissionError:
+            return JSONResponse({"error": "无权访问该图片"}, status_code=403, headers=headers)
+        except FileNotFoundError:
+            return JSONResponse({"error": "图片不存在"}, status_code=404, headers=headers)
+        except ValueError as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409, headers=headers)
+
+    @server.custom_route("/unity-writebacks/{project_id}/{receipt_id}/{filename}", methods=["GET"])
+    async def download_unity_writeback(request: Request):
+        """逐次重查项目授权，只交付该隔离项目回执登记的固定种类附件。"""
+        from app.services.workflow import unity_writeback
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
+                                headers={**headers, "WWW-Authenticate": "Bearer"})
+        project_id = request.path_params["project_id"]
+        filename = request.path_params["filename"]
+        try:
+            remote.require_project(project_id, verifier.clients[token.client_id].project_ids)
+            if filename not in writeback_store.ARTIFACTS:
+                raise FileNotFoundError
+            path = await asyncio.to_thread(unity_writeback.artifact, project_id, request.path_params["receipt_id"], filename)
+            media_type = "application/json" if filename.endswith(".json") else "application/zip"
+            return FileResponse(path, filename=filename, media_type=media_type, headers=headers)
+        except PermissionError:
+            return JSONResponse({"error": "无权访问该项目"}, status_code=403, headers=headers)
+        except FileNotFoundError:
+            return JSONResponse({"error": "换皮回执或产物不存在"}, status_code=404, headers=headers)
+        except ValueError as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409, headers=headers)
+
+    @server.custom_route("/artifacts/{run_id}/{artifact_id}", methods=["GET"])
+    async def download_artifact(request: Request):
+        """按运行和产物标识下载当前客户端有权读取的文件。"""
+        token = await http_token(request)
+        if token is None:
+            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
+                                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
+        try:
+            client = verifier.clients[token.client_id]
+            # 大型 ZIP 下载前的完整性校验放在线程中，其他客户端仍可查看任务进度。
+            artifact, path = await asyncio.to_thread(
+                remote.artifact_file, request.path_params["run_id"], request.path_params["artifact_id"], client.project_ids,
+            )
+            # 下载始终作为附件；HTML、SVG 等产物不在服务自身源下执行。
+            return FileResponse(path, filename=artifact["name"], media_type="application/octet-stream",
+                                headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+        except PermissionError:
+            return JSONResponse({"error": "无权访问该项目"}, status_code=403)
+        except FileNotFoundError:
+            return JSONResponse({"error": "产物不存在"}, status_code=404)
+        except ValueError as error:
+            return JSONResponse({"error": str(error)}, status_code=409)

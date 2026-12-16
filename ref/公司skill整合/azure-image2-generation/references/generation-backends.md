@@ -10,7 +10,7 @@
 
 | 档位 | 后端 / 模型 | 何时使用 |
 |---|---|---|
-| **标准档（默认）** | HiModels `gpt-image-2.6-flare` | 日常素材、批量出图、草图探索、UI 稿、图标 —— 一切常规生图 |
+| **标准档（默认）** | HiModels `gpt-image-2.5-sunburst` | 日常素材、批量出图、草图探索、UI 稿、图标 —— 一切常规生图。**2026-12-08 两轮压测选型**：2.5-sunburst 4/4 成功（48.2/48.3/53.6/58.7s）零卡死；2.5-flare、gpt-image-2、2.6-flare 均只有 2/4 成功，卡死 147~185s |
 | **进阶档** | HiModels `gpt-image-2.6-sunburst` | 用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图 / 关键视觉」等进阶需求 |
 | **备用档** | Azure OpenAI `gpt-image-2` | **仅当 HiModels 不可用**（网关故障/额度问题）时显式 `--backend azure` 回退 |
 
@@ -254,7 +254,7 @@ python3 scripts/gpt_image.py --backend azure \
 - 认证头：`Authorization: Bearer <HIMODELS_API_KEY>`
 - 响应：`{"data":[{"b64_json":"..."}], "background":..., "size":..., "quality":..., "output_format":..., "usage":...}`；也兼容 `data[0].url`
 - 实测耗时（2026-12-01，1024×1024 单次，benlian2）：`flare` 约 50–75s；`sunburst` 约 70–80s（2.6 档整体比 2.5 慢，批量出图请按 1 张/分钟估时）
-- 可用模型（`GET /v1/models` 实测）：`gpt-image-2`、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gemini-3-pro-image`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`
+- 可用模型（`GET /v1/models` 实测）：`gpt-image-2`、`gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gemini-3-pro-image`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`
 - 参考图模式的 prompt 由脚本自动包装：`参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。用户需求：{user_prompt}`
 
 ### 备用后端：Azure OpenAI

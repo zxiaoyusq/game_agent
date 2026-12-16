@@ -11,7 +11,8 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from starlette.responses import StreamingResponse
 
-from app.main import create_app
+from tests import application
+from tests.offline_business import offline_auth
 from app.services import auth
 
 
@@ -20,9 +21,9 @@ class AuthTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.path = Path(self.temporary.name) / "auth" / "users.sqlite"
-        self.store = auth.AuthStore(self.path)
+        self.store = offline_auth(self.path)
         self.store.create_user("admin", "test-password-only")
-        self.app = create_app(auth_store=self.store)
+        self.app = application.create_app(auth_store=self.store)
         self.client = TestClient(self.app, base_url="https://testserver")
         self.headers = {"X-Requested-With": "GameAgent"}
 
@@ -58,9 +59,13 @@ class AuthTests(unittest.TestCase):
         """登录后旧接口确实不存在，当前工作流与资料入口仍在路由表中。"""
         self.login()
         paths = self.client.get("/openapi.json").json()["paths"]
-        for prefix in ("/api/art", "/api/planning", "/api/dev", "/api/tasks", "/api/chat", "/api/models"):
+        for prefix in ("/api/art", "/api/planning", "/api/dev", "/api/chat", "/api/models"):
             with self.subTest(prefix=prefix):
                 self.assertFalse(any(path == prefix or path.startswith(prefix + "/") for path in paths))
+        # 任务命名空间只允许新查询，旧任务提交和管理接口仍未注册。
+        task_paths = {path: set(operations) for path, operations in paths.items()
+                      if path == "/api/tasks" or path.startswith("/api/tasks/")}
+        self.assertEqual(task_paths, {"/api/tasks/{task_id}": {"get"}})
         for method, path in (("POST", "/api/art/image/generate"), ("POST", "/api/planning/stream"),
                              ("POST", "/api/dev/demo/plan"), ("POST", "/api/dev/demo/generate"),
                              ("GET", "/api/tasks/ping"), ("GET", "/api/chat/ping"), ("GET", "/api/models")):
@@ -90,7 +95,7 @@ class AuthTests(unittest.TestCase):
         token = self.client.cookies.get(auth.COOKIE_NAME)
         with closing(sqlite3.connect(self.path)) as connection:
             self.assertEqual(connection.execute("SELECT token_hash FROM sessions").fetchone()[0], auth.token_digest(token))
-        restarted = TestClient(create_app(auth_store=auth.AuthStore(self.path)), base_url="https://testserver")
+        restarted = TestClient(application.create_app(auth_store=offline_auth(self.path)), base_url="https://testserver")
         restarted.cookies.set(auth.COOKIE_NAME, token)
         self.assertEqual(restarted.get("/api/auth/session").json()["user"]["username"], "admin")
         self.assertEqual(restarted.get("/docs").status_code, 200)

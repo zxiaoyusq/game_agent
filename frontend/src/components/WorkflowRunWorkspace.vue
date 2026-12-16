@@ -7,7 +7,6 @@ import WorkflowActivityFeed from './WorkflowActivityFeed.vue'
 import WorkflowLivePreview from './WorkflowLivePreview.vue'
 import WorkflowHumanInput from './WorkflowHumanInput.vue'
 import WorkflowRevisionChat from './WorkflowRevisionChat.vue'
-import WorkflowPublishDemo from './WorkflowPublishDemo.vue'
 import WorkflowTaskControls from './WorkflowTaskControls.vue'
 
 const props = defineProps({
@@ -37,26 +36,68 @@ const monotonicNow = ref(performance.now())
 const revisionMessages = ref([])
 const selectedRunId = ref('')
 const selectedArtifactRunId = ref('')
+const pipeline = computed(() => props.standalone ? null : props.project.pipeline)
+const orderedRuns = computed(() =>
+  [...props.runs].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+)
+const activeRun = computed(
+  () =>
+    (props.standalone && orderedRuns.value.find(run => run.id === selectedRunId.value)) ||
+    orderedRuns.value.find((run) => run.id === pipeline.value?.run_id) ||
+    orderedRuns.value.find((run) =>
+      ['running', 'queued', 'awaiting_input'].includes(run.status),
+    ) ||
+    orderedRuns.value[0],
+)
+// 独立任务在各自的工程副本里交付；历史运行的游戏、产物与左侧记录使用同一个运行 ID。
+const previewRoot = computed(() => {
+  if (!props.standalone) return `/api/workflow/projects/${encodeURIComponent(props.project.id)}/preview/`
+  return activeRun.value ? `/api/workflow/runs/${encodeURIComponent(activeRun.value.id)}/preview/` : ''
+})
+const preview = computed(() => {
+  const source = props.standalone ? activeRun.value?.preview : props.project.preview
+  if (source?.status !== 'ready') return source
+  // 同源入口也必须属于当前项目或运行，避免历史副本串版。
+  try {
+    const url = new URL(source.url, window.location.origin)
+    if (previewRoot.value && url.origin === window.location.origin && !url.username && !url.password
+        && url.pathname.startsWith(previewRoot.value)) return source
+  } catch { /* 缺失或无效的入口同样不可试玩。 */ }
+  return { status: 'unavailable', reason: '本次试玩地址无效，请刷新后重试。' }
+})
+const runHasGame = computed(() => props.standalone && preview.value?.status === 'ready')
 const narrowLayout = window.matchMedia('(max-width: 700px)')
 const narrow = ref(narrowLayout.matches)
-const mobileActivity = ref(true)
-const outputView = ref(props.standalone ? 'artifacts' : 'preview')
-const activeView = computed(() => narrow.value && mobileActivity.value ? 'activity' : outputView.value)
+// 首次打开可玩的独立运行就展示游戏，报告任务默认展示产物；轮询不覆盖用户主动选择的页签。
+const mobileActivity = ref(null)
+const selectedOutput = ref('')
+const outputView = computed(() => selectedOutput.value || (props.standalone && !runHasGame.value ? 'artifacts' : 'preview'))
+const activeView = computed(() => {
+  const mobileDefaultActivity = !runHasGame.value && !(props.standalone && activeRun.value?.status === 'completed')
+  return narrow.value && (mobileActivity.value ?? mobileDefaultActivity) ? 'activity' : outputView.value
+})
 const viewTabs = computed(() => [
   ...(narrow.value ? [{ id: 'activity', label: props.standalone ? '执行记录' : '制作进展', icon: 'activity' }] : []),
   { id: 'preview', label: '游戏预览', icon: 'game' },
   { id: 'artifacts', label: '任务产物', icon: 'file' },
 ])
-const previewOpened = ref(false)
+const openedPreviewRoot = ref(null)
 
-// 第一次查看时加载游戏，随后只切换可见状态，保持 iframe 内的试玩进度。
-watch(activeView, view => {
-  if (view === 'preview') previewOpened.value = true
+// 同一次运行切换页签保留试玩进度；更换副本即销毁旧 iframe 和待返回的入口检查。
+watch([previewRoot, activeView], ([root, view]) => {
+  if (view === 'preview') openedPreviewRoot.value = root
 }, { immediate: true })
 
 function selectView(view) {
   mobileActivity.value = view === 'activity'
-  if (!mobileActivity.value) outputView.value = view
+  if (!mobileActivity.value) selectedOutput.value = view
+}
+function selectStandaloneRun(id) {
+  if (id === activeRun.value?.id) return
+  // 新选中的运行按自己的交付决定默认页签，原运行的手动选择只在原副本内保留。
+  selectedRunId.value = id
+  selectedOutput.value = ''
+  mobileActivity.value = null
 }
 function navigateViewTabs(event, index) {
   const count = viewTabs.value.length
@@ -82,19 +123,6 @@ onBeforeUnmount(() => {
   narrowLayout.removeEventListener('change', syncLayout)
   clearInterval(clock)
 })
-const pipeline = computed(() => props.standalone ? null : props.project.pipeline)
-const orderedRuns = computed(() =>
-  [...props.runs].sort((a, b) => b.created_at.localeCompare(a.created_at)),
-)
-const activeRun = computed(
-  () =>
-    (props.standalone && orderedRuns.value.find(run => run.id === selectedRunId.value)) ||
-    orderedRuns.value.find((run) => run.id === pipeline.value?.run_id) ||
-    orderedRuns.value.find((run) =>
-      ['running', 'queued', 'awaiting_input'].includes(run.status),
-    ) ||
-    orderedRuns.value[0],
-)
 const status = computed(
   () => pipeline.value?.status || activeRun.value?.status || 'pending',
 )
@@ -113,7 +141,7 @@ function stageName(id) {
 function showRunDetails(_stageId, runId) {
   // 产物按运行 ID 打开，正式流程仍控制当前执行阶段。
   if (props.standalone) {
-    selectedRunId.value = runId
+    selectStandaloneRun(runId)
   } else {
     selectedArtifactRunId.value = runId
   }
@@ -211,7 +239,8 @@ const stageStatus = (id) =>
         <StudioIcon name="code" :size="15" />
         <span>独立任务</span>
       </button>
-      <WorkflowPublishDemo v-if="!standalone" :key="project.id" :project-name="project.name" />
+      <!-- 独立任务只有自己的运行副本，不能通过它发布项目主工程。 -->
+      <slot v-if="!standalone" name="publish" />
     </header>
     <div class="run-columns">
       <div class="run-view-tabs" role="tablist" aria-label="工作台视图">
@@ -248,7 +277,7 @@ const stageStatus = (id) =>
         </header>
         <label v-if="standalone && orderedRuns.length > 1" class="run-choice">
           当前独立运行
-          <select :value="activeRun?.id" :disabled="busy" @change="selectedRunId = $event.target.value">
+          <select :value="activeRun?.id" :disabled="busy" @change="selectStandaloneRun($event.target.value)">
             <option v-for="item in orderedRuns" :key="item.id" :value="item.id">
               {{ item.id.slice(0, 8) }} · {{ item.model || item.model_id }} · {{ statusLabels[item.status] || item.status }}
             </option>
@@ -301,7 +330,7 @@ const stageStatus = (id) =>
               {{
                 (status === 'cancelled' ? '生成任务已停止，可以稍后继续' : activity) ||
                 (status === 'completed'
-                  ? (standalone ? '任务已完成，可查看产物' : '制作已完成，可以在右侧试玩')
+                  ? (standalone && !runHasGame ? '任务已完成，可查看产物' : '制作已完成，可以试玩游戏')
                   : statusLabel || '等待开始制作')
               }}
             </strong>
@@ -385,11 +414,13 @@ const stageStatus = (id) =>
         aria-labelledby="run-view-preview"
       >
         <WorkflowLivePreview
-          v-if="previewOpened"
-          :preview="project.preview"
+          v-if="openedPreviewRoot === previewRoot"
+          :key="previewRoot"
+          :preview="preview"
+          :standalone-run="standalone ? activeRun : null"
           :name="project.name"
-          :publication="project.publication"
-          :version-label="standalone ? '项目开发版本' : '开发版本'"
+          :publication="standalone ? null : project.publication"
+          @artifacts="selectView('artifacts')"
         />
       </section>
       <section

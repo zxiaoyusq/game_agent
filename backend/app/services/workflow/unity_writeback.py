@@ -3,13 +3,13 @@
 import asyncio
 import fcntl
 import hashlib
-import json
 import logging
 import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from app.services import documents
 from app.services.workflow import engine, import_runtime, project_imports, reference_inputs
 from app.services.workflow import replacement_plan, standalone, unity_assets, writeback_checks, writeback_store
 from app.services.workflow.submissions import describe_submission
@@ -24,22 +24,37 @@ def _directory(project_id: str) -> Path:
 
 def latest(project_id: str) -> dict | None:
     """项目状态直接从私有回执读取，恢复后无需重新注册或改写原项目元数据。"""
-    records = (json.loads(p.read_bytes()) for p in _directory(project_id).glob("*/receipt.json"))
+    records = (documents.read(p) for p in documents.paths(_directory(project_id), "*/receipt.json"))
     return max((r for r in records if r["status"] == "applied"), key=lambda r: r["applied_at"], default=None)
+
+
+def preview_receipts(project_ids: set[str]) -> dict[str, dict]:
+    """单次列表请求复用已应用的回执，归属仍按私有目录判断。"""
+    result = {}
+    if project_ids:
+        records = documents.read_all(engine.STORE / "unity-writebacks", "*/*/receipt.json",
+                                     fields=("id", "status", "entry", "applied_at"))
+        for path, record in records.items():
+            project_id = path.parents[1].name
+            if project_id not in project_ids or record["status"] != "applied":
+                continue
+            if project_id not in result or record["applied_at"] > result[project_id]["applied_at"]:
+                result[project_id] = record
+    return result
 
 
 def check_pending(project_id: str, exclude: str | None = None) -> None:
     """短暂的交换窗口或服务中断期间，其他工作流不可继续覆盖相同工作区。"""
-    for path in _directory(project_id).glob("*/receipt.json"):
-        if path.parent.name != exclude and json.loads(path.read_bytes())["status"] == "prepared":
+    for path in documents.paths(_directory(project_id), "*/receipt.json"):
+        if path.parent.name != exclude and documents.read(path)["status"] == "prepared":
             raise ValueError("该项目有已验收的回写等待恢复，请用原回写请求重试")
 
 
 def recover_prepared() -> None:
     """在服务接受新任务前恢复中断的原子交换；异常只影响对应项目。"""
-    for path in (engine.STORE / "unity-writebacks").glob("*/*/receipt.json"):
+    for path in documents.paths(engine.STORE / "unity-writebacks", "*/*/receipt.json"):
         try:
-            record = json.loads(path.read_bytes())
+            record = documents.read(path)
             if record["status"] == "prepared" or (path.parent / "exchange").is_dir():
                 project = engine.load("projects", record["project_id"])
                 workspace, _, _, _ = _scope(project, record["data_path"])
@@ -48,9 +63,9 @@ def recover_prepared() -> None:
             logging.getLogger(__name__).exception("未能恢复项目 %s 的 Unity 回写，请检查原回执", path.parents[1].name)
 
 
-def private_preview(project_id: str, regular: Path) -> tuple[Path, str] | None:
+def private_preview(project_id: str, regular: Path, *, receipts: dict[str, dict] | None = None) -> tuple[Path, str] | None:
     """已有工程使用最新的已验浏览器目录；后续正常构建一旦更新就继续使用新构建。"""
-    receipt = latest(project_id)
+    receipt = latest(project_id) if receipts is None else receipts.get(project_id)
     if receipt:
         location = _directory(project_id) / receipt["id"] / "preview"
         entry = Path(receipt["entry"]).name
@@ -65,7 +80,7 @@ def artifact(project_id: str, receipt_id: str, filename: str) -> Path:
     if not re.fullmatch(r"[a-f0-9]{32}", receipt_id) or filename not in writeback_store.ARTIFACTS:
         raise FileNotFoundError("回写附件不存在")
     folder = _directory(project_id) / receipt_id
-    receipt = json.loads((folder / "receipt.json").read_bytes())
+    receipt = documents.read(folder / "receipt.json")
     file = folder / filename
     if receipt["status"] != "applied" or writeback_store.digest(file) != receipt["artifact_sha256"][filename]:
         raise ValueError("回写附件校验不符")
@@ -168,8 +183,8 @@ async def apply(project: dict, client_id: str, request_id: str, plan_reference: 
         except BlockingIOError:
             raise ValueError("该项目正在验证另一请求，请稍后用相同的 request_id 重试") from None
         directory = base / operation
-        for path in base.glob("*/receipt.json"):
-            record = json.loads(path.read_bytes())
+        for path in documents.paths(base, "*/receipt.json"):
+            record = documents.read(path)
             same = record["submission"] == submission
             if path.parent == directory and not same:
                 raise ValueError("request_id 已用于不同清单，请为新请求使用新标识")

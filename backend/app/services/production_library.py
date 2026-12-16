@@ -10,7 +10,7 @@ import json
 import logging
 from pathlib import Path
 
-from app.services import knowledge
+from app.services import documents, knowledge, knowledge_index
 
 logger = logging.getLogger(__name__)
 SOURCE = Path(__file__).resolve().parents[3] / "resources" / "game-production"
@@ -127,33 +127,53 @@ def snapshot_knowledge(paths: list[str]) -> list[dict]:
     return result
 
 
-def import_production_library(source: Path | None = None) -> dict:
-    """首次补导种子文档，保持用户编辑与删除；原始内容留在 resources 供审阅。"""
+def _import_category(module: str, source: Path) -> int:
+    """调用方持有分类锁，保证新资料的复制、标签填充和清单更新不会覆盖同时上传的条目。"""
+    added = set()
+    base = knowledge.category_directory(module, "docs")
+    state_path = base / ".production-import.json"
+    try:
+        imported = set(documents.read(state_path).get("paths", []))
+    except FileNotFoundError:
+        imported = set()
+    # 先校验原索引再复制。仅本次确实新建的文件需要自动文案，手工放入的同名文件不能覆盖。
+    existing = knowledge_index.read_index(base / "index.json")
+    known = {item.stored_name for item in existing.items if not item.folder}
+    for path in sorted((source / module).glob("*.md")):
+        if path.is_symlink() or path.name in imported:
+            continue
+        target = base / path.name
+        if not target.exists():
+            target.write_bytes(path.read_bytes())
+            added.add(path.name)
+        imported.add(path.name)
+
+    def update(current: knowledge_index.CategoryIndex) -> None:
+        for item in current.items:
+            if item.folder or item.stored_name not in added or item.stored_name in known:
+                continue
+            content = (base / item.stored_name).read_text(encoding="utf-8")
+            item.title = next((line.lstrip("# ") for line in content.splitlines() if line.startswith("# ")), item.title)
+            item.tags = ["游戏品类" if module == "genre" else "技术框架", "初始指南"]
+            item.summary = next((line.strip() for line in content.splitlines() if line.strip() and not line.startswith("#")), "")
+
+    knowledge.sync_category(module, "docs", update_metadata=update)
+    knowledge_index.write_payload(state_path, {"paths": sorted(imported)})
+    return len(added)
+
+
+def import_production_library(source: Path | None = None, *, skip_damaged: bool = False) -> dict:
+    """首次补导种子文档，保持用户编辑和删除；启动时受损分类不影响其他分类。"""
     source = source or SOURCE
     copied = 0
     for module in MODULES:
-        base = knowledge._category_dir(module, "docs")
-        state_path = base / ".production-import.json"
-        imported = set(json.loads(state_path.read_text()).get("paths", [])) if state_path.exists() else set()
-        existing = {(item.folder, item.stored_name) for item in knowledge._read_index(module, "docs")}
-        for path in sorted((source / module).glob("*.md")):
-            if path.is_symlink() or path.name in imported:
-                continue
-            target = base / path.name
-            if not target.exists():
-                target.write_bytes(path.read_bytes())
-                copied += 1
-            imported.add(path.name)
-        knowledge._sync_cache.pop((module, "docs"), None)
-        items = knowledge._read_index(module, "docs")
-        for item in items:
-            if (item.folder, item.stored_name) not in existing and not item.folder and item.stored_name in imported:
-                content = (base / item.stored_name).read_text(encoding="utf-8")
-                item.title = next((line.lstrip("# ") for line in content.splitlines() if line.startswith("# ")), item.title)
-                item.tags = ["游戏品类" if module == "genre" else "技术框架", "初始指南"]
-                item.summary = next((line.strip() for line in content.splitlines() if line.strip() and not line.startswith("#")), "")
-        knowledge._write_index(module, "docs", items, knowledge._read_folders(module, "docs"))
-        state_path.write_text(json.dumps({"paths": sorted(imported)}, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            with knowledge.category_transaction(module, "docs"):
+                copied += _import_category(module, source)
+        except knowledge.KnowledgeIndexError as error:
+            if not skip_damaged:
+                raise
+            logger.error("跳过受损分类的资料导入：%s", error)
     if copied:
         logger.info("品类与技术知识导入完成，本次新增 %d 个文件", copied)
     return {"copied_files": copied}

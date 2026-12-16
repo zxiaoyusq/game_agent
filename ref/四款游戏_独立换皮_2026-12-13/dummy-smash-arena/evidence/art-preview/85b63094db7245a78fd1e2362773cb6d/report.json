@@ -1,0 +1,21 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "status": 200,
+      "receivedSha256": "143bd172e4aa8c471da1d7eacaf333525bb1901b647d2a9efe9d3e6fd0e248d9",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/85b63094db7245a78fd1e2362773cb6d/desktop.png"
+    },
+    {
+      "name": "mobile",
+      "status": 200,
+      "receivedSha256": "143bd172e4aa8c471da1d7eacaf333525bb1901b647d2a9efe9d3e6fd0e248d9",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/85b63094db7245a78fd1e2362773cb6d/mobile.png"
+    }
+  ],
+  "passed": true,
+  "entry": "index.html"
+}

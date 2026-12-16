@@ -248,10 +248,12 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | `modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md` | `GENERALIZED_PATTERN`：当前磁盘版本保护、包/传输/加载/内存分口径、资源可达性、构建和缓存、输入与低 RAM 验证；跨 H5 引擎重新取证，案例字节、数量、设备和收益只留项目日志 |
 | `modules/hosted-minigame-harvest/references/hosted-h5-restoration.md` | `GENERALIZED_PATTERN` + One Connect 案例专属：资源/参数/UI 实验、关卡与宿主接口、自然交互和证据交接；案例 SID/尺寸/规则不得外借 |
 | `modules/hosted-minigame-harvest/references/iteration-editor-and-delegation.md` | `GENERALIZED_PATTERN`：宿主 H5 关卡可视化编辑器分层（数据/视图/提交）、跨会话解码委派与技能回写纪律；引擎/牌面/存档 key/SDK/路径均需重新取证，不复制案例值 |
-| `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`：按品类把首局、重开、多局目标做顺，再选择自然自愿广告位置；玩法卡/位置卡与实际操作验收不依赖分析系统，目录不是默认实施或增长证明 |
+| `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`　换皮、运营与玩法统一选型，核实已有功能、免费续玩和真实奖励用途。指定功能直接按 ID 接续，推荐不替代选择与审批。 |
 | `modules/hosted-minigame-harvest/references/aha-live-ops-benchmark-evidence.md` | `GENERALIZED_PATTERN` + `CASE_ONLY_AHA`：样本静态结构只能用于提出假设；具体榜组、数字、语言、频控以及项目配置不外推为推流规则或因果 |
+| `modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md` | `GENERALIZED_PATTERN`：对标口径、首局/续玩/回访/激励的品类映射、加载阶段和依赖确认；原包指标与技术常量只在案例证据页 |
 | `modules/h5-canvas-reskin/references/3d-reskin-production.md` | `GENERALIZED_PATTERN`：三视图/低模、真实资产合同、代表动态件、原引擎量产及包体/画质/启动合成门禁；Harvest 资源占比和预算是案例 |
 | `modules/hosted-minigame-harvest/references/aha-feature-integration.md` | `GENERALIZED_PATTERN`：原生对局/道具/领奖的 owner 和适配边界、活动隔离、跨期/联网资格/事务与功能 QA；不复制项目 ID/奖励/时间/排名数值 |
+| `modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md` · `modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md` | `GENERALIZED_PATTERN`：参考行为逐项映射、按玩法选活动、真实结算与原生领取、榜单本人行/国旗/前三/实际滚动，以及旧档升级回归 |
 | `modules/hosted-minigame-harvest/references/aha-platform-language.md` | `GENERALIZED_PATTERN`：仅在目标实际合同匹配时采用已核对的宿主读语言方法；语言来源/优先级、回退、安全同步及分层 UI 与 SDK 验收，不复制私有 headers、项目标识或其它接口 |
 | `modules/ui-feature-pipeline/references/h5-ui-feature.md` | `GENERALIZED_PATTERN`：现有游戏截图、状态组件、动效和 H5 坐标/多语言/低端机验收；Cocos prefab 专属步骤不外推 |
 | `modules/sdk-replacement/references/aha-commercialization-policy.md` | `GENERALIZED_PATTERN`：只按授权业务范围评估 IAA 策略和数据；真实宿主合同/时机/频控重新核实；不把 mock/缓存广告冒充联网、真实上报或收益 |
@@ -264,7 +266,7 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | 参考 | 范围与边界 |
 |---|---|
 | [广告未接入与奖励生命周期](../modules/sdk-replacement/references/ad-fallback-and-reward-lifecycle.md) | GENERALIZED_PATTERN：同步身份、请求/领取幂等、终态、provider顺序与暂停归属；不是任意厂商的固定closed/earned顺序，也不规定统一奖励与时限 |
-| [Godot 引擎行为坑集](../modules/godot-migration-port/references/godot-engine-pitfalls.md) §9～11 | GENERALIZED_PATTERN：reparent与离场区别、单写入者、自愈验收、批量音频与WeakRef；当前引擎与场景生命周期须重新验证 |
+| [Godot 引擎行为坑集](../modules/godot-migration-port/references/godot-engine-pitfalls.md) `9～11 | GENERALIZED_PATTERN：reparent与离场区别、单写入者、自愈验收、批量音频与WeakRef；当前引擎与场景生命周期须重新验证 |
 | [JigsawCard案例](../modules/godot-migration-port/references/jigsawcard-restoration-lessons.md) 2026-10-12 增量 | CASE_ONLY_JIGSAWCARD：广告位、语言键、音频文件/时长、检查数量与路径仅为此案；桌面与注入回调不能升级为Android/厂商验证 |
 
 ## 8.5.1 本地能力合并
@@ -295,8 +297,16 @@ Phaser 指纹结论（`VERSION` 字符串）属证据纪律范畴：实测过的
 
 | 资源 | 范围与边界 |
 |---|---|
-| `modules/cocos-mcp-channel/SKILL.md` §2.1 选型表、§8 接入卡 | `GENERAL_DEFAULT`：双 MCP 实现的选型判据、安装/配置/验证方法；本机路径、commit（a25ebd9）与 BUILD_HASH 是 2026-10-12 实测值，使用时按当前仓库重查 |
+| `modules/cocos-mcp-channel/SKILL.md` `2.1 选型表、`8 接入卡 | `GENERAL_DEFAULT`：双 MCP 实现的选型判据、安装/配置/验证方法；本机路径、commit（a25ebd9）与 BUILD_HASH 是 2026-10-12 实测值，使用时按当前仓库重查 |
 | `D:\skills\cocos-creator-mcp`（git 克隆 + builtin-extensions junction） | 本机安装事实，非技能内容；上游以 harady/cocos-creator-mcp 仓库为版本源，更新走模块第 8 节命令 |
 | 编辑器内激活与端到端连通 | 2026-10-14 DADAPET已验证CDP start-server、/health、MCP握手与工程Resource；完整357+断言回归、重复恢复与长期稳定性仍未验证 |
 
 | `modules/cocos-mcp-channel/references/autonomous-startup.md` | `GENERALIZED_PATTERN`：分层启动与恢复；DADAPET路径、端口、seq与游戏命令为案例字面值。一次续跑不证明全批完成或游戏可玩 |
+
+## 11.3.0 门户站取原包（h5-canvas-reskin 2.5.0）
+
+| 资源 | 范围与边界 |
+|---|---|
+| `modules/h5-canvas-reskin/references/poki-source-harvest.md` | `GENERALIZED_PATTERN`：**门户页与加载器壳 ≠ 包体**；三段解析（门户页 → 内容壳 → 内容宿主）、按引擎权威清单枚举包体（Godot `fileSizes` / Unity `window.config` / PlayCanvas `config.json` / Defold `archive_files.json` / Construct 3 `data.json`）、伴随文件探测与子目录回退、兜底页剔除与阈值有界流式测定、归档规格与完整性门禁。Poki 的域名、字段名、目录名与实测字节为**案例字面值**，换门户或换游戏必须重新取证 |
+| `modules/h5-canvas-reskin/scripts/poki_harvest_archive.ps1` · `poki_extract_state.js` · `poki_package_size.py` | 接口与判据可复用的实现；主机名、字段名、目录名按当前门户重新确认。评估器**只量不落盘**，元数据构建器因项目而异 |
+| 案例：2026-12-10 Poki《Cube Builder》 | 仅供对照，不外推。门户**不公布**包体体积与校验值；台账上的「首屏载荷」实为加载器页。真实包体 44,386,243 B / 8 文件 / Godot 3.5.2（`GDPC` 头），包内标题与商店名不一致。启动依赖门户 SDK——拦截 SDK 后本地资源仍全 200 但进不了玩法，故「包完整」≠「离线可跑」 |

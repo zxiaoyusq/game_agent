@@ -1,0 +1,39 @@
+local monarch = require "monarch.monarch"
+local game_transitions = require "modules.game_transitions"
+local cfg = require "modules.onet.config"
+local msgs = require "modules.msgs"
+local data = require "modules.data"
+local snd = require "modules.sounds.snd"
+local ui_animate = require "modules.ui.ui_animate"
+
+local ui_factory = require "modules.ui.ui_factory"
+
+function init(self)
+  local main_node = gui.get_node("popup_line")
+  game_transitions.create_well_done(self, "popup_line")
+  local time = data.CFG.SCR_TRANSITION_TIME + 2
+  timer.delay(time, false, 
+    function()
+      monarch.back()
+    end)
+
+  self.ui = {}
+  local ui = self.ui
+  ui.factory = ui_factory.new(self)
+
+  self.ui.txt_well_done =  ui.factory:new_text_field("txt_well_done")
+  self.ui.txt_well_done.lang_key = "txt_well_done"..math.random(1, 5)
+  
+  timer.delay(data.CFG.SCR_TRANSITION_TIME, false, function() gui.play_particlefx(gui.get_node("particlefx")) end)
+  ui.factory:translate()
+  
+  snd.play_snd(snd.data.SND.round_win)
+end
+
+function on_message(self, message_id, message, sender)
+  self.ui.factory:on_message(message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  if message_id == monarch.TRANSITION.DONE and message.transition == monarch.TRANSITION.SHOW_IN then
+    ui_animate.bounce(self, self.ui.txt_well_done.node, 1.6, nil, 1, gui.EASING_INOUTSINE, gui.PLAYBACK_LOOP_PINGPONG)
+  end
+end

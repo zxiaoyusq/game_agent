@@ -1,0 +1,52 @@
+images {
+  image: "/sources/game/art/images/bkg/back_part.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/leaves_back_1.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/leaves_back_2.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/leaves_front.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/leaves_middle.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/play_board.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/play_board_cell.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/play_board_crack_1.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/play_board_crack_2.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/alpha.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/green.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/green_light.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/green_mid.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/leaves_front_part.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/popup_edge_light.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/black.png"
+}
+images {
+  image: "/sources/game/art/images/bkg/blur.png"
+}
+extrude_borders: 2

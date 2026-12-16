@@ -1,0 +1,46 @@
+# 独立运行，不加入业务或数据库网络，不发布 TCP 端口。
+name: game-agent-h5
+services:
+  reports:
+    image: python@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+    user: "62142:62141"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "on-failure:3"
+    pids_limit: 32
+    mem_limit: 192m
+    cpus: 1
+    working_dir: /worker
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /deps
+    volumes:
+      # 只提供两个报表模块，不能访问后端配置、业务文件或数据库凭据。
+      - ${H5_RUNTIME:?请指定部署目录}/release/backend/app/services/h5_report_api.py:/worker/app/services/h5_report_api.py:ro
+      - ${H5_RUNTIME}/release/backend/app/services/h5_report_gateway.py:/worker/app/services/h5_report_gateway.py:ro
+      - ${H5_RUNTIME}/deps:/deps:ro
+      - ${H5_RUNTIME}/h5-report/aha-data:/run/secrets/aha-data:ro
+      - ${H5_RUNTIME}/release/.h5-report:/run/reports:rw
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.services.h5_report_gateway:create_gateway
+      - --factory
+      - --uds
+      - /run/reports/reports.sock
+      - --no-access-log
+      - --no-proxy-headers
+      - --ws
+      - none
+      - --limit-concurrency
+      - "16"
+    healthcheck:
+      # 只检查本机监听，健康检查不消耗上游额度。
+      test: ["CMD", "python", "-I", "-S", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/reports/reports.sock')"]
+      interval: 30s
+      start_interval: 2s
+      start_period: 10s
+      timeout: 3s
+      retries: 3

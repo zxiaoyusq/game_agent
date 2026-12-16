@@ -1,0 +1,157 @@
+local ui_factory = require "modules.ui.ui_factory"
+local input = require "modules.input.input"
+local ui_animate = require "modules.ui.ui_animate"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local user_data = require "modules.save_data.user_data"
+local snd = require "modules.sounds.snd"
+local ads = require "modules.ads"
+local events = require "ads_wrapper.events"
+local service = require "modules.services.service"
+
+local CONTAINER_HASH = hash("continer")
+
+local DOWN_POS = vmath.vector3(720, -275, 0)
+local ALPHA_0 = vmath.vector4(1, 1, 1, 0)
+
+local level = user_data.level
+local level_info = level.info
+
+local is_banner_showed = false
+
+---Hides banner
+local function hide_banner()
+    if is_banner_showed then
+        ads.hide_banner(function(response)
+            if response.result == events.SUCCESS then
+                is_banner_showed = false
+            end
+        end)
+    end
+end
+
+local function on_btn_play(self)
+    hide_banner()
+
+    msg.post(msgs.PATH_GAME_LOGIC, msgs.POPUP_START)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    monarch.back()
+
+    snd.play_snd(snd.data.SND.game_start)
+end
+
+---Shows button
+---@param self userdata
+local function show_button(self)
+    gui.set_enabled(self.button_play.node, true)
+    ui_animate:alpha(self.txt_button_timer.node, 0, nil, 0.2, 0)
+    ui_animate:alpha(self.button_play.node, 1, nil, 0.5, 0)
+end
+
+---Starts cooldown for dispay banner
+---@param self userdata
+local function start_cooldown(self)
+    self.banner_timer = timer.delay(1, true, function()
+        self.banner_time = self.banner_time - 1
+        if self.banner_time <= 0 then
+            timer.cancel(self.banner_timer)
+            self.banner_time = 0
+            show_button(self)
+        end
+        self.txt_button_timer:set_to(self.banner_time)
+    end)
+end
+
+---Shows banner and move down popup
+---@param self userdata
+local function show_banner(self)
+    if ads.is_no_payments() then
+        gui.set_enabled(self.button_play.node, false)
+        gui.set_color(self.button_play.node, ALPHA_0)
+        start_cooldown(self)
+        self.banner_time = cfg.BANNER_DELAY
+        self.txt_button_timer:set_to(self.banner_time)
+        ui_animate:alpha(self.txt_button_timer.node, 1, nil, 0.2, 0)
+    end
+    gui.set_position(self.container, DOWN_POS)
+    game_transitions.create_transaction(self, "continer")
+    game_transitions.bottom(self)
+    ads.show_banner(function(response)
+        if response.result == events.SUCCESS then
+            is_banner_showed = true
+        end
+    end)
+end
+
+function init(self)
+    self.is_sound_started = false
+    self.ex_data = monarch.data(msgs.POPUP_START)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+    self.time_mode = gui.get_node("time_mode")
+
+    self.ui_factory = ui_factory.new(self)
+    self.ui_factory:new_back_handler(on_btn_play)
+    self.ui_factory:new_text_field("txt_time_tips")
+    self.hard_label_node = gui.get_node("label")
+    self.button_play = self.ui_factory:new_button("btn_play", on_btn_play)
+    if level_info.lvl_mode ~= cfg.MODE_TIME then
+        gui.set_enabled(self.time_mode, false)
+    end
+    if level_info.lvl_mode == cfg.MODE_HOW_TO_PLAY then
+        self.ui_factory:new_text_field("txt_start_collection").lang_key = "txt_tutorial_title"
+    else
+        self.ui_factory:new_text_field("txt_start_collection").lang_params = {
+            count = level_info.lvl_col,
+            count1 = user_data.progress[level_info.lvl_col].amount_lvl + 1
+        }
+    end
+    self.ui_factory:new_text_field("txt_btn_play")
+    self.ui_factory:new_text_field("txt_start_hard")
+    self.ui_factory:translate()
+
+    gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+
+    if not self.ex_data.is_hard then
+        gui.set_enabled(self.hard_label_node, false)
+    end
+
+    self.container = gui.get_node(CONTAINER_HASH)
+    self.txt_button_timer = self.ui_factory:new_text_field("txt_btn_timer")
+    if service.is_show_banner() and level_info.lvl_mode ~= cfg.MODE_HOW_TO_PLAY then
+        show_banner(self)
+    else
+        game_transitions.create_transaction(self, "continer")
+        if self.ex_data and self.ex_data.first_init then
+            game_transitions.fast_show(self)
+        else
+            game_transitions.popup_to_popup(self)
+        end
+    end
+
+    if service.is_show_special_ads() then
+        ads.show_interstitial()
+    end
+end
+
+function on_input(self, action_id, action)
+    if html5 and snd.is_blocked and action_id == input.A_CLICK and not self.is_sound_started then
+        self.is_sound_started = true
+        timer.delay(0.5, false, function()
+            snd.is_blocked = false
+            snd.fade_in_and_play_msc(snd.data.MSC.track)
+        end)
+    end
+    if action_id == input.A_SPACE then
+        if action.released then
+            on_btn_play(self)
+        end
+    end
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+    self.transition.handle(message_id, message, sender)
+    self.ui_factory:on_message(message_id, message, sender)
+end

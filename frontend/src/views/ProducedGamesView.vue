@@ -84,7 +84,8 @@ async function startGame() {
   timeout = setTimeout(() => controller.abort(), 15000)
   try {
     // 浏览器对 iframe 的 404 也可能触发 load，先检查真实入口再创建播放器。
-    const response = await apiFetch(game.play_url, { method: 'HEAD', signal: controller.signal })
+    // 已发布游戏直接使用带隔离策略的公开入口，检查和试玩始终指向同一份资源。
+    const response = await apiFetch(game.public_play_url || game.play_url, { method: 'HEAD', signal: controller.signal })
     if (!response.ok) throw new Error('这个游戏暂时无法打开，请刷新列表后重试。')
     if (version !== launchVersion) return
     clearTimeout(timeout)
@@ -175,8 +176,8 @@ onBeforeUnmount(() => { stopGame(); resizeObserver?.disconnect() })
 
         <section v-if="selected" ref="playPanel" class="play-panel" aria-label="游戏试玩">
           <div class="game-screen" :style="{ width: `${previewWidth}px`, height: `${previewHeight}px`, transform: `translate(-50%, -50%) scale(${previewScale})` }" :aria-busy="launching || frameLoading">
-            <iframe v-if="playing" :key="`${selected.id}:${frameVersion}`" :src="selected.play_url" :title="`${selected.name} 游戏窗口`" :width="previewWidth" :height="previewHeight"
-              sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen" allowfullscreen @load="frameLoaded" @error="frameFailed"></iframe>
+            <iframe v-if="playing" :key="`${selected.id}:${frameVersion}`" :src="selected.public_play_url || selected.play_url" :title="`${selected.name} 游戏窗口`" :width="previewWidth" :height="previewHeight"
+              :sandbox="selected.public_play_url ? 'allow-scripts allow-pointer-lock' : 'allow-scripts allow-same-origin allow-pointer-lock'" allow="autoplay; fullscreen" allowfullscreen @load="frameLoaded" @error="frameFailed"></iframe>
             <div v-else-if="selected.available === false" class="unavailable-game">
               <span aria-hidden="true">▧</span><h3>{{ selected.deletion_pending ? '删除尚未完成' : '还缺少游戏内容' }}</h3><p>{{ selected.unavailable_reason }}</p><small>{{ selected.deletion_pending ? '点击列表中的删除按钮，继续清理。' : '补齐运行包后，即可在这里开始游玩。' }}</small>
             </div>

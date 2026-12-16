@@ -1,0 +1,28 @@
+local msgs = require "modules.msgs"
+local input = require "modules.input.input"
+
+go.property("proxy", msg.url())
+
+local IS_DEBUG = sys.get_engine_info().is_debug
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.PROXY_LOADED then
+    msg.post(sender, msgs.ENABLE)
+    self.loaded = true
+  elseif message_id == hash("input_pls") then
+    if message.is_on then
+      input.focus()
+    end
+  elseif IS_DEBUG and message_id == hash("log") then
+    if self.loaded then
+      msg.post("debug:/debug#debug", message_id, message)
+    end
+  end
+end
+
+function init(self)
+  if IS_DEBUG then
+    msg.post(self.proxy, msgs.ASYNC_LOAD)
+    input.focus()
+  end
+end

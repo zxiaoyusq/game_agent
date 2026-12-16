@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300">
+<title>Thirty field-guide eggs by original egg number</title>
+<defs>
+ <linearGradient id="shell" x2="0" y2="1"><stop stop-color="var(--light,#fff0c4)"/><stop offset="1" stop-color="var(--shade,#c08548)"/></linearGradient>
+ <path id="outline" d="M50 7C36 7 25 26 18 43c-10 23 0 46 17 51 9 3 21 3 30 0 17-5 27-28 17-51C75 26 64 7 50 7Z"/>
+ <clipPath id="shell-edge"><use href="#outline"/></clipPath>
+ <g id="body"><ellipse cx="50" cy="92" rx="34" ry="6" fill="#4b2f21" opacity=".24"/><use href="#outline" fill="url(#shell)" stroke="var(--ink,#744b31)" stroke-width="3"/><path d="M25 46q7-24 19-30" fill="none" stroke="#fffae0" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="m18 66 8 2m-5 5 6 2m46-2 8-3m-7 10 4-2" stroke="var(--ink,#744b31)" stroke-opacity=".5" stroke-width="2"/></g>
+ <g id="seal"><circle cx="50" cy="55" r="21" fill="#fff3ce" stroke="var(--ink,#744b31)" stroke-width="2"/></g>
+ <g id="band-a" clip-path="url(#shell-edge)"><path d="M10 67q40 24 80 0v14q-40 19-80 0Z" fill="var(--ink,#744b31)"/><path d="M20 77q30 15 60 0" stroke="#f9d99a" stroke-width="2" stroke-dasharray="2 5" fill="none"/></g>
+ <g id="band-b" clip-path="url(#shell-edge)"><path d="m24 24 11-22 17 2-21 29m30-17 12-10 12 16-12 18" fill="var(--ink,#365d50)"/><path d="m22 85 12-13 8 5-6 17m21 1 12-18 10-2-6 20" fill="var(--ink,#365d50)"/></g>
+ <g id="band-c" clip-path="url(#shell-edge)"><path d="M15 42 35 13l-7 34-13 18m70-23L65 13l7 34 13 18M23 78l13 17-9-4m50-13L64 95l9-4" fill="var(--ink,#754653)"/><path d="m49 19 1 4 1-4-1-4Z" stroke="#fff0be" stroke-width="3"/></g>
+ <g id="motifs" stroke="#49352c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <g transform="translate(50 55)"><circle r="8" fill="#edb761"/><path d="M0-14v3m0 22v3m-14-14h3m22 0h3m-24-10 2 2m16 16 2 2m-20 0 2-2m16-16 2-2"/></g>
+  <g transform="translate(150 55)"><path d="M-9 3C-10-7 4-15 9-12c4 9-5 23-15 22-4-2-4-4-3-7Z" fill="#99a47b"/><path d="m-12 12 16-16"/></g>
+  <g transform="translate(250 55)"><path d="M0-14 13 0 0 14-13 0Z" fill="#df865a"/><path d="M-5 0h10"/></g>
+  <g transform="translate(350 55)"><path d="M-14 8-4-9l5 9 5-12 9 20Z" fill="#b8a16b"/><path d="m-8-2 4 2 3-2m4-3 3 1 2-2"/></g>
+  <g transform="translate(450 55)"><path d="M-12-6q6-6 12 0t12 0M-12 2q6-6 12 0t12 0M-12 10q6-6 12 0t12 0"/></g>
+  <g transform="translate(550 55)"><path d="M6-13a14 14 0 1 0 6 20A12 12 0 0 1 6-13Z" fill="#b8947e"/></g>
+  <g transform="translate(650 55)"><path d="M-13 8 0-13 13 8Z" fill="#ddac59"/><circle cy="2" r="2" fill="#49352c"/></g>
+  <g transform="translate(750 55)"><path d="M0-13v26m-13-13h26m-22-9 18 18m-18 0 18-18"/></g>
+  <g transform="translate(850 55)"><path d="M-11 9-13-1l9-9L0-4l4-6 9 9-2 10Z" fill="#ac925d"/></g>
+  <g transform="translate(950 55)"><path d="M-13-10 1-1-13 8m12-18 14 9L-1 8" stroke-width="4"/></g>
+ </g>
+ <g id="bodies"><use href="#body"/><use href="#body" x="100"/><use href="#body" x="200"/><use href="#body" x="300"/><use href="#body" x="400"/><use href="#body" x="500"/><use href="#body" x="600"/><use href="#body" x="700"/><use href="#body" x="800"/><use href="#body" x="900"/></g>
+ <g id="seals"><use href="#seal"/><use href="#seal" x="100"/><use href="#seal" x="200"/><use href="#seal" x="300"/><use href="#seal" x="400"/><use href="#seal" x="500"/><use href="#seal" x="600"/><use href="#seal" x="700"/><use href="#seal" x="800"/><use href="#seal" x="900"/></g>
+</defs>
+<g><use href="#bodies"/><use href="#band-a"/><use href="#band-a" x="100"/><use href="#band-a" x="200"/><use href="#band-a" x="300"/><use href="#band-a" x="400"/><use href="#band-a" x="500"/><use href="#band-a" x="600"/><use href="#band-a" x="700"/><use href="#band-a" x="800"/><use href="#band-a" x="900"/><use href="#seals"/><use href="#motifs"/></g>
+<g transform="translate(0 100)" style="--light:#e8edb7;--shade:#7c9d7b;--ink:#365d50"><use href="#bodies"/><use href="#band-b"/><use href="#band-b" x="100"/><use href="#band-b" x="200"/><use href="#band-b" x="300"/><use href="#band-b" x="400"/><use href="#band-b" x="500"/><use href="#band-b" x="600"/><use href="#band-b" x="700"/><use href="#band-b" x="800"/><use href="#band-b" x="900"/><use href="#seals"/><use href="#motifs"/></g>
+<g transform="translate(0 200)" style="--light:#fbe2c8;--shade:#b97b7f;--ink:#754653"><use href="#bodies"/><use href="#band-c"/><use href="#band-c" x="100"/><use href="#band-c" x="200"/><use href="#band-c" x="300"/><use href="#band-c" x="400"/><use href="#band-c" x="500"/><use href="#band-c" x="600"/><use href="#band-c" x="700"/><use href="#band-c" x="800"/><use href="#band-c" x="900"/><use href="#seals"/><use href="#motifs"/></g>
+</svg>

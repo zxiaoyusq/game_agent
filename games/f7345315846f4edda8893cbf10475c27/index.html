@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en" translate="no"><head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Dummy Smash Arena</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/arsenal.css">
+  <link rel="stylesheet" href="css/arsenal2.css">
+  <link rel="stylesheet" href="css/menu2.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/touch.css">
+  <script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/",
+    "three-mesh-bvh": "./vendor/three-mesh-bvh/index.module.js"
+  }
+}
+  </script>
+  <!-- preload:start (generado por tools/preload.py) -->
+  <link rel="modulepreload" href="vendor/three/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three-mesh-bvh/index.module.js">
+  <link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="vendor/three/addons/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="src/ai/AimController.js">
+  <link rel="modulepreload" href="src/ai/Bot.js">
+  <link rel="modulepreload" href="src/ai/BotManager.js">
+  <link rel="modulepreload" href="src/ai/HumanBrain.js">
+  <link rel="modulepreload" href="src/ai/NavGraph.js">
+  <link rel="modulepreload" href="src/ai/Perception.js">
+  <link rel="modulepreload" href="src/ai/botNames.js">
+  <link rel="modulepreload" href="src/ai/profiles.js">
+  <link rel="modulepreload" href="src/characters/Character.js">
+  <link rel="modulepreload" href="src/characters/Dummy.js">
+  <link rel="modulepreload" href="src/characters/Paint.js">
+  <link rel="modulepreload" href="src/core/ArenaLevel.js">
+  <link rel="modulepreload" href="src/core/Engine.js">
+  <link rel="modulepreload" href="src/core/GLBMap.js">
+  <link rel="modulepreload" href="src/core/GameLoop.js">
+  <link rel="modulepreload" href="src/core/Input.js">
+  <link rel="modulepreload" href="src/core/LabLevel.js">
+  <link rel="modulepreload" href="src/core/LabRoom.js">
+  <link rel="modulepreload" href="src/core/LabSwitch.js">
+  <link rel="modulepreload" href="src/core/MapThemes.js">
+  <link rel="modulepreload" href="src/core/PlayaLevel.js">
+  <link rel="modulepreload" href="src/core/TemploLevel.js">
+  <link rel="modulepreload" href="src/core/TouchControls.js">
+  <link rel="modulepreload" href="src/core/config.js">
+  <link rel="modulepreload" href="src/core/gltf.js">
+  <link rel="modulepreload" href="src/core/gridMaterial.js">
+  <link rel="modulepreload" href="src/main.js">
+  <link rel="modulepreload" href="src/player/CameraRig.js">
+  <link rel="modulepreload" href="src/player/Player.js">
+  <link rel="modulepreload" href="src/player/PlayerCombat.js">
+  <link rel="modulepreload" href="src/system/Arsenal.js">
+  <link rel="modulepreload" href="src/system/Backrooms.js">
+  <link rel="modulepreload" href="src/system/ComboMeter.js">
+  <link rel="modulepreload" href="src/system/CrazySDK.js">
+  <link rel="modulepreload" href="src/system/Daily.js">
+  <link rel="modulepreload" href="src/system/Economy.js">
+  <link rel="modulepreload" href="src/system/EpicKills.js">
+  <link rel="modulepreload" href="src/system/HUD.js">
+  <link rel="modulepreload" href="src/system/MenuFx.js">
+  <link rel="modulepreload" href="src/system/MenuShow.js">
+  <link rel="modulepreload" href="src/system/Music.js">
+  <link rel="modulepreload" href="src/system/Onboarding.js">
+  <link rel="modulepreload" href="src/system/Rooms.js">
+  <link rel="modulepreload" href="src/system/Settings.js">
+  <link rel="modulepreload" href="src/system/SettingsMenu.js">
+  <link rel="modulepreload" href="src/system/SoundFX.js">
+  <link rel="modulepreload" href="src/system/WeaponPreview.js">
+  <link rel="modulepreload" href="src/system/i18n/index.js">
+  <link rel="modulepreload" href="src/system/i18n/strings.js">
+  <link rel="modulepreload" href="src/system/i18n/strings_extra.js">
+  <link rel="modulepreload" href="src/system/i18n/strings_game.js">
+  <link rel="modulepreload" href="src/system/i18n/strings_more.js">
+  <link rel="modulepreload" href="src/system/storage.js">
+  <link rel="modulepreload" href="src/weapons/Casings.js">
+  <link rel="modulepreload" href="src/weapons/Effects.js">
+  <link rel="modulepreload" href="src/weapons/Scorch.js">
+  <link rel="modulepreload" href="src/weapons/Specials.js">
+  <link rel="modulepreload" href="src/weapons/SpecialsExtra.js">
+  <link rel="modulepreload" href="src/weapons/SpecialsNew.js">
+  <link rel="modulepreload" href="src/weapons/Vfx.js">
+  <link rel="modulepreload" href="src/weapons/Viewmodel.js">
+  <link rel="modulepreload" href="src/weapons/WeaponFx.js">
+  <link rel="modulepreload" href="src/weapons/WeaponSystem.js">
+  <link rel="modulepreload" href="src/weapons/fire.js">
+  <link rel="modulepreload" href="src/weapons/hitscan.js">
+  <link rel="modulepreload" href="src/weapons/models.js">
+  <link rel="modulepreload" href="src/weapons/weapons.js">
+  <link rel="preload" href="assets/characters/character.glb" as="fetch" crossorigin="">
+  <!-- preload:end -->
+<link rel="canonical" href="https://www.crazygames.com/game/dummy-smash-arena"></head>
+<body>
+  <!-- Pantalla de carga: está desde el primer instante (también al pasar de un mapa a otro) hasta que el juego
+       está listo; así nunca se ve una página en blanco ni un salto -->
+  <div id="boot-cover" style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0b0f1a;transition:opacity .35s">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:18px;font-family:'Barlow Condensed',system-ui,sans-serif">
+      <div style="font:italic 900 52px/0.9 'Barlow Condensed',system-ui,sans-serif;color:#ffc93c;text-align:center;text-shadow:0 5px 0 rgba(0,0,0,.35)"><small style="display:block;font-size:22px;color:#fff;letter-spacing:.08em">DUMMY SMASH</small>ARENA</div>
+      <div style="width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#ffd23c;animation:bootSpin .8s linear infinite"></div>
+    </div>
+    <style>@keyframes bootSpin{to{transform:rotate(360deg)}}</style>
+  </div>
+  <div id="app"></div>
+
+  <!-- HUD en partida -->
+  <div id="hud" class="hidden">
+    <div id="scope"><div class="scope-ring"><span class="h"></span><span class="v"></span></div></div>
+    <div id="crosshair"><span></span><span></span><span></span><span></span><i></i></div>
+    <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
+    <div id="damage-numbers"></div>
+    <div id="score"></div>
+    <div id="combo"></div>
+    <div id="banner"></div>
+    <div id="flight"></div>
+    <div id="hurt"></div>
+    <div id="killfeed"></div>
+    <div id="health"><b>100</b><div class="hp-bar"><i></i></div></div>
+    <div id="menu-key"><kbd>P</kbd><span data-i18n="help.pause">Pausa</span><em class="mk-tab"><kbd>Tab</kbd><span data-i18n="round.board">Clasificación</span></em></div>
+    <div id="death" class="hidden"><b data-i18n="death.title">ELIMINADO</b><span></span></div>
+    <div id="weapon-panel">
+      <div id="slots"></div>
+      <div id="weapon-name"></div>
+      <div id="ammo"></div>
+      <div id="reload-bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Pausa / inicio -->
+  <div id="click-play" class="lobby">
+    <div class="lb-shade"></div>
+    <div class="lb-grid">
+      <!-- Izquierda: logo, jugar, arsenal/ajustes y controles -->
+      <section class="lb-side">
+        <header class="lb-brand">
+          <span class="lb-kicker" data-i18n="menu.kicker">FÍSICA · COMBOS · CAOS</span>
+          <h1 class="lb-logo"><span>DUMMY SMASH</span><b>ARENA</b></h1>
+          <span class="lb-mascot" aria-hidden="true"><i class="eye"><i class="pupil"></i></i><i class="eye"><i class="pupil"></i></i></span>
+        </header>
+
+        <button id="cp-play" class="lb-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>
+          <span class="lb-play-txt"><b id="cp-play-label" data-i18n="click.play">JUGAR</b><small id="cp-map-name"></small></span>
+        </button>
+
+        <div class="lb-actions">
+          <button id="cp-arsenal" class="lb-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h13l2-2h3v4h-3l-1 2h-4l-1 4H8l1-4H3z"></path></svg>
+            <span data-i18n="arsenal.title">ARSENAL</span><kbd>B</kbd>
+          </button>
+          <button id="cp-settings" class="lb-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 4.9l1.9 1.5-2 3.4-2.3-.9c-.6.5-1.3.9-2 1.2l-.4 2.4h-4l-.4-2.4c-.7-.3-1.4-.7-2-1.2l-2.3.9-2-3.4 1.9-1.5a7 7 0 0 1 0-2.8L1.6 9.1l2-3.4 2.3.9c.6-.5 1.3-.9 2-1.2L8.3 3h4l.4 2.4c.7.3 1.4.7 2 1.2l2.3-.9 2 3.4-1.9 1.5a7 7 0 0 1 0 2.8z"></path></svg>
+            <span data-i18n="menu.settings">AJUSTES</span>
+          </button>
+          <button id="cp-lobbies" class="lb-btn lb-wide hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v3H4zm0 5.5h16v3H4zM4 16h16v3H4z"></path></svg>
+            <span data-i18n="menu.lobbies">LOBBYS</span>
+          </button>
+        </div>
+        <div id="daily" class="lb-daily"></div>
+        <p id="cp-hint" class="hint"></p>
+
+        <div class="lb-keys-wrap"><span class="lb-keys-tag" data-i18n="menu.controls">CONTROLES</span>
+        <div class="lb-keys">
+          <div><kbd>WASD</kbd><span data-i18n="help.move">Moverse</span></div>
+          <div><kbd data-i18n="key.space">Espacio</kbd><span data-i18n="help.jump">Saltar</span></div>
+          <div><kbd data-i18n="key.click">Clic</kbd><span data-i18n="help.fire">Disparar</span></div>
+          <div><kbd data-i18n="key.rclick">Clic der.</kbd><span data-i18n="help.aim">Apuntar</span></div>
+          <div><kbd>1-4 · Q</kbd><span data-i18n="help.slots">Armas</span></div>
+          <div><kbd>Shift · C</kbd><span data-i18n="help.slide">Deslizarse</span></div>
+          <div><kbd>R</kbd><span data-i18n="help.reload">Recargar</span></div>
+          <div><kbd>P</kbd><span data-i18n="help.pause">Pausa</span></div>
+        </div></div>
+      </section>
+      <!-- Derecha: Laboratorio (principal), próxima arma y arenas de un clic -->
+      <section id="hub" class="lb-hub"></section>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay hidden"></div>
+  <div id="arsenal" class="hidden"></div>
+  <div id="rooms" class="hidden"></div>
+
+  <div id="rotate"><div><i>📱</i><span data-i18n="touch.rotate">Gira el móvil para jugar</span></div></div>
+  <script type="module" src="src/boot.js"></script>
+
+
+</body></html>

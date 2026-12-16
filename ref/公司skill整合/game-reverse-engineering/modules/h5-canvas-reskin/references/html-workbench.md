@@ -72,6 +72,8 @@ AI 更新已取证事实后 `revision` 加一并更新 `updated_at`，调用 `va
 
 需要次留、联网权益、广告、玩法或运营新增时优先读 [AHA 功能选型](../../hosted-minigame-harvest/references/aha-feature-planning.md)。工作台初始化从现有 [功能目录](../../hosted-minigame-harvest/references/aha-feature-catalog.json) 读取候选及模块路由，不复制一份功能表，也不默认选中功能；目录找不到要显式报告。普通浏览器继续采用同一 JSON 导入/回显机制。已有旧版状态渲染时补显示功能区，只有显式导入后才持久化新字段，不覆盖原状态。
 
+对已选功能，先读取页面给出的适用参考，再用 [AHA 开工与验收速查](../../../SKILL.md#aha-开工与验收速查) 找到首证和复测动作。新计划写到 `dependencies`、`deliverable` 与 `qa`。续接已批准计划时保留这些字段，把执行证据写进 `iteration.progress` 或关联 QA 记录；确需改变计划或验收条件时重新批准新摘要。复用旧项目时核对实际渲染层、结算事件和构建。只有截图或节点统计时，在 QA 记录未覆盖操作，实走专项后再标 PASS。
+
 | 操作 / 字段 | 含义和门禁 |
 |---|---|
 | `save_iteration` | `values={mode,game_type,goals,selected,parameters,constraints,platform_facts}`；mode 为 `art_only/functional/combined`，ID/目标来自当前目录；纯美术拒绝带功能，参数只能属于已选 ID 及其字段，未定值留空。选择不等于代码执行授权 |
@@ -82,6 +84,31 @@ AI 更新已取证事实后 `revision` 加一并更新 `updated_at`，调用 `va
 | `iteration.progress` | 每个已选 ID 一行 `{feature_id,implementation,implementation_evidence,qa_local,qa_local_evidence,qa_host,qa_host_evidence}`，状态沿用 `PENDING/PASS/FAIL/BLOCKED/NEEDS_CONTEXT`，每个 PASS 必须附对应证据数组。`delivery` 时每个已选 ID 均须有行，各列不是 PENDING，附证据或失败/缺条件原因；交付可报告未通过，不把本地通过替代宿主。 |
 
 AI 从 `feature_route_context(state)` 读取实际 skill-root 相对参考路径：页面渲染会比较历史目录与维护源 SHA-256；有更新时主动提示当前版本和仅针对已选功能的补充路由，并保留历史 `feature_routes(catalog,selected)`、范围、参数、计划及批准摘要。当前目录缺失/ID 不兼容时明示缺口，不擅自选替代功能。该函数及页面只提供路由数据，无运行游戏代码、联网或发布行为。需要采用新版参数或选项时，先得到范围变更授权，保留旧项目/批准证据，再进入无计划、无批准和无进度的兼容选型草稿；运行 `render --state <project>/review/reskin-state.json --refresh-feature-catalog` 显式刷新并记录变更。已有计划/批准/进度、暂停或不兼容的草稿不自动替换；现有项目只需读新版专项时保持原批准快照。配置草稿不直接改游戏；项目内正式配置的 schema/生成器/编译和备份按功能/关卡模块验证。恢复已有候选项目先读其实际批准，不把历史计划的数值自动套给新游戏。
+
+### 试玩诊断与自动推荐
+
+一次诊断同时覆盖玩法、回访、成长、竞争和可选激励。用户已指定活动就按[统一选型](../../hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型)直接映射。混合项目在同一工作台汇总美术与功能计划，两种批准摘要和验收证据各自保留。仅功能时收起全局美术步骤。
+
+仅功能或混合范围需要优化时，由执行 AI 实走当前构建，按[玩法诊断表](../../hosted-minigame-harvest/references/aha-feature-planning.md#游戏时长与激励视频的自动化玩法优化)把现象写入独立的 `playtest.json`。从当前 `reskin-state.json` 读取 `project_id` 和整数 `revision`，另在现象里标注实际游戏构建、环境与证据。工作台修订号不能替代游戏版本。
+
+```json
+{
+  "project_id": "替换为当前项目ID",
+  "revision": 1,
+  "signals": {"lost_after_result": "本地构建 A，新档首次交付后指示消失，画面没有下一步提示"},
+  "facts": {"next": {"verified": true, "evidence": "实走交付后可免费接取下一单并完成第一次采集"}}
+}
+```
+
+```text
+python <module>/scripts/render_workbench.py diagnose --state <project>/review/reskin-state.json --observations <project>/playtest.json
+```
+
+- 现象填 `signals`，已证实的前提填 `facts`。只认 `verified` 为布尔真且提供非空 `evidence` 的项，单填文字或否定状态视为未核实。未知、否定、推断的项直接省略，空记录用 `{}`。检查[目录](../../hosted-minigame-harvest/references/aha-feature-catalog.json)末尾的 `playtest_rules` 和 `playtest_facts`，以该处为准。脚本校验字段和规则，证据真实性由执行 AI 核对。
+- 可选 `existing` 是当前游戏已有功能 ID 到实测入口与用途的映射。例如 `"existing": {"daily-gift": "主界面日历每天可领一次体力"}`。与已选 ID 一并核对，等价或相近活动会提示先比较现有用途。确认目标独立后可明确选入同一计划。不可把手工选项当作实现证据。
+- 结果 `review` 逐项列出本轮现象、缺失条件、疑似重复功能和复测动作。活动代码见[按玩法缺口选择活动](../../hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md#2-按玩法缺口选择活动)。没有现象时沿用已选项的参考路径，零推荐也可成立。
+- 按目录顺序处理一个最早的问题，余下列入 `deferred`。前提不足时先补 `missing`，不跳过前置问题推荐广告。纯美术、暂停、项目或修订号不符停止。结果中的 `routes` 对应本轮需读的模块，按 `check` 复测，未选中前不自动开发。
+- 先只读看结果。需要展示给用户时，在尚无计划、批准或进度的选型阶段给同一命令加 `--save`。更新 HTML 自动建议与 `iteration.playtest_review` 诊断摘要，保留人工建议与已选项。摘要不参与批准。实际选型变化后清除过时诊断，单纯改变勾选顺序不改变原批准。无推荐时清除上轮自动项，变更后修订号递增。复测前重新读状态和游戏构建。旧目录缺对应功能时保留原快照，先核对历史选型。
 
 ## 4. 测试与适用边界
 

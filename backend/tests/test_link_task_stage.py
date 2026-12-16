@@ -35,6 +35,6 @@ class LinkTaskStageTests(unittest.TestCase):
         self.assertTrue(game_sources.requests_link_pipeline("给游戏换皮和加关卡"))
         with tempfile.TemporaryDirectory() as directory:
             result = game_sources.infer_brief_source(Path(directory),
-                "加两关 https://www.crazygames.com/game/2048 https://poki.com/zh/g/monster-duo")
+                "加两关 https://www.crazygames.com/game/2048 https://poki.com/zh/g/puzzle-demo")
             self.assertIsNone(result[0])
             self.assertIsNotNone(result[1])

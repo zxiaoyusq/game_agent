@@ -1,0 +1,38 @@
+{
+  "title": "Gold Coast Voyagers: Idle RPG",
+  "mode": "hybrid",
+  "entry": "index.html",
+  "procedural": {"mode":"procedural","implementation":["coast-art.js","gl.js","ui.js","coast-art.css","assets/goldcoast-weave.svg"]},
+  "assets": [
+    {"path":"index.html","sha256":"3c9d04f1ab5f5ae2717df7dcae01013238a6b6c9c688ddd3d27de78fbae9ffbe","usage":"加载画、标题、换皮接入","source":"原 v52 HTML 原位编辑"},
+    {"path":"langs.js","sha256":"c18d33d16b0b1136882a013ba07834fe0abfa45102dc6d8cad3bb3729d03f009","usage":"各语言邀请中品牌名","source":"原 v52 本地化原位编辑"},
+    {"path":"ui.js","sha256":"d4d634efe45f39e4690bfca7dab9cdfada806b6d24e305dfa25e239a189ad898","usage":"分享全名、普通宝箱材质接入","source":"原 v52 DOM 接口原位编辑"},
+    {"path":"gl.js","sha256":"870c865fd5eae5b6cbc2498e4bdc39d205b42978e192cd776024c978a4a5b229","usage":"基础船体、帆、旗 GPU 上传前材质接入","source":"原 v52 WebGL2 接口原位编辑"},
+    {"path":"coast-art.js","sha256":"0f175975024e197aed98993433210b14a1bebd4c73cc5ce554be8fa901c40eb3","usage":"用原精灵透明度和明暗派生船件与双态普通箱材质","source":"原创程序化像素映射与几何织纹"},
+    {"path":"coast-art.css","sha256":"6d97f96b41977f9acf0710701aed7a25366ed705d22d2a3c7fe6c9649f23c41f","usage":"面板、任务卡、底栏与通用弹窗表面","source":"原创 CSS"},
+    {"path":"assets/goldcoast-weave.svg","sha256":"8f863cd4962248611fbbb69a6d3003229ebc63a7f5dfd4372d12b608ae4cd62d","usage":"面板和通用弹窗的几何织纹","source":"手写 SVG"},
+    {"path":"assets/bg_shallows.webp","sha256":"e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433","usage":"Sunny Shallows 战斗背景，2048×1502，原位替换","source":"HiModels / gpt-image-2；goldcoast-shallows-master.png 裁切重采样"},
+    {"path":"assets/avatar.webp","sha256":"e0e9b36bd84fd6cf4a26007a97503eb14f1a1e5a6c01828ba4b570102164f553","usage":"默认 HUD 船长头像，256×256，原位替换","source":"HiModels / gpt-image-2；竖版主视觉裁切"},
+    {"path":"public/assets/goldcoast-loading.webp","sha256":"bd8062e1828f8ea3c629da1543855778fc72523fe23a22c69fcf9c7a9a973329","usage":"竖版启动图 1116×2000","source":"HiModels / gpt-image-2；goldcoast-boot-portrait.png 裁切重采样"},
+    {"path":"public/assets/goldcoast-loading-wide.webp","sha256":"f33ea4c1a55796b2133b5f3055b1c6cf945f2243b8434c57045fd24cf7b52625","usage":"横版启动图 1600×900","source":"HiModels / gpt-image-2；goldcoast-boot-wide.png 裁切重采样"},
+    {"path":"assets/ship_sail_0.webp","sha256":"f12ef05e2aa630083c6f9371c696629bc2971e4f44bed64fe18fa0838b9fd107","usage":"236×600，运行时重绘的帆母版，磁盘原件未改","source":"原 v52 贴图"},
+    {"path":"assets/ship_hull_0.webp","sha256":"447fb1fa62151e26281a4ada5ed468d9d911a979852fc69b4e3a614270dfe942","usage":"700×349，运行时重绘及甲板定位的船体母版，磁盘原件未改","source":"原 v52 贴图"},
+    {"path":"assets/ship_flag_0.webp","sha256":"73893dcd9ea4a67fad438a570ef850d2eda3b72cd9c3a757aab0a811aaa62b57","usage":"214×260，运行时重绘的旗母版，磁盘原件未改","source":"原 v52 贴图"},
+    {"path":"assets/chest_closed.webp","sha256":"eb735c24f71942fa9689205b6d3670f27f64fe2f47a058961a3b8bcd5c39ac65","usage":"512×486，普通宝箱闭态运行时派生母版","source":"原 v52 贴图"},
+    {"path":"assets/chest_open.webp","sha256":"e1ab19c725a3deb9820da60a277c0a9c8ff9f8c093155cd7a3eba61e7fc57718","usage":"494×512，普通宝箱开态运行时派生母版","source":"原 v52 贴图"}
+  ],
+  "source_art": [
+    {"path":"public/assets/goldcoast-boot-portrait.png","sha256":"86a14c7b4cec76dc4025fd89e98407b2c3c8d33de4836daf23ef9d9cbe412a73","usage":"竖启动图、HUD 头像母版；不直接加载","source":"HiModels / gpt-image-2"},
+    {"path":"public/assets/goldcoast-boot-wide.png","sha256":"ea9d455d1516acd2d404834082c63067433eace8f75c8709a03593b545b607cf","usage":"横启动图母版；不直接加载","source":"HiModels / gpt-image-2，参考竖版主视觉"},
+    {"path":"public/assets/goldcoast-shallows-master.png","sha256":"a92b8bb4a76c95fac6efa09731b18d7bd05d1de39942540e52cafa67ad2e1093","usage":"Sunny Shallows 生成母版；不直接加载","source":"HiModels / gpt-image-2"},
+    {"path":"public/assets/goldcoast-shallows-final.webp","sha256":"e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433","usage":"替换候选，与实际运行背景字节一致；不直接加载","source":"生成母版裁切 [202,200,1118,820]"},
+    {"path":"public/assets/goldcoast-avatar.webp","sha256":"e0e9b36bd84fd6cf4a26007a97503eb14f1a1e5a6c01828ba4b570102164f553","usage":"替换候选，与实际运行头像字节一致；不直接加载","source":"生成竖主视觉裁切"},
+    {"path":"public/assets/goldcoast-shallows.webp","sha256":"e034c04a07ef31a6ae461fd1aba273fe07e7d2fb8da241fbc6ddc1a139be0eac","usage":"淘汰背景裁切稿；不直接加载","source":"生成海岸母版的首次裁切"},
+    {"path":"public/assets/goldcoast-chest-closed.png","sha256":"3ee583f547c4f67a6509b5a270f05c2d7ddba00718f2e6df31777bf37b78f79b","usage":"未采用的闭箱设计稿","source":"HiModels / gpt-image-2"},
+    {"path":"public/assets/goldcoast-chest-open.png","sha256":"19623c66cb53a3e48382c50efa465f4e78be628e19777ed18dcbb05d810fe481","usage":"未采用的开箱设计稿","source":"HiModels / gpt-image-2"},
+    {"path":"public/assets/goldcoast-sail-draft.png","sha256":"20b1a6db652407f13105118e848d45ea75d716d741d96ec90be220ac06039ff9","usage":"未采用的帆设计稿","source":"HiModels / gpt-image-2"},
+    {"path":"public/assets/goldcoast-chest-shut.webp","sha256":"41a63b607d5e59315fba6998dfc7b710a9595e4504b653e8a95b3d3d83d59c3b","usage":"透明边缘不合契约的闭箱中间稿，未接入","source":"生成闭箱稿重采样"},
+    {"path":"public/assets/goldcoast-chest-raised.webp","sha256":"36f4fbf7a62ca1e21894d7e17e87786d71fabfb1acaa45c126c77256912590a6","usage":"透明边缘不合契约的开箱中间稿，未接入","source":"生成开箱稿重采样"},
+    {"path":"public/assets/goldcoast-sail.webp","sha256":"6af830713a6eeecc31f0421361377edefd3ef072979ae47d1a4a5e17824b58","usage":"透明边缘不合契约的帆中间稿，未接入","source":"生成帆稿重采样"}
+  ]
+}

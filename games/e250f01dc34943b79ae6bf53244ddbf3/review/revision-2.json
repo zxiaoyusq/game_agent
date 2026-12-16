@@ -1,0 +1,3001 @@
+{
+  "schema_version": 1,
+  "project_id": "82f5d93c4fde4fd4bae8b6c6ad929433",
+  "name": "TNT Sandbox · Poki 32331 R1",
+  "revision": 2,
+  "updated_at": "2026-12-14T10:12:22.000222+00:00",
+  "timezone": "Asia/Shanghai",
+  "phase": "intake",
+  "paused": false,
+  "brief": {},
+  "direction": {},
+  "catalog": {
+    "styles": [
+      {
+        "id": "T01",
+        "name": "规则图形与功能型平面",
+        "use": "规则图形、棋盘路径、连接/逻辑类；若玩法对象本身不可改形，优先保留准确轮廓。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S01.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T02",
+        "name": "清晰轮廓的2D图标插画",
+        "use": "物件匹配、图案识别、轻插画休闲；保留现有固定图案视角。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S04.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T03",
+        "name": "规整结构的硬质浅浮雕",
+        "use": "方块、拼装、槽位、规则容器；其他物件只能借鉴浅浮雕组织，不牺牲身份轮廓。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S06.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T04",
+        "name": "润泽休闲图标与受控立体",
+        "use": "消除、泡泡、图标驱动的休闲玩法；体积与视觉占面由当前玩法显示尺度控制。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S08.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T05",
+        "name": "简化实体与轻量玩具3D",
+        "use": "收纳、经营、排序、物件摆放等；也可转成固定视角的静态素材表现。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S10.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T06",
+        "name": "动画化游戏造型与场景",
+        "use": "人物/宠物或重点场景较强的游戏；若只是小尺寸图标，不因模板名称新增角色或提高细节密度。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S13.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T07",
+        "name": "线描叙事与平涂插画",
+        "use": "叙事、线索、情境互动或确实需要线描气质的休闲；非线索玩法降低无功能内部线。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S15.png",
+        "evidence_kind": "archived_store_crop"
+      },
+      {
+        "id": "T08",
+        "name": "概括材质与自然结构",
+        "use": "材质反馈、清洁、修复等；迁入普通消除游戏需谨慎控制小图标识别与纹理预算。",
+        "evidence_image": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\assets\\style-study\\evidence\\S17.png",
+        "evidence_kind": "archived_store_crop"
+      }
+    ],
+    "palettes": [
+      {
+        "id": "SA01",
+        "region": "SA",
+        "name": "暖陶玫彩绘",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#E4255E",
+            "colors": [
+              "#E4255E"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#BB7335",
+            "colors": [
+              "#BB7335",
+              "#C25173"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#EDDFD9",
+            "colors": [
+              "#EDDFD9",
+              "#B0816D"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#D3C2BB",
+            "colors": [
+              "#D3C2BB",
+              "#DDD2CF"
+            ]
+          }
+        ],
+        "note": "暖陶/玫粉/姜黄；本轮主方案",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#E4255E",
+            "hsl": [
+              342,
+              78,
+              52
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#BB7335",
+            "hsl": [
+              28,
+              56,
+              47
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#C25173",
+            "hsl": [
+              342,
+              48,
+              54
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#EDDFD9",
+            "hsl": [
+              18,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#B0816D",
+            "hsl": [
+              18,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#D3C2BB",
+            "hsl": [
+              18,
+              22,
+              78
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#DDD2CF",
+            "hsl": [
+              10,
+              17,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SA02",
+        "region": "SA",
+        "name": "玫瑰织物",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#E5432A",
+            "colors": [
+              "#E5432A"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#AE3773",
+            "colors": [
+              "#AE3773",
+              "#B37142"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#EDD9DE",
+            "colors": [
+              "#EDD9DE",
+              "#B06D7E"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#D3BBC1",
+            "colors": [
+              "#D3BBC1",
+              "#DDCFD5"
+            ]
+          }
+        ],
+        "note": "暖玫瑰底，珊瑚重点与莓色按钮",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#E5432A",
+            "hsl": [
+              8,
+              78,
+              53
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#AE3773",
+            "hsl": [
+              330,
+              52,
+              45
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#B37142",
+            "hsl": [
+              25,
+              46,
+              48
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#EDD9DE",
+            "hsl": [
+              345,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#B06D7E",
+            "hsl": [
+              345,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#D3BBC1",
+            "hsl": [
+              345,
+              22,
+              78
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#DDCFD5",
+            "hsl": [
+              337,
+              17,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SA03",
+        "region": "SA",
+        "name": "藏红花市集",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#DC1E3E",
+            "colors": [
+              "#DC1E3E"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#B17D35",
+            "colors": [
+              "#B17D35",
+              "#B95141"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#EDE6D9",
+            "colors": [
+              "#EDE6D9",
+              "#B0986D"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#D3CABB",
+            "colors": [
+              "#D3CABB",
+              "#DDD6CF"
+            ]
+          }
+        ],
+        "note": "暖沙杏底，藏红花与朱红重点",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#DC1E3E",
+            "hsl": [
+              350,
+              76,
+              49
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#B17D35",
+            "hsl": [
+              35,
+              54,
+              45
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#B95141",
+            "hsl": [
+              8,
+              48,
+              49
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#EDE6D9",
+            "hsl": [
+              38,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#B0986D",
+            "hsl": [
+              38,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#D3CABB",
+            "hsl": [
+              38,
+              22,
+              78
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#DDD6CF",
+            "hsl": [
+              30,
+              17,
+              84
+            ]
+          }
+        ]
+      },
+      {
+        "id": "NG01",
+        "region": "NG",
+        "name": "深绿暖白",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#12BA69",
+            "colors": [
+              "#12BA69"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#257E52",
+            "colors": [
+              "#257E52",
+              "#2B7D6A"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#DBEBE3",
+            "colors": [
+              "#DBEBE3",
+              "#4F9270"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#293D33",
+            "colors": [
+              "#293D33",
+              "#354B43"
+            ]
+          }
+        ],
+        "note": "深绿/暖白关联；本轮主方案",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#12BA69",
+            "hsl": [
+              151,
+              82,
+              40
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#257E52",
+            "hsl": [
+              150,
+              55,
+              32
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#2B7D6A",
+            "hsl": [
+              166,
+              49,
+              33
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#DBEBE3",
+            "hsl": [
+              150,
+              30,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#4F9270",
+            "hsl": [
+              150,
+              30,
+              44
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#293D33",
+            "hsl": [
+              150,
+              19,
+              20
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#354B43",
+            "hsl": [
+              160,
+              17,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "id": "NG02",
+        "region": "NG",
+        "name": "森林与黄铜",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#DCA218",
+            "colors": [
+              "#DCA218"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#267D53",
+            "colors": [
+              "#267D53",
+              "#6E8230"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#DBEBE2",
+            "colors": [
+              "#DBEBE2",
+              "#4F926B"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#293D31",
+            "colors": [
+              "#293D31",
+              "#354B42"
+            ]
+          }
+        ],
+        "note": "深森林绿底，黄铜重点与绿按钮",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#DCA218",
+            "hsl": [
+              42,
+              80,
+              48
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#267D53",
+            "hsl": [
+              151,
+              53,
+              32
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#6E8230",
+            "hsl": [
+              75,
+              46,
+              35
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#DBEBE2",
+            "hsl": [
+              145,
+              30,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#4F926B",
+            "hsl": [
+              145,
+              30,
+              44
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#293D31",
+            "hsl": [
+              145,
+              19,
+              20
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#354B42",
+            "hsl": [
+              155,
+              17,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "id": "NG03",
+        "region": "NG",
+        "name": "青柠夜绿",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#96CE1C",
+            "colors": [
+              "#96CE1C"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#277748",
+            "colors": [
+              "#277748",
+              "#2A6F63"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#DBEBE5",
+            "colors": [
+              "#DBEBE5",
+              "#4F9277"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#293D35",
+            "colors": [
+              "#293D35",
+              "#354B46"
+            ]
+          }
+        ],
+        "note": "夜绿底，少量青柠重点",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#96CE1C",
+            "hsl": [
+              79,
+              76,
+              46
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#277748",
+            "hsl": [
+              145,
+              51,
+              31
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#2A6F63",
+            "hsl": [
+              170,
+              45,
+              30
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#DBEBE5",
+            "hsl": [
+              156,
+              30,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#4F9277",
+            "hsl": [
+              156,
+              30,
+              44
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#293D35",
+            "hsl": [
+              156,
+              19,
+              20
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#354B46",
+            "hsl": [
+              166,
+              17,
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "id": "PH01",
+        "region": "SEA_PH",
+        "name": "海蓝珊瑚",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#E85E30",
+            "colors": [
+              "#E85E30"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#318EAF",
+            "colors": [
+              "#318EAF",
+              "#4770C2"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#D9E7ED",
+            "colors": [
+              "#D9E7ED",
+              "#6D9BB0"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#C7D5DB",
+            "colors": [
+              "#C7D5DB",
+              "#D8E1E3"
+            ]
+          }
+        ],
+        "note": "海蓝/沙白/珊瑚；本轮主方案",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#E85E30",
+            "hsl": [
+              15,
+              80,
+              55
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#318EAF",
+            "hsl": [
+              196,
+              56,
+              44
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#4770C2",
+            "hsl": [
+              220,
+              50,
+              52
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#D9E7ED",
+            "hsl": [
+              199,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#6D9BB0",
+            "hsl": [
+              199,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#C7D5DB",
+            "hsl": [
+              199,
+              22,
+              82
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#D8E1E3",
+            "hsl": [
+              191,
+              17,
+              87
+            ]
+          }
+        ]
+      },
+      {
+        "id": "PH02",
+        "region": "SEA_PH",
+        "name": "海风与番石榴",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#E43A78",
+            "colors": [
+              "#E43A78"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#3A82B6",
+            "colors": [
+              "#3A82B6",
+              "#3B98A0"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#D9E2ED",
+            "colors": [
+              "#D9E2ED",
+              "#6D8DB0"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#C7D0DB",
+            "colors": [
+              "#C7D0DB",
+              "#D8DFE3"
+            ]
+          }
+        ],
+        "note": "雾蓝底，番石榴粉重点与海蓝按钮",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#E43A78",
+            "hsl": [
+              338,
+              76,
+              56
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#3A82B6",
+            "hsl": [
+              205,
+              52,
+              47
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#3B98A0",
+            "hsl": [
+              185,
+              46,
+              43
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#D9E2ED",
+            "hsl": [
+              212,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#6D8DB0",
+            "hsl": [
+              212,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#C7D0DB",
+            "hsl": [
+              212,
+              22,
+              82
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#D8DFE3",
+            "hsl": [
+              204,
+              17,
+              87
+            ]
+          }
+        ]
+      },
+      {
+        "id": "PH03",
+        "region": "SEA_PH",
+        "name": "浅海与日光",
+        "levels": [
+          {
+            "level": 1,
+            "hex": "#E19819",
+            "colors": [
+              "#E19819"
+            ]
+          },
+          {
+            "level": 2,
+            "hex": "#2F8B9D",
+            "colors": [
+              "#2F8B9D",
+              "#426FBD"
+            ]
+          },
+          {
+            "level": 3,
+            "hex": "#D9EAED",
+            "colors": [
+              "#D9EAED",
+              "#6DA9B0"
+            ]
+          },
+          {
+            "level": 4,
+            "hex": "#C7D9DB",
+            "colors": [
+              "#C7D9DB",
+              "#D8E3E3"
+            ]
+          }
+        ],
+        "note": "冷浅海底，日光黄重点与青蓝按钮",
+        "foreground": "#F9F5E9",
+        "neutral_board": "#F6F0E3",
+        "text_dark": "#26332E",
+        "control_family": {
+          "base": "L2_support",
+          "icon_primary": "neutral_light",
+          "icon_accent": "L2_primary",
+          "container": "L3_panel",
+          "frame": "L3_frame",
+          "scope": "UI controls, not board objects; tier1 only actual monetization"
+        },
+        "seed_colors": [
+          {
+            "id": "L1_commercial",
+            "level": 1,
+            "role": "商业化强调",
+            "hex": "#E19819",
+            "hsl": [
+              38,
+              80,
+              49
+            ]
+          },
+          {
+            "id": "L2_primary",
+            "level": 2,
+            "role": "主交互主色",
+            "hex": "#2F8B9D",
+            "hsl": [
+              190,
+              54,
+              40
+            ]
+          },
+          {
+            "id": "L2_support",
+            "level": 2,
+            "role": "主交互辅色",
+            "hex": "#426FBD",
+            "hsl": [
+              218,
+              48,
+              50
+            ]
+          },
+          {
+            "id": "L3_panel",
+            "level": 3,
+            "role": "UI底板",
+            "hex": "#D9EAED",
+            "hsl": [
+              187,
+              35,
+              89
+            ]
+          },
+          {
+            "id": "L3_frame",
+            "level": 3,
+            "role": "UI框架/色层",
+            "hex": "#6DA9B0",
+            "hsl": [
+              187,
+              30,
+              56
+            ]
+          },
+          {
+            "id": "L4_background",
+            "level": 4,
+            "role": "背景基调",
+            "hex": "#C7D9DB",
+            "hsl": [
+              187,
+              22,
+              82
+            ]
+          },
+          {
+            "id": "L4_related",
+            "level": 4,
+            "role": "背景近似色",
+            "hex": "#D8E3E3",
+            "hsl": [
+              179,
+              17,
+              87
+            ]
+          }
+        ]
+      }
+    ],
+    "warnings": [],
+    "sources": {
+      "root": "D:\\skills\\azure-image2-generation",
+      "styles_sha256": "df75eebdbfc60c6cbf4d9e4841753466995df83766af019ed699b1d52a65d830",
+      "styles": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\references\\style-masters.md",
+      "palettes_sha256": "1946b39aa3e9441ca409a5cc763723e375d838f4a082696201521329efd499a9",
+      "palettes": "D:\\skills\\azure-image2-generation\\modules\\casual-game-art-style\\references\\regional-palettes.json",
+      "version": "2.3.0"
+    }
+  },
+  "recommendations": [],
+  "feature_catalog": {
+    "version": "1.4.0",
+    "scope": "GENERALIZED_PATTERN",
+    "goals": {
+      "retention": "留存与回访",
+      "engagement": "游玩时长与活跃",
+      "connectivity": "有价值的联网权益",
+      "monetization": "广告与长期经济",
+      "onboarding": "新手与核心体验",
+      "performance": "加载与低端机",
+      "localization": "本地化",
+      "maintenance": "可维护与交付"
+    },
+    "game_types": {
+      "tile-match": "三消 / 连连看",
+      "runner": "跑酷",
+      "board": "棋类 / 台球",
+      "puzzle": "益智解谜",
+      "simulation": "模拟经营 / 驾驶 / 农场",
+      "idle": "放置 / 养成",
+      "other": "其他休闲玩法"
+    },
+    "routes": {
+      "ops": "modules/hosted-minigame-harvest/references/aha-feature-planning.md",
+      "activity": "modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md",
+      "leaderboard": "modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md",
+      "runtime": "modules/hosted-minigame-harvest/references/aha-feature-integration.md",
+      "ui": "modules/ui-feature-pipeline/references/h5-ui-feature.md",
+      "levels": "modules/hosted-minigame-harvest/references/iteration-editor-and-delegation.md",
+      "ads": "modules/sdk-replacement/references/aha-commercialization-policy.md",
+      "ad-lifecycle": "modules/sdk-replacement/references/ad-fallback-and-reward-lifecycle.md",
+      "market": "modules/hosted-minigame-harvest/references/reboot-market-analysis.md",
+      "locale": "modules/hosted-minigame-harvest/references/aha-platform-language.md",
+      "perf": "modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md",
+      "lifecycle": "modules/hosted-minigame-harvest/references/hosted-game-lifecycle.md",
+      "art": "modules/h5-canvas-reskin/SKILL.md"
+    },
+    "features": [
+      {
+        "id": "daily-gift",
+        "name": "每日礼物",
+        "group": "回访与运营",
+        "goals": [
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低",
+        "dependency": "本地奖励与存档",
+        "summary": "按周期领取本地虚拟奖励，随机奖池、数量和首领保底可配置。",
+        "parameters": {
+          "unlock": "开放条件",
+          "reward_pool": "奖励池与权重",
+          "quantity": "数量范围与首次保底",
+          "period": "周期及未领规则"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "streak-checkin",
+        "name": "连续签到",
+        "group": "回访与运营",
+        "goals": [
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "周期与存档；真实时间按可用来源验证",
+        "summary": "通过连续回访逐步获得奖励，明确断签、回归及周期边界。",
+        "parameters": {
+          "schedule": "奖励日历",
+          "reset": "断签与周期规则",
+          "reward_pool": "奖励配置"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "return-gift",
+        "name": "回归玩家奖励",
+        "group": "回访与运营",
+        "goals": [
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "可证明的回访状态",
+        "summary": "长期未游玩后提供回归福利，不惩罚正常玩家。",
+        "parameters": {
+          "absence": "未游玩门槛",
+          "reward_pool": "奖励配置",
+          "cooldown": "再次触发限制"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "online-gift",
+        "name": "联网礼物",
+        "group": "回访与运营",
+        "goals": [
+          "connectivity",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "明确可信联网信号；无实际服务时只做本地虚拟权益",
+        "summary": "断网展示提示，恢复可用状态后更新资格；不限制离线主玩法。",
+        "parameters": {
+          "unlock": "开放条件",
+          "eligibility": "联网资格及未知态",
+          "reward_pool": "奖励池",
+          "period": "领取周期"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui",
+          "ads"
+        ]
+      },
+      {
+        "id": "online-time",
+        "name": "联网间隔与时长补给",
+        "group": "回访与运营",
+        "goals": [
+          "connectivity",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "可信资格与有效前台时间",
+        "summary": "每日首次、间隔及累计有效时长奖励；仅按真实可用信号判断，不宣称虚假联网数据。",
+        "parameters": {
+          "intervals": "分段时间",
+          "eligibility": "资格与暂停条件",
+          "reward_pool": "奖励池",
+          "daily_limit": "每日上限"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui",
+          "ads"
+        ]
+      },
+      {
+        "id": "daily-challenge",
+        "name": "每日挑战",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement"
+        ],
+        "game_types": [
+          "tile-match",
+          "runner",
+          "board",
+          "puzzle"
+        ],
+        "effort": "中",
+        "dependency": "核心对局可传入独立挑战配置",
+        "summary": "复用原生玩法、道具及结算，轮换已有合法关卡或目标，隔离主线，可按批准需求提供结算直达。",
+        "parameters": {
+          "unlock": "开放条件",
+          "challenge_pool": "关卡或目标池及轮换",
+          "difficulty": "难度与尝试规则",
+          "reward_pool": "奖励及过期规则",
+          "network_required": "是否真正需要联网及依据",
+          "result_entry": "结算后的活动进度、再试或领奖入口"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "weekly-race",
+        "name": "周赛与地区挑战榜",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement",
+          "connectivity"
+        ],
+        "game_types": [
+          "tile-match",
+          "runner",
+          "board",
+          "puzzle"
+        ],
+        "effort": "中到高",
+        "dependency": "本地虚拟对手或已核实的真实榜单，明确区分",
+        "summary": "按真实结算更新成绩与排名；约定地区选择、本人双位置、前三奖励与跨期。",
+        "parameters": {
+          "unlock": "开放条件",
+          "score": "积分和排名公式",
+          "opponents": "明确标识的虚拟对手或真实服务",
+          "week": "周周期与结算规则",
+          "reward_pool": "阶段与结算奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "leaderboard",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "theme-collection",
+        "name": "主题图鉴与收集",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement",
+          "localization"
+        ],
+        "game_types": [
+          "tile-match",
+          "puzzle",
+          "runner"
+        ],
+        "effort": "中",
+        "dependency": "已有主题资源与解锁记录",
+        "summary": "闯关逐步点亮主题，图鉴展示进度并按明确规则奖励。",
+        "parameters": {
+          "theme_pool": "主题及合法资源池",
+          "unlock": "解锁与进度",
+          "reward_pool": "收集奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui",
+          "art"
+        ]
+      },
+      {
+        "id": "session-reward",
+        "name": "游玩时长奖励",
+        "group": "回访与运营",
+        "goals": [
+          "engagement",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "有效可操作时间而非广告、等待、空闲或后台时间",
+        "summary": "自然游玩达标后保留免费领取与非阻断提示；有效分钟、达标、领取与继续游玩分开衡量。",
+        "parameters": {
+          "milestones": "时长阶梯",
+          "eligible_time": "计时边界",
+          "reward_pool": "奖励与上限",
+          "notice": "非阻断提醒与结算入口（如适用）"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "level-chest",
+        "name": "关卡宝箱",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement"
+        ],
+        "game_types": [
+          "tile-match",
+          "board",
+          "puzzle"
+        ],
+        "effort": "低到中",
+        "dependency": "真实通关事件",
+        "summary": "按关卡节点发放阶段性奖励，重玩和回档不重复领取。",
+        "parameters": {
+          "milestones": "关卡节点",
+          "reward_pool": "奖励",
+          "repeat": "重玩与领取策略"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "seasonal-event",
+        "name": "节日与限时活动",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "localization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中到高",
+        "dependency": "市场文化审核与配置来源",
+        "summary": "按目标市场确定主题、内容、开放期限、离线策略和结束行为。",
+        "parameters": {
+          "calendar": "活动周期及时间来源",
+          "market": "适用市场与文化约束",
+          "content": "关卡/主题池",
+          "reward_pool": "活动奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "market",
+          "ui",
+          "art"
+        ]
+      },
+      {
+        "id": "onboarding-missions",
+        "name": "新手任务链",
+        "group": "回访与运营",
+        "goals": [
+          "onboarding",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "原生新手引导与功能开放事件",
+        "summary": "逐步引导真实使用道具、挑战和活动，不强制阻断主线。",
+        "parameters": {
+          "steps": "任务步骤与真实完成事件",
+          "unlock": "开放顺序",
+          "rewards": "奖励及跳过策略"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "random-missions",
+        "name": "每日随机任务",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "真实业务事件与可完成任务池",
+        "summary": "从批准任务池轮换目标，排除尚未解锁或不可达任务。",
+        "parameters": {
+          "mission_pool": "任务池、权重及可达性",
+          "refresh": "周期与种子",
+          "reward_pool": "奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "history-challenge",
+        "name": "历史挑战补玩",
+        "group": "回访与运营",
+        "goals": [
+          "engagement",
+          "retention",
+          "monetization"
+        ],
+        "game_types": [
+          "tile-match",
+          "board",
+          "puzzle"
+        ],
+        "effort": "中",
+        "dependency": "保存的挑战配置；付费/广告权益必须真实核验",
+        "summary": "为错过的挑战提供合法回访入口，独立区分首次奖励和补玩。",
+        "parameters": {
+          "history": "可补玩范围",
+          "access": "开放或可选激励条件",
+          "reward_pool": "首次与补玩奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "levels",
+          "ui",
+          "ad-lifecycle"
+        ]
+      },
+      {
+        "id": "win-streak",
+        "name": "连胜奖励",
+        "group": "回访与运营",
+        "goals": [
+          "engagement",
+          "retention"
+        ],
+        "game_types": [
+          "tile-match",
+          "runner",
+          "board",
+          "puzzle"
+        ],
+        "effort": "低到中",
+        "dependency": "真实胜败结算",
+        "summary": "连续达成目标时增加奖励，定义复活、重试和异常退出影响。",
+        "parameters": {
+          "thresholds": "连胜阶梯",
+          "reset": "重置条件",
+          "reward_pool": "奖励与上限"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "character-equipment",
+        "name": "角色、滑板及装备收集",
+        "group": "回访与运营",
+        "goals": [
+          "engagement",
+          "retention",
+          "localization"
+        ],
+        "game_types": [
+          "runner",
+          "board",
+          "other"
+        ],
+        "effort": "中到高",
+        "dependency": "原生装备、资产与持久化接口",
+        "summary": "复用角色或装备槽，图标、模型贴图和装备状态保持一致。",
+        "parameters": {
+          "items": "装备池与资产来源",
+          "unlock": "解锁条件",
+          "economy": "本地经济预算"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui",
+          "art",
+          "perf"
+        ]
+      },
+      {
+        "id": "dynamic-avatar",
+        "name": "动态头像与角色一致性",
+        "group": "回访与运营",
+        "goals": [
+          "localization",
+          "engagement"
+        ],
+        "game_types": [
+          "runner",
+          "board",
+          "other"
+        ],
+        "effort": "低到中",
+        "dependency": "真实当前装备角色与对应授权头像",
+        "summary": "选装切换后更新本人头像；只修正确需变化的差异。",
+        "parameters": {
+          "mapping": "角色到头像映射",
+          "refresh": "装备变化与回退"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui",
+          "art"
+        ]
+      },
+      {
+        "id": "achievements",
+        "name": "里程碑与成就",
+        "group": "回访与运营",
+        "goals": [
+          "retention",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "真实统计事件、原生奖励反馈",
+        "summary": "累计通关、次数或分数达标时领奖；复用原生展示并独立账本。",
+        "parameters": {
+          "thresholds": "成就条件与阶梯",
+          "counter": "真实计数来源",
+          "reward_pool": "领取奖励"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "feature-unlock",
+        "name": "功能逐步解锁与预告",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "主线进度和真实首次完成事件",
+        "summary": "入口锁定、开放提示、预告、红点及可领取动效保持各自真实状态；按需提供局内提示和结算直达。",
+        "parameters": {
+          "unlock": "等级/引导开放表",
+          "preview": "预告与入口状态",
+          "first_use": "首用规则",
+          "awareness": "非阻断达标提醒、消失规则及结算直达"
+        },
+        "routes": [
+          "ops",
+          "runtime",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "guided-onboarding",
+        "name": "图形化非阻断新手引导",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "原生输入、真实目标及引导状态",
+        "summary": "只在玩家可操作且停滞时演示当前合法动作。触摸即让路，实际完成目标才推进。",
+        "parameters": {
+          "steps": "引导步骤与目标",
+          "skip": "跳过及误操作",
+          "layout": "目标坐标与点击区",
+          "interrupt": "计时起点、按住/遮挡/回合切换时的撤销和恢复"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "idle-assist",
+        "name": "新手闲置保底与首次道具体验",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "原生提示、首次使用与计时事件",
+        "summary": "在基础动作成功后提供一次可跳过的免费体验。确认能力真正生效后才计时或核销。",
+        "parameters": {
+          "scope": "适用新手阶段",
+          "trigger": "闲置或首用触发",
+          "effect": "辅助效果；是否消耗库存",
+          "safe_spawn": "适用时的安全位置、延后、拾取与对象生命周期",
+          "expiry": "试用起止、同类冲突、未用顺延、期满恢复和免费成长"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "first-touch-timer",
+        "name": "首次有效操作后计时",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding"
+        ],
+        "game_types": [
+          "tile-match",
+          "board",
+          "puzzle"
+        ],
+        "effort": "低到中",
+        "dependency": "原生有效输入和暂停 owner",
+        "summary": "明确实际计时起点，弹窗、暂停及恢复不误计时。",
+        "parameters": {
+          "start": "有效操作定义",
+          "pause": "暂停与恢复规则"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "runtime"
+        ]
+      },
+      {
+        "id": "level-progression",
+        "name": "难度、关卡与机制循环",
+        "group": "玩法与体验",
+        "goals": [
+          "engagement",
+          "retention",
+          "onboarding"
+        ],
+        "game_types": [
+          "tile-match",
+          "board",
+          "puzzle",
+          "runner"
+        ],
+        "effort": "中到高",
+        "dependency": "真实关卡配置、可解性及运行时机制",
+        "summary": "配置主题池、尺寸、时间、元素和机制节奏，开放式玩法核实分段难度及实际道具可达性。",
+        "parameters": {
+          "source": "原生配置来源",
+          "difficulty": "难度节奏",
+          "fallback": "循环与新增边界",
+          "mechanics": "机制、道具及池容量",
+          "early_pacing": "前期普通道具资格、时间/距离及原稀有奖励保护（如适用）"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "runtime"
+        ]
+      },
+      {
+        "id": "stars-evaluation",
+        "name": "星级、进度条与通关反馈",
+        "group": "玩法与体验",
+        "goals": [
+          "engagement",
+          "retention"
+        ],
+        "game_types": [
+          "tile-match",
+          "board",
+          "puzzle"
+        ],
+        "effort": "中",
+        "dependency": "明确原生计分 owner 与历史星级规则",
+        "summary": "分离单关进度、星级及累计奖励，复用合适结算动效。",
+        "parameters": {
+          "score": "计分单位和阈值",
+          "progress": "单关进度与历史最高",
+          "reward_pool": "星级奖励"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "state-feedback",
+        "name": "操作反馈、死局恢复与道具表现",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "真实玩法状态与原生动画/输入",
+        "summary": "区分无操作、连续无效、目标受阻和系统无解。提示真实可达目标，系统死局走免费恢复。",
+        "parameters": {
+          "feedback": "触发事件和表现",
+          "recovery": "死局或错误恢复",
+          "timing": "提示与暂停时长",
+          "validity": "可解性、目标可达性、预览与真正生效的区分"
+        },
+        "routes": [
+          "ops",
+          "levels",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "next-action",
+        "name": "结算续玩与下一目标",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "engagement",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "真实结算或阶段成果、可达入口与存档",
+        "summary": "胜后预告可达目标，败后提供免费重试。持续经营按货物、余额和已完成步骤只提示当前下一项。",
+        "parameters": {
+          "source": "结算或阶段达成事件",
+          "choice": "当前可行目标、优先级与免费路径",
+          "resume": "旧档、中途离开、重进后首次有效动作"
+        },
+        "routes": [
+          "ops",
+          "runtime",
+          "levels",
+          "ui"
+        ]
+      },
+      {
+        "id": "dynamic-visuals",
+        "name": "关卡背景与轻量动效变化",
+        "group": "玩法与体验",
+        "goals": [
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "现有素材/装饰层和可测性能预算",
+        "summary": "通过复用贴图、渐进循环及有限粒子表现差异，保持玩法识别。",
+        "parameters": {
+          "schedule": "变化配置及循环",
+          "motion": "方向、曲线、幅度",
+          "budget": "资源、帧耗时与释放"
+        },
+        "routes": [
+          "ops",
+          "ui",
+          "art",
+          "perf"
+        ]
+      },
+      {
+        "id": "settings-help",
+        "name": "设置、帮助与可访问性",
+        "group": "玩法与体验",
+        "goals": [
+          "onboarding",
+          "localization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "原生音效、震动、语言及返回接口",
+        "summary": "统一设置入口、音效/震动、玩法帮助与平台语言同步，返回与暂停状态正确。",
+        "parameters": {
+          "controls": "设置功能与持久化",
+          "help": "图形化玩法帮助",
+          "locales": "语言与安全区",
+          "locale_sync": "宿主优先级、独立手选及安全切换时机（如适用）"
+        },
+        "routes": [
+          "ops",
+          "runtime",
+          "ui",
+          "locale"
+        ]
+      },
+      {
+        "id": "rewarded-supply",
+        "name": "激励广告道具补给",
+        "group": "商业化",
+        "goals": [
+          "monetization",
+          "engagement"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "真实广告供应商回调与本地领取账本",
+        "summary": "同一权益跨入口读同一库存。有余量先用，耗尽且有用途才提供自愿补给。",
+        "parameters": {
+          "placement": "触发点及资格",
+          "reward_pool": "奖励数量及上限",
+          "failure": "失败与取消反馈",
+          "capacity_policy": "请求前容量、并发预留与可信奖励交付",
+          "spend": "库存共享范围、实际生效扣次、局内状态与跨局余量"
+        },
+        "routes": [
+          "ops",
+          "ads",
+          "ad-lifecycle",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "rewarded-trial",
+        "name": "限局能力或装备试用",
+        "group": "商业化",
+        "goals": [
+          "monetization",
+          "engagement"
+        ],
+        "game_types": [
+          "tile-match",
+          "runner",
+          "puzzle",
+          "simulation",
+          "idle",
+          "other"
+        ],
+        "effort": "中",
+        "dependency": "真实可撤销的试玩状态、明确范围和广告完成回调",
+        "summary": "确认玩家已理解能力且当前能够受益，再提供限局或下局的自愿试用。",
+        "parameters": {
+          "placement": "安全节点与资格",
+          "trial_scope": "适用模式/时效/次数及结束回收",
+          "free_path": "原玩法与拒绝/失败路径",
+          "limits": "共享全屏窗口与试用间隔",
+          "pending": "待用机会、实际触发、冲突顺延与退出恢复"
+        },
+        "routes": [
+          "ops",
+          "ads",
+          "ad-lifecycle",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "timed-bonus",
+        "name": "到时免费与可选提前领取",
+        "group": "回访与运营",
+        "goals": [
+          "engagement",
+          "retention",
+          "monetization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "既有自然等待规则、真实时间边界、独立领取账本及广告能力",
+        "summary": "等待中的奖励可选真实激励提前领取；到点免费，不能制造或延长等待，也不能两路重复到账。",
+        "parameters": {
+          "wait": "可证明的原等待与时间来源",
+          "reward_pool": "同一基础权益及上限",
+          "free_path": "到时免费及失败/断网分支",
+          "race_policy": "广告返回、到期、跨期与并发领取"
+        },
+        "routes": [
+          "ops",
+          "activity",
+          "runtime",
+          "ads",
+          "ad-lifecycle",
+          "ui"
+        ]
+      },
+      {
+        "id": "rewarded-revive",
+        "name": "失败后可选复活或续时",
+        "group": "商业化",
+        "goals": [
+          "monetization",
+          "engagement"
+        ],
+        "game_types": [
+          "tile-match",
+          "runner",
+          "board",
+          "puzzle"
+        ],
+        "effort": "中到高",
+        "dependency": "可恢复的真实对局快照与广告回调",
+        "summary": "广告有效完成后恢复本局，拒绝或失败可正常重试。",
+        "parameters": {
+          "snapshot": "对局保存与恢复范围",
+          "benefit": "续玩或续时",
+          "limit": "单局上限与开放"
+        },
+        "routes": [
+          "ops",
+          "ads",
+          "ad-lifecycle",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "reward-multiplier",
+        "name": "通关或礼包的奖励翻倍",
+        "group": "商业化",
+        "goals": [
+          "monetization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "免费奖励和额外广告奖励分别核验",
+        "summary": "先确认基础奖励能正常领取，再核对额外奖励能带来哪些可玩机会。",
+        "parameters": {
+          "base": "免费领取规则",
+          "bonus": "额外奖励",
+          "limit": "限制与跨周期",
+          "period_claim": "请求时的领取归属与跨期交付",
+          "utility": "下一次实际使用成本、免费和额外收益分别能支持的次数"
+        },
+        "routes": [
+          "ops",
+          "ads",
+          "ad-lifecycle",
+          "runtime",
+          "ui"
+        ]
+      },
+      {
+        "id": "interstitial-policy",
+        "name": "插屏频控与积分制策略",
+        "group": "商业化",
+        "goals": [
+          "monetization",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "实际供应商及合规频控约束",
+        "summary": "区分新手保护、首次符合资格的自然结算与后续积分/间隔，依真实玩法和展示回执评估。",
+        "parameters": {
+          "new_user": "新手保护",
+          "frequency": "间隔、积分或展示上限",
+          "triggers": "可展示的自然节点",
+          "first_display": "首次资格、首次真实展示及失败重试",
+          "score_rules": "按玩法的有效结算事件与计分规则",
+          "shared_cooldown": "适用广告格式间共享冷却与去重"
+        },
+        "routes": [
+          "ads",
+          "ad-lifecycle",
+          "runtime"
+        ]
+      },
+      {
+        "id": "banner-refresh",
+        "name": "Banner 关卡与定时刷新",
+        "group": "商业化",
+        "goals": [
+          "monetization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "低到中",
+        "dependency": "正式宿主 Banner 接口及显示区域",
+        "summary": "按已批准触发点刷新，在低内存、全屏广告、前后台和场景切换中安全降级，游戏画幅不跳变。",
+        "parameters": {
+          "interval": "刷新时间与供应商限制",
+          "trigger": "进关与自然节点",
+          "visibility": "可见性、退出和暂停",
+          "device_policy": "低内存设备定时刷新限制",
+          "full_screen_guard": "全屏广告期间暂停及恢复调度"
+        },
+        "routes": [
+          "ads",
+          "ad-lifecycle",
+          "ui",
+          "perf"
+        ]
+      },
+      {
+        "id": "ad-preload",
+        "name": "广告按需预加载",
+        "group": "商业化",
+        "goals": [
+          "monetization",
+          "performance"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "供应商支持、前台状态与实际填充",
+        "summary": "在可靠业务节点提前准备，避免阻塞首屏、重复请求和后台请求。",
+        "parameters": {
+          "predicates": "预加载触发与资格",
+          "budget": "超时、缓存与回退"
+        },
+        "routes": [
+          "ads",
+          "ad-lifecycle",
+          "perf"
+        ]
+      },
+      {
+        "id": "analytics",
+        "name": "行为埋点与版本指标复盘（独立可选）",
+        "group": "可选运营支撑",
+        "goals": [
+          "maintenance",
+          "retention",
+          "monetization",
+          "connectivity"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "用户另行授权、已有可用数据系统及正式契约",
+        "summary": "不进入默认玩法和广告位置方案；没有系统时暂不做。保留 ID 兼容旧工作台，仅在明确选中后实施。",
+        "parameters": {
+          "events": "事件清单和语义",
+          "metrics": "指标口径与基线",
+          "provider": "平台契约和许可"
+        },
+        "routes": [
+          "ads",
+          "market",
+          "runtime"
+        ]
+      },
+      {
+        "id": "host-adapter",
+        "name": "AHA 能力适配与未来接口",
+        "group": "工程与交付",
+        "goals": [
+          "maintenance",
+          "connectivity",
+          "monetization"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中到高",
+        "dependency": "已授权的宿主/API 文档",
+        "summary": "真实能力与模拟隔离，联网、语言跟随、广告、支付等各自按能力适配；未开放功能仅预留。",
+        "parameters": {
+          "capabilities": "SDK、语言、网络、账号、服务端能力",
+          "fallback": "离线与未知状态",
+          "contracts": "正式接口证据",
+          "locale_sync": "平台语言来源、回退及动态同步安全边界"
+        },
+        "routes": [
+          "runtime",
+          "ads",
+          "ad-lifecycle",
+          "locale",
+          "ui",
+          "lifecycle"
+        ]
+      },
+      {
+        "id": "market-localization",
+        "name": "多语言与市场本地化",
+        "group": "工程与交付",
+        "goals": [
+          "localization",
+          "retention"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中",
+        "dependency": "当前市场、平台语言和资源规范",
+        "summary": "动态文字、宿主语言同步、RTL、文化禁忌、可读性及角色/美术一致性。",
+        "parameters": {
+          "markets": "目标市场与用户",
+          "locales": "语言、回退及 RTL",
+          "culture": "文化和视觉约束",
+          "locale_sync": "平台优先级、语言变化与安全切换"
+        },
+        "routes": [
+          "market",
+          "locale",
+          "ui",
+          "art"
+        ]
+      },
+      {
+        "id": "runtime-budget",
+        "name": "包体、冷启动与低内存优化",
+        "group": "工程与交付",
+        "goals": [
+          "performance",
+          "maintenance"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "中到高",
+        "dependency": "同口径基线、实际构建及目标设备",
+        "summary": "分别测启动、首次使用和局中批量结算。验证最终包、低端机、大负载和中断恢复。",
+        "parameters": {
+          "zip_budget": "整包目标与口径",
+          "startup": "宿主点击到首次有效操作、下载安装与本地冷热启动分组",
+          "devices": "RAM 档、长时玩法和帧耗时",
+          "adoption": "按已批准的首要性能目标、实际对照和硬约束决定合入或回退",
+          "batch": "小量/满载/混合量的耗时、保存次数和恢复对账"
+        },
+        "routes": [
+          "ops",
+          "perf",
+          "lifecycle"
+        ]
+      },
+      {
+        "id": "release-cycle",
+        "name": "版本、试玩、物料与上线复盘",
+        "group": "工程与交付",
+        "goals": [
+          "maintenance"
+        ],
+        "game_types": [
+          "all"
+        ],
+        "effort": "按实际范围",
+        "dependency": "确切候选包、授权并可用的发布工具",
+        "summary": "固定源版本、实际预览入口、归档完整性与分层 QA，分别确认 GitLab 推送和线上可玩；商店物料及正式发布按授权联动。",
+        "parameters": {
+          "delivery": "版本/包体/试玩入口",
+          "qa": "环境与退出门槛",
+          "publication": "目标仓库、Tag、实际发布授权、线上部署及数据复盘"
+        },
+        "routes": [
+          "lifecycle",
+          "perf",
+          "market"
+        ]
+      }
+    ],
+    "playtest_facts": {
+      "controllable": "玩家当前确实可操作，已排除长按、遮挡、暂停和非本人回合",
+      "legal": "存在经规则或实际路径验证的合法动作",
+      "recovery": "已有原生、免费且保留正常进度的恢复路径",
+      "ability": "已有可撤销的能力，普通路线可独立完成且不影响竞技公平",
+      "next": "已核实存在可达、可操作的免费下一步",
+      "free_run": "已实走免费路径到第二轮的首次有效操作",
+      "ads": "已核实本轮允许自愿激励且有可验证的完成凭据",
+      "usable": "实际有需求、有容量、无待用同类权益且当前允许发放",
+      "tried": "已看到玩家亲手触发并体验同一能力",
+      "extra_use": "按当前余额和实际成本，额外奖励会增加可用机会",
+      "clock": "已有可验证的周期或计时依据，明确切日、回拨和重进规则",
+      "event": "能从真实操作或结算事件识别归属并防止重复推进",
+      "reward": "奖励有明确用途，已有可核对的存档和一次性领取记录或可复用实现",
+      "active": "能区分有效操作或决策与等待、菜单、广告、后台时间",
+      "network": "宿主提供可验证的联网资格，断网仍可正常游玩",
+      "pool": "已有可达且可轮换的合法目标池，能排除未解锁内容",
+      "challenge": "原生玩法可装载独立挑战并隔离主线进度",
+      "history": "可还原错过的挑战配置及其领取历史",
+      "rank": "有可比的个人成绩、真实结算和已核实的榜单来源，明确本地模拟或真实服务",
+      "outcome": "明确胜、败、退出、复活和重试的实际结算含义",
+      "absence": "存档可区分正常回访与长期离开，能复查冷却",
+      "assets": "已有获准资产、解锁条件和显示或使用位置",
+      "equipment": "已有可验证的装备槽和当前装配状态",
+      "season": "目标市场、开放与结束日期、离线及过期方案已明确",
+      "budget": "已核实资源预算与核心操作的可辨识要求",
+      "restore": "有可恢复的本局快照，复活不影响公平且保留免费重试",
+      "timer": "已有有意义的等待与免费到点领取规则，不延长等待"
+    },
+    "playtest_rules": [
+      {
+        "signal": "startup",
+        "feature": "runtime-budget",
+        "needs": [],
+        "reason": "入口可见却不能操作，先找启动或输入阻塞。",
+        "check": "冷启动到首个有效反馈，首次切换重场景也可操作。"
+      },
+      {
+        "signal": "dead_end",
+        "feature": "state-feedback",
+        "needs": [
+          "recovery"
+        ],
+        "reason": "系统已确认没有合法动作，优先免费修复死局。",
+        "check": "恢复后能实际继续，进度与库存正确。"
+      },
+      {
+        "signal": "batch_wait",
+        "feature": "runtime-budget",
+        "needs": [],
+        "reason": "产出越多，交付等待越长。检查逐件处理和落盘次数。",
+        "check": "小量、满载、混合量及中断恢复后货物与余额守恒。"
+      },
+      {
+        "signal": "timer_loss",
+        "feature": "first-touch-timer",
+        "needs": [
+          "controllable",
+          "clock"
+        ],
+        "reason": "首个有效动作前已损失可用时间，先核对起表条件。",
+        "check": "首触、暂停、弹窗和恢复均按实际规则计时。"
+      },
+      {
+        "signal": "idle",
+        "feature": "guided-onboarding",
+        "needs": [
+          "controllable",
+          "legal"
+        ],
+        "reason": "能操作却没开始，演示当前一个合法动作。",
+        "check": "真实输入立即收起，按住、暂停和回合外无误提示。"
+      },
+      {
+        "signal": "mistakes",
+        "feature": "state-feedback",
+        "needs": [
+          "controllable",
+          "legal"
+        ],
+        "reason": "同类失败反复出现且无进展，逐步提示合法目标。",
+        "check": "主动操作即撤销，局面变化后重新求解。"
+      },
+      {
+        "signal": "blocked_target",
+        "feature": "state-feedback",
+        "needs": [
+          "controllable",
+          "legal"
+        ],
+        "reason": "目标明确但规则受阻，解释限制并预览现有合法处理方式。",
+        "check": "预览、撤销和失效目标不扣库存，确认并生效才扣。"
+      },
+      {
+        "signal": "difficulty_spike",
+        "feature": "level-progression",
+        "needs": [
+          "event",
+          "pool"
+        ],
+        "reason": "同一阶段出现可复现的难度突变，先校正机制顺序与可达性。",
+        "check": "相邻阶段实玩可解，旧档和重试不跳关。"
+      },
+      {
+        "signal": "help_missing",
+        "feature": "settings-help",
+        "needs": [
+          "controllable"
+        ],
+        "reason": "操作或设置说明找不到，复用已有帮助入口。",
+        "check": "暂停、返回、语言切换后仍能正常操作。"
+      },
+      {
+        "signal": "missed_power",
+        "feature": "idle-assist",
+        "needs": [
+          "ability"
+        ],
+        "reason": "短局中还没体验到已有能力，先给可跳过的免费体验。",
+        "check": "跳过仍能完成，触发才耗用，结束后恢复正常成长。"
+      },
+      {
+        "signal": "lost_after_result",
+        "feature": "next-action",
+        "needs": [
+          "next"
+        ],
+        "reason": "结算或阶段达成后停住，突出一个可达的免费下一步。",
+        "check": "胜败、旧档或中断恢复都能做到下一次有效操作。"
+      },
+      {
+        "signal": "unlock_unclear",
+        "feature": "feature-unlock",
+        "needs": [
+          "event",
+          "next"
+        ],
+        "reason": "满足条件后仍找不到已开放入口，先补解锁反馈。",
+        "check": "旧档、首次解锁、已使用和红点清除一致。"
+      },
+      {
+        "signal": "score_unclear",
+        "feature": "stars-evaluation",
+        "needs": [
+          "event",
+          "outcome"
+        ],
+        "reason": "结算成绩与目标对应不清，先展示实际差距。",
+        "check": "重玩低分不覆盖最佳，星级与奖励分开核对。"
+      },
+      {
+        "signal": "visual_repeat",
+        "feature": "dynamic-visuals",
+        "needs": [
+          "free_run",
+          "assets",
+          "budget"
+        ],
+        "reason": "多轮场景难以区分，先用现有素材提示阶段变化。",
+        "check": "换景不遮挡可玩目标，验证首用和低端机预算。"
+      },
+      {
+        "signal": "unlearned_tools",
+        "feature": "onboarding-missions",
+        "needs": [
+          "free_run",
+          "event",
+          "next",
+          "reward"
+        ],
+        "reason": "基础循环已学会，但玩家漏掉已开放的关键能力，用一条可跳过的原生任务带入。",
+        "check": "跳过和旧档可继续，只有亲手完成才推进。"
+      },
+      {
+        "signal": "milestone_gap",
+        "feature": "achievements",
+        "needs": [
+          "free_run",
+          "event",
+          "reward"
+        ],
+        "reason": "多轮成果没有阶段反馈，复用现有累计事件。经营玩法可用交货或升级。",
+        "check": "原任务照常推进，同一事件不重复累计，待领奖励重进仍在。"
+      },
+      {
+        "signal": "stage_gap",
+        "feature": "level-chest",
+        "needs": [
+          "free_run",
+          "event",
+          "reward"
+        ],
+        "reason": "连续通关缺少阶段回报，优先复用原进度条与关卡节点。",
+        "check": "一次越过多档可分别领取，重玩与回档不重复。"
+      },
+      {
+        "signal": "streak_gap",
+        "feature": "win-streak",
+        "needs": [
+          "free_run",
+          "event",
+          "outcome",
+          "reward"
+        ],
+        "reason": "连续成功没有延续目标，沿用真实胜败设计连胜档位。",
+        "check": "复活、重试、退出规则一致，断胜后保留已达标待领。"
+      },
+      {
+        "signal": "routine_repeat",
+        "feature": "random-missions",
+        "needs": [
+          "free_run",
+          "event",
+          "pool",
+          "clock",
+          "reward"
+        ],
+        "reason": "可用行为丰富但每天重复同一件事，从已解锁目标中轮换。",
+        "check": "旧档可完成，重抽不重复结算，当期重开不换题。"
+      },
+      {
+        "signal": "daily_variant",
+        "feature": "daily-challenge",
+        "needs": [
+          "free_run",
+          "challenge",
+          "pool",
+          "clock",
+          "event",
+          "reward"
+        ],
+        "reason": "主线已能续玩但缺少每日变化，使用可解的独立目标。",
+        "check": "自然胜败、再试、跨日和返回主线不串档。"
+      },
+      {
+        "signal": "missed_challenge",
+        "feature": "history-challenge",
+        "needs": [
+          "free_run",
+          "challenge",
+          "history",
+          "clock",
+          "event",
+          "reward"
+        ],
+        "reason": "玩家错过已开放的挑战，复用原配置提供补玩。",
+        "check": "补玩不改变今日主线，首胜与补玩各自只结算一次。"
+      },
+      {
+        "signal": "competition_gap",
+        "feature": "weekly-race",
+        "needs": [
+          "free_run",
+          "rank",
+          "event",
+          "clock",
+          "reward"
+        ],
+        "reason": "多局成绩可比较且缺少竞争目标，优先复用已有榜的周期视图。",
+        "check": "结算刷新本人行，核对榜外、同分、前三、跨期与待领。"
+      },
+      {
+        "signal": "sparse_feedback",
+        "feature": "session-reward",
+        "needs": [
+          "free_run",
+          "active",
+          "reward"
+        ],
+        "reason": "持续有效游玩缺少中段反馈，优先显示已有进度，必要时按有效时间补给。",
+        "check": "思考与空等分类正确，广告、后台、重进不多计。"
+      },
+      {
+        "signal": "return_need",
+        "feature": "daily-gift",
+        "needs": [
+          "free_run",
+          "reward",
+          "clock"
+        ],
+        "reason": "次日回访缺少当下能用的补给，先复用每日领取入口。",
+        "check": "跨日未领、重复打开和到账后使用均正确。"
+      },
+      {
+        "signal": "continuity_gap",
+        "feature": "streak-checkin",
+        "needs": [
+          "free_run",
+          "reward",
+          "clock"
+        ],
+        "reason": "多日回访缺少连续目标，在现有日历上展示进度。",
+        "check": "断签、补领、回拨和跨周期不会重复领奖。"
+      },
+      {
+        "signal": "lapsed_return",
+        "feature": "return-gift",
+        "needs": [
+          "free_run",
+          "reward",
+          "clock",
+          "absence"
+        ],
+        "reason": "长期离开后难以恢复节奏，先展示原待办，再评估一次性回归补给。",
+        "check": "阈值前后及连续启动不重复奖励，不惩罚普通玩家。"
+      },
+      {
+        "signal": "online_entitlement",
+        "feature": "online-gift",
+        "needs": [
+          "free_run",
+          "reward",
+          "clock",
+          "network"
+        ],
+        "reason": "已有真实联网权益但领取路径不清，明确状态和入口。",
+        "check": "断网、未知、复网与已领重进正确，离线主线可用。"
+      },
+      {
+        "signal": "online_duration",
+        "feature": "online-time",
+        "needs": [
+          "free_run",
+          "reward",
+          "clock",
+          "active",
+          "network"
+        ],
+        "reason": "现有在线时长权益难以感知，区分资格和有效时间。",
+        "check": "掉线暂停资格，恢复不重置进度，不与普通时长奖双发。"
+      },
+      {
+        "signal": "collection_gap",
+        "feature": "theme-collection",
+        "needs": [
+          "free_run",
+          "event",
+          "reward",
+          "assets"
+        ],
+        "reason": "已有系列内容缺少长期收集目标，复用图鉴或展示入口。",
+        "check": "重复获得、旧档迁移和成套领取不丢失不重发。"
+      },
+      {
+        "signal": "equipment_gap",
+        "feature": "character-equipment",
+        "needs": [
+          "free_run",
+          "assets",
+          "equipment",
+          "event"
+        ],
+        "reason": "资源积累后缺少可感知用途，优先对接已有装备与成长路径。",
+        "check": "预览与真实装配分开，重启后效果、外观和扣费一致。"
+      },
+      {
+        "signal": "avatar_mismatch",
+        "feature": "dynamic-avatar",
+        "needs": [
+          "free_run",
+          "assets",
+          "equipment"
+        ],
+        "reason": "已装配的形象与本人显示不一致，修正既有映射。",
+        "check": "切装、取消预览、榜单与重进后本人形象一致。"
+      },
+      {
+        "signal": "season_window",
+        "feature": "seasonal-event",
+        "needs": [
+          "free_run",
+          "season",
+          "clock",
+          "pool",
+          "reward"
+        ],
+        "reason": "目标市场有明确的限时内容需求，优先给已有活动配置周期与主题。",
+        "check": "开放前、期间、结束、断网和跨期未领均有明确处理。"
+      },
+      {
+        "signal": "empty_stock",
+        "feature": "rewarded-supply",
+        "needs": [
+          "free_run",
+          "ads",
+          "usable"
+        ],
+        "reason": "已用完且仍有明确用途，可在原入口主动补给。",
+        "check": "有库存直接用，取消不扣，重复回执只到账一次。"
+      },
+      {
+        "signal": "repeat_power",
+        "feature": "rewarded-trial",
+        "needs": [
+          "free_run",
+          "ads",
+          "ability",
+          "usable",
+          "tried"
+        ],
+        "reason": "已体验的能力有再次使用价值，可提供限次或下一局试用。",
+        "check": "未触发不消耗，同类生效时顺延，待用时不重复推荐。"
+      },
+      {
+        "signal": "reward_gap",
+        "feature": "reward-multiplier",
+        "needs": [
+          "free_run",
+          "ads",
+          "usable",
+          "extra_use"
+        ],
+        "reason": "额外收益可再支持一次真实行动，展示用途及费用。",
+        "check": "核对免费和额外路径的实际可用次数，完成一次使用。"
+      },
+      {
+        "signal": "recoverable_loss",
+        "feature": "rewarded-revive",
+        "needs": [
+          "free_run",
+          "ads",
+          "usable",
+          "outcome",
+          "restore"
+        ],
+        "reason": "本局失败仍有可挽回进度，玩家可选择一次原局续玩。",
+        "check": "拒绝可免费重试，成功只恢复一次，旧回执不串局。"
+      },
+      {
+        "signal": "wait_choice",
+        "feature": "timed-bonus",
+        "needs": [
+          "free_run",
+          "ads",
+          "usable",
+          "timer",
+          "clock",
+          "reward"
+        ],
+        "reason": "已有定时奖励存在提前使用需求，可选择提前领取。",
+        "check": "普通到点与视频回执并发仅发一份，取消不延长等待。"
+      }
+    ],
+    "playtest_overlap": [
+      [
+        "daily-gift",
+        "streak-checkin",
+        "online-gift"
+      ],
+      [
+        "online-time",
+        "session-reward"
+      ],
+      [
+        "achievements",
+        "level-chest",
+        "win-streak"
+      ],
+      [
+        "random-missions",
+        "onboarding-missions"
+      ],
+      [
+        "theme-collection",
+        "character-equipment"
+      ]
+    ],
+    "explicit_only": [
+      "interstitial-policy",
+      "banner-refresh",
+      "ad-preload",
+      "analytics",
+      "host-adapter",
+      "market-localization",
+      "release-cycle"
+    ],
+    "sha256": "24442cdb6ba44aa63211ef3bb3e47a38f8084dea3e83f52a6146952cf709a48b",
+    "warnings": []
+  },
+  "iteration": {
+    "mode": "functional",
+    "game_type": "other",
+    "goals": [
+      "onboarding",
+      "engagement",
+      "monetization",
+      "performance"
+    ],
+    "selected": [
+      "host-adapter",
+      "guided-onboarding",
+      "state-feedback",
+      "next-action",
+      "rewarded-supply",
+      "runtime-budget"
+    ],
+    "parameters": {},
+    "constraints": "默认手机竖屏，原包不覆盖，不发版，不接分析系统，不增加强制广告。",
+    "platform_facts": "Poki 32331 本地候选。未提供 AHA 真实 SDK、广告位与正式回执。",
+    "recommendations": [],
+    "plan": [
+      {
+        "feature_id": "host-adapter",
+        "title": "01 默认竖屏与安全区",
+        "deliverable": "单一竖屏视口承载主菜单、日历、选图、游戏、设置、暂停和结算。加大常用按钮，保留原生触控坐标。",
+        "qa": "窄屏、长屏、横竖切换与触控回归",
+        "estimate": "中",
+        "dependencies": "32331 原包，dev/pres.jpg 中 HUD 间隔小，横屏版菜单并排"
+      },
+      {
+        "feature_id": "guided-onboarding",
+        "title": "02 首次点按生效",
+        "deliverable": "训练关开场选中首个免费可用格，保留手选；不改库存和得分。",
+        "qa": "新档点箭头反馈，重开库存复位",
+        "estimate": "低",
+        "dependencies": "dev/t1.jpg、t2.jpg 同画面，手选后 dev/p1.jpg 成功"
+      },
+      {
+        "feature_id": "state-feedback",
+        "title": "03 按真实进度提示下一星",
+        "deliverable": "目标类关卡沿用原生进度信号，在星级栏显示当前百分比和下一星门槛。",
+        "qa": "核对 50/80/95% 前后及倒计时",
+        "estimate": "低",
+        "dependencies": "CampaignProgress、topbar 原有三颗星无门槛文字"
+      },
+      {
+        "feature_id": "next-action",
+        "title": "04 结算与续玩",
+        "deliverable": "结算显示下一关名、缺星数、日期等待或重试目标，保留原有免费重试和返回。日历保留实际可玩关卡。",
+        "qa": "结算、点击下一关并操作、刷新检查存档、失败重开",
+        "estimate": "中",
+        "dependencies": "dev/result.jpg 一星，原版只有图标。campaign 表有 10 关，日历绘制 31 张"
+      },
+      {
+        "feature_id": "rewarded-supply",
+        "title": "05 自愿补给",
+        "deliverable": "保留原有补给格。无供应商时标明免费，启用宿主合同时二次确认。拒绝、超时、迟到、重入都不重复发放。",
+        "qa": "隔离模拟成功与异常、核对原生实际库存、免费分支",
+        "estimate": "中",
+        "dependencies": "Poki 断网仍有 AD 标识；本目录没有 AHA 模板"
+      },
+      {
+        "feature_id": "runtime-budget",
+        "title": "06 离线和画质",
+        "deliverable": "移除外部 SDK 请求，降低新档移动端阴影预算，保留已有设置和全部玩法资源。",
+        "qa": "ZIP 完整性、离线游戏、旧设置、资源加载",
+        "estimate": "低",
+        "dependencies": "原版请求外部脚本，默认阴影 4096，已有低内存回退"
+      }
+    ],
+    "approval": {
+      "plan_sha256": "6bae26477c32bec0c4b9e9e496f8e86f24820e81e270b0836ba98409e09cea53",
+      "source": "用户授权范围「列举待开发项并逐项开发」「逐一默认改成适配手机的竖屏玩法」。具体选型由开发方提出，限本地候选。",
+      "at": "2026-12-14T10:12:21.999248+00:00"
+    },
+    "progress": [],
+    "stage": "implementation"
+  },
+  "concepts": [],
+  "selected_concept": null,
+  "plan": [],
+  "assets": [],
+  "checks": [],
+  "screens": [],
+  "approvals": [],
+  "history": [],
+  "unknowns": [],
+  "feedback": [],
+  "entrypoints": [],
+  "next_action": "请先选择目标市场、目标用户和产品方向。"
+}

@@ -21,7 +21,8 @@ from fastmcp.utilities.asgi_transport import StreamingASGITransport, run_asgi_li
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from app import main
+from tests import application
+from app import lifespan
 from app.mcp.auth import MCPSettings, load_settings
 from app.mcp.configure import add_client
 from app.services import art_image, knowledge, production_library
@@ -44,8 +45,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             (knowledge, "KNOWLEDGE_DIR", self.root / "knowledge"),
         ):
             self.stack.enter_context(patch.object(target, name, value))
-        self.stack.enter_context(patch.object(main, "import_skill_library", return_value={}))
-        self.stack.enter_context(patch.object(main, "import_production_library", return_value={}))
+        self.stack.enter_context(patch.object(lifespan, "import_skill_library", return_value={}))
+        self.stack.enter_context(patch.object(lifespan, "import_production_library", return_value={}))
         # 真实导入小型品类和框架资料；不会导入公司的大型 Skill 附件。
         production_library.import_production_library()
         self.project = engine.create_project("授权项目", "", "games/demo", [])
@@ -65,7 +66,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         self.stack.enter_context(patch.dict(os.environ, {"GAME_MCP_CONFIG": str(self.config)}))
         # 运维记录独立于被比较的游戏工作区，测试结束后一并清理。
         monitor_dir = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
-        self.app = main.create_app(mcp_activity_path=monitor_dir / "activity.sqlite3")
+        self.app = application.create_app(mcp_activity_path=monitor_dir / "activity.sqlite3")
         await self.stack.enter_async_context(run_asgi_lifespan(self.app))
         self.real_execute = engine.execute_run
         self.stack.enter_context(patch.object(engine, "execute_run", self.hold_execution))
@@ -143,7 +144,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(tools["resume_task"].annotations.destructive_hint)
             resume_schema = tools["resume_task"].input_schema
             self.assertEqual(resume_schema["required"], ["target", "request_id"])
-            self.assertEqual(set(resume_schema["properties"]), {"target", "request_id", "model_provider", "model_id"})
+            self.assertEqual(set(resume_schema["properties"]), {"target", "request_id", "model_provider", "model_id", "motion_samples"})
             self.assertEqual(set(tools["cancel_task"].input_schema["properties"]), {"target", "request_id"})
             self.assertFalse(tools["start_standalone_task"].annotations.destructive_hint)
             self.assertTrue(tools["start_stage"].annotations.destructive_hint)
@@ -524,8 +525,9 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         encoded = json.dumps(old_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         run["submission"] = {"request_id": arguments["request_id"], "scope": "mcp:admin",
                              "sha256": hashlib.sha256(encoded.encode()).hexdigest()}
-        engine.save("runs", run)
         record = engine.STORE / "runs" / f"{run['id']}.json"
+        # 构造升级前的真实磁盘格式。新运行的提交身份在创建时固定。
+        record.write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
         original = record.read_bytes()
         worker = engine.WORKERS[run["id"]]
         async with self.client() as client:
@@ -551,7 +553,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
-                self.assertEqual(client.initialize_result.server_info.version, "3.1.4")
+                self.assertEqual(client.initialize_result.server_info.version, "3.1.5")
                 self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",
@@ -695,6 +697,30 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((engine.STORE / "inputs").exists())
         self.assertEqual(engine.project_runs(project["id"]), [])
 
+    async def test_preview_and_start_standalone_competitor_report_agree(self):
+        """显式独立阶段的预览、实际冻结和模型输入都只使用报告所需的材料。"""
+        from app.services.workflow.prompts import build_run_prompts
+        from app.services.workflow.skill_routing import COMPETITOR
+        self.skill_fixture()
+        entry = engine.KNOWLEDGE_DIR / "skill" / "docs" / COMPETITOR
+        entry.parent.mkdir(parents=True)
+        entry.write_text("# 竞品报告\n分别记录来源、观察和推断。", encoding="utf-8")
+        project = self.routing_project()
+        args = {"project_id": project["id"], "stage": "prototype", "prompt": "对三款 H5 只交付竞品分析报告"}
+        async with self.client() as client:
+            preview = await self.call(client, "preview_skill_selection", **args, execution_mode="standalone")
+            started = await self.call(client, "start_standalone_task", **args, request_id="competitor-report")
+        current = engine.load("runs", started["id"])
+        self.assertEqual(current["skill_selection"], preview)
+        self.assertEqual([item["path"] for item in current["skill_snapshot"]], [COMPETITOR])
+        docs = [item["path"] for item in current["knowledge_snapshot"]]
+        self.assertEqual(docs, ["genre/docs/general.md", "genre/docs/sorting.md"])
+        system, user = build_run_prompts(current, project)
+        self.assertIn("交付竞品分析报告", system)
+        self.assertNotIn(project["production_profile"]["framework"]["instructions"], system)
+        self.assertEqual(json.loads(user)["project"]["knowledge_paths"], docs)
+        self.assertNotIn("production_profile", json.loads(user)["project"])
+
     async def test_mcp_auto_selection_freezes_versions_and_exposes_actual_read_evidence(self):
         """启动和读取均走实际服务；来源编辑后真实工具仍读旧快照，MCP 不泄漏正文。"""
         paths = self.skill_fixture()
@@ -821,7 +847,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                     response = await http.post("/mcp/", headers=headers, json=payload)
                     self.assertEqual(response.status_code, 401)
         with patch.dict(os.environ, {"GAME_MCP_CONFIG": ""}):
-            disabled = main.create_app()
+            disabled = application.create_app()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=disabled), base_url="http://testserver") as http:
             self.assertEqual((await http.post("/mcp/")).status_code, 404)
             self.assertEqual((await http.get("/api/health")).status_code, 200)
@@ -859,7 +885,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(report["provenance"], "agent_edit")
                 content = await self.call(client, "query_artifacts", run_id=run["id"], artifact_id=report["id"])
                 self.assertIn("MCP 链路测试", content["text"])
-                self.assertTrue((engine.STORE / "checkpoints.sqlite").is_file())
+                self.assertTrue((engine.STORE / "checkpoints" / (self.project["id"] + ".sqlite")).is_file())
 
     async def test_real_tcp_transport(self):
         """再通过本机 TCP 验证一次真实 HTTP 传输，避免测试仅适用于内存 ASGI。"""

@@ -1,0 +1,18 @@
+local msgs = require "modules.msgs"
+local time = require "modules.time"
+local sound_loader = require "modules.sounds.sound_loader"
+
+function init(self)
+    time.init()
+    sound_loader.init(self)
+    msg.post(msgs.PATH_APP_ENTRY_POINT, msgs.C_INIT_SERVICE)
+end
+
+function on_message(self, message_id, message, sender)
+    sound_loader.on_message(self, message_id, message, sender)
+end
+
+function update(self, dt)
+    time.update(dt)
+end
+

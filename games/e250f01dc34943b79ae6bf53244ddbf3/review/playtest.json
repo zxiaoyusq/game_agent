@@ -1,0 +1,14 @@
+{
+  "project_id": "82f5d93c4fde4fd4bae8b6c6ad929433",
+  "revision": 1,
+  "signals": {
+    "idle": "Poki 32331 a8abc72f，Chromium touch 960x540，默认选中第1格，点箭头未变化。",
+    "lost_after_result": "转竖屏 390x844，一星 371/516 结算仅图标。未推定流失率。"
+  },
+  "facts": {
+    "next": {
+      "verified": false,
+      "evidence": "原包已解锁 Watchtower，续关操作单独在候选验证"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+var e=e=>Math.max(.65,e/17);function t(t,n){let r=Math.max(0,Math.min(5,n)-.22);return e(t)*50*r**.72}function n(e,t,n,r=.6){return n>t&&e+r>=t&&e-r<=n}function r(e,t){return e*3*Math.min(1,Math.max(0,t/4))**.8}export{t as i,n,e as r,r as t};

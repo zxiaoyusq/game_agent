@@ -1,0 +1,58 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local input = require "modules.input.input"
+
+local function on_btn_play(self)
+  if self.receiver then
+      msg.post(self.receiver, msgs.C_CLOSE)
+  end
+  monarch.back()
+end
+
+function init(self)
+  self.ex_data = monarch.data(msgs.POPUP_INFO)
+  if self.ex_data and self.ex_data.receiver then
+    self.receiver = self.ex_data.receiver
+  else
+    self.receiver = nil
+  end
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_play)
+  self.ui_factory:new_button("btn_play", on_btn_play)
+
+  self.txt_title = self.ui_factory:new_text_field("txt_title")
+  self.txt_got_it = self.ui_factory:new_text_field("txt_got_it")
+  if self.ex_data and self.ex_data.button_key then
+    self.txt_got_it.lang_key = self.ex_data.button_key
+  end
+  if self.ex_data and self.ex_data.key then
+    self.txt_title.lang_key = self.ex_data.key
+  end
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_INFO_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self)
+
+  for k, _ in pairs(self.ex_data) do
+    self.ex_data[k] = nil
+  end
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_SPACE then
+        if action.released then
+            on_btn_play(self)
+        end
+    end
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end

@@ -1,0 +1,382 @@
+{
+  "entry": [
+    {
+      "file": "entry-1.png",
+      "observed": "新档：教学开始提示"
+    },
+    {
+      "file": "entry-2.png",
+      "observed": "点击后过渡到真实棋盘"
+    }
+  ],
+  "hand": [
+    {
+      "file": "hand-1.png",
+      "observed": "第一目标；白手点击"
+    },
+    {
+      "file": "hand-2.png",
+      "observed": "选中第一枚；白手切到第二枚"
+    },
+    {
+      "file": "hand-3.png",
+      "observed": "暂停，白手隐藏"
+    },
+    {
+      "file": "hand-4.png",
+      "observed": "取消选择后，白手回到第一枚"
+    }
+  ],
+  "examples": [
+    {
+      "file": "examples-1.png",
+      "observed": "一段直线"
+    },
+    {
+      "file": "examples-2.png",
+      "observed": "2 段刚出现"
+    },
+    {
+      "file": "examples-3.png",
+      "observed": "2 段闪亮"
+    },
+    {
+      "file": "examples-4.png",
+      "observed": "3 段刚出现"
+    },
+    {
+      "file": "examples-5.png",
+      "observed": "3 段闪亮"
+    },
+    {
+      "file": "examples-6.png",
+      "observed": "第三对完成，教学卡片全部移除"
+    }
+  ],
+  "tutorialLayout": [
+    {
+      "file": "tutorialLayout-1.png",
+      "observed": "00_01_01：原始棋盘和18张牌"
+    },
+    {
+      "file": "tutorialLayout-2.png",
+      "observed": "提交第一次配对，余16张"
+    }
+  ],
+  "hintEdge": [
+    {
+      "file": "hintEdge-1.png",
+      "observed": "教学结束：旧目标亮边撤销"
+    },
+    {
+      "file": "hintEdge-2.png",
+      "observed": "约五秒空闲恢复四束提示，白手不再出现"
+    }
+  ],
+  "start": [
+    {
+      "file": "start-1.png",
+      "observed": "正式关开始窗口挡住格子交互"
+    },
+    {
+      "file": "start-2.png",
+      "observed": "Play 后牌阵散入"
+    }
+  ],
+  "tutorialDone": [
+    {
+      "file": "tutorialDone-1.png",
+      "observed": "教学结算，尚未领取"
+    },
+    {
+      "file": "tutorialDone-2.png",
+      "observed": "保存教学完成后进入地图"
+    }
+  ],
+  "hintPurchase": [
+    {
+      "file": "hintPurchase-1.png",
+      "observed": "库存为零，打开本地提示购买"
+    },
+    {
+      "file": "hintPurchase-2.png",
+      "observed": "取消不消费"
+    }
+  ],
+  "scoreResult": [
+    {
+      "file": "scoreResult-1.png",
+      "observed": "真实 01_01_01 清盘结算"
+    },
+    {
+      "file": "scoreResult-2.png",
+      "observed": "原交易推进关卡，结算窗关闭"
+    }
+  ],
+  "shuffle": [],
+  "reward": [
+    {
+      "file": "reward-1.png",
+      "observed": "提示赠礼说明，未完成步骤"
+    },
+    {
+      "file": "reward-2.png",
+      "observed": "确认只写教学步骤，不再发库存"
+    }
+  ],
+  "settings": [
+    {
+      "file": "settings-1.png",
+      "observed": "设置打开"
+    },
+    {
+      "file": "settings-2.png",
+      "observed": "开关状态更新"
+    },
+    {
+      "file": "settings-3.png",
+      "observed": "关闭设置"
+    }
+  ],
+  "tips": [],
+  "round": [
+    {
+      "file": "round-1.png",
+      "observed": "真实第17关第一盘"
+    },
+    {
+      "file": "round-2.png",
+      "observed": "第一盘结束后自动接续第二盘，未领取关卡奖励"
+    }
+  ],
+  "chestLanding": [
+    {
+      "file": "chestLanding-1.png",
+      "observed": "原 3 号箱入场"
+    },
+    {
+      "file": "chestLanding-2.png",
+      "observed": "落定后在真实锁数循环待机"
+    }
+  ],
+  "chestTutorial": [
+    {
+      "file": "chestTutorial-1.png",
+      "observed": "延迟后手指指向首箱按钮"
+    },
+    {
+      "file": "chestTutorial-2.png",
+      "observed": "打开确认后保存步骤、取消手指"
+    }
+  ],
+  "chestUnlock": [
+    {
+      "file": "chestUnlock-1.png",
+      "observed": "实际扣一把钥匙，播放对应破锁动画"
+    },
+    {
+      "file": "chestUnlock-2.png",
+      "observed": "换到少一把锁的待机循环"
+    }
+  ],
+  "chestExtraIdle": [],
+  "chestOpen": [
+    {
+      "file": "chestOpen-1.png",
+      "observed": "最后一锁去掉后可打开"
+    },
+    {
+      "file": "chestOpen-2.png",
+      "observed": "使用原 3 号箱开盖动作"
+    },
+    {
+      "file": "chestOpen-3.png",
+      "observed": "已打开待机"
+    }
+  ],
+  "chestPrizes": [
+    {
+      "file": "chestPrizes-1.png",
+      "observed": "已到账的奖励逐个显示"
+    },
+    {
+      "file": "chestPrizes-2.png",
+      "observed": "回地图后奖励卡片撤销"
+    }
+  ],
+  "chestWinTutor": [
+    {
+      "file": "chestWinTutor-1.png",
+      "observed": "首关结果提示获得箱和三星减锁"
+    },
+    {
+      "file": "chestWinTutor-2.png",
+      "observed": "回地图指向宝箱入口"
+    }
+  ],
+  "cardsTutor": [
+    {
+      "file": "cardsTutor-1.png",
+      "observed": "升级前免费牌与原步骤"
+    }
+  ],
+  "chestBuy": [
+    {
+      "file": "chestBuy-1.png",
+      "observed": "金币购箱指引"
+    },
+    {
+      "file": "chestBuy-2.png",
+      "observed": "真实金币交易打开 6 号箱，没有现金服务"
+    }
+  ],
+  "keysTutor": [
+    {
+      "file": "keysTutor-1.png",
+      "observed": "无钥匙时，免费钥匙选项有手指"
+    },
+    {
+      "file": "keysTutor-2.png",
+      "observed": "原交易发钥匙并回箱界面"
+    }
+  ],
+  "bomb": [
+    {
+      "file": "bomb-1.png",
+      "observed": "02_17_02 第二盘，初始炸弹 02/04/06"
+    },
+    {
+      "file": "bomb-2.png",
+      "observed": "一次成功连接后，最短计数 01"
+    },
+    {
+      "file": "bomb-3.png",
+      "observed": "首枚爆炸，闪光和震动，未弹失败窗"
+    },
+    {
+      "file": "bomb-4.png",
+      "observed": "随后爆炸，输入仍锁定"
+    },
+    {
+      "file": "bomb-5.png",
+      "observed": "最后爆点后约一秒才出现失败窗"
+    },
+    {
+      "file": "bomb-6.png",
+      "observed": "重开回到真实第一盘，计数和局面重置"
+    }
+  ],
+  "hintTutor": [
+    {
+      "file": "hintTutor-1.png",
+      "observed": "正式关空闲，提示道具白手出现"
+    },
+    {
+      "file": "hintTutor-2.png",
+      "observed": "使用后白手退出、合法连接目标亮起"
+    }
+  ],
+  "rocketTutor": [],
+  "boosters": [
+    {
+      "file": "boosters-1.png",
+      "observed": "购买后提示按钮显示新库存"
+    },
+    {
+      "file": "boosters-2.png",
+      "observed": "实际使用后库存只减一"
+    }
+  ],
+  "points": [
+    {
+      "file": "points-1.png",
+      "observed": "成功连线已在准备飞分"
+    },
+    {
+      "file": "points-2.png",
+      "observed": "分数完成同步并进入道具教学结算"
+    }
+  ],
+  "journalTutor": [
+    {
+      "file": "journalTutor-1.png",
+      "observed": "手指指向第一张可领卡片"
+    }
+  ],
+  "journal": [
+    {
+      "file": "journal-1.png",
+      "observed": "初始图鉴"
+    }
+  ],
+  "mapTutor": [
+    {
+      "file": "mapTutor-1.png",
+      "observed": "首次地图亮起前往第一树的手指"
+    },
+    {
+      "file": "mapTutor-2.png",
+      "observed": "进关后旧地图手指撤销"
+    }
+  ],
+  "map": [
+    {
+      "file": "map-1.png",
+      "observed": "第一树可进入，下一树未达标"
+    },
+    {
+      "file": "map-2.png",
+      "observed": "按树打开对应关卡"
+    }
+  ],
+  "treeUnlock": [],
+  "wallet": [
+    {
+      "file": "wallet-1.png",
+      "observed": "免费钥匙收入后的钱包反馈"
+    },
+    {
+      "file": "wallet-2.png",
+      "observed": "消耗后的计数同步"
+    }
+  ],
+  "field": [
+    {
+      "file": "field-1.png",
+      "observed": "牌阵入场时刻"
+    },
+    {
+      "file": "field-2.png",
+      "observed": "完整牌阵与可选格子"
+    }
+  ],
+  "match": [
+    {
+      "file": "match-1.png",
+      "observed": "真实配对，连接线和牌高亮"
+    },
+    {
+      "file": "match-2.png",
+      "observed": "消除提交后的棋盘"
+    }
+  ],
+  "coverIce": [],
+  "clock": [],
+  "rocket": [],
+  "spinePlayer": [
+    {
+      "file": "spinePlayer-1.png",
+      "observed": "进入宝箱后的原 Spine 附件"
+    },
+    {
+      "file": "spinePlayer-2.png",
+      "observed": "Spine 开盖与原附件切换"
+    }
+  ],
+  "monsterBack": [
+    {
+      "file": "monsterBack-1.png",
+      "observed": "实际图鉴卡背 blur 循环（不声称空原件可播放）"
+    }
+  ]
+}

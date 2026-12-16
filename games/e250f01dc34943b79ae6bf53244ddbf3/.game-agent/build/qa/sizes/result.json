@@ -1,0 +1,340 @@
+{
+  "package": "a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9",
+  "mode": "sizes",
+  "events": [
+    {
+      "event": "home",
+      "elapsed": 8.172,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "home-320",
+      "elapsed": 11.672,
+      "view": [
+        320,
+        568
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "home-412",
+      "elapsed": 14.516,
+      "view": [
+        412,
+        915
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "home-844",
+      "elapsed": 16.766,
+      "view": [
+        250,
+        390
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "home-390",
+      "elapsed": 19.36,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "settings",
+      "elapsed": 24.188,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": true,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "maps",
+      "elapsed": 36.188,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "sandbox",
+      "elapsed": 58.547,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "sandbox",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "PASS",
+      "elapsed": 58.563
+    }
+  ],
+  "external": [],
+  "errors": []
+}

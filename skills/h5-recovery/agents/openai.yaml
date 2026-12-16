@@ -1,0 +1,4 @@
+interface:
+  display_name: "H5 工程恢复与增量验收"
+  short_description: "基于已核验的运行包和恢复资料接入原玩法，验证局内换皮与交互表现"
+  default_prompt: "使用 $h5-recovery 按当前阶段处理同版本 H5 恢复工程。"

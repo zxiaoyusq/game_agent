@@ -1,0 +1,262 @@
+images {
+  image: "/sources/game/art/images/gui/bar_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_empty.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_filler_blue.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_filler_red.png"
+}
+images {
+  image: "/sources/game/art/images/gui/booster_1.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_booster_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_booster_count.png"
+}
+images {
+  image: "/sources/game/art/images/gui/alpha.png"
+}
+images {
+  image: "/sources/game/art/images/gui/black.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_blue_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_blue_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_blue_niche.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_red_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_yellow_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_niche_2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_edge_dark.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_edge_light.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_green_body.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_1.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_3.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_4.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_6.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_star_off.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_star_on.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bonus_time.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_coin.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_video.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_gems.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_yellow_small.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_small_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_facebook.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_info.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_lang.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_music.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_rate.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_sound.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_price_niche.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_chest_niche.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_key.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_key_timer.png"
+}
+images {
+  image: "/sources/game/art/images/gui/price_cool.png"
+}
+images {
+  image: "/sources/game/art/images/gui/price_label.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_icon_pause.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_icon_plus.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_icon_sett.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_lang_en.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_lang_ru.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_shine_blob.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_ice.png"
+}
+images {
+  image: "/sources/game/art/images/gui/blur.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_blue.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_mult_red.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_congrats.png"
+}
+images {
+  image: "/sources/game/art/images/gui/btn_booster_niche.png"
+}
+images {
+  image: "/sources/game/art/images/gui/bar_chest_shine.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_lock.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_key.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_off.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_chest.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_coins.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_on.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_key_off.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_chest_off.png"
+}
+images {
+  image: "/sources/game/art/images/gui/star_coins_off.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_time.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_done.png"
+}
+images {
+  image: "/sources/game/art/images/gui/booster_2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/booster_4.png"
+}
+images {
+  image: "/sources/game/art/images/gui/booster_5.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_ribbon.png"
+}
+images {
+  image: "/sources/game/art/images/gui/prize_gems.png"
+}
+images {
+  image: "/sources/game/art/images/gui/prize_keys.png"
+}
+images {
+  image: "/sources/game/art/images/gui/popup_chest_back.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_none.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_blink.png"
+}
+images {
+  image: "/sources/game/art/images/gui/gems_pack.png"
+}
+images {
+  image: "/sources/game/art/images/gui/booster_3.png"
+}
+images {
+  image: "/sources/game/art/images/gui/settings_facebook2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_star.png"
+}
+images {
+  image: "/sources/game/art/images/gui/part_star2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/icon_eye.png"
+}
+images {
+  image: "/sources/game/art/images/gui/hud_key_timer2.png"
+}
+images {
+  image: "/sources/game/art/images/gui/YAN.png"
+}
+extrude_borders: 2

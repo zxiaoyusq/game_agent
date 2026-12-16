@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 from app.api.auth import LoginRequiredMiddleware
 from app.api.routes.auth import router as auth_router
 from app.api.routes.game_reports import router
-from app.services.auth import AuthStore
-from app.services.game_reports import GameReportStore, ReportUpstreamError
+from tests.offline_business import offline_auth, offline_reports
+from app.services.game_reports import ReportUpstreamError
 
 
 REPORTS_PATH = "/api/game-reports"
@@ -66,7 +66,7 @@ class GameReportsTests(unittest.TestCase):
     def make_app(self, upstream: FakeReportClient) -> FastAPI:
         """只挂载看板路由，不启动主应用或加载真实上游配置。"""
         app = FastAPI()
-        app.state.game_report_store = GameReportStore(self.tmp_path / "reports.sqlite3", upstream)
+        app.state.game_report_store = offline_reports(self.tmp_path / "reports.sqlite3", upstream)
         app.include_router(router, prefix="/api")
         return app
 
@@ -80,6 +80,7 @@ class GameReportsTests(unittest.TestCase):
     def get_reports(self, **params) -> dict:
         response = self.client.get(REPORTS_PATH, params=params)
         self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store")
         return response.json()
 
     def test_unregistered_games_never_fetch_upstream(self):
@@ -277,7 +278,7 @@ class GameReportsTests(unittest.TestCase):
 
     def test_reports_require_login_and_browser_write_header(self):
         # 复用实际中间件和登录路由，凭据只在临时账号库中创建。
-        self.app.state.auth_store = AuthStore(self.tmp_path / "auth.sqlite3")
+        self.app.state.auth_store = offline_auth(self.tmp_path / "auth.sqlite3")
         self.app.include_router(auth_router, prefix="/api")
         self.app.add_middleware(LoginRequiredMiddleware)
         credentials = {"username": "report-tests", "password": "report-tests-only"}

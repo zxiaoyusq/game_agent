@@ -18,6 +18,9 @@ def required_validations(run: dict) -> list[str]:
     """门禁只采用本次运行冻结的命令，历史运行继续使用原来的两项验证。"""
     if run.get("runtime_only"):
         return ["import:runtime"]
+    if run.get("validation_policy") == "incremental-v1" and run.get("stage") in {"code", "test"}:
+        # 开发交接完整指纹与单点测试回执。独立验收重新核对暂存字节并实际操作双端。
+        return ["import:build", "import:test" if run["stage"] == "code" else "import:check"]
     profile = run.get("production_profile")
     return profile["framework"]["required_validations"] if profile else ["npm run build", "npm test"]
 
@@ -151,6 +154,22 @@ def verify_knowledge_reads(run: dict) -> None:
             raise ValueError(f"模型未实际读取完整的品类与技术资料：{document['path']}，阶段验证失败")
 
 
+def unread_frozen_skill_paths(run: dict) -> list[str]:
+    """按冻结索引顺序列出仍缺整篇读取凭证的入口，恢复指引与最终验收用同一口径。"""
+    reads = [event["data"] for event in run.get("events", []) if event["type"] == "skill_read"]
+    unread = []
+    for document in run.get("skill_snapshot", []):
+        complete = any(
+            evidence.get("path") == document["path"] and evidence.get("sha256") == document["sha256"]
+            and evidence.get("frozen") is True and type(evidence.get("offset")) is int and evidence["offset"] == 0
+            and type(evidence.get("end")) is int and evidence["end"] == document["total_chars"] > 0
+            for evidence in reads
+        )
+        if not complete:
+            unread.append(document["path"])
+    return unread
+
+
 def verify_skill_reads(run: dict, input_dir: Path | None = None) -> None:
     """技能必须实际读到本次冻结版本；旧运行继续按原有路径证据核对。"""
     if "skill_snapshot" not in run:
@@ -161,19 +180,13 @@ def verify_skill_reads(run: dict, input_dir: Path | None = None) -> None:
     documents = run["skill_snapshot"]
     if {item["path"] for item in documents} != set(run.get("skill_paths", [])):
         raise ValueError("运行技能选择与快照不一致")
+    unread = set(unread_frozen_skill_paths(run))
     for document in documents:
         if input_dir is not None:
             from app.services.workflow.skill_inputs import read_frozen_skill
             # 文件输入本身也要校验，避免已读取后归档被篡改仍能确认。
             read_frozen_skill(run, document["path"], input_dir, entry=True)
-        valid = any(event["type"] == "skill_read" and event["data"].get("path") == document["path"]
-                    and event["data"].get("sha256") == document["sha256"]
-                    and event["data"].get("frozen") is True
-                    and type(event["data"].get("offset")) is int and event["data"]["offset"] == 0
-                    and type(event["data"].get("end")) is int
-                    and event["data"]["end"] == document["total_chars"] > 0
-                    for event in run["events"])
-        if not valid:
+        if document["path"] in unread:
             raise ValueError(f"模型未实际读取完整的冻结 Skill：{document['path']}，阶段验证失败")
 
 
@@ -226,29 +239,18 @@ def verify_art_manifest(workspace: Path, manifest: dict) -> None:
         raise ValueError("程序化视觉须提供设计或生成文件" if procedural else "美术清单须引用真实图像、音频、字体、模型或动画资源")
 
 
-def successful_file_result(call: dict, status: str | None, content) -> bool:
-    """同时核对状态和官方成功语义，不能把默认 success 的错误正文算作写入。"""
-    if status != "success" or not isinstance(content, str):
-        return False
-    if call["name"] == "write_file" and content.startswith("Updated file "):
-        reported_path = content[len("Updated file "):]
-    elif call["name"] == "edit_file":
-        matched = re.fullmatch(r"Successfully replaced ([1-9]\d*) instance\(s\) of the string in '(.+)'", content)
-        if not matched:
-            return False
-        reported_path = matched.group(2)
-    else:
-        return False
-    requested_path = call.get("args", {}).get("file_path")
-    return isinstance(requested_path, str) and Path(reported_path).as_posix().lstrip("/") == Path(requested_path).as_posix().lstrip("/")
-
-
-def written_file_evidence(run: dict) -> dict[str, str | None]:
+def written_file_evidence(run: dict) -> dict[str, str]:
     """只认真实工具成功结果；结构化模型请求本身不算写入成功证明。"""
     requests = {}
     attestations = {}
     written = {}
     for item in run["events"]:
+        if item["type"] == "recovery_review_saved" and run.get("validation_policy") == "incremental-v1":
+            # 只有服务端成功落盘后的受限路径回执能作为报告写入凭据。
+            if item["data"]["attempt"] == run.get("attempt", 1):
+                for path, digest in item["data"]["hashes"].items():
+                    if path in (f"workflow/{run['stage']}.md", "workflow/motion-review.json"):
+                        written[path] = digest
         message = item["data"].get("message", {}) if item["type"] == "graph_update" else {}
         # 模型回调与 DeepAgents 图中的 AI 消息是同一请求的两种记录入口。
         # 供应商未发回调时仍可用图消息配对；请求本身始终不能算作写入成功。
@@ -264,16 +266,25 @@ def written_file_evidence(run: dict) -> dict[str, str | None]:
         if not isinstance(message, dict) or message.get("type") != "tool":
             continue
         call_id = message.get("tool_call_id")
-        call = requests.get(call_id)
-        if not call or not successful_file_result(call, message.get("status"), message.get("content")):
+        call = requests.pop(call_id, None)
+        receipt = attestations.pop(call_id, None)
+        if not call or message.get("status") != "success" or message.get("name", call["name"]) != call["name"]:
             continue
-        path = str(call["args"].get("file_path", "")).lstrip("/")
-        if call_id in attestations:
-            written[path] = attestations[call_id]["sha256"]
-        elif call["name"] == "write_file" and isinstance(call["args"].get("content"), str):
-            written[path] = hashlib.sha256(call["args"]["content"].encode()).hexdigest()
-        else:
-            # 老版 edit_file 有成功事件但未保存落盘哈希，不能据此认定最终内容作者。
-            written[path] = None
+        requested = call.get("args", {}).get("file_path")
+        if not isinstance(requested, str) or not requested:
+            continue
+        path = Path(requested).as_posix().lstrip("/")
+        if receipt is not None:
+            # 请求、文件后端和图的工具响应必须对应同一次写入。回执不匹配时禁止降级。
+            if (receipt.get("tool") == call["name"] and receipt.get("path") == path
+                    and re.fullmatch(r"[a-f0-9]{64}", receipt.get("sha256") or "")):
+                written[path] = receipt["sha256"]
+            continue
+        # 少量历史记录没有文件回执，只能复核当时新建文件的完整正文哈希与精确路径。
+        if call["name"] == "write_file" and message.get("content") in (f"Updated file {path}", f"Updated file /{path}"):
+            if re.fullmatch(r"[a-f0-9]{64}", call.get("content_sha256") or ""):
+                written[path] = call["content_sha256"]
+            elif isinstance(call["args"].get("content"), str):
+                written[path] = hashlib.sha256(call["args"]["content"].encode()).hexdigest()
     return written
 

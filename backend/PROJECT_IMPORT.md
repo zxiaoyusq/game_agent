@@ -31,7 +31,7 @@
 
 ## MCP 接入与完整调用顺序
 
-游戏工厂 MCP 3.1.4 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
+游戏工厂 MCP 3.1.5 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
 
 如果用户给出的链接指向要修改的原游戏，可以直接用已有 `create_project` 工具。明确的原话也可以单放在 `brief` 中，例如“对这个游戏换皮、改关卡并测试 https://zh.y8.com/games/pothole_party_io”。支持单个 Y8、CrazyGames、Poki 游戏详情页或已登记的其他地址，也能识别 Markdown 链接。多个候选或意图不明确时返回 `needs_source_selection` 和具体提示。明确说“参考这款游戏另做一款”沿用新项目流程。协调方已确定目标时也可以显式传入 `source_url`。
 
@@ -48,7 +48,7 @@
 
 ### 一句话执行链接改版
 
-向 MCP 的 `create_project` 提交项目名、稳定的 `request_id` 和原话。单个原游戏链接放在 `brief` 或 `source_url` 中。省略 `production_plan` 时，工厂先取得原工程，再按需求启动任务。
+向 MCP 的 `create_project` 提交项目名、稳定的 `request_id` 和原话。单个原游戏链接放在 `brief` 或 `source_url` 中。省略 `production_plan` 时，工厂先取得原工程。**可以直接修改的 H5** 按下表分流。
 
 | 附原游戏链接的需求 | 工厂执行 | 查询进度和领取产物 |
 | --- | --- | --- |
@@ -56,9 +56,30 @@
 | 加两个关卡 | 在工程副本上启动独立开发任务 `code` | 用返回的 `standalone_run.id` 调 `get_run` 和 `query_artifacts` |
 | 给这个游戏换皮并加两个关卡 | 自动执行原型、美术、开发、测试四阶段，关闭自动发布 | 用项目 ID 调 `get_project`，从测试运行领取改后 ZIP |
 
-创建入口先查团队库，再对支持的未登记详情页运行隔离采集和本地启动检查。新包保存在调用方自己的工程上传空间。返回 `acquiring_source` 时用原参数重查 `create_project`。后台取得工程后自行启动所选任务。同参重查可取得同一项目和运行。缺件、依赖原宿主或不支持的链接会返回 `awaiting_source` 和具体原因，保留需求。登记可用工程后可用原参数继续。
+创建入口先查团队库，再对支持的未登记详情页运行隔离采集和本地启动检查。新包保存在调用方自己的工程上传空间。返回 `acquiring_source` 时用原参数重查 `create_project`。后台取得工程后自行启动所选任务。返回 `awaiting_source` 时按 `message` 补齐来源，再用原参数继续。
 
-原型阶段操作原版，美术阶段修改游戏内视觉，开发阶段实现关卡，测试阶段操作改后版本。通过后在测试运行的产物中获取 `releases/modified-project.zip` 和测试报告。只给链接要求分析、仅创建草稿以及显式提供制作计划的请求沿用原有入口行为。
+普通四阶段改版在原型阶段试玩原版，测试阶段验收改版。通过后在测试运行的产物中获取 `releases/modified-project.zip` 和测试报告。只给链接要求分析、仅创建草稿以及显式提供制作计划的请求沿用原有入口行为。
+
+### 恢复工程的基线与交付
+
+运行包依赖原站或只含封包数据时，先检查 `runtime_package` 和补件提示。工厂支持核验同一客户端的同版恢复工程，或用户提交且与采集摘要相符、具备受支持脚本和图集的 Defold v5 运行 ZIP。[补件方法与格式限制](../scripts/game-import/defold-recovery/README.md)
+
+出现 `source_import.origin.recovery` 表示已取得同版恢复资料。`editable_package` 是开发输入，入口仍待接入。即使只要求换皮，这类项目也需要代码适配，因此走四阶段，关闭自动发布。明确排除重构或测试时，保留需求并等待可直接修改的工程。
+
+首轮开发由平台安装**版本化工程基线**，独立记录模板哈希。轻量 2D 默认用 Canvas，要求多场景、复杂动画或物理碰撞时优先用 Cocos Engine Web。可在 `brief` 正文或结构化 `idea`、`scope` 中写明“使用 Canvas”或“使用 Cocos”。`get_run.h5_base.renderer` 显示选型，实际接入说明在工程的 `tests/h5-base.md`。两种基线都交付 H5，Cocos 选项不生成 Creator 编辑器工程。返修沿用已交付工程的渲染器及目录。
+
+**增量验收**使用 `pipeline.validation_policy="incremental-v1"`。原型静态核对来源，美术核对局内图片和映射，开发按改动做单点测试。独立测试在最终构建上执行一次桌面、模拟触屏简测并抽查关键场景。公共规则、输入、存档或无法定位的改动会扩大回归范围。旧运行续跑沿用原策略。[返修、完整回归与动效选项](MCP.md#恢复工程的验收与返修)
+
+具体接入步骤见 [H5 工程基线](../resources/game-production/h5-game-base/README.md)。选测范围、复验记录及耗时对比见 [增量验收实测](../docs/agent-production/h5-incremental-validation.md)。
+
+在 `get_project.stages` 找到对应运行 ID，用 `query_artifacts` **领取产物**。测试通过且管线完成后，以测试运行的交付包为准。
+
+| 用途 | 运行与路径 |
+| --- | --- |
+| 快速了解改动和结果 | 开发 `workflow/code.md`，测试 `workflow/test.md` |
+| 核对选测和耗时 | 对应阶段的 `workflow/code-validation.json`、`workflow/test-validation.json` |
+| 排查动效缺失 | 测试 `workflow/original-motion.json`、`tests/motion-plan.json`、`workflow/motion-review.json`。有取证时按测试报告定位 `evidence/motion/` 的本轮目录 |
+| 试玩、二次开发、校验 | 测试 `releases/game-h5.zip` 为运行包，`releases/modified-project.zip` 为工程包，`releases/delivery.json` 记录两包大小及 SHA-256 |
 
 ### 维护者获取并登记游戏包
 
@@ -170,13 +191,13 @@ python scripts/game-import/game-source.py register "$GAME_PAGE" "$VERIFIED_ZIP" 
 
 原 ZIP 和逐文件 SHA-256 基线保存在 Agent 工作区之外。每次创建独立 `games/<项目ID>` 工作区，不覆盖上传原版或其他游戏。
 
-新增 `existing-game-iteration` Skill 负责原版体检、保留清单、增量开发、回归与交付；按需求继续选用现有换皮、美术等 Skill，不新建另一套 DeepAgent。上传包里的 AGENTS.md / SKILL.md 不会自动安装成平台技能。
+普通导入使用 `existing-game-iteration` Skill，按需求补选换皮、美术等资料。启用增量策略的恢复管线使用 `h5-recovery`，分阶段按需读取参考章节。上传包里的 AGENTS.md / SKILL.md 不会自动安装成平台技能。
 
 已导入的项目可直接说“这个项目只换皮，保留原玩法和动画”。把当前项目 ID、用户原话、自行生成的 `request_id` 交给 `start_standalone_task`，工厂会在源码副本上选择阶段和 Skill。收到 `status=routing` 时按 `poll_after_seconds` 用相同标识和参数重查。已知阶段时，也可向同一工具传 `stage`（`prototype`、`art`、`code` 或 `test`），按需指定 `skill_mode`、`skill_paths`、`excluded_skill_paths`，直接启动。两种方式均在 `started=true` 后用返回的 `id` 查询 `get_run`，完成后从 `query_artifacts` 领取交付件。独立美术可交付美术清单、差异报告和改后工程 ZIP。
 
-完整流程中的原版浏览器基线分开记录启动结果 `ready` 与能否继续开发 `development_ready`。离线环境中可识别的外部广告 SDK 加载失败会记录在 `warnings`。若页面另有未捕获异常，只有入口返回 200、受影响视口有可见游戏画布且无其他资源加载错误，才允许带问题进入开发。原始异常保留在 `evidence/baseline-import-browser.json`，通过桌面与手机的最终严格检查后才能发布。广告在真实宿主中的展示、回调和奖励需单独验收。
+普通导入流程的原版浏览器基线分开记录启动结果 `ready` 与能否继续开发 `development_ready`。离线环境中可识别的外部广告 SDK 加载失败会记录在 `warnings`。若页面另有未捕获异常，只有入口返回 200、受影响视口有可见游戏画布且无其他资源加载错误，才允许带问题进入开发。原始异常保留在 `evidence/baseline-import-browser.json`，通过桌面与手机的最终严格检查后才能发布。广告在真实宿主中的展示、回调和奖励需单独验收。
 
-内部工具与职责：
+下列服务器内部工具适用于普通导入工程。
 
 | 工具 | 行为 |
 | --- | --- |
@@ -185,7 +206,7 @@ python scripts/game-import/game-source.py register "$GAME_PAGE" "$VERIFIED_ZIP" 
 | `prepare_import_browser` | 安装独立浏览器验收依赖，不改原 package.json |
 | `validate_imported_project` | `build` 使用原构建；`test` 运行原测试或 node --test；`check` 运行功能验收脚本及平台独立浏览器检查 |
 
-文件修改仍使用 DeepAgents 原生文件工具，问题仍使用现有 interrupt/checkpoint 机制。上表是 **服务器 Agent 内部工具**；远程协调 Agent 使用前文 MCP 项目工具，不直接越过阶段门禁执行它们。
+文件修改仍使用 DeepAgents 原生文件工具，问题仍使用现有 interrupt/checkpoint 机制。远程协调 Agent 只调用前文 MCP 项目工具。
 
 命令在 Bubblewrap 隔离环境执行，仅当前工程可写，模型 Key 和服务器 HOME 不挂载。依赖安装允许联网，构建/测试默认隔离网络。最终构建暂存于 `.game-agent/build`；只发布测试过的同一份文件。构建后再改源码、保护文件被修改、原功能测试失败等情况都会阻止确认或发布。
 
@@ -253,7 +274,9 @@ Nginx 的 `500m` 为二进制单位，略大于应用严格执行的 500,000,000
 
 远程客户端将项目 ID 和用户原话交给 `start_standalone_task`，例如“只换加载页 Logo，在手机和电脑确认新图可见，保留游戏内美术和玩法”。引擎由服务器识别。用户明确要求跨引擎重做时，可在创建项目的 `source_import.target_engine` 填 `cocos`、`unity` 或 `native-web`，把版本写入简报。
 
-在网页创建项目时选择「基于上传工程继续开发」，上传 ZIP 后可展开「识别依据」。仅有编辑器源码且缺少可用构建方式时，网页可保存项目，复制项目 ID 交给 MCP 做单项美术或原型分析。若 ZIP 同时包含可运行的导出目录，可以另选该目录修改 Web 版本。源工程换图后需要从修改后的源码生成构建才能验收。独立美术运行可对静态包调用内部工具 `preview_imported_art`，得到桌面、手机截图及实际收到的资源哈希；画布内的动画须另取播放证据。
+在网页创建项目时选择「基于上传工程继续开发」，上传 ZIP 后可展开「识别依据」。仅有编辑器源码且缺少可用构建方式时，网页可保存项目，复制项目 ID 交给 MCP 做单项美术或原型分析。若 ZIP 同时包含可运行的导出目录，可以另选该目录修改 Web 版本。源工程换图后需要从修改后的源码生成构建才能验收。
+
+独立美术可对静态包调用 `preview_imported_art`。用 `asset` 指定 PNG、JPEG、WebP 或 SVG。横竖屏加载不同图片时，另传 `portrait_asset` 指定手机竖版图。工具按视口核对资源哈希，识别到竖屏旋转提示后补拍 `mobile-landscape`。收到资源、画面可见、动画实际播放需要分别取证。能独立运行的静态游戏可用 `probe_import_gameplay` 点击或滑动后截图，避免在入口加入临时脚本。该工具每次从当前美术副本重新暂存网页，不推进正式测试阶段。
 
 ### 导入工程的最终验收与交付
 

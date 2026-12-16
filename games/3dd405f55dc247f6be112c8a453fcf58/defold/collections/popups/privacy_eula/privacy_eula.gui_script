@@ -1,0 +1,47 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local cfg = require "modules.onet.config"
+local monarch = require "monarch.monarch"
+
+local function on_btn_back(self)
+  monarch.back()
+end
+
+local function on_btn_privacy_policy(self)
+  sys.open_url(cfg.POLICY)
+end
+
+local function on_btn_eula(self)
+  sys.open_url(cfg.EULA)
+end
+
+function init(self)
+  self.ui_factory = ui_factory.new(self)
+
+  self.ui_factory:new_back_handler(on_btn_back)
+  self.ui_factory:new_button("btn_back", on_btn_back)
+  self.ui_factory:new_button("btn_privacy_policy", on_btn_privacy_policy)
+  self.ui_factory:new_button("btn_eula", on_btn_eula)
+
+  gui.set_render_order(cfg.GUI_ORDER_POPUP_UNDER_POPUP)
+
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self)
+
+  self.ui_factory:new_text_field("txt_publisher")
+  self.ui_factory:new_text_field("txt_copyright")
+  self.ui_factory:new_text_field("txt_btn_back")
+  self.ui_factory:new_text_field("txt_btn_policy")
+  self.ui_factory:new_text_field("txt_btn_eula")
+
+  self.ui_factory:translate()
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end

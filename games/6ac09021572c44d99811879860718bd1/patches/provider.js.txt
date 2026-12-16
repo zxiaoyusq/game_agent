@@ -1,0 +1,39 @@
+// In-game capability mirror. The outer shell is the only owner of the host SDK; this module just
+// follows the published snapshot and asks the shell to run a rewarded break. It never reads h5sdk.
+const NATIVE={mode:"standalone",online:"unknown",activity:"unavailable",ads:"unavailable",free:true,freeReason:"no-host",language:null};
+let cap={...NATIVE};
+let held=false,started=false,seq=0;
+const waiters=new Set(),pending=new Map();
+export let provider=false;
+function publish(patch){
+  cap={...cap,...patch};
+  provider=cap.mode==="host"&&cap.ads==="ready"&&!held;
+  for(const fn of waiters){try{fn(cap)}catch{}}
+}
+export function snapshot(){return cap}
+export function subscribe(fn){waiters.add(fn);return ()=>waiters.delete(fn)}
+function onMessage(event){
+  if(event.source!==window.parent) return;
+  const d=event.data;
+  if(!d||typeof d!=="object") return;
+  if(d.type==="tnt:state"){
+    if(!started){started=true;if(d.free!==false) held=true;}   // started free: stay free for this run
+    publish({mode:d.mode,online:d.online,activity:d.activity,ads:d.ads,free:d.free,freeReason:d.freeReason,language:d.language});
+  } else if(d.type==="tnt:reward-result"){
+    const finish=pending.get(d.id);
+    if(finish){pending.delete(d.id);finish(d.ok===true)}
+  }
+}
+window.addEventListener("message",onMessage);
+try { window.parent.postMessage({type:"tnt:hello",version:1},"*") } catch {}
+export function request(_sdk,timeout=90000){
+  if(!provider) return Promise.resolve(false);
+  const id="r"+(++seq)+"-"+Math.round(performance.now());
+  return new Promise(resolve=>{
+    let done=false;
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);pending.delete(id);resolve(ok===true)};
+    const timer=setTimeout(()=>finish(false),timeout);
+    pending.set(id,finish);
+    try { window.parent.postMessage({type:"tnt:reward-request",id},"*") } catch { finish(false) }
+  });
+}

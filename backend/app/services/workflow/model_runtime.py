@@ -50,7 +50,7 @@ async def inspect_runtime(provider: str = "api-key", model_id: str = DEFAULT_MOD
               "transport": f"langchain {spec['provider']} " + (api if spec['provider'] == 'openai' else 'API'), "capabilities": capabilities(),
               "models": [{"id": item["id"], "name": item["label"]} for item in config.LLM_AVAILABLE_MODELS]}
     if not configured:
-        result["error"] = "尚未配置服务器 backend/.env 的 LLM_API_KEY 和 LLM_GATEWAY_URL（或对应 provider 专用地址）"
+        result["error"] = "服务器未配置有效的模型密钥或网关地址，请检查 LLM_API_KEY_FILE、LLM_API_KEY 和 LLM_GATEWAY_URL"
     return result
 
 

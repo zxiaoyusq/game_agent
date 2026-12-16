@@ -6,10 +6,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from deepagents.backends import CompositeBackend, FilesystemBackend
+from deepagents.backends import CompositeBackend
 from deepagents.backends.utils import sanitize_tool_call_id
 
-from app.services.workflow.report_backend import RuntimeReportBackend
+from app.services import documents
+from app.services.workflow.report_backend import RuntimeFiles, RuntimeReportBackend, WorkspaceBackend
 
 
 # .game-agent 已由平台保留。这里仅挂载虚拟路径，实际文件位于工程目录以外。
@@ -43,8 +44,7 @@ class _CheckpointBackend(CompositeBackend):
     """旧检查点生成的 read_file 链接继续读取本次运行已经迁移的精确路径。"""
 
     def __init__(self, workspace: Path, default, private: Path, aliases: set[str]):
-        super().__init__(default, {VIRTUAL_ROOT: FilesystemBackend(root_dir=private, virtual_mode=True)},
-                         artifacts_root=VIRTUAL_ROOT)
+        super().__init__(default, {VIRTUAL_ROOT: RuntimeFiles(private)}, artifacts_root=VIRTUAL_ROOT)
         self.workspace = workspace
         self.aliases = aliases
 
@@ -71,7 +71,7 @@ def create_runtime_backend(store: Path, run: dict, workspace: Path) -> Composite
     if run.get("runtime_only"):
         default = RuntimeReportBackend(workspace, import_record(workspace)["files"])
     else:
-        default = FilesystemBackend(root_dir=workspace, virtual_mode=True)
+        default = WorkspaceBackend(workspace)
     aliases = set(_json(base / "deepagents-legacy.json", {}))
     return _CheckpointBackend(workspace, default, private, aliases)
 
@@ -134,15 +134,17 @@ def _checked_archive(directory: Path, filename: str, digest: str, *, summary: bo
 
 def legacy_runs(store: Path) -> list[LegacyRun]:
     """读取原包、运行及已撤下的归档收据，保留可以验证来源的历史文件 SHA。"""
+    from app.services.workflow import run_store
     results = []
     original_paths = {}
-    for path in sorted((store / "runs").glob("*.json")):
-        run = _json(path, {})
+    for key in run_store.keys(store / "runs"):
+        # 来源识别需要冻结输入和真实工具历史，不能只读新版的运行发现索引。
+        run = run_store.load(key)
         project_id = run["project_id"]
         if project_id not in original_paths:
             source = store / "project_imports" / "baselines" / (project_id + ".json")
-            original_paths[project_id] = ({name for name in _json(source, {})["files"]
-                                           if name.partition("/")[0] in LEGACY_DIRS} if source.is_file() else None)
+            original_paths[project_id] = ({name for name in documents.read(source)["files"]
+                                           if name.partition("/")[0] in LEGACY_DIRS} if documents.exists(source) else None)
         original = original_paths[project_id]
         # 导入工程的原包清单不可验证时，不擅自认领同名文件。
         names = legacy_runtime_names(run, original or ()) if original is not None or not run.get("source_import") else set()

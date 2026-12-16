@@ -14,7 +14,7 @@ from fastapi import FastAPI
 
 from app.api.routes.workflow import router
 from app.mcp.link_pipeline import LinkPipelineRequests
-from app.services.workflow import auto_source, engine, game_sources, project_imports, upload_quota
+from app.services.workflow import auto_source, engine, game_sources, project_imports, submission_status, upload_quota
 from tests import test_mcp
 from tests.test_project_imports import archive_bytes
 
@@ -67,6 +67,8 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
                 try:
                     pending = await self.call(client, "create_project", **args)
                     self.assertEqual(pending["status"], "acquiring_source")
+                    tracked = submission_status.lookup_submission(args["request_id"], "source", "mcp:admin")
+                    self.assertEqual(tracked["status"], "acquiring_source")
                     same = await self.call(client, "create_project", **args)
                     self.assertEqual(same, pending)
                     wrong = await client.call_tool("create_project", {**args, "name": "不同参数"}, raise_on_error=False)
@@ -85,6 +87,8 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(project["production_plan"]["auto_publish"])
         self.assertEqual([s["id"] for s in project["stages"]], ["prototype", "art", "code", "test"])
         self.assertIsNotNone(project["pipeline"]["run_id"], project["pipeline"])
+        tracked = submission_status.lookup_submission(args["request_id"], "source", "mcp:admin")
+        self.assertEqual((tracked["status"], tracked["project_id"]), ("submitted", project["id"]))
         async with self.client() as client:
             retry = await self.call(client, "create_project", **args)
             self.assertEqual(retry["pipeline"]["id"], project["pipeline"]["id"])
@@ -207,13 +211,24 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
 
         args = {"name": "网页来源", "brief": "对原游戏换皮", "source_url": self.url}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            selection = await client.post("/api/workflow/projects", json={"name": "选择原包", "brief": self.url})
+            self.assertEqual(selection.status_code, 202)
+            selected_id = selection.json()["request_id"]
+            selected = submission_status.lookup_submission(selected_id, "source", "web:alice")
+            self.assertEqual(selected["status"], "needs_source_selection")
             waiting = await client.post("/api/workflow/projects", json=args)
             self.assertEqual(waiting.status_code, 202)
             args["request_id"] = waiting.json()["request_id"]
             self.assertTrue(args["request_id"])
+            self.assertEqual(submission_status.lookup_submission(args["request_id"], "source", "web:alice")["status"],
+                             "awaiting_source")
+            with self.assertRaises(FileNotFoundError):
+                submission_status.lookup_submission(args["request_id"], "source", "web:bob")
             self.register()
             response = await client.post("/api/workflow/projects", json=args)
             self.assertEqual(response.status_code, 201, response.text)
+            tracked = submission_status.lookup_submission(args["request_id"], "source", "web:alice")
+            self.assertEqual((tracked["status"], tracked["project_id"]), ("submitted", response.json()["id"]))
             upload = response.json()["source_import"]["upload_id"]
             view = await client.get(f"/api/workflow/project-imports/{upload}")
             self.assertEqual(view.json()["engine"], "static-web")

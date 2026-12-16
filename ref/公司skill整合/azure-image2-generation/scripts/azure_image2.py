@@ -7,7 +7,7 @@
   - 图生图/改图  POST /images/edits         multipart（单图字段 image，多图字段 image[]）
 
 模型分档：
-  标准档 gpt-image-2.6-flare     —— 默认，日常素材/批量出图
+  标准档 gpt-image-2.5-flare     —— 默认，日常素材/批量出图（2026-12-08 由 2.6 降回）
   进阶档 gpt-image-2.6-sunburst  —— 用户说「生成大图 / 精修 / 高清化 / 高精度」等进阶需求时切换
   可用 --tier advanced 显式指定，或 --model 直接写完整模型名
 
@@ -42,7 +42,7 @@ from urllib import error as urlerror
 from urllib import request as urlrequest
 
 BASE_URL = "https://api.himodels.ai/v1"
-MODEL_STANDARD = "gpt-image-2.6-flare"
+MODEL_STANDARD = "gpt-image-2.5-flare"   # 2026-12-08 与 gpt_image.py 同步
 MODEL_ADVANCED = "gpt-image-2.6-sunburst"
 
 # background 参数（2026-09-22 实测：gpt-image-2.5 已支持直接生成透明背景）

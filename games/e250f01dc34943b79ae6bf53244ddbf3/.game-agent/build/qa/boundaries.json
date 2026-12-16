@@ -1,0 +1,27 @@
+{
+  "package": "a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9",
+  "fixture": {
+    "graphics": {
+      "shadowMapSize": 2048,
+      "debrisShadows": false,
+      "renderDistance": null,
+      "fog": null,
+      "fogStart": null,
+      "fogEnd": null
+    },
+    "thresholds": [
+      "0%  /  GOAL 50%",
+      "49%  /  GOAL 50%",
+      "50%  /  GOAL 80%",
+      "79%  /  GOAL 80%",
+      "80%  /  GOAL 95%",
+      "94%  /  GOAL 95%",
+      "95%  /  3 STARS",
+      "100%  /  3 STARS"
+    ],
+    "unavailable": "STARS  0 / 2",
+    "timed": "SOON",
+    "retry": "RETRY  /  GOAL 50%",
+    "final": "COMPLETE"
+  }
+}

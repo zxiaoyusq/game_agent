@@ -1,0 +1,70 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "unityAssets": [],
+      "textureErrors": [],
+      "gameSurface": true,
+      "unity": [],
+      "screenshots": [
+        "evidence/gameplay/f826809eba1d46ccbc3b12938f8c71be/step-1.png",
+        "evidence/gameplay/f826809eba1d46ccbc3b12938f8c71be/step-2.png",
+        "evidence/gameplay/f826809eba1d46ccbc3b12938f8c71be/step-3.png",
+        "evidence/gameplay/f826809eba1d46ccbc3b12938f8c71be/step-4.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 7000,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 4000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.28,
+      "y": 0.8,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2500,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1500,
+      "expect_text": null
+    }
+  ]
+}

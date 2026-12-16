@@ -109,6 +109,10 @@ def main():
         wb.save_state(state_path, current)
         wb.atomic_write(page_path, wb.render(current, state_path.parent))
         page.goto(page_path.as_uri())
+        page.locator('textarea[data-feature="daily-gift"][data-parameter="reward_pool"]').fill("Changed draft")
+        page.locator("#approve-feature-plan").click()
+        assert "未回传" in page.locator("#error").inner_text()
+        page.reload()
         page.locator("#approve-feature-plan").click()
         adopt(page, "approve_iteration_plan")
         assert wb.read_json(state_path)["iteration"]["stage"] == "approved"
@@ -119,9 +123,8 @@ def main():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         page.set_viewport_size({"width": 1200, "height": 1000})
         page.screenshot(path=str(dest / "feature-workbench.png"), full_page=True)
+        assert page.locator("#approve-feature-plan").is_disabled()
         page.locator('textarea[data-feature="daily-gift"][data-parameter="reward_pool"]').fill("Changed draft")
-        page.locator("#approve-feature-plan").click()
-        assert "未回传" in page.locator("#error").inner_text()
         page.locator("#feature-form button[type=submit]").click()
         adopt(page, "save_iteration")
         assert not wb.read_json(state_path)["iteration"]["approval"]

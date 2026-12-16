@@ -1,0 +1,3 @@
+prototype: "/collections/scenes/game/help_in_tutorial/help_in_tutorial.collection"
+load_dynamically: false
+dynamic_prototype: false

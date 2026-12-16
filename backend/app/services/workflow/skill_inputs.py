@@ -9,7 +9,9 @@ import os
 import shutil
 from pathlib import Path
 
-from app.services.skill_library import is_ignored_skill_path
+import yaml
+
+from app.services.skill_library import SKILL_DESCRIPTIONS, is_ignored_skill_path
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 16 * 1024 * 1024
@@ -18,6 +20,33 @@ NON_TEXT_SUFFIXES = {
     ".zip", ".gz", ".bz2", ".xz", ".7z", ".rar", ".pdf", ".woff", ".woff2", ".ttf",
     ".mp3", ".wav", ".ogg", ".mp4", ".mov", ".glb", ".fbx", ".skel", ".exe", ".dll",
 }
+
+
+def list_skills(knowledge_dir: Path) -> list[dict]:
+    """动态发现知识库中的 Skill 元数据；新增包通过既有导入入口归档。"""
+    result = []
+    base = knowledge_dir / "skill" / "docs"
+    for path in sorted(base.rglob("SKILL.md")):
+        if is_ignored_skill_path(path.relative_to(base)) or any(
+                parent.is_symlink() for parent in (path, *path.parents)):
+            continue
+        content = path.read_text(encoding="utf-8", errors="replace")
+        metadata = {}
+        if content.startswith("---"):
+            try:
+                loaded = yaml.safe_load(content.split("---", 2)[1])
+                metadata = loaded if isinstance(loaded, dict) else {}
+            except (yaml.YAMLError, IndexError):
+                pass
+        display = metadata.get("metadata") if isinstance(metadata.get("metadata"), dict) else {}
+        # 共用知识库中文名称；描述优先采用当前正文，避免沿用旧版本能力说明。
+        known_title = SKILL_DESCRIPTIONS.get(path.parent.name, (None, None))[0]
+        name = display.get("display_name") or known_title or metadata.get("name") or path.parent.name
+        result.append({"path": path.relative_to(base).as_posix(), "name": str(name),
+                       "description": str(metadata.get("description") or "知识库技能说明"),
+                       "version": str(display.get("version") or metadata.get("version") or ""),
+                       "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return result
 
 
 def _relative_path(value: str) -> Path:

@@ -129,6 +129,32 @@ class ReferenceGamesTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             reference.get_reference_game("100")
 
+    def test_image_lookup_reuses_metadata_but_rechecks_identity_and_links(self):
+        first = self.make_game(100)
+        second = self.make_game(200)
+        info = second / "gameInfo.json"
+        original = info.read_bytes()
+        # 让已建好的两份资料进入稳定期，无需在测试中等待真实时钟。
+        with patch.object(reference.time, "time", return_value=info.stat().st_ctime + 5):
+            reference.list_reference_games()
+            with patch.object(reference, "_read_metadata", side_effect=AssertionError("不应重读稳定的元数据")), \
+                    patch.object(reference, "_csv_rows", side_effect=AssertionError("图片不需加载介绍清单")):
+                self.assertEqual(reference.reference_game_asset("100", "icon.webp"), first / "art/icon.webp")
+        with self.subTest("同长度快速替换"):
+            # 原子替换同长度的元数据，重复 ID 连已缓存的图片也不得访问。
+            replacement = second / "next.json"
+            replacement.write_bytes((first / "gameInfo.json").read_bytes())
+            replacement.replace(info)
+            with self.assertRaises(FileNotFoundError):
+                reference.reference_game_asset("100", "icon.webp")
+            info.write_bytes(original)
+            self.assertEqual(reference.reference_game_asset("100", "icon.webp"), first / "art/icon.webp")
+            metadata = first / "gameInfo.json"
+            metadata.unlink()
+            metadata.symlink_to(info)
+            with self.assertRaises(FileNotFoundError):
+                reference.reference_game_asset("100", "icon.webp")
+
     def test_research_is_counted_without_copying_or_following_links(self):
         self.make_game(100)
         research = self.root / "art_direction"

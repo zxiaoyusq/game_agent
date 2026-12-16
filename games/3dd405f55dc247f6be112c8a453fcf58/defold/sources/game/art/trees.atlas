@@ -1,0 +1,73 @@
+images {
+  image: "/sources/game/art/images/trees/back_dark_grass.png"
+}
+images {
+  image: "/sources/game/art/images/trees/back_dark_part.png"
+}
+images {
+  image: "/sources/game/art/images/trees/back_tree.png"
+}
+images {
+  image: "/sources/game/art/images/trees/front_tree.png"
+}
+images {
+  image: "/sources/game/art/images/trees/glade.png"
+}
+images {
+  image: "/sources/game/art/images/trees/main_tree_back.png"
+}
+images {
+  image: "/sources/game/art/images/trees/alpha.png"
+}
+images {
+  image: "/sources/game/art/images/trees/chest_leaves_back.png"
+}
+images {
+  image: "/sources/game/art/images/trees/chest_leaves_front.png"
+}
+images {
+  image: "/sources/game/art/images/trees/main_tree_2.png"
+}
+images {
+  image: "/sources/game/art/images/trees/branch.png"
+}
+images {
+  image: "/sources/game/art/images/trees/main_tree_3.png"
+}
+images {
+  image: "/sources/game/art/images/trees/part_thin_ray.png"
+}
+images {
+  image: "/sources/game/art/images/trees/part_shine_blob.png"
+}
+images {
+  image: "/sources/game/art/images/trees/chest_inactive.png"
+}
+images {
+  image: "/sources/game/art/images/trees/btn_map_pointer.png"
+}
+images {
+  image: "/sources/game/art/images/trees/main_tree_4.png"
+}
+images {
+  image: "/sources/game/art/images/trees/back_tree_part1.png"
+}
+images {
+  image: "/sources/game/art/images/trees/back_tree_part2.png"
+}
+images {
+  image: "/sources/game/art/images/trees/back_tree_part3.png"
+}
+images {
+  image: "/sources/game/art/images/trees/front_tree_part1.png"
+}
+images {
+  image: "/sources/game/art/images/trees/front_tree_part2.png"
+}
+images {
+  image: "/sources/game/art/images/trees/front_tree_part3.png"
+}
+images {
+  image: "/sources/game/art/images/trees/glade_bush.png"
+}
+extrude_borders: 2

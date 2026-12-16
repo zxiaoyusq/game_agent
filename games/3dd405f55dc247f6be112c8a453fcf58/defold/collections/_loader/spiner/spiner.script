@@ -1,0 +1,43 @@
+local msgs = require "modules.msgs"
+local input = require "modules.input.input"
+
+go.property("proxy", msg.url())
+
+local SPINER_PATH = "spiner:/spiner#spiner"
+
+local function show(self, message)
+  self.show = true
+  input.focus()
+  msg.post(self.spiner, msgs.ENABLE)
+  msg.post(SPINER_PATH, msgs.C_SHOW, message)
+end
+
+local function hide(self, message)
+  if message.force then
+    self.show = false
+    input.remove()
+    msg.post(self.spiner, msgs.DISABLE)
+  else
+    msg.post(SPINER_PATH, msgs.C_HIDE)
+  end
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_SHOW and not self.show then
+    if self.spiner then
+      show(self, message)
+    else
+      self.message = message
+      msg.post(self.proxy, msgs.SYNC_LOAD)
+    end
+  elseif message_id == msgs.C_HIDE and self.show then
+    hide(self, message)
+  elseif message_id == msgs.PROXY_LOADED then
+    self.spiner = sender
+    show(self, self.message)
+  end
+end
+
+function on_input(self, action_id, action)
+  return self.show
+end

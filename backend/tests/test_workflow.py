@@ -12,11 +12,11 @@ from types import SimpleNamespace
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from deepagents import create_deep_agent
-from deepagents.backends import FilesystemBackend
 
-from app.services.workflow import engine
+from app.services.workflow import agent_runner, engine
+from app.services.workflow.runtime_storage import create_runtime_backend
 from app.services import knowledge, production_library
-from app.api.routes.workflow import ProjectRequest
+from app.models.workflow import ProjectRequest
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):
@@ -355,7 +355,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         workspace = engine.resolve_workspace(self.project["workspace"])
 
         class KnowledgeGraph:
-            async def astream(self, inputs, config, stream_mode):
+            async def astream(self, inputs, config, stream_mode, version):
                 captured["input"] = json.loads(inputs["messages"][0]["content"])
                 reader = next(item for item in captured["tools"] if item.name == "read_game_knowledge")
                 for document in run["knowledge_snapshot"]:
@@ -364,10 +364,10 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 report = workspace / "workflow" / "prototype.md"
                 report.parent.mkdir()
                 report.write_text("# 临时测试的合成规则报告", encoding="utf-8")
-                yield {"tools": {"messages": []}}
+                yield {"type": "updates", "ns": (), "data": {"tools": {"messages": []}}}
 
             async def aget_state(self, config):
-                return SimpleNamespace(next=(), values={"messages": [AIMessage(content="测试图完成")]})
+                return SimpleNamespace(next=(), interrupts=(), values={"messages": [AIMessage(content="测试图完成")]})
 
         self_test = self
 
@@ -592,15 +592,15 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
 
             async def aget_state(self, config):
                 self.state_calls += 1
-                return SimpleNamespace(next=("tools",) if self.state_calls == 1 else (),
+                return SimpleNamespace(next=("tools",) if self.state_calls == 1 else (), interrupts=(),
                                        values={"messages": [AIMessage(content="测试恢复节点完成")]})
 
-            async def astream(self, inputs, config, stream_mode):
+            async def astream(self, inputs, config, stream_mode, version):
                 seen.update(inputs=inputs, config=config)
                 report = workspace / "workflow" / "prototype.md"
                 report.parent.mkdir()
                 report.write_text("# 恢复后的实际临时文件", encoding="utf-8")
-                yield {"tools": {"messages": []}}
+                yield {"type": "updates", "ns": (), "data": {"tools": {"messages": []}}}
 
         with patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})), \
              patch.object(engine, "create_deep_agent", return_value=ResumeGraph()) as graph_factory:
@@ -621,14 +621,64 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("npm run check", system_prompt)
         self.assertIn("即使前一attempt验证通过且源码未变，也必须重新执行", system_prompt)
 
+    async def test_resume_reads_missing_frozen_skill_and_reuses_standalone_reports(self):
+        """只替换模型回复，实际运行 DeepAgents、工具、检查点、归档和验收两轮。"""
+        from app.services.workflow.skill_routing import COCOS, COMPETITOR
+        for name in (COCOS, COMPETITOR):
+            path = engine.KNOWLEDGE_DIR / "skill/docs" / name
+            path.parent.mkdir(parents=True)
+            path.write_text(f"# {name}\n原始冻结正文", encoding="utf-8")
+        outputs = {"workflow/prototype.md": "# 交付说明", "竞品报告.md": "# 对比结果与来源"}
+
+        def call(identifier, name, **arguments):
+            return {"id": identifier, "name": name, "args": arguments}
+
+        async def reply(model, messages, **kwargs):
+            system = messages[0].text
+            if isinstance(messages[-1], ToolMessage):
+                message = AIMessage(content="报告已提交验收。")
+            elif "待读入口：" in system:
+                self.assertIn("待读入口：" + json.dumps([COCOS], ensure_ascii=False), system)
+                message = AIMessage(content="", tool_calls=[call("recover-skill", "read_skill", path=COCOS)])
+            else:
+                calls = [call("research-skill", "read_skill", path=COMPETITOR)]
+                calls.extend(call(f"write-{index}", "write_file", file_path="/" + path, content=content)
+                             for index, (path, content) in enumerate(outputs.items()))
+                message = AIMessage(content="", tool_calls=calls)
+            return ChatResult(generations=[ChatGeneration(message=message)])
+
+        with patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})), \
+             patch.object(engine.CodexChatModel, "_agenerate", reply):
+            run = engine.start_run(self.project["id"], "prototype", prompt="只要竞品拆解报告",
+                                   execution_mode="standalone", skill_mode="manual", skill_paths=[COMPETITOR, COCOS])
+            await engine.WORKERS[run["id"]]
+            failed = engine.load("runs", run["id"])
+            self.assertEqual(failed["status"], "failed")
+            self.assertIn(COCOS, failed["error"])
+            archived = {item["path"]: item["sha256"] for item in failed["artifacts"]}
+            self.assertEqual(set(archived), set(outputs))
+            # 知识库可以在两轮之间更新；第二轮必须取得首次冻结的版本。
+            (engine.KNOWLEDGE_DIR / "skill/docs" / COCOS).write_text("# 更新后的版本", encoding="utf-8")
+            engine.resume_run(run["id"])
+            await engine.WORKERS[run["id"]]
+        completed = engine.load("runs", run["id"])
+        self.assertEqual((completed["status"], completed["attempt"]), ("completed", 2), completed["error"])
+        self.assertEqual({item["path"]: item["sha256"] for item in completed["artifacts"]}, archived)
+        second_attempt = completed["events"][len(failed["events"]):]
+        self.assertFalse(any(event["type"] == "file_written" for event in second_attempt))
+        reads = [event["data"] for event in second_attempt if event["type"] == "skill_read"]
+        self.assertEqual([item["path"] for item in reads], [COCOS])
+        self.assertEqual(reads[0]["sha256"], next(item["sha256"] for item in run["skill_snapshot"] if item["path"] == COCOS))
+        self.assertTrue(reads[0]["frozen"])
+
     async def test_concurrent_filesystem_edits_do_not_lose_other_sections(self):
         """真实 FilesystemBackend 并发修改同文件，守卫确保整次编辑及读取串行。"""
         workspace = engine.resolve_workspace(self.project["workspace"])
         document = workspace / "prototype.md"
         document.write_text("\n".join(f"章节{index}：初始内容" for index in range(16)) + "\n", encoding="utf-8")
-        backend = FilesystemBackend(root_dir=workspace, virtual_mode=True)
+        backend = create_runtime_backend(engine.STORE, {"id": "edit"}, workspace)
         records = []
-        guard = engine.create_tool_guard(workspace, lambda *args: records.append(args))
+        guard = engine.create_tool_guard(backend.default, lambda *args: records.append(args))
         active = 0
         peak_active = 0
 
@@ -645,7 +695,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     result = await backend.aedit(args["file_path"], args["old_string"], args["new_string"])
                     self.assertIsNone(result.error)
-                    content = f"Successfully replaced {result.occurrences} instance(s) of the string in '{result.path}'"
+                    content = "替换成功，文案变化不影响写入凭据"
                 # 明确保留一次调度机会，断言不能有其他工具越过完整文件操作边界。
                 await asyncio.sleep(0)
                 return ToolMessage(content=content, tool_call_id=request.tool_call["id"], status="success")
@@ -659,6 +709,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         results = await asyncio.gather(*(guard.awrap_tool_call(request, handler) for request in requests))
         self.assertTrue(all(result.status == "success" for result in results))
         self.assertEqual(peak_active, 1)
+        self.assertEqual([record[2] for record in records if record[0] == "tool_started"],
+                         [{"tool": req.tool_call["name"], "call_id": req.tool_call["id"]} for req in requests])
         final_content = document.read_text(encoding="utf-8")
         for index in range(16):
             self.assertIn(f"章节{index}：更新后的中文内容", final_content)
@@ -673,22 +725,28 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         original = "# 已有报告\n\n保持原文。"
         report.write_text(original, encoding="utf-8")
         calls = [
-            {"id": "write-existing", "name": "write_file", "args": {"file_path": "/workflow/prototype.md", "content": original}},
+            {"id": "write-existing", "name": "write_file", "args": {"file_path": "/workflow/prototype.md", "content": "禁止覆盖"}},
             {"id": "edit-missing", "name": "edit_file", "args": {"file_path": "/workflow/prototype.md", "old_string": "不存在的片段", "new_string": "不应写入"}},
         ]
 
         async def scripted_inference(model, messages, **kwargs):
-            message = AIMessage(content="测试结束") if any(isinstance(item, ToolMessage) for item in messages) else AIMessage(content="", tool_calls=calls)
+            # 新版禁止在同一批次并发改同一文件。分两轮验证新建冲突和编辑未命中。
+            index = sum(isinstance(item, ToolMessage) for item in messages)
+            message = AIMessage(content="", tool_calls=[calls[index]]) if index < len(calls) else AIMessage(content="测试结束")
             return ChatResult(generations=[ChatGeneration(message=message)])
 
         records = []
         with patch.object(engine.CodexChatModel, "_agenerate", scripted_inference):
-            graph = create_deep_agent(model=engine.CodexChatModel(), backend=FilesystemBackend(root_dir=workspace, virtual_mode=True),
-                                      middleware=[engine.create_tool_guard(workspace, lambda *args: records.append(args))])
-            result = await graph.ainvoke({"messages": [{"role": "user", "content": "测试失败路径"}]}, {"recursion_limit": 8})
+            model = engine.CodexChatModel()
+            run = {"id": "write", "stage": "prototype", "events": []}
+            backend = create_runtime_backend(engine.STORE, run, workspace)
+            layers = agent_runner._middleware(run, model, "codex-login", workspace, engine.STORE / "inputs/write",
+                                              lambda *args: records.append(args), lambda: run, False, backend=backend)
+            graph = create_deep_agent(model=model, backend=backend, middleware=layers)
+            result = await graph.ainvoke({"messages": [{"role": "user", "content": "测试失败路径"}]}, {"recursion_limit": 16})
         tool_results = [item for item in result["messages"] if isinstance(item, ToolMessage)]
         self.assertEqual([item.status for item in tool_results], ["error", "error"])
-        self.assertIn("already exists", str(tool_results[0].content))
+        self.assertIn("文件已存在", str(tool_results[0].content))
         self.assertIn("String not found", str(tool_results[1].content))
         self.assertFalse(any(record[0] == "file_written" for record in records))
         self.assertEqual(report.read_text(encoding="utf-8"), original)
@@ -702,8 +760,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         original = "# 既有正文"
         report.write_text(original, encoding="utf-8")
         before = engine.snapshot(workspace)
-        backend = FilesystemBackend(root_dir=workspace, virtual_mode=True)
-        guard = engine.create_tool_guard(workspace, lambda kind, message, data: engine.event(run["id"], kind, message, data))
+        backend = create_runtime_backend(engine.STORE, run, workspace)
+        guard = engine.create_tool_guard(backend.default, lambda kind, message, data: engine.event(run["id"], kind, message, data))
         calls = [
             {"id": "write-existing", "name": "write_file", "args": {"file_path": "/workflow/prototype.md", "content": original}},
             {"id": "edit-missing", "name": "edit_file", "args": {"file_path": "/workflow/prototype.md", "old_string": "不存在", "new_string": "替换"}},

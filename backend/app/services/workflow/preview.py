@@ -2,25 +2,36 @@
 
 import hashlib
 import os
+import posixpath
+import stat
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import BinaryIO
 from urllib.parse import quote, unquote, urlsplit
 
 from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, is_build_companion
 from app.services.workflow.web_resources import HTMLResources
 from app.services.workflow.workspace import checked_child
 
-EXCLUDED_DIRECTORIES = {"node_modules", "workflow", "evidence", "tests", "reports", "coverage"}
+EXCLUDED_DIRECTORIES = {"node_modules", "workflow", "evidence", "tests", "reports", "coverage",
+                        "releases", "conversation_history", "test-results", "playwright-report"}
+
+
+def _static_path(relative: str) -> Path:
+    """目录、后缀和私有文件的规则同时用于预览描述和实际文件读取。"""
+    raw = Path(relative)
+    if (raw.is_absolute() or ".." in raw.parts or any(
+            part.startswith(".") or part in EXCLUDED_DIRECTORIES for part in raw.parts)
+            or is_build_companion(raw) or raw.name.lower() in PRIVATE_FILENAMES
+            or raw.suffix.lower() not in STATIC_SUFFIXES):
+        raise ValueError("该文件不能作为游戏静态资源预览")
+    return raw
 
 
 def preview_file(base: Path, relative: str) -> Path:
     """预览只读静态构建，不能借入口读取凭据、隐藏文件或外部链接。"""
-    raw = Path(relative)
-    if (raw.is_absolute() or ".." in raw.parts or any(
-            part.startswith(".") or part in EXCLUDED_DIRECTORIES for part in raw.parts)
-            or is_build_companion(raw) or raw.name.lower() in PRIVATE_FILENAMES or raw.suffix.lower() not in STATIC_SUFFIXES):
-        raise ValueError("该文件不能作为游戏静态资源预览")
+    raw = _static_path(relative)
     cursor = base
     for part in raw.parts:
         cursor /= part
@@ -32,7 +43,7 @@ def preview_file(base: Path, relative: str) -> Path:
     return target
 
 
-def describe_preview(project_id: str, base: Path, entry: str) -> dict:
+def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str | None = None) -> dict:
     """版本覆盖 JS、CSS、贴图等全部静态文件，日志变化不会触发游戏重载。
 
     文件至少静置一秒且 HTML 的本地资源齐全后才提供新版本；这仅表示可以
@@ -69,10 +80,66 @@ def describe_preview(project_id: str, base: Path, entry: str) -> dict:
             # 同域名根路径不是当前构建的相对路径，交给浏览器正常解析。
             if parsed.path.startswith("/"):
                 continue
-            preview_file(base, unquote(parsed.path))
+            relative = posixpath.normpath(posixpath.join(posixpath.dirname(entry), unquote(parsed.path)))
+            preview_file(base, relative)
         revision = hashlib.sha256("\n".join(records).encode()).hexdigest()[:20]
-        return {"status": "ready", "url": f"/api/workflow/projects/{project_id}/preview/{quote(entry)}",
+        prefix = url_prefix or f"/api/workflow/projects/{project_id}/preview"
+        return {"status": "ready", "url": f"{prefix}/{quote(entry)}",
                 "revision": revision, "file_count": len(records),
                 "updated_at": datetime.fromtimestamp(latest / 1e9, timezone.utc).isoformat()}
     except (FileNotFoundError, ValueError, OSError, UnicodeError):
         return {**waiting, "reason": "等待完整的游戏构建，生成后自动加载"}
+
+
+def standalone_build_directory(store: Path, run_id: str) -> Path:
+    """认运行副本旁由平台冻结的导入标记。只读两种正式构建目录，不把源码目录映射为站点。"""
+    from app.services.workflow.import_runtime import plain_path
+
+    directory = plain_path(store, f"inputs/{run_id}/standalone")
+    imported = plain_path(directory, "import.json").is_file()
+    return plain_path(directory, "workspace/.game-agent/build" if imported else "workspace/dist")
+
+
+def open_standalone_asset(store: Path, run_id: str, relative: str) -> BinaryIO:
+    """从可信存储逐级打开普通文件。后台构建即使同时更换目录或链接，响应仍读取原描述符。"""
+    base = standalone_build_directory(store, run_id)
+    path = base.relative_to(store) / _static_path(relative)
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(store, directory_flags)
+    try:
+        for part in path.parts[:-1]:
+            child = os.open(part, directory_flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        stream = os.fdopen(fd, "rb")
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            stream.close()
+            raise ValueError("该资源不是可预览的普通文件")
+        return stream
+    finally:
+        os.close(directory)
+
+
+def standalone_preview(store: Path, run: dict, session_token: str) -> dict:
+    """老任务与新任务直接读取各自磁盘上的构建。浏览器轮询期间不运行构建脚本。"""
+    from app.services.auth import run_preview_ticket
+    from app.services.workflow.project_engines import host_bound_source
+
+    # 直接打开这类入口只会离开本地预览，不给用户展示可试玩的状态。
+    if host_bound_source(run.get("source_import")):
+        return {"status": "unavailable", "url": None, "revision": None,
+                "reason": "原包依赖原站，无法独立试玩。请提供可独立运行的工程。"}
+    run_id = run["id"]
+    try:
+        base = standalone_build_directory(store, run_id)
+        # 使用导入时的真实入口，保留子目录 HTML 中资源相对地址的含义。
+        entry = (run.get("source_import") or {}).get("entry") or "index.html"
+        ticket = run_preview_ticket(session_token, run_id)
+        prefix = f"/api/workflow/runs/{run_id}/preview/{ticket}"
+        result = describe_preview(run["project_id"], base, entry, url_prefix=prefix)
+    except (OSError, ValueError):
+        result = {"status": "waiting", "url": None, "revision": None, "reason": "本次运行的构建目录不可读取"}
+    if result["status"] != "ready" and run.get("status") in {"completed", "failed", "cancelled", "interrupted"}:
+        return {**result, "status": "unavailable", "reason": "本次运行没有完整的可试玩构建，可在任务产物中查看交付。"}
+    return result

@@ -1,0 +1,22 @@
+name: "gdpr"
+instances {
+  id: "menu"
+  prototype: "/_generated_9a0f1578a8ca96d4.go"
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+scale_along_z: 0

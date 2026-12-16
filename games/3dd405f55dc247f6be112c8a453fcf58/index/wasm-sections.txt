@@ -1,0 +1,14 @@
+
+MonsterDuo.wasm:	file format wasm 0x1
+
+Sections:
+
+     Type start=0x0000000b end=0x0000062b (size=0x00000620) count: 183
+   Import start=0x0000062e end=0x00001367 (size=0x00000d39) count: 490
+ Function start=0x0000136a end=0x0000266a (size=0x00001300) count: 4810
+    Table start=0x0000266c end=0x00002673 (size=0x00000007) count: 1
+   Global start=0x00002675 end=0x0000267e (size=0x00000009) count: 1
+   Export start=0x00002680 end=0x000026fe (size=0x0000007e) count: 21
+     Elem start=0x00002701 end=0x00003749 (size=0x00001048) count: 1
+     Code start=0x0000374d end=0x001a9aa4 (size=0x001a6357) count: 4810
+     Data start=0x001a9aa8 end=0x001f5c58 (size=0x0004c1b0) count: 925

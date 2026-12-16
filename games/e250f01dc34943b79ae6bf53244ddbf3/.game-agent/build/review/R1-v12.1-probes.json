@@ -1,0 +1,70 @@
+{
+  "zip_sha256": "a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9",
+  "type": "Isolated module fixtures, no actual player, SDK, host or ads. Shortened test timeout.",
+  "results": {
+    "dates": [
+      {
+        "day": "2026-11-30",
+        "training": "timed",
+        "watchtower": "timed"
+      },
+      {
+        "day": "2026-12-14",
+        "training": "ready",
+        "watchtower": "stars"
+      },
+      {
+        "day": "2027-01-15",
+        "training": "ready",
+        "watchtower": "stars"
+      }
+    ],
+    "thresholds": [
+      [
+        "training",
+        0
+      ],
+      [
+        "watchtower",
+        1
+      ],
+      [
+        "chain",
+        2
+      ],
+      [
+        "viaduct",
+        3
+      ],
+      [
+        "domino",
+        4
+      ],
+      [
+        "gantry",
+        10
+      ],
+      [
+        "silo",
+        12
+      ],
+      [
+        "gravity",
+        14
+      ],
+      [
+        "terrace",
+        16
+      ],
+      [
+        "sniper",
+        18
+      ]
+    ],
+    "providerAfterLateInstall": false,
+    "simulatedShows": 1,
+    "timeoutMs": 25,
+    "viewedAtMs": 100,
+    "returnValue": false
+  }
+}

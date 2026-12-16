@@ -1,0 +1,3 @@
+prototype: "/collections/scenes/game/objects/line_obj.go"
+load_dynamically: false
+dynamic_prototype: false

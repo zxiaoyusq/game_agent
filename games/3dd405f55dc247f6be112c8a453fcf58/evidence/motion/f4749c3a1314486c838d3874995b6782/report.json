@@ -1,0 +1,58 @@
+{
+  "entry": [
+    {
+      "file": "entry-1.png",
+      "observed": "新档：教学开始提示"
+    },
+    {
+      "file": "entry-2.png",
+      "observed": "点击后过渡到真实棋盘"
+    }
+  ],
+  "hand": [],
+  "examples": [],
+  "tutorialLayout": [
+    {
+      "file": "tutorialLayout-1.png",
+      "observed": "00_01_01：原始棋盘和18张牌"
+    }
+  ],
+  "hintEdge": [],
+  "start": [],
+  "tutorialDone": [],
+  "hintPurchase": [],
+  "scoreResult": [],
+  "shuffle": [],
+  "reward": [],
+  "settings": [],
+  "tips": [],
+  "round": [],
+  "chestLanding": [],
+  "chestTutorial": [],
+  "chestUnlock": [],
+  "chestExtraIdle": [],
+  "chestOpen": [],
+  "chestPrizes": [],
+  "chestWinTutor": [],
+  "cardsTutor": [],
+  "chestBuy": [],
+  "keysTutor": [],
+  "bomb": [],
+  "hintTutor": [],
+  "rocketTutor": [],
+  "boosters": [],
+  "points": [],
+  "journalTutor": [],
+  "journal": [],
+  "mapTutor": [],
+  "map": [],
+  "treeUnlock": [],
+  "wallet": [],
+  "field": [],
+  "match": [],
+  "coverIce": [],
+  "clock": [],
+  "rocket": [],
+  "spinePlayer": [],
+  "monsterBack": []
+}

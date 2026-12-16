@@ -1,6 +1,5 @@
 """管理员查看 MCP 调用、接口目录和连通检测的站内接口。"""
 
-import sqlite3
 from enum import IntEnum
 from typing import Literal
 
@@ -31,7 +30,7 @@ def overview(request: Request, hours: Window = Window.day):
     monitor = request.app.state.mcp_monitor
     try:
         summary = request.app.state.mcp_activity.overview(hours)
-    except (OSError, sqlite3.Error):
+    except OSError:
         raise HTTPException(503, "暂时无法读取 MCP 调用记录") from None
     return {**summary, "enabled": monitor is not None, "public_url": monitor.settings.public_url if monitor else None,
             "configured_clients": len(monitor.settings.clients) if monitor else 0,
@@ -45,7 +44,7 @@ def events(request: Request, hours: Window = Window.day, status: Literal["ok", "
            min_ms: int = Query(0, ge=0, le=86_400_000), operation: str | None = Query(None, max_length=200)):
     try:
         return request.app.state.mcp_activity.events(hours, status, kind, q, before, limit, min_ms, operation)
-    except (OSError, sqlite3.Error):
+    except OSError:
         raise HTTPException(503, "暂时无法读取 MCP 调用记录") from None
 
 

@@ -1,0 +1,326 @@
+local omsgs = require "modules.onet.omsgs"
+local view = require "modules.onet.view.view"
+local cfg = require "modules.onet.config"
+local msgs = require "modules.msgs"
+local ui_factory = require "modules.ui.ui_factory"
+local ui_animate = require "modules.ui.ui_animate"
+local monarch = require "monarch.monarch"
+local get_data = require "modules.save_data.get_data"
+local user_data = require "modules.save_data.user_data"
+local broadcast = require "ludobits.m.broadcast"
+local data = require "modules.data"
+local transactions = require "modules.transactions"
+local anl = require "modules.analytics.anl"
+local snd = require "modules.sounds.snd"
+
+local wallet = user_data.wallet
+local level = user_data.level
+local level_info = level.info
+
+local SUBLEVELS_COUNT = 3
+
+local PLUS = "+"
+
+local REWARD_TYPES = {
+  HINTS = "hints",
+  SHUFFLES = "shufles",
+  ROCKETS = "rockets"
+}
+
+local function hide_finger(self)
+  if self._tutor_shown then
+    self._tutor_shown = false
+    msg.post(msgs.PATH_TUTOR_FINGER, msgs.C_HIDE)
+  end
+end
+
+local function show_finger(self, pos)
+  if not self._tutor_shown then
+    self._tutor_shown = true
+    msg.post(msgs.PATH_TUTOR_FINGER, msgs.C_SHOW, {pos = pos})
+  end
+end
+
+local function reset_finger_help(self)
+  self.timer = 0
+  self.is_timer_hint_help = true
+  if not get_data.get_tutorial_step_value(cfg.TUTOR_HINTS) then
+    hide_finger(self)
+  end
+  if not get_data.get_tutorial_step_value(cfg.TUTOR_ROCKET) then
+    hide_finger(self)
+  end
+end
+
+local function play_attension_anim(self, instance)
+  self.attension_count = self.attension_count + 1
+  if self.attension_count > 3 then
+    reset_finger_help(self)
+    return
+  end
+  ui_animate.scale_to(self, instance.anim_node, instance.scale_to,
+    function()
+      ui_animate.scale_to(instance, instance.anim_node, instance.scale_from,
+        function()
+          play_attension_anim(self, instance)
+        end
+      )
+    end
+  )
+end
+
+local function on_level_restart(self)
+  self.timer = 0
+  local count = #level.data
+  for i = 1, SUBLEVELS_COUNT do
+    gui.set_enabled(self.sublevels[i].icon, false)
+    if i > count then
+      gui.set_enabled(self.sublevels[i].bkg, false)
+    end
+  end
+end
+
+local function sublevel_done(self, lvl)
+  local node = self.sublevels[lvl].icon
+  gui.set_enabled(node, true)
+  gui.set_scale(node, ui_animate.V3_ZERO)
+  ui_animate.scale_to(self, node, ui_animate.V3_ONE, nil, nil, nil, gui.EASING_OUTBACK)
+end
+
+local function on_hint_click(self)
+  if wallet.hints <= 0 then
+    monarch.show(msgs.POPUP_BOOSTER_HINT_PURCHASE)
+  else
+    msg.post(msgs.PATH_GAME_LOGIC, omsgs.HINT)
+    snd.play_snd(snd.data.SND.booster_hint)
+  end
+  if not get_data.get_tutorial_step_value(cfg.TUTOR_HINTS) then
+    reset_finger_help(self)
+    self.hint_tutor_activated = true
+  end
+end
+
+local function on_rocket_click(self)
+  if wallet.rockets <= 0 then
+    monarch.show(msgs.POPUP_BOOSTER_ROCKET_PURCHASE)
+  else
+    msg.post(msgs.PATH_GAME_LOGIC, omsgs.ROCKET)
+  end
+  reset_finger_help(self)
+end
+
+local function back_handler(self)
+  monarch.show(msgs.POPUP_PAUSE)
+end
+
+local function update_boosters(self)
+  if level_info.lvl_col == 0 then
+    gui.set_enabled(self.btn_hint.node, false)
+    gui.set_enabled(self.btn_rocket.node, false)
+  elseif level_info.lvl_col == 1 and level_info.amount_lvl < data.BALANCE.CONST.rocket_starts_from_lvl then
+    gui.set_enabled(self.btn_rocket.node, false)
+  end
+  if not get_data.get_tutorial_step_value(cfg.TUTOR_HINTS) then
+    gui.set_enabled(self.bkg_hint, false)
+  else
+    gui.set_enabled(self.bkg_hint, true)
+  end
+  if not get_data.get_tutorial_step_value(cfg.TUTOR_ROCKET) then
+    gui.set_enabled(self.bkg_rocket, false)
+  else
+    gui.set_enabled(self.bkg_rocket, true)
+  end
+end
+
+local function init_ui_elements(self)
+  self.bkg_hint = gui.get_node("bkg_hint")
+  self.bkg_rocket = gui.get_node("bkg_rocket")
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(back_handler)
+  self.ui_txt_hint = self.ui_factory:new_counter("txt_hint", 0)
+  self.ui_txt_hint.plus_scale = self.ui_txt_hint.scale_to * 1.5
+  self.ui_txt_rocket = self.ui_factory:new_counter("txt_rocket", 0)
+  self.ui_txt_rocket.plus_scale = self.ui_txt_rocket.scale_to * 1.5
+  self.btn_hint = self.ui_factory:new_button("btn_hint", on_hint_click)
+  self.btn_rocket = self.ui_factory:new_button("btn_rocket", on_rocket_click)
+  self.ui_factory:new_text_field("txt_level_number", level_info.amount_lvl)
+
+  self.fx_hint_attension = gui.get_node("hint_attension")
+
+  self.sublevels = {}
+  for i = 1, SUBLEVELS_COUNT do
+    self.sublevels[i] = {}
+    self.sublevels[i].bkg = gui.get_node("level_niche_part_"..i)
+    self.sublevels[i].icon = gui.get_node("icon_"..i)
+  end
+  update_boosters(self)
+end
+
+local function update_hints(self, count, is_animate)
+  if count == 0 then
+    self.ui_txt_hint:set_scale(self.ui_txt_hint.plus_scale)
+    count = PLUS
+    is_animate = false
+  else
+    self.ui_txt_hint:set_scale(self.ui_txt_hint.scale_from)
+  end
+  if is_animate then
+    if self.ui_txt_hint.last_value == PLUS then
+      self.ui_txt_hint.last_value = 0
+    end
+    self.ui_txt_hint:animate_to(count)
+  else
+    self.ui_txt_hint:set_to(count)
+  end
+end
+
+local function update_rockets(self, count, is_animate)
+  count = count or 0
+  if count == 0 then
+    self.ui_txt_rocket:set_scale(self.ui_txt_rocket.plus_scale)
+    count = PLUS
+    is_animate = false
+  else
+    self.ui_txt_rocket:set_scale(self.ui_txt_rocket.scale_from)
+  end
+  if is_animate then
+    if self.ui_txt_rocket.last_value == PLUS then
+      self.ui_txt_rocket.last_value = 0
+    end
+    self.ui_txt_rocket:animate_to(count)
+  else
+    self.ui_txt_rocket:set_to(count)
+  end
+end
+
+local function reward_tutorial_popup_result(self, type)
+  if type == REWARD_TYPES.HINTS then
+    self.hint_tutor_activated = false
+    transactions.tutorial_step_done(cfg.TUTOR_HINTS,
+      function()
+        anl.post(anl.E.TUTOR,
+          {
+            step = cfg.TUTOR_HINTS,
+            sub_step = anl.E.T.DONE
+          }
+        )
+      end
+    )
+    update_boosters(self)
+  elseif type == REWARD_TYPES.SHUFFLES then
+    self.shuffle_tutor_activated = false
+    transactions.tutorial_step_done(cfg.TUTOR_SHUFFLES,
+      function()
+        anl.post(anl.E.TUTOR,
+          {
+            step = cfg.TUTOR_SHUFFLES,
+            sub_step = anl.E.T.DONE
+          }
+        )
+      end
+    )
+  elseif type == REWARD_TYPES.ROCKETS then
+    self.rocket_tutor_activated = false
+    transactions.tutorial_step_done(cfg.TUTOR_ROCKET,
+      function()
+        anl.post(anl.E.TUTOR,
+          {
+            step = cfg.TUTOR_ROCKET,
+            sub_step = anl.E.T.DONE
+          }
+        )
+      end
+    )
+    update_boosters(self)
+  end
+end
+
+function init(self)
+  self.possible_to_show_hint_help = level_info.lvl_col > 0
+  self.timer = 0
+  gui.set_render_order(cfg.GUI_ORDER_LEFT_BAR)
+  init_ui_elements(self)
+  on_level_restart(self)
+  self.last_coin = 0
+  broadcast.register(monarch.FOCUS.GAINED)
+  broadcast.register(monarch.FOCUS.LOST)
+end
+
+function final(self)
+  broadcast.unregister(monarch.FOCUS.GAINED)
+  broadcast.unregister(monarch.FOCUS.LOST)
+end
+
+function on_input(self, action_id, action)
+  if view.is_can_click then
+    return self.ui_factory:on_input(action_id, action)
+  end
+end
+
+function update(self, dt)
+  self.ui_factory:on_update(dt)
+  if self.possible_to_show_hint_help and self.is_timer_hint_help then
+    self.timer = self.timer + dt
+    if not get_data.get_tutorial_step_value(cfg.TUTOR_HINTS) then
+      if self.timer >= data.BALANCE.CONST.tutor_hint_before_finger then
+        self.timer = 0
+        self.is_timer_hint_help = false
+        show_finger(self, gui.get_screen_position(self.btn_hint.node))
+      end
+    else
+      if self.timer >= data.BALANCE.CONST.delay_before_hint_attension then
+        self.timer = 0
+        self.is_timer_hint_help = false
+        self.attension_count = 0
+        gui.play_particlefx(self.fx_hint_attension)
+        play_attension_anim(self, self.btn_hint)
+      end
+    end
+  end
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == omsgs.HINT then
+    update_hints(self, message.hints, message.is_animate)
+  elseif message_id == omsgs.ROCKET then
+    update_rockets(self, message.rockets, message.is_animate)
+    if not get_data.get_tutorial_step_value(cfg.TUTOR_ROCKET) then
+      self.rocket_tutor_activated = true
+    end
+  elseif message_id == msgs.C_BAR_UPDATE then
+    if self.hint_tutor_activated then
+      monarch.show(msgs.POPUP_REWARD, nil, {type = REWARD_TYPES.HINTS})
+    end
+    reset_finger_help(self)
+  elseif message_id == msgs.C_RESTART_LEVEL then
+    on_level_restart(self)
+  elseif message_id == msgs.C_SUBLEVEL_FINISH then
+    sublevel_done(self, message.level)
+  elseif message_id == monarch.FOCUS.GAINED then
+    self.is_timer_hint_help = true
+    self.ex_data = monarch.data(msgs.SCREEN_GAME)
+    if self.ex_data.type_result then
+      reward_tutorial_popup_result(self, self.ex_data.type_result)
+      self.ex_data.type_result = nil
+    end
+  elseif message_id == monarch.FOCUS.LOST then
+    hide_finger(self)
+    self.is_timer_hint_help = false
+    if message.id == msgs.POPUP_END_NO_MOVES then
+      if not get_data.get_tutorial_step_value(cfg.TUTOR_SHUFFLES) then
+        self.shuffle_tutor_activated = true
+      end
+    end
+  elseif message_id == msgs.POPUP_START then
+    if level_info.lvl_col == 1 and level_info.amount_lvl == data.BALANCE.CONST.rocket_starts_from_lvl and
+    not get_data.get_tutorial_step_value(cfg.TUTOR_ROCKET) then
+      show_finger(self, gui.get_screen_position(self.btn_rocket.node))
+    end
+  elseif message_id == msgs.C_SHOWED and message.after_shuffle and self.shuffle_tutor_activated then
+    monarch.show(msgs.POPUP_REWARD, nil, {type = REWARD_TYPES.SHUFFLES})
+  elseif message_id == msgs.C_SHOWED and message.after_rockets and self.rocket_tutor_activated then
+    monarch.show(msgs.POPUP_REWARD, nil, {type = REWARD_TYPES.ROCKETS})
+  end
+  self.ui_factory:on_message(message_id, message, sender)
+end

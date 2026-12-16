@@ -1,0 +1,27 @@
+# 业务容器保持内网隔离。仅允许工作流 API 通过 TLS 连接本站探针和模型供应商。
+daemon off;
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log stderr crit;
+events { worker_connections 256; }
+
+stream {
+    # 只使用固定目标，绝不把客户端提供的主机名直接用作上游地址。
+    map $ssl_preread_server_name $upstream {
+        default "";
+        pagent.ahagamecenter.com pagent.ahagamecenter.com:443;
+        api.himodels.ai api.himodels.ai:443;
+    }
+    server {
+        listen @RELAY_ADDRESS@:443;
+        allow @API_ADDRESS@;
+        deny all;
+        resolver 127.0.0.11 ipv6=off valid=60s;
+        resolver_timeout 4s;
+        ssl_preread on;
+        preread_timeout 5s;
+        proxy_connect_timeout 6s;
+        proxy_timeout 1200s;
+        proxy_pass $upstream;
+    }
+}

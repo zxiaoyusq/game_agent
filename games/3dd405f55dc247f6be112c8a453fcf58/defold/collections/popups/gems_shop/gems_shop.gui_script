@@ -1,0 +1,233 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local iaps = require "modules.iap.iaps"
+local data = require "modules.data"
+local anl = require "modules.analytics.anl"
+local iaps_data = require "modules.iap.iaps_data"
+local snd = require "modules.sounds.snd"
+local ui_helper = require "modules.ui.ui_helper"
+local ads = require("modules.ads")
+local transactions = require "modules.transactions"
+local user_data = require "modules.save_data.user_data"
+local app = require "ludobits.m.app"
+local service = require "modules.services.service"
+
+local wallet = user_data.wallet
+
+local BTN_RED_BODY_HASH = hash("btn_red_body")
+local BTN_BLUE_BODY_HASH = hash("btn_blue_body")
+
+local ALPHA_0 = vmath.vector4(0, 0, 0, 0)
+local ALPHA_1 = vmath.vector4(1, 1, 1, 1)
+
+---Activates 2 button
+---@param self userdata
+local function activate_button(self)
+    self.btn_slot_2.disabled = false
+    gui.play_flipbook(self.btn_continue_body_2, BTN_BLUE_BODY_HASH)
+    self.txt_video:set_color(ALPHA_1)
+    self.icon_video:set_color(ALPHA_1)
+    self.txt_price_2:set_color(ALPHA_0)
+end
+
+---Deactivates 2 button
+---@param self userdata
+local function deactivate_button(self)
+    self.btn_slot_2.disabled = true
+    gui.play_flipbook(self.btn_continue_body_2, BTN_RED_BODY_HASH)
+    self.txt_video:set_color(ALPHA_0)
+    self.icon_video:set_color(ALPHA_0)
+    self.txt_price_2:set_color(ALPHA_1)
+    self.txt_price_2:set_to("")
+end
+
+local function on_btn_continue(self)
+    monarch.back()
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+---Starts gems timer
+---@param self userdata
+local function start_timer(self)
+    local regen = data.BALANCE.CONST.free_gems_time_regen
+    local time = transactions.get_free_gems_time()
+    deactivate_button(self)
+    self.gems_timer:set_work_mode(true)
+    if regen - time > 0 then
+        self.gems_timer:set_interval(regen - time + 2, 0)
+    else
+        self.gems_timer:set_interval(1, 0)
+    end
+end
+
+---Buys gems
+---@param self userdata
+---@param num number button value
+local function buy_gems(self, num)
+    iaps.buy(data.BALANCE.CONST.iap_ids[num], function(transaction)
+        timer.delay(0.5, false, function()
+            msg.post(self.money_top, msgs.C_UPDATE_WALLET)
+            msg.post(self.money_top, msgs.C_ATTENTION_TO_GEM, {bounce = true})
+            gui.play_particlefx(self.fx_buy_gems)
+            snd.play_snd(snd.data.SND.purchase_get)
+            anl.post(anl.E.IAP, {
+                item = iaps_data.get_purchaise_info(data.BALANCE.CONST.iap_ids[num]),
+                type = anl.E.T.GEMS_ .. num,
+                place = self.ex_data.place,
+                id = data.BALANCE.CONST.iap_ids[num]
+            })
+        end)
+    end)
+end
+
+---Shows rewarded video for get gems
+---@param self userdata
+local function show_rewarded(self)
+    ads.show_rewarded(function(success)
+        if success then
+            transactions.add_free_gems(function(success)
+                if success then
+                    anl.post(anl.E.SHOW_AD, {type = anl.E.AD.FREE_GEMS})
+                    msg.post(self.money_top, msgs.C_UPDATE_WALLET)
+                    msg.post(self.money_top, msgs.C_ATTENTION_TO_GEM, {bounce = true})
+                    gui.play_particlefx(self.fx_buy_gems)
+                    snd.play_snd(snd.data.SND.purchase_get)
+                    transactions.get_free_gems(function()
+                        if wallet.last_free_gems_attempts <= 0 then
+                            start_timer(self)
+                        end
+                    end)
+                end
+            end, false)
+        end
+    end)
+end
+
+local function on_btn_buy(self, num)
+    if service.is_show_free_gems() and num == 2 then
+        show_rewarded(self)
+    else
+        buy_gems(self, num)
+    end
+end
+
+---Sets 2 button to get free gems
+---@param self userdata
+local function set_free_gems(self)
+    self.gems_timer = self.ui_factory:new_timer("txt_price_2", 0, 0, function()
+        transactions.check_free_gems(function()
+            activate_button(self)
+        end)
+    end, false)
+    self.gems_timer:set_work_mode(false)
+    self.window_listener = function(_self, event, message)
+        if event == window.WINDOW_EVENT_FOCUS_GAINED then
+            if wallet.last_free_gems_attempts <= 0 then
+                start_timer(self)
+            end
+        end
+    end
+    app.window.add_listener(self.window_listener)
+    self.btn_continue_body_2 = gui.get_node("btn_continue_body2")
+    self.txt_value_2:set_to(data.BALANCE.CONST.rewarded_video_free_gems)
+    ui_helper.centrate_text_with_icon(self.txt_video.node, self.icon_video.node)
+    deactivate_button(self)
+
+    transactions.check_free_gems(function()
+        if wallet.last_free_gems_attempts > 0 then
+            activate_button(self)
+        else
+            start_timer(self)
+        end
+    end)
+end
+
+---Sets icon for special currency
+---@param self userdata
+---@param info table iap info
+---@param i number index
+local function set_currency(self, info, i)
+    local txt_currency = self["txt_price_" .. i]
+    local img_currency = self.ui_factory:new_image("img_currency_" .. i)
+    txt_currency:set_to(info.price)
+    img_currency:set_color(ALPHA_1)
+    ui_helper.centrate_text_with_img(txt_currency.node, img_currency.node)
+end
+
+function init(self)
+    self.ex_data = monarch.data(msgs.POPUP_GEMS_SHOP)
+    self.is_game = self.ex_data and self.ex_data.is_game
+    self.money_top = msgs.PATH_MONEY_BAR
+    msg.post(self.money_top, msgs.C_HIDE, {btn = "shop"})
+    msg.post(self.money_top, msgs.C_HIDE, {btn = "settings"})
+
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+
+    self.ui_factory = ui_factory.new(self)
+    self.ui_factory:new_back_handler(on_btn_continue)
+    self.ui_factory:new_button("btn_continue", on_btn_continue)
+    self.ui_factory:new_button("btn_settings", on_btn_continue)
+    self.fx_buy_gems = gui.get_node("buy_gems")
+    self.ui_factory:new_text_field("txt_btn_back")
+    self.ui_factory:new_text_field("txt_popular")
+    self.ui_factory:new_text_field("txt_best")
+    self.ui_factory:new_text_field("txt_benefit50")
+
+    self.txt_video = self.ui_factory:new_text_field("txt_video")
+    self.txt_video = self.ui_factory:new_text_field("txt_video")
+    self.icon_video = self.ui_factory:new_image("icon_video")
+
+    local info, price
+    local CONST = data.BALANCE.CONST
+    for i = 1, #CONST.iap_ids do
+        info = iaps_data.get_purchaise_info(CONST.iap_ids[i])
+        price = info and iaps_data.get_string_price(info) or CONST.iap_price[i]
+        self["btn_slot_" .. i] = self.ui_factory:new_button("btn_slot_" .. i, on_btn_buy, i)
+        self["txt_value_" .. i] = self.ui_factory:new_text_field("txt_value_" .. i, CONST.iap_gems[i])
+        self["txt_price_" .. i] = self.ui_factory:new_text_field("txt_price_" .. i, price)
+        if i ~= 2 and info and iaps_data.is_special_currency(info) then
+            set_currency(self, info, i)
+        end
+    end
+
+    self.ui_factory:translate()
+
+    if service.is_show_free_gems() then
+        set_free_gems(self)
+    end
+
+    gui.set_render_order(cfg.GUI_ORDER_POPUP_UNDER_POPUP)
+    game_transitions.create_transaction(self, "continer")
+    game_transitions.top(self)
+end
+
+function update(self, dt)
+    self.ui_factory:on_update(dt)
+end
+
+function on_input(self, action_id, action)
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+    if self.transition then
+        self.transition.handle(message_id, message, sender)
+    end
+    self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+    if self.window_listener then
+        app.window.remove_listener(self.window_listener)
+    end
+    msg.post(self.money_top, msgs.C_SHOW, {btn = "shop"})
+    if not self.is_game then
+        msg.post(self.money_top, msgs.C_SHOW, {btn = "settings"})
+    end
+    if self.gems_timer then
+        self.ui_factory:remove(self.gems_timer)
+    end
+end

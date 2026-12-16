@@ -35,9 +35,24 @@ function configureLoginDiagnostics(proxy) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    {
+      name: 'local-development-only',
+      // 参数覆盖配置后再次核对，防止旧的 --host 参数将开发服务暴露到公网。
+      configResolved(config) {
+        if (config.command !== 'serve') return
+        for (const host of [config.server.host, config.preview.host]) {
+          if (!['127.0.0.1', 'localhost', '::1'].includes(host)) {
+            throw new Error('开发与预览服务器仅允许本机访问，正式环境请使用静态构建')
+          }
+        }
+      },
+    },
+  ],
+  preview: { host: '127.0.0.1' },
   server: {
-    host: '0.0.0.0',
+    host: '127.0.0.1',
     port: 24681,
     strictPort: true,
     // 工作台 API 与远程 MCP 共用后端；保留路径和认证头，MCP 由后端负责鉴权。
@@ -53,8 +68,5 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-    // 允许固定前端域名和 cloudflared 临时隧道访问本 dev server。
-    // 否则 Vite 会基于 Host 头返回 "Blocked request" 拒绝外部域名转发过来的请求。
-    allowedHosts: ['pagent.ahagamecenter.com', '.trycloudflare.com'],
   },
 })

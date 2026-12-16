@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 from app import config
 from app.services.workflow.publishing import build_manifest
+from app.services.workflow.report_backend import WorkspaceBackend
 from app.services.workflow.tools import create_tool_guard, create_workflow_tools
 
 
@@ -72,7 +73,7 @@ class WorkflowToolTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_error_keeps_call_identity_and_safe_location_arguments(self):
         """纠错结果继续交给模型，页面按相同调用 ID 展示一次失败。"""
         events = []
-        guard = create_tool_guard(self.root, lambda *args: events.append(args))
+        guard = create_tool_guard(WorkspaceBackend(self.root), lambda *args: events.append(args))
         call = {"id": "missing-member", "name": "read_reference_archive", "args": {
             "path": "demo.zip", "member": "assets/config.json", "query": "测试令牌",
             "content": "不应复制的正文", "api_key": "测试令牌"}}
@@ -90,8 +91,24 @@ class WorkflowToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("测试令牌", json.dumps(data, ensure_ascii=False) + str(result.content))
         self.assertEqual(handler.await_count, 1)
 
+    async def test_truncated_history_cannot_be_written_but_can_be_repaired(self):
+        guard = create_tool_guard(WorkspaceBackend(self.root), lambda *args: None)
+        handler = AsyncMock(return_value=SimpleNamespace(status="error", content="模拟文件工具"))
+        partial = "assert.equal(call('state...(argument truncated)"
+        for method, field in (("write_file", "content"), ("edit_file", "new_string")):
+            call = {"id": "short", "name": method, "args": {"file_path": "tests/demo.mjs", field: partial}}
+            result = await guard.awrap_tool_call(SimpleNamespace(tool_call=call), handler)
+            self.assertEqual(result.status, "error")
+            self.assertIn("read_file", result.content)
+            self.assertEqual(result.tool_call_id, call["id"])
+        handler.assert_not_awaited()
+        fix = {"id": "fix", "name": "edit_file", "args": {"file_path": "tests/demo.mjs",
+               "old_string": partial, "new_string": "assert.ok(call('state'))"}}
+        await guard.awrap_tool_call(SimpleNamespace(tool_call=fix), handler)
+        handler.assert_awaited_once()
+
     async def test_link_code_cannot_rewrite_confirmed_art_manifest(self):
-        guard = create_tool_guard(self.root, lambda *args: None, link_stage="code")
+        guard = create_tool_guard(WorkspaceBackend(self.root), lambda *args: None, link_stage="code")
         handler = AsyncMock()
         for method, path in [("write_file", "/workflow/art.md"), ("edit_file", "/workflow/sub/../art-manifest.json")]:
             with self.subTest(method=method):

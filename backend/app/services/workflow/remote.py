@@ -5,7 +5,9 @@ from operator import itemgetter
 from pathlib import Path
 from typing import Collection
 
-from app.services.workflow import engine, model_runtime, pipeline, task_controls, writeback_store
+from app.services.workflow import engine, model_runtime, pipeline, run_store, task_controls, writeback_store
+from app.services.workflow.project_list import run_project_id
+from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.run_activity import activity_fields, diagnostic_fields
 
 
@@ -30,6 +32,19 @@ def require_run(run_id: str, allowed_projects: Collection[str]) -> dict:
     run = engine.load("runs", run_id)
     require_project(run["project_id"], allowed_projects)
     return run
+
+
+def require_run_page(run_id: str, allowed_projects: Collection[str], after: int | None, limit: int):
+    """先按索引检查读取权限，再在一个事务中取封面和事件页。旧格式保留完整诊断历史。"""
+    key = engine.run_key(run_id)
+    project_id = run_project_id(key)
+    require_project(project_id, allowed_projects)
+    header, records, last, latest = run_store.page(key, after, limit)
+    if header["project_id"] != project_id:
+        raise ValueError("运行归属与索引不一致")
+    if "events" in header:
+        return header, latest
+    return {**header, "events": records, "_event_cursor": last}, latest
 
 
 def project_view(project: dict) -> dict:
@@ -62,7 +77,7 @@ def project_view(project: dict) -> dict:
             "stages": {stage: {"skill_mode": _text(settings.get("skill_mode"), 20),
                                "skill_paths": _text_list(settings.get("skill_paths"), count=50)}
                        for stage, settings in (plan.get("stages") or {}).items()
-                       if stage in dict(engine.STAGES) and isinstance(settings, dict)},
+                       if stage in STAGE_IDS and isinstance(settings, dict)},
         }
         if plan.get("image_model"):
             result["production_plan"]["image_model"] = _text(plan["image_model"], 120)
@@ -73,6 +88,20 @@ def project_view(project: dict) -> dict:
             "id", "status", "run_id", "current_stage", "approved_at", "updated_at", "completed_at")}
         result["pipeline"]["attempt"] = pipeline.get("attempt", 1)
         result["pipeline"]["error"] = model_runtime.safe_error(ValueError(pipeline["error"])) if pipeline.get("error") else None
+        if "motion_review" in pipeline:
+            result["pipeline"]["motion_review"] = pipeline["motion_review"]
+        if pipeline.get("validation_policy"):
+            result["pipeline"].update(validation_policy=pipeline["validation_policy"],
+                                      validation_mode=pipeline.get("validation_mode", "auto"))
+        if pipeline.get("motion_samples"):
+            result["pipeline"]["motion_samples"] = pipeline["motion_samples"]
+        if pipeline.get("previous_pipeline_id"):
+            # 仅投影上次交付的运行标识，沿用 get_run 和原工件下载权限，避免展开历史提示词。
+            result["pipeline"]["previous_pipeline_id"] = pipeline["previous_pipeline_id"]
+            previous = next((item for item in reversed(project["pipeline_history"])
+                             if item["pipeline"]["status"] == "completed"), None)
+            if previous:
+                result["previous_delivery"] = {stage["id"]: stage["run_id"] for stage in previous["stages"]}
     publication = project.get("publication")
     result["publication"] = None
     if isinstance(publication, dict):
@@ -180,7 +209,7 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         runtime_only=run.get("runtime_only", False),
         summary=_text(run.get("summary"), 4000),
         error=model_runtime.safe_error(ValueError(run["error"]))[:2000] if run.get("error") else None,
-        event_cursor=run["events"][-1]["seq"] if run["events"] else 0,
+        event_cursor=run.get("_event_cursor", run["events"][-1]["seq"] if run["events"] else 0),
         artifact_count=len(run["artifacts"]),
         requires_confirmation=reviewer == "user",
         poll_after_seconds=3 if run["status"] in engine.ACTIVE or reviewer == "pipeline" else None,
@@ -192,6 +221,17 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         requires_input=run["status"] == "awaiting_input",
     )
     result.update(interrupt_page(run, question_offset, question_limit))
+    if run.get("validation_policy"):
+        result.update(validation_policy=run["validation_policy"], validation_mode=run.get("validation_mode", "auto"))
+        if run.get("h5_base"):
+            result["h5_base"] = run["h5_base"]
+        summary = run.get("validation_summary", {})
+        if summary.get("attempt") == run.get("attempt", 1):
+            result["validation_summary"] = {key: value for key, value in summary.items() if key != "attempt"}
+        elif include_details:
+            from app.services.workflow.recovery_scope import last_event
+            if review := last_event(run, "recovery_review_saved"):
+                result["validation_summary"] = review["summary"]
     if after_event is not None:
         result.update(event_page(run, after_event, event_limit))
     if run.get("task_route"):
@@ -231,6 +271,17 @@ def event_page(run: dict, after: int, limit: int) -> dict:
             # 客户端可核对实际路由和成品哈希，避免把原图、提示词或完整上游响应带进事件分页。
             data = item.get("data") or {}
             record["data"] = {key: data[key] for key in ("gateway", "model", "path", "sha256") if key in data}
+        elif item["type"] in {"original_motion_inspected", "original_motion_planned", "original_motion_probed"}:
+            # 远程只返回范围、版本和数量，完整截图与报告按项目授权领取。
+            data = item["data"]
+            plan = data.get("plan", data)
+            record["data"] = {k: data[k] for k in ("counts", "attempt", "exit_code", "build_sha256", "directory") if k in data}
+            record["data"]["total"] = plan["total"]
+            if "keys" in plan:
+                record["data"].update(scenes=len(plan["keys"]), excluded=len(plan["outside"]),
+                                      unsampled=len(plan.get("unsampled", ())))
+            if "files" in data:
+                record["data"]["frames"] = len(data["files"]) - 1
         elif item["type"] == "resumed" and item.get("data"):
             # 模型与来源可按轮次核对，只公开恢复信息，保留旧事件的原有形状。
             keys = ("attempt", "previous_model_provider", "previous_model_id", "model_provider", "model_id", "model_changed")
@@ -241,8 +292,10 @@ def event_page(run: dict, after: int, limit: int) -> dict:
             if fields:
                 record["data"] = fields
         events.append(record)
-    return {"events": events, "next_event_cursor": events[-1]["seq"] if events else after,
-            "has_more_events": start + len(events) < len(history)}
+    cursor = events[-1]["seq"] if events else after
+    return {"events": events, "next_event_cursor": cursor,
+            "has_more_events": (cursor < run["_event_cursor"] if "_event_cursor" in run
+                                else start + len(events) < len(history))}
 
 
 def artifact_view(run_id: str, artifact: dict, public_url: str) -> dict:

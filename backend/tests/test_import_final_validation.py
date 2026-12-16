@@ -71,6 +71,26 @@ class ImportFinalValidationTests(IsolatedAsyncioTestCase):
     async def finish(self):
         await import_tools.complete_import_validations(self.tools, self.run, self.workspace, manifest_dir=self.manifests)
 
+    async def test_project_and_platform_reports_stay_separate(self):
+        await self.validate.ainvoke({"action": "build"})
+        report = self.workspace / "evidence/import-browser.json"
+
+        async def check(workspace, args, **kwargs):
+            if args == ["node", "scripts/import-check.mjs"]:
+                report.parent.mkdir(exist_ok=True)
+                report.write_text('{"passed":false}')
+                return {"exit_code": 1, "output": "项目检查未通过"}
+            return await self.execute(workspace, args, **kwargs)
+
+        with patch.object(import_runtime, "execute", check):
+            result = json.loads(await self.validate.ainvoke({"action": "check"}))
+        self.assertEqual(result["exit_code"], 1)
+        self.assertEqual(report.read_text(), "{}")
+        self.assertEqual((self.workspace / result["project_browser_report"]).read_text(), '{"passed":false}')
+        # 未产生自有报告时不复制上次的工厂检查结果。
+        retry = json.loads(await self.validate.ainvoke({"action": "check"}))
+        self.assertNotIn("project_browser_report", retry)
+
     async def test_first_standalone_rebuild_rechecks_only_the_new_web_bytes(self):
         await self.validate.ainvoke({"action": "build"})
         self.source.write_bytes(b"version=2")

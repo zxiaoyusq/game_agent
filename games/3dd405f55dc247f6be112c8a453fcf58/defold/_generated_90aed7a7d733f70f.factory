@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/match_3fx/match_3fx.go"
+load_dynamically: false
+dynamic_prototype: false

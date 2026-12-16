@@ -1,0 +1,34 @@
+{
+  "added": [
+    "h5/art.mjs",
+    "h5/core.mjs",
+    "h5/effects.mjs",
+    "h5/finger.json",
+    "h5/game.mjs",
+    "h5/particles.json",
+    "h5/session-source.mjs",
+    "h5/style.css",
+    "h5/tutorial-view.mjs",
+    "public/assets/savanna/board.svg",
+    "public/assets/savanna/dust.svg",
+    "public/assets/savanna/eggs.svg",
+    "public/assets/savanna/fauna.svg",
+    "public/assets/savanna/flora.svg",
+    "public/assets/savanna/grassland.webp",
+    "public/assets/savanna/interface.svg",
+    "public/assets/savanna/skin-map.json",
+    "public/assets/savanna/terrain.svg",
+    "scripts/import-check.mjs",
+    "scripts/motion-check.mjs",
+    "tests/animation.test.mjs",
+    "tests/bomb-route-diagnostic.test.mjs",
+    "tests/core.test.mjs",
+    "tests/match-frames.test.mjs",
+    "tests/motion-plan.json"
+  ],
+  "deleted": [],
+  "modified": [
+    "index.html"
+  ],
+  "unchanged_count": 1116
+}

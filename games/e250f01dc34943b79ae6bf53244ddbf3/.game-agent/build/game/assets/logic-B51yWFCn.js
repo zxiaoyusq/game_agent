@@ -1,0 +1,1 @@
+import{a as e}from"./CampaignProgress-BG22rdut.js";import{t}from"./topbar-h-FpJZHa.js";import{b as n}from"./widgets-DmQTeqKn.js";function r(t){return t.gamerule.structuralCollapse=!0,e(t,{supplies:[[`c4`,6],[`tnt`,3],[`cluster`,1]],sealed:[[`mega`,1]]})}function i(e){return n(t,{state:e.state,width:e.width})}export{i as TopBar,r as setup};

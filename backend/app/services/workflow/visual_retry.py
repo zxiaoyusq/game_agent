@@ -8,10 +8,18 @@ from app.services.workflow.art_processing import decode_art_image
 
 
 _TRANSPORT_ERRORS = {
+    "OpenAIConnectionError", "OpenAITimeoutError", "AnthropicConnectionError", "AnthropicTimeoutError",
+    "StreamChunkTimeoutError", "ModelConnectionError", "ModelTimeoutError",
     "APIConnectionError", "APITimeoutError", "NetworkError", "RemoteProtocolError",
     "ConnectError", "ReadError", "WriteError", "ConnectionError", "ConnectionResetError",
     "ConnectionAbortedError", "ConnectionRefusedError", "BrokenPipeError",
     "TimeoutError", "TimeoutException", "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout",
+}
+_NON_RETRYABLE = {
+    "SSLCertVerificationError", "AuthenticationError", "PermissionDeniedError",
+    "OpenAIAuthenticationError", "OpenAIPermissionDeniedError", "OpenAIRateLimitError",
+    "AnthropicAuthenticationError", "AnthropicPermissionDeniedError", "AnthropicRateLimitError",
+    "ModelAuthenticationError", "ModelPermissionDeniedError", "ModelRateLimitError", "RateLimitError",
 }
 
 
@@ -23,7 +31,7 @@ def _transport_failed(data: dict) -> bool:
     names = [data.get("error_type"), *(causes if isinstance(causes, list) else [])]
     names = {name.rsplit(".", 1)[-1] for name in names if isinstance(name, str)}
     # 某些代理只留下异常链，证书校验或鉴权错误不能因恰好包装成 ConnectError 而误触发。
-    if names & {"AuthenticationError", "PermissionDeniedError", "SSLCertVerificationError"}:
+    if names & _NON_RETRYABLE:
         return False
     return bool(names & _TRANSPORT_ERRORS)
 

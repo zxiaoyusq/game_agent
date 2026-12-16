@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import httpx
 from langchain_core.messages import AIMessage
 
-from app.services.workflow import engine, model_runtime, task_routing
+from app.services.workflow import engine, model_runtime, submission_status, task_routing
 from tests import test_mcp
 
 
@@ -229,22 +229,39 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(first, second)
                 self.assertEqual(first["status"], "routing")
                 self.assertFalse(first["started"])
+                query = submission_status.lookup_submission("same", "routing", "mcp:admin")
+                self.assertEqual((query["status"], query["project_id"]), ("routing", self.project["id"]))
+                self.assertNotIn("submission", query)
+                with self.assertRaises(FileNotFoundError):
+                    submission_status.lookup_submission("same", "routing", "mcp:limited")
+                with patch.object(submission_status, "_WORKER", "fixture-restarted"):
+                    self.assertEqual(submission_status.lookup_submission("same", "routing", "mcp:admin")["status"],
+                                     "interrupted")
                 conflict = await client.call_tool("start_standalone_task", {**args, "prompt": "其他需求"}, raise_on_error=False)
                 self.assertTrue(conflict.is_error)
                 # 回复仍在路由时，任何显式启动都不能抢占同一个 request_id。
                 for entry in ("start_standalone_task", "start_stage"):
                     conflict = await client.call_tool(entry, {**args, "stage": "art"}, raise_on_error=False)
                     self.assertTrue(conflict.is_error)
-            # MCP 已断线，后台仍可完成分派。新客户端沿用标识取回原运行。
+            # MCP 已断线。只读查询等待分派结束，不需要再次提交。
             release.set()
+            async with asyncio.timeout(5):
+                while (query := submission_status.lookup_submission("same", "routing", "mcp:admin"))["status"] == "routing":
+                    await asyncio.sleep(0.01)
+            self.assertEqual(query["status"], "submitted")
             async with self.client() as client:
                 run = await self.call(client, "start_standalone_task", **args)
+                self.assertEqual(query["run_id"], run["id"])
                 duplicate = await self.call(client, "start_standalone_task", **args)
                 self.assertEqual(run["id"], duplicate["id"])
                 conflict = await client.call_tool("start_standalone_task", {**args, "prompt": "其他需求"}, raise_on_error=False)
                 self.assertTrue(conflict.is_error)
             self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
             classify.assert_awaited_once()
+            receipt, = (engine.STORE / "submission_status" / "routing").glob("*.json")
+            receipt.unlink()
+            historical = submission_status.lookup_submission("same", "routing", "mcp:admin")
+            self.assertEqual((historical["status"], historical["run_id"]), ("submitted", run["id"]))
 
     async def test_clarification_pipeline_and_failures_never_start_a_run(self):
         outcomes = ["needs_clarification", "requires_pipeline", "routing_failed"]

@@ -1,0 +1,10 @@
+images {
+  image: "/sources/game/art/images/loader/leaves_loader.png"
+}
+images {
+  image: "/sources/game/art/images/loader/spinner_loader.png"
+}
+images {
+  image: "/sources/game/art/images/loader/black.png"
+}
+extrude_borders: 2

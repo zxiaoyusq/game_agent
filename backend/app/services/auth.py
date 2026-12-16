@@ -2,15 +2,29 @@
 
 import hashlib
 import hmac
+import re
 import secrets
-import sqlite3
 import time
-from contextlib import closing
-from pathlib import Path
+
+from app.services.business_db import BusinessDatabase
 
 PASSWORD_ITERATIONS = 600_000
 SESSION_SECONDS = 7 * 24 * 60 * 60
 COOKIE_NAME = "game_agent_session"
+_PREVIEW_TICKET = re.compile(r"([0-9a-f]{16})\.([0-9a-f]{64})")
+AUTH_SCHEMA = "game_auth"
+AUTH_TABLES = (
+    """CREATE TABLE IF NOT EXISTS users (
+        username TEXT PRIMARY KEY, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'admin'
+    )""",
+    """CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+        expires_at BIGINT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS login_attempts (
+        source_hash TEXT PRIMARY KEY, failures INTEGER NOT NULL, window_start BIGINT NOT NULL
+    )""",
+)
 
 
 class InvalidCredentials(ValueError):
@@ -44,45 +58,32 @@ def token_digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def _run_signature(session_hash: str, run_id: str) -> str:
+    """签名只对本次运行的静态预览有效，不能用于网站登录或其他接口。"""
+    return hmac.digest(bytes.fromhex(session_hash), f"run-preview:v1:{run_id}".encode(), "sha256").hex()
+
+
+def run_preview_ticket(session_token: str, run_id: str) -> str:
+    """活动页已验证登录状态。给沙箱 iframe 派生独立票据，不传递登录 Cookie。"""
+    session_hash = token_digest(session_token)
+    return f"{session_hash[:16]}.{_run_signature(session_hash, run_id)}"
+
+
 class AuthStore:
-    """账号与会话共用 SQLite，重启后登录状态仍可验证，退出可立即撤销会话。"""
+    """账号与会话共用数据库，重启后登录状态仍可验证，退出可立即撤销会话。"""
 
-    def __init__(self, database: Path):
-        self.database = database
-        database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        database.parent.chmod(0o700)
-        with closing(self._connect()) as connection, connection:
-            connection.executescript("""
-                CREATE TABLE IF NOT EXISTS users (
-                    username TEXT PRIMARY KEY,
-                    password_hash TEXT NOT NULL,
-                    role TEXT NOT NULL DEFAULT 'admin'
-                );
-                CREATE TABLE IF NOT EXISTS sessions (
-                    token_hash TEXT PRIMARY KEY,
-                    username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-                    expires_at INTEGER NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS login_attempts (
-                    source_hash TEXT PRIMARY KEY,
-                    failures INTEGER NOT NULL,
-                    window_start INTEGER NOT NULL
-                );
-            """)
-        database.chmod(0o600)
+    def __init__(self, *, database: BusinessDatabase | None = None):
+        self.database = database or BusinessDatabase(AUTH_SCHEMA, AUTH_TABLES)
 
-    def _connect(self):
-        connection = sqlite3.connect(self.database, timeout=10)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+    def setup(self) -> None:
+        self.database.setup()
 
     def create_user(self, username: str, password: str) -> None:
         """账号由服务端显式创建，网站启动不会重设已有密码。"""
         if not username or len(username) > 64 or not password or len(password) > 512:
             raise ValueError("用户名或密码长度无效")
-        with closing(self._connect()) as connection, connection:
-            connection.execute("INSERT INTO users(username, password_hash) VALUES (?, ?)",
+        with self.database.connect() as connection:
+            connection.execute("INSERT INTO users(username, password_hash) VALUES (%s, %s)",
                                (username, hash_password(password)))
 
     def login(self, username: str, password: str, source: str, previous_token: str = "") -> tuple[dict, str]:
@@ -90,26 +91,26 @@ class AuthStore:
         timestamp = int(time.time())
         source_hash = token_digest(source)
         invalid = False
-        with closing(self._connect()) as connection, connection:
-            connection.execute("BEGIN IMMEDIATE")
-            connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (timestamp,))
-            connection.execute("DELETE FROM login_attempts WHERE window_start <= ?", (timestamp - 60,))
-            attempt = connection.execute("SELECT failures FROM login_attempts WHERE source_hash = ?", (source_hash,)).fetchone()
+        with self.database.connect(write_key="game-auth-login") as connection:
+            connection.execute("DELETE FROM sessions WHERE expires_at <= %s", (timestamp,))
+            connection.execute("DELETE FROM login_attempts WHERE window_start <= %s", (timestamp - 60,))
+            attempt = connection.execute("SELECT failures FROM login_attempts WHERE source_hash = %s", (source_hash,)).fetchone()
             if attempt and attempt["failures"] >= 10:
                 raise LoginThrottled("登录尝试过于频繁，请稍后重试")
-            user = connection.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+            user = connection.execute("SELECT * FROM users WHERE username = %s", (username,)).fetchone()
             # 未知账号也执行同样的密码派生，避免通过响应耗时枚举账号。
             encoded = user["password_hash"] if user else f"pbkdf2_sha256${PASSWORD_ITERATIONS}${'00' * 16}${'00' * 32}"
             if not verify_password(password, encoded) or user is None:
-                connection.execute("""INSERT INTO login_attempts VALUES (?, 1, ?)
-                    ON CONFLICT(source_hash) DO UPDATE SET failures = failures + 1""", (source_hash, timestamp))
+                # 冲突时递增表中已有的失败次数，避免 PostgreSQL 与待插入行的同名字段产生歧义。
+                connection.execute("""INSERT INTO login_attempts VALUES (%s, 1, %s)
+                    ON CONFLICT(source_hash) DO UPDATE SET failures = login_attempts.failures + 1""", (source_hash, timestamp))
                 invalid = True
             else:
-                connection.execute("DELETE FROM login_attempts WHERE source_hash = ?", (source_hash,))
+                connection.execute("DELETE FROM login_attempts WHERE source_hash = %s", (source_hash,))
                 if previous_token:
-                    connection.execute("DELETE FROM sessions WHERE token_hash = ?", (token_digest(previous_token),))
+                    connection.execute("DELETE FROM sessions WHERE token_hash = %s", (token_digest(previous_token),))
                 token = secrets.token_urlsafe(32)
-                connection.execute("INSERT INTO sessions VALUES (?, ?, ?)",
+                connection.execute("INSERT INTO sessions VALUES (%s, %s, %s)",
                                    (token_digest(token), username, timestamp + SESSION_SECONDS))
                 result = {"username": user["username"], "role": user["role"]}
         # 在事务提交后抛出错误，保留失败次数；回滚不能绕过登录限速。
@@ -120,12 +121,23 @@ class AuthStore:
     def session_user(self, token: str) -> dict | None:
         if not token or len(token) > 128:
             return None
-        with closing(self._connect()) as connection:
+        with self.database.connect() as connection:
             user = connection.execute("""SELECT users.username, users.role FROM sessions
                 JOIN users ON users.username = sessions.username
-                WHERE token_hash = ? AND expires_at > ?""", (token_digest(token), int(time.time()))).fetchone()
+                WHERE token_hash = %s AND expires_at > %s""", (token_digest(token), int(time.time()))).fetchone()
         return dict(user) if user else None
 
+    def permits_run_preview(self, run_id: str, ticket: str) -> bool:
+        """按公开前缀定位仍有效的会话，再验运行签名；退出或会话过期即失效。"""
+        match = _PREVIEW_TICKET.fullmatch(ticket)
+        if not match:
+            return False
+        prefix, signature = match.groups()
+        with self.database.connect() as connection:
+            rows = connection.execute("SELECT token_hash FROM sessions WHERE token_hash LIKE %s AND expires_at > %s",
+                                      (prefix + "%", int(time.time())))
+            return any(hmac.compare_digest(signature, _run_signature(row["token_hash"], run_id)) for row in rows)
+
     def logout(self, token: str) -> None:
-        with closing(self._connect()) as connection, connection:
-            connection.execute("DELETE FROM sessions WHERE token_hash = ?", (token_digest(token),))
+        with self.database.connect() as connection:
+            connection.execute("DELETE FROM sessions WHERE token_hash = %s", (token_digest(token),))

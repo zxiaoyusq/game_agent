@@ -5,17 +5,21 @@ import hashlib
 import io
 import json
 import random
+import sqlite3
 import unittest
 from collections import Counter
+from contextlib import closing
 from unittest.mock import patch
 
-import httpx
-from langgraph.checkpoint.sqlite import SqliteSaver
+import httpx2
+from langchain_core.messages import ToolMessage
 from PIL import Image
 
 from app.services.workflow import engine, visual_context
+from app.services.workflow.checkpoint_store import open_checkpointer
 from app.services.workflow.visual_retry import visual_retry_step
 from tests import test_resume_model_checkpoint as checkpoint
+from tests.offline_checkpoints import checkpoint_path
 
 
 ART_DIR = "public/assets"
@@ -68,7 +72,7 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
 
         def dispatch(request):
             result = gateway(request)
-            if result in (httpx.WriteTimeout, httpx.ReadTimeout):
+            if result in (httpx2.WriteTimeout, httpx2.ReadTimeout):
                 # 由 HTTP 传输层抛出异常，让 SDK 真正执行重试、包装错误和通知回调。
                 raise result("验收模拟传输超时", request=request)
             return result
@@ -98,11 +102,13 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
         parallel = first.json()
         parallel["content"].append({"type": "tool_use", "id": "new-b", "name": "read_file",
                                     "input": {"file_path": "/" + LATEST[1]}})
-        case.replies.extend(((model, httpx.Response(200, json=parallel)), (model, httpx.Response(400, json={
+        case.replies.extend(((model, httpx2.Response(200, json=parallel)), (model, httpx2.Response(400, json={
             "type": "error", "error": {"type": "invalid_request_error", "message": "测试网关在此中断"}}))))
-        run = engine.start_run(project["id"], "art", skill_mode="manual", execution_mode="standalone")
-        run_id = run["id"]
-        await engine.WORKERS[run_id]
+        # 保存真实建图参数，以便失败后重开连接，按相同的通道定义还原历史消息。
+        with patch.object(engine, "create_deep_agent", wraps=engine.create_deep_agent) as factory:
+            run = engine.start_run(project["id"], "art", skill_mode="manual", execution_mode="standalone")
+            run_id = run["id"]
+            await engine.WORKERS[run_id]
         failed = engine.load("runs", run_id)
         self.assertEqual(failed["status"], "failed", failed["error"])
         workspace = engine.STORE / "inputs" / run_id / "standalone/workspace"
@@ -122,12 +128,21 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(digest in images for digest in latest_shas), "最新批次应同时保留两张原图")
 
         assert_compacted(case.requests[-1])
-        with SqliteSaver.from_conn_string(str(engine.STORE / "checkpoints.sqlite")) as saver:
-            state = saver.get({"configurable": {"thread_id": run_id}})
-        old_result = next(message for message in state["channel_values"]["messages"]
-                          if getattr(message, "tool_call_id", "") == "old")
-        pixels = next(block["base64"] for block in old_result.content if block["type"] == "image")
-        self.assertEqual(hashlib.sha256(base64.b64decode(pixels)).hexdigest(), old_sha)
+        # 增量检查点可能只保存本步变化，完整历史由 LangGraph 按线程重放。
+        async with open_checkpointer(engine.STORE, failed) as saver:
+            graph = engine.create_deep_agent(**dict(factory.call_args.kwargs, checkpointer=saver))
+            state = await graph.aget_state({"configurable": {"thread_id": run_id}})
+        # 所有读图回执（包括并行读取）都应保留摘要，本次运行单独冻结每份原图。
+        results = {m.tool_call_id: m for m in state.values["messages"] if isinstance(m, ToolMessage)}
+        frozen = engine.STORE / "inputs" / run_id / "checkpoint-images"
+        expected = {"old": old_sha, "middle": file_sha(workspace / MIDDLE),
+                    "new-a": latest_shas[0], "new-b": latest_shas[1]}
+        for call_id, digest in expected.items():
+            with self.subTest(call_id=call_id):
+                content = results[call_id].content
+                self.assertTrue(digest in str(content), "读图回执缺少原图摘要")
+                self.assertFalse(any(block.get("type") == "image" for block in content))
+                self.assertEqual(file_sha(frozen / digest), digest)
 
         manifest = {"assets": [{"path": OLD, "sha256": old_sha, "usage": "集市图集", "source": "原图裁切"}]}
         case.replies.extend((
@@ -169,7 +184,7 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
         case.replies.extend((
             checkpoint.response(checkpoint.GPT, call=("old", "read_file", {"file_path": "/" + OLD})),
             checkpoint.response(checkpoint.GPT, call=("latest", "read_file", {"file_path": "/" + latest})),
-            (checkpoint.GPT, httpx.WriteTimeout), (checkpoint.GPT, httpx.ReadTimeout),
+            (checkpoint.GPT, httpx2.WriteTimeout), (checkpoint.GPT, httpx2.ReadTimeout),
         ))
         run_id = engine.start_run(project["id"], "art", skill_mode="manual", execution_mode="standalone")["id"]
         await engine.WORKERS[run_id]
@@ -183,8 +198,8 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(compact["data"]["before_bytes"], budget)
         self.assertLessEqual(compact["data"]["after_bytes"], budget)
         self.assertEqual(compact["data"]["after_bytes"], started["data"]["inline_image_base64_bytes"])
-        self.assertIn("httpx.ReadTimeout", error["data"]["error_cause_types"])
-        self.assertEqual(error["data"]["error_type"], "APITimeoutError")
+        self.assertIn("httpx2.ReadTimeout", error["data"]["error_cause_types"])
+        self.assertEqual(error["data"]["error_type"], "OpenAITimeoutError")
         step = started["data"]["graph_step"]
         wire_images, calls, outputs = inspect_wire(case.requests[-1])
         self.assertIn(original_sha, wire_images)
@@ -231,4 +246,14 @@ class VisualContextCheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertLess(original_checkpoints, case.checkpoint_hashes(run_id))
         self.assertEqual(file_sha(workspace / latest), original_sha)
         self.assertEqual(file_sha(source / latest), original_sha)
+        # 两张约 2 MB 的 PNG 跨多个模型图步并重读其中一张，SQLite 的快照和 pending writes 都须保持轻量。
+        blobs = engine.STORE / "inputs" / run_id / "checkpoint-images"
+        self.assertEqual({p.name for p in blobs.iterdir()}, {original_sha, file_sha(source / OLD)})
+        with closing(sqlite3.connect(checkpoint_path(engine.STORE, finished))) as db:
+            for table, column in (("checkpoints", "checkpoint"), ("writes", "value")):
+                largest, total = db.execute(f"SELECT max(length({column})), sum(length({column})) "
+                                            f"FROM {table} WHERE thread_id = ?", (run_id,)).fetchone()
+                self.assertLess(largest, 96 * 1024)
+                self.assertLess(total, 768 * 1024)
+        self.assertLess((engine.STORE / "runs" / f"{run_id}.json").stat().st_size, 512 * 1024)
         self.assertFalse(case.replies)

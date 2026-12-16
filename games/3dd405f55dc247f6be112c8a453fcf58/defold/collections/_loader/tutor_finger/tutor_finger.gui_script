@@ -1,0 +1,33 @@
+local msgs = require "modules.msgs"
+local cfg = require "modules.onet.config"
+local helper = require "modules.render.helper"
+
+function init(self)
+  self.finger = gui.get_node("finger")
+end
+
+local function start_anim(self, message)
+  gui.set_render_order(cfg.GUI_ORDER_SPINER)
+  gui.play_spine_anim(self.finger, message.anim or hash("finger_tap"), gui.PLAYBACK_LOOP_FORWARD)
+  gui.set_enabled(self.finger, true)
+  local pos = message.pos
+  if message.world then
+    helper.world_to_mode(pos, helper.fit)
+  else
+    helper.screen_to_gui(pos, helper.fit)
+  end
+  gui.set_position(self.finger, pos)
+end
+
+local function hide(self, sender)
+  gui.set_enabled(self.finger, false)
+  msg.post(sender, msgs.C_HIDE, {force = true})
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_SHOW then
+    start_anim(self, message)
+  elseif message_id == msgs.C_HIDE then
+    hide(self, sender)
+  end
+end

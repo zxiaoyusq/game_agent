@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import zipfile
 from functools import partial
 from pathlib import Path
@@ -16,8 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from langchain_core.tools import tool
 
-from app.services.workflow import import_runtime, project_imports, unity_assets
+from app.services.workflow import (
+    import_runtime, project_imports, recovery_checks, recovery_motion, recovery_reports, recovery_scope, unity_assets,
+)
+from app.services.workflow.project_engines import host_bound_source
 from app.services.workflow.publishing import build_manifest
+from app.services.workflow.recovery_validation import probe_evidence, recovery_input, verify_recovery
 from app.services.workflow.validation import (
     attempt_validations, changed_validation_error, checked_same_build, required_validations, validation_failure,
 )
@@ -39,9 +44,21 @@ class GameplayAction(BaseModel):
     expect_text: str | None = Field(default=None, min_length=1, max_length=200)
 
 
-def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifest_dir: Path | None = None):
+def _browser_report_version(workspace: Path) -> tuple[int, int] | None:
+    """只比较本次项目脚本前后的文件身份和写入时间，不把上一轮的平台结果当成项目报告。"""
+    report = import_runtime.plain_path(workspace, "evidence/import-browser.json")
+    if not report.is_file():
+        return None
+    stat = report.stat()
+    return stat.st_ino, stat.st_ctime_ns
+
+
+def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifest_dir: Path | None = None, load_run=None):
     settings = run["source_import"]
     standalone = run.get("execution_mode") == "standalone"
+    recovery = recovery_input(run)
+    incremental = bool(recovery and recovery_scope.enabled(run))
+    current_run = load_run or (lambda: run)
 
     @tool
     async def export_unity_web_assets(source: str = "") -> str:
@@ -81,6 +98,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     ) -> str:
         """在当前暂存游戏上开启新浏览器会话，按序等待、点击、按键或滑动，每步保存截图。可用 expect_text 断言操作后出现的可见文字。entry 可为包内独立游戏页。"""
         relative = project_imports.relative_path(entry)
+        # 独立美术可能刚写回新图，重新暂存以免截到上一次预览的旧构建。其他阶段沿用已验证的基线。
+        if standalone and run["stage"] == "art":
+            import_runtime.stage_build(workspace, settings)
         build = import_runtime.build_directory(workspace)
         page = import_runtime.plain_path(build, relative)
         if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
@@ -88,12 +108,22 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         directory = f"evidence/gameplay/{uuid4().hex}"
         plan = {"viewport": viewport, "entry": relative, "directory": directory,
                 "actions": [step.model_dump() for step in actions]}
+        if recovery:
+            plan["recovery"] = True
+            manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
         result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs",
                                                          json.dumps(plan)], timeout=360)
         result.update(directory=directory, entry=relative, viewport=viewport)
         if run.get("link_pipeline"):
             result.update(player_inputs=[a.action for a in actions if a.action in {"tap", "press", "swipe"}],
                           attempt=run.get("attempt", 1))
+        if recovery and result["exit_code"] == 0:
+            # 探查与正式浏览器检查绑定同一份网页构建，入口和截图不能事后替换。
+            current = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+            if current["sha256"] != manifest["sha256"]:
+                raise ValueError("操作期间网页构建发生变化，请重新探查")
+            record = import_runtime.import_record(workspace)
+            result["recovery_evidence"] = await asyncio.to_thread(probe_evidence, workspace, run, directory, record, current)
         emit("import_gameplay_probed", "已执行原工程浏览器操作探查", result)
         return json.dumps(result, ensure_ascii=False)
 
@@ -101,8 +131,90 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     def get_project_changes() -> str:
         """比较导入原版与当前工程，列出新增、修改、删除文件；不改变工作区或原版。"""
         result = project_imports.changes(root, run["project_id"], workspace, record=import_runtime.import_record(workspace))
+        if recovery:
+            result["recovery"] = recovery
         emit("import_changes_checked", "已核对原工程修改范围", result)
+        if incremental and run["stage"] in {"code", "test"}:
+            # 原始导入差异留档。模型只需本轮改动，避免把历史成果当成本次工作量。
+            current = current_run()
+            if run["stage"] == "test":
+                names = current["change_scope"]["paths"]
+            else:
+                names = sorted(recovery_scope.changed_paths(workspace, current, source_snapshot(workspace)))
+            result = {"original_diff": {k: len(result[k]) for k in ("added", "modified", "deleted")},
+                      "development_changes": names[:40], "development_count": len(names)}
         return json.dumps(result, ensure_ascii=False)
+
+    @tool
+    def inspect_original_motion(offset: int = 0, limit: int = 0) -> str:
+        """先核原版并生成 workflow/original-motion.json。默认统计，按需用 offset、limit 分页取编号。"""
+        return recovery_motion.inspect_original(workspace, import_runtime.import_record(workspace), emit,
+                                                offset=max(0, offset), limit=min(100, max(limit, 0)) if incremental else None)
+
+    @tool
+    def check_motion_plan(check_review: bool = False, focus: list[str] | None = None) -> str:
+        """核对 tests/motion-plan.json。开发改游戏前先通过。返修可传 focus 场景 key，keys 为对照范围，targets 给出定位信息。"""
+        current = current_run()
+        groups, plan = recovery_checks.motion_plan(workspace, current, focus=focus, implemented=run["stage"] == "test")
+        if check_review:
+            recovery_motion.review(workspace, groups, unsampled=plan.get("unsampled", ()))
+        payload = dict(plan)
+        if incremental:
+            previous = recovery_scope.last_event(current, "original_motion_planned")
+            payload.update(requested_focus=focus if focus is not None else previous.get("requested_focus", []),
+                           attempt=run.get("attempt", 1))
+        emit("original_motion_planned", "已核对原版表现与分场景映射", payload)
+        if incremental and plan.get("keys") and len(plan["keys"]) <= 5:
+            # 给开发和验收直接定位已选场景，不重复传完整映射。展示字段不进入冻结签收数据。
+            targets = {}
+            for key in plan["keys"]:
+                group = groups[key]
+                targets[key] = {"items": group["items"], "file": group["file"], "trigger": group["trigger"][:120],
+                                "expected": group["expected"][:180], "tests": group.get("tests", [])[:5]}
+            plan = {**plan, "targets": targets}
+        return json.dumps(plan, ensure_ascii=False)
+
+    @tool
+    async def probe_original_motion() -> str:
+        """用暂存构建执行 scripts/motion-check.mjs。平台只对 check_motion_plan 返回的 keys 抓取不同阶段的画面并记录摘要。"""
+        current = current_run()
+        _, plan = await asyncio.to_thread(recovery_checks.motion_plan, workspace, current)
+        if not plan["keys"]:
+            return json.dumps({"keys": [], "skipped": "本次无表现复验项"}, ensure_ascii=False)
+        directory = "evidence/motion/" + uuid4().hex
+        request = json.dumps({"directory": directory, "keys": plan["keys"], "unsampled": plan.get("unsampled", [])})
+        manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+        source = await asyncio.to_thread(source_fingerprint, workspace)
+        if incremental:
+            previous = recovery_scope.last_event(current, "original_motion_probed")
+            if (previous.get("exit_code") == 0 and previous["source"] == source
+                    and previous["build_sha256"] == manifest["sha256"] and previous["plan"] == plan):
+                try:
+                    files = await asyncio.to_thread(recovery_motion.frame_receipt, workspace, previous["directory"], plan["keys"])
+                    if files == previous["files"]:
+                        return json.dumps({"reused": True, "directory": previous["directory"], "keys": plan["keys"]})
+                except (ValueError, OSError):
+                    # 旧图缺失或损坏时重新取证，禁止用旧回执交付。
+                    pass
+            await recovery_checks.ensure_browser(workspace)
+        started = time.monotonic()
+        result = {"directory": directory, "attempt": run.get("attempt", 1), "plan": plan,
+                  "source": source, "build_sha256": manifest["sha256"], "exit_code": 1}
+        emit("original_motion_started", "开始分场景记录动画、特效和教学画面", {"directory": directory})
+        try:
+            result.update(await import_runtime.execute(workspace, ["node", "/opt/game-agent/motion-check.mjs",
+                                                                  request], timeout=600))
+            if result["exit_code"] == 0:
+                current = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+                if current["sha256"] != manifest["sha256"] or await asyncio.to_thread(source_fingerprint, workspace) != source:
+                    raise ValueError("动效取证期间工程或构建发生变化，请重验")
+                result["files"] = await asyncio.to_thread(recovery_motion.frame_receipt, workspace, directory, plan["keys"])
+        except (OSError, ValueError, TimeoutError) as exc:
+            result.update(exit_code=1, output=f"动效取证未完成 {exc or '超时'}")
+        result["duration_ms"] = round((time.monotonic() - started) * 1000)
+        emit("original_motion_probed", "动效分场景取证结束", result)
+        # 完整截图哈希保存在可信事件中，模型读取本轮报告和原图做视觉判断。
+        return json.dumps({k: v for k, v in result.items() if k != "files"}, ensure_ascii=False)
 
     @tool
     def replace_imported_texture(candidate: str, destination: str, expected_sha256: str) -> str:
@@ -149,32 +261,74 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         emit("image_processed", "已按原尺寸和编码替换工程贴图", result)
         return json.dumps(result, ensure_ascii=False)
 
-    @tool
-    async def preview_imported_art(asset: str, entry: str = "index.html") -> str:
-        """在当前静态游戏中实测替换后的图片。asset 和 entry 均相对网页输出根；加载页或内层游戏请指定实际 HTML。返回桌面和手机的截图、资源哈希和可见图片证据。"""
+    def preview_asset(build: Path, asset: str) -> dict:
+        """桌面和竖屏素材都从同一份构建中校验，预期哈希只能由服务器计算。"""
         name = project_imports.relative_path(asset)
+        image = import_runtime.plain_path(build, name)
+        # 这里只读取文件哈希，SVG 由隔离浏览器按游戏内实际引用加载，不交给位图工具解码。
+        if image.suffix.lower() not in {".png", ".webp", ".jpeg", ".jpg", ".svg"}:
+            raise ValueError("asset 只支持 PNG、JPEG、WebP 或 SVG 图片。请将网页入口传给 entry")
+        if not image.is_file():
+            raise ValueError("网页输出中未找到该贴图。请先核对素材已写回，再用相对网页输出根的路径调用")
+        with image.open("rb") as stream:
+            return {"asset": name, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+
+    @tool
+    async def preview_imported_art(asset: str, entry: str = "index.html", portrait_asset: str | None = None) -> str:
+        """实测写回的 PNG、JPEG、WebP 或 SVG。asset 为通用或横版图，手机竖屏另用一张图时同时传 portrait_asset。entry 是游戏 HTML，不带查询参数或锚点。路径均相对网页输出根。返回分视口截图、资源哈希和可见图片证据。"""
         entry = project_imports.relative_path(entry)
         import_runtime.stage_build(workspace, settings)
         build = import_runtime.build_directory(workspace)
-        image = import_runtime.plain_path(build, name)
-        if image.suffix.lower() not in {".png", ".webp", ".jpeg", ".jpg"} or not image.is_file():
-            raise ValueError("请选择已暂存的 PNG、JPEG 或 WebP 贴图")
+        default = preview_asset(build, asset)
+        portrait = preview_asset(build, portrait_asset) if portrait_asset is not None else default
         page = import_runtime.plain_path(build, entry)
+        # 原工程可能自带 tools/ 下的网页，只有确实未进入暂存区时才提示排除规则。
+        if entry.startswith("tools/") and not page.is_file():
+            raise ValueError("此 tools/ 页面没有进入网页构建。请使用原游戏入口或实际运行的内层 HTML 核验，勿用辅助页代替游戏画面")
         if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
             raise ValueError("请选择实际引用贴图的 HTML 入口")
-        with image.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
         directory = f"evidence/art-preview/{uuid4().hex}"
-        plan = {"mode": "art", "asset": name, "entry": entry, "sha256": digest, "directory": directory}
+        plan = {"mode": "art", "entry": entry, "directory": directory, **default}
+        if portrait_asset is not None:
+            plan["portrait"] = portrait
         result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs", json.dumps(plan)])
         report = import_runtime.plain_path(workspace, directory + "/report.json")
         views = json.loads(report.read_bytes())["views"] if report.is_file() else []
-        received = {v["name"] for v in views if v.get("receivedSha256") == digest}
-        visible = {v["name"] for v in views if v.get("imageScreenshot")} & received
-        result.update(asset=name, entry=entry, sha256=digest, report=directory + "/report.json" if views else None,
+        # 与浏览器的选择规则一致，转屏后的手机使用横版资源。
+        received = {v["name"] for v in views
+                    if v.get("receivedSha256") == (portrait if v["name"] == "mobile" else default)["sha256"]}
+        visible = {v["name"] for v in views if v.get("imageScreenshot") and not v.get("requiresLandscape")} & received
+        result.update(**default, entry=entry, report=directory + "/report.json" if views else None,
                       received_on=sorted(received), visible_on=sorted(visible), views=views)
+        if portrait_asset is not None:
+            result["portrait"] = portrait
         emit("art_preview_checked", "已实测当前网页贴图，按视口记录加载和显示结果", result)
         return json.dumps(result, ensure_ascii=False)
+
+    @tool
+    async def submit_recovery_review(summary: str, verdict: Literal["PASS", "REPAIR"] = "PASS",
+                                     comparisons: dict[str, str] | None = None, defects: list[str] | None = None) -> str:
+        """作为最后一步单独调用，成功后结束本阶段。summary 写观察和限制，comparisons 只填抽查 key 对照，退回用 REPAIR 和 defects。"""
+        if run["stage"] == "code" and verdict == "PASS" and run.get("h5_base", {}).get("sha256"):
+            # 在冻结交接文件前发现操作清单格式错误，避免测试阶段只能退回重修。
+            recovery_checks.smoke_actions(workspace, None, GameplayAction)
+        result = await asyncio.to_thread(recovery_reports.save_review, workspace, current_run(), emit,
+                                         summary, verdict, comparisons, defects)
+        return json.dumps(result, ensure_ascii=False)
+
+    @tool("validate_imported_project")
+    async def validate_incremental(action: Literal["build", "test"] = "build", timeout_seconds: int = 300,
+                                   cases: list[str] | None = None) -> str:
+        """开发 build 暂存，test 自动选关联测试。单点可传 cases 用例路径，交接前用不带 cases 的 test 确认范围。"""
+        return await recovery_checks.validate(workspace, current_run, emit, manifest_dir, action, timeout_seconds,
+                                              cases, None, GameplayAction)
+
+    @tool("validate_imported_project")
+    async def validate_final(action: Literal["check"] = "check", timeout_seconds: int = 300,
+                             actions_by_view: dict[str, list[GameplayAction]] | None = None) -> str:
+        """自动暂存并用 tests/smoke.mjs 或 smoke.json 做双端实操。旧工程也可传 desktop、mobile 两组 actions_by_view。"""
+        return await recovery_checks.validate(workspace, current_run, emit, manifest_dir, action, timeout_seconds,
+                                              None, actions_by_view, GameplayAction)
 
     @tool
     async def validate_imported_project(action: str = "build", timeout_seconds: int = 300) -> str:
@@ -194,6 +348,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                     result.update(exit_code=1, output=result["output"] + "\n原工程暂存失败：" + str(error))
         else:
             args = ["node", "scripts/import-check.mjs"] if action == "check" else (["npm", "test"] if settings.get("test_command") else ["node", "--test"])
+            previous = _browser_report_version(workspace) if action == "check" else None
             result = await import_runtime.execute(workspace, args, timeout=min(max(timeout_seconds, 1), 600))
         if action == "test" and not settings.get("test_command") and re.search(r"^# tests 0\s*$", result["output"], re.M):
             result.update(exit_code=1, output=result["output"] + "\n未执行任何测试，请补充原功能与本次需求的回归测试")
@@ -201,6 +356,12 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if action == "check" and (import_runtime.build_directory(workspace) / "index.html").is_file():
             # 两项检查独立记录。项目脚本缺失或失败也能取得浏览器诊断，正式验收仍要求两项都通过。
             result["project_check_exit_code"] = result["exit_code"]
+            # 项目检查偶尔会写入平台保留的同名文件。保留失败现场，但不将其用作平台验收依据。
+            current = _browser_report_version(workspace)
+            if current and current != previous:
+                archived = f"evidence/project-browser-{uuid4().hex}.json"
+                import_runtime.plain_path(workspace, "evidence/import-browser.json").rename(workspace / archived)
+                result["project_browser_report"] = archived
             if result["exit_code"] == 0:
                 try:
                     manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
@@ -246,25 +407,39 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
 
     # 只展示本阶段可执行的命令工具，减少模型误在策划/美术阶段运行修改验收。
     tools = [get_project_changes]
+    if recovery and run.get("motion_required"):
+        tools.append(inspect_original_motion)
+        if run["stage"] in {"code", "test"}:
+            tools.append(check_motion_plan)
+            if not incremental or run["stage"] == "test":
+                tools.append(probe_original_motion)
+            if incremental:
+                validator = validate_final if run["stage"] == "test" else validate_incremental
+                # 简测和动效工具会按需准备固定版本的浏览器，开发单测无需安装。
+                return [*tools, validator, submit_recovery_review]
     if run.get("runtime_only"):
         return [*tools, prepare_import_browser, inspect_import_runtime, probe_import_gameplay]
     if unity_assets.sources(settings.get("engine_profile") or {}) and unity_assets.available():
         tools.append(export_unity_web_assets)
     if run["stage"] == "art":
         tools.append(replace_imported_texture)
-        if settings.get("engine") == "static-web":
+        if settings.get("engine") == "static-web" and not recovery:
             tools.extend([prepare_import_browser, preview_imported_art])
-    if run["stage"] == "prototype" and not standalone:
+            if standalone and not host_bound_source(settings):
+                tools.append(probe_import_gameplay)
+    if run["stage"] == "prototype" and not standalone and not recovery:
         tools.extend([prepare_project_environment, probe_import_gameplay])
     if run["stage"] in {"code", "test"}:
         tools.extend([validate_imported_project, prepare_import_browser])
-        if run["stage"] == "test":
+        if run["stage"] == "test" or recovery:
             tools.append(probe_import_gameplay)
     return tools
 
 
 def delivers_source_archive(run: dict) -> bool:
     """独立换皮或编码直接交付可继续编辑的工程；正式流程在测试环节统一交付。"""
+    if host_bound_source(run.get("source_import")):
+        return False
     return bool(run.get("source_import")) and not run.get("runtime_only") and (run["stage"] == "test" or
         (run.get("execution_mode") == "standalone" and run["stage"] in {"art", "code"}))
 
@@ -316,14 +491,19 @@ async def complete_import_validations(tools: list, run: dict, workspace: Path, *
 
 def verify_import_result(root: Path, workspace: Path, run: dict) -> dict:
     """阶段门禁保护原始基线、指定文件与变更证据，不采信模型自述。"""
+    if host_bound_source(run.get("source_import")):
+        raise ValueError("原包依赖原站，需提供可独立运行的工程后再验收")
     record = import_runtime.import_record(workspace)
     if not record:
         raise ValueError("缺少导入工程的原始文件清单")
     baseline = record.get("runtime_baseline", {})
-    if run.get("execution_mode") != "standalone" and not (baseline.get("ready") or baseline.get("development_ready")):
+    recovery = recovery_input(run)
+    if not recovery and run.get("execution_mode") != "standalone" and not (baseline.get("ready") or baseline.get("development_ready")):
         raise ValueError("原工程尚未完成真实基线构建，请先调用 prepare_project_environment")
     changed = project_imports.changes(root, run["project_id"], workspace, record=record)
-    if run.get("link_pipeline"):
+    if recovery:
+        verify_recovery(workspace, run, record, changed)
+    elif run.get("link_pipeline"):
         if run["stage"] in {"prototype", "test"}:
             # 浏览器成功完成的真实操作由后端事件记录，同一次运行的人工文字或空截图不能代替。
             played = any(e["type"] == "import_gameplay_probed" and e["data"].get("exit_code") == 0
@@ -363,6 +543,34 @@ def _write_validated_source(archive: zipfile.ZipFile, path: Path, relative: str,
             target.write(block)
     if digest.hexdigest() != expected:
         raise ValueError("交付归档期间已验证的源码/资源发生变化，请重新验证：" + relative)
+
+
+def write_runtime_archive(workspace: Path, run: dict) -> None:
+    """只归档本次双端实测过的静态文件。测试和开发资料仅随源码包交付。"""
+    manifest = build_manifest(workspace, validate_links=False)
+    check = attempt_validations(run).get("import:check", {})
+    if not checked_same_build(check, manifest["sha256"]):
+        raise ValueError("运行包必须与双端试玩构建一致")
+    folder = import_runtime.plain_path(workspace, "releases")
+    folder.mkdir(exist_ok=True)
+    root = import_runtime.build_directory(workspace)
+    target = import_runtime.plain_path(folder, "game-h5.zip")
+    with NamedTemporaryFile(dir=folder, delete_on_close=False) as temp:
+        temp.close()
+        with zipfile.ZipFile(temp.name, "w", zipfile.ZIP_DEFLATED) as archive:
+            for item in manifest["files"]:
+                name = item["path"]
+                _write_validated_source(archive, import_runtime.plain_path(root, name), name, item["sha256"])
+        Path(temp.name).replace(target)
+    archives = {}
+    for path in (target, import_runtime.plain_path(folder, "modified-project.zip")):
+        with path.open("rb") as file:
+            archives[path.name] = {"bytes": path.stat().st_size, "sha256": hashlib.file_digest(file, "sha256").hexdigest()}
+    receipt = {"run_id": run["id"], "build_sha256": manifest["sha256"], "archives": archives}
+    with NamedTemporaryFile(dir=folder, delete_on_close=False) as temp:
+        temp.write(json.dumps(receipt, indent=2, ensure_ascii=False).encode())
+        temp.close()
+        Path(temp.name).replace(import_runtime.plain_path(folder, "delivery.json"))
 
 
 def write_import_archive(workspace: Path, changed: dict, *, store: Path, settings: dict,

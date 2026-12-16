@@ -1,0 +1,254 @@
+{
+  "date": "2026-12-14",
+  "game": "Monster Duo 1.37.02",
+  "model": "gpt-6.2-sol",
+  "provider": "api-key",
+  "source": {
+    "source_engine": "defold",
+    "title": "Monster Duo",
+    "version": "1.37.02",
+    "runtime_sha256": "460e021fbb2a3e8252fb30bbc7acc77367a381f42700ebc31f3b5fb66c9f46d3",
+    "package_sha256": "2d0e97e5f522480152221e3f9378aacd50e50c40b154a8427f97946d5bdcb7ec"
+  },
+  "runs": [
+    {
+      "scenario": "QA-03 历史返修",
+      "stages": [
+        "code",
+        "test"
+      ],
+      "wall_seconds": 2527.93,
+      "model_calls": 76,
+      "model_seconds": 1675.61,
+      "input_tokens": 4410185,
+      "output_tokens": 22482,
+      "browser_checks": 2,
+      "motion_probes": 2,
+      "checks_seconds": 771.711
+    },
+    {
+      "scenario": "QA-03 仅修改测试",
+      "stages": [
+        "code",
+        "test"
+      ],
+      "wall_seconds": 1267.53,
+      "model_calls": 32,
+      "model_seconds": 1204.31,
+      "input_tokens": 985764,
+      "output_tokens": 7142,
+      "longest_model_response_seconds": 620.54,
+      "checks_seconds": 38.09,
+      "browser_checks": 1,
+      "motion_probes": 0,
+      "cases": [
+        "tests/core.test.mjs"
+      ],
+      "clues": 211,
+      "samples": [],
+      "unsampled": 42,
+      "art_count": 9,
+      "build_sha256": "4239acc009d9e1130bdc27b913393f80bf401a7f9d89b91b4f7fdbebae651afb",
+      "archives": {
+        "game-h5.zip": {
+          "bytes": 7446140,
+          "sha256": "c5de6bfdc85db14b3697b4a5d08b15fbd79dd0a07b98c0a4aa700de96b21e0c1"
+        },
+        "modified-project.zip": {
+          "bytes": 8024094,
+          "sha256": "0bf2d6b0f5887cd7aea66d6550e800b0bd00ee1b56c24e2b40ec4d48feeffe00"
+        }
+      }
+    },
+    {
+      "scenario": "QA-02 单场景返修",
+      "stages": [
+        "code",
+        "test"
+      ],
+      "wall_seconds": 2475.71,
+      "model_calls": 94,
+      "model_seconds": 2312.54,
+      "input_tokens": 5047519,
+      "output_tokens": 23015,
+      "longest_model_response_seconds": 381.78,
+      "checks_seconds": 125.822,
+      "browser_checks": 1,
+      "motion_probes": 1,
+      "cases": [
+        "tests/animation.test.mjs",
+        "tests/core.test.mjs"
+      ],
+      "clues": 211,
+      "samples": [
+        "bomb"
+      ],
+      "unsampled": 41,
+      "art_count": 9,
+      "build_sha256": "8fb486bccec8f4bee4bb9aa4bb4ebeae4930f50748f098dbfac24ab2e73bff4a",
+      "archives": {
+        "game-h5.zip": {
+          "bytes": 7447332,
+          "sha256": "e02b52d909c0f20107eb5301a6f859e69c1aabcbc6804b2e2ff0394d88141a2d"
+        },
+        "modified-project.zip": {
+          "bytes": 8020810,
+          "sha256": "e2ceb60083f66bcdd122250c86d286d799af3bab60172ebe044c760f30eba72b"
+        }
+      }
+    },
+    {
+      "scenario": "历史首次四阶段，尚缺部分表现",
+      "stages": [
+        "prototype",
+        "art",
+        "code",
+        "test"
+      ],
+      "wall_seconds": 5447.33,
+      "model_calls": 254,
+      "model_seconds": 4308.93,
+      "input_tokens": 19748542,
+      "output_tokens": 116608,
+      "browser_checks": 4,
+      "motion_probes": 0
+    },
+    {
+      "scenario": "四阶段隔离重构，复用已验收主题与场景清单",
+      "stages": [
+        "prototype",
+        "art",
+        "code",
+        "test",
+        "code",
+        "test"
+      ],
+      "wall_seconds": 7190.77,
+      "model_calls": 314,
+      "model_seconds": 6516.52,
+      "input_tokens": 14393786,
+      "output_tokens": 114128,
+      "longest_model_response_seconds": 291.15,
+      "checks_seconds": 418.921,
+      "browser_checks": 2,
+      "motion_probes": 2,
+      "repair_keys": [
+        "examples",
+        "tutorialDone"
+      ],
+      "first_samples": [
+        "entry",
+        "hand",
+        "examples",
+        "hintEdge",
+        "tutorialDone"
+      ],
+      "cases": [
+        "tests/rules.test.mjs",
+        "tests/tutorial.test.mjs"
+      ],
+      "clues": 211,
+      "samples": [
+        "examples",
+        "start",
+        "tutorialDone"
+      ],
+      "unsampled": 39,
+      "art_count": 9,
+      "build_sha256": "5950ba4c7206f3311ad7fc315304fd0df31281d59c3f8739de800d9988ca144e",
+      "archives": {
+        "game-h5.zip": {
+          "bytes": 7430682,
+          "sha256": "88828c81a811cfec0d11011ecdf0e9fc502fd144974953fdf2481db521517b20"
+        },
+        "modified-project.zip": {
+          "bytes": 7998608,
+          "sha256": "3ee418a1b5cb98e8c955833b386bb9286c14e5ceb302e4e7f60cda3e79101814"
+        }
+      },
+      "phase_metrics": [
+        {
+          "stage": "prototype",
+          "wall_seconds": 515.409,
+          "model_calls": 25,
+          "model_seconds": 506.0,
+          "checks_seconds": 0.0,
+          "input_tokens": 1613062,
+          "output_tokens": 12747
+        },
+        {
+          "stage": "art",
+          "wall_seconds": 205.859,
+          "model_calls": 20,
+          "model_seconds": 199.79,
+          "checks_seconds": 0.0,
+          "input_tokens": 1151591,
+          "output_tokens": 8930
+        },
+        {
+          "stage": "code",
+          "wall_seconds": 1969.552,
+          "model_calls": 173,
+          "model_seconds": 1751.97,
+          "checks_seconds": 27.03,
+          "input_tokens": 8595227,
+          "output_tokens": 68380,
+          "verdict": "PASS"
+        },
+        {
+          "stage": "test",
+          "wall_seconds": 1306.091,
+          "model_calls": 23,
+          "model_seconds": 1069.0,
+          "checks_seconds": 225.238,
+          "input_tokens": 542257,
+          "output_tokens": 4607,
+          "verdict": "REPAIR"
+        },
+        {
+          "stage": "code",
+          "wall_seconds": 2133.897,
+          "model_calls": 50,
+          "model_seconds": 2109.93,
+          "checks_seconds": 7.269,
+          "input_tokens": 1941488,
+          "output_tokens": 13894,
+          "verdict": "PASS"
+        },
+        {
+          "stage": "test",
+          "wall_seconds": 1057.796,
+          "model_calls": 23,
+          "model_seconds": 879.83,
+          "checks_seconds": 159.384,
+          "input_tokens": 550161,
+          "output_tokens": 5570,
+          "verdict": "PASS"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "serial_check_seconds": 139.538,
+    "parallel_browser_seconds": 71.743,
+    "views": {
+      "desktop": {
+        "actions": 24,
+        "screenshots": 24,
+        "drawn": 14
+      },
+      "mobile": {
+        "actions": 24,
+        "screenshots": 24,
+        "drawn": 14
+      }
+    },
+    "build_sha256": "ebcdefbe954bf818bc224af9134639af466e6cf67dfc5b23b42b101ba8468a55",
+    "serial_browser_seconds": 137.758
+  },
+  "preview_estimate": {
+    "png_bytes": 8586448,
+    "batch_preview_bytes": 2458182,
+    "count": 15
+  }
+}

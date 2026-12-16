@@ -1,0 +1,13 @@
+[Unit]
+Description=游戏项目隔离构建入口
+
+[Socket]
+ListenStream=@BUILD@/socket/runner.sock
+SocketMode=0660
+SocketGroup=game-web-runner
+Accept=yes
+MaxConnections=6
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

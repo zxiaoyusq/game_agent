@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import test from 'node:test'
+import { artVerdict, requestsLandscape } from '../../scripts/game-import/art-preview.mjs'
 import { browserVerdict, observePage } from '../../scripts/game-import/browser-health.mjs'
 
 const origin = 'http://127.0.0.1:8080'
+
+test('美术预览竖屏有转屏提示时，必须另外取得手机横屏的真实资源回执', () => {
+  assert.equal(requestsLandscape('Rotate your phone to play'), true)
+  assert.equal(requestsLandscape('请旋转手机后继续'), true)
+  assert.equal(requestsLandscape('Rotate the shape to play'), false)
+  const desktop = {name: 'desktop', status: 200, receivedSha256: 'a'}
+  const mobile = {...desktop, name: 'mobile'}
+  assert.equal(artVerdict([desktop, mobile], 'a').passed, true)
+  assert.equal(artVerdict([desktop, mobile], 'a', 'b').passed, false)
+  assert.equal(artVerdict([desktop, {...mobile, receivedSha256: 'b'}], 'a', 'b').passed, true)
+  mobile.requiresLandscape = true
+  assert.equal(artVerdict([desktop, mobile], 'a').passed, false)
+  const landscape = {...desktop, name: 'mobile-landscape'}
+  assert.equal(artVerdict([desktop, mobile, landscape], 'a').passed, true)
+  assert.equal(artVerdict([desktop, mobile, landscape], 'a', 'b').passed, true)
+  assert.equal(artVerdict([desktop, mobile, {...landscape, receivedSha256: 'b'}], 'a').passed, false)
+  assert.equal(artVerdict([desktop, mobile, {...landscape, requiresLandscape: true}], 'a').passed, false)
+})
 
 test('只读试玩记录实际 Unity 响应头以及模板捕获的初始化错误', () => {
   const page = new EventEmitter()

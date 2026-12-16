@@ -2,7 +2,9 @@
 
 范围：`GENERALIZED_PATTERN`。先读模块执行卡；无方向时从 `intake` 开始，有有效状态/目标则从当前阶段继续。主要沟通使用同一 HTML 工作台，聊天短消息提供页面入口和需回传的选择；每轮 UI 改动同时在当前回复主动交付实际候选截图/短录屏。
 
-本表是美术轨。涉及长线功能/运营时，先走 [功能选型、配置与计划](../../hosted-minigame-harvest/references/aha-feature-planning.md)，在同一工作台保存并确认独立功能轨，再按所选 ID 路由实现与 [功能 QA](../../hosted-minigame-harvest/references/aha-feature-integration.md)。仅功能无视觉工作时不强迫完成下表美术阶段。合并开发按真实授权，新增界面才走 [H5 UI](../../ui-feature-pipeline/references/h5-ui-feature.md) 的效果图与原生重组；两轨汇报各自完成度和未解决项。
+本表细化 [AHA 统一研发流程](../SKILL.md#aha-统一研发流程) 的美术步骤。功能与运营在同一工作台做[一次选型](../../hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型)，按依赖排入本轮计划，分别保留设计与功能批准。纯功能跳过全局美术阶段，新增界面单独走 [H5 UI](../../ui-feature-pipeline/references/h5-ui-feature.md)。按功能 ID 读取[运行与 QA](../../hosted-minigame-harvest/references/aha-feature-integration.md)，交付页分别列出完成度与缺口。
+
+开工和验收各过一次 [AHA 开工与验收速查](../../../SKILL.md#aha-开工与验收速查)。先跑可复现的最小首证，再扩到全量素材或功能。恢复旧项目时按实际范围读专项；复用原计划摘要，并在当前 QA 记录里补需要的操作与证据。
 
 | 阶段 | 给用户看 | AI 执行与退出证据 |
 |---|---|---|

@@ -1,0 +1,868 @@
+{
+  "entry": "index.html",
+  "runtime": "Chromium; touch is emulated, not a physical device",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "query": "",
+      "screenshots": {
+        "start": {
+          "path": "evidence/preview/desktop-start.png",
+          "sha256": "fd05a9b144f0c2841f129f576ca98fdde078bfa9866a3ba01f0a844c2f640c68"
+        },
+        "board": {
+          "path": "evidence/preview/desktop-board.png",
+          "sha256": "6511ef47e0eaee355b91c849602d7dcb5b18ecbdc7af130ce250878e47a37662"
+        },
+        "hand-next-target": {
+          "path": "evidence/preview/desktop-hand-next-target.png",
+          "sha256": "72249d727a594818016c73d831f940d71a999c99125f49bfaf00fbea31507d60"
+        },
+        "paused": {
+          "path": "evidence/preview/desktop-paused.png",
+          "sha256": "e96a27424b6bb07221184faf6c8d481f56ccfab6ec13e61d931f0abfd90de3fe"
+        },
+        "hand-cancelled": {
+          "path": "evidence/preview/desktop-hand-cancelled.png",
+          "sha256": "7eab4809cd030aa940ac7dd5ca8f87860ba23b7104a5c217b9c7d4147e0ffa59"
+        },
+        "connection": {
+          "path": "evidence/preview/desktop-connection.png",
+          "sha256": "06ddd46a911544da52259db2e4dcdf8b557e41cafca20649c5ad99a753f1b76f"
+        },
+        "burst": {
+          "path": "evidence/preview/desktop-burst.png",
+          "sha256": "c79a5eda4ae2b2cdb3853dc68c8831fea69712e08be613211da5cc557fcaba04"
+        },
+        "after": {
+          "path": "evidence/preview/desktop-after.png",
+          "sha256": "2413da706bd1b666706d3b1f511b900ac1835b07e271ebe6f5ae84339523fc9d"
+        },
+        "example-2-initial": {
+          "path": "evidence/preview/desktop-example-2-initial.png",
+          "sha256": "1f9ca08aaeb2fd3dbe5c1f575e992db673f066ca24c34b1eb593d4cc04a002f3"
+        },
+        "example-2-flash": {
+          "path": "evidence/preview/desktop-example-2-flash.png",
+          "sha256": "7e893d5cfaf48d640a8020560274a654d64cb022b65ef8938640d7197454dff1"
+        },
+        "example-3-initial": {
+          "path": "evidence/preview/desktop-example-3-initial.png",
+          "sha256": "a7ebd15b13e728cc39aaf7927b06ff84b8bedc2fd2591fac8ce39df504e0d463"
+        },
+        "example-3-flash": {
+          "path": "evidence/preview/desktop-example-3-flash.png",
+          "sha256": "c1485177e55bc5489fafb7e89d11caf4f4c30c473ab6b4b483cf076a366c6e40"
+        },
+        "active-teaching-ended": {
+          "path": "evidence/preview/desktop-active-teaching-ended.png",
+          "sha256": "4a48e711aa24595a814907d7df39f6bcc7f3875a73058893311088ec03e9d782"
+        },
+        "idle-hint": {
+          "path": "evidence/preview/desktop-idle-hint.png",
+          "sha256": "7758fc3cfba946e9ebc4198a0b163bb7e6d69591dcb4444fa504a55069a26268"
+        },
+        "tutorial-result": {
+          "path": "evidence/preview/desktop-tutorial-result.png",
+          "sha256": "67a3ef6759536a9d623f1823b974984556d8b7f014a2b3f9166e921edf8e63e7"
+        },
+        "map": {
+          "path": "evidence/preview/desktop-map.png",
+          "sha256": "e26dbc1756c98a785ba045eb22df3328dad6a89b16722d431d93a60ddf43f34a"
+        },
+        "journal": {
+          "path": "evidence/preview/desktop-journal.png",
+          "sha256": "38e3a4b9338c67457d35041fbc4118c5de7778eceab602784fde934039a72633"
+        },
+        "level-1": {
+          "path": "evidence/preview/desktop-level-1.png",
+          "sha256": "1ada6dddf3c068ee2235cdf18385a548029db6b6487124b7d03101d234390c4b"
+        },
+        "level-1-result": {
+          "path": "evidence/preview/desktop-level-1-result.png",
+          "sha256": "c8242a94c0de04e50ef014bcb12e54f7714d25e5cce5a946425c71b4882da006"
+        },
+        "chest-earned-open": {
+          "path": "evidence/preview/desktop-chest-earned-open.png",
+          "sha256": "8575beb4d78e4ae0d99cf1e3cadc253e413298253471cbd18f9d7f8e02ac9ff7"
+        },
+        "chest-coin-open": {
+          "path": "evidence/preview/desktop-chest-coin-open.png",
+          "sha256": "9a7e0a004b86aae9ec156719fb629f518e79f740e8832a076de4fec13c5b40e7"
+        },
+        "journal-tips": {
+          "path": "evidence/preview/desktop-journal-tips.png",
+          "sha256": "4afd2b14241857f0eac89aa0b6d292bdfc3c3c1eb1dd4a3fc8822e12d513d93a"
+        },
+        "next-level": {
+          "path": "evidence/preview/desktop-next-level.png",
+          "sha256": "fad17c92e1d1763d99151398b95b6fb2ec23dcbe8919069672b51e64f2a06e4c"
+        }
+      },
+      "steps": [
+        {
+          "match": [
+            65,
+            68
+          ],
+          "moves": 1,
+          "tilesBefore": 18
+        },
+        {
+          "tutorialMoves": 9,
+          "formalMoves": 20,
+          "score": 570,
+          "prizeGems": 3,
+          "nextLayout": "01_02_01",
+          "saveReload": true
+        }
+      ],
+      "drawn": [
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/flora.svg",
+        "public/assets/savanna/board.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/fauna.svg",
+        "public/assets/savanna/eggs.svg"
+      ],
+      "received": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "public/assets/savanna/grassland.webp",
+        "defold/platforms/poki/custom/manifest.json",
+        "defold/custom/languages/en.json",
+        "public/assets/savanna/skin-map.json",
+        "game-data/lua.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.svg",
+        "public/assets/savanna/dust.svg",
+        "public/assets/savanna/fauna.svg",
+        "public/assets/savanna/eggs.svg",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/interface.svg",
+        "public/assets/savanna/flora.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "defold/sources/game/art/images/bkg/play_board.png",
+        "defold/sources/game/art/images/bkg/back_part.png",
+        "defold/sources/game/art/images/collections/play_bomb.png",
+        "defold/sources/game/art/images/collections/play_bomb_effect.png",
+        "defold/sources/game/art/images/collections/part_shine_blob.png",
+        "defold/sources/game/art/images/collections/part_star.png",
+        "defold/sources/game/art/images/collections/part_ice.png",
+        "defold/sources/game/art/images/collections/part_wood.png",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/art/images/collections/blur.png",
+        "defold/sources/game/art/images/gui_animations/finger.png",
+        "defold/sources/game/art/images/gui_animations/finger_swipe.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_1.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_2.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_key_shadow.png",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_silver_opened.png",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_key1.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_opened.png",
+        "defold/sources/game/art/images/gui/part_shine_blob.png",
+        "defold/sources/game/art/images/gui/part_congrats.png",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_win.ogg",
+        "defold/sources/game/sounds/both/chest_lock.ogg",
+        "defold/sources/game/sounds/game/monster_change.ogg",
+        "defold/sources/game/art/images/other/tips_monsters.png",
+        "defold/sources/game/art/images/other/tips_pointer.png",
+        "defold/sources/game/art/images/other/tips_tree.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "query": "",
+      "screenshots": {
+        "start": {
+          "path": "evidence/preview/phone-start.png",
+          "sha256": "0498ac8b31bca7599bec42379c5913293cd0f0abf144ffda9a1a8f5f795d3f3d"
+        },
+        "board": {
+          "path": "evidence/preview/phone-board.png",
+          "sha256": "003b728490fb0eaa7dc856eee90897aae6490a7ff629ad3d2ce4a458d5777e7f"
+        },
+        "hand-next-target": {
+          "path": "evidence/preview/phone-hand-next-target.png",
+          "sha256": "ac82afe67731b96521c2967c02fb14f058f70d19ee8c3bfd49de452342c04e15"
+        },
+        "paused": {
+          "path": "evidence/preview/phone-paused.png",
+          "sha256": "64e2a6efa9e86e456a2b07192964ed3cc498a75e5f40f222a4541b2ed0bf53ba"
+        },
+        "hand-cancelled": {
+          "path": "evidence/preview/phone-hand-cancelled.png",
+          "sha256": "c62ad92746ffd306f8c9961cf0104412ef2b095c24a5011c3f4bd3375e3b7071"
+        },
+        "connection": {
+          "path": "evidence/preview/phone-connection.png",
+          "sha256": "fd49efe3e5826e3869631656ae282212aced3cea466c6724dc2fb675b27fc235"
+        },
+        "burst": {
+          "path": "evidence/preview/phone-burst.png",
+          "sha256": "ae2ba648ef2e34f6ce1f820b4df33581b060cc86bbf7ff4786bf5138be13ce1e"
+        },
+        "after": {
+          "path": "evidence/preview/phone-after.png",
+          "sha256": "7ad845711321a2c5c7c347dcd00dcecc50e422fa48c296dffd151c7cfc624d00"
+        },
+        "example-2-initial": {
+          "path": "evidence/preview/phone-example-2-initial.png",
+          "sha256": "f0492236ed4b70283ffbde91281ddc19c92363b325f0e5cd85fc67079d7300e2"
+        },
+        "example-2-flash": {
+          "path": "evidence/preview/phone-example-2-flash.png",
+          "sha256": "713d45c6224d0b01b1826ede1f7b439e84d8899148a204863f7c4d15e6431528"
+        },
+        "example-3-initial": {
+          "path": "evidence/preview/phone-example-3-initial.png",
+          "sha256": "1b872638549305003bd4592760117f4a95661086f04ba4b4914c4bb94290376e"
+        },
+        "example-3-flash": {
+          "path": "evidence/preview/phone-example-3-flash.png",
+          "sha256": "e3ef0706fdf9e0720b32996596409e6aab64b4a00e4234a4b879eb13370c22ac"
+        },
+        "active-teaching-ended": {
+          "path": "evidence/preview/phone-active-teaching-ended.png",
+          "sha256": "c5b9f36c06dcfd4a58de6d789820d6db990b2a64f09a2c5900dd26a985af7d8d"
+        },
+        "idle-hint": {
+          "path": "evidence/preview/phone-idle-hint.png",
+          "sha256": "d5d30e919c4a128ec1982dc983dde37cf8dd6405f0f72c810fbcac558c69e39a"
+        },
+        "tutorial-result": {
+          "path": "evidence/preview/phone-tutorial-result.png",
+          "sha256": "b2cfc822d125db8aaeb9242b8ae9af4cd62a93855f131a23b5332bc19818bf5f"
+        },
+        "map": {
+          "path": "evidence/preview/phone-map.png",
+          "sha256": "20dbd0e3d2583253c8a0479daa1dfc942ff9b2629525d4095e435c5ade6c312a"
+        },
+        "journal": {
+          "path": "evidence/preview/phone-journal.png",
+          "sha256": "ee220105a39925fb146398197fc16b5bc2bfe4f1a00a805328d59b4408c32ee2"
+        },
+        "level-1": {
+          "path": "evidence/preview/phone-level-1.png",
+          "sha256": "de2520a1c42adc9f55c8eccd5b41bd12f34a02b66383b7df598bd3141999ad19"
+        },
+        "level-1-result": {
+          "path": "evidence/preview/phone-level-1-result.png",
+          "sha256": "236f9ce30ef841c512695159d816a8fd71c03e119038321139a0dc8fb2536b5d"
+        },
+        "chest-earned-open": {
+          "path": "evidence/preview/phone-chest-earned-open.png",
+          "sha256": "de2f0e3114ae0908f949ddcdba68270e09d5578b2371c78a0523fcc14f89cf3c"
+        },
+        "chest-coin-open": {
+          "path": "evidence/preview/phone-chest-coin-open.png",
+          "sha256": "8ad57798b7a6926ffb8d1bf123b64cb033318b892b88a2d1d554e4b392733ca7"
+        },
+        "journal-tips": {
+          "path": "evidence/preview/phone-journal-tips.png",
+          "sha256": "55610b5e1ae611e1c9b7c7fc986f9da250e6697c4661f5c4f41663d7ac3fc392"
+        },
+        "next-level": {
+          "path": "evidence/preview/phone-next-level.png",
+          "sha256": "6b7d71f67d42da2972e05766557fa9f93108de2297d78ba59f36a775b09c2675"
+        }
+      },
+      "steps": [
+        {
+          "match": [
+            65,
+            68
+          ],
+          "moves": 1,
+          "tilesBefore": 18
+        },
+        {
+          "tutorialMoves": 9,
+          "formalMoves": 20,
+          "score": 570,
+          "prizeGems": 3,
+          "nextLayout": "01_02_01",
+          "saveReload": true
+        }
+      ],
+      "drawn": [
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/flora.svg",
+        "public/assets/savanna/board.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/eggs.svg",
+        "public/assets/savanna/fauna.svg"
+      ],
+      "received": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/grassland.webp",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/effects.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/session-source.mjs",
+        "game-data/lua.json",
+        "public/assets/savanna/skin-map.json",
+        "defold/platforms/poki/custom/manifest.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.svg",
+        "public/assets/savanna/dust.svg",
+        "public/assets/savanna/fauna.svg",
+        "public/assets/savanna/eggs.svg",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/interface.svg",
+        "public/assets/savanna/flora.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "defold/sources/game/art/images/bkg/play_board.png",
+        "defold/sources/game/art/images/collections/play_bomb.png",
+        "defold/sources/game/art/images/bkg/back_part.png",
+        "defold/sources/game/art/images/collections/play_bomb_effect.png",
+        "defold/sources/game/art/images/collections/part_shine_blob.png",
+        "defold/sources/game/art/images/collections/part_star.png",
+        "defold/sources/game/art/images/collections/part_ice.png",
+        "defold/sources/game/art/images/collections/part_wood.png",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/art/images/collections/blur.png",
+        "defold/sources/game/art/images/gui_animations/finger.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_1.png",
+        "defold/sources/game/art/images/gui_animations/finger_swipe.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_2.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_closed.png",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_gold_key1.png",
+        "defold/sources/game/art/images/gui_animations/chest_key_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_opened.png",
+        "defold/sources/game/art/images/gui/part_shine_blob.png",
+        "defold/sources/game/art/images/gui/part_congrats.png",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_win.ogg",
+        "defold/sources/game/sounds/both/chest_lock.ogg",
+        "defold/sources/game/sounds/game/monster_change.ogg",
+        "defold/sources/game/art/images/other/tips_monsters.png",
+        "defold/sources/game/art/images/other/tips_pointer.png",
+        "defold/sources/game/art/images/other/tips_tree.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "phone-landscape",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "query": "",
+      "screenshots": {
+        "start": {
+          "path": "evidence/preview/phone-landscape-start.png",
+          "sha256": "0e3bbac3e8acc912e882bc8592c4f2eacfc76f0f5081c1bf4479ca1a86a09d44"
+        },
+        "board": {
+          "path": "evidence/preview/phone-landscape-board.png",
+          "sha256": "9a4aa74d60c5405ee10ec8af05ef7b09f0acf08c96c8d8f4c7ca49b8738230b9"
+        },
+        "hand-next-target": {
+          "path": "evidence/preview/phone-landscape-hand-next-target.png",
+          "sha256": "42ad21d0916731a28c81868bc306052e39ebbbcc055837cd5cd1636ff9e6e7b6"
+        },
+        "paused": {
+          "path": "evidence/preview/phone-landscape-paused.png",
+          "sha256": "ecbfef49206d962cfb764b8e48d02a8f2da5979616f66853381501f14393f61d"
+        },
+        "hand-cancelled": {
+          "path": "evidence/preview/phone-landscape-hand-cancelled.png",
+          "sha256": "2b7d6df78e1d23221f78266046700f5473bcee6279baddce9d10cce5ad1a5786"
+        },
+        "connection": {
+          "path": "evidence/preview/phone-landscape-connection.png",
+          "sha256": "a4400450d049df10f27817347034f3f138618f6ebcf56cb0eb87194b38c4f5d0"
+        },
+        "burst": {
+          "path": "evidence/preview/phone-landscape-burst.png",
+          "sha256": "ea16557049ea51d6804cd1f985cf0beb26de8a3a00712f6f3551a1750a6266d0"
+        },
+        "after": {
+          "path": "evidence/preview/phone-landscape-after.png",
+          "sha256": "883d5507e814c94b1514f23e4d29f69432a99772ffd9334497a9689b84704ca6"
+        },
+        "example-2-initial": {
+          "path": "evidence/preview/phone-landscape-example-2-initial.png",
+          "sha256": "51a1646a50b817f0a3fe75bc97544d9db32f801b099d4662b832de4c3eb20483"
+        },
+        "example-2-flash": {
+          "path": "evidence/preview/phone-landscape-example-2-flash.png",
+          "sha256": "a43a2e6aed0ff339da547ec1a7c2f489b4e56c651361d4f45f69d119783715de"
+        },
+        "example-3-initial": {
+          "path": "evidence/preview/phone-landscape-example-3-initial.png",
+          "sha256": "62c3082668b7f85a0b29446cb0c11daace781b156cf5934f6affd6865ac6643c"
+        },
+        "example-3-flash": {
+          "path": "evidence/preview/phone-landscape-example-3-flash.png",
+          "sha256": "243d82faa45e570c654d84ac7df413cad4cb83b797f06bcf512d57a7b650c85b"
+        },
+        "active-teaching-ended": {
+          "path": "evidence/preview/phone-landscape-active-teaching-ended.png",
+          "sha256": "fd9043844be35aa69e128a7fb3ef3b179a80a62f7fbf3ba17e6d95428ba9daa7"
+        },
+        "idle-hint": {
+          "path": "evidence/preview/phone-landscape-idle-hint.png",
+          "sha256": "79fab109cc623ef232078655776858e14147da662ae3db1b811d15707934b729"
+        },
+        "tutorial-result": {
+          "path": "evidence/preview/phone-landscape-tutorial-result.png",
+          "sha256": "7343a7429b81046d7e39e91653f3fe50e654491b18200a6f1278ae9d00718f60"
+        },
+        "map": {
+          "path": "evidence/preview/phone-landscape-map.png",
+          "sha256": "8a329b73b89e2af5be04a6ac0949bd95af2164d9df15afb8f33de14bee3efac8"
+        },
+        "journal": {
+          "path": "evidence/preview/phone-landscape-journal.png",
+          "sha256": "f51945fa5bfcc184b56e0b5e5a1b0a6e184165680241480366a2736d1726021c"
+        },
+        "level-1": {
+          "path": "evidence/preview/phone-landscape-level-1.png",
+          "sha256": "dab20e0e896098b52a84b55d0073a3721cb2c89ac654c21116cec16167f23bfc"
+        },
+        "level-1-result": {
+          "path": "evidence/preview/phone-landscape-level-1-result.png",
+          "sha256": "65432f98f1df7333118866f36ca77f0e4177992b8efeb7227687d9e229402812"
+        },
+        "chest-earned-open": {
+          "path": "evidence/preview/phone-landscape-chest-earned-open.png",
+          "sha256": "c1fe7574f7520fb934ad0e89e5a99d3f97cf0dd9783160aa4223822ea11cfc9e"
+        },
+        "chest-coin-open": {
+          "path": "evidence/preview/phone-landscape-chest-coin-open.png",
+          "sha256": "c74bf8fd36ada1e1f5619c21ddfaa06342b4ce277685790cd7be29ebbb370e8c"
+        },
+        "journal-tips": {
+          "path": "evidence/preview/phone-landscape-journal-tips.png",
+          "sha256": "4b865bae8acd30f16fce3c9196eab4ae3e129f1c5256ff58f945545c05ed2ca5"
+        },
+        "next-level": {
+          "path": "evidence/preview/phone-landscape-next-level.png",
+          "sha256": "19bf9df13cffac1b8efc30aff1a4b84fbd0b9a9a2ea18043ad0e62e0d1feba7d"
+        }
+      },
+      "steps": [
+        {
+          "match": [
+            65,
+            68
+          ],
+          "moves": 1,
+          "tilesBefore": 18
+        },
+        {
+          "tutorialMoves": 9,
+          "formalMoves": 20,
+          "score": 570,
+          "prizeGems": 3,
+          "nextLayout": "01_02_01",
+          "saveReload": true
+        }
+      ],
+      "drawn": [
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/flora.svg",
+        "public/assets/savanna/board.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/eggs.svg",
+        "public/assets/savanna/fauna.svg"
+      ],
+      "received": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/grassland.webp",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "game-data/lua.json",
+        "defold/platforms/poki/custom/manifest.json",
+        "public/assets/savanna/skin-map.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.svg",
+        "public/assets/savanna/dust.svg",
+        "public/assets/savanna/fauna.svg",
+        "public/assets/savanna/eggs.svg",
+        "public/assets/savanna/terrain.svg",
+        "public/assets/savanna/interface.svg",
+        "public/assets/savanna/flora.svg",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "defold/sources/game/art/images/bkg/play_board.png",
+        "defold/sources/game/art/images/bkg/back_part.png",
+        "defold/sources/game/art/images/collections/play_bomb.png",
+        "defold/sources/game/art/images/collections/play_bomb_effect.png",
+        "defold/sources/game/art/images/collections/part_shine_blob.png",
+        "defold/sources/game/art/images/collections/part_star.png",
+        "defold/sources/game/art/images/collections/part_ice.png",
+        "defold/sources/game/art/images/collections/part_wood.png",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/art/images/collections/blur.png",
+        "defold/sources/game/art/images/gui_animations/finger.png",
+        "defold/sources/game/art/images/gui_animations/finger_swipe.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_1.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_2.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_closed.png",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_silver_key.png",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_key_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_key1.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_opened.png",
+        "defold/sources/game/art/images/gui/part_shine_blob.png",
+        "defold/sources/game/art/images/gui/part_congrats.png",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_win.ogg",
+        "defold/sources/game/sounds/both/chest_lock.ogg",
+        "defold/sources/game/sounds/game/monster_change.ogg",
+        "defold/sources/game/art/images/other/tips_monsters.png",
+        "defold/sources/game/art/images/other/tips_pointer.png",
+        "defold/sources/game/art/images/other/tips_tree.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "original-fallback",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "query": "?original-art",
+      "screenshots": {
+        "start": {
+          "path": "evidence/preview/original-fallback-start.png",
+          "sha256": "7c802557e2a47d3898c73fc1742f2448b2513aef83bbd35505671767dd89c6b7"
+        },
+        "board": {
+          "path": "evidence/preview/original-fallback-board.png",
+          "sha256": "dd7d621d94c9b0c002c47deae0655f747737a02479e660e3df4dfde326b49729"
+        },
+        "hand-next-target": {
+          "path": "evidence/preview/original-fallback-hand-next-target.png",
+          "sha256": "e8ac56d253c490a3042d9a2ef569a8909686f574227140c41fd018d2d2420fc2"
+        },
+        "paused": {
+          "path": "evidence/preview/original-fallback-paused.png",
+          "sha256": "0273425afb1431dd9782d3435f5af904f56b26d16097affbd762756eb68131f4"
+        },
+        "hand-cancelled": {
+          "path": "evidence/preview/original-fallback-hand-cancelled.png",
+          "sha256": "d7f3e46f853576922fb67724578f9aab39e88f502a5108b93b531dd35d654a7f"
+        },
+        "connection": {
+          "path": "evidence/preview/original-fallback-connection.png",
+          "sha256": "e7ee911a44730bcf20f5a64083a752484e7fa6975b3e2215a37b2af142e6b769"
+        },
+        "burst": {
+          "path": "evidence/preview/original-fallback-burst.png",
+          "sha256": "a56df6e042c1ea46b16ab50aa5584ab59387a643a74eb35c62dc21ef3577c8bb"
+        },
+        "after": {
+          "path": "evidence/preview/original-fallback-after.png",
+          "sha256": "6f33883fc617d1b8f69d6fa1b83ca6195ca2d1a0be37bd6eb046e21ad4bea5a6"
+        }
+      },
+      "steps": [
+        {
+          "match": [
+            65,
+            68
+          ],
+          "moves": 1,
+          "tilesBefore": 18
+        }
+      ],
+      "drawn": [
+        "defold/sources/game/art/images/bkg/play_board.png",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "defold/sources/game/art/images/collections/play_tile.png",
+        "defold/sources/game/art/images/collections/egg_09.png",
+        "defold/sources/game/art/images/collections/egg_14.png",
+        "defold/sources/game/art/images/collections/egg_01.png",
+        "defold/sources/game/art/images/collections/egg_13.png",
+        "defold/sources/game/art/images/collections/egg_18.png",
+        "defold/sources/game/art/images/collections/egg_08.png",
+        "defold/sources/game/art/images/collections/egg_12.png",
+        "defold/sources/game/art/images/collections/egg_04.png",
+        "defold/sources/game/art/images/collections/egg_05.png",
+        "defold/sources/game/art/images/bkg/leaves_middle.png",
+        "defold/sources/game/art/images/bkg/leaves_front.png",
+        "defold/sources/game/art/images/gui_animations/finger.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_1.png",
+        "defold/sources/game/art/images/collections/play_tile_active.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_2.png",
+        "defold/sources/game/art/images/collections/play_tile_line.png",
+        "defold/sources/game/art/images/collections/blur.png",
+        "defold/sources/game/art/images/collections/part_shine_blob.png"
+      ],
+      "received": [
+        "index.html?original-art",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/grassland.webp",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "defold/platforms/poki/custom/manifest.json",
+        "public/assets/savanna/skin-map.json",
+        "game-data/lua.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "defold/sources/game/art/images/bkg/play_board_cell.png",
+        "defold/sources/game/art/images/bkg/play_board.png",
+        "defold/sources/game/art/images/collections/play_bomb.png",
+        "defold/sources/game/art/images/bkg/back_part.png",
+        "defold/sources/game/art/images/collections/play_bomb_effect.png",
+        "defold/sources/game/art/images/collections/part_shine_blob.png",
+        "defold/sources/game/art/images/collections/part_star.png",
+        "defold/sources/game/art/images/collections/part_ice.png",
+        "defold/sources/game/art/images/collections/part_wood.png",
+        "defold/sources/game/art/images/collections/play_tile.png",
+        "defold/sources/game/art/images/collections/play_block.png",
+        "defold/sources/game/art/images/collections/play_ice.png",
+        "defold/sources/game/art/images/collections/play_unknown.png",
+        "defold/sources/game/art/images/collections/play_tile_active.png",
+        "defold/sources/game/art/images/collections/play_icon_wind.png",
+        "defold/sources/game/art/images/collections/play_icon_convey.png",
+        "defold/sources/game/art/images/bkg/play_board_crack_1.png",
+        "defold/sources/game/art/images/bkg/play_board_crack_2.png",
+        "defold/sources/game/art/images/collections/play_tile_line.png",
+        "defold/sources/game/art/images/collections/play_tile_turn.png",
+        "defold/sources/game/art/images/collections/00_monster_01.png",
+        "defold/sources/game/art/images/collections/00_monster_02.png",
+        "defold/sources/game/art/images/collections/00_monster_03.png",
+        "defold/sources/game/art/images/collections/00_monster_04.png",
+        "defold/sources/game/art/images/collections/00_monster_05.png",
+        "defold/sources/game/art/images/collections/00_monster_06.png",
+        "defold/sources/game/art/images/collections/00_monster_07.png",
+        "defold/sources/game/art/images/collections/00_monster_08.png",
+        "defold/sources/game/art/images/collections/00_monster_09.png",
+        "defold/sources/game/art/images/collections/00_monster_10.png",
+        "defold/sources/game/art/images/collections/start_egg_01.png",
+        "defold/sources/game/art/images/collections/start_egg_02.png",
+        "defold/sources/game/art/images/collections/start_egg_03.png",
+        "defold/sources/game/art/images/collections/start_egg_04.png",
+        "defold/sources/game/art/images/collections/start_egg_05.png",
+        "defold/sources/game/art/images/collections/start_egg_06.png",
+        "defold/sources/game/art/images/collections/start_egg_07.png",
+        "defold/sources/game/art/images/collections/start_egg_08.png",
+        "defold/sources/game/art/images/collections/start_egg_09.png",
+        "defold/sources/game/art/images/collections/start_egg_10.png",
+        "defold/sources/game/art/images/collections/01_monster_01.png",
+        "defold/sources/game/art/images/collections/01_monster_02.png",
+        "defold/sources/game/art/images/collections/01_monster_03.png",
+        "defold/sources/game/art/images/collections/01_monster_04.png",
+        "defold/sources/game/art/images/collections/01_monster_05.png",
+        "defold/sources/game/art/images/collections/01_monster_06.png",
+        "defold/sources/game/art/images/collections/01_monster_07.png",
+        "defold/sources/game/art/images/collections/01_monster_08.png",
+        "defold/sources/game/art/images/collections/01_monster_09.png",
+        "defold/sources/game/art/images/collections/01_monster_10.png",
+        "defold/sources/game/art/images/collections/02_monster_01.png",
+        "defold/sources/game/art/images/collections/02_monster_02.png",
+        "defold/sources/game/art/images/collections/02_monster_03.png",
+        "defold/sources/game/art/images/collections/02_monster_04.png",
+        "defold/sources/game/art/images/collections/02_monster_05.png",
+        "defold/sources/game/art/images/collections/02_monster_06.png",
+        "defold/sources/game/art/images/collections/02_monster_07.png",
+        "defold/sources/game/art/images/collections/02_monster_08.png",
+        "defold/sources/game/art/images/collections/02_monster_09.png",
+        "defold/sources/game/art/images/collections/02_monster_10.png",
+        "defold/sources/game/art/images/collections/03_monster_01.png",
+        "defold/sources/game/art/images/collections/03_monster_02.png",
+        "defold/sources/game/art/images/collections/03_monster_03.png",
+        "defold/sources/game/art/images/collections/03_monster_04.png",
+        "defold/sources/game/art/images/collections/03_monster_05.png",
+        "defold/sources/game/art/images/collections/03_monster_06.png",
+        "defold/sources/game/art/images/collections/03_monster_07.png",
+        "defold/sources/game/art/images/collections/03_monster_08.png",
+        "defold/sources/game/art/images/collections/03_monster_09.png",
+        "defold/sources/game/art/images/collections/03_monster_10.png",
+        "defold/sources/game/art/images/collections/egg_01.png",
+        "defold/sources/game/art/images/collections/egg_02.png",
+        "defold/sources/game/art/images/collections/egg_03.png",
+        "defold/sources/game/art/images/collections/egg_04.png",
+        "defold/sources/game/art/images/collections/egg_05.png",
+        "defold/sources/game/art/images/collections/egg_06.png",
+        "defold/sources/game/art/images/collections/egg_07.png",
+        "defold/sources/game/art/images/collections/egg_08.png",
+        "defold/sources/game/art/images/collections/egg_09.png",
+        "defold/sources/game/art/images/collections/egg_10.png",
+        "defold/sources/game/art/images/collections/egg_11.png",
+        "defold/sources/game/art/images/collections/egg_12.png",
+        "defold/sources/game/art/images/collections/egg_13.png",
+        "defold/sources/game/art/images/collections/egg_14.png",
+        "defold/sources/game/art/images/collections/egg_15.png",
+        "defold/sources/game/art/images/collections/egg_16.png",
+        "defold/sources/game/art/images/collections/egg_17.png",
+        "defold/sources/game/art/images/collections/egg_18.png",
+        "defold/sources/game/art/images/collections/egg_19.png",
+        "defold/sources/game/art/images/collections/egg_20.png",
+        "defold/sources/game/art/images/collections/egg_21.png",
+        "defold/sources/game/art/images/collections/egg_22.png",
+        "defold/sources/game/art/images/collections/egg_23.png",
+        "defold/sources/game/art/images/collections/egg_24.png",
+        "defold/sources/game/art/images/collections/egg_25.png",
+        "defold/sources/game/art/images/collections/egg_26.png",
+        "defold/sources/game/art/images/collections/egg_28.png",
+        "defold/sources/game/art/images/collections/egg_27.png",
+        "defold/sources/game/art/images/collections/egg_29.png",
+        "defold/sources/game/art/images/collections/egg_30.png",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/art/images/collections/blur.png",
+        "defold/sources/game/art/images/gui_animations/finger.png",
+        "defold/sources/game/art/images/gui_animations/finger_swipe.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_1.png",
+        "defold/sources/game/art/images/gui_animations/finger_tap_2.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_closed.png",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_silver_key.png",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "defold/sources/game/art/images/gui_animations/chest_key_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_shadow.png",
+        "defold/sources/game/art/images/gui_animations/chest_silver_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_key1.png",
+        "defold/sources/game/art/images/gui_animations/chest_gold_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_key.png",
+        "defold/sources/game/art/images/gui_animations/chest_epic_opened.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_body.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_closed.png",
+        "defold/sources/game/art/images/gui_animations/chest_king_opened.png",
+        "defold/sources/game/art/images/gui/part_shine_blob.png",
+        "defold/sources/game/art/images/gui/part_congrats.png",
+        "defold/sources/game/art/images/gui/btn_icon_sett.png",
+        "defold/sources/game/art/images/gui/btn_icon_pause.png",
+        "defold/sources/game/art/images/bkg/leaves_middle.png",
+        "defold/sources/game/art/images/bkg/leaves_front.png",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/art/images/gui/booster_4.png",
+        "defold/sources/game/sounds/game/game_plate_match.ogg"
+      ],
+      "errors": []
+    }
+  ],
+  "passed": true
+}

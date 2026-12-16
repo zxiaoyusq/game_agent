@@ -1,0 +1,166 @@
+local ui_factory = require "modules.ui.ui_factory"
+local ui_helper = require "modules.ui.ui_helper"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local omsgs = require "modules.onet.omsgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local user_data = require "modules.save_data.user_data"
+local transactions = require "modules.transactions"
+local data = require "modules.data"
+local anl = require "modules.analytics.anl"
+local snd = require "modules.sounds.snd"
+local input = require "modules.input.input"
+local ui_animate = require "modules.ui.ui_animate"
+local special_offer = require "modules.special_offer"
+local get_data = require "modules.save_data.get_data"
+local trust_shuffle = require "modules.trust_shuffle"
+local ads = require "modules.ads"
+local service = require "modules.services.service"
+
+local level = user_data.level
+local level_info = level.info
+local progress = user_data.progress
+
+local function on_btn_give_up(self)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+    game_transitions.close_popup_to_popup(self)
+    msg.post(msgs.PATH_GAME_LOGIC, msgs.C_SHOW_END_POPUP, {
+        popup = msgs.POPUP_LOOSE_LEVEL,
+        transaction_in = game_transitions.POPUP_TO_POPUP,
+        transaction_out = game_transitions.CLOSE_POPUP_TO_POPUP
+    })
+    snd.play_snd(snd.data.SND.game_defeat)
+end
+
+local function set_price_button(self)
+    local prices = data.BALANCE.CONST.shuffle_price
+    local price = prices[level_info.shuffle_counter] or prices[#prices]
+    self.txt_shuffle_cost:set_to(price)
+end
+
+local function successfully(self)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_IN)
+    snd.play_snd(snd.data.SND.game_shuffle_yes)
+    monarch.back({shuffle = true})
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    msg.post(msgs.PATH_GAME_LOGIC, omsgs.SHUFFLE)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+    snd.play_snd(snd.data.SND.purchase_spend)
+end
+
+local function buy_shuffle(self)
+    transactions.buy_shuffle(function(success)
+        if success then
+            successfully(self)
+        else
+            monarch.show(special_offer.get_shop(), nil, {is_game = true, place = anl.E.PLACE.SHUFFLE})
+        end
+    end)
+end
+
+local function on_btn_shuffle(self)
+    if self.is_rewarded then
+        ads.show_rewarded(function(result)
+            if result then
+                level_info.rewarded_shuffle = false
+                successfully(self)
+            else
+                self.is_rewarded = false
+                set_price_button(self)
+                self.btn_shuffle:activate()
+                self.btn_shuffle_first:deactivate()
+            end
+        end)
+    else
+        buy_shuffle(self)
+    end
+end
+
+function init(self)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_OUT)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_IN)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "settings"})
+
+    self.ui_factory = ui_factory.new(self)
+    self.btn_shuffle = self.ui_factory:new_button("btn_shuffle", on_btn_shuffle)
+    self.btn_shuffle_first = self.ui_factory:new_button("btn_shuffle_first", on_btn_shuffle)
+    self.ui_factory:new_button("btn_give_up", on_btn_give_up)
+
+    self.n_icon_video = gui.get_node("icon_video")
+    self.txt_video = self.ui_factory:new_text_field("txt_video")
+    gui.set_alpha(self.n_icon_video, 0)
+    self.ui_factory:new_text_field("txt_no_moves")
+    self.ui_factory:new_text_field("txt_btn_give_up")
+    self.ui_factory:new_text_field("txt_btn_shuffle")
+    self.txt_btn_shuffle_first = self.ui_factory:new_text_field("txt_btn_shuffle_first")
+    self.txt_btn_shuffle_first.lang_key = "txt_btn_shuffle"
+
+    trust_shuffle.init(self)
+
+    if get_data.get_tutorial_step_value(cfg.TUTOR_SHUFFLES) then
+        gui.set_enabled(self.btn_shuffle_first.node, false)
+    else
+        gui.set_enabled(self.btn_shuffle.node, false)
+    end
+
+    self.n_gems = gui.get_node("gems")
+
+    self.txt_shuffle_cost = self.ui_factory:new_text_field("txt_shuffle_cost")
+
+    if progress.shuffles < data.BALANCE.CONST.free_shuffles then
+        self.txt_shuffle_cost.lang_key = "txt_free_shuffle"
+    elseif service.is_get_rewarded_shuffle() and level_info.rewarded_shuffle then
+        self.is_rewarded = true
+        gui.set_alpha(self.n_icon_video, 1)
+        gui.set_alpha(self.txt_btn_shuffle_first.node, 0)
+        self.btn_shuffle:deactivate()
+        gui.set_enabled(self.btn_shuffle_first.node, true)
+    else
+        set_price_button(self)
+    end
+    self.ui_factory:translate()
+
+    ui_helper.centrate_text_with_icon(self.txt_video.node, self.n_icon_video)
+    ui_helper.centrate_text_with_icon(self.txt_shuffle_cost.node, self.n_gems)
+
+    gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+    game_transitions.create_transaction(self, "continer")
+    game_transitions.standart(self)
+
+    self.container = gui.get_node("continer")
+    self.container_start_pos = gui.get_position(self.container)
+    self.container_pos = vmath.vector3(self.container_start_pos)
+
+    snd.play_snd(snd.data.SND.game_shuffle)
+end
+
+function on_input(self, action_id, action)
+    local click = self.ui_factory:on_input(action_id, action)
+    if not click then
+        if action_id == input.A_CLICK then
+            if action.pressed then
+                self.container_pos.y = self.container_start_pos.y
+            elseif action.released then
+                if self.container_pos.y ~= self.container_start_pos.y then
+                    ui_animate.fly_by_y(self, self.container, self.container_start_pos.y, 0.6, nil, 0, gui.EASING_OUTBACK)
+                end
+            else
+                self.container_pos.y = self.container_pos.y + action.dy
+                gui.set_position(self.container, self.container_pos)
+            end
+        end
+    end
+    return trust_shuffle.on_click(self, action) or click
+end
+
+function on_message(self, message_id, message, sender)
+    self.transition.handle(message_id, message, sender)
+    self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end

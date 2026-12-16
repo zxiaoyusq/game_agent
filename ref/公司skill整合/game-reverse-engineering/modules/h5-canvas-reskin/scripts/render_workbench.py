@@ -131,6 +131,39 @@ def validate_feature_catalog(catalog):
         if not isinstance(item.get("parameters"), dict) or not all(
                 isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in item["parameters"].items()):
             raise ValueError("Invalid feature parameters: " + fid)
+    facts = catalog.get("playtest_facts", {})
+    rules = catalog.get("playtest_rules", [])
+    if (not isinstance(facts, dict) or not isinstance(rules, list)
+            or not all(isinstance(v, str) and v.strip() for v in facts.values())):
+        raise ValueError("Invalid playtest catalog")
+    signals = set()
+    for rule in rules:
+        if not isinstance(rule, dict) or not all(isinstance(rule.get(k), str) and rule[k].strip()
+                                                for k in ("signal", "feature", "reason", "check")):
+            raise ValueError("Incomplete playtest rule")
+        if rule["feature"] not in seen or rule["signal"] in signals:
+            raise ValueError("Unknown feature or duplicate playtest signal: " + rule["signal"])
+        signals.add(rule["signal"])
+        if not isinstance(rule.get("needs"), list) or any(not isinstance(k, str) or not facts.get(k)
+                                                        for k in rule["needs"]):
+            raise ValueError("Unknown playtest condition: " + rule["signal"])
+    if "explicit_only" in catalog:
+        explicit = catalog["explicit_only"]
+        automatic = {rule["feature"] for rule in rules}
+        groups = catalog.get("playtest_overlap", [])
+        if (not isinstance(explicit, list) or any(not isinstance(k, str) for k in explicit)
+                or automatic & set(explicit) or automatic | set(explicit) != seen):
+            raise ValueError("Each feature must be diagnostic or explicit only")
+        if not isinstance(groups, list) or any(
+                not isinstance(g, list) or any(not isinstance(k, str) for k in g)
+                or not set(g) <= automatic or len(set(g)) < 2 for g in groups):
+            raise ValueError("Invalid activity overlap group")
+        for rule in rules:
+            item = next(x for x in features if x["id"] == rule["feature"])
+            if (item["group"] == "回访与运营" and not {"ops", "activity"} <= set(item["routes"])
+                    or "activity" in item["routes"] and "free_run" not in rule["needs"]
+                    or "ads" in rule["needs"] and "free_run" not in rule["needs"]):
+                raise ValueError("Missing activity routing or free play evidence: " + rule["signal"])
     return catalog
 
 
@@ -170,6 +203,108 @@ def feature_routes(catalog, selected):
             if path not in result:
                 result.append(path)
     return result
+
+
+def diagnose_playtest(state, observations):
+    """Use the first observed obstacle. Missing evidence must not promote a later ad."""
+    iteration = state.get("iteration", {})
+    if iteration.get("mode") not in {"functional", "combined"} or state.get("paused"):
+        raise ValueError("需要进行中的功能或混合范围，纯美术、未定范围及暂停项目跳过。")
+    required = {"project_id", "revision", "signals", "facts"}
+    if not isinstance(observations, dict) or not required <= observations.keys() <= required | {"existing"}:
+        raise ValueError("需要 project_id、revision、signals、facts，已有功能可补 existing。")
+    if (observations["project_id"] != state["project_id"] or type(observations["revision"]) is not int
+            or observations["revision"] != state["revision"]):
+        raise ValueError("试玩记录与当前项目或版本不符，请复核后再诊断。")
+    catalog = validate_feature_catalog(read_json(FEATURE_SOURCE))
+    rules = catalog["playtest_rules"]
+    labels = catalog["playtest_facts"]
+    signals, facts = observations["signals"], observations["facts"]
+    allowed = {rule["signal"] for rule in rules}
+    if not isinstance(signals, dict) or any(k not in allowed or not isinstance(v, str) or not v.strip()
+                                            for k, v in signals.items()):
+        raise ValueError("请核对试玩现象代码并提供对应的简短实测依据。")
+    if not isinstance(facts, dict) or not facts.keys() <= labels.keys():
+        raise ValueError("请核对前提条件代码。")
+    verified = {k for k, v in facts.items() if isinstance(v, dict) and v.get("verified") is True
+                and isinstance(v.get("evidence"), str) and v["evidence"].strip()}
+    features = {f["id"]: f for f in catalog["features"]}
+    existing = observations.get("existing", {})
+    if not isinstance(existing, dict) or any(k not in features or not isinstance(v, str)
+                                             or not v.strip() for k, v in existing.items()):
+        raise ValueError("existing 需给出已有功能 ID 及对应入口和实测用途。")
+    selected = iteration["selected"]
+    pinned = {f["id"] for f in state["feature_catalog"]["features"]}
+    known = set(existing).union(selected)
+    hits = [rule for rule in rules if rule["signal"] in signals]
+    result = {"recommendations": [], "missing": [], "routes": [], "deferred": [r["signal"] for r in hits[1:]],
+              "review": []}
+    if not hits:
+        result["routes"] = feature_route_context(state)["routes"] if selected else []
+        return result
+    for rule in hits:
+        fid = rule["feature"]
+        feature = features[fid]
+        needs = [labels[k] for k in rule["needs"] if k not in verified]
+        if "all" not in feature["game_types"] and iteration.get("game_type") not in feature["game_types"]:
+            needs.append("当前玩法类型尚未确认适用该能力，请先核实类型和公平性。")
+        if fid not in pinned:
+            needs.append("当前工作台快照缺少该候选功能，需先核对历史选型和目录版本。")
+        peers = {key for group in catalog.get("playtest_overlap", []) if fid in group for key in group}
+        reuse = [fid] if fid in known else sorted(known & peers)
+        # Overlap prompts a comparison. Only project evidence can establish equivalence.
+        result["review"].append({"signal": rule["signal"], "id": fid, "name": feature["name"],
+                                 "observation": signals[rule["signal"]].strip(), "missing": needs,
+                                 "overlap": [features[k]["name"] for k in reuse], "check": rule["check"]})
+        if rule is hits[0] and reuse:
+            result["routes"] = feature_routes(catalog, reuse)
+    first = result["review"][0]
+    fid = first["id"]
+    result.update(signal=first["signal"], check=first["check"], missing=first["missing"])
+    if first["overlap"] or result["missing"]:
+        return result
+    result["routes"] = feature_routes(catalog, [fid])
+    observation = first["observation"].rstrip("。")
+    reason = f"{observation}。{hits[0]['reason']}复测时确认{first['check']}"
+    result["recommendations"].append({"id": fid, "reason": reason, "source": "playtest"})
+    return result
+
+
+def save_playtest_recommendation(state, result, path):
+    iteration = state["iteration"]
+    if iteration["stage"] != "selection" or iteration["plan"] or iteration["approval"] or iteration["progress"]:
+        raise ValueError("已有计划、批准或进度时只读诊断，请在原记录中补验。")
+    existing = iteration.get("recommendations", [])
+    if not isinstance(existing, list) or any(not isinstance(r, dict) or not r.get("id") for r in existing):
+        raise ValueError("请先核对已有推荐项，保留原工作台。")
+    manual = [r for r in existing if r.get("source") != "playtest"]
+    auto = [r for r in result["recommendations"] if not any(item["id"] == r["id"] for item in manual)]
+    review = result["review"]
+    if review and any(r["id"] == review[0]["id"] for r in manual):
+        review = []
+    if existing == manual + auto and iteration.get("playtest_review", []) == review:
+        return
+    previous = digest(state)
+    original = state
+    state = copy.deepcopy(state)
+    iteration = state["iteration"]
+    iteration["recommendations"] = manual + auto
+    if review:
+        iteration["playtest_review"] = review
+    else:
+        iteration.pop("playtest_review", None)
+    state["history"].append({"action": "diagnose_playtest", "source_revision": state["revision"],
+                             "signal": result.get("signal"), "at": now()})
+    state["revision"] += 1
+    state["updated_at"] = now()
+    html = render(validate_state(state, path.parent), path.parent)
+    if digest(validate_state(read_json(path), path.parent)) != previous:
+        raise ValueError("工作台已被更新，请重新读取并核实试玩记录。")
+    save_state(path, state)
+    atomic_write(path.parent / "index.html", html)
+    original["iteration"].clear()
+    original["iteration"].update(iteration)
+    original.update({k: state[k] for k in ("revision", "updated_at", "history")})
 
 
 def feature_route_context(state):
@@ -214,8 +349,13 @@ def refresh_feature_catalog(state):
     if s.get("paused") or iteration["stage"] != "selection" or iteration["plan"] or iteration["approval"] or iteration["progress"]:
         raise ValueError("Preserve the existing plan/approval/progress or paused state; refresh only after an explicitly authorized new draft")
     iteration_selection(iteration, current, allow_empty=True)
+    manual = [r for r in iteration.get("recommendations", []) if r.get("source") != "playtest"]
+    unknown = {r["id"] for r in manual} - {f["id"] for f in current["features"]}
+    if unknown:
+        raise ValueError("手工建议在新版目录中缺失，保留原工作台并核对：" + ", ".join(sorted(unknown)))
     s["feature_catalog"] = current
-    iteration["recommendations"] = []
+    iteration["recommendations"] = manual
+    iteration.pop("playtest_review", None)
     s["history"].append({"action": "refresh_feature_catalog", "source_revision": state["revision"],
                          "previous_sha256": previous.get("sha256", ""), "target": current["sha256"], "at": now()})
     s["revision"] += 1
@@ -265,6 +405,12 @@ def validate_iteration(state):
     catalog = validate_feature_catalog(state.get("feature_catalog"))
     selection = iteration_selection(i, catalog, allow_empty=True)
     selected = set(selection["selected"])
+    review = i.get("playtest_review", [])
+    if not isinstance(review, list) or any(
+            not isinstance(r, dict) or not all(isinstance(r.get(k), str) for k in ("id", "name", "signal", "check", "observation"))
+            or any(not isinstance(r.get(k), list) or not all(isinstance(v, str) for v in r[k])
+                   for k in ("missing", "overlap")) for r in review):
+        raise ValueError("Invalid playtest review")
     plan = i.get("plan")
     if not isinstance(plan, list):
         raise ValueError("Feature plan must be a list")
@@ -411,6 +557,7 @@ def apply_submission(state, request, base_dir):
             invalidate_design(s)
             invalidate_iteration_plan(iteration)
             iteration["recommendations"] = []
+            iteration.pop("playtest_review", None)
         s["brief"] = brief
         s["phase"] = "intake" if iteration["mode"] == "functional" else "direction"
         s["next_action"] = ("AI 根据产品简报、目标与平台能力补齐功能计划；仅新增 UI 按实际状态单独评审。"
@@ -438,9 +585,19 @@ def apply_submission(state, request, base_dir):
         s["next_action"] = "AI 补充可比较的推荐方向，请用户选择。" if unresolved else "调用 GPT 生图制作同一代表屏的少量候选，在本页评审。"
     elif action == "save_iteration":
         selection = iteration_selection(values, s["feature_catalog"])
+        # Preserve the approved list order when a browser reorders checkbox values.
+        for key in ("selected", "goals"):
+            if set(selection[key]) == set(iteration[key]):
+                selection[key] = iteration[key]
+        if selection == {k: iteration[k] for k in SELECTION_FIELDS} and iteration.get("approval"):
+            return s
         if selection != {k: iteration[k] for k in SELECTION_FIELDS}:
-            if any(selection[k] != iteration[k] for k in ("mode", "game_type", "goals", "platform_facts")):
+            iteration.pop("playtest_review", None)
+            if any(selection[k] != iteration[k] for k in ("mode", "game_type", "goals", "platform_facts", "constraints")):
                 iteration["recommendations"] = []
+            else:
+                iteration["recommendations"] = [r for r in iteration.get("recommendations", [])
+                                                if r.get("source") != "playtest"]
             invalidate_iteration_plan(iteration)
             iteration.update(selection)
         target = digest(selection)
@@ -451,6 +608,8 @@ def apply_submission(state, request, base_dir):
         if not iteration["plan"] or values["plan_sha256"] != iteration_plan_digest(s):
             raise ValueError("Feature plan is missing or changed")
         target = values["plan_sha256"]
+        if (iteration.get("approval") or {}).get("plan_sha256") == target:
+            return s
         iteration["approval"] = {"plan_sha256": target, "source": "HTML submission", "at": now(),
                                  "source_revision": state["revision"]}
         iteration["stage"] = "approved"
@@ -583,9 +742,12 @@ def main():
     init.add_argument("--name", required=True)
     init.add_argument("--image-skill-root")
     init.add_argument("--timezone", default="", help="Client IANA timezone; otherwise use the browser timezone")
-    for name in ("render", "validate", "import"):
+    for name in ("render", "validate", "import", "diagnose"):
         p = sub.add_parser(name)
         p.add_argument("--state", required=True)
+        if name == "diagnose":
+            p.add_argument("--observations", required=True, help="本项目的试玩现象及已核实的条件 JSON")
+            p.add_argument("--save", action="store_true", help="将本轮推荐写入选型草稿并刷新 HTML")
         if name == "render":
             p.add_argument("--out")
             update = p.add_mutually_exclusive_group()
@@ -600,6 +762,12 @@ def main():
         return
     path = Path(args.state).resolve()
     s = validate_state(read_json(path), None if args.command == "import" else path.parent)
+    if args.command == "diagnose":
+        result = diagnose_playtest(s, read_json(args.observations))
+        if args.save:
+            save_playtest_recommendation(s, result, path)
+        print(json.dumps({"project_id": s["project_id"], "revision": s["revision"], **result}, ensure_ascii=False))
+        return
     if args.command == "import":
         s = apply_submission(s, read_json(args.submission), path.parent)
         html = render(s, path.parent)

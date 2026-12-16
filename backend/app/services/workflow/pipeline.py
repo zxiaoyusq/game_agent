@@ -5,97 +5,196 @@ interrupt 产生；网页回答经 Command(resume=...) 返回同一运行。
 """
 
 import asyncio
+from uuid import uuid4
 
-from app.services.workflow import engine
-from app.services.workflow.submissions import describe_submission
-from app.services.workflow.task_metrics import record_active_span
-from app.services.workflow.templates import ProductionPlan
-
-PIPELINES: dict[str, asyncio.Task] = {}
-OWNED = {"running", "awaiting_input", "failed", "interrupted"}
-
-
-def validate_plan(value: dict) -> dict:
-    """提交时发现失效 Skill，避免执行到美术阶段才发现配置无法使用。"""
-    # 省略自动选型的字段，保留旧模板及相同 request_id 的原始提交摘要。
-    plan = ProductionPlan.model_validate(value).model_dump(exclude_none=True)
-    available = {item["path"] for item in engine.list_skills()}
-    for stage in plan["stages"].values():
-        missing = set(stage["skill_paths"]) - available
-        if missing:
-            raise ValueError("模板中的 Skill 不存在：" + "、".join(sorted(missing)))
-    return plan
-
-
-def require_owner(project: dict, pipeline_id: str | None) -> None:
-    """全流程与手动阶段共享工作区，暂停提问时也不能并行覆盖检查点输入。"""
-    pipeline = project.get("pipeline", {})
-    if pipeline_id:
-        if pipeline.get("id") != pipeline_id or pipeline.get("status") != "running":
-            raise ValueError("全流程执行身份已失效，请刷新项目状态")
-    elif pipeline.get("status") in OWNED:
-        raise ValueError("项目由全流程任务管理，请在全流程面板继续、补充或取消")
-
-
-def current_run_id(project: dict) -> str | None:
-    """计划刚接管原有手动阶段时，调度器尚未写入 run_id，以首个未完成步骤为准。"""
-    plan = project.get("pipeline") or {}
-    if plan.get("run_id") or plan.get("status") not in OWNED:
-        return plan.get("run_id")
-    stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
-    return stage.get("run_id") if stage else None
+from app.database import OwnershipLost, ownership_lost
+from app.services.workflow import engine, model_runtime, recovery_scope, runs
+from app.services.workflow.engine import cancel_pipeline, recover_pipelines, validate_plan
+from app.services.workflow.ownership import OWNED, current_run_id, require_owner
+from app.services.workflow.recovery_validation import RecoveryRepairRequired, recovery_input, verify_repair_report
+from app.services.workflow.runs import PIPELINES
+from app.services.workflow.submissions import describe_submission, find_answer_run_id
+from app.services.workflow.transitions import change_pipeline, change_status, edit_project
 
 
 def update_pipeline(project_id: str, *, control_receipt: dict | None = None,
                     ended_at: str | None = None, **fields) -> dict:
-    with engine.LOCK:
-        project = engine.load("projects", project_id)
-        plan = project["pipeline"]
-        stamp = engine.now()
-        if "status" in fields:
-            record_active_span(plan, fields["status"], stamp, ended_at=ended_at)
-        plan.update(**fields, updated_at=stamp)
-        # 全流程控制收据与生命周期变更同次落盘，重连或重启可直接识别成功的原请求。
-        if control_receipt is not None:
-            project.setdefault("remote_operations", []).append(control_receipt)
-        engine.save("projects", project)
-        return project
+    return runs.update_pipeline(engine.STORE, project_id, control_receipt=control_receipt, ended_at=ended_at, **fields)
 
 
 def launch(project_id: str) -> None:
     """同一项目最多一个调度协程，刷新页面或重复点击不会重复消费模型。"""
+    if ownership_lost():
+        raise OwnershipLost("已失去工作流执行权，不能启动全流程")
     if project_id not in PIPELINES or PIPELINES[project_id].done():
         PIPELINES[project_id] = asyncio.create_task(drive_pipeline(project_id))
 
 
-def start_pipeline(project_id: str) -> dict:
+def _test_needs_repair(run: dict) -> bool:
+    """只认平台最后一次失败类型，不把普通工具故障或报告中的示例当作返修要求。"""
+    failure = next((e for e in reversed(run["events"]) if e["type"] == "failed"), {})
+    return (run["stage"] == "test" and bool(recovery_input(run))
+            and failure.get("data", {}).get("error_type") == RecoveryRepairRequired.__name__)
+
+
+def _start_revision(project: dict, brief: str, receipt: dict | None, motion_review: str,
+                    validation_mode: str = "auto") -> dict:
+    """已交付或明确退回开发的恢复工程可按新要求返修，原计划和交付仍按原运行 ID 查询。"""
+    project_id = project["id"]
+    if not isinstance(brief, str) or not brief.strip() or len(brief) > 12000:
+        raise ValueError("返修要求不能为空，最多 12000 字")
+    plan, stages = project["pipeline"], project["stages"]
+    if (not recovery_input(project) or plan["status"] not in {"completed", "failed"}
+            or tuple(stage["id"] for stage in stages) != engine.STAGE_IDS
+            or not plan.get("run_id") or plan["run_id"] != stages[-1].get("run_id")
+            or stages[-1]["status"] != plan["status"]
+            or any(stage["status"] != "completed" or not stage.get("run_id") for stage in stages[:-1])):
+        raise ValueError("仅已完成或独立验收明确退回开发的原包恢复流程可指定返修要求")
+    # 不提高自动返修次数。用新请求继续处理测试退回时，必须属于当前项目和当前失败的测试。
+    if plan["status"] == "failed":
+        test = engine.load("runs", plan["run_id"])
+        if (test["project_id"] != project_id or test.get("pipeline_id") != plan["id"]
+                or test["status"] != "failed" or not _test_needs_repair(test)):
+            raise ValueError("本次失败没有独立测试退回依据，请从原检查点恢复")
+        verify_repair_report(engine.resolve_workspace(project["workspace"]), test)
+    if project_id in PIPELINES and not PIPELINES[project_id].done():
+        raise ValueError("原调度任务尚未结束，请稍后再试")
+    engine.ensure_workspace_available(project)
+    # 重置下游前核对上次测试接收的源码、原型、美术及其归档，避免基于被替换的文件继续开发。
+    engine.verify_confirmed_dependencies(project, "test")
+    stamp = engine.now()
+    # 调度预登记与事务间没有 await，事务失败时撤销协程，状态与回执同成同败。
+    launch(project_id)
+    try:
+        with edit_project(engine.STORE, project_id, expected=project) as (current, _):
+            previous = current["pipeline"]
+            current.setdefault("pipeline_history", []).append({
+                "pipeline": previous, "stages": current["stages"],
+            })
+            current["stages"] = [
+                {**stage, "status": "pending", "run_id": None, "confirmed_at": None, "confirmed_by": None}
+                if stage["id"] in {"code", "test"} else stage for stage in current["stages"]
+            ]
+            current["production_plan"].update(auto_publish=False, publish_slug="")
+            current["pipeline"] = {"id": uuid4().hex, "status": "draft", "revision_brief": brief.strip(),
+                                   "validation_policy": "incremental-v1", "validation_mode": validation_mode,
+                                   "previous_pipeline_id": previous["id"], "motion_review": motion_review}
+            if previous["status"] == "failed":
+                current["pipeline"]["defects"] = _review_defects(test)
+                current["pipeline"]["previous_repair"] = True
+            if previous["status"] == "failed" and previous.get("motion_samples") and motion_review == "sample":
+                current["pipeline"]["motion_samples"] = previous["motion_samples"]
+                current["pipeline"]["inherited_samples"] = True
+            change_pipeline(current, stamp, status="running", approved_at=stamp, current_stage="code",
+                            run_id=None, error=None, retries={}, control_receipt=receipt)
+    except Exception:
+        if scheduler := PIPELINES.pop(project_id, None):
+            scheduler.cancel()
+        raise
+    return engine.get_project(project_id)
+
+
+def start_pipeline(project_id: str, *, control_receipt: dict | None = None,
+                   revision_brief: str | None = None, motion_review: str | None = None,
+                   validation_mode: str | None = None) -> dict:
     """此入口代表用户已阅读需求并明确授权连续执行和计划中的发布选项。"""
     with engine.LOCK:
         project = engine.load("projects", project_id)
         pipeline = project.get("pipeline")
         if not pipeline or not project.get("production_plan"):
             raise ValueError("项目未保存全流程计划，请使用模板创建新项目")
+        if motion_review is not None and (motion_review not in {"sample", "full"} or not recovery_input(project)):
+            raise ValueError("只有原包恢复流程可指定动效验收范围")
+        if validation_mode is not None and (validation_mode not in {"auto", "full"} or not recovery_input(project)):
+            raise ValueError("只有原包恢复流程可指定回归范围")
+        if recovery_input(project) and (revision_brief is not None or pipeline["status"] == "draft"):
+            # MCP 显式参数优先。普通 H5、历史已启动任务均不重新解析旧需求。
+            functional, motion = recovery_scope.requested_modes(revision_brief or project.get("brief") or "")
+            validation_mode = validation_mode or functional
+            motion_review = motion_review or motion
+        if revision_brief is not None:
+            return _start_revision(project, revision_brief, control_receipt, motion_review or "sample", validation_mode or "auto")
+        if (motion_review or validation_mode) and pipeline["status"] != "draft":
+            raise ValueError("当前计划已启动，如要改变抽查场景请通过恢复入口调整")
         if pipeline["status"] != "draft":
+            if control_receipt is not None:
+                with edit_project(engine.STORE, project_id) as (current, _):
+                    current.setdefault("remote_operations", []).append(control_receipt)
             return engine.get_project(project_id)
         from app.services.workflow.project_engines import restrict_stage
         restrict_stage(project.get("source_import"), "prototype", standalone=False)
         validate_plan(project["production_plan"])
         engine.ensure_workspace_available(project)
-        update_pipeline(project_id, status="running", approved_at=engine.now(), error=None, retries={})
+        with edit_project(engine.STORE, project_id, expected=project) as (current, _):
+            if recovery_input(current):
+                current["pipeline"].update(validation_policy="incremental-v1", validation_mode=validation_mode or "auto")
+            if motion_review is not None:
+                current["pipeline"]["motion_review"] = motion_review
+            change_pipeline(current, engine.now(), status="running", approved_at=engine.now(),
+                            error=None, retries={}, control_receipt=control_receipt)
         launch(project_id)
         return engine.get_project(project_id)
 
 
 def stage_prompt(project: dict, stage_id: str) -> str:
     plan = project["production_plan"]
-    return plan["stages"][stage_id]["prompt"] + "\n\n统一美术需求：\n" + plan["art_requirements"]
+    pipeline = project.get("pipeline", {})
+    if pipeline.get("validation_policy") == "incremental-v1" and pipeline.get("revision_brief") and stage_id in {"code", "test"}:
+        previous = "先读 workflow/test.md 的上次退回意见并复验。" if pipeline.get("previous_repair") else ""
+        return previous + "保留现有功能和美术，按本轮要求" + ("返修" if stage_id == "code" else "独立验收") + "。\n" + pipeline["revision_brief"]
+    prompt = plan["stages"][stage_id]["prompt"] + "\n\n统一美术需求：\n" + plan["art_requirements"]
+    if (brief := project.get("pipeline", {}).get("revision_brief")) and stage_id in {"code", "test"}:
+        prompt += (f"\n\n在现有工程上继续返修，保留原要求和既有功能。本次返修要求：\n{brief}"
+                   f"\n先读取已有报告，按本轮实际工作更新 workflow/{stage_id}.md，旧测试结论不可沿用。")
+    if project.get("pipeline", {}).get("motion_samples") and stage_id in {"code", "test"}:
+        prompt += ("\n用户调整了最后对照范围，按系统提示抽查关键项，允许细微视觉差异。"
+                   "请省去逐项画面对比与非关键场景的反复调试，如实记录未抽查项。")
+    return prompt
+
+
+def _start_stage(project: dict, stage_id: str, prompt: str) -> dict:
+    settings = project["production_plan"]["stages"][stage_id]
+    return engine.start_run(project["id"], stage_id, prompt, settings["skill_paths"],
+                            skill_mode=settings["skill_mode"], pipeline_id=project["pipeline"]["id"])
+
+
+def _review_defects(run: dict) -> list[str]:
+    """只从最近一次退回的服务器回执提取场景，后续缩小抽查也须复验。"""
+    report = next((e["data"] for e in reversed(run["events"]) if e["type"] == "recovery_review_saved"), {})
+    return report.get("defects", []) if report.get("verdict") == "REPAIR" else []
+
+
+def _retry_or_repair(project: dict, stage_id: str, run: dict) -> bool:
+    """每次运行最多重试一次。测试再次失败时，整条计划最多退回代码阶段一次。"""
+    project_id, run_id = project["id"], run["id"]
+    plan = project["pipeline"]
+    retries = engine.load("projects", project_id)["pipeline"].get("retries", {})
+    # 测试已经定位到实现缺陷时，重复执行只读测试无法修复。只信服务端最近的异常类型，不解析模型正文。
+    needs_repair = stage_id == "test" and _test_needs_repair(run)
+    if not needs_repair and retries.get(run_id, 0) < 1:
+        update_pipeline(project_id, retries={**retries, run_id: 1})
+        engine.resume_run(run_id, pipeline_id=plan["id"])
+        return True
+    if stage_id != "test" or plan.get("repair_cycles", 0) >= 1:
+        return False
+
+    # 测试图不修改上游源码。把最近三段实际报错交还给开发运行，随后重新验证下游。
+    issues = _review_defects(run) if needs_repair else []
+    update_pipeline(project_id, repair_cycles=1, **({"defects": issues} if issues else {}))
+    failures = [item["data"].get("output", "")[-3000:] for item in run["events"]
+                if item["type"] == "validation_completed" and item["data"].get("exit_code") != 0]
+    prompt = (stage_prompt(project, "code")
+              + "\n独立测试未通过，请读取 workflow/test.md（若存在）及验证脚本，针对以下实际错误修复后重验：\n"
+              + (run.get("error") or "") + "\n" + "\n".join(failures[-3:]))
+    _start_stage(project, "code", prompt)
+    return True
 
 
 async def drive_pipeline(project_id: str) -> None:
     """逐阶段运行并校验；失败最多自动恢复一次，人工中断绝不自动回答。"""
     scheduler = asyncio.current_task()
     try:
-        while True:
+        while not ownership_lost():
             project = engine.load("projects", project_id)
             pipeline = project["pipeline"]
             if pipeline["status"] != "running":
@@ -111,18 +210,11 @@ async def drive_pipeline(project_id: str) -> None:
             update_pipeline(project_id, current_stage=stage["id"])
             run = engine.load("runs", stage["run_id"]) if stage.get("run_id") else None
             if run is None:
-                settings = project["production_plan"]["stages"][stage["id"]]
-                run = engine.start_run(project_id, stage["id"], stage_prompt(project, stage["id"]),
-                                       settings["skill_paths"], skill_mode=settings["skill_mode"],
-                                       pipeline_id=pipeline["id"])
+                run = _start_stage(project, stage["id"], stage_prompt(project, stage["id"]))
             update_pipeline(project_id, run_id=run["id"])
             if run["status"] in engine.ACTIVE:
-                worker = engine.WORKERS.get(run["id"])
-                if worker is None:
-                    raise ValueError("执行进程已中断，请从检查点继续")
-                # 取消调度器与取消阶段分别处理，防止正在写检查点时提前发布状态。
-                await asyncio.shield(worker)
-                if PIPELINES.get(project_id) is not scheduler:
+                await runs.wait_for_run(run["id"])
+                if PIPELINES.get(project_id) is not scheduler or ownership_lost():
                     return
                 run = engine.load("runs", run["id"])
             if run["status"] == "awaiting_input":
@@ -132,22 +224,8 @@ async def drive_pipeline(project_id: str) -> None:
                 engine.confirm_stage(project_id, stage["id"], "依据已确认计划自动校验并衔接下一阶段",
                                      pipeline_id=pipeline["id"])
                 continue
-            if run["status"] == "failed":
-                retries = engine.load("projects", project_id)["pipeline"].get("retries", {})
-                if retries.get(run["id"], 0) < 1:
-                    update_pipeline(project_id, retries={**retries, run["id"]: 1})
-                    engine.resume_run(run["id"], pipeline_id=pipeline["id"])
-                    continue
-                if stage["id"] == "test" and pipeline.get("repair_cycles", 0) < 1:
-                    # 测试图不写上游源码；有限退回代码阶段，修复后重新验证整个下游。
-                    update_pipeline(project_id, repair_cycles=1)
-                    failures = [item["data"].get("output", "")[-3000:] for item in run["events"]
-                                if item["type"] == "validation_completed" and item["data"].get("exit_code") != 0]
-                    prompt = stage_prompt(project, "code") + "\n独立测试未通过，请读取 workflow/test.md（若存在）及验证脚本，针对以下实际错误修复后重验：\n" + (run.get("error") or "") + "\n" + "\n".join(failures[-3:])
-                    settings = project["production_plan"]["stages"]["code"]
-                    engine.start_run(project_id, "code", prompt, settings["skill_paths"],
-                                     skill_mode=settings["skill_mode"], pipeline_id=pipeline["id"])
-                    continue
+            if run["status"] == "failed" and _retry_or_repair(project, stage["id"], run):
+                continue
             if run["status"] != "completed":
                 update_pipeline(project_id, status=run["status"] if run["status"] in {"cancelled", "interrupted"} else "failed",
                                 error=run.get("error") or "阶段未通过校验，请查看事件并重试")
@@ -155,9 +233,12 @@ async def drive_pipeline(project_id: str) -> None:
     except asyncio.CancelledError:
         # 显式取消与服务关闭由调用方落盘，不在这里覆盖其决定。
         raise
+    except OwnershipLost:
+        # 旧实例仅清理本地登记。项目状态交由持锁的新实例恢复。
+        return
     except Exception as error:
         if PIPELINES.get(project_id) is scheduler:
-            update_pipeline(project_id, status="failed", error=engine.model_runtime.safe_error(error))
+            update_pipeline(project_id, status="failed", error=model_runtime.safe_error(error))
     finally:
         # 旧调度器退出期间，恢复可能已经登记了同一项目的新调度器。
         if PIPELINES.get(project_id) is scheduler:
@@ -165,7 +246,8 @@ async def drive_pipeline(project_id: str) -> None:
 
 
 def resume_pipeline(project_id: str, *, control_receipt: dict | None = None,
-                    model_provider: str | None = None, model_id: str | None = None) -> dict:
+                    model_provider: str | None = None, model_id: str | None = None,
+                    motion_samples: list[str] | None = None) -> dict:
     """用户明确继续失败或重启中断的计划，已通过阶段不重新生成。"""
     with engine.LOCK:
         project = engine.load("projects", project_id)
@@ -176,46 +258,46 @@ def resume_pipeline(project_id: str, *, control_receipt: dict | None = None,
         stage = next((item for item in project["stages"] if item["status"] != "completed"), None)
         run = engine.load("runs", stage["run_id"]) if stage and stage.get("run_id") else None
         resumable = run is not None and run["status"] in {"failed", "interrupted", "cancelled"}
+        if motion_samples is not None:
+            if not resumable or not run.get("motion_required") or run["stage"] not in {"code", "test"}:
+                raise ValueError("只有已清点的恢复开发或测试可调整动效抽查场景")
+            from app.services.workflow import recovery_motion, import_runtime
+            workspace = engine.resolve_workspace(project["workspace"])
+            rows = recovery_motion.inventory(workspace, import_runtime.import_record(workspace))
+            groups, mapping = recovery_motion.read_plan(workspace, rows, implemented=False)
+            if not motion_samples:
+                raise ValueError("抽查场景不可为空")
+            recovery_motion.select_scenes(groups, mapping, rows, motion_samples)
         if not resumable and (model_provider is not None or model_id is not None):
             raise ValueError("当前计划没有可换模型恢复的阶段运行，省略模型参数即可继续调度")
         engine.ensure_workspace_available(project)
         attempt = pipeline.get("attempt", 1)
         receipt = {**control_receipt, "operation": "resume_task"} if control_receipt is not None else None
-        update_pipeline(project_id, status="running", attempt=attempt + 1, error=None, control_receipt=receipt)
         previous_scheduler = PIPELINES.get(project_id)
         try:
-            # 先登记调度器。此处到函数返回均未让出事件循环，步骤准备失败时可撤回此次登记。
+            # 预先登记调度器以检查调度是否可用。同步段内不让出事件循环，提交后才开始执行。
             launch(project_id)
             if resumable:
-                engine.resume_run(run["id"], pipeline_id=pipeline["id"], model_provider=model_provider, model_id=model_id)
+                engine.resume_run(run["id"], pipeline_id=pipeline["id"], model_provider=model_provider,
+                                  model_id=model_id, resume_plan=True, control_receipt=receipt,
+                                  **({"motion_samples": motion_samples} if motion_samples is not None else {}))
+            else:
+                with edit_project(engine.STORE, project_id, expected=project) as (current, _):
+                    change_pipeline(current, engine.now(), status="running", attempt=attempt + 1,
+                                    error=None, control_receipt=receipt)
         except Exception:
-            # 调度未启动时恢复原计划的完整状态，保留并发写入的其他项目字段。
             scheduler = PIPELINES.get(project_id)
             if scheduler is not None and scheduler is not previous_scheduler:
                 PIPELINES.pop(project_id)
                 scheduler.cancel()
-            current = engine.load("projects", project_id)
-            current["pipeline"] = pipeline
-            if receipt is not None:
-                current["remote_operations"].remove(receipt)
-            engine.save("projects", current)
             raise
         return engine.get_project(project_id)
 
 
 def _find_answer_submission(submission: dict | None) -> dict | None:
-    """按调用方查持久答复记录；跨运行复用同一标识也必须拒绝改参数。"""
-    if submission is None:
-        return None
-    for path in (engine.STORE / "runs").glob("*.json"):
-        record = engine.load("runs", path.stem)
-        for previous in record.get("answer_submissions", []):
-            if (previous.get("scope"), previous.get("request_id")) != (submission["scope"], submission["request_id"]):
-                continue
-            if previous.get("sha256") != submission["sha256"]:
-                raise ValueError("request_id 已用于不同参数；请为新答复生成新的标识")
-            return record
-    return None
+    """只加载命中回执的运行，避免为一次网络重试回放整个项目的日志。"""
+    run_id = find_answer_run_id(engine.STORE, submission)
+    return engine.load("runs", run_id) if run_id is not None else None
 
 
 def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None = None,
@@ -251,84 +333,24 @@ def answer_run(run_id: str, answers: dict[str, str], *, request_id: str | None =
         if not standalone:
             engine.verify_confirmed_dependencies(project, run["stage"])
             engine.ensure_workspace_available(project, exclude_run=run_id)
-            # 正式阶段共享用户回答，独立任务的回答仅保存在自己的检查点和事件中。
-            project.setdefault("human_answers", []).extend(
-                {"run_id": run_id, "id": item["id"], "question": item["value"], "answer": answers[item["id"]]}
-                for item in questions)
-            engine.save("projects", project)
-        # 去重摘要与排队状态写入同一运行记录；重试不以客户端连接是否仍存在为依据。
         submissions = run.get("answer_submissions", []) + ([submission] if submission else [])
-        engine.set_status(run_id, "queued", pending_answers=answers, error=None, answer_submissions=submissions)
-        engine.event(run_id, "human_input_answered", "用户已补充，准备从原检查点继续", {"answers": answers})
-        engine.WORKERS[run_id] = asyncio.create_task(engine.execute_run(run_id, resume=True))
+        answered = engine.event_entry("human_input_answered", "用户已补充，准备从原检查点继续", {"answers": answers})
+        with edit_project(engine.STORE, project["id"], expected=project) as (current, db):
+            stamp = engine.now()
+            change_status(db, current, engine.run_key(run_id), "queued", stamp, expected=run,
+                          pending_answers=answers, error=None, answer_submissions=submissions, event_entry=answered)
+            if not standalone:
+                # 项目回答、运行回执和待恢复输入必须同成同败。独立任务只写自己的运行。
+                current.setdefault("human_answers", []).extend(
+                    {"run_id": run_id, "id": item["id"], "question": item["value"], "answer": answers[item["id"]]}
+                    for item in questions)
+            if managed:
+                change_pipeline(current, stamp, status="running", error=None)
+        engine.start_worker(run_id, resume=True, attempt=run.get("attempt", 1))
         if managed:
-            update_pipeline(project["id"], status="running", error=None)
             launch(project["id"])
         return engine.load("runs", run_id)
 
 
-async def cancel_pipeline(project_id: str, *, target_run: dict | None = None, expected_target: dict | None = None,
-                          control_receipt: dict | None = None) -> dict:
-    """冻结当前流程拥有的运行与执行次数，等待旧调度器退出时不再发现新任务。"""
-    with engine.LOCK:
-        project = engine.load("projects", project_id)
-        state = project.get("pipeline", {})
-        if state.get("status") not in OWNED:
-            raise ValueError("当前全流程没有可取消的任务")
-        current_id = current_run_id(project)
-        try:
-            current = engine.load("runs", current_id) if current_id else None
-        except FileNotFoundError:
-            # 历史计划可能缺失步骤记录，整个计划仍应能停止。
-            current = None
-        # 在发信号的锁内再次核对 MCP 的步骤与轮次。网页及调度器不持有 MCP 的异步锁。
-        if expected_target is not None:
-            from app.services.workflow.task_controls import check_target
-            check_target(expected_target, project, current if expected_target.get("run_id") else None)
-        if target_run is not None:
-            # 阶段入口只允许停止仍以此运行为当前步骤的流程，包括接管既有手动阶段的情况。
-            if current_id != target_run["id"] or target_run.get("pipeline_id") not in {None, state["id"]}:
-                raise ValueError("该运行已不是当前全流程的执行步骤，请用 get_project 读取最新流程")
-            if (current is None or current.get("attempt", 1) != target_run.get("attempt", 1)
-                    or current["status"] not in engine.ACTIVE | {"awaiting_input"}):
-                return engine.get_project(project_id)
-            runs = [current]
-        else:
-            runs = [run for run in engine.project_runs(project_id)
-                    if run.get("execution_mode") != "standalone" and run["status"] in engine.ACTIVE | {"awaiting_input"}
-                    and (run.get("pipeline_id") == state["id"]
-                         or (not run.get("pipeline_id") and run["id"] == current_id))]
-        receipt = {**control_receipt, "operation": "cancel_task"} if control_receipt is not None else None
-        update_pipeline(project_id, status="cancelled", error="用户取消了全流程", control_receipt=receipt,
-                        run_id=current_id, cancelled_run_attempt=current.get("attempt", 1) if current else None)
-        task = PIPELINES.pop(project_id, None)
-    if task:
-        task.cancel()
-    # 冻结后立即向原 worker 发信号，避免等待调度器退出期间遗漏实际取消。
-    for run in runs:
-        await engine.stop_run_attempt(run)
-    if task:
-        await asyncio.gather(task, return_exceptions=True)
-    return engine.get_project(project_id)
-
-
-def recover_pipelines() -> None:
-    """重启后保留人工问题；其他未完成计划显式等待继续，不重新计费启动。"""
-    for project in engine.list_projects():
-        if project.get("pipeline", {}).get("status") == "running":
-            run_id = project["pipeline"].get("run_id")
-            run = engine.load("runs", run_id) if run_id else {}
-            status = "awaiting_input" if run.get("status") == "awaiting_input" else "interrupted"
-            spans = run.get("active_spans") or [{}]
-            last_active = spans[-1].get("end") or project["pipeline"].get("updated_at")
-            update_pipeline(project["id"], status=status, ended_at=last_active,
-                            error=None if status == "awaiting_input" else "服务重启，点击继续全流程恢复")
-
-
-async def shutdown_pipelines() -> None:
-    tasks = list(PIPELINES.items())
-    for _, task in tasks:
-        task.cancel()
-    await asyncio.gather(*(task for _, task in tasks), return_exceptions=True)
-    for project_id, _ in tasks:
-        update_pipeline(project_id, status="interrupted", error="服务关闭，等待继续全流程")
+async def shutdown_pipelines(*, persist: bool = True) -> None:
+    await runs.shutdown_pipelines(engine.STORE, persist=persist)

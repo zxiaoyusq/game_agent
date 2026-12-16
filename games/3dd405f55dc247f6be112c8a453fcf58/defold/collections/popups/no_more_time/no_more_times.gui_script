@@ -1,0 +1,134 @@
+local ui_factory = require "modules.ui.ui_factory"
+local ui_helper = require "modules.ui.ui_helper"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local omsgs = require "modules.onet.omsgs"
+local monarch = require "monarch.monarch"
+local data = require "modules.data"
+local cfg = require "modules.onet.config"
+local transactions = require "modules.transactions"
+local user_data = require "modules.save_data.user_data"
+local anl = require "modules.analytics.anl"
+local snd = require "modules.sounds.snd"
+local special_offer = require "modules.special_offer"
+local trust_shuffle = require "modules.trust_shuffle"
+local service = require "modules.services.service"
+local ads = require "modules.ads"
+
+local level = user_data.level
+local level_info = level.info
+local progress = user_data.progress
+
+local function on_btn_give_up(self)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+    game_transitions.close_popup_to_popup(self)
+    msg.post(msgs.PATH_GAME_LOGIC, msgs.C_SHOW_END_POPUP, {
+        popup = msgs.POPUP_LOOSE_LEVEL,
+        transaction_in = game_transitions.POPUP_TO_POPUP,
+        transaction_out = game_transitions.CLOSE_POPUP_TO_POPUP
+    })
+    snd.play_snd(snd.data.SND.game_defeat)
+end
+
+local function set_price_button(self)
+    gui.set_enabled(self.n_gems, true)
+    local prices = data.BALANCE.CONST.shuffle_price
+    local price = prices[level_info.shuffle_counter] or prices[#prices]
+    self.txt_shuffle_cost:set_to(price)
+end
+
+local function successfully(self)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_IN)
+    monarch.back()
+    snd.play_snd(snd.data.SND.game_shuffle_yes)
+    msg.post(msgs.PATH_GAME_LOGIC, omsgs.ADD_TIME, {time = data.BALANCE.CONST.extra_time})
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+    snd.play_snd(snd.data.SND.purchase_spend)
+end
+
+local function buy_time(self)
+    transactions.buy_shuffle(function(success)
+        if success then
+            successfully(self)
+        else
+            monarch.show(special_offer.get_shop(), nil, {is_game = true, place = anl.E.PLACE.NO_TIME})
+        end
+    end)
+end
+
+local function on_btn_bonus_time(self)
+    if self.is_rewarded then
+        ads.show_rewarded(function(result)
+            if result then
+                level_info.rewarded_time = false
+                successfully(self)
+            else
+                self.is_rewarded = false
+                set_price_button(self)
+                gui.set_enabled(self.n_icon_video, false)
+            end
+        end)
+    else
+        buy_time(self)
+    end
+end
+
+function init(self)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_OUT)
+    msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_IN)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "settings"})
+
+    self.ui_factory = ui_factory.new(self)
+    self.ui_factory:new_button("btn_bonus_time", on_btn_bonus_time)
+    self.ui_factory:new_button("btn_give_up", on_btn_give_up)
+
+    self.n_icon_video = gui.get_node("icon_video")
+    self.txt_video = self.ui_factory:new_text_field("txt_video")
+    gui.set_enabled(self.n_icon_video, false)
+    self.n_gems = gui.get_node("gems")
+    self.txt_shuffle_cost = self.ui_factory:new_text_field("txt_shuffle_cost")
+    self.txt_btn_bonus_time = self.ui_factory:new_text_field("txt_btn_bonus_time")
+
+    if progress.shuffles < data.BALANCE.CONST.free_shuffles then
+        self.txt_shuffle_cost.lang_key = "txt_free_shuffle"
+    elseif service.is_get_rewarded_shuffle() and level_info.rewarded_time then
+        self.is_rewarded = true
+        gui.set_enabled(self.n_icon_video, true)
+        gui.set_enabled(self.n_gems, false)
+    else
+        set_price_button(self)
+    end
+    self.ui_factory:new_text_field("txt_btn_give_up")
+    self.ui_factory:new_text_field("txt_no_time")
+    self.ui_factory:new_text_field("txt_tap_to_continue")
+    self.txt_btn_bonus_time.lang_params = math.floor(data.BALANCE.CONST.extra_time)
+
+    trust_shuffle.init(self)
+
+    self.ui_factory:translate()
+
+    ui_helper.centrate_text_with_icon(self.txt_video.node, self.n_icon_video)
+    ui_helper.centrate_text_with_icon(self.txt_shuffle_cost.node, self.n_gems)
+
+    gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+    game_transitions.create_transaction(self, "continer")
+    game_transitions.standart(self)
+
+    snd.play_snd(snd.data.SND.game_shuffle)
+end
+
+function on_input(self, action_id, action)
+    return trust_shuffle.on_click(self, action) or self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+    self.transition.handle(message_id, message, sender)
+    self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end

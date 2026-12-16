@@ -7,8 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from app.config import DEFAULT_WORKFLOW_MODEL
-
-STAGE_IDS = ("prototype", "art", "code", "test")
+from app.services.workflow.stages import STAGE_IDS, Stage
 
 
 class StagePlan(BaseModel):
@@ -28,7 +27,7 @@ class ProductionPlan(BaseModel):
     art_requirements: str = Field(default="", max_length=12000)
     # 自动模式不保存型号，执行时读取工厂当前图片网关的可用列表。
     image_model: str | None = Field(default=None, min_length=1, max_length=120)
-    stages: dict[Literal["prototype", "art", "code", "test"], StagePlan]
+    stages: dict[Stage, StagePlan]
     # 自主决策须由用户明确开启；旧项目和旧模板继续采用人工补充。
     autonomous: StrictBool = False
     auto_publish: bool = True
@@ -79,8 +78,23 @@ def linked_remake_plan() -> dict:
     plan = template["production_plan"]
     plan.update(autonomous=True, auto_publish=False, publish_slug="")
     steps = plan["stages"]
-    steps["prototype"]["prompt"] += " 用真实玩家输入试玩原版，记录初始状态、操作和结果，确定可改的关卡入口。"
+    steps["prototype"]["prompt"] += " 用真实玩家输入试玩原版，记录初始状态、操作和结果，确定需要调整的玩法或运行入口。"
     steps["art"]["prompt"] += " 把本次主题换皮实际应用到游戏画面；使用可加载的素材或渲染代码并保留前后对照证据。"
-    steps["code"]["prompt"] += " 实现原需求中新关卡或玩法的可进入路径，保留入口和实际操控步骤供测试复验。"
-    steps["test"]["prompt"] += " 实际进入改后关卡并试玩，核对皮肤与玩法变化，交付修改版工程 ZIP、测试记录与截图。"
+    steps["code"]["prompt"] += " 只实施原需求中的玩法、关卡或重构任务，保留入口和实际操控步骤供测试复验。"
+    steps["test"]["prompt"] += " 实际进入改版游戏并试玩，核对皮肤、需求变更和应保留的行为，交付修改版工程 ZIP、测试记录与截图。"
     return plan
+
+
+def recovery_plan() -> dict:
+    """宿主依赖的运行包单独保留，在同版恢复工程中完成美术、运行适配与验收。"""
+    plan = ProductionPlan(
+        template_id="recovered-game-project", autonomous=True, auto_publish=False,
+        art_requirements="换皮覆盖局内主要对象与界面，仅改功能时沿用原图。",
+        stages={
+            "prototype": StagePlan(prompt="核对同版代码、美术、玩法和关卡，梳理原版动画、特效及教学流程与验收条件。"),
+            "art": StagePlan(prompt="核对图集、动画和教学引用，按要求交付局内素材与映射。"),
+            "code": StagePlan(prompt="完成场景映射，接入原规则、配置和局内表现，按需求改动并验证受影响功能。"),
+            "test": StagePlan(prompt="独立简测最终构建，复验已知问题和重点表现，明确限制，关键缺失退回开发。"),
+        },
+    )
+    return plan.model_dump(exclude_none=True)

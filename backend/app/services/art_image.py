@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import io
 import json
 import logging
 import random
@@ -304,13 +305,17 @@ async def _post_with_retry(
 
     for attempt in range(1, RETRY_MAX_ATTEMPTS + 1):
         try:
+            # httpx 会把 bytes 作为一个大块写入，弱网传输整张参考图容易触发单次写超时。
+            # 改用文件流让 multipart 分块读取，每次重试都从头开始，图片原始字节和顺序不变。
+            uploads = [(field, (name, io.BytesIO(content), mime))
+                       for field, (name, content, mime) in files] if files else None
             async with httpx.AsyncClient(timeout=timeout) as client:
                 resp = await client.post(
                     url,
                     headers=headers,
                     json=json,
                     data=data,
-                    files=files,
+                    files=uploads,
                 )
         except (httpx.TransportError, httpx.TimeoutException) as e:
             # 网络抖动 / 超时：明确属于可重试范畴

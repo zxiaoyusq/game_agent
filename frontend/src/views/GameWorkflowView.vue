@@ -7,6 +7,7 @@ import WorkflowCreationSidebar from '../components/WorkflowCreationSidebar.vue'
 import WorkflowProjectLibrary from '../components/WorkflowProjectLibrary.vue'
 import WorkflowGameShowcase from '../components/WorkflowGameShowcase.vue'
 import WorkflowRunWorkspace from '../components/WorkflowRunWorkspace.vue'
+import WorkflowPublishDialog from '../components/WorkflowPublishDialog.vue'
 import WorkflowResumeButton from '../components/WorkflowResumeButton.vue'
 import WorkflowPrototype from '../components/WorkflowPrototype.vue'
 import WorkflowStageChat from '../components/WorkflowStageChat.vue'
@@ -118,6 +119,7 @@ const publishSlug = ref('')
 const publishing = ref(false)
 const publicationError = ref('')
 let pollTimer
+let lastActivity = null
 let toastTimer
 let disposed = false
 let artifactController
@@ -140,9 +142,21 @@ const runtimeStatus = computed(() => {
   if (runtimeUnavailable.value) return '执行配置待完善'
   return runtime.value.connection_checked ? '模型连接已核验' : '配置就绪 · 尚未连通验证'
 })
-const testConfirmed = computed(() => !!project.value?.stages?.find(item => item.id === 'test')?.confirmed_at)
-const validPublishSlug = computed(() => /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(publishSlug.value))
-const canPublish = computed(() => testConfirmed.value && validPublishSlug.value && !activeRun.value && !submitting.value && !publishing.value)
+// 两处发布入口共同检查四阶段确认和执行状态，最终构建指纹与路径归属由服务端复核。
+const publishBlocked = computed(() => {
+  if (!project.value?.id || standaloneWorkspace.value) return '请从项目工作台发布已验收的版本。'
+  const pending = workflowSteps.find(step => !project.value.stages?.some(stage =>
+    stage.id === step.id && stage.status === 'completed' && stage.confirmed_at))
+  if (pending) return `请先完成并确认「${pending.name}」。四个阶段全部确认后才可发布。`
+  if (activeRun.value || ['queued', 'running', 'awaiting_input'].includes(project.value.pipeline?.status)) {
+    return '制作任务尚未结束，请在任务结束后发布。'
+  }
+  if (!/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(publishSlug.value)) {
+    return '路径需为 3–64 位小写字母、数字或连字符，首尾不能是连字符。'
+  }
+  return ''
+})
+const canPublish = computed(() => !publishBlocked.value && !submitting.value && !publishing.value)
 const chatMessages = computed(() => [...stageRuns.value].reverse().flatMap((item) => {
   const messages = []
   if (item.prompt) messages.push({ role: 'user', content: item.prompt, status: item.status })
@@ -345,7 +359,7 @@ async function viewKnowledge(path) {
   } finally { if (version === knowledgeRequest) knowledgeLoading.value = false }
 }
 // 用户提交操作时使旧轮询失效，避免迟到的响应覆盖新运行或评审结果。
-function stopPolling() { requestVersion++; clearTimeout(pollTimer) }
+function stopPolling() { requestVersion++; clearTimeout(pollTimer); lastActivity = null }
 
 // 列表、执行配置和目录独立完成，较慢的目录请求不会挡住已有项目。
 function loadLibrary(force = false) {
@@ -574,15 +588,14 @@ async function openProject(item) {
   if (deletingProjectId.value || item.deletion_pending) return
   taskControlError.value = ''
   resetInputs()
-  clearTimeout(pollTimer)
-  requestVersion++
+  stopPolling()
   project.value = item; page.value = 'workspace'; run.value = null; runs.value = []; error.value = ''; reviewed.value = false
   workspaceMode.value = item.task_type === 'standalone' ? 'standalone' : 'live'
   hasStandaloneHistory.value = false
   const savedModel = savedWorkflowModel(item)
   modelProvider.value = savedModel.provider
   modelId.value = savedModel.id
-  publishSlug.value = item.publication?.slug || item.id; publicationError.value = ''
+  resetPublication()
   const index = workflowSteps.findIndex((definition) => !item.stages?.find((value) => value.id === definition.id)?.confirmed_at && item.stages?.find((value) => value.id === definition.id)?.status !== 'completed')
   step.value = index < 0 ? 3 : index
   resetArtifact()
@@ -596,10 +609,12 @@ async function refreshProject(showLoading = false) {
   try {
     // 美术详情首次进入仍加载完整历史；等待图片期间和实时制作台共用轻量轮询。
     const pollArtDetails = !liveWorkspace.value && currentStep.value.id === 'art' && !showLoading
-    const [detail, history] = liveWorkspace.value || pollArtDetails
-      ? await fetchWorkflowActivity(id).then(value => [value.project, value.runs])
+    const activity = liveWorkspace.value || pollArtDetails ? await fetchWorkflowActivity(id, lastActivity) : null
+    const [detail, history] = activity
+      ? [activity.project, activity.runs]
       : await Promise.all([fetchWorkflowProject(id), fetchWorkflowRuns(id)])
     if (disposed || version !== requestVersion || project.value?.id !== id) return
+    lastActivity = activity
     project.value = detail
     // 正式阶段与独立任务按各自的运行记录显示，避免工作台指向另一个执行范围。
     hasStandaloneHistory.value = history.some(item => item.execution_mode === 'standalone')
@@ -713,20 +728,29 @@ async function confirmStage() {
   }
   catch (cause) { error.value = `确认失败：${cause.message}`; pollTimer = setTimeout(() => refreshProject(), 4000) } finally { submitting.value = false }
 }
+function resetPublication() {
+  publishSlug.value = project.value.publication?.slug || project.value.production_plan?.publish_slug || project.value.id
+  publicationError.value = ''
+}
 async function publishProject() {
   if (!canPublish.value) return
   const projectId = project.value.id
   // 发布使用服务端已验收的构建；导航离开后不把结果写回另一个项目。
   stopPolling(); publishing.value = true; submitting.value = true; publicationError.value = ''
+  const version = requestVersion
+  const isCurrent = () => !disposed && version === requestVersion && project.value?.id === projectId
   try {
     const publication = await publishWorkflowProject(projectId, publishSlug.value)
     invalidateProjectList()
-    if (disposed || project.value?.id !== projectId) return
+    if (!isCurrent()) return
+    if (publication?.project_id !== projectId || publication.slug !== publishSlug.value || !publication.url) {
+      throw new Error('未收到当前项目的有效发布回执，请刷新后核对公开地址。')
+    }
     project.value = { ...project.value, publication }
     toast('游戏已发布到独立试玩地址。')
     await refreshProject()
   } catch (cause) {
-    if (disposed || project.value?.id !== projectId) return
+    if (!isCurrent()) return
     publicationError.value = cause.message || '发布失败，请检查已确认的测试结果和路径。'
     await refreshProject()
   } finally { publishing.value = false; submitting.value = false }
@@ -1313,7 +1337,15 @@ onBeforeUnmount(() => {
         :control-action="taskControl?.projectId === project.id ? taskControl.action : ''" :control-error="taskControlError"
         @start="pipelineAction(startWorkflowPipeline)" @task-action="controlGeneration"
         @answer="answerQuestions" @refresh="refreshProject()"
-      />
+      >
+        <template #publish>
+          <WorkflowPublishDialog
+            v-model="publishSlug" :project="project" :publishing="publishing"
+            :can-publish="canPublish" :blocked="publishBlocked" :error="publicationError"
+            @open="resetPublication" @confirm="publishProject"
+          />
+        </template>
+      </WorkflowRunWorkspace>
       <template v-else-if="page === 'workspace' && project">
         <button class="button" @click="showRunWorkspace()">← 返回实时制作台</button>
         <div class="workspace-breadcrumb"><button @click="backToProjects">← 我的项目</button><span>/</span><strong>{{ project.name }}</strong><span class="save-state">服务端记录 · 每 2 秒同步</span></div>
@@ -1416,8 +1448,7 @@ onBeforeUnmount(() => {
             <p class="panel-description">确认测试验收后，把已验证的游戏构建发布到本站。手机和电脑可直接打开同一链接。</p>
             <label>访问路径名称<input v-model.trim="publishSlug" aria-label="访问路径名称" maxlength="64" :disabled="publishing || !!activeRun" placeholder="例如 amber-caravan-api" /></label>
             <p class="muted">仅使用小写字母、数字和连字符。默认使用项目编号，避免覆盖其他游戏；实际发布仍由后端检查归属与构建大小。</p>
-            <p v-if="!testConfirmed" class="muted">请先检查产物并确认「测试验收」阶段，再发布。</p>
-            <p v-if="publishSlug && !validPublishSlug" class="error-text">路径须为 3–64 位小写字母、数字或连字符，首尾不能是连字符。</p>
+            <p v-if="publishBlocked" class="muted">{{ publishBlocked }}</p>
             <p v-if="publicationError" class="error-text" role="alert">{{ publicationError }}</p>
             <div class="review-actions"><button class="button primary" :disabled="!canPublish" @click="publishProject">{{ publishing ? '正在发布…' : '发布试玩版本' }}</button><a v-if="project.publication?.url" class="button" :href="project.publication.url" target="_blank" rel="noopener">打开已发布游戏 ↗</a></div>
             <div v-if="project.publication" class="publication-result"><a :href="project.publication.url" target="_blank" rel="noopener">{{ project.publication.url }}</a><p>{{ formatTime(project.publication.published_at) }} · {{ Number(project.publication.bytes || 0).toLocaleString('zh-CN') }} 字节</p><code v-if="project.publication.sha256">SHA-256：{{ project.publication.sha256 }}</code></div>

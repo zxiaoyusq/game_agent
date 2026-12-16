@@ -1,0 +1,220 @@
+/* =================== Menú v2: mascota, entrada con rebote, latido de JUGAR, paralaje y controles discretos =================== */
+
+/* Mascota: cabeza de muñeco con ojos saltones que miran al ratón */
+.lb-brand { position: relative; }
+.lb-mascot { position: absolute; left: clamp(250px, 23vw, 330px); top: 26px; width: 74px; height: 74px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe27a, #ffb627 55%, #d98a0c); box-shadow: 0 8px 22px rgba(255, 170, 40, 0.35), inset 0 -6px 10px rgba(0, 0, 0, 0.18);
+  display: flex; justify-content: center; align-items: center; gap: 2px; transform: rotate(8deg);
+  animation: mascotIn 0.9s 0.35s cubic-bezier(0.2, 1.7, 0.4, 1) both, mascotBob 3.2s 1.3s ease-in-out infinite; }
+.lb-mascot .eye { position: relative; display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 2px 0 rgba(0, 0, 0, 0.15);
+  animation: blink 5s 2s infinite; transform-origin: 50% 50%; }
+.lb-mascot .pupil { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #10131b;
+  transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform 0.08s linear; }
+@keyframes mascotIn { from { opacity: 0; transform: translateY(-60px) rotate(-30deg) scale(0.4); } }
+@keyframes mascotBob { 50% { transform: rotate(-4deg) translateY(-4px); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+/* Entrada: el logo cae con rebote y lo demás aparece escalonado */
+.lb-logo span { animation: logoDrop 0.7s 0.05s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.lb-logo b { animation: logoDrop 0.75s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both, logoWobble 6s 1.5s ease-in-out infinite; transform-origin: 20% 80%; }
+@keyframes logoDrop { from { opacity: 0; transform: translateY(-40px) scale(1.15) rotate(-4deg); } }
+@keyframes logoWobble { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-2.5deg) scale(1.03); } 96% { transform: rotate(1.5deg); } }
+.lb-side > * { animation: sideIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.lb-side > :nth-child(2) { animation-delay: 0.12s; }
+.lb-side > :nth-child(3) { animation-delay: 0.18s; }
+.lb-side > :nth-child(4) { animation-delay: 0.24s; }
+.lb-side > :nth-child(n+5) { animation-delay: 0.3s; }
+@keyframes sideIn { from { opacity: 0; transform: translateX(-26px); } }
+.lb-hub > * { animation: hubItem 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.lb-hub > :nth-child(2) { animation-delay: 0.1s; }
+.lb-hub > :nth-child(3) { animation-delay: 0.16s; }
+.lb-hub > :nth-child(4) { animation-delay: 0.2s; }
+@keyframes hubItem { from { opacity: 0; transform: translateY(18px); } }
+.hub-maps .hub-map { animation: hubItem 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hub-maps .hub-map:nth-child(2) { animation-delay: 0.24s; } .hub-maps .hub-map:nth-child(3) { animation-delay: 0.27s; }
+.hub-maps .hub-map:nth-child(4) { animation-delay: 0.3s; } .hub-maps .hub-map:nth-child(5) { animation-delay: 0.33s; }
+.hub-maps .hub-map:nth-child(6) { animation-delay: 0.36s; } .hub-maps .hub-map:nth-child(7) { animation-delay: 0.39s; }
+.hub-maps .hub-map:nth-child(n+8) { animation-delay: 0.42s; }
+
+/* JUGAR: un latido de luz cada pocos segundos (el ojo va ahí) */
+.lb-play { animation: playBeat 3.2s 1.4s ease-in-out infinite; }
+@keyframes playBeat {
+  0%, 70%, 100% { box-shadow: 0 6px 0 #b9790c, 0 14px 34px rgba(255, 170, 40, 0.3); }
+  78% { box-shadow: 0 6px 0 #b9790c, 0 14px 34px rgba(255, 170, 40, 0.3), 0 0 0 8px rgba(255, 201, 60, 0.28), 0 0 44px rgba(255, 201, 60, 0.6); }
+  86% { box-shadow: 0 6px 0 #b9790c, 0 14px 34px rgba(255, 170, 40, 0.3), 0 0 0 16px rgba(255, 201, 60, 0); }
+}
+.lb-play:hover { animation: none; }
+.lb-play svg { transition: transform 0.2s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.lb-play:hover svg { transform: scale(1.12) rotate(-6deg); }
+
+/* Paralaje: las columnas se mueven un poco con el ratón (lo pone MenuFx) */
+.lb-side, .lb-hub { translate: calc(var(--mx, 0) * -6px) calc(var(--my, 0) * -4px); transition: translate 0.25s ease-out; }
+.lb-hub { translate: calc(var(--mx, 0) * 8px) calc(var(--my, 0) * 5px); }
+
+/* Controles: etiqueta pequeña que se despliega al pasar el ratón */
+.lb-keys-wrap { position: relative; margin-top: 4px; align-self: flex-start; }
+.lb-keys-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; cursor: default;
+  font: 800 12px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.18em; color: rgba(255, 255, 255, 0.7);
+  background: rgba(10, 14, 24, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); }
+.lb-keys-tag::before { content: "⌨"; font-size: 15px; letter-spacing: 0; }
+.lb-keys-wrap .lb-keys { position: absolute; left: 0; bottom: calc(100% + 8px); width: min(420px, 80vw); z-index: 5; opacity: 0; pointer-events: none;
+  transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; background: rgba(10, 14, 24, 0.92); }
+.lb-keys-wrap:hover .lb-keys { opacity: 1; transform: none; }
+
+/* Tarjetas de arena: el icono salta al pasar el ratón; la del mapa actual lleva "AQUÍ" */
+.hub-map i { transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1); display: inline-block; }
+.hub-map:hover i { transform: translateY(-4px) scale(1.18) rotate(-8deg); }
+.hub-here { position: absolute; right: 8px; top: 8px; padding: 3px 7px; border-radius: 6px; background: #5dff8a; color: #08240f;
+  font: 900 10px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.12em; }
+.hub-lab-icon { animation-duration: 2.4s; }
+
+/* Fondo: un poco menos oscuro en el centro para que se vea el "tráiler" */
+.lb-shade { background:
+  linear-gradient(90deg, rgba(7, 10, 18, 0.9) 0%, rgba(7, 10, 18, 0.62) 30%, rgba(7, 10, 18, 0.1) 58%, rgba(7, 10, 18, 0.4) 100%),
+  linear-gradient(0deg, rgba(7, 10, 18, 0.6), transparent 38%),
+  radial-gradient(120% 90% at 55% 45%, transparent 55%, rgba(0, 0, 0, 0.45)); }
+
+@media (max-width: 980px) { .lb-mascot { display: none; } .lb-side, .lb-hub { translate: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lb-mascot, .lb-logo b, .lb-play, .lb-side > *, .lb-hub > *, .hub-maps .hub-map { animation: none !important; }
+}
+
+/* En partida: recordatorio de la tecla del menú (P), siempre a la vista pero discreto */
+#menu-key { position: absolute; left: 16px; top: 14px; display: flex; align-items: center; gap: 7px; opacity: 0.75;
+  font: 800 13px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+#menu-key kbd { padding: 3px 8px; border-radius: 6px; background: rgba(10, 14, 24, 0.7); border: 1px solid rgba(255, 255, 255, 0.35); font: 800 13px/1.2 Consolas, monospace; color: #ffd23c; }
+body.touch #menu-key { display: none; }
+#menu-key .mk-tab { display: flex; align-items: center; gap: 7px; margin-left: 10px; font-style: normal; }
+body.in-lab #menu-key .mk-tab { display: none; }
+
+/* Fin del tutorial: ¡A LA ARENA! con cuenta atrás */
+#to-arena { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 40; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 18px 34px; border-radius: 18px; background: rgba(10, 14, 24, 0.8); border: 2px solid #5dff8a; box-shadow: 0 0 40px rgba(93, 255, 138, 0.35);
+  animation: toArena 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+#to-arena b { font: italic 900 clamp(38px, 6vw, 64px)/1 "Barlow Condensed", sans-serif; color: #5dff8a; text-shadow: 0 0 24px rgba(93, 255, 138, 0.6); }
+#to-arena span { font: 700 18px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.08em; color: #fff; }
+@keyframes toArena { from { opacity: 0; transform: translateX(-50%) scale(1.6); } }
+
+/* =================== Tutorial de la primera vez =================== */
+#tutorial { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 31; pointer-events: none; display: none;
+  min-width: min(440px, 90vw); max-width: min(620px, 94vw); padding: 10px 18px 12px; border-radius: 16px; text-align: center;
+  background: rgba(10, 14, 24, 0.82); border: 2px solid rgba(255, 210, 60, 0.75); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 200, 60, 0.18); color: #fff; }
+#tutorial.on { display: block; }
+.tut-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 800 11px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.18em; color: #ffd23c; }
+.tut-top em { font-style: normal; font-weight: 600; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.5); }
+.tut-top kbd, .tut-text kbd { display: inline-block; min-width: 1.5em; margin: 0 2px; padding: 1px 7px; border-radius: 6px; background: #fff; color: #10131b;
+  font: 800 0.9em/1.35 "Barlow Condensed", sans-serif; box-shadow: 0 3px 0 #9aa3b5; vertical-align: 1px; }
+.tut-top kbd { font-size: 10px; padding: 0 5px; }
+.tut-text { margin: 8px 0 9px; font: 800 clamp(18px, 2.2vw, 24px)/1.2 "Barlow Condensed", sans-serif; letter-spacing: 0.02em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+.tut-bar { display: flex; gap: 5px; }
+.tut-bar i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); }
+.tut-bar i.done { background: #5dff8a; }
+.tut-bar i.cur { background: #ffd23c; animation: tutCur 1s ease-in-out infinite; }
+@keyframes tutCur { 50% { opacity: 0.45; } }
+#tutorial.ok { border-color: #5dff8a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 30px rgba(93, 255, 138, 0.35); }
+.tut-check { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: #5dff8a; color: #08240f; margin-right: 4px; animation: tutCheck 0.4s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes tutCheck { from { transform: scale(0); } }
+#tutorial.big .tut-text { font-size: clamp(24px, 3.4vw, 38px); color: #5dff8a; }
+#tutorial.nudge { animation: tutNudge 1.2s ease-in-out infinite; }
+@keyframes tutNudge { 50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(255, 210, 60, 0.35); } }
+/* Flecha que señala el muñeco */
+#tut-mark { position: fixed; left: 0; top: 0; z-index: 29; pointer-events: none; display: none; }
+#tut-mark.on { display: block; }
+#tut-mark i { position: absolute; left: -16px; top: -34px; width: 32px; height: 32px; animation: tutArrow 0.8s ease-in-out infinite;
+  background: #ffd23c; clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
+@keyframes tutArrow { 50% { transform: translateY(-8px); } }
+body.touch #tutorial { top: 60px; min-width: 0; max-width: 60vw; padding: 7px 12px 9px; }
+body.touch .tut-text { font-size: 16px; margin: 5px 0 6px; }
+
+/* Primera vez: el Laboratorio de fondo y un único "HAZ CLIC PARA JUGAR" (sin menús) */
+#first-play { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; cursor: pointer; background: radial-gradient(closest-side, rgba(7, 10, 18, 0.15), rgba(7, 10, 18, 0.6)); }
+#first-play .fp-card { display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
+#first-play .fp-logo { font: italic 900 clamp(34px, 6vw, 72px)/0.9 "Barlow Condensed", sans-serif; color: #ffc93c; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 0 30px rgba(255, 190, 60, 0.4); text-align: center; }
+#first-play .fp-logo small { display: block; font-size: 0.42em; color: #fff; letter-spacing: 0.08em; }
+#first-play .fp-btn { display: flex; align-items: center; gap: 12px; padding: 14px 30px; border-radius: 999px; background: linear-gradient(180deg, #ffd75e, #ffb627);
+  color: #2a1a00; font: italic 900 clamp(22px, 3vw, 34px)/1 "Barlow Condensed", sans-serif; letter-spacing: 0.04em; box-shadow: 0 6px 0 #b9790c, 0 14px 34px rgba(255, 170, 40, 0.4);
+  animation: fpPulse 1.4s ease-in-out infinite; }
+#first-play .fp-btn::before { content: ""; width: 0; height: 0; border-left: 18px solid #2a1a00; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+@keyframes fpPulse { 50% { transform: scale(1.07); } }
+#tutorial.paused, #tutorial.paused + #tut-mark { display: none !important; }
+#first-play .fp-map { padding: 5px 14px; border-radius: 8px; background: rgba(10, 14, 24, 0.7); color: #fff; font: 800 18px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
+
+/* =================== Anuncios =================== */
+/* Capa que bloquea la interfaz mientras se pide/ve un anuncio (el SDK pone el vídeo encima) */
+#ad-block { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; background: rgba(7, 10, 18, 0.7); cursor: progress; }
+#ad-block.on { display: grid; }
+#ad-block i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.2); border-top-color: #ffd23c; animation: adSpin 0.8s linear infinite; }
+@keyframes adSpin { to { transform: rotate(360deg); } }
+/* Contenedores de banner: tamaño exacto, separados de los botones y claramente aparte del juego */
+.cg-banner { position: relative; flex: none; margin: 0 auto; background: rgba(0, 0, 0, 0.25); }
+#cg-banner-menu { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 12; width: 728px; height: 90px; display: none; }
+#cg-banner-menu.on { display: block; }
+/* Jugador nuevo: aviso discreto hasta el primer clic (que captura el ratón) */
+#aim-hint { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 15; pointer-events: none; padding: 8px 16px; border-radius: 10px;
+  background: rgba(10, 14, 24, 0.75); border: 1px solid rgba(255, 210, 60, 0.6); color: #fff; font: 800 16px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.06em;
+  animation: tutCur 1.4s ease-in-out infinite; }
+
+/* Menú y pausa en pantallas de PC bajitas (p. ej. la ventana de CrazyGames sin pantalla completa): todo cabe sin scroll */
+.lb-side .hint:empty { display: none; }
+@media (max-height: 760px) and (min-height: 521px) {
+  .lb-grid { padding-top: 14px !important; padding-bottom: 10px !important; gap: 18px !important; }
+  .lb-side { gap: 10px !important; }
+  .lb-kicker { margin-bottom: 2px !important; }
+  .lb-logo span { font-size: 22px !important; }
+  .lb-logo b { font-size: 50px !important; }
+  .lb-mascot { width: 58px; height: 58px; top: 14px; }
+  .lb-mascot .eye { width: 22px; height: 22px; }
+  .lb-play { padding: 10px 14px !important; }
+  .lb-play svg { width: 36px !important; height: 36px !important; }
+  .lb-play-txt b { font-size: 32px !important; }
+  .lb-btn { padding: 9px 12px !important; }
+  .lb-daily { padding: 10px 12px !important; }
+  .lb-daily .dl-week { margin: 4px 0 !important; }
+  .lb-daily .dl-sub { display: none !important; }
+  .lb-hub { gap: 10px !important; }
+  .hub-lab { padding: 12px 16px !important; }
+  .hub-next { padding: 8px 14px !important; }
+  .hub-map { padding: 8px 8px !important; }
+  .hub-map i { font-size: 22px !important; }
+}
+
+/* =================== Revisión CrazyGames: textos cortados, scroll horizontal y barra de scroll =================== */
+/* Las letras en cursiva (y las de degradado) se salían de su caja y se cortaban ("YOU", "LOBBIES"): un poco de aire */
+.re-card h2, .rm-head h2, .a3-head h2, .lb-logo b, .lb-logo span, #first-play .fp-logo { padding-right: 0.2em; padding-left: 0.08em; overflow: visible; }
+.re-card h2 { text-overflow: clip; max-width: 96%; }
+/* Ajustes: nunca con scroll horizontal; los idiomas bajan de línea */
+#settings, .set-card { overflow-x: hidden; }
+.set-card { max-width: min(760px, 94vw); }
+.lang-row { grid-template-columns: 1fr !important; }
+.lang-row .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.lang-row .seg button { flex: 0 0 auto; white-space: nowrap; }
+/* Barra de scroll con el estilo del juego (en vez de la gris del navegador) */
+* { scrollbar-width: thin; scrollbar-color: #ffc93c rgba(10, 14, 24, 0.6); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(10, 14, 24, 0.6); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ffd75e, #ffb627); border-radius: 8px; border: 2px solid rgba(10, 14, 24, 0.6); }
+::-webkit-scrollbar-thumb:hover { background: #ffe07a; }
+::-webkit-scrollbar-corner { background: transparent; }
+html, body { overflow-x: hidden; }
+
+
+/* Ajustes: el panel siempre centrado y entero */
+#settings { align-items: safe center; justify-content: safe center; overflow: hidden; }
+.set-card { margin: auto; }
+.lobby { overflow: hidden !important; }
+.lb-grid { overflow: visible !important; }
+#tutorial { min-width: min(380px, 80vw); max-width: min(520px, 70vw); padding: 7px 14px 9px; }
+.tut-text { font-size: clamp(15px, 1.6vw, 19px); margin: 5px 0 6px; }
+.tut-bar i { height: 3px; }
+
+
+/* Controles: botón con clic que abre un panel (funciona en ventana y en pantalla completa) */
+.lb-keys-wrap .lb-keys { display: none !important; }
+.lb-keys-tag { cursor: pointer !important; transition: background 0.15s, color 0.15s; }
+.lb-keys-tag:hover, .lb-keys-tag:focus-visible { background: rgba(255, 201, 60, 0.18); color: #fff; outline: none; }
+#controls-panel { position: fixed; inset: 0; z-index: 26; display: none; align-items: center; justify-content: center; background: rgba(7, 10, 18, 0.6); backdrop-filter: blur(4px); }
+#controls-panel.on { display: flex; }
+.ctl-card { width: min(520px, 92vw); padding: 20px 22px 18px; border-radius: 20px; background: rgba(14, 19, 32, 0.95); border: 1px solid rgba(255, 255, 255, 0.14); text-align: center; }
+.ctl-card h2 { margin: 0 0 14px; font: italic 900 34px/1 "Barlow Condensed", sans-serif; color: #fff; padding-right: 0.2em; }
+.ctl-keys { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 14px 16px; margin-bottom: 14px; text-align: left; }
+.ctl-card .big-btn { width: 100%; }

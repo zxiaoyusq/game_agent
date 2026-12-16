@@ -1,0 +1,24 @@
+{
+  "game": "Sunclay Arena",
+  "mode": "mixed",
+  "entry": "index.html",
+  "procedural_files": ["src/core/SunclayArt.js", "src/core/GLBMap.js", "src/characters/Character.js", "src/main.js", "css/sunclay.css", "index.html"],
+  "assets": [
+    {"path":"assets/sunclay/courtyard.webp","sha256":"143bd172e4aa8c471da1d7eacaf333525bb1901b647d2a9efe9d3e6fd0e248d9","usage":"1280×720 大厅实验场卡片和竖屏提示背景，CSS cover 等比裁切","source":"服务器图片 API 实际生成：HiModels / gpt-image-2；原创虚构庭院，无外部参考图"},
+    {"path":"assets/sunclay/sunmark.svg","sha256":"eb4338344bf3409241ac2dc56a1e1c6313834efc17e5008972cd7a6104183de7","usage":"加载页、切图过渡、favicon、大厅和横屏提示的太阳徽章","source":"本轮原创 SVG"},
+    {"path":"assets/sunclay/woven-trim.svg","sha256":"42e997fd160b159f3e0259e8a61da622a765e22d1cdab4b137b64e26f93f8650","usage":"横向平铺的菱形织纹界面饰边","source":"本轮原创 SVG"},
+    {"path":"css/sunclay.css","sha256":"a93901010ee6ff5cf1573859b13eeba9d1e9ff22b7587d53f9e091582732c983","usage":"大厅、加载、暂停、设置、军械库、HUD、触控、排行及结算样式接入","source":"本轮 CSS 视觉层，在原样式后加载"},
+    {"path":"src/core/SunclayArt.js","sha256":"bd9ee18f7b29075197ae56799891dab7ffed2ff0a8ec8c3ccb7e498aba553906","usage":"场景表面、天幕、光照与角色材质","source":"本轮 GLSL、Three.js 与 Canvas 2D 程序化美术"},
+    {"path":"src/core/GLBMap.js","sha256":"b901e873374b36a4d84129fe258c6e4df0df53c17702c83b489ee4cf885edc82","usage":"把原原型等级材质类别传给换皮，不改几何与 BVH","source":"原工程，追加材质分类元数据"},
+    {"path":"src/characters/Character.js","sha256":"6dbc4adbd0cae664d25e711f99a2bccd8a570d76ac2ea89836eb9ea6b7c0f55e","usage":"角色材质接入，原骨架与动画不改","source":"原工程，追加材质钩子"},
+    {"path":"src/main.js","sha256":"125dd77371910a90ea0653eee9356234ac6b07c1501e31123062286682f75763","usage":"场景加载后套用换皮及切图加载品牌","source":"原工程，追加美术入口并复用品牌模板"},
+    {"path":"src/system/i18n/strings.js","sha256":"f4bc08227f154750935f65d25abcf638fbd4405839caa2af705cefd811886d6d","usage":"英、西语及回退品牌统一为 SUNCLAY ARENA","source":"原工程，仅改游戏名字符串"},
+    {"path":"index.html","sha256":"f36de0d6235a07c95d65eaba9a7d1fba7446e35fd5dc119299551e1f965077e3","usage":"生产入口、网页标题、加载、大厅标题和横屏提示品牌","source":"原工程，保留 canonical 来源并接入本轮美术"}
+  ],
+  "screenshots": [
+    {"path":"evidence/art-preview/ebe851575f6b436791cea136ea21c93a/desktop.png","sha256":"eec4dac44eac8b2725a6d3ae4d17900c97d2bcdba6950d544b70e68092cbd90d","view":"desktop","state":"默认实验场实机画布、教程首步、HUD"},
+    {"path":"evidence/art-preview/ebe851575f6b436791cea136ea21c93a/mobile-landscape.png","sha256":"0570c53b7883900987d3ca614cc9a6f4a065a571500de55aeaa2fc1d7e55a2b1","view":"mobile-landscape","state":"默认实验场实机画布、触屏操控、HUD"},
+    {"path":"evidence/art-preview/ebe851575f6b436791cea136ea21c93a/mobile.png","sha256":"b7ab1785af85972998c299ccb2d6bb264eaa51f05ea01b759c98142d85269410","view":"mobile-portrait","state":"保留横屏限制的提示页，新品牌与庭院背景可见"}
+  ],
+  "preview_report":"evidence/art-preview/ebe851575f6b436791cea136ea21c93a/report.json"
+}

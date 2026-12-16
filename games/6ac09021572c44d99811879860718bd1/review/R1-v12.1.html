@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TNT Sandbox · R1 补充计划</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;color:#142a40;margin:0;font:16px/1.75 "Microsoft YaHei",sans-serif}main{max-width:970px;padding:24px 5%;margin:auto}header,article{border-radius:14px;padding:clamp(18px,4vw,32px);margin:18px 0;background:white;border:1px solid #dce4ec}header{background:#11273c;color:#fff;border:0}header small,header b{color:#ffcd73}h1{line-height:1.3;font-size:clamp(24px,4vw,34px);margin:10px 0}h2{font-size:21px;line-height:1.5;margin:0 0 12px}h3{font-size:17px;color:#06655c;margin-bottom:4px}p{margin:7px 0}a{color:#105999;text-underline-offset:4px}nav{display:flex;gap:16px;flex-wrap:wrap}code{word-break:break-all}small{font-size:14px;color:#4d6075}ol{padding-left:22px}li{margin:12px 0}.gate{background:#edf5f3;padding:16px;border-radius:8px}input{width:100%;accent-color:#09675e}.row{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;text-align:center;margin-top:12px}.row span{background:#e8edf4;padding:6px 1px;border-radius:6px;font-weight:bold}.row .up{background:#ffe3a8}.row small{font-size:12px;display:block}output{font-weight:bold;color:#04564f}
+</style><main>
+<header><small>2026.12.14　/　POKI 32331　/　AHA 团队规范 12.1.0</small>
+<h1>TNT Sandbox 竖屏版补充计划</h1>
+<p>建议先做 <b>R1.1 宿主与交付补齐</b>，随后优先处理第 5 → 6 关的续玩引导。当前为独立差异评审，保留 R1 功能计划和原包。</p></header>
+<nav><a href="R1.html">R1 实测截图</a><a href="index.html">原工作台</a><a href="R1-v12.1-audit.json">严格检查原始结果</a><a href="R1-v12.1-probes.json">隔离模块测试</a></nav>
+<article><h2>01　R1.1 交付前优先处理</h2>
+<h3>① 宿主语言与文字渲染</h3>
+<p>13 语中已有英、西、葡、法词典。补中文、乌尔都语、印地语、俄语、阿拉伯语、印尼语、泰语、土耳其语、孟加拉语。保留德语与意大利语，合计 15 语。</p>
+<p>先在窄屏实测中文、阿语、乌尔都语和长文。检查字体缺字、连写、从右到左布局、星数和按钮命中区。覆盖外层页面、关卡名、动态目标、补给与结算。按目标模板确认平台语言优先级，听从宿主切换，验证英文回退及切换后库存和存档不变。</p>
+<h3>② 联网状态和广告能力分开处理</h3>
+<p>分别记录设备连接、服务资格和可播放能力。冷启无网、局中断网、复网、切后台再返回均需实测。断网仍可免费完成主线和重试。联网礼物和在线时长本轮未选，确认无此功能后按规范说明不适用。</p>
+<h3>③ 补给回执与恢复</h3>
+<p>R1 的 <a href="../qa/mock/result.json">模拟记录</a>覆盖取消、成功、重复回调和实际使用。新测发现模块加载后才注入模拟 SDK 时，原模块仍认为服务不可用。现有 90 秒计时贯穿加载和播放，缩短测试超时后，晚到的模拟完成信号未被采纳。</p>
+<p>先确认目标宿主的唯一可信完成字段，按就绪事件重查能力，区分加载等待和已展示后的恢复。按请求、关卡和领取对象核销，验证切局、重启、无填充、暂停与声音恢复。验证真实补给数量与使用，保留免费路线。尚无真实广告、填充和收益证据。</p>
+<h3>④ 两档真机与整包证据</h3>
+<p>R1 为 2,273,633 字节，201 个文件，ZIP CRC 和包体通过。新版硬上限为小于 20 MB，建议小于 10 MB。项目继续以 10 MB 以内为目标，新增语言与字体后重新打包核算。</p>
+<p>分别在 1 GB、2 GB RAM 物理手机的 AHA 宿主中，完成安装后断外网，多次冷启动。记录点击入口至第一次有效触摸反馈，每次不超过 7 秒。测大地图、长局、重试和切后台，留存峰值 PSS、P95 帧耗时及卡顿记录。本轮仅检测到模拟器。</p>
+<p><small>新版检查器未传专用证据清单，22 行均显示 PENDING。已有浏览器记录可供整理，不能替代宿主与真机。每次换 ZIP 都需按新 SHA-256 核对证据。</small></p></article>
+<article><h2>02　R2 优先验证补星续玩</h2>
+<p>下面是从 R1 关卡模块读取的累计星数门槛。第 5 关要求 4 星，第 6 关要求 10 星。前五关都拿一星的玩家会差 5 星。是否造成流失尚无实测数据。</p>
+<div class="row" aria-label="每关最低累计星数"><span><small>01</small>0</span><span><small>02</small>1</span><span><small>03</small>2</span><span><small>04</small>3</span><span class="up"><small>05</small>4</span><span class="up"><small>06</small>10</span><span><small>07</small>12</span><span><small>08</small>14</span><span><small>09</small>16</span><span><small>10</small>18</span></div>
+<div class="gate"><label for="stars">试算前五关累计星数</label><input type="range" min="5" max="15" value="5" id="stars"><output id="msg" for="stars"></output></div>
+<p>先跑 5 星、9 星、10 星三种存档。缺星时从已完成关卡中优先推荐距离下一星最近的一关，显示历史最佳和目标，一键免费重玩。只计新增星数，达标后直接回到第 6 关。验证重复通关不刷星、刷新不丢进度。</p>
+<p>日历固定从 2026 年 12 月 1 日起解锁，10 个契约现均已过日期门槛。模拟日期 2027 年 1 月 15 日首关仍开放。建议保留现有进度，区分常驻契约与节日活动，避免用户误以为每天会刷新。</p>
+<p><b>比较标准</b>　同设备、同起点看第二关完成、补星后续玩和有效游玩时长。加载、暂停、广告和后台时间单列。当前仅证实 <a href="../qa/free/result.json">首关胜利及第二关操作</a>和<a href="../qa/retry2/result.json">失败后免费重试</a>。</p></article>
+<article><h2>03　按市场和业务需求选做</h2>
+<p>若目标同时覆盖巴基斯坦与尼日利亚，按技能比较彩绘市集、蓝染河畔、果园球场三种配色。当前没有双市场简报，沿用原美术。</p>
+<p>在证实跨日回访或奖励需求后，再选每日挑战、时长奖励或额外激励。保留现有免费路径，暂缓新增榜单、插屏和 Banner。</p>
+<small>核查包 SHA-256　<code>a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9</code></small></article>
+</main><script>
+const slider=document.querySelector('#stars'),message=document.querySelector('#msg');
+function update(){const n=Number(slider.value);message.textContent=n+' / 15 星　'+(n<10?'距离第 6 关还差 '+(10-n)+' 星':'已满足第 6 关星级条件')}
+slider.oninput=update;update();
+</script></html>

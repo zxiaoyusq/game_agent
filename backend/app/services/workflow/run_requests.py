@@ -1,0 +1,141 @@
+"""创建运行时的提交摘要、模型配置和冻结输入。恢复旧运行时不重新选择或冻结。"""
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from uuid import uuid4
+
+from app.database import offline_test_mode
+from app.services.workflow.runs import now
+from app.services.workflow.skill_routing import plan_skill_selection
+from app.services.workflow.stages import STAGE_IDS
+from app.services.workflow.submissions import describe_submission
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RunRequest:
+    """各入口在转交时显式列出所有参数，保留省略模型和明确指定模型的区别。"""
+
+    project_id: str
+    stage_id: str
+    prompt: str
+    skill_paths: list[str] | None
+    skill_mode: str
+    excluded_skill_paths: list[str] | None
+    request_id: str | None
+    request_scope: str
+    model_provider: str | None
+    model_id: str | None
+    pipeline_id: str | None
+    execution_mode: str
+    task_route: dict | None
+    runtime_only: bool
+
+    @property
+    def standalone(self) -> bool:
+        return self.execution_mode == "standalone"
+
+    def submission(self) -> dict | None:
+        """校验模式与分派是否匹配。只对原请求里参与去重的字段计算摘要。"""
+        payload = {
+            "project_id": self.project_id, "stage": self.stage_id, "prompt": self.prompt,
+            "skill_paths": self.skill_paths or [], "skill_mode": self.skill_mode,
+            "excluded_skill_paths": self.excluded_skill_paths or [],
+        }
+        if self.execution_mode not in {"workflow", "standalone"}:
+            raise ValueError("执行方式须为 workflow 或 standalone")
+        if self.runtime_only:
+            if not self.standalone or self.stage_id != "test":
+                raise ValueError("原包只读试玩仅适用于独立测试阶段")
+            payload["runtime_only"] = True
+        if self.standalone:
+            if self.pipeline_id:
+                raise ValueError("独立任务不能作为全流程步骤")
+            payload["execution_mode"] = self.execution_mode
+        if self.task_route is not None:
+            if not self.standalone or self.task_route["target"] != self.stage_id:
+                raise ValueError("自然语言分派结果只能用于对应的独立阶段")
+            payload["task_route"] = self.task_route
+        if self.model_provider is not None or self.model_id is not None:
+            payload.update(model_provider=self.model_provider, model_id=self.model_id)
+        return describe_submission(self.request_id, self.request_scope, payload)
+
+
+def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list[dict], submission: dict | None,
+                inherited_art: dict[str, str], load_run: Callable[[str], dict]) -> dict:
+    """使用当前技能库和已确认的上游生成独立运行记录，保留本次实际生效的选择。"""
+    stage_id, task_route = request.stage_id, request.task_route
+    selection = plan_skill_selection(
+        project if request.pipeline_id else {**project, "link_pipeline": False},
+        stage_id, request.prompt, skills, mode=request.skill_mode,
+        include_paths=request.skill_paths, exclude_paths=request.excluded_skill_paths,
+        task_skill_paths=task_route["skill_paths"] if task_route is not None else None,
+        execution_mode=request.execution_mode,
+    )
+    run = {
+        "id": uuid4().hex, "project_id": request.project_id, "stage": stage_id, "status": "queued", "progress": 0,
+        "execution_mode": request.execution_mode, "checkpoint_store": "project" if offline_test_mode() else "postgres",
+        "autonomous": project.get("production_plan", {}).get("autonomous") is True,
+        "prompt": request.prompt, "skill_paths": selection["selected_paths"], "skill_selection": selection,
+        "model": model["model_id"], "provider": model["model_provider"],
+        "created_at": now(), "updated_at": now(), "summary": "", "error": None, "events": [], "artifacts": [], "attempt": 1,
+    }
+    if project.get("source_import"):
+        run["source_import"] = project["source_import"]
+    if task_route is not None:
+        run["task_route"] = task_route
+    if request.runtime_only:
+        run["runtime_only"] = True
+    if submission:
+        run["submission"] = submission
+    if request.pipeline_id:
+        run["pipeline_id"] = request.pipeline_id
+        if brief := project["pipeline"].get("revision_brief"):
+            run["revision_brief"] = brief
+        if project.get("link_pipeline"):
+            run["link_pipeline"] = True
+            # 创建时冻结验收规则，避免旧运行在恢复、下载或返修前复核时被追溯加项。
+            if run.get("source_import", {}).get("origin", {}).get("recovery"):
+                run["motion_required"] = True
+                plan = project["pipeline"]
+                if plan.get("validation_policy") == "incremental-v1":
+                    from app.services.workflow.h5_base import select_base
+                    # 仅新管线和显式返修采用新策略。恢复检查点继续用创建时冻结的版本。
+                    run.update(validation_policy=plan["validation_policy"], validation_mode=plan.get("validation_mode", "auto"),
+                               defects=plan.get("defects", []), repair=bool(plan.get("repair_cycles")))
+                    if plan.get("inherited_samples"):
+                        run["inherited_samples"] = True
+                    if stage_id == "test":
+                        code = load_run(next(s["run_id"] for s in project["stages"] if s["id"] == "code"))
+                        report = next(e["data"] for e in reversed(code["events"]) if e["type"] == "recovery_review_saved")
+                        run.update(change_scope=report["scope"], h5_base=code.get("h5_base", {}))
+                    elif stage_id == "code" and (plan.get("previous_pipeline_id") or run["repair"]):
+                        # 已交付工程沿用实际的引擎和清单，不给旧工程补装模板。
+                        stages = project["stages"] if run["repair"] else project["pipeline_history"][-1]["stages"]
+                        previous = load_run(next(s["run_id"] for s in stages if s["id"] == "code"))
+                        run["h5_base"] = previous.get("h5_base", {})
+                    else:
+                        run["h5_base"] = {"renderer": select_base(run["source_import"], project["brief"])}
+                # 默认侧重核心表现，明确要求逐项全量验收时可选 full。
+                if project["pipeline"].get("motion_samples") or project["pipeline"].get("motion_review") != "full":
+                    run["motion_samples"] = project["pipeline"].get("motion_samples", "auto")
+                # 参考截图只按原项目的上传身份读取，不能用返修要求切换到其他客户端。
+                run["reference_scope"] = (project.get("submission") or {}).get("scope", "")
+            if stage_id == "code" and inherited_art:
+                run["inherited_art_revisions"] = inherited_art
+        # 独立阶段使用当次请求。仅正式流程继承用户在制作计划中明确选择的图片模型。
+        if stage_id == "art" and (image_model := project.get("production_plan", {}).get("image_model")):
+            run["image_model"] = image_model
+    # 只交接当前已确认上游的 AI 决策，旧的失效运行不参与下游上下文。
+    run["upstream_decisions"] = [
+        {"stage": stage["id"], **item["data"]}
+        for stage in project["stages"][:STAGE_IDS.index(stage_id)] if not request.standalone and stage.get("run_id")
+        for item in load_run(stage["run_id"])["events"]
+        if item["type"] == "autonomous_decision"
+    ]
+    if project.get("production_profile"):
+        from app.services.production_library import snapshot_knowledge
+        # 运行记录独立保存配置与资料全文；目录更新、资料编辑不会改变恢复输入。
+        run["production_profile"] = json.loads(json.dumps(project["production_profile"], ensure_ascii=False))
+        run["knowledge_snapshot"] = snapshot_knowledge(selection["context"]["knowledge_paths"])
+    return run

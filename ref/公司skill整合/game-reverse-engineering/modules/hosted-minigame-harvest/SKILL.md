@@ -1,13 +1,13 @@
 ---
 name: hosted-minigame-harvest
-description: Use when 用户要采集宿主小游戏原包及物料，或对现成 AHA/H5 游戏做原版还原、持续迭代、留存/联网权益/商业化优化、每日礼物/挑战/周赛/成就、新功能选型、运营配置、关卡编辑、平台语言同步与 QA；也适用于 H5 包体、AHA 点击至可操作、低内存优化、上线交付及批量出库。
+description: Use when 用户要采集宿主小游戏原包及物料，或对现成 AHA/H5 游戏做原版还原、自动化玩法优化、游戏时长与激励设计、持续迭代、留存/联网权益/商业化优化、每日礼物/挑战/周赛/成就、新功能选型、运营配置、关卡编辑、平台语言同步与 QA；也适用于 H5 包体、AHA 点击至可操作、低内存优化、上线交付及批量出库。
 metadata:
-  version: "1.10.0"
-  updated: "2026-12-03"
+  version: "2.0.0"
+  updated: "2026-12-14"
   created: "2026-10-20"
   author: bai-lian
   tags: [reverse-engineering, host-app-embedded, minigame, h5game, zipgame, storefront, api-contract, bulk-harvest, asset-catalog, adb, root, md5-verify, index-page, h5-restoration, lifecycle, live-ops, package-optimization, loading, low-memory, iteration-editor, delegation, ad-integration, combimons, bubble, retention, feature-planning, daily-challenge, feature-runtime, host-language, release-lifecycle]
-  triggers: [小游戏包体, 拉取包体, 即点即玩, 内嵌小游戏, 宿主小游戏, 游戏商店拉取, 批量拉游戏, 小游戏素材, icon hotgame banner, 游戏介绍页, 索引页, 宿主H5还原, 小游戏全流程, 自然截图, 持续迭代, aha games, net.bat.store, watertube, zip game, 重置立项, 竞品调研, 优化方向报告, 关卡参考竞品, 传音用户画像, H5包体优化, 加载优化, 低内存手机, 关卡编辑器, 跨会话解码, 技能沉淀, 广告接入, combimons sdk, bubble广告, 激励广告, 插屏广告, banner刷新, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 功能选型, 运营配置, 原生玩法复用, AHA平台语言, X-Language, 宿主语言同步, AHA点击至可操作, 正式发包, 线上部署]
+  triggers: [小游戏包体, 拉取包体, 即点即玩, 内嵌小游戏, 宿主小游戏, 游戏商店拉取, 批量拉游戏, 小游戏素材, icon hotgame banner, 游戏介绍页, 索引页, 宿主H5还原, 小游戏全流程, 自然截图, 持续迭代, aha games, net.bat.store, watertube, zip game, 重置立项, 竞品调研, 优化方向报告, 关卡参考竞品, 传音用户画像, H5包体优化, 加载优化, 低内存手机, 关卡编辑器, 跨会话解码, 技能沉淀, 广告接入, combimons sdk, bubble广告, 激励广告, 插屏广告, banner刷新, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 功能选型, 运营配置, 原生玩法复用, AHA平台语言, X-Language, 宿主语言同步, AHA点击至可操作, 正式发包, 线上部署, AHA 自动化玩法优化, 首局, 断网复网, 游戏时长, 有效时长, 激励视频, 结算续玩]
 ---
 
 # 宿主小游戏采集与全生命周期
@@ -16,9 +16,17 @@ metadata:
 
 **我管什么**：宿主小游戏从**采集、拆解、原版运行到后续迭代的路由与交付闭环**。批量采集仍是本模块的专门执行流程；引擎识别、各引擎解包、玩法和 H5 美术由对应模块负责，不把采集产物当成玩法分析。完整任务读 [端到端生命周期](references/hosted-game-lifecycle.md)；已有包的 H5 原码路线读 [原版还原与持续迭代](references/hosted-h5-restoration.md)。
 
-**新游戏或现成游戏做商业运营**：直走 [玩法与商业化位置](references/aha-feature-planning.md)，先实走首局、自然结算与下一局，设计更有趣的可继续目标，再挑一个最匹配的自愿激励位置。用同一 HTML 工作台确认玩法卡和位置卡；按已选功能联动 [运行契约](references/aha-feature-integration.md)、UI、关卡、广告和性能。手工实走即可验收本地体验，无需埋点、A/B 或收入报表；真实广告另按宿主契约验证。只换美术走原流程。
+**AHA 玩法、运营与换皮**　从 [AHA 统一研发流程](../h5-canvas-reskin/SKILL.md#aha-统一研发流程)恢复研发范围。功能阶段使用[同一次试玩与选型](references/aha-feature-planning.md#玩法与运营统一选型)，再按已选 ID 读[运行契约](references/aha-feature-integration.md)和专项。由换皮流程转入时沿用已有工作台与计划。
+
+**对标其他游戏的时长、次留、ARPU 或加载**：走 [跨品类数据对标与验收](references/aha-cross-genre-benchmark.md)，先定可比口径并实走自己游戏，按首个反馈、续玩、回访、可选激励和真实加载依赖选择优先项；源样本数值见 [标杆证据](references/aha-live-ops-benchmark-evidence.md)。
+
+**已指定活动或参考项目**　直接在当前计划补齐缺失事项，读 [活动立项与交付](references/aha-activity-reference-and-delivery.md)，先找参考项目实际版本、自然入口与操作结果，逐条映射到当前项目的规则、原生事件、界面和证据。排行榜、地区榜、个人排名或周赛直接加读 [排行榜设计与 QA](references/aha-leaderboard-design-and-qa.md)；按已选交互验证国旗、固定本人行、入榜同步、前三奖励、真实结算与滚动末行。
 
 **宿主语言与正式交付分流**：平台多语言/默认英文/已有手选冲突读 [宿主语言契约](references/aha-platform-language.md)，不重复全量美术；官方 SDK 模板获取、建档和正式发包分别按 [生命周期](references/hosted-game-lifecycle.md) 联动 `aha-game-release`，只在对应明确授权与真实工具可用时执行。
+
+**AHA 联网接口、活动资格与离线降级**：读 [统一联网状态与离线降级](references/aha-feature-integration.md#统一联网状态与离线降级)，用一个入口提供设备、业务与广告三类状态，按活动正式资格处理。先验离线可结算和重赛，再验复网后资格恢复及奖励防重。
+
+**运营层已翻译、Unity 画布仍显示英文或弹窗卡顿**：先按 [Unity WebGL 画布文字覆盖](references/aha-platform-language.md) 分辨引擎文字、H5 词表和设置/剧情的渲染归属，拿到一个可开关的原生弹窗实证后扩大范围；出现动画或文字覆盖层卡顿时联动 [H5 UI 性能](../ui-feature-pipeline/references/h5-ui-feature.md)，用已验基线复现、定位和对照复测。
 
 包体、加载或低内存优化读 [H5 包体与运行优化](references/h5-package-runtime-optimization.md)：先保护当前有效修改并区分成本，再按引用证据裁剪、按目标平台复测；无需重复采集或套用 Cocos 构建。
 
@@ -54,6 +62,9 @@ metadata:
 - 迭代中建立关卡可视化编辑器、按用户授权委派 DSH 解码、阶段性将可复用经验写回技能 → [iteration-editor-and-delegation.md](references/iteration-editor-and-delegation.md)
 - 提升次留、联网、时长、IAA、每日/周赛等功能选型、运营配置 HTML → [aha-feature-planning.md](references/aha-feature-planning.md) 与 [候选目录](references/aha-feature-catalog.json)
 - 选定活动、独立挑战、原生玩法/领奖、存档隔离、跨期、网络及功能 QA → [aha-feature-integration.md](references/aha-feature-integration.md)
+- 道具或现金到账反馈、去重、动效触发和 HUD 落点 → [业务到账](references/aha-feature-integration.md#到账反馈与业务结算) · [UI 动效](../ui-feature-pipeline/references/h5-ui-feature.md#获得道具与货币的到账反馈)
+- 参考项目映射、每日活动与经营目标、逐项交付 → [aha-activity-reference-and-delivery.md](references/aha-activity-reference-and-delivery.md)
+- 周赛/地区榜、本人行/前三装饰与奖励、结算刷新 → [aha-leaderboard-design-and-qa.md](references/aha-leaderboard-design-and-qa.md)
 - AHA 默认语言/平台切换、X-Language、手选优先级与安全动态同步 → [aha-platform-language.md](references/aha-platform-language.md)
 - 新增 H5 UI、入口、状态、原生动效和多语言 → [H5 新功能 UI](../ui-feature-pipeline/references/h5-ui-feature.md)；广告频控、预加载、收益与策略 → [AHA 商业化策略](../sdk-replacement/references/aha-commercialization-policy.md)
 - 重置立项要做平台/用户画像/竞品调研与分析报告（md + 带竞品图 HTML），或找可参考关卡的同玩法竞品 → [reboot-market-analysis.md](references/reboot-market-analysis.md)
@@ -61,8 +72,8 @@ metadata:
 - 包体减小却加载不快、动态资源能否删、图片/图集取舍、低 RAM 测量、触屏与异步就绪验证 → [h5-package-runtime-optimization.md](references/h5-package-runtime-optimization.md)
 - 用户提供匹配 CombiMons SDK 模板或要求参照其 iframe 广告接入 → [combimons-host-sdk-template.md](references/combimons-host-sdk-template.md)；样本 API/参数须重新核验，模拟不等于真实广告
 - 用户要求参考 Bubble 项目的 Banner、激励或插屏 → [bubble-ad-integration-audit.md](references/bubble-ad-integration-audit.md)；区分原生桥、模拟成功和真实宿主回调
-- 不知道接口有哪些端点 → [store-api-contract.md](references/store-api-contract.md) §1「静态挖端点」
-- 端点通了但报参数错 → 同文件 §2「错误码驱动的参数爆破」
+- 不知道接口有哪些端点 → [store-api-contract.md](references/store-api-contract.md) `1「静态挖端点」
+- 端点通了但报参数错 → 同文件 `2「错误码驱动的参数爆破」
 - 拿到直链但不确定包体/素材对不对 → [harvest-pipeline-and-gates.md](references/harvest-pipeline-and-gates.md)
 - 脚本跑不通（中文乱码 / 报 `无法绑定参数"Id"` / 图片打不开）→ [powershell-harvest-pitfalls.md](references/powershell-harvest-pitfalls.md)
 - 要判断"本地缓存版 vs 接口最新版" → 本文件「包体版本关系」
@@ -79,7 +90,7 @@ metadata:
 
 | 形态 | 判据 | 包体在哪 | 拉取路线 |
 |---|---|---|---|
-| **A. 下载解压型（zip 包体）** | `files/h5GameCache/`、`files/*Pool/`、MMKV 有 `local_zip_game_manager` / `statistics_zip_game`；缓存目录里每个游戏有 `gameInfo`（含 `pkgs[].uri`） | 宿主 data 目录 + CDN zip | **优先走接口**（见 §2）；接口不通再从 `gameInfo` 收集直链 |
+| **A. 下载解压型（zip 包体）** | `files/h5GameCache/`、`files/*Pool/`、MMKV 有 `local_zip_game_manager` / `statistics_zip_game`；缓存目录里每个游戏有 `gameInfo`（含 `pkgs[].uri`） | 宿主 data 目录 + CDN zip | **优先走接口**（见 `2）；接口不通再从 `gameInfo` 收集直链 |
 | **B. WebView 流式型** | 当前观察为点播运行，未发现独立下载包 | 已观察到 WebView 资源与入口；是否有其他下发路径未定 | 记录观察范围，继续按可用来源核查；尚未取得独立包时如实记 `NEEDS_CONTEXT` |
 | **C. 动态包 + dex 型** | 宿主下发 `*_dynamic.zip` → 内含 `*.apk` → `classes.dex`（Kotlin/Java，非 JS） | 宿主 `files/` + `cache/` | 走 `engine-identification` 的宿主内嵌章节 + jadx；**不是本模块的 zip 包体路线** |
 
@@ -153,9 +164,11 @@ metadata:
 |---|---|
 | [hosted-game-lifecycle.md](references/hosted-game-lifecycle.md) | 采集、拆解、原版自然运行、路线决策、持续迭代到验收的端到端分阶段路由 |
 | [hosted-h5-restoration.md](references/hosted-h5-restoration.md) | 现有 H5 包的原码开发、关卡/埋点/宿主接口、美术替换及证据交接；含 Construct 2 案例边界 |
-| [aha-feature-planning.md](references/aha-feature-planning.md) · [aha-feature-catalog.json](references/aha-feature-catalog.json) | 按品类设计第一局、下一局、多局目标及自然广告位置；用玩法卡/位置卡、一局实玩和逐入口验收落地。无数据系统也可执行 |
+| [aha-feature-planning.md](references/aha-feature-planning.md) · [aha-feature-catalog.json](references/aha-feature-catalog.json) | 统一诊断玩法与运营，优先复用，按同一份规则核对资格、选择、活动和激励实际使用 |
 | [aha-live-ops-benchmark-evidence.md](references/aha-live-ops-benchmark-evidence.md) | 需要对照标杆时读：样本证据与逆向代理指标边界、可迁移与明确不采用做法 |
+| [aha-cross-genre-benchmark.md](references/aha-cross-genre-benchmark.md) | 八个对标维度、各品类玩法替换、真实加载顺序拆解、按实际操作和现有报表验收 |
 | [aha-feature-integration.md](references/aha-feature-integration.md) | 功能契约、实际引擎 owner、挑战及奖励原生复用、独立存档、跨期与网络、组合功能 QA |
+| [aha-activity-reference-and-delivery.md](references/aha-activity-reference-and-delivery.md) · [aha-leaderboard-design-and-qa.md](references/aha-leaderboard-design-and-qa.md) | 将参考版本的实际交互、状态和依赖落实到活动卡；排行榜逐项验收入口、结算更新、列表滚动、本人行和领取 |
 | [aha-platform-language.md](references/aha-platform-language.md) | 真实宿主语言契约、支持语言映射、优先级与回退、运行中安全动态同步、SDK 初始化及分层实测 |
 | [h5-package-runtime-optimization.md](references/h5-package-runtime-optimization.md) | 可迁移的当前版本保护、资源可达性、发布裁剪、加载对照、低内存与生命周期证据；项目数值不作通用预算 |
 | [reboot-market-analysis.md](references/reboot-market-analysis.md) | 宿主小游戏重置立项：平台/用户画像/竞品调研分析流程、报告输出规范、踩坑纠错与关卡参考竞品筛选法 |

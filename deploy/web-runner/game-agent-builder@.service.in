@@ -1,0 +1,31 @@
+[Unit]
+Description=独立执行一次游戏构建或浏览器验证
+
+[Service]
+User=game-web-runner
+Group=game-web-runner
+ExecStart=/usr/bin/python3 -I -S -B /srv/runner.py
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+TemporaryFileSystem=/srv /run
+BindReadOnlyPaths=@BUILD@/runner.py:/srv/runner.py @BUILD@/runtime:/srv/runtime
+BindPaths=@ROOT@/live/games:/srv/games @ROOT@/live/backend/data/workflow/inputs:/srv/inputs
+UMask=0027
+RuntimeMaxSec=625
+TimeoutStopSec=5
+KillMode=control-group
+MemoryMax=2500M
+TasksMax=256
+CPUQuota=300%
+LimitFSIZE=1073741824

@@ -14,6 +14,12 @@ set -u  # 未定义变量直接报错；不开 -e，因为我们要自己处理�
 
 # ---- 路径常量 -------------------------------------------------------------
 
+# 隔离开发工具和服务权限，避免子进程继承服务器管理权限。
+if (( EUID == 0 )); then
+  echo '请使用项目专用普通用户启动服务。' >&2
+  exit 1
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
 DIRECT_RUNNER="$BACKEND_DIR/app/direct_network.py"
@@ -95,8 +101,8 @@ start_frontend() {
     return 1
   fi
   if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-    warn "未发现 node_modules，先执行 npm install（首次启动）"
-    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm install) || { error "npm install 失败"; return 1; }
+    warn "未发现 node_modules，先执行 npm ci --ignore-scripts（首次启动）"
+    (cd "$FRONTEND_DIR" && python3 "$DIRECT_RUNNER" npm ci --ignore-scripts) || { error "npm ci --ignore-scripts 失败"; return 1; }
   fi
 
   info "启动前端 vite，日志：$(c_dim "$FRONTEND_LOG")"

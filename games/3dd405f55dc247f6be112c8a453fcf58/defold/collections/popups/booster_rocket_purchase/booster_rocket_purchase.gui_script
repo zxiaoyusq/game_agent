@@ -1,0 +1,111 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local omsgs = require "modules.onet.omsgs"
+local cfg = require "modules.onet.config"
+local monarch = require "monarch.monarch"
+local ui_helper = require "modules.ui.ui_helper"
+local transactions = require "modules.transactions"
+local user_data = require "modules.save_data.user_data"
+local anl = require "modules.analytics.anl"
+local ads = require "modules.ads"
+local data = require "modules.data"
+local snd = require "modules.sounds.snd"
+local special_offer = require "modules.special_offer"
+local input         = require "modules.input.input"
+
+local wallet = user_data.wallet
+
+local function on_btn_back(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+  msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+  monarch.back()
+end
+
+local function back_with_attension(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+  msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_OUT)
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+  monarch.back(nil,
+    function()
+      self.is_close_popup = true
+    end
+  )
+end
+
+local function on_btn_many_keys(self)
+  transactions.buy_rockets(
+    function(success, count)
+      if success then
+        back_with_attension(self)
+        snd.play_snd(snd.data.SND.purchase_spend)
+      else
+        monarch.show(special_offer.get_shop(), nil, {is_game = true, place = anl.E.PLACE.ROCKET})
+      end
+    end
+  )
+end
+
+local function on_btn_free_key(self)
+  ads.show_rewarded(function()
+    transactions.add_free_rockets(
+      function(success)
+        if success then
+          back_with_attension(self)
+          anl.post(anl.E.SHOW_AD, {type = anl.E.AD.FREE_ROCKET})
+        end
+      end)
+  end, {place = ads.LOC_REW_ROCKET})
+end
+
+function final(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+function init(self)
+  ads.load_rewarded()
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+  msg.post(msgs.PATH_MONEY_BAR,  monarch.TRANSITION.SHOW_IN)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_back)
+  self.btn_back = self.ui_factory:new_button("btn_back", on_btn_back)
+  self.btn_many_keys = self.ui_factory:new_button("btn_many_keys", on_btn_many_keys)
+  self.btn_free_key = self.ui_factory:new_button("btn_free_key", on_btn_free_key)
+
+  self.ui_factory:new_text_field("txt_rockets_title")
+  self.ui_factory:new_text_field("txt_btn_back")
+  self.ui_factory:new_text_field("txt_video_desc")
+  self.ui_factory:new_text_field("txt_price", data.BALANCE.CONST.buy_rocket_price)
+  self.ui_factory:new_text_field("txt_many_rockets", "+".. data.BALANCE.CONST.buy_rocket_count)
+  self.ui_factory:new_text_field("txt_free_rockets", "+".. data.BALANCE.CONST.ads_rocket_count)
+  self.txt_video = self.ui_factory:new_text_field("txt_video")
+
+  self.icon_video = gui.get_node("icon_video")
+
+  self.ui_factory:translate()
+
+  ui_helper.centrate_text_with_icon(self.txt_video.node, self.icon_video)
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self)
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_SPACE then
+        if action.released then
+            on_btn_back(self)
+        end
+    end
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+  if message_id == monarch.TRANSITION.DONE and self.is_close_popup then
+    msg.post(msgs.PATH_GAME_UI_LEFT_BAR, omsgs.ROCKET, {rockets = wallet.rockets, is_animate = true})
+  end
+end

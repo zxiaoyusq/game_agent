@@ -1,0 +1,5073 @@
+[
+  {
+    "path": "/ads_wrapper/ads_networks/helper.luac",
+    "file": "ads_wrapper/ads_networks/helper.lua",
+    "filename": "@ads_wrapper/ads_networks/helper.lua",
+    "size": 1626,
+    "lines": 60,
+    "archive_offset": 3154476,
+    "archive_sha1": "b00000dbed1dff516cf2bb597b9abcdb8ff1676a",
+    "module_sha256": "27cf9f7cb5d434919c92b3f89331ebdc09a65edfb6a6dc4871717d84004056d9",
+    "sha256": "996b869c6bf411a94abd5e38f41cdc525f9c537c818aa081d8bc494f89bf9423",
+    "modules": [
+      "ads_wrapper.events"
+    ],
+    "resources": [
+      "/ads_wrapper/events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/ads_networks/poki.luac",
+    "file": "ads_wrapper/ads_networks/poki.lua",
+    "filename": "@ads_wrapper/ads_networks/poki.lua",
+    "size": 5317,
+    "lines": 203,
+    "archive_offset": 3152984,
+    "archive_sha1": "f42f35595026ec7271644a5a2f27475005f479dd",
+    "module_sha256": "ffda5a7b738c2ca629cc4b8d0e90e39291c24f8f0571f8e172ec062b1d30b899",
+    "sha256": "fb9e342b16c1d142386ce8e4b2b5efc819e846ddfe3853e13c0ce67e9bf7d13e",
+    "modules": [
+      "ads_wrapper.ads_wrapper",
+      "ads_wrapper.ads_networks.helper",
+      "ads_wrapper.events"
+    ],
+    "resources": [
+      "/ads_wrapper/ads_wrapper.luac",
+      "/ads_wrapper/ads_networks/helper.luac",
+      "/ads_wrapper/events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/ads_networks/test.luac",
+    "file": "ads_wrapper/ads_networks/test.lua",
+    "filename": "@ads_wrapper/ads_networks/test.lua",
+    "size": 8033,
+    "lines": 284,
+    "archive_offset": 3151836,
+    "archive_sha1": "61a1e7601a97456674698703c5fadb4a847d433d",
+    "module_sha256": "187cc5466f5ad3e12fe275f9a749bc61dbe24bc87178da780b7749ced6cc14f9",
+    "sha256": "0e6afcfbea331e1ef1cede8ec4dad6edfbe497de3f7829c050c4fd79d1d2de7e",
+    "modules": [
+      "ads_wrapper.ads_networks.helper"
+    ],
+    "resources": [
+      "/ads_wrapper/ads_networks/helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/ads_wrapper.luac",
+    "file": "ads_wrapper/ads_wrapper.lua",
+    "filename": "@ads_wrapper/ads_wrapper.lua",
+    "size": 13308,
+    "lines": 419,
+    "archive_offset": 3148612,
+    "archive_sha1": "3a4a1a7055da0e1f6ea9ba5e1173f49704fa46f3",
+    "module_sha256": "358224943488a74f42f19595609b1b85b2a43e738a91b952f72587227880f803",
+    "sha256": "cbadcdaeefab5241ca6d4512eb8606e7b3f24e71bbbc8e0395ef5b56b5a48eaf",
+    "modules": [
+      "ads_wrapper.mediator",
+      "ads_wrapper.queue",
+      "ads_wrapper.wrapper",
+      "ads_wrapper.ads_networks.helper"
+    ],
+    "resources": [
+      "/ads_wrapper/mediator.luac",
+      "/ads_wrapper/queue.luac",
+      "/ads_wrapper/wrapper.luac",
+      "/ads_wrapper/ads_networks/helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/events.luac",
+    "file": "ads_wrapper/events.lua",
+    "filename": "@ads_wrapper/events.lua",
+    "size": 391,
+    "lines": 17,
+    "archive_offset": 3148368,
+    "archive_sha1": "e189e695aeadec09db4b03700d71077fba5e2a86",
+    "module_sha256": "340ad6eb277d581054e140a22f711db5e03c24956fc61680a22e8d6f40796c33",
+    "sha256": "f2e1ed87727176d328f038649b9a42ebd654803b68e9baefc581d7b53abe13ce",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/mediator.luac",
+    "file": "ads_wrapper/mediator.lua",
+    "filename": "@ads_wrapper/mediator.lua",
+    "size": 8256,
+    "lines": 276,
+    "archive_offset": 3145872,
+    "archive_sha1": "9bc5dc5e482cffd51dc6445c24cc003a5ee89885",
+    "module_sha256": "a20de38a25d756305b73528f2fc545a29173d0faa949c8268c3a31cf994f190f",
+    "sha256": "67e662f286b97f8c8a05e57c87b9fc1add7045e18ee2135c93d6762d006a424c",
+    "modules": [
+      "ads_wrapper.queue",
+      "ads_wrapper.events",
+      "ads_wrapper.ads_networks.helper"
+    ],
+    "resources": [
+      "/ads_wrapper/queue.luac",
+      "/ads_wrapper/events.luac",
+      "/ads_wrapper/ads_networks/helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/platform.luac",
+    "file": "ads_wrapper/platform.lua",
+    "filename": "@ads_wrapper/platform.lua",
+    "size": 781,
+    "lines": 37,
+    "archive_offset": 3145396,
+    "archive_sha1": "d59fdf31d6fec965ecccd74f02e147db7d787f57",
+    "module_sha256": "fedf8cd4e09d3f79022e36e97fa73d4c53faa0c5b56d35d5358d726efbe20a3a",
+    "sha256": "d8a36e37dbc338552dc8c38170d090954445c23e378eec559a77d93ef5d6eb99",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/queue.luac",
+    "file": "ads_wrapper/queue.lua",
+    "filename": "@ads_wrapper/queue.lua",
+    "size": 3375,
+    "lines": 133,
+    "archive_offset": 3144012,
+    "archive_sha1": "b0215dc6ca1a40d664055d0fa56142e052cf6cf8",
+    "module_sha256": "3c28f6ac282ad2c871c803232aaaf3da88548a8efa30676a9bd5e1f360dd8eba",
+    "sha256": "d9daf51d585217164954fa612e43714584dbcf0451c3c9741bd525724c38c7e1",
+    "modules": [
+      "ads_wrapper.events"
+    ],
+    "resources": [
+      "/ads_wrapper/events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ads_wrapper/wrapper.luac",
+    "file": "ads_wrapper/wrapper.lua",
+    "filename": "@ads_wrapper/wrapper.lua",
+    "size": 6279,
+    "lines": 203,
+    "archive_offset": 3142384,
+    "archive_sha1": "8801381895710015214cad4f2d82e57a0315ee4f",
+    "module_sha256": "5c611d7ac0dd71baf030eac6fa5efff938b80b32b91f78b160a461e2d627f09a",
+    "sha256": "c374333263bf3f0b4af1d338290b423659b17b5a3503b4a8a0979da80f15f843",
+    "modules": [
+      "ads_wrapper.events",
+      "ads_wrapper.ads_networks.helper"
+    ],
+    "resources": [
+      "/ads_wrapper/events.luac",
+      "/ads_wrapper/ads_networks/helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/app_entry_point.scriptc",
+    "file": "collections/_loader/app_entry_point.script",
+    "filename": "@collections/_loader/app_entry_point.script",
+    "size": 5236,
+    "lines": 180,
+    "archive_offset": 3121184,
+    "archive_sha1": "9c90e3c00fb748d7ccae8b7739b5356979f684ec",
+    "module_sha256": "b85b0673dddc7d4c90dced3e1ed1888f904fe55ba75e4f5657f2ca3b7bbf866a",
+    "sha256": "8b1f6e1055c1066bb5bcc9c679f66073f00c2e9135a0bf9eaa3074e4b202b04a",
+    "modules": [
+      "modules.msgs",
+      "modules.save_data.file_loader",
+      "modules.localize.lang",
+      "modules.data",
+      "modules.save_data.user_data",
+      "modules.sounds.snd",
+      "modules.onet.config",
+      "modules.push_notif",
+      "modules.save_data.get_data",
+      "modules.save_data.save",
+      "modules.ads",
+      "modules.services.service",
+      "modules.services.set_service",
+      "modules.info",
+      "modules.global_events.global_events",
+      "modules.debug.debug_log",
+      "modules.analytics.anl",
+      "modules.ui.ui_factory",
+      "modules.iap.iaps",
+      "modules.save_data.stats_hub"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/save_data/file_loader.luac",
+      "/modules/localize/lang.luac",
+      "/modules/data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/onet/config.luac",
+      "/modules/push_notif.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/ads.luac",
+      "/modules/services/service.luac",
+      "/modules/services/set_service.luac",
+      "/modules/info.luac",
+      "/modules/global_events/global_events.luac",
+      "/modules/debug/debug_log.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/iap/iaps.luac",
+      "/modules/save_data/stats_hub.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/debug_menu/debug_menu.gui_scriptc",
+    "file": "collections/_loader/debug_menu/debug_menu.gui_script",
+    "filename": "@collections/_loader/debug_menu/debug_menu.gui_script",
+    "size": 15176,
+    "lines": 452,
+    "archive_offset": 3116568,
+    "archive_sha1": "7f7801c13b834f57cd47cd8f5312bbd1fa86f74b",
+    "module_sha256": "a091c4660ac7c25ecde7a3a4b18bddb0dc0bd7b564b0ceb8b173026034b046a3",
+    "sha256": "65e86a97127a59aa67056ce3e1038a77e661e9c8676a18a2a7f9266904ff33e2",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.ui.ui_factory",
+      "monarch.monarch",
+      "modules.save_data.save",
+      "ads_wrapper.ads_wrapper",
+      "modules.save_data.user_data",
+      "sharelog.sharelog",
+      "modules.data",
+      "modules.transactions",
+      "modules.ads"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_factory.luac",
+      "/monarch/monarch.luac",
+      "/modules/save_data/save.luac",
+      "/ads_wrapper/ads_wrapper.luac",
+      "/modules/save_data/user_data.luac",
+      "/sharelog/sharelog.luac",
+      "/modules/data.luac",
+      "/modules/transactions.luac",
+      "/modules/ads.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/debug_menu/debug_menu.scriptc",
+    "file": "collections/_loader/debug_menu/debug_menu.script",
+    "filename": "@collections/_loader/debug_menu/debug_menu.script",
+    "size": 680,
+    "lines": 28,
+    "archive_offset": 3113832,
+    "archive_sha1": "288d513d7f2592b1068c71b93062c49101538df7",
+    "module_sha256": "d00dc66f28bbcc1491a3a2e55d939d18e3358b1b41df5950a17a6b31a8ad80ab",
+    "sha256": "598356a49483f8e6e49a37d4f9bc353459b5e570e05328205915726ec19c678e",
+    "modules": [
+      "modules.msgs",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {
+      "url_entries": [
+        {
+          "key": "proxy",
+          "id": "8723058313219329270",
+          "index": 0
+        }
+      ],
+      "string_values": [
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/grass/grass.gui_scriptc",
+    "file": "collections/_loader/grass/grass.gui_script",
+    "filename": "@collections/_loader/grass/grass.gui_script",
+    "size": 3305,
+    "lines": 105,
+    "archive_offset": 3112284,
+    "archive_sha1": "4f92a822098b7c0a7b3bc99d1e44b0b23ac222e2",
+    "module_sha256": "7e78b40c6455d42dce4550d27026dca08733e226c74fe68bafcc35c6a2ef7ab0",
+    "sha256": "8b051925acd05f90549ca621921537dbb8849d4c9bf2486b1f22b6396356aef3",
+    "modules": [
+      "modules.onet.config",
+      "modules.input.input",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.sounds.snd",
+      "modules.analytics.anl"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/input/input.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/analytics/anl.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/popup_bkg/popup_bkg.gui_scriptc",
+    "file": "collections/_loader/popup_bkg/popup_bkg.gui_script",
+    "filename": "@collections/_loader/popup_bkg/popup_bkg.gui_script",
+    "size": 763,
+    "lines": 30,
+    "archive_offset": 3109860,
+    "archive_sha1": "c9d7b65bd9e93d1a5fee3507c6f028c095202e75",
+    "module_sha256": "29a716e8c42e0a0b030f06044cf47017c3a89140afa857d099f5fac74afec391",
+    "sha256": "0425a2affa34955c1de04b065c33a6f72beb0fffd31280b74cc72189b9d6ecb9",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/popup_bkg/popup_bkg.scriptc",
+    "file": "collections/_loader/popup_bkg/popup_bkg.script",
+    "filename": "@collections/_loader/popup_bkg/popup_bkg.script",
+    "size": 1307,
+    "lines": 59,
+    "archive_offset": 3108900,
+    "archive_sha1": "294bc2839496be3510e915cf878b510e2363f048",
+    "module_sha256": "a99585394a86a0aabd91e7a4bec7c8a441cbe35eb8ffe6cb420e930c02293041",
+    "sha256": "9160cdc6860cbb57ccb2c28df0aa9e4023039e99d8a884747f0c1e4ee56b2dc1",
+    "modules": [
+      "modules.msgs",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {
+      "url_entries": [
+        {
+          "key": "proxy",
+          "id": "8723058313219329270",
+          "index": 0
+        }
+      ],
+      "string_values": [
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/spiner/spiner.gui_scriptc",
+    "file": "collections/_loader/spiner/spiner.gui_script",
+    "filename": "@collections/_loader/spiner/spiner.gui_script",
+    "size": 959,
+    "lines": 33,
+    "archive_offset": 3108028,
+    "archive_sha1": "3b9c416751a6457fba2b8c3425372d65a60c591d",
+    "module_sha256": "f47876cb3d2e8f1c3748f021b7804b6abea70e8f2dd489b08a3a94aefa95cb9c",
+    "sha256": "f2f87275cf44a34328c6cd3c4449bd9fbc0c700f5eb89dec317f6c0a491a0ab7",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/spiner/spiner.scriptc",
+    "file": "collections/_loader/spiner/spiner.script",
+    "filename": "@collections/_loader/spiner/spiner.script",
+    "size": 1017,
+    "lines": 43,
+    "archive_offset": 3107124,
+    "archive_sha1": "62d2e3270647e8774bc375cb9e24fef829bdefdf",
+    "module_sha256": "935b032cb38c14c43620dce910c201d0114b98f6eac032c7adda3b8ad1140628",
+    "sha256": "c6cc6eb7a2107ceb3dcd33224819c85c30b2dd6489281e468e719d894c1d89f9",
+    "modules": [
+      "modules.msgs",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {
+      "url_entries": [
+        {
+          "key": "proxy",
+          "id": "8723058313219329270",
+          "index": 0
+        }
+      ],
+      "string_values": [
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/tutor_finger/tutor_finger.gui_scriptc",
+    "file": "collections/_loader/tutor_finger/tutor_finger.gui_script",
+    "filename": "@collections/_loader/tutor_finger/tutor_finger.gui_script",
+    "size": 919,
+    "lines": 33,
+    "archive_offset": 3106356,
+    "archive_sha1": "c679678704c71f0b2454b018031a5a58ce0c1265",
+    "module_sha256": "6f8556cb636073c68da62389aa66aede57131f064cafe20a91e8daf37016e7b5",
+    "sha256": "7cbf7049f31e93959bf2d2cebcc6c71cacfa438cd66374201800cfe7719bb23f",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.render.helper"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/render/helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/tutor_finger/tutor_finger.scriptc",
+    "file": "collections/_loader/tutor_finger/tutor_finger.script",
+    "filename": "@collections/_loader/tutor_finger/tutor_finger.script",
+    "size": 1371,
+    "lines": 48,
+    "archive_offset": 3105424,
+    "archive_sha1": "427492a0ec34f785e9fecde5a79083570c90d074",
+    "module_sha256": "b3f0c14a9a6468f3043d8172eb46927f6f048826dc9623772f1a28b00ff4a919",
+    "sha256": "41569db9fe79b8ce169ccbca3612ffcec1f27621d7b1b400f2cab56a4879ba59",
+    "modules": [
+      "modules.msgs"
+    ],
+    "resources": [
+      "/modules/msgs.luac"
+    ],
+    "properties": {
+      "url_entries": [
+        {
+          "key": "proxy",
+          "id": "8723058313219329270",
+          "index": 0
+        }
+      ],
+      "string_values": [
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/_loader/web_loader/web_loader.scriptc",
+    "file": "collections/_loader/web_loader/web_loader.script",
+    "filename": "@collections/_loader/web_loader/web_loader.script",
+    "size": 436,
+    "lines": 18,
+    "archive_offset": 3103432,
+    "archive_sha1": "7c5c722d0667ef47d18107db525c095007ca9e6a",
+    "module_sha256": "8ec9ac1780404a1650a616220e3e4c4ddc95566a253a28b826e9410823b3974b",
+    "sha256": "bdca6bcb18eff0aa831f8b5ac263a5e8ed285f98f7f9340ab05c1f3f91d4d893",
+    "modules": [
+      "modules.msgs",
+      "modules.time",
+      "modules.sounds.sound_loader"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/time.luac",
+      "/modules/sounds/sound_loader.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/gems_pack_template/gems_pack.luac",
+    "file": "collections/gems_pack_template/gems_pack.lua",
+    "filename": "@collections/gems_pack_template/gems_pack.lua",
+    "size": 966,
+    "lines": 35,
+    "archive_offset": 3102748,
+    "archive_sha1": "c68de1bbe84ddb6b482b1ee6416ef48ef06394ff",
+    "module_sha256": "31d9bacdd29b9096eeffec206b8f9c8aefa46c66848666edc7c528197dc19264",
+    "sha256": "31281f43d61c5e54a9ce43fa5dddbaf94351af856ba8137d951331f9e1c91185",
+    "modules": [
+      "monarch.monarch",
+      "modules.msgs"
+    ],
+    "resources": [
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/GDPR/GDPR.gui_scriptc",
+    "file": "collections/popups/GDPR/GDPR.gui_script",
+    "filename": "@collections/popups/GDPR/GDPR.gui_script",
+    "size": 1579,
+    "lines": 51,
+    "archive_offset": 3101796,
+    "archive_sha1": "28772edac95e24c1c4347f4d3337495989751c3a",
+    "module_sha256": "68ab0f8964ff2de257230d1856cfb19350e6fcc1f14155d6541b45dd3ae58fe8",
+    "sha256": "342a8d217f9916c2e20bb0623dade5486824e365483da5f15d7b3471543a5a84",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.onet.config",
+      "monarch.monarch",
+      "modules.msgs"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/booster_hint_purchase/booster_hint_purchase.gui_scriptc",
+    "file": "collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script",
+    "filename": "@collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script",
+    "size": 3770,
+    "lines": 111,
+    "archive_offset": 3098500,
+    "archive_sha1": "ac8d45a9e484215b98497722992864b9d9b3712b",
+    "module_sha256": "946fbb901e6dcf5c95149b044a04be64ef40a75a10e4062ed5c12d974cdda5b5",
+    "sha256": "eeb4b66265c16629f86cfa7240a0679865992db7b721cab96b5e521cbf4b3907",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.omsgs",
+      "modules.onet.config",
+      "monarch.monarch",
+      "modules.ui.ui_helper",
+      "modules.transactions",
+      "modules.save_data.user_data",
+      "modules.analytics.anl",
+      "modules.ads",
+      "modules.data",
+      "modules.sounds.snd",
+      "modules.special_offer",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/omsgs.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/transactions.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/ads.luac",
+      "/modules/data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/special_offer.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_scriptc",
+    "file": "collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script",
+    "filename": "@collections/popups/booster_rocket_purchase/booster_rocket_purchase.gui_script",
+    "size": 3798,
+    "lines": 111,
+    "archive_offset": 3094864,
+    "archive_sha1": "627fbbe89b29a809395a6bcb0c8d2b125b6a5f94",
+    "module_sha256": "e35174b62ec4e3d1cfad06a2bd567b84e3c42f5569567a52c692160bf01297e4",
+    "sha256": "e3e48bf766508404ff2c14dd21e0eb1c99cb01f8a51392a9d6947264bac82b49",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.omsgs",
+      "modules.onet.config",
+      "monarch.monarch",
+      "modules.ui.ui_helper",
+      "modules.transactions",
+      "modules.save_data.user_data",
+      "modules.analytics.anl",
+      "modules.ads",
+      "modules.data",
+      "modules.sounds.snd",
+      "modules.special_offer",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/omsgs.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/transactions.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/ads.luac",
+      "/modules/data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/special_offer.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/confirm/confirm.gui_scriptc",
+    "file": "collections/popups/confirm/confirm.gui_script",
+    "filename": "@collections/popups/confirm/confirm.gui_script",
+    "size": 1269,
+    "lines": 42,
+    "archive_offset": 3092324,
+    "archive_sha1": "6d784b802a0f50411d58de09e2e1941e07f35ea8",
+    "module_sha256": "7442065247ada0a773260e5a93243f22e289d81a7aefd627f69809d91177f7d1",
+    "sha256": "5524e9dbbd760c3288bc35991fdcd0341e9c267e44b1746a30753cc7a6caa83b",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/end_level/end_level.gui_scriptc",
+    "file": "collections/popups/end_level/end_level.gui_script",
+    "filename": "@collections/popups/end_level/end_level.gui_script",
+    "size": 8203,
+    "lines": 208,
+    "archive_offset": 3088176,
+    "archive_sha1": "39d8988c8a6cf2e19b715eb28c8e996eaf92d71a",
+    "module_sha256": "1630dc18f670cead3853bf8449903955d727c157eed8fdf3c8d03a6542b90757",
+    "sha256": "7117180f1fd1b579a2f491d166e28c2b5bf945e20d0e23a3a5d9f1c5974654a1",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.config",
+      "monarch.monarch",
+      "modules.transactions",
+      "ludobits.m.flow",
+      "modules.ui.ui_animate",
+      "modules.data",
+      "modules.render.helper",
+      "collections.popups.end_level.popup_stars",
+      "modules.sounds.snd",
+      "modules.analytics.anl",
+      "modules.services.service",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/modules/transactions.luac",
+      "/ludobits/m/flow.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/data.luac",
+      "/modules/render/helper.luac",
+      "/collections/popups/end_level/popup_stars.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/services/service.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/end_level/popup_stars.luac",
+    "file": "collections/popups/end_level/popup_stars.lua",
+    "filename": "@collections/popups/end_level/popup_stars.lua",
+    "size": 2305,
+    "lines": 83,
+    "archive_offset": 3084632,
+    "archive_sha1": "3e8fd86e98cb2206e55ae2b793c011639d5a1005",
+    "module_sha256": "14440e03da082a4b36c89820b6f7d4ad46b854884539fad8a3d803c67959f31a",
+    "sha256": "fe892768eb48a0faa97bead0bdaf5dcdf3b73e9abce2885685b2ca762cbd4b5c",
+    "modules": [
+      "modules.onet.config",
+      "modules.ui.ui_animate",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/gems_offer_1/gems_offer_1.gui_scriptc",
+    "file": "collections/popups/gems_offer_1/gems_offer_1.gui_script",
+    "filename": "@collections/popups/gems_offer_1/gems_offer_1.gui_script",
+    "size": 4505,
+    "lines": 128,
+    "archive_offset": 3082324,
+    "archive_sha1": "d2b42333a222d888d5146b48f0d468234272d06d",
+    "module_sha256": "419269b1b37d5b3856e88c42f016aef578540f1a1aff3bdd08628a75f52244fd",
+    "sha256": "699cdcc1ac269ebf1357c53bcc8bda6bfa0273930053e9605d824a7f6bc93880",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.iap.iaps",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.iap.iaps_data",
+      "modules.sounds.snd",
+      "modules.ui.ui_helper",
+      "modules.utils.umonarch"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/iap/iaps.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/iap/iaps_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/utils/umonarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/gems_offer_2/gems_offer_2.gui_scriptc",
+    "file": "collections/popups/gems_offer_2/gems_offer_2.gui_script",
+    "filename": "@collections/popups/gems_offer_2/gems_offer_2.gui_script",
+    "size": 3329,
+    "lines": 91,
+    "archive_offset": 3078248,
+    "archive_sha1": "f9b276feb23149264a73f463537de5ce683c0874",
+    "module_sha256": "05eb2707dc580dc02ce0e24814c3ae902af0ec484821e3ea9f041676d9f6e26d",
+    "sha256": "23b039bd2edd5f799779001a874734aee32ac57911c6a49e86f6edc50fe7e148",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.iap.iaps",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.iap.iaps_data",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/iap/iaps.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/iap/iaps_data.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/gems_offer_3/gems_offer_3.gui_scriptc",
+    "file": "collections/popups/gems_offer_3/gems_offer_3.gui_script",
+    "filename": "@collections/popups/gems_offer_3/gems_offer_3.gui_script",
+    "size": 4778,
+    "lines": 141,
+    "archive_offset": 3073684,
+    "archive_sha1": "b685f09ed26cbc7e421ca9e16cebfb93df31c8d8",
+    "module_sha256": "695ace0813541141e7b1e156026897dcf0e809e04a7ae70335721ef5e70cdfc6",
+    "sha256": "f01a088cde668188e9c0e8acbdfd38bb471269cef3c4fafb1b19a386ce2f032d",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.iap.iaps",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.iap.iaps_data",
+      "modules.save_data.user_data",
+      "modules.special_offer",
+      "ludobits.m.app",
+      "modules.ui.ui_helper",
+      "modules.utils.umonarch"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/iap/iaps.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/iap/iaps_data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/special_offer.luac",
+      "/ludobits/m/app.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/utils/umonarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/gems_shop/gems_shop.gui_scriptc",
+    "file": "collections/popups/gems_shop/gems_shop.gui_script",
+    "filename": "@collections/popups/gems_shop/gems_shop.gui_script",
+    "size": 8096,
+    "lines": 233,
+    "archive_offset": 3068368,
+    "archive_sha1": "8470468d6ac4e00a36b734a2e8bf9808dc4d9d2e",
+    "module_sha256": "70bcae0008193190fcdf89cf76f32ca6a8f1188c64abd7156e26403fbda806d5",
+    "sha256": "34568e9cb687ecbfded0c5df002cf1254916e135737c0a9f7ec0ce529aecdcda",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.iap.iaps",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.iap.iaps_data",
+      "modules.sounds.snd",
+      "modules.ui.ui_helper",
+      "modules.ads",
+      "modules.transactions",
+      "modules.save_data.user_data",
+      "ludobits.m.app",
+      "modules.services.service"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/iap/iaps.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/iap/iaps_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/ads.luac",
+      "/modules/transactions.luac",
+      "/modules/save_data/user_data.luac",
+      "/ludobits/m/app.luac",
+      "/modules/services/service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/info/info.gui_scriptc",
+    "file": "collections/popups/info/info.gui_script",
+    "filename": "@collections/popups/info/info.gui_script",
+    "size": 1720,
+    "lines": 58,
+    "archive_offset": 3064936,
+    "archive_sha1": "ecfc18954f23c81400c47a674df67569bd619f41",
+    "module_sha256": "75656470092262dd93b81386d72aaeea59270795e0e5f3fa033eb34a96908f52",
+    "sha256": "8a033fa1e767d6237d5cd73a4a23716aa7f5a2d0a070b7d58a28123aca3b2e28",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/loose_level/loose_level.gui_scriptc",
+    "file": "collections/popups/loose_level/loose_level.gui_script",
+    "filename": "@collections/popups/loose_level/loose_level.gui_script",
+    "size": 1900,
+    "lines": 59,
+    "archive_offset": 3062816,
+    "archive_sha1": "5940196a81c4b6b6541e32e8e383cff60bc8e233",
+    "module_sha256": "5f35508840a4e6440197521768b4c28dc8b6db0204192203b8aa22a198dab75e",
+    "sha256": "4e3ebd98874d9de631858ebd1ad7e4b2f516eb407f64cb8d86d1cd5668c1d049",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/no_more_moves/no_more_moves.gui_scriptc",
+    "file": "collections/popups/no_more_moves/no_more_moves.gui_script",
+    "filename": "@collections/popups/no_more_moves/no_more_moves.gui_script",
+    "size": 6290,
+    "lines": 166,
+    "archive_offset": 3058972,
+    "archive_sha1": "5af6c86319654038a13824b7799a5544933c9b84",
+    "module_sha256": "04b9744a98535676887d1e617c1f7f4abf8c41276bd2ebb7bd40a701741e040a",
+    "sha256": "5918fea805bf967c695765c4f964fffa3d421219b80f161d71388f610bd12afa",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.ui.ui_helper",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.omsgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.transactions",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.sounds.snd",
+      "modules.input.input",
+      "modules.ui.ui_animate",
+      "modules.special_offer",
+      "modules.save_data.get_data",
+      "modules.trust_shuffle",
+      "modules.ads",
+      "modules.services.service"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/omsgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/transactions.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/input/input.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/special_offer.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/trust_shuffle.luac",
+      "/modules/ads.luac",
+      "/modules/services/service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/no_more_time/no_more_times.gui_scriptc",
+    "file": "collections/popups/no_more_time/no_more_times.gui_script",
+    "filename": "@collections/popups/no_more_time/no_more_times.gui_script",
+    "size": 4957,
+    "lines": 134,
+    "archive_offset": 3054992,
+    "archive_sha1": "1d741361c0d9bb36bee6a377d1a4227bf243f1ea",
+    "module_sha256": "0753e5374e32dcd0af2fcfda767301bf1f01815590c6c1b36c485bf34eb61025",
+    "sha256": "eddb8b8769574ad4eb784feeb7cfe0cf4e3b9d7813ad55bd402a1b86f8ca5beb",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.ui.ui_helper",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.omsgs",
+      "monarch.monarch",
+      "modules.data",
+      "modules.onet.config",
+      "modules.transactions",
+      "modules.save_data.user_data",
+      "modules.analytics.anl",
+      "modules.sounds.snd",
+      "modules.special_offer",
+      "modules.trust_shuffle",
+      "modules.services.service",
+      "modules.ads"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/omsgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/data.luac",
+      "/modules/onet/config.luac",
+      "/modules/transactions.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/special_offer.luac",
+      "/modules/trust_shuffle.luac",
+      "/modules/services/service.luac",
+      "/modules/ads.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/pause/pause.gui_scriptc",
+    "file": "collections/popups/pause/pause.gui_script",
+    "filename": "@collections/popups/pause/pause.gui_script",
+    "size": 3206,
+    "lines": 98,
+    "archive_offset": 3051812,
+    "archive_sha1": "8de6af67f244c484cf20b273e049a44cd47fbc96",
+    "module_sha256": "0b9bf9a7e93c9718b4379da850270a4b02233b4f9656a421580868f1868ea233",
+    "sha256": "135a4ffb435a5f82a07cf8fe4923049ce413cb8921998e9961a9e7561cd9bd38",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.save_data.save",
+      "modules.sounds.snd",
+      "modules.save_data.user_data",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/save.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/privacy_eula/privacy_eula.gui_scriptc",
+    "file": "collections/popups/privacy_eula/privacy_eula.gui_script",
+    "filename": "@collections/popups/privacy_eula/privacy_eula.gui_script",
+    "size": 1387,
+    "lines": 47,
+    "archive_offset": 3049448,
+    "archive_sha1": "29feadbea0955e3b73a17acee2f9ec3ccd0a9138",
+    "module_sha256": "f95a8c316bdf9562bea213f9ab5c879477aa7ed9b656600ca889071548ae9356",
+    "sha256": "d641c1cf0cd7bc7a3a2ea6820496b35f81e7598f8124f4539f8c238d327519c0",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.onet.config",
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/quit/quit.gui_scriptc",
+    "file": "collections/popups/quit/quit.gui_script",
+    "filename": "@collections/popups/quit/quit.gui_script",
+    "size": 1177,
+    "lines": 38,
+    "archive_offset": 3047336,
+    "archive_sha1": "47bc0fa2b4727bf3c2848eebad4a51e5495ec1fb",
+    "module_sha256": "7ef5bf8c7ba86c739f3dd6ae3c83cf84f7ed2fc95887cf36a9eef1e9fc043bc3",
+    "sha256": "e8657ac0ecb99f2a509a8cf6b06f2b3671df4e6479b992e6fb9a4412a6cfb5d1",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/rate_us/rate_us.gui_scriptc",
+    "file": "collections/popups/rate_us/rate_us.gui_script",
+    "filename": "@collections/popups/rate_us/rate_us.gui_script",
+    "size": 1529,
+    "lines": 48,
+    "archive_offset": 3045200,
+    "archive_sha1": "b40a22cfc350ebb99b91ef8c686dbed384f3d0f8",
+    "module_sha256": "f6d872f445e9bedd57d37fa666a4809f3e07c4624a1036c93d1f806d7b631712",
+    "sha256": "2fd2b9b36d866edb6070911e1e514df81691bd9f806e612c11d1e4cdaf3ace04",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.rate_us",
+      "modules.msgs"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/rate_us.luac",
+      "/modules/msgs.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/reward/reward.gui_scriptc",
+    "file": "collections/popups/reward/reward.gui_script",
+    "filename": "@collections/popups/reward/reward.gui_script",
+    "size": 2720,
+    "lines": 82,
+    "archive_offset": 3042436,
+    "archive_sha1": "fbcef15bf7a0f1f69cd22487b361e727b7da4adb",
+    "module_sha256": "948fdb79939d0acd18bd9be27c131bb96ac28771be3a027a15fed9a39cda6836",
+    "sha256": "c92fe5bc120b35d5ba5ea19378d83a27dc123f657ae4d18ccaaef945d234fe58",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.data",
+      "modules.save_data.user_data"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/data.luac",
+      "/modules/save_data/user_data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/rewarded_video/rewarded_video.gui_scriptc",
+    "file": "collections/popups/rewarded_video/rewarded_video.gui_script",
+    "filename": "@collections/popups/rewarded_video/rewarded_video.gui_script",
+    "size": 7573,
+    "lines": 221,
+    "archive_offset": 3037656,
+    "archive_sha1": "9eb23666539a05b2db6749dda225bc93c7943440",
+    "module_sha256": "9b2a2343ef916fc98e0dae2c27fe3daf6cac2c51a87ac2177465a2955f1d1bb2",
+    "sha256": "37c9f9906c95734a83ccc831d72cc99cf743357e32d0e5ebcedf5e3336b78173",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.ui.ui_helper",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.data",
+      "modules.onet.config",
+      "modules.analytics.anl",
+      "modules.sounds.snd",
+      "modules.ads",
+      "modules.render.helper",
+      "modules.transactions",
+      "modules.ui.ui_animate",
+      "modules.services.service",
+      "modules.save_data.user_data",
+      "ludobits.m.app",
+      "modules.utils.umonarch"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/data.luac",
+      "/modules/onet/config.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/ads.luac",
+      "/modules/render/helper.luac",
+      "/modules/transactions.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/services/service.luac",
+      "/modules/save_data/user_data.luac",
+      "/ludobits/m/app.luac",
+      "/modules/utils/umonarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/settings/settings.gui_scriptc",
+    "file": "collections/popups/settings/settings.gui_script",
+    "filename": "@collections/popups/settings/settings.gui_script",
+    "size": 5913,
+    "lines": 174,
+    "archive_offset": 3033316,
+    "archive_sha1": "99416892d7989b7ac873676ac8a82cbb95eacebe",
+    "module_sha256": "1a1ff774abaaab1b8ea1925ba7620830e8a22a24e654adf8efab9feeded8dc2e",
+    "sha256": "516dcaeb57a74a2661039dacb0cf08c80b3358acdb6d5d6e5e9d44887f980326",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.utils.utable",
+      "modules.localize.lang",
+      "modules.save_data.user_data",
+      "modules.save_data.save",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd",
+      "modules.rate_us",
+      "modules.services.service",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/utils/utable.luac",
+      "/modules/localize/lang.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/rate_us.luac",
+      "/modules/services/service.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/start/start.gui_scriptc",
+    "file": "collections/popups/start/start.gui_script",
+    "filename": "@collections/popups/start/start.gui_script",
+    "size": 5163,
+    "lines": 157,
+    "archive_offset": 3029040,
+    "archive_sha1": "47b3453d767251525c61c30567698ab2e2cd6b0e",
+    "module_sha256": "cf8f9a851df205cc37a02801e4136cb104768e1f40a7471549f7122d7e603c94",
+    "sha256": "cb8871647d59e553aa6aef3b279271e230450c47d81aa7c50f7237926035392e",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.input.input",
+      "modules.ui.ui_animate",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.sounds.snd",
+      "modules.ads",
+      "ads_wrapper.events",
+      "modules.services.service"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/input/input.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/ads.luac",
+      "/ads_wrapper/events.luac",
+      "/modules/services/service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/tutorial/tutorial.gui_scriptc",
+    "file": "collections/popups/tutorial/tutorial.gui_script",
+    "filename": "@collections/popups/tutorial/tutorial.gui_script",
+    "size": 1661,
+    "lines": 52,
+    "archive_offset": 3026588,
+    "archive_sha1": "6ab2721acb65bc2d38704434c8d27aba997be533",
+    "module_sha256": "6485c9af555b07cbaf7ef22783fd8971aa1b95769914483e47e70668dea3cbee",
+    "sha256": "6eb81cccd679cdfdd0878e58217273f374a090cbfd440b15f8a53a6757ef8668",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.transactions",
+      "modules.analytics.anl",
+      "modules.save_data.get_data"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/transactions.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/save_data/get_data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/tutorial_tips/tutorial_tips.gui_scriptc",
+    "file": "collections/popups/tutorial_tips/tutorial_tips.gui_script",
+    "filename": "@collections/popups/tutorial_tips/tutorial_tips.gui_script",
+    "size": 1650,
+    "lines": 51,
+    "archive_offset": 3024084,
+    "archive_sha1": "ccc219a88f3fe06aac79ba5bf4fb556826fe56cb",
+    "module_sha256": "ea464f9477017bfa005c8f602c2829fab9a8abe401d5209dcb3a9b88132e5263",
+    "sha256": "29444924c99f624ef9164eedb405aa756fa64b214f0da33f8debc0d89bb6f969",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.onet.config",
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/well_done/well_done.gui_scriptc",
+    "file": "collections/popups/well_done/well_done.gui_script",
+    "filename": "@collections/popups/well_done/well_done.gui_script",
+    "size": 1406,
+    "lines": 39,
+    "archive_offset": 3019792,
+    "archive_sha1": "9fddea2fb6f9c6b1771cb9a4077dc160fa505230",
+    "module_sha256": "c3021a9d2fb30e9a3856e1a09689a43f9a3d8e6e2343f0da7c59834896906645",
+    "sha256": "5da9a18497d0e300bc8257e6b02bda881c89db8b3b4df4fec814244e5f2052f6",
+    "modules": [
+      "monarch.monarch",
+      "modules.game_transitions",
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.data",
+      "modules.sounds.snd",
+      "modules.ui.ui_animate",
+      "modules.ui.ui_factory"
+    ],
+    "resources": [
+      "/monarch/monarch.luac",
+      "/modules/game_transitions.luac",
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/ui/ui_factory.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/win/win.gui_scriptc",
+    "file": "collections/popups/win/win.gui_script",
+    "filename": "@collections/popups/win/win.gui_script",
+    "size": 1765,
+    "lines": 56,
+    "archive_offset": 3018072,
+    "archive_sha1": "deaa93cbbef0d3b6f6b5048ce834f34c6e759d0a",
+    "module_sha256": "1649417b5535a629756367a8fe7ea9fde20de0e028a1673afb82f9bac7c0bd5f",
+    "sha256": "58ee928abe03677e564dbc20966ca513f7702750f4ffaceef6ec3ec98f4ae6e1",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.config",
+      "ludobits.m.flow",
+      "monarch.monarch",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/ludobits/m/flow.luac",
+      "/monarch/monarch.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/win_chest/chest.luac",
+    "file": "collections/popups/win_chest/chest.lua",
+    "filename": "@collections/popups/win_chest/chest.lua",
+    "size": 19949,
+    "lines": 509,
+    "archive_offset": 3011736,
+    "archive_sha1": "362fc747a10a761e29427fb6a1ae95981c07b488",
+    "module_sha256": "a8151bef036aa78da4635d6b9f4c383bf83efea1bee1f8f0ae55eff183b2b397",
+    "sha256": "7d1418e2817e262462335a5d7e478fc621536bfe08cbd97c093878f6ac301865",
+    "modules": [
+      "modules.save_data.user_data",
+      "monarch.monarch",
+      "modules.msgs",
+      "modules.transactions",
+      "modules.utils.utable",
+      "modules.data",
+      "modules.save_data.save",
+      "modules.ui.ui_animate",
+      "ludobits.m.flow",
+      "modules.onet.config",
+      "collections.popups.win_chest.chest_prizes",
+      "modules.save_data.get_data",
+      "modules.game_transitions",
+      "modules.sounds.snd",
+      "modules.analytics.anl",
+      "collections.scenes.main_menu.cards"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac",
+      "/modules/transactions.luac",
+      "/modules/utils/utable.luac",
+      "/modules/data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/ui/ui_animate.luac",
+      "/ludobits/m/flow.luac",
+      "/modules/onet/config.luac",
+      "/collections/popups/win_chest/chest_prizes.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/game_transitions.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/analytics/anl.luac",
+      "/collections/scenes/main_menu/cards.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/win_chest/chest_prizes.luac",
+    "file": "collections/popups/win_chest/chest_prizes.lua",
+    "filename": "@collections/popups/win_chest/chest_prizes.lua",
+    "size": 9192,
+    "lines": 262,
+    "archive_offset": 3008604,
+    "archive_sha1": "83f0cb90f1151fb5ab8cda691010c6a73ecec38c",
+    "module_sha256": "ffa4bebe14e13041be2f5f90c5332f11183e228b05f9c002a96f07f7ea7c883f",
+    "sha256": "e4458897457e69b2e8f5f5f9b5d84b73f11c16f34ea1e4c0df0c6933eb217627",
+    "modules": [
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd",
+      "modules.msgs",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/msgs.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/popups/win_chest/win_chest.gui_scriptc",
+    "file": "collections/popups/win_chest/win_chest.gui_script",
+    "filename": "@collections/popups/win_chest/win_chest.gui_script",
+    "size": 14708,
+    "lines": 367,
+    "archive_offset": 3003664,
+    "archive_sha1": "59cfe3755de64462b74cec2cc21e7ec7ce867998",
+    "module_sha256": "17449181a5ad66158c6ecb36ed1a39190790ef99a3d31f7a29cb168a3cbcb9ba",
+    "sha256": "4f258aa91169edfbaf7b77c60f3f7ce781e4de48f5d58aafeaa828f72ac1190f",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.ui.ui_helper",
+      "modules.game_transitions",
+      "modules.msgs",
+      "modules.onet.config",
+      "monarch.monarch",
+      "modules.save_data.user_data",
+      "modules.data",
+      "ludobits.m.flow",
+      "collections.popups.win_chest.chest",
+      "modules.render.helper",
+      "modules.transactions",
+      "modules.ui.ui_animate",
+      "modules.analytics.anl",
+      "modules.save_data.get_data",
+      "modules.sounds.snd",
+      "modules.special_offer",
+      "ludobits.m.app",
+      "modules.double_offer",
+      "modules.ads",
+      "modules.services.service",
+      "modules.input.input"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_helper.luac",
+      "/modules/game_transitions.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/data.luac",
+      "/ludobits/m/flow.luac",
+      "/collections/popups/win_chest/chest.luac",
+      "/modules/render/helper.luac",
+      "/modules/transactions.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/special_offer.luac",
+      "/ludobits/m/app.luac",
+      "/modules/double_offer.luac",
+      "/modules/ads.luac",
+      "/modules/services/service.luac",
+      "/modules/input/input.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/camera/camera.scriptc",
+    "file": "collections/scenes/game/camera/camera.script",
+    "filename": "@collections/scenes/game/camera/camera.script",
+    "size": 1636,
+    "lines": 58,
+    "archive_offset": 2996724,
+    "archive_sha1": "27301114464f34eb5a38c9fea200c169ff64ad73",
+    "module_sha256": "f4980915b01d5c845d346018556418a286bd31818cae00b3fb187397192c888d",
+    "sha256": "494c599946b5d17f7e8da8196dde7233ab42865e2c0e7ad41a1f950a69469637",
+    "modules": [
+      "modules.msgs",
+      "modules.perlin"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/perlin.luac"
+    ],
+    "properties": {
+      "url_entries": [
+        {
+          "key": "camera",
+          "id": "2217649547842847189",
+          "index": 0
+        }
+      ],
+      "string_values": [
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/entry_point.scriptc",
+    "file": "collections/scenes/game/entry_point.script",
+    "filename": "@collections/scenes/game/entry_point.script",
+    "size": 13320,
+    "lines": 342,
+    "archive_offset": 2992140,
+    "archive_sha1": "f2976836a8a4cda4012f7b478e9b0af79292836c",
+    "module_sha256": "00e14beae3e0e33280f1b039a5a6cdf9a1818e4184fe9262c8cb5cd525642027",
+    "sha256": "fab347b97deef75fbf45ebd492ac7495d1b1404ea969625231d20e362c96195f",
+    "modules": [
+      "modules.onet.logic.level_creator",
+      "modules.save_data.user_data",
+      "modules.onet.logic.logic",
+      "modules.onet.view.view",
+      "modules.onet.view.v_hint",
+      "modules.onet.view.v_bomb",
+      "modules.onet.view.v_rocket",
+      "modules.onet.omsgs",
+      "monarch.monarch",
+      "modules.msgs",
+      "modules.input.input",
+      "modules.onet.modes",
+      "ludobits.m.broadcast",
+      "ludobits.m.app",
+      "modules.render.helper",
+      "modules.save_data.save",
+      "modules.save_data.stats_hub",
+      "modules.game_transitions",
+      "modules.ads",
+      "modules.data",
+      "modules.global_events.global_events",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/modules/onet/logic/level_creator.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/onet/logic/logic.luac",
+      "/modules/onet/view/view.luac",
+      "/modules/onet/view/v_hint.luac",
+      "/modules/onet/view/v_bomb.luac",
+      "/modules/onet/view/v_rocket.luac",
+      "/modules/onet/omsgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac",
+      "/modules/input/input.luac",
+      "/modules/onet/modes.luac",
+      "/ludobits/m/broadcast.luac",
+      "/ludobits/m/app.luac",
+      "/modules/render/helper.luac",
+      "/modules/save_data/save.luac",
+      "/modules/save_data/stats_hub.luac",
+      "/modules/game_transitions.luac",
+      "/modules/ads.luac",
+      "/modules/data.luac",
+      "/modules/global_events/global_events.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_scriptc",
+    "file": "collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script",
+    "filename": "@collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script",
+    "size": 2251,
+    "lines": 75,
+    "archive_offset": 2990016,
+    "archive_sha1": "32d5ebf117969c74016bc0843e502a02add82c41",
+    "module_sha256": "d4cab6d026aeb15d9bc46bb2eeb4d39626159a3c89c90cc0e8a11a112593463a",
+    "sha256": "ccb8f76481d7b3f2250d60531dfdf9d052695fd1eeb470e0d8a578a69bd3a9ec",
+    "modules": [
+      "modules.msgs",
+      "modules.ui.ui_factory",
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/ui/left_bar.gui_scriptc",
+    "file": "collections/scenes/game/ui/left_bar.gui_script",
+    "filename": "@collections/scenes/game/ui/left_bar.gui_script",
+    "size": 10024,
+    "lines": 326,
+    "archive_offset": 2984872,
+    "archive_sha1": "8e551a244c49af85a4df0aed279c397f89cb07dc",
+    "module_sha256": "57e094defe789f73ad24b34829b451b4a12d433a3043b641c1ad98d5b42fc311",
+    "sha256": "f3ad483193efba413f6fd6895328ce85d85cdcd29ee6365c635013e3ff406e90",
+    "modules": [
+      "modules.onet.omsgs",
+      "modules.onet.view.view",
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.ui.ui_factory",
+      "modules.ui.ui_animate",
+      "monarch.monarch",
+      "modules.save_data.get_data",
+      "modules.save_data.user_data",
+      "ludobits.m.broadcast",
+      "modules.data",
+      "modules.transactions",
+      "modules.analytics.anl",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/onet/omsgs.luac",
+      "/modules/onet/view/view.luac",
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_animate.luac",
+      "/monarch/monarch.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/user_data.luac",
+      "/ludobits/m/broadcast.luac",
+      "/modules/data.luac",
+      "/modules/transactions.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/ui/tip.luac",
+    "file": "collections/scenes/game/ui/tip.lua",
+    "filename": "@collections/scenes/game/ui/tip.lua",
+    "size": 703,
+    "lines": 29,
+    "archive_offset": 2983172,
+    "archive_sha1": "1d81e3cbea4d54a1b4fb6838fb6b463c01637858",
+    "module_sha256": "b04d8e38409e395b60ce9f3c3039c976f321a2ac19b989f3a2a590caf191b3a0",
+    "sha256": "c00a48a85c113ed5e7865f9cb7a4db067787ffdc6d710e847d9ed20998629fe3",
+    "modules": [
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/game/ui/top_bar.gui_scriptc",
+    "file": "collections/scenes/game/ui/top_bar.gui_script",
+    "filename": "@collections/scenes/game/ui/top_bar.gui_script",
+    "size": 7909,
+    "lines": 220,
+    "archive_offset": 2980264,
+    "archive_sha1": "ba83473c11627bf4475d9a4b5e1fa6230c2118f8",
+    "module_sha256": "f3f8c6c4b05e6fea4d48104e40e893df08559d5b85d7e3c1ee52cda65ae90f32",
+    "sha256": "356869f1afeaec958e3dae5c4a302a96926b31d67c7fc2e1faf610e611776a20",
+    "modules": [
+      "modules.game_transitions",
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.save_data.user_data",
+      "modules.onet.modes",
+      "modules.onet.view.view",
+      "monarch.monarch",
+      "modules.data",
+      "modules.ui.ui_factory",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd",
+      "collections.scenes.game.ui.tip"
+    ],
+    "resources": [
+      "/modules/game_transitions.luac",
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/onet/modes.luac",
+      "/modules/onet/view/view.luac",
+      "/monarch/monarch.luac",
+      "/modules/data.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac",
+      "/collections/scenes/game/ui/tip.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/main_menu/cards.luac",
+    "file": "collections/scenes/main_menu/cards.lua",
+    "filename": "@collections/scenes/main_menu/cards.lua",
+    "size": 9790,
+    "lines": 285,
+    "archive_offset": 2974704,
+    "archive_sha1": "f9a57dcc9eb91bffd52cd1492abebbe02451a213",
+    "module_sha256": "39c5d7b157953c7585dfae8ad97983c4e35be574addd856dced02468ed0fce6a",
+    "sha256": "2287659436c70265505c596255563f6898d4b11d9a1148e694e0cfa14cc97da5",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.save_data.get_data",
+      "modules.data",
+      "modules.transactions",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd",
+      "modules.render.helper",
+      "ludobits.m.flow",
+      "monarch.monarch",
+      "collections.popups.win_chest.chest_prizes",
+      "modules.rate_us",
+      "modules.push_notif"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/data.luac",
+      "/modules/transactions.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/render/helper.luac",
+      "/ludobits/m/flow.luac",
+      "/monarch/monarch.luac",
+      "/collections/popups/win_chest/chest_prizes.luac",
+      "/modules/rate_us.luac",
+      "/modules/push_notif.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/main_menu/main_menu.gui_scriptc",
+    "file": "collections/scenes/main_menu/main_menu.gui_script",
+    "filename": "@collections/scenes/main_menu/main_menu.gui_script",
+    "size": 14668,
+    "lines": 376,
+    "archive_offset": 2969464,
+    "archive_sha1": "b157a2d91ad1c485e3972b2b0f1a601391324504",
+    "module_sha256": "c44f6aff3348aa566ed81a45e29b2be081ef0f4ee347bc036e76e55542978e04",
+    "sha256": "4b83115dac36e0d91443822d3f1bd5cffde2005b0a98904570ff2662efd9bfd4",
+    "modules": [
+      "modules.msgs",
+      "modules.ui.ui_factory",
+      "modules.save_data.user_data",
+      "modules.onet.config",
+      "monarch.monarch",
+      "collections.scenes.main_menu.cards",
+      "modules.render.helper",
+      "modules.game_transitions",
+      "modules.analytics.anl",
+      "modules.data",
+      "ludobits.m.flow",
+      "modules.ui.components.scrolling_box",
+      "modules.special_offer",
+      "modules.save_data.get_data",
+      "ludobits.m.app",
+      "modules.transactions",
+      "modules.ui.ui_animate",
+      "collections.popups.win_chest.chest",
+      "modules.time",
+      "modules.input.input",
+      "modules.push_notif"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/onet/config.luac",
+      "/monarch/monarch.luac",
+      "/collections/scenes/main_menu/cards.luac",
+      "/modules/render/helper.luac",
+      "/modules/game_transitions.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/data.luac",
+      "/ludobits/m/flow.luac",
+      "/modules/ui/components/scrolling_box.luac",
+      "/modules/special_offer.luac",
+      "/modules/save_data/get_data.luac",
+      "/ludobits/m/app.luac",
+      "/modules/transactions.luac",
+      "/modules/ui/ui_animate.luac",
+      "/collections/popups/win_chest/chest.luac",
+      "/modules/time.luac",
+      "/modules/input/input.luac",
+      "/modules/push_notif.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/map/map.gui_scriptc",
+    "file": "collections/scenes/map/map.gui_script",
+    "filename": "@collections/scenes/map/map.gui_script",
+    "size": 13286,
+    "lines": 365,
+    "archive_offset": 2960160,
+    "archive_sha1": "35cb8cd04335ed8e1b56a4ac43438e468c524404",
+    "module_sha256": "27d64f0db947eda5ce867cc5fbe702ec319858b1053af04caef7ea8ff4678602",
+    "sha256": "4363a3af83dcb7a4e9b029130c59a5acb07ad73a1173a5026e9c1edce8c3cbba",
+    "modules": [
+      "modules.msgs",
+      "modules.ui.ui_factory",
+      "modules.ui.components.scrolling_box",
+      "modules.render.helper",
+      "collections.scenes.map.trees",
+      "monarch.monarch",
+      "modules.ui.ui_animate",
+      "modules.save_data.user_data",
+      "modules.save_data.save",
+      "modules.save_data.get_data",
+      "modules.input.input",
+      "modules.onet.config",
+      "modules.data",
+      "collections.gems_pack_template.gems_pack",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/ui/ui_factory.luac",
+      "/modules/ui/components/scrolling_box.luac",
+      "/modules/render/helper.luac",
+      "/collections/scenes/map/trees.luac",
+      "/monarch/monarch.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/input/input.luac",
+      "/modules/onet/config.luac",
+      "/modules/data.luac",
+      "/collections/gems_pack_template/gems_pack.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/map/trees.luac",
+    "file": "collections/scenes/map/trees.lua",
+    "filename": "@collections/scenes/map/trees.lua",
+    "size": 5417,
+    "lines": 149,
+    "archive_offset": 2952300,
+    "archive_sha1": "85ad20dfb475b4c4cc9c551d357c89a1cdbe62c9",
+    "module_sha256": "03cc6b2cef9c9b788ea9eb3611ddb2d3c2440354a471fe145d618bad450d96c6",
+    "sha256": "93ab411bb1bd087a99bc550a07448f7505390e184c62ed68451fc0d25dfe5930",
+    "modules": [
+      "modules.data",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.save_data.get_data",
+      "modules.onet.config",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/data.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/collections/scenes/money_top_bar/money_top_bar.gui_scriptc",
+    "file": "collections/scenes/money_top_bar/money_top_bar.gui_script",
+    "filename": "@collections/scenes/money_top_bar/money_top_bar.gui_script",
+    "size": 8467,
+    "lines": 218,
+    "archive_offset": 2949076,
+    "archive_sha1": "8adf906a6f9ef5dfeab35740cd1b6b47cd396bb4",
+    "module_sha256": "1bdba9c9231cf24c8a4527fe3762bc11eeb704a78378b977c427028b8daf7d42",
+    "sha256": "e8477c8885fbfc6011d58c02a1079302162456a243f5db97375613f3a53d0d72",
+    "modules": [
+      "modules.ui.ui_factory",
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "monarch.monarch",
+      "modules.transactions",
+      "modules.data",
+      "modules.ui.ui_animate",
+      "modules.game_transitions",
+      "ludobits.m.app",
+      "modules.analytics.anl",
+      "modules.special_offer",
+      "collections.scenes.game.ui.tip",
+      "modules.time"
+    ],
+    "resources": [
+      "/modules/ui/ui_factory.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/transactions.luac",
+      "/modules/data.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/game_transitions.luac",
+      "/ludobits/m/app.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/special_offer.luac",
+      "/collections/scenes/game/ui/tip.luac",
+      "/modules/time.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/balance/export_chests.luac",
+    "file": "custom/balance/export_chests.lua",
+    "filename": "@custom/balance/export_chests.lua",
+    "size": 2765,
+    "lines": 1,
+    "archive_offset": 2946172,
+    "archive_sha1": "304d00a0a6240202a14de82af417b720ebc083b7",
+    "module_sha256": "90668c45b9f87ab7d6d0dbc3812fbec6beae716c6f7ce8d92e6a798bc3c7932f",
+    "sha256": "d797910c67ff0bb8a1c6723ffcc57d6df950aa7de8ae90edb877b26a89ef6b66",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/balance/export_constants.luac",
+    "file": "custom/balance/export_constants.lua",
+    "filename": "@custom/balance/export_constants.lua",
+    "size": 2870,
+    "lines": 78,
+    "archive_offset": 2943640,
+    "archive_sha1": "fd76572933761d9afa4ae7eaa0f360f27acfacdb",
+    "module_sha256": "05d55e48132636078b050ec13a4b59c637146fcefa4dfdb4182fd228c54a2d73",
+    "sha256": "ffd5faadcb75a67e28c3334ee41d8e3d8fa25d7654754e75650be59cfbcf7322",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/balance/export_levels.luac",
+    "file": "custom/balance/export_levels.lua",
+    "filename": "@custom/balance/export_levels.lua",
+    "size": 3899,
+    "lines": 1,
+    "archive_offset": 2941972,
+    "archive_sha1": "cf037b7776a1365202cd8fe55e6953218fec2992",
+    "module_sha256": "61b232216b97fdc87f27649f04018f71ab6afacaa7b2493a0b374f49f1971d50",
+    "sha256": "a6ce12420a995e22fa6e336d13143920f50fb92618271955210e5267d318bebf",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/balance/export_monsters_cost.luac",
+    "file": "custom/balance/export_monsters_cost.lua",
+    "filename": "@custom/balance/export_monsters_cost.lua",
+    "size": 437,
+    "lines": 1,
+    "archive_offset": 2941588,
+    "archive_sha1": "e897b848de8584b19f0e6c022c1a8b0853ca091d",
+    "module_sha256": "14c469700ecc79e5df07b5eda2312931c658468b6b6e86464d494c04d11ad6a2",
+    "sha256": "f0c5b6478ab2dda67f5a66acaf66cf16f5994218dd46a84ee85e28dd059f99a1",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/balance/export_monsters_power.luac",
+    "file": "custom/balance/export_monsters_power.lua",
+    "filename": "@custom/balance/export_monsters_power.lua",
+    "size": 691,
+    "lines": 1,
+    "archive_offset": 2941400,
+    "archive_sha1": "300f2772b4af9e1d70c7b87055c8cdb3d6e5e057",
+    "module_sha256": "aae5e5be4d248d8a172b6bf3357c5c779eb2f6c54785fa901c016dd19957eafe",
+    "sha256": "f0e2541fd3ea3030eb7dd488c737e033410b102e2fa247b4ca9494f06343e06d",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/custom/export_config.luac",
+    "file": "custom/export_config.lua",
+    "filename": "@custom/export_config.lua",
+    "size": 375,
+    "lines": 1,
+    "archive_offset": 2940812,
+    "archive_sha1": "2eef19ace0f7e0979c76cddce6015b5e7832cf2a",
+    "module_sha256": "7c3d83a0bd1dfddeef1f6f7a339bdf262175cc5b8b6e1eee8611c3e3d93015e3",
+    "sha256": "6f84c3727559e1ff5d28a1f83f6b6711ce530f7d165801044dd1e0b071a8e64b",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/liveupdate_reszip/reszip.luac",
+    "file": "liveupdate_reszip/reszip.lua",
+    "filename": "@liveupdate_reszip/reszip.lua",
+    "size": 5362,
+    "lines": 146,
+    "archive_offset": 2907272,
+    "archive_sha1": "6cb38e59b62b79cc3597e85fc32d4787cd939e2b",
+    "module_sha256": "572eab86526747cca83e0ffbf3a67c9e2f437c4c996399c167e4c76461fcea9f",
+    "sha256": "d2c1635f0d1c53524b28ec2e42e7e6b2b8c6feba63be818cc4cfe74539bcbb69",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ludobits/m/app.luac",
+    "file": "ludobits/m/app.lua",
+    "filename": "@ludobits/m/app.lua",
+    "size": 1487,
+    "lines": 91,
+    "archive_offset": 2906720,
+    "archive_sha1": "a70ccb6bdd02800d2fbde963dc00499d17b7573d",
+    "module_sha256": "07fbc1943b4f7feef68bf4b743f4f1098665d064ff00e4448934e244aa8e5b55",
+    "sha256": "837ffa9d427c08949659e8249166877209c9fe3ea06e031870200e374227c73c",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ludobits/m/broadcast.luac",
+    "file": "ludobits/m/broadcast.lua",
+    "filename": "@ludobits/m/broadcast.lua",
+    "size": 2298,
+    "lines": 79,
+    "archive_offset": 2905636,
+    "archive_sha1": "5c0bf75292bcc4c8fe288a0775b7f80cd1d15246",
+    "module_sha256": "32d1beb5c4da1e63dbee90062bc6317a58373ca413b4ca91274ed231bd6340ed",
+    "sha256": "096f7262d4edd0812b6629dccbae67aa64ec7e03a9e639632aff9db87d5035db",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ludobits/m/flow.luac",
+    "file": "ludobits/m/flow.lua",
+    "filename": "@ludobits/m/flow.lua",
+    "size": 14934,
+    "lines": 546,
+    "archive_offset": 2901084,
+    "archive_sha1": "b9caaf2074e11a1eec87ed40e0f9a2eed349a8e9",
+    "module_sha256": "0b6994a0c6c309b78bad8c472019c67c0d10660b8536917548ae017149843b25",
+    "sha256": "496ae189e5072ec07a6fcc1f81c27952c471495594102e864363e008e6e0075f",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/ludobits/m/listener.luac",
+    "file": "ludobits/m/listener.lua",
+    "filename": "@ludobits/m/listener.lua",
+    "size": 2957,
+    "lines": 90,
+    "archive_offset": 2899772,
+    "archive_sha1": "44b6b29a1c76a9134389d90ae188e51df1a5d360",
+    "module_sha256": "e55ff7d2c987af6514a4923732f21c8eccb61099f818ce6b88c9793760527e3c",
+    "sha256": "ef0befe34438704b500c455f3d41cea07102d042b2a7845817732050e03e83ff",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/adblock.luac",
+    "file": "modules/adblock.lua",
+    "filename": "@modules/adblock.lua",
+    "size": 847,
+    "lines": 41,
+    "archive_offset": 2899288,
+    "archive_sha1": "2e22e426bd9529df39aca45af154dd558009e198",
+    "module_sha256": "a0f54861711fe190c1afc6c50224430cffd23e9c5ddf0c529845edac656438b8",
+    "sha256": "5b831f97720fa2c2b183d2f8c6cd0c815472571e3a964a0a0501ae07c95d59c9",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ads.luac",
+    "file": "modules/ads.lua",
+    "filename": "@modules/ads.lua",
+    "size": 7350,
+    "lines": 251,
+    "archive_offset": 2896864,
+    "archive_sha1": "9c69749416aabd88ac2da0686349c68a61b2ef58",
+    "module_sha256": "2ce3f06b572b3d6c9916615e5f8c9e38dc846e8c47e880c6fe00e42876a13633",
+    "sha256": "29873809e971d8a2436d0d94f7f1ef6b05fd729044b9b721c0dabd0f7f1afe28",
+    "modules": [
+      "ads_wrapper.ads_wrapper",
+      "modules.msgs",
+      "modules.save_data.get_data",
+      "modules.data",
+      "modules.save_data.user_data",
+      "modules.save_data.save",
+      "modules.sounds.snd",
+      "ads_wrapper.events",
+      "modules.services.service",
+      "modules.info",
+      "modules.adblock"
+    ],
+    "resources": [
+      "/ads_wrapper/ads_wrapper.luac",
+      "/modules/msgs.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/sounds/snd.luac",
+      "/ads_wrapper/events.luac",
+      "/modules/services/service.luac",
+      "/modules/info.luac",
+      "/modules/adblock.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/analytics/anl.luac",
+    "file": "modules/analytics/anl.lua",
+    "filename": "@modules/analytics/anl.lua",
+    "size": 796,
+    "lines": 41,
+    "archive_offset": 2896364,
+    "archive_sha1": "c1d99b8c8cce151c00c07d4c2d22fa0e7be25171",
+    "module_sha256": "7346e0bc49e677278c82e47ca4f789e8ad822802944947b596a0b21c9b0c4faa",
+    "sha256": "077d1561d1060e15931228391ea427f1c556c5b6ca891551b43d90df135a5a8f",
+    "modules": [
+      "modules.analytics.events"
+    ],
+    "resources": [
+      "/modules/analytics/events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/analytics/events.luac",
+    "file": "modules/analytics/events.lua",
+    "filename": "@modules/analytics/events.lua",
+    "size": 1820,
+    "lines": 75,
+    "archive_offset": 2895344,
+    "archive_sha1": "272f28bc1d5dc359a61290703c4983edaa2a8dc8",
+    "module_sha256": "2da96c1b5c72039ce07026eb493826038d124ab1c1097e7b3c85789d5bb89906",
+    "sha256": "0ade591d10ad66380b57525000048eb778a5e271b0afbbefada055e55b5b0f6f",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/analytics/google_updater.scriptc",
+    "file": "modules/analytics/google_updater.script",
+    "filename": "@modules/analytics/google_updater.script",
+    "size": 837,
+    "lines": 28,
+    "archive_offset": 2894756,
+    "archive_sha1": "e9a5ff53300c61595b318af544aa753c5a474c6f",
+    "module_sha256": "ce89a868e61a9b44c54c6a2d4547cdbe5d4cfcd728e39e41d3a15638022715b0",
+    "sha256": "3daa70cb37b3b5d45260726138e23dc8a1cf0a49d05c73c9ce66e34ef7f21cb8",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/analytics/systems/anl_debug.luac",
+    "file": "modules/analytics/systems/anl_debug.lua",
+    "filename": "@modules/analytics/systems/anl_debug.lua",
+    "size": 300,
+    "lines": 16,
+    "archive_offset": 2894464,
+    "archive_sha1": "afafe7dd450d783ef3330763f89f06d717be0183",
+    "module_sha256": "a7bdc4c3b8638dc023e7fc6643062bf6d6cea2f4d0c1bccc6e3665954ddb2a9b",
+    "sha256": "804be1e2b76d01342781356f5864f5b5925fb1aea795666c407185929b1a72a6",
+    "modules": [
+      "modules.utils.utable"
+    ],
+    "resources": [
+      "/modules/utils/utable.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/analytics/systems/anl_google.luac",
+    "file": "modules/analytics/systems/anl_google.lua",
+    "filename": "@modules/analytics/systems/anl_google.lua",
+    "size": 3500,
+    "lines": 116,
+    "archive_offset": 2893016,
+    "archive_sha1": "4106d8352b7a8e7b35692680abd7350bea136d87",
+    "module_sha256": "7ad289bc7993315ab5fbe62fecbb038666fbd7df7b2a9872e51723792433f549",
+    "sha256": "ae167534e5da4cb4e7dbcde7d5a1ea60804414d90fe8be2f7205756884e7c1d6",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "modules.analytics.events",
+      "modules.save_data.stats_hub"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/modules/analytics/events.luac",
+      "/modules/save_data/stats_hub.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/animate.luac",
+    "file": "modules/animate.lua",
+    "filename": "@modules/animate.lua",
+    "size": 4274,
+    "lines": 155,
+    "archive_offset": 2891720,
+    "archive_sha1": "68db24cd26ae3d38a0bdf5d0af836f2122ada23d",
+    "module_sha256": "23e76d5573b9b5781f7e0d4a649879bf6219d56bbdf15eb1bbbf97e1598da95d",
+    "sha256": "956dec01882f5bdc485edb3d8663681a02a4f27246f83bb5f26eae038a96c180",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/data.luac",
+    "file": "modules/data.lua",
+    "filename": "@modules/data.lua",
+    "size": 382,
+    "lines": 12,
+    "archive_offset": 2891400,
+    "archive_sha1": "8455e0f708bb76c40fe81374a8f6f83b78806b29",
+    "module_sha256": "28c7f2e82f936a034f1e98209e90f7f04d7df5d3d61402469f828918b826a12e",
+    "sha256": "2d9fb6b698cfc30505d0ca3cbbd3974d95f8d749a031123a307859862de6cbc9",
+    "modules": [
+      "custom.balance.export_monsters_cost",
+      "custom.balance.export_monsters_power",
+      "custom.balance.export_constants",
+      "custom.balance.export_levels",
+      "custom.balance.export_chests",
+      "custom.export_config"
+    ],
+    "resources": [
+      "/custom/balance/export_monsters_cost.luac",
+      "/custom/balance/export_monsters_power.luac",
+      "/custom/balance/export_constants.luac",
+      "/custom/balance/export_levels.luac",
+      "/custom/balance/export_chests.luac",
+      "/custom/export_config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/debug/debug_events.luac",
+    "file": "modules/debug/debug_events.lua",
+    "filename": "@modules/debug/debug_events.lua",
+    "size": 468,
+    "lines": 22,
+    "archive_offset": 2891064,
+    "archive_sha1": "b67cc8e79f14518d7db51ecb38dc839fea1b171c",
+    "module_sha256": "585137fe2b9b16be2d375d30b3b05a9a1213b2faccb8fcd28d69d33c0ebaa929",
+    "sha256": "0b2ca6a775dd6679aef6874ef7846cbde81347d25ad375ed78cb5dfe28fcbd32",
+    "modules": [
+      "modules.msgs",
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/debug/debug_log.luac",
+    "file": "modules/debug/debug_log.lua",
+    "filename": "@modules/debug/debug_log.lua",
+    "size": 2210,
+    "lines": 69,
+    "archive_offset": 2889980,
+    "archive_sha1": "de7b3b049c3d70d4a8fa25d488ca98bf25e6f465",
+    "module_sha256": "9148f64fab384e7fdcee8f06b10166c99528859c8ae00ddd00a5e2dda8fedaa2",
+    "sha256": "d0e6285ddc1ab90119f563e026f441c725088a56e137ef4d0895c076cf5417db",
+    "modules": [
+      "sentinel.sentry",
+      "modules.debug.debug_events",
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/sentinel/sentry.luac",
+      "/modules/debug/debug_events.luac",
+      "/monarch/monarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/double_offer.luac",
+    "file": "modules/double_offer.lua",
+    "filename": "@modules/double_offer.lua",
+    "size": 1093,
+    "lines": 43,
+    "archive_offset": 2889304,
+    "archive_sha1": "345cb47fc3d561bb5790bc1659f54ee26fc2f966",
+    "module_sha256": "6704aef387054c96f373a2bbba32ab29e628cde3cb1064c7a21a06de9ee08676",
+    "sha256": "2e15aaee18b1ce32fa8d7793d942bf68d2021bf601d5d6a4243f0806466f4ebe",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.data",
+      "modules.save_data.get_data",
+      "modules.save_data.save",
+      "modules.time"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/data.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/time.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/game_transitions.luac",
+    "file": "modules/game_transitions.lua",
+    "filename": "@modules/game_transitions.lua",
+    "size": 7402,
+    "lines": 172,
+    "archive_offset": 2888048,
+    "archive_sha1": "79d3484b9d79d7bd6278b6725635d3612dcec67b",
+    "module_sha256": "8c02b32634e8f5cd53a782ab22b15b8cb6da560ce198b27452d0f3cbcee364b5",
+    "sha256": "eafd20a97c23eee5c767f3ba1dea0182a138bb7f35b053cbcb2eccf0fe8d6677",
+    "modules": [
+      "monarch.transitions.gui",
+      "modules.data",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/monarch/transitions/gui.luac",
+      "/modules/data.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/global_events/global_events.luac",
+    "file": "modules/global_events/global_events.lua",
+    "filename": "@modules/global_events/global_events.lua",
+    "size": 614,
+    "lines": 31,
+    "archive_offset": 2887660,
+    "archive_sha1": "b27fb3876644b3c112f2e6b8cddd87dfbc7456dd",
+    "module_sha256": "08043867572dc731b9d968ab49a310c09c3c2bc331e5e2ca2cb9196024ae0902",
+    "sha256": "210fbcc583a55e03cb9f2f7e462018735169cf10c0ce624df1f4a448f3124109",
+    "modules": [
+      "ludobits.m.listener"
+    ],
+    "resources": [
+      "/ludobits/m/listener.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps.luac",
+    "file": "modules/iap/iaps.lua",
+    "filename": "@modules/iap/iaps.lua",
+    "size": 4770,
+    "lines": 154,
+    "archive_offset": 2885840,
+    "archive_sha1": "e759ba403ac816f2db8089dd76b6e6ae4432c97b",
+    "module_sha256": "f452969b91def8384a9f514648743255de1117da8215dbb18d4572a1e87be5d6",
+    "sha256": "29bf463664401473438c0418d1596055ba49d94e64b94e1a22ef50869581158d",
+    "modules": [
+      "modules.iap.iaps_manager",
+      "modules.iap.iaps_data",
+      "modules.data",
+      "modules.utils.utable",
+      "modules.transactions",
+      "modules.save_data.stats_hub",
+      "modules.iap.iaps_events",
+      "modules.msgs",
+      "modules.save_data.save",
+      "modules.services.service",
+      "modules.info",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/modules/iap/iaps_manager.luac",
+      "/modules/iap/iaps_data.luac",
+      "/modules/data.luac",
+      "/modules/utils/utable.luac",
+      "/modules/transactions.luac",
+      "/modules/save_data/stats_hub.luac",
+      "/modules/iap/iaps_events.luac",
+      "/modules/msgs.luac",
+      "/modules/save_data/save.luac",
+      "/modules/services/service.luac",
+      "/modules/info.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps_data.luac",
+    "file": "modules/iap/iaps_data.lua",
+    "filename": "@modules/iap/iaps_data.lua",
+    "size": 1334,
+    "lines": 56,
+    "archive_offset": 2885072,
+    "archive_sha1": "e96b9f2100112ad145aaecd85e37e8c5851c4d4f",
+    "module_sha256": "8d59b1356ebfba96d3fb2df776b015c51bae689354c0ebef57acce4f6db08546",
+    "sha256": "9aa968a00af08c15898a9189c57be10a72355cfc735dab9a90cd7d9c1014f797",
+    "modules": [
+      "modules.utils.extra_math",
+      "modules.utils.formats",
+      "modules.localize.lang"
+    ],
+    "resources": [
+      "/modules/utils/extra_math.luac",
+      "/modules/utils/formats.luac",
+      "/modules/localize/lang.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps_events.luac",
+    "file": "modules/iap/iaps_events.lua",
+    "filename": "@modules/iap/iaps_events.lua",
+    "size": 76,
+    "lines": 6,
+    "archive_offset": 2884960,
+    "archive_sha1": "659ad8c3b382dd8e0c74fe4de69de50a58a2aded",
+    "module_sha256": "6d0a6abbf48f7bc01004eea5499d4e10b9c5336bd80b37c9ddaaf89523bf619a",
+    "sha256": "3a3f2c4515af15fbbd9dec9648b2123a99dc6a7cb3db81ee7dcbd0bfb2310278",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps_manager.luac",
+    "file": "modules/iap/iaps_manager.lua",
+    "filename": "@modules/iap/iaps_manager.lua",
+    "size": 3366,
+    "lines": 115,
+    "archive_offset": 2883732,
+    "archive_sha1": "fef9c940aef136c25238d8f2f44a35c6a1bc8b6d",
+    "module_sha256": "10b9086d1cf6ff0f3b1eadf029b13299f38584f02bee42e5aa0653faee9717ef",
+    "sha256": "aca26d639e6f26383b166e8f2e89e56759b4b7775647a55ec469ac72872101d6",
+    "modules": [
+      "modules.iap.iaps_events"
+    ],
+    "resources": [
+      "/modules/iap/iaps_events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps_networks/iaps_mobile.luac",
+    "file": "modules/iap/iaps_networks/iaps_mobile.lua",
+    "filename": "@modules/iap/iaps_networks/iaps_mobile.lua",
+    "size": 4452,
+    "lines": 135,
+    "archive_offset": 2882240,
+    "archive_sha1": "af2a7c50ad06749d8f509faec50eb02ee5cdf3e0",
+    "module_sha256": "54db6710936ff150c904c080e60143e54b2ae16088af59a853946a283dd9b0c8",
+    "sha256": "321d8f3abef7984fd0454c80e5e52add98e0c2e5a451bcd1a34528a8abacdc9a",
+    "modules": [
+      "modules.iap.iaps_events"
+    ],
+    "resources": [
+      "/modules/iap/iaps_events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/iap/iaps_networks/iaps_test.luac",
+    "file": "modules/iap/iaps_networks/iaps_test.lua",
+    "filename": "@modules/iap/iaps_networks/iaps_test.lua",
+    "size": 3267,
+    "lines": 112,
+    "archive_offset": 2880840,
+    "archive_sha1": "1d2fc9fa7ce118fa6331a1e9adc73fdf9454659a",
+    "module_sha256": "c1cd75bf3376d8a3d0d57c9634b2edb7a38460bf5a68af2454cfea556059d9ab",
+    "sha256": "2a1e0a152674b6d66d53787cf324eb7e36ddff9fcf06e5f25b04554d4fa719f5",
+    "modules": [
+      "modules.iap.iaps_events"
+    ],
+    "resources": [
+      "/modules/iap/iaps_events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/info.luac",
+    "file": "modules/info.lua",
+    "filename": "@modules/info.lua",
+    "size": 465,
+    "lines": 26,
+    "archive_offset": 2880484,
+    "archive_sha1": "e257a1d4120ed4f60209b62af56ce7d428286741",
+    "module_sha256": "5a275154fa4d1d352f905bd58028cbfa237cdc713b2a91a90b6fb004bbc40dc6",
+    "sha256": "79057d002b60015e5a45bb347fd565ec0628e5673c0cc2db57a9c07a1b3987cd",
+    "modules": [
+      "modules.msgs",
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/input/input.luac",
+    "file": "modules/input/input.lua",
+    "filename": "@modules/input/input.lua",
+    "size": 470,
+    "lines": 26,
+    "archive_offset": 2880092,
+    "archive_sha1": "9f15c48a7cca492093925b6d1715f34e7ca3332e",
+    "module_sha256": "b3d7653122aa2ad98f4c8fc32f195506fd213968204d429ac9a9747647d7ad12",
+    "sha256": "886fafac1be0394fd2bbc0f7184476553ee0fb4878f8689a2cfdd1914f25f2fa",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/i18n/init.luac",
+    "file": "modules/localize/i18n/init.lua",
+    "filename": "@modules/localize/i18n/init.lua",
+    "size": 4950,
+    "lines": 185,
+    "archive_offset": 2878180,
+    "archive_sha1": "1697ad9fd94566967816c4824c49e52237e68773",
+    "module_sha256": "f776f08f3b29ac5ce3a4e846d4ce00d9a8d9855c64937684adf71025649a862b",
+    "sha256": "ce18664b556eb6f9375f028faee319ac1b6677866f3549f1c341583d36a80ada",
+    "modules": [
+      "modules.localize.i18n.plural",
+      "modules.localize.i18n.interpolate",
+      "modules.localize.i18n.variants",
+      "modules.localize.i18n.version"
+    ],
+    "resources": [
+      "/modules/localize/i18n/plural.luac",
+      "/modules/localize/i18n/interpolate.luac",
+      "/modules/localize/i18n/variants.luac",
+      "/modules/localize/i18n/version.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/i18n/interpolate.luac",
+    "file": "modules/localize/i18n/interpolate.lua",
+    "filename": "@modules/localize/i18n/interpolate.lua",
+    "size": 1015,
+    "lines": 38,
+    "archive_offset": 2877652,
+    "archive_sha1": "659bbac0fba7b66f19cff56d0f6d9fbd5c1400aa",
+    "module_sha256": "900d42860d4b3700dd3519201a9dab8a311064bc0d6e707d2abb8ff0396e323e",
+    "sha256": "195455b74efb082abea8b36a596785dc73d1fb71db5b41b6f78483ae62dee625",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/i18n/plural.luac",
+    "file": "modules/localize/i18n/plural.lua",
+    "filename": "@modules/localize/i18n/plural.lua",
+    "size": 7309,
+    "lines": 280,
+    "archive_offset": 2875064,
+    "archive_sha1": "02de38c10a674739a04e1ff53336357516941708",
+    "module_sha256": "e32933da6e37757170ae4f1864d8019b87948acc2e961022ec4c388828e82907",
+    "sha256": "c57e940e112a5704d1c7e04a288138612f9de9e00cda153dddd08acea1d680c6",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/i18n/variants.luac",
+    "file": "modules/localize/i18n/variants.lua",
+    "filename": "@modules/localize/i18n/variants.lua",
+    "size": 1195,
+    "lines": 49,
+    "archive_offset": 2874448,
+    "archive_sha1": "4b9b3591ec72e117180d178c68ae8c7b668034e3",
+    "module_sha256": "067fd2ab797ec2953e3fe8c96b810bb702c1cbfe068fc278b91624b3f8af8042",
+    "sha256": "b62f173e26019a4fd39bc4e816ad18d38ae92302d04c747e211d424ebb3dfaab",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/i18n/version.luac",
+    "file": "modules/localize/i18n/version.lua",
+    "filename": "@modules/localize/i18n/version.lua",
+    "size": 15,
+    "lines": 1,
+    "archive_offset": 2874388,
+    "archive_sha1": "beeca2b8c47cc795342334b6749557283ce81c6d",
+    "module_sha256": "35b82349206bab9232a4a733d894b709699e91383c7de0163f109c879a4fa147",
+    "sha256": "a5c7a796c8a9a20799c6621028bbddf75b4a97235a5bfacb61ba1e984d39e36e",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/localize/lang.luac",
+    "file": "modules/localize/lang.lua",
+    "filename": "@modules/localize/lang.lua",
+    "size": 3449,
+    "lines": 138,
+    "archive_offset": 2872744,
+    "archive_sha1": "d06f40a620791081bb012dd1e1b5d6964c7b022d",
+    "module_sha256": "4a31e5dce7ef1a4553e5b90988a6991f7608acff96d3f9b5eede4077b67ea1fb",
+    "sha256": "b7d179e29663a8cf2feb29dfc1e5855eb91158f9b3189589b5d6df763f7d7e30",
+    "modules": [
+      "modules.localize.i18n.init"
+    ],
+    "resources": [
+      "/modules/localize/i18n/init.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/msgs.luac",
+    "file": "modules/msgs.lua",
+    "filename": "@modules/msgs.lua",
+    "size": 5192,
+    "lines": 159,
+    "archive_offset": 2870256,
+    "archive_sha1": "3306a1fc27116e25135d8bdc824f52de2f7bd374",
+    "module_sha256": "e80d0070f9f35aef0453fa3f386ba0b5302cce3584f2f156b6157b79a4dab360",
+    "sha256": "3f153ef73b709ab3d76db567879cfb1083b32e1fe5718ecfc53629d215e9c6a5",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/config.luac",
+    "file": "modules/onet/config.lua",
+    "filename": "@modules/onet/config.lua",
+    "size": 11211,
+    "lines": 479,
+    "archive_offset": 2866440,
+    "archive_sha1": "0e5c79349900068b3ac381e86ff38bb9697d29df",
+    "module_sha256": "011283490d1bc84ebbbeeb951068427d7376cb13e00550a75c0fa0ff09f90008",
+    "sha256": "62a8808550f3e1809320c311f64276f132f8c0a1c26044ebfda7012b49e0848f",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/cell_effects.luac",
+    "file": "modules/onet/logic/cell_effects.lua",
+    "filename": "@modules/onet/logic/cell_effects.lua",
+    "size": 5229,
+    "lines": 177,
+    "archive_offset": 2864796,
+    "archive_sha1": "6511ae61a3885ce4388be9e68b21058800367f8a",
+    "module_sha256": "cec190f2fea895aa1e217947755390778db26358a5d350a6ebbbb4e5925bf463",
+    "sha256": "e6924ee50a51de0987fe88011c25a43781e4d0a23540849143d1ae0351789d7c",
+    "modules": [
+      "modules.onet.config"
+    ],
+    "resources": [
+      "/modules/onet/config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/ice.luac",
+    "file": "modules/onet/logic/ice.lua",
+    "filename": "@modules/onet/logic/ice.lua",
+    "size": 1306,
+    "lines": 49,
+    "archive_offset": 2864304,
+    "archive_sha1": "9094a72dad8ebccc38d3a9e072e15e0b3aa05643",
+    "module_sha256": "084c9f1099266445252a0447e6f8ec9ebdd34b1f1b5c982d1f1f6a79675bab85",
+    "sha256": "4c74f0bf7c8061ee3f87d8ff02a8e9ac232e5eb36140abe57ee29907fbe91026",
+    "modules": [
+      "modules.onet.config"
+    ],
+    "resources": [
+      "/modules/onet/config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/l_hint.luac",
+    "file": "modules/onet/logic/l_hint.lua",
+    "filename": "@modules/onet/logic/l_hint.lua",
+    "size": 3381,
+    "lines": 101,
+    "archive_offset": 2862956,
+    "archive_sha1": "45187421011bc286295e05cfafe7a2cc1fcb7de3",
+    "module_sha256": "85083920edda657de667aff34bfc29f9503214a1b1573e5200003dc72503f13e",
+    "sha256": "def59fa886a6c47b0506f59eddb0ec436db25b3adf33ef0a1e8e7060c48e9f13",
+    "modules": [
+      "modules.onet.logic.pathfinding",
+      "modules.onet.config",
+      "modules.onet.logic.cell_effects",
+      "modules.utils.utable",
+      "modules.onet.logic.ice"
+    ],
+    "resources": [
+      "/modules/onet/logic/pathfinding.luac",
+      "/modules/onet/config.luac",
+      "/modules/onet/logic/cell_effects.luac",
+      "/modules/utils/utable.luac",
+      "/modules/onet/logic/ice.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/l_rocket.luac",
+    "file": "modules/onet/logic/l_rocket.lua",
+    "filename": "@modules/onet/logic/l_rocket.lua",
+    "size": 6081,
+    "lines": 192,
+    "archive_offset": 2860836,
+    "archive_sha1": "257e215447808afbbf37bb54eb49a74a39867869",
+    "module_sha256": "25ba79d83d2112e2f87519f431064cb4b8aa581dcf835691aeeb5e89f3abc4ba",
+    "sha256": "0fae752dcb11e16d782016abdc3cef0689160192df448316e285e8bf09e88912",
+    "modules": [
+      "modules.onet.logic.pathfinding",
+      "modules.onet.config",
+      "modules.onet.logic.cell_effects",
+      "modules.utils.utable",
+      "modules.data",
+      "modules.onet.logic.ice"
+    ],
+    "resources": [
+      "/modules/onet/logic/pathfinding.luac",
+      "/modules/onet/config.luac",
+      "/modules/onet/logic/cell_effects.luac",
+      "/modules/utils/utable.luac",
+      "/modules/data.luac",
+      "/modules/onet/logic/ice.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/level_creator.luac",
+    "file": "modules/onet/logic/level_creator.lua",
+    "filename": "@modules/onet/logic/level_creator.lua",
+    "size": 6489,
+    "lines": 225,
+    "archive_offset": 2857988,
+    "archive_sha1": "999e95dce51032795689f86f9be8b7d31cf120c6",
+    "module_sha256": "2c58dd19e9bf11b5b99d986c541438291289c1ce8b11f2519d6c348a3a7b9ea1",
+    "sha256": "daa3791e1c89b51bb8f33549bcb46b1e56c24a53f5c5b2249c4cde48ac3a6837",
+    "modules": [
+      "modules.onet.config",
+      "modules.utils.utable",
+      "modules.utils.formats",
+      "modules.data",
+      "modules.save_data.user_data",
+      "modules.save_data.stats_hub"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/utils/utable.luac",
+      "/modules/utils/formats.luac",
+      "/modules/data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/stats_hub.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/logic.luac",
+    "file": "modules/onet/logic/logic.lua",
+    "filename": "@modules/onet/logic/logic.lua",
+    "size": 9538,
+    "lines": 297,
+    "archive_offset": 2854952,
+    "archive_sha1": "f001a6086897f97e8a7d64d25e1431f19332b248",
+    "module_sha256": "5f0c575a04803922ab974f985abc1b77b384a9160c1b6eefd46ab4b21c6afebd",
+    "sha256": "201c80ee54f70e72d9eee778e9d5783481386620807c58d0b0b03f56a5a11472",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.onet.config",
+      "modules.onet.omsgs",
+      "modules.onet.logic.pathfinding",
+      "modules.onet.logic.passable_state",
+      "modules.onet.logic.l_hint",
+      "modules.onet.logic.l_rocket",
+      "modules.onet.logic.ice",
+      "modules.onet.logic.cell_effects",
+      "modules.utils.utable",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/onet/config.luac",
+      "/modules/onet/omsgs.luac",
+      "/modules/onet/logic/pathfinding.luac",
+      "/modules/onet/logic/passable_state.luac",
+      "/modules/onet/logic/l_hint.luac",
+      "/modules/onet/logic/l_rocket.luac",
+      "/modules/onet/logic/ice.luac",
+      "/modules/onet/logic/cell_effects.luac",
+      "/modules/utils/utable.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/modes/l_howtoplay.luac",
+    "file": "modules/onet/logic/modes/l_howtoplay.lua",
+    "filename": "@modules/onet/logic/modes/l_howtoplay.lua",
+    "size": 5025,
+    "lines": 139,
+    "archive_offset": 2853032,
+    "archive_sha1": "f557b6ff00801ed75b6994b9eff10c0e74c5235a",
+    "module_sha256": "72d48df16a650f8ba008bb71a2a50de3d27a3f72221b0b81bab6d65058a89e0c",
+    "sha256": "d616ceeb26e50f18f90bda9981402e8719c0677d63ce54b947e991136afb9c6e",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.omsgs",
+      "modules.animate",
+      "modules.onet.logic.modes.l_leisure",
+      "modules.data",
+      "modules.analytics.anl",
+      "modules.onet.config",
+      "modules.save_data.get_data",
+      "monarch.monarch",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/omsgs.luac",
+      "/modules/animate.luac",
+      "/modules/onet/logic/modes/l_leisure.luac",
+      "/modules/data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/onet/config.luac",
+      "/modules/save_data/get_data.luac",
+      "/monarch/monarch.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/modes/l_leisure.luac",
+    "file": "modules/onet/logic/modes/l_leisure.lua",
+    "filename": "@modules/onet/logic/modes/l_leisure.lua",
+    "size": 1706,
+    "lines": 52,
+    "archive_offset": 2852176,
+    "archive_sha1": "2d3dedea47132c6acde9af017de0483f0b091e94",
+    "module_sha256": "d839ea2e3695887b188ea1ab49d67befc1cd968a9af3ebfc91ef6155fe16e9c8",
+    "sha256": "ceec2c1dff891635cab56f043c44db885dfdfd92fb843cb4ded628ea326ca6d0",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/modes/l_time.luac",
+    "file": "modules/onet/logic/modes/l_time.lua",
+    "filename": "@modules/onet/logic/modes/l_time.lua",
+    "size": 2759,
+    "lines": 89,
+    "archive_offset": 2850920,
+    "archive_sha1": "ad7bb977a452e0cd6c76a9597e30b680c9b966e0",
+    "module_sha256": "a8bf81b12f19865643d1c6877446acbea68aa53e586f3c67551fd1dfdbd0a8c1",
+    "sha256": "97144431e0b7dca9eada2fd7be2938afd535e41ca845ca751af877715b5de313",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "modules.data",
+      "modules.onet.omsgs",
+      "monarch.monarch",
+      "modules.ads"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/modules/data.luac",
+      "/modules/onet/omsgs.luac",
+      "/monarch/monarch.luac",
+      "/modules/ads.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/passable_state.luac",
+    "file": "modules/onet/logic/passable_state.lua",
+    "filename": "@modules/onet/logic/passable_state.lua",
+    "size": 7564,
+    "lines": 264,
+    "archive_offset": 2848004,
+    "archive_sha1": "83bacfdbb8620486e21b3f1b27ec91c24442df57",
+    "module_sha256": "1c06c40106b1d6ab87ea4c31b989a1e1d9e13cb03671845e72d194f9c6b5612d",
+    "sha256": "db6145d45c791c4f1a065b3ed300b2a2cddd1e37ef2f66aee73be8ec8acfe97e",
+    "modules": [
+      "modules.onet.config",
+      "modules.onet.logic.pathfinding",
+      "modules.onet.logic.cell_effects",
+      "modules.onet.logic.ice",
+      "modules.utils.extra_math",
+      "modules.utils.utable"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/onet/logic/pathfinding.luac",
+      "/modules/onet/logic/cell_effects.luac",
+      "/modules/onet/logic/ice.luac",
+      "/modules/utils/extra_math.luac",
+      "/modules/utils/utable.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/logic/pathfinding.luac",
+    "file": "modules/onet/logic/pathfinding.lua",
+    "filename": "@modules/onet/logic/pathfinding.lua",
+    "size": 3221,
+    "lines": 106,
+    "archive_offset": 2847276,
+    "archive_sha1": "bfa55d6373f68800590806828d9ee53785af5bdd",
+    "module_sha256": "363fdbb6c4077b60581dd030224d1b26c8c2b0ef3000233e871f5030f9366fd7",
+    "sha256": "360e5a8b06071b9027108a3621cc0cda43defdc51722502e0fb87eb7a60c287a",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/modes.luac",
+    "file": "modules/onet/modes.lua",
+    "filename": "@modules/onet/modes.lua",
+    "size": 922,
+    "lines": 29,
+    "archive_offset": 2846836,
+    "archive_sha1": "36ce52356fe9e7175a1a5be76a548fc5f7ba9292",
+    "module_sha256": "8fd09f2a8751979cd90b14f0719fae2ed39f9ef918bdf4482613c616ebd04b6c",
+    "sha256": "d69104b04b4cff48ca005207110c41de836be05fd8e38d72b741be23ee1c60fd",
+    "modules": [
+      "modules.onet.config",
+      "modules.onet.logic.modes.l_leisure",
+      "modules.onet.logic.modes.l_time",
+      "modules.onet.logic.modes.l_howtoplay",
+      "modules.onet.view.modes.v_leisure",
+      "modules.onet.view.modes.v_time",
+      "modules.onet.view.modes.v_howtoplay"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/onet/logic/modes/l_leisure.luac",
+      "/modules/onet/logic/modes/l_time.luac",
+      "/modules/onet/logic/modes/l_howtoplay.luac",
+      "/modules/onet/view/modes/v_leisure.luac",
+      "/modules/onet/view/modes/v_time.luac",
+      "/modules/onet/view/modes/v_howtoplay.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/omsgs.luac",
+    "file": "modules/onet/omsgs.lua",
+    "filename": "@modules/onet/omsgs.lua",
+    "size": 483,
+    "lines": 19,
+    "archive_offset": 2846504,
+    "archive_sha1": "0a906b5234042b2eaee54a3fffcde20dc8fa7d72",
+    "module_sha256": "355358cd346f2df89e268d510fc516ded14df9e864a8b4fdee445b5b77725116",
+    "sha256": "21fb4369c2ee2d93ac8f5203d6d4d55c5147707e4eac3f7a7887bbe50c333a74",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/blocks.luac",
+    "file": "modules/onet/view/blocks.lua",
+    "filename": "@modules/onet/view/blocks.lua",
+    "size": 1577,
+    "lines": 62,
+    "archive_offset": 2845500,
+    "archive_sha1": "3ed63122fd0d59032fa52d1740c7f7466178ce3b",
+    "module_sha256": "c4e3a26a605e21e8099634a17ad72722e7fef9a491519c14efe860bd167c8cf2",
+    "sha256": "051b37ab7acb31c9fa6a87a398b7c8b3f00a4c225c21e5ce5cf261174b9fc1fb",
+    "modules": [
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.onet.view.sizes",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/cell_icons.luac",
+    "file": "modules/onet/view/cell_icons.lua",
+    "filename": "@modules/onet/view/cell_icons.lua",
+    "size": 1630,
+    "lines": 62,
+    "archive_offset": 2844496,
+    "archive_sha1": "270f4d91485b5759ded2121c307f1a2b0010e23b",
+    "module_sha256": "579722f73a85de2e79398af858468abe1b0e45d6cc34e491d76464a14492e970",
+    "sha256": "e7b8262537911e49fe6bceff6b03eed676597fb586bbe21af4b41c5d2b48f63b",
+    "modules": [
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.onet.view.sizes",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/field_anim.luac",
+    "file": "modules/onet/view/field_anim.lua",
+    "filename": "@modules/onet/view/field_anim.lua",
+    "size": 3563,
+    "lines": 145,
+    "archive_offset": 2843424,
+    "archive_sha1": "2496d4c1ada65ec19024979263b57ac455c1f104",
+    "module_sha256": "749a35a8d4c038e988e94ca2482f9611a5d26d3d36409f302d938bfc5f658691",
+    "sha256": "c902f842d1a32923bca74a5f93a013491b0c27ac95f7a4025fb1d5d1f229948e",
+    "modules": [
+      "modules.animate"
+    ],
+    "resources": [
+      "/modules/animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/frames.luac",
+    "file": "modules/onet/view/frames.lua",
+    "filename": "@modules/onet/view/frames.lua",
+    "size": 1970,
+    "lines": 75,
+    "archive_offset": 2842424,
+    "archive_sha1": "dac293a874dab98f2c96e926ec4627679f83ea60",
+    "module_sha256": "e18c8606cba43e535c7d457e87ef7d5b1486812efcf4053f5baa131ddc3b2f78",
+    "sha256": "0da932295fb074b6180a414d80321caf38cfddaf971f9decdc7587b86075967e",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.view.sizes",
+      "modules.onet.config",
+      "modules.animate",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/onet/config.luac",
+      "/modules/animate.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/lines.luac",
+    "file": "modules/onet/view/lines.lua",
+    "filename": "@modules/onet/view/lines.lua",
+    "size": 1892,
+    "lines": 59,
+    "archive_offset": 2841412,
+    "archive_sha1": "83ae3021311eb13a0fa4ff1b2bad9547989c70c7",
+    "module_sha256": "1fe2cd5cd2e8746e3a52c0854afcb63ee6fe010fa2603613d4a8c3d81863455a",
+    "sha256": "1d07197cc3ec5d170588680de9df05f89bb48ed9f227bcb44127ac6d8a356d8c",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.view.sizes",
+      "modules.onet.config",
+      "modules.animate",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/onet/config.luac",
+      "/modules/animate.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/modes/v_howtoplay.luac",
+    "file": "modules/onet/view/modes/v_howtoplay.lua",
+    "filename": "@modules/onet/view/modes/v_howtoplay.lua",
+    "size": 521,
+    "lines": 20,
+    "archive_offset": 2841072,
+    "archive_sha1": "363a66d21a56b379d83e2633510daecab43b287a",
+    "module_sha256": "e7699ea5a0133754b39c226f25d0ef0cae86a8bc5bd358f57a7a02e0a6cb34de",
+    "sha256": "784953a1d009c6709069a974d0bc62b248d639a0ae469e474e26865ece1436a0",
+    "modules": [
+      "modules.onet.view.modes.v_leisure"
+    ],
+    "resources": [
+      "/modules/onet/view/modes/v_leisure.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/modes/v_leisure.luac",
+    "file": "modules/onet/view/modes/v_leisure.lua",
+    "filename": "@modules/onet/view/modes/v_leisure.lua",
+    "size": 4523,
+    "lines": 118,
+    "archive_offset": 2839236,
+    "archive_sha1": "b88a4489fbe82cef31edd0108c3f9bec2e3dddf7",
+    "module_sha256": "99312c9caac66811b1695a023a74f220f5e6bd76a800539d154d137b229cf9b8",
+    "sha256": "7b1c1ed3721ba514312b3bfa1048598feac91b050c72aa47152eb1e6e6f6b9ed",
+    "modules": [
+      "modules.data",
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/modes/v_time.luac",
+    "file": "modules/onet/view/modes/v_time.lua",
+    "filename": "@modules/onet/view/modes/v_time.lua",
+    "size": 4991,
+    "lines": 124,
+    "archive_offset": 2837340,
+    "archive_sha1": "08593b2688e15ae39bebc2e5fc98fa18523fa115",
+    "module_sha256": "85be2bbde5804da66b19890c0f4f8ac05cfbd29b199ea29f90025a0591ce11fb",
+    "sha256": "bc532d509abc733d535ed165101ff5a18dd756158d60e30f3a94f2f041c3d7ab",
+    "modules": [
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.msgs",
+      "modules.data",
+      "modules.utils.formats",
+      "modules.ui.ui_animate",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/msgs.luac",
+      "/modules/data.luac",
+      "/modules/utils/formats.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/sizes.luac",
+    "file": "modules/onet/view/sizes.lua",
+    "filename": "@modules/onet/view/sizes.lua",
+    "size": 1791,
+    "lines": 75,
+    "archive_offset": 2836448,
+    "archive_sha1": "df158cfb4ff8cfd3121e375866fc36ec6a229872",
+    "module_sha256": "0110cc4229d45d0d9ebcdd4de532db4210d1f10bcb97742e7c692f24b7abd40f",
+    "sha256": "54cbddd7deef47b1f8d408fc17c5d5b93fb86cb1f96820e451b981e65cae232c",
+    "modules": [
+      "modules.msgs"
+    ],
+    "resources": [
+      "/modules/msgs.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/tiles.luac",
+    "file": "modules/onet/view/tiles.lua",
+    "filename": "@modules/onet/view/tiles.lua",
+    "size": 12961,
+    "lines": 423,
+    "archive_offset": 2831812,
+    "archive_sha1": "070df5d8f1b50f35f7e0644ac6bf49a32cc576e3",
+    "module_sha256": "9f08560228c69cd253909fbd70b313d378f3aff20c64bb578fe79d45074b5016",
+    "sha256": "3aa070f14121295bb58ff4d9c2fcab2dad3864cf47ce9e00e6cdcb04ee356a3c",
+    "modules": [
+      "modules.onet.config",
+      "modules.msgs",
+      "modules.onet.view.sizes",
+      "modules.animate",
+      "modules.data",
+      "modules.utils.formats",
+      "modules.save_data.stats_hub",
+      "modules.save_data.user_data",
+      "modules.sounds.snd",
+      "modules.utils.utable"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/animate.luac",
+      "/modules/data.luac",
+      "/modules/utils/formats.luac",
+      "/modules/save_data/stats_hub.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/utils/utable.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/v_bomb.luac",
+    "file": "modules/onet/view/v_bomb.lua",
+    "filename": "@modules/onet/view/v_bomb.lua",
+    "size": 1549,
+    "lines": 52,
+    "archive_offset": 2830844,
+    "archive_sha1": "fffc87edd836643f2f96a0e23a9b190fe92c5480",
+    "module_sha256": "7a578918e8579971ac97650f2639b4ecb3200b4e57b83ec1d85ba684a4cb8df1",
+    "sha256": "948124c010b3a6986f0645a5c8bd367fddd5ec77cdc613e40f3c5b88447aff30",
+    "modules": [
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.sounds.snd",
+      "modules.onet.view.tiles"
+    ],
+    "resources": [
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/onet/view/tiles.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/v_hint.luac",
+    "file": "modules/onet/view/v_hint.lua",
+    "filename": "@modules/onet/view/v_hint.lua",
+    "size": 1743,
+    "lines": 73,
+    "archive_offset": 2829844,
+    "archive_sha1": "d535cbb1d7f29f824d5727afc437242ee1ff0e3a",
+    "module_sha256": "215ef554134b1a8d5275faecdf4a5ed75343acb8d120ecf62160e39f640b4828",
+    "sha256": "6ac11028288223df7c25e13bea79f86cf4e4b19e7a53786914f2117e3fa16c28",
+    "modules": [
+      "modules.animate",
+      "modules.onet.view.sizes",
+      "modules.msgs",
+      "modules.onet.config"
+    ],
+    "resources": [
+      "/modules/animate.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/v_rocket.luac",
+    "file": "modules/onet/view/v_rocket.lua",
+    "filename": "@modules/onet/view/v_rocket.lua",
+    "size": 2739,
+    "lines": 87,
+    "archive_offset": 2828420,
+    "archive_sha1": "a3af42e3dae07083da3165a7b29912ed136d6619",
+    "module_sha256": "2f8438cf03b3e08e6920af7f061b00a3887c53ba3af621316165d70e377b6941",
+    "sha256": "3e75e868ce3decf98de514b77fa32926595548be77961668172e41a3536512af",
+    "modules": [
+      "modules.animate",
+      "modules.msgs",
+      "modules.onet.config",
+      "modules.onet.view.tiles",
+      "modules.data",
+      "modules.render.helper",
+      "modules.onet.view.frames",
+      "modules.sounds.snd"
+    ],
+    "resources": [
+      "/modules/animate.luac",
+      "/modules/msgs.luac",
+      "/modules/onet/config.luac",
+      "/modules/onet/view/tiles.luac",
+      "/modules/data.luac",
+      "/modules/render/helper.luac",
+      "/modules/onet/view/frames.luac",
+      "/modules/sounds/snd.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/onet/view/view.luac",
+    "file": "modules/onet/view/view.lua",
+    "filename": "@modules/onet/view/view.lua",
+    "size": 8192,
+    "lines": 257,
+    "archive_offset": 2825388,
+    "archive_sha1": "236b9555709df5b00dc7e99f68d910e711f4243b",
+    "module_sha256": "5ba811f1f8d1cd5cfa45fb8affaa8b1bb5f7e121c686a2aee3af5cfbdbf2ede1",
+    "sha256": "e8cee46d4425d302f9c219797ec50d53d774a52ebe0abee2fa42599011db2959",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.render.helper",
+      "modules.onet.omsgs",
+      "modules.animate",
+      "modules.onet.view.v_hint",
+      "modules.msgs",
+      "modules.sounds.snd",
+      "modules.onet.config",
+      "modules.data",
+      "modules.utils.extra_math",
+      "modules.onet.view.field_anim",
+      "modules.onet.view.frames",
+      "modules.onet.view.lines",
+      "modules.onet.view.sizes",
+      "modules.onet.view.tiles",
+      "modules.onet.view.blocks",
+      "modules.onet.view.cell_icons"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/render/helper.luac",
+      "/modules/onet/omsgs.luac",
+      "/modules/animate.luac",
+      "/modules/onet/view/v_hint.luac",
+      "/modules/msgs.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/onet/config.luac",
+      "/modules/data.luac",
+      "/modules/utils/extra_math.luac",
+      "/modules/onet/view/field_anim.luac",
+      "/modules/onet/view/frames.luac",
+      "/modules/onet/view/lines.luac",
+      "/modules/onet/view/sizes.luac",
+      "/modules/onet/view/tiles.luac",
+      "/modules/onet/view/blocks.luac",
+      "/modules/onet/view/cell_icons.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/particle.scriptc",
+    "file": "modules/particle.script",
+    "filename": "@modules/particle.script",
+    "size": 577,
+    "lines": 22,
+    "archive_offset": 2825012,
+    "archive_sha1": "30fc329d50f64bfe2ef840df28edfb726bd0a6fb",
+    "module_sha256": "5e68349de8e6481e060aa297a75b52f65efaff5679daafe548abf1ce990a2324",
+    "sha256": "8504046de993603a1b3b0c35371fc4407e6e88a1ca84dce0cbc617faf15c2d5c",
+    "modules": [],
+    "resources": [],
+    "properties": {
+      "number_entries": [
+        {
+          "key": "need_to_remove",
+          "id": "12895037038204898841",
+          "index": 0
+        }
+      ],
+      "url_entries": [
+        {
+          "key": "path",
+          "id": "3541107455740166134",
+          "index": 0
+        }
+      ],
+      "float_values": [
+        1.0
+      ],
+      "string_values": [
+        "#particle_fx"
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/perlin.luac",
+    "file": "modules/perlin.lua",
+    "filename": "@modules/perlin.lua",
+    "size": 2605,
+    "lines": 81,
+    "archive_offset": 2823372,
+    "archive_sha1": "7b60c34cbb034b8852d152c991512f9b4d94bc79",
+    "module_sha256": "7c5192b47aab254ed5d76335db79f01c51b22b8f5fe5f6d39244a616e771769a",
+    "sha256": "f7ccae1ec9c7b8f224adf7ccc5bce87c83df30240487160cab936b8d2c419a91",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/poki/iaps_poki.luac",
+    "file": "modules/poki/iaps_poki.lua",
+    "filename": "@modules/poki/iaps_poki.lua",
+    "size": 1923,
+    "lines": 59,
+    "archive_offset": 2822504,
+    "archive_sha1": "babee59cf00e62e3960f0b48ad21c4865f23813f",
+    "module_sha256": "71ae1c5132c665c236f52f6244e549839bf9c95e1dc5d0cb53b238d9ff02f01c",
+    "sha256": "43d69f6d735a05c7112e9f51b31d2a1e49e99355e81c13314deafdab3817f38a",
+    "modules": [
+      "modules.iap.iaps_events"
+    ],
+    "resources": [
+      "/modules/iap/iaps_events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/poki/poki_sdk.scriptc",
+    "file": "modules/poki/poki_sdk.script",
+    "filename": "@modules/poki/poki_sdk.script",
+    "size": 3038,
+    "lines": 68,
+    "archive_offset": 2820752,
+    "archive_sha1": "eaac5d938803747b71c4f3155936a6516c8e04b3",
+    "module_sha256": "17fd5ecb6f22a1f9b476be77ab73931de464607d7ce328ea5f6d022735a24d46",
+    "sha256": "40a8626fa084780d84db20a7cbc42785dbc8e7b9159567225a65ff83195be4ea",
+    "modules": [
+      "modules.global_events.global_events",
+      "modules.input.input",
+      "modules.analytics.anl",
+      "modules.analytics.events"
+    ],
+    "resources": [
+      "/modules/global_events/global_events.luac",
+      "/modules/input/input.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/analytics/events.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/poki/poki_service.luac",
+    "file": "modules/poki/poki_service.lua",
+    "filename": "@modules/poki/poki_service.lua",
+    "size": 5337,
+    "lines": 219,
+    "archive_offset": 2818320,
+    "archive_sha1": "3645136e7a3ebadbba2497fb6ca386932200b706",
+    "module_sha256": "6822da91bcb5ffaa28cb530761a49541b7798290193ec299bf7c940109e8e73e",
+    "sha256": "a7fd1a31504381c8caed9d4e04fac67f731697aee824775c213f794fbc84d3b8",
+    "modules": [
+      "modules.save_data.storages.sys_storage",
+      "ads_wrapper.ads_wrapper",
+      "ads_wrapper.platform",
+      "modules.analytics.anl",
+      "ads_wrapper.ads_networks.poki",
+      "modules.services.default_service",
+      "modules.ads",
+      "modules.poki.iaps_poki",
+      "modules.debug.debug_log",
+      "modules.analytics.events",
+      "modules.save_data.storages.localstorage",
+      "modules.analytics.systems.anl_google"
+    ],
+    "resources": [
+      "/modules/save_data/storages/sys_storage.luac",
+      "/ads_wrapper/ads_wrapper.luac",
+      "/ads_wrapper/platform.luac",
+      "/modules/analytics/anl.luac",
+      "/ads_wrapper/ads_networks/poki.luac",
+      "/modules/services/default_service.luac",
+      "/modules/ads.luac",
+      "/modules/poki/iaps_poki.luac",
+      "/modules/debug/debug_log.luac",
+      "/modules/analytics/events.luac",
+      "/modules/save_data/storages/localstorage.luac",
+      "/modules/analytics/systems/anl_google.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/push_notif.luac",
+    "file": "modules/push_notif.lua",
+    "filename": "@modules/push_notif.lua",
+    "size": 3456,
+    "lines": 155,
+    "archive_offset": 2816432,
+    "archive_sha1": "dbe6fa8a4d7c30cf27e65e468aab814cf81516f9",
+    "module_sha256": "5d8ea6aebf2f8fa8cdf6b3581dc335e8fc57c1cad05d34fef79c387fb4dc4ddc",
+    "sha256": "8d978a8b576a6f575e30bc7acb8eced3163161bda86c5e510334291b2ab5bdb8",
+    "modules": [
+      "modules.localize.lang",
+      "modules.save_data.get_data",
+      "modules.save_data.user_data",
+      "modules.save_data.save",
+      "modules.data"
+    ],
+    "resources": [
+      "/modules/localize/lang.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/rate_us.luac",
+    "file": "modules/rate_us.lua",
+    "filename": "@modules/rate_us.lua",
+    "size": 2785,
+    "lines": 82,
+    "archive_offset": 2815128,
+    "archive_sha1": "209afed8d40923e38ae71ed4642e4ea3b811e28e",
+    "module_sha256": "d4bd20ed52c7e6c91555ebe4ada034877dfc39317983e7532d1090c1e1de4410",
+    "sha256": "319c9a36308d7b109e23b8f142c858ec8b3bf00a23a1d10f7e64fe833548425e",
+    "modules": [
+      "modules.onet.config",
+      "modules.save_data.user_data",
+      "modules.data",
+      "modules.save_data.get_data",
+      "modules.save_data.save",
+      "monarch.monarch",
+      "modules.msgs",
+      "modules.services.service"
+    ],
+    "resources": [
+      "/modules/onet/config.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/data.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/save.luac",
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac",
+      "/modules/services/service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/render/custom.render_scriptc",
+    "file": "modules/render/custom.render_script",
+    "filename": "@modules/render/custom.render_script",
+    "size": 4149,
+    "lines": 117,
+    "archive_offset": 2813460,
+    "archive_sha1": "e92f7eafbbf2f71ab5f37aadc0bd7a583fa8b28d",
+    "module_sha256": "21dac027ae9dec902dd15663158a490383d2e74fe2fdf7e38a88e3d9f6515dc4",
+    "sha256": "1dcb47e990188e47bc4abbfc0721108da375109c879824b8f2c6d2f2212b1ca4",
+    "modules": [
+      "modules.render.helper",
+      "modules.msgs",
+      "ludobits.m.broadcast"
+    ],
+    "resources": [
+      "/modules/render/helper.luac",
+      "/modules/msgs.luac",
+      "/ludobits/m/broadcast.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/render/helper.luac",
+    "file": "modules/render/helper.lua",
+    "filename": "@modules/render/helper.lua",
+    "size": 1095,
+    "lines": 53,
+    "archive_offset": 2812840,
+    "archive_sha1": "648eb22e195d90d77cde632b4e1923a86214f185",
+    "module_sha256": "c9497f615598801e03d5dcb6783afd6a14d0d64a20bd713979b5031cd2b0925b",
+    "sha256": "2b8a834eebbc46477b971c16946ab3f979f073bf5895c4bb256e14d192edaeeb",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/file_loader.luac",
+    "file": "modules/save_data/file_loader.lua",
+    "filename": "@modules/save_data/file_loader.lua",
+    "size": 2030,
+    "lines": 81,
+    "archive_offset": 2811932,
+    "archive_sha1": "dc06d11c75035e2fd2026340624bc4f3b112e945",
+    "module_sha256": "e38fff77d7deaefdc371c620c1cc8bed4fca7745ac4f7bb312855fa931da1b05",
+    "sha256": "47c894894107d1779504d91d4199612089a575e6fa372fb606d50f3d8e09ddc5",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/get_data.luac",
+    "file": "modules/save_data/get_data.lua",
+    "filename": "@modules/save_data/get_data.lua",
+    "size": 3267,
+    "lines": 121,
+    "archive_offset": 2810728,
+    "archive_sha1": "4d36768af0bab92e4e5089b8bef895280cd620a6",
+    "module_sha256": "c5db4417105374c6cd1876d97cae42ada660b47978126b4746bbdb372fde581d",
+    "sha256": "efcffa1b654db33f71af9bac63460b34e065d686e81db9f566e64ebda9d40eb1",
+    "modules": [
+      "modules.save_data.user_data"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/save.luac",
+    "file": "modules/save_data/save.lua",
+    "filename": "@modules/save_data/save.lua",
+    "size": 9936,
+    "lines": 308,
+    "archive_offset": 2807260,
+    "archive_sha1": "484c705c64df3f38315bae5954a2637be2f97acf",
+    "module_sha256": "4559467df80afabed6892571c756784743ccd2fdf23ea715e6a6eea23ac56f94",
+    "sha256": "d97da2220978fc2bb30ce4f22af5cea65dad1ee5ac11969f5ddf9070d8d683a7",
+    "modules": [
+      "modules.save_data.save_wrapper",
+      "modules.save_data.user_data",
+      "modules.utils.utable",
+      "modules.data",
+      "modules.save_data.get_data",
+      "ads_wrapper.platform",
+      "modules.msgs",
+      "monarch.monarch",
+      "ludobits.m.app",
+      "modules.save_data.storages.verbose",
+      "modules.services.service",
+      "modules.save_data.storages.storage_helper",
+      "modules.info"
+    ],
+    "resources": [
+      "/modules/save_data/save_wrapper.luac",
+      "/modules/save_data/user_data.luac",
+      "/modules/utils/utable.luac",
+      "/modules/data.luac",
+      "/modules/save_data/get_data.luac",
+      "/ads_wrapper/platform.luac",
+      "/modules/msgs.luac",
+      "/monarch/monarch.luac",
+      "/ludobits/m/app.luac",
+      "/modules/save_data/storages/verbose.luac",
+      "/modules/services/service.luac",
+      "/modules/save_data/storages/storage_helper.luac",
+      "/modules/info.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/save_wrapper.luac",
+    "file": "modules/save_data/save_wrapper.lua",
+    "filename": "@modules/save_data/save_wrapper.lua",
+    "size": 5516,
+    "lines": 190,
+    "archive_offset": 2805228,
+    "archive_sha1": "8ed047efb0d0fe65e85889d5261c918c8102e2e5",
+    "module_sha256": "4a704c48a451818bbc26b2da87819926d312127ad298210dea59b3a3ab31b6d6",
+    "sha256": "9711d1c1f48200757b988cf06edf08cdb261510c981a889c299d84193e39e35c",
+    "modules": [
+      "modules.save_data.storages.storage_helper",
+      "modules.save_data.storages.storage"
+    ],
+    "resources": [
+      "/modules/save_data/storages/storage_helper.luac",
+      "/modules/save_data/storages/storage.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/stats_hub.luac",
+    "file": "modules/save_data/stats_hub.lua",
+    "filename": "@modules/save_data/stats_hub.lua",
+    "size": 9024,
+    "lines": 300,
+    "archive_offset": 2802252,
+    "archive_sha1": "92ff8848feddc67c5796c7c82a1fa81532f15ab3",
+    "module_sha256": "793cdf8d8bf14b392a4fb99a370aebb33f92f84231cdf3e12ba27cd1ed47d7c2",
+    "sha256": "d0e73ce0765a1d57db44f52eabd26149fa8a969173ef4bc1f6eff63891d1fabd",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.analytics.anl",
+      "modules.save_data.save",
+      "modules.utils.utable",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/save_data/save.luac",
+      "/modules/utils/utable.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/storages/localstorage.luac",
+    "file": "modules/save_data/storages/localstorage.lua",
+    "filename": "@modules/save_data/storages/localstorage.lua",
+    "size": 5989,
+    "lines": 218,
+    "archive_offset": 2800072,
+    "archive_sha1": "c2350aad08e98e8b20ac8a80b8dea9f802f41284",
+    "module_sha256": "7e973c239e3a776018a872bedbb43ca8dc966e6ae3e0ab415c04be31e4c4422c",
+    "sha256": "b0351cc6a62549e39bc088c9dcf3afa894922ea94955dcc68690bdeac9388b08",
+    "modules": [
+      "modules.save_data.storages.storage_helper",
+      "modules.save_data.storages.verbose"
+    ],
+    "resources": [
+      "/modules/save_data/storages/storage_helper.luac",
+      "/modules/save_data/storages/verbose.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/storages/storage.luac",
+    "file": "modules/save_data/storages/storage.lua",
+    "filename": "@modules/save_data/storages/storage.lua",
+    "size": 1724,
+    "lines": 76,
+    "archive_offset": 2799220,
+    "archive_sha1": "e0fe150d881b35708aefbe19103c1f746c4c8407",
+    "module_sha256": "bcdd44eab2ec6c3be707940aa85dc8d8414854f629ebb63d5dda79da833ed30c",
+    "sha256": "cc7357613db71b557c06dba8bd026a257ab694fe523f7bcf710f148abae03fba",
+    "modules": [
+      "modules.save_data.storages.storage_helper"
+    ],
+    "resources": [
+      "/modules/save_data/storages/storage_helper.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/storages/storage_helper.luac",
+    "file": "modules/save_data/storages/storage_helper.lua",
+    "filename": "@modules/save_data/storages/storage_helper.lua",
+    "size": 3005,
+    "lines": 130,
+    "archive_offset": 2798160,
+    "archive_sha1": "30682cc27120db01fded0123e803add7b0703791",
+    "module_sha256": "6855a74db94ef96aca69c959b0289332eb1fc7f6fe17bae5e833e7ec1b0b49bd",
+    "sha256": "aafc7745ec7942c3393daed7b467c4a0c4bb291fa10a1c78243c02da18971d1d",
+    "modules": [
+      "modules.utils.utable"
+    ],
+    "resources": [
+      "/modules/utils/utable.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/storages/sys_storage.luac",
+    "file": "modules/save_data/storages/sys_storage.lua",
+    "filename": "@modules/save_data/storages/sys_storage.lua",
+    "size": 4763,
+    "lines": 165,
+    "archive_offset": 2796312,
+    "archive_sha1": "865e176f5ca1f16e80ef1c7e6b3296c9f5dd1902",
+    "module_sha256": "02e426754055e4d78e1da1848473211c0103096a08bc84b1896ea2259ecf2c8b",
+    "sha256": "ef22dec94dfc7fa1e514e04b6bcd738a25c3d867c95a8b65bd10537f291e242d",
+    "modules": [
+      "modules.save_data.storages.storage_helper",
+      "modules.save_data.storages.verbose"
+    ],
+    "resources": [
+      "/modules/save_data/storages/storage_helper.luac",
+      "/modules/save_data/storages/verbose.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/storages/verbose.luac",
+    "file": "modules/save_data/storages/verbose.lua",
+    "filename": "@modules/save_data/storages/verbose.lua",
+    "size": 1543,
+    "lines": 63,
+    "archive_offset": 2795484,
+    "archive_sha1": "19de5844d9eb5dc25dd704538968e505e74ffd5e",
+    "module_sha256": "5fa1c25f9ff2032126a0c6a46f0b5fd145139046d39321e638228c07476cd41f",
+    "sha256": "37fc7c4f68c79a5e6411802ee653cca0ec66f48f2cf7554c6310b4a695ece8e5",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/save_data/user_data.luac",
+    "file": "modules/save_data/user_data.lua",
+    "filename": "@modules/save_data/user_data.lua",
+    "size": 2429,
+    "lines": 126,
+    "archive_offset": 2794272,
+    "archive_sha1": "6057e3fcd788e61778aa7f053d6cb808427c5ed6",
+    "module_sha256": "171a88989211ae56030877e4cb98deda71ba6bebaa444054fc362ed0410a0351",
+    "sha256": "f2fe20ee986545c8f4a0609f4afd25fee9a2da4caad63490755fd4beecaf66dd",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/services/default_service.luac",
+    "file": "modules/services/default_service.lua",
+    "filename": "@modules/services/default_service.lua",
+    "size": 4430,
+    "lines": 191,
+    "archive_offset": 2792288,
+    "archive_sha1": "d079483616cacfe481148559831d1ab924493a1d",
+    "module_sha256": "6ca5d213db9bafaf08113cc1e328ea238aedb7261e60265e8804ae97cbb03cf3",
+    "sha256": "6cc5ae0f61983eb5cc6a234f0f61fccbdb957cef0473a9df378a6c78aa2eaa42",
+    "modules": [
+      "modules.save_data.storages.sys_storage",
+      "ads_wrapper.ads_wrapper",
+      "modules.iap.iaps_networks.iaps_test",
+      "modules.iap.iaps_networks.iaps_mobile",
+      "modules.analytics.anl",
+      "modules.analytics.systems.anl_debug",
+      "modules.data",
+      "ads_wrapper.ads_networks.test"
+    ],
+    "resources": [
+      "/modules/save_data/storages/sys_storage.luac",
+      "/ads_wrapper/ads_wrapper.luac",
+      "/modules/iap/iaps_networks/iaps_test.luac",
+      "/modules/iap/iaps_networks/iaps_mobile.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/analytics/systems/anl_debug.luac",
+      "/modules/data.luac",
+      "/ads_wrapper/ads_networks/test.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/services/service.luac",
+    "file": "modules/services/service.lua",
+    "filename": "@modules/services/service.lua",
+    "size": 3864,
+    "lines": 178,
+    "archive_offset": 2790892,
+    "archive_sha1": "681ce8af02ce28b9aa10782dc33dae24c6e7f7d5",
+    "module_sha256": "de69cbf6fdc9685bece8572a61b5bc1f38dd058b4be00e99fab49448227874c7",
+    "sha256": "00c3c25f7b9be79cbfb107e46008ad96c8222a337b80857f60502bc111ae0249",
+    "modules": [
+      "modules.services.default_service"
+    ],
+    "resources": [
+      "/modules/services/default_service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/services/set_service.luac",
+    "file": "modules/services/set_service.lua",
+    "filename": "@modules/services/set_service.lua",
+    "size": 226,
+    "lines": 11,
+    "archive_offset": 2790668,
+    "archive_sha1": "4e89703da7c823510f2ac44c3128660956a09df7",
+    "module_sha256": "efa1ed9bf5f9dd79c5c9fb96f5cd7b4ae62fd3bc07f6a86ce058d0108f0c622f",
+    "sha256": "ea1e88dd0792529b2724765a0249fe0b80f05b140256c2ee230dbeae3cc90661",
+    "modules": [
+      "modules.services.service",
+      "modules.poki.poki_service"
+    ],
+    "resources": [
+      "/modules/services/service.luac",
+      "/modules/poki/poki_service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/sounds/snd.luac",
+    "file": "modules/sounds/snd.lua",
+    "filename": "@modules/sounds/snd.lua",
+    "size": 3934,
+    "lines": 181,
+    "archive_offset": 2789096,
+    "archive_sha1": "a2be194bcef5b11a740f72a3e1630443520e2972",
+    "module_sha256": "e4c2dc6c0333e06f5c0f6a75c880123f3d8ff360229e0647cbe30ce6d23df6ce",
+    "sha256": "0409127d066f34b66066583fa40ce34e91e5f507db15850725f63073a530aede",
+    "modules": [
+      "modules.sounds.sound_data"
+    ],
+    "resources": [
+      "/modules/sounds/sound_data.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/sounds/sound_data.luac",
+    "file": "modules/sounds/sound_data.lua",
+    "filename": "@modules/sounds/sound_data.lua",
+    "size": 3688,
+    "lines": 212,
+    "archive_offset": 2788068,
+    "archive_sha1": "2f3fccff1f461531748c803f93ee9c39dcd1e600",
+    "module_sha256": "f8df26daa6113ad11a2371acfbd43b5127281c5f64217ff902dad4e1c6425a1e",
+    "sha256": "78e9f479ca2a0fedd472ccecf11d622dd9dc751c471249d2cc9c4efde990956c",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/sounds/sound_loader.luac",
+    "file": "modules/sounds/sound_loader.lua",
+    "filename": "@modules/sounds/sound_loader.lua",
+    "size": 3733,
+    "lines": 125,
+    "archive_offset": 2786316,
+    "archive_sha1": "6c768c270f4b910e938c8da2303eb8655d739fd7",
+    "module_sha256": "15a70a6d629c7200b5550772f60bc78ad9cd72fe0bf90c0dd9b5a3ff8717b071",
+    "sha256": "074e45578dfe00b88d0443e5f00b6697f29203f4bdb6b709898b83ee3c2e2667",
+    "modules": [
+      "liveupdate_reszip.reszip",
+      "modules.sounds.snd",
+      "modules.msgs",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/liveupdate_reszip/reszip.luac",
+      "/modules/sounds/snd.luac",
+      "/modules/msgs.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/special_offer.luac",
+    "file": "modules/special_offer.lua",
+    "filename": "@modules/special_offer.lua",
+    "size": 1656,
+    "lines": 53,
+    "archive_offset": 2785420,
+    "archive_sha1": "9f4c870b7c2d4d77176c41f3e8a34e4790a4527e",
+    "module_sha256": "dbb2bcdfbab0c45f56d770e36717ce9c1d64bbe7dfda0018824988ea55e35023",
+    "sha256": "0a2690537ee470685d065a5a91c76ab26d36831e9916b5e3f85b52c7cc14f3c9",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.data",
+      "modules.msgs",
+      "modules.save_data.get_data",
+      "modules.save_data.save",
+      "modules.onet.config",
+      "modules.services.service"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/data.luac",
+      "/modules/msgs.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/save.luac",
+      "/modules/onet/config.luac",
+      "/modules/services/service.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/time.luac",
+    "file": "modules/time.lua",
+    "filename": "@modules/time.lua",
+    "size": 2225,
+    "lines": 79,
+    "archive_offset": 2784420,
+    "archive_sha1": "30035dd825318b9f83813703b0ad7f0a4b04118b",
+    "module_sha256": "f8822af3c985c18092316d940238275b024dbe29287a925de6eb5974489ba3f3",
+    "sha256": "3d038adf42e6d39ce332058405ba43c06b065c8890e0d2ff75b3182b1bbc8aa8",
+    "modules": [
+      "ludobits.m.app"
+    ],
+    "resources": [
+      "/ludobits/m/app.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/transactions.luac",
+    "file": "modules/transactions.lua",
+    "filename": "@modules/transactions.lua",
+    "size": 21607,
+    "lines": 605,
+    "archive_offset": 2778572,
+    "archive_sha1": "b0d66f84c4a223f8b52713a141519de18def87f9",
+    "module_sha256": "5db743b2553d30deee2fea59e21db6c6359756a5472548a3cc7d6b3c8edba92f",
+    "sha256": "fef93122e20aa1e91aa74f995413cde5e3eab785793b91a105a4c5871cb18d9f",
+    "modules": [
+      "modules.save_data.user_data",
+      "modules.save_data.get_data",
+      "modules.save_data.stats_hub",
+      "modules.save_data.save",
+      "modules.data",
+      "modules.utils.extra_math",
+      "modules.onet.logic.level_creator",
+      "modules.utils.utable",
+      "modules.onet.config",
+      "modules.analytics.anl",
+      "modules.push_notif",
+      "modules.time",
+      "modules.debug.debug_log"
+    ],
+    "resources": [
+      "/modules/save_data/user_data.luac",
+      "/modules/save_data/get_data.luac",
+      "/modules/save_data/stats_hub.luac",
+      "/modules/save_data/save.luac",
+      "/modules/data.luac",
+      "/modules/utils/extra_math.luac",
+      "/modules/onet/logic/level_creator.luac",
+      "/modules/utils/utable.luac",
+      "/modules/onet/config.luac",
+      "/modules/analytics/anl.luac",
+      "/modules/push_notif.luac",
+      "/modules/time.luac",
+      "/modules/debug/debug_log.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/trust_shuffle.luac",
+    "file": "modules/trust_shuffle.lua",
+    "filename": "@modules/trust_shuffle.lua",
+    "size": 1487,
+    "lines": 47,
+    "archive_offset": 2777812,
+    "archive_sha1": "33b4444a1aea22d68b7fdae6ad450a091c9eb080",
+    "module_sha256": "b7eebe30b1020cad15568b879d2188f596eb0b322c622a3b1c5dd0bbb0729160",
+    "sha256": "71e58dc4995b8f0826b43c31b226243edcaf3aacc1a0b79566a7e5f6125d66f7",
+    "modules": [
+      "monarch.monarch",
+      "modules.msgs"
+    ],
+    "resources": [
+      "/monarch/monarch.luac",
+      "/modules/msgs.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/andr_back_btn.luac",
+    "file": "modules/ui/components/andr_back_btn.lua",
+    "filename": "@modules/ui/components/andr_back_btn.lua",
+    "size": 223,
+    "lines": 11,
+    "archive_offset": 2777604,
+    "archive_sha1": "79cb8e9457a55da035ddc690c1ce9010aaaf6579",
+    "module_sha256": "205ed170f107e9ac1841a2a02df6675a8108e634d9d8d1b762d36e157835b84f",
+    "sha256": "da8ec4fcf012ff8ec08485278c66fb93d172573b8a4c06189455096c8c1c824c",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/button.luac",
+    "file": "modules/ui/components/button.lua",
+    "filename": "@modules/ui/components/button.lua",
+    "size": 4076,
+    "lines": 118,
+    "archive_offset": 2776428,
+    "archive_sha1": "19948ac720b9d270cdf5eaea185e2b59bed13879",
+    "module_sha256": "82c8309df7d2ae195a7debd16764280de69bb90a56df405627574a7a2c109e97",
+    "sha256": "7381d4d0de6a5f505792732973084f1e61bafc9cd9df07e1b878addac1293162",
+    "modules": [
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/counter.luac",
+    "file": "modules/ui/components/counter.lua",
+    "filename": "@modules/ui/components/counter.lua",
+    "size": 1902,
+    "lines": 67,
+    "archive_offset": 2775604,
+    "archive_sha1": "07d9824932ac62b8fa5838b0d837d0bb5c10a9fa",
+    "module_sha256": "35dc6238acb44f038b200df95c2245ce591296ec291df532d75c4cab520198b4",
+    "sha256": "f39e35934c19872028f73cdb756bdd56d6d1c872d5536c48642e0bb345996724",
+    "modules": [
+      "modules.ui.components.text_field"
+    ],
+    "resources": [
+      "/modules/ui/components/text_field.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/flying_particles.luac",
+    "file": "modules/ui/components/flying_particles.lua",
+    "filename": "@modules/ui/components/flying_particles.lua",
+    "size": 1526,
+    "lines": 52,
+    "archive_offset": 2774848,
+    "archive_sha1": "7d539fe84c07dc3560a98dea45bf7874285b8946",
+    "module_sha256": "94792a3e2ed7f779fc39fc2bac97aa290be3b5724835f3c36e3dccbf58759b5f",
+    "sha256": "6bddc4a427fdafdcbaeb3745969a2f1365661302c7f73e2e123b18b3a9bc36ce",
+    "modules": [
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/image.luac",
+    "file": "modules/ui/components/image.lua",
+    "filename": "@modules/ui/components/image.lua",
+    "size": 1172,
+    "lines": 46,
+    "archive_offset": 2774220,
+    "archive_sha1": "f90895b1e7ad19589c0ab142080abcceca849a4e",
+    "module_sha256": "d55963fb8625d5dbc2a3075a83cc03c5dabf0e58adf511d46081a9e222f72502",
+    "sha256": "285789ce5c8c4b2239702e8bab7ec4a41b14b8a5a13827a8b953efbc366d56ae",
+    "modules": [
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/pie_progress_bar.luac",
+    "file": "modules/ui/components/pie_progress_bar.lua",
+    "filename": "@modules/ui/components/pie_progress_bar.lua",
+    "size": 1294,
+    "lines": 51,
+    "archive_offset": 2773528,
+    "archive_sha1": "a1bc52228b4a963040510a511f3e19bf2c5c340d",
+    "module_sha256": "d4292412c6d53a6fdfe5bd96d864ba74bccdb46ae75b7cb3c48813ead64d39a9",
+    "sha256": "d127b5d1bddd2ad1d15b5ea584a52d5a83e9246c8e583757c0803e2310f18f2e",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/progress_bar.luac",
+    "file": "modules/ui/components/progress_bar.lua",
+    "filename": "@modules/ui/components/progress_bar.lua",
+    "size": 2693,
+    "lines": 93,
+    "archive_offset": 2772380,
+    "archive_sha1": "e1f3cb97155408c295c25a21ec4be375e8ee23cd",
+    "module_sha256": "d877c1896a2cc155cd0ba17a36ad22c3b2bf4b710d464e8352eb5ec110ea5724",
+    "sha256": "85d89a086c872488f3ff47f018e77d2d39dca5a5291a336a2a3471910df7f86b",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/scrolling_box.luac",
+    "file": "modules/ui/components/scrolling_box.lua",
+    "filename": "@modules/ui/components/scrolling_box.lua",
+    "size": 8296,
+    "lines": 237,
+    "archive_offset": 2769992,
+    "archive_sha1": "d2d3075fc347444685e1a32b0c2d820a28dc9714",
+    "module_sha256": "002b971459f153412081c00b211f2622c18e0cde3035c00f80bb8bf7d82c350d",
+    "sha256": "2db1e78bca40cc50bdf1113e343e9caba7e1051c9e41ba88d46d90c53f9ce66f",
+    "modules": [
+      "modules.input.input",
+      "modules.ui.ui_animate",
+      "modules.utils.extra_math"
+    ],
+    "resources": [
+      "/modules/input/input.luac",
+      "/modules/ui/ui_animate.luac",
+      "/modules/utils/extra_math.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/spine_anim.luac",
+    "file": "modules/ui/components/spine_anim.lua",
+    "filename": "@modules/ui/components/spine_anim.lua",
+    "size": 1783,
+    "lines": 62,
+    "archive_offset": 2769212,
+    "archive_sha1": "0f8f0b376fbab85378efb1be63ac1aa594279bfa",
+    "module_sha256": "5804b3f35d47411795de4fc5041fa67b708fa705d02f134fee106cea96bc6aa3",
+    "sha256": "4342d111b3cbbd1367fa8b9b01585655c651e22a218118382c853d6864cbedd1",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/tab_page.luac",
+    "file": "modules/ui/components/tab_page.lua",
+    "filename": "@modules/ui/components/tab_page.lua",
+    "size": 2799,
+    "lines": 92,
+    "archive_offset": 2768188,
+    "archive_sha1": "588fb2c71927184c5098530314a326ad1feec478",
+    "module_sha256": "9e0ecab0609385e8f7afd4c4af5e72b5c879544b392355f8e45722f7b20cf7ee",
+    "sha256": "5d8366f4aa08f25b2252c91ca50d6ca5c38df3c67c5987b0ad6292e1c3f2a683",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/tabs_container.luac",
+    "file": "modules/ui/components/tabs_container.lua",
+    "filename": "@modules/ui/components/tabs_container.lua",
+    "size": 1510,
+    "lines": 50,
+    "archive_offset": 2767328,
+    "archive_sha1": "f16a1f99a82fa43c8b5d97c16fc85ea8fc101f0c",
+    "module_sha256": "a70b180b4eed0e1679e4f4b631b5e5fca2827360046208052268dec230c34960",
+    "sha256": "5e3ceaca897bf482a34612f5deedb37a5d30e5f10c37a517335f957a5f1932dc",
+    "modules": [
+      "modules.render.helper",
+      "modules.ui.components.tab_page"
+    ],
+    "resources": [
+      "/modules/render/helper.luac",
+      "/modules/ui/components/tab_page.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/text_field.luac",
+    "file": "modules/ui/components/text_field.lua",
+    "filename": "@modules/ui/components/text_field.lua",
+    "size": 985,
+    "lines": 42,
+    "archive_offset": 2766784,
+    "archive_sha1": "b9182bf7693a5abbcda658172533c6f3c858f0ee",
+    "module_sha256": "581a3842dc19be618febd286c39ac1def6e4ecee99fa192cf4aa0fa16c9c5a81",
+    "sha256": "c3a07d2f61c1756aacd2887be3382570849ffa2d1a99e732253bdc4e923c808a",
+    "modules": [
+      "modules.ui.ui_animate"
+    ],
+    "resources": [
+      "/modules/ui/ui_animate.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/components/timer.luac",
+    "file": "modules/ui/components/timer.lua",
+    "filename": "@modules/ui/components/timer.lua",
+    "size": 1758,
+    "lines": 67,
+    "archive_offset": 2765924,
+    "archive_sha1": "d0fefa060c4f621acbe194e90e76fb90b6495168",
+    "module_sha256": "061bdea8fbc7989e736017b1cbd50cd9f829564bcac36cdf2362ecaacbb8d5ca",
+    "sha256": "b5b338abf7a2ac171f0bc14d56af708a9b452f568cf81c8ad8061b5a74e8190d",
+    "modules": [
+      "modules.utils.formats"
+    ],
+    "resources": [
+      "/modules/utils/formats.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/ui_animate.luac",
+    "file": "modules/ui/ui_animate.lua",
+    "filename": "@modules/ui/ui_animate.lua",
+    "size": 4911,
+    "lines": 182,
+    "archive_offset": 2764764,
+    "archive_sha1": "00d0eec171f67488902630531ae4fd6844adef23",
+    "module_sha256": "efc5c14cd6472a610d4d0be141ab9222719c2c7e086662cb05325bf5034bee9f",
+    "sha256": "0372090b6cfd6c896155ea2a2be30f138a294180964ca6c7b2dc56e48047e77e",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/ui_factory.luac",
+    "file": "modules/ui/ui_factory.lua",
+    "filename": "@modules/ui/ui_factory.lua",
+    "size": 14826,
+    "lines": 438,
+    "archive_offset": 2759852,
+    "archive_sha1": "86129a0e275db68c60470d23da6fbeb3fe460361",
+    "module_sha256": "3c83418e32f2d0ef8a123912415aea28fd127c9bafd0bb0b7598e80d5307d411",
+    "sha256": "c816db7b840a32db657adfde2f4e10a8e8bdcd9e06c25d30cbe65decd14c40a6",
+    "modules": [
+      "modules.localize.lang",
+      "modules.input.input",
+      "modules.utils.utable",
+      "modules.ui.components.pie_progress_bar",
+      "modules.ui.components.progress_bar",
+      "modules.ui.components.flying_particles",
+      "modules.ui.components.text_field",
+      "modules.ui.components.counter",
+      "modules.ui.components.image",
+      "modules.ui.components.button",
+      "modules.ui.components.timer",
+      "modules.ui.components.tab_page",
+      "modules.ui.components.tabs_container",
+      "modules.ui.components.spine_anim",
+      "modules.ui.components.scrolling_box",
+      "modules.ui.components.andr_back_btn"
+    ],
+    "resources": [
+      "/modules/localize/lang.luac",
+      "/modules/input/input.luac",
+      "/modules/utils/utable.luac",
+      "/modules/ui/components/pie_progress_bar.luac",
+      "/modules/ui/components/progress_bar.luac",
+      "/modules/ui/components/flying_particles.luac",
+      "/modules/ui/components/text_field.luac",
+      "/modules/ui/components/counter.luac",
+      "/modules/ui/components/image.luac",
+      "/modules/ui/components/button.luac",
+      "/modules/ui/components/timer.luac",
+      "/modules/ui/components/tab_page.luac",
+      "/modules/ui/components/tabs_container.luac",
+      "/modules/ui/components/spine_anim.luac",
+      "/modules/ui/components/scrolling_box.luac",
+      "/modules/ui/components/andr_back_btn.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/ui/ui_helper.luac",
+    "file": "modules/ui/ui_helper.lua",
+    "filename": "@modules/ui/ui_helper.lua",
+    "size": 1674,
+    "lines": 46,
+    "archive_offset": 2759124,
+    "archive_sha1": "132cc52cd6a2162e6517849e4f13e1f1b50007dd",
+    "module_sha256": "8a82460ed9dfb4c2a093759d52a623b06ddf77aaa9ad7e734e5ba1df7639aa6c",
+    "sha256": "b9e4a426f80890111212b277fbab21a4166b3db9c1dc9854f2a33247fa2365ed",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/utils/extra_math.luac",
+    "file": "modules/utils/extra_math.lua",
+    "filename": "@modules/utils/extra_math.lua",
+    "size": 1065,
+    "lines": 44,
+    "archive_offset": 2758484,
+    "archive_sha1": "a93445f670a6ae0698c2c82c6f7d4f9421a9e670",
+    "module_sha256": "f85129507c92d6dcead5b04cabf64768b8f6e1c5854d072361c16fb4fc25a17e",
+    "sha256": "e226f49fddf7d5623fb67258b2685b226ee72e6f3cdb95dec4016fc8d82eefe1",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/utils/formats.luac",
+    "file": "modules/utils/formats.lua",
+    "filename": "@modules/utils/formats.lua",
+    "size": 1345,
+    "lines": 44,
+    "archive_offset": 2757788,
+    "archive_sha1": "220b647e1af50963ef1299cf45cd537acfbd98db",
+    "module_sha256": "3ea1605a10efbbc360b8699f1245b224444dbb0353cd4c3e57f35f6f7fe926b8",
+    "sha256": "a46ec3eaf2773de7d2f00008c77076ebb06b32f8e61a545f2acd22334f64a989",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/utils/umonarch.luac",
+    "file": "modules/utils/umonarch.lua",
+    "filename": "@modules/utils/umonarch.lua",
+    "size": 473,
+    "lines": 19,
+    "archive_offset": 2757456,
+    "archive_sha1": "dab3a54014c667533f4d3caf420afcdb16525e90",
+    "module_sha256": "eb33867356848bb7c9e394d3a2d3c0c9f2cfcf5422a9c06d9a7ded36da1e3b39",
+    "sha256": "b12684683d80c50c63273a6c184886d0973083b09e419a3af30cbe60c0eadcd6",
+    "modules": [
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/monarch/monarch.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/modules/utils/utable.luac",
+    "file": "modules/utils/utable.lua",
+    "filename": "@modules/utils/utable.lua",
+    "size": 7358,
+    "lines": 296,
+    "archive_offset": 2754712,
+    "archive_sha1": "e802dee50cf8348128ac5155e379b4cef5b7e0f0",
+    "module_sha256": "710fb6bab0742ab41f3f4ea1ed6d565347fdbcff9af7c59ac2c14ecfb9ed23bc",
+    "sha256": "e25b61ed406f1726c8ba83123b9169d516850516097ecf1dd52258b0718c6dfb",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/monarch/monarch.luac",
+    "file": "monarch/monarch.lua",
+    "filename": "@monarch/monarch.lua",
+    "size": 22171,
+    "lines": 732,
+    "archive_offset": 2748408,
+    "archive_sha1": "40103dea6e231a29182cd8baeaf3264e16527fbd",
+    "module_sha256": "2d6e3535e730d165cf4b8ca428c614102fdec8ce503b755e0d74fc1ec34c0d67",
+    "sha256": "ce46d608c7fbc6642cd875acc4a709fea0ceb1c389329db22c659af40684eba2",
+    "modules": [
+      "monarch.utils.callback_tracker"
+    ],
+    "resources": [
+      "/monarch/utils/callback_tracker.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/monarch/screen_proxy.scriptc",
+    "file": "monarch/screen_proxy.script",
+    "filename": "@monarch/screen_proxy.script",
+    "size": 1404,
+    "lines": 44,
+    "archive_offset": 2747556,
+    "archive_sha1": "ab200fa8bb5e3975060334b30d29b51fdb898eaa",
+    "module_sha256": "78a20d8a0df848f0db4d4bc200e5100ba735b3f0598b0b5e5dc11dbe42ec209b",
+    "sha256": "8e5a7a30d3939f9bac8ed4c2d6a27f4f959a24c82e48c033294b87db28946690",
+    "modules": [
+      "monarch.monarch"
+    ],
+    "resources": [
+      "/monarch/monarch.luac"
+    ],
+    "properties": {
+      "number_entries": [
+        {
+          "key": "timestep_below_popup",
+          "id": "2792740040037192506",
+          "index": 2
+        }
+      ],
+      "hash_entries": [
+        {
+          "key": "screen_id",
+          "id": "789624462693304303",
+          "index": 0
+        }
+      ],
+      "url_entries": [
+        {
+          "key": "screen_proxy",
+          "id": "14034964904913598072",
+          "index": 0
+        },
+        {
+          "key": "transition_url",
+          "id": "9411596092139877689",
+          "index": 1
+        },
+        {
+          "key": "focus_url",
+          "id": "12273436762732000942",
+          "index": 2
+        }
+      ],
+      "bool_entries": [
+        {
+          "key": "popup",
+          "id": "6103550713494501842",
+          "index": 0
+        },
+        {
+          "key": "popup_on_popup",
+          "id": "15276293981760380372",
+          "index": 1
+        }
+      ],
+      "float_values": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "hash_values": [
+        "7987326703516357865"
+      ],
+      "string_values": [
+        "#collectionproxy",
+        "",
+        ""
+      ]
+    },
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/monarch/transitions/easings.luac",
+    "file": "monarch/transitions/easings.lua",
+    "filename": "@monarch/transitions/easings.lua",
+    "size": 665,
+    "lines": 26,
+    "archive_offset": 2747224,
+    "archive_sha1": "29e8ca7e49508bde2cd1873051f8c716654eb995",
+    "module_sha256": "2be3cae4418c5a71f5fc5c90e047127b6c6fa59f4c0ce08e1d4a4ce7c2c21cf9",
+    "sha256": "10819501a0aaf3ede0cd15eefb35bdc3aeb32ba1cae2e3ce134f521b2d3ea41c",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/monarch/transitions/gui.luac",
+    "file": "monarch/transitions/gui.lua",
+    "filename": "@monarch/transitions/gui.lua",
+    "size": 9074,
+    "lines": 286,
+    "archive_offset": 2744724,
+    "archive_sha1": "62f18fa00e6c520fa9cfff9af1f25dbd5622e3ec",
+    "module_sha256": "21de9a93f5fc5972b021d7651c2456c57fc22a59424184ed68f5ed17df62d463",
+    "sha256": "3e1d27ec771a2c8d9406ff4769bd3bce995328a00f094fe9c70000abdb1ce8a2",
+    "modules": [
+      "monarch.monarch",
+      "monarch.transitions.easings"
+    ],
+    "resources": [
+      "/monarch/monarch.luac",
+      "/monarch/transitions/easings.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/monarch/utils/callback_tracker.luac",
+    "file": "monarch/utils/callback_tracker.lua",
+    "filename": "@monarch/utils/callback_tracker.lua",
+    "size": 707,
+    "lines": 39,
+    "archive_offset": 2744296,
+    "archive_sha1": "f1693d265cf37cf75ff6ea800219c1ef3b20677b",
+    "module_sha256": "e23e4b21d586321c9c31c6c7a43f86dd071ede3b9068a06541bfbaf14b3d2f21",
+    "sha256": "bed948902dd5df913d575756887044b0d63fc5f616776a63379ece54ea2e1eeb",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/sentinel/json.luac",
+    "file": "sentinel/json.lua",
+    "filename": "@sentinel/json.lua",
+    "size": 2449,
+    "lines": 120,
+    "archive_offset": 2739920,
+    "archive_sha1": "4eb78a77deb31477cd9707c4b31d29d2c0a5df6f",
+    "module_sha256": "9a5adc01b48850041f91c664557bcf07ed386588ab275e03dd3685c2d6d4b72f",
+    "sha256": "90a9abde87b15c9b377bb1c2512fe8226135afccf0e4cb6ad9b2bcdd1c0b12a1",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/sentinel/sentry.luac",
+    "file": "sentinel/sentry.lua",
+    "filename": "@sentinel/sentry.lua",
+    "size": 12312,
+    "lines": 448,
+    "archive_offset": 2735280,
+    "archive_sha1": "cd6b16d3c0ecda852d21b9e33170908684dc08c4",
+    "module_sha256": "0816fb367953aba7905a8bd430d0266e9b502222ee2ae88c4d502586ceb7f27b",
+    "sha256": "2a465ebb843510cb116a71e1b2010b0dc09c7e2d36189f5ded746cba655928ed",
+    "modules": [
+      "sentinel.json"
+    ],
+    "resources": [
+      "/sentinel/json.luac"
+    ],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  },
+  {
+    "path": "/sharelog/sharelog.luac",
+    "file": "sharelog/sharelog.lua",
+    "filename": "@sharelog/sharelog.lua",
+    "size": 2864,
+    "lines": 103,
+    "archive_offset": 2733984,
+    "archive_sha1": "f462cf0a30b622de1d4215126adf9c8d7042f7cc",
+    "module_sha256": "f64ba8ac74151f1872f67ea90a2f81838a237bd56bef93429d5bbceaaa54a778",
+    "sha256": "e76ba36ce0768226c4e28de2c9490146a7fcead2d71dd93aefe1cca3b90dd5ba",
+    "modules": [],
+    "resources": [],
+    "properties": {},
+    "property_resources": [],
+    "syntax": "ok"
+  }
+]

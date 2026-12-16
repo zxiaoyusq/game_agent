@@ -1,0 +1,77 @@
+{
+  "project_id": "f086a0895b7c4a02a51320cee71b07b7",
+  "id": "c55761f9fede48299986a57bad6b9731",
+  "stage": "art",
+  "model_provider": "api-key",
+  "model_id": "gpt-6.2-sol",
+  "attempt": 1,
+  "execution_mode": "standalone",
+  "status": "completed",
+  "created_at": "2026-12-13T07:24:07.179845+00:00",
+  "updated_at": "2026-12-13T08:26:16.181918+00:00",
+  "source_sha256": "c7608dafc1cd2e22a78a5f02524096b4d9d32c547762c9a333e38b91e3f3c418",
+  "original_file_count": 4,
+  "shipped_file_count": 6,
+  "changed": [
+    "css/style.css",
+    "index.html",
+    "js/app.js"
+  ],
+  "added": [
+    "public/assets/acacia-sky.webp",
+    "public/assets/savanna-weave.svg"
+  ],
+  "removed": [],
+  "artifacts": [
+    {
+      "path": "releases/modified-project.zip",
+      "size": 175153,
+      "sha256": "667d43ac1dfbf4128047a050b0f04bb0d261b9b4474db4df9723346bb51809f9"
+    },
+    {
+      "path": "evidence/import-changes.json",
+      "size": 212,
+      "sha256": "b3f162c200060899dafec97b94d7ca2fb033d00bbf020664876efcd48bbe934e"
+    },
+    {
+      "path": "evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/desktop.png",
+      "size": 412742,
+      "sha256": "a3622727bce471940ed900aba32bc27f2fe39bb272ffe5bc704c968efe382084"
+    },
+    {
+      "path": "evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/mobile.png",
+      "size": 166613,
+      "sha256": "a2686370443872cf9ba54189f362c3475ed7732a0cecbd4c46d7ce58698ee215"
+    },
+    {
+      "path": "evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/report.json",
+      "size": 625,
+      "sha256": "77f969e2264e090b85e4f2f917bf973a3e9fcecb218f705a9e449a4737741a63"
+    },
+    {
+      "path": "evidence/art-preview/c847d505acbf46dba3cabe871371c9c5/desktop.png",
+      "size": 415032,
+      "sha256": "2eb7b32802a167838908c909bc85921a6e6fb4a21e6fcf57ca1c049d33ada11e"
+    },
+    {
+      "path": "evidence/art-preview/c847d505acbf46dba3cabe871371c9c5/mobile.png",
+      "size": 166870,
+      "sha256": "76dc50c206099e2a91f432078a6fe1291f4fb4723a1089346414b7d05ef9c533"
+    },
+    {
+      "path": "evidence/art-preview/c847d505acbf46dba3cabe871371c9c5/report.json",
+      "size": 625,
+      "sha256": "267f901678b5f47a7648f7a4db4d0dad2714455c116c4be5b636fb7302bdc9b2"
+    },
+    {
+      "path": "workflow/art.md",
+      "size": 4224,
+      "sha256": "499872c2cbcff6513e53f9a49a4815cfd39bc733bc9bf7ede1202a6cf17c4f60"
+    },
+    {
+      "path": "workflow/art-manifest.json",
+      "size": 2028,
+      "sha256": "0e1f1143a7aabe6f6972744f220ef9901a795888ebaa7370ef3b02ce8e5d0a14"
+    }
+  ]
+}

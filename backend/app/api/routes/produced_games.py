@@ -1,7 +1,6 @@
 """产出游戏目录与运行资源接口。"""
 
 import logging
-import sqlite3
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -36,7 +35,7 @@ def delete_game(identifier: str):
         raise HTTPException(409, str(error)) from error
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
-    except (OSError, sqlite3.Error) as error:
+    except OSError as error:
         logger.exception("游戏及产出清理失败，游戏标识为 %s", identifier)
         raise HTTPException(503, "删除未完成，请重试。") from error
 

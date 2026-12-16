@@ -13,6 +13,7 @@ from pydantic import StrictInt
 
 from app.direct_network import DIRECT_ENV
 from app.services.art_image import ImageQuality, ImageSize
+from app.services.workflow import web_runner
 from app.services.workflow.codex_model import stop_process
 from app.services.workflow.model_runtime import safe_error
 from app.services.workflow.workspace import checked_child
@@ -27,7 +28,9 @@ def validation_environment() -> dict:
 
 
 async def execute_web_command(workspace: Path, run: dict, args: list[str], timeout: int, *, network: bool = False) -> dict:
-    """独立副本的脚本只能访问副本；普通正式工程保留原有执行环境与退出码。"""
+    """启用独立构建服务后，正式项目与独立副本均在离线沙箱执行，失败时禁止本地重试。"""
+    if path := web_runner.socket_path():
+        return await web_runner.execute(path, workspace, args, timeout)
     if run.get("execution_mode") == "standalone":
         from app.services.workflow.import_runtime import execute
         return await execute(workspace, args, timeout=timeout, network=network)
@@ -86,7 +89,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
     async def generate_art_image(prompt: str, destination: str, size: ImageSize = "1536x1024",
                                  quality: ImageQuality = "high", reference_paths: list[str] | None = None,
                                  model: str | None = None, preferred_model: str | None = None) -> str:
-        """用服务器图片 API 生成或编辑参考图，保存 PNG/WebP 并返回哈希与实际型号。通常省略型号自动选择。用户要求特定型号传 model，仅表达偏好传 preferred_model，Skill 默认档无需填写。"""
+        """用服务器图片 API 生成或编辑参考图并返回哈希与实际型号。destination 必须是相对工程根、位于 public/assets/ 或 assets/ 下的全新 .png 或 .webp 路径。通常省略型号自动选择。用户要求特定型号传 model，仅表达偏好传 preferred_model，Skill 默认档无需填写。"""
         from PIL import Image
         from app.services import art_image
         from app.services.workflow.art_processing import IMAGE_FORMATS, FORMAT_SUFFIXES, MAX_IMAGE_BYTES, decode_art_image

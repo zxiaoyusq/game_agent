@@ -1,0 +1,42 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+
+local function on_btn_yes(self)
+  msg.post(msgs.PATH_GAME_LOGIC, monarch.data(msgs.POPUP_CONFIRM))
+end
+
+local function on_btn_no(self)
+  monarch.back()
+end
+
+function init(self)
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_no)
+  self.ui_factory:new_button("btn_yes", on_btn_yes)
+  self.ui_factory:new_button("btn_no", on_btn_no)
+
+  self.ui_factory:new_text_field("txt_reset_warning")
+  self.ui_factory:new_text_field("txt_btn_yes")
+  self.ui_factory:new_text_field("txt_btn_no")
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end

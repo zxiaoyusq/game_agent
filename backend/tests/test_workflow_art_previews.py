@@ -56,12 +56,12 @@ class OfflineGraph:
         self.tools = {tool.name: tool for tool in tools}
         self.step = step
 
-    async def astream(self, inputs, config, stream_mode):
+    async def astream(self, inputs, config, stream_mode, version):
         await self.step(config["configurable"]["thread_id"], self.tools)
-        yield {}
+        yield {"type": "updates", "ns": (), "data": {}}
 
     async def aget_state(self, config):
-        return SimpleNamespace(next=(), tasks=[], values={"messages": []})
+        return SimpleNamespace(next=(), interrupts=(), values={"messages": []})
 
 
 class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):

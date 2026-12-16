@@ -12,6 +12,7 @@ from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 
+from app.services import documents
 from app.services.workflow import project_imports, reference_inputs
 
 HEAD_BYTES = 64 * 1024
@@ -125,7 +126,7 @@ class _Upload:
 @lru_cache(maxsize=256)
 def _project_upload(record_path: Path, mtime_ns: int) -> _Upload | None:
     """只缓存收据的展示字段，历史工程清单可能含有数万条文件摘要。"""
-    record = json.loads(record_path.read_text(encoding="utf-8"))
+    record = documents.read(record_path)
     if not record["owner"].startswith("mcp:"):
         return None
     # 旧工程收据没有时间字段，使用首次原子提交的收据文件时间。
@@ -135,10 +136,12 @@ def _project_upload(record_path: Path, mtime_ns: int) -> _Upload | None:
 
 
 def _uploads(root: Path):
-    for path in project_imports.storage(root).glob("*/record.json"):
+    for path in documents.paths(project_imports.storage(root), "*/record.json"):
         if not re.fullmatch(r"[a-f0-9]{32}", path.parent.name) or path.parent.is_symlink() or path.is_symlink():
             continue
-        upload = _project_upload(path, path.stat().st_mtime_ns)
+        # PostgreSQL 的记录没有磁盘 inode，历史条目用原工程 ZIP 的时间作为保底。
+        artifact = path.parent / "source.zip" if documents.manages(path) else path
+        upload = _project_upload(path, artifact.stat().st_mtime_ns if artifact.exists() else 0)
         if upload:
             yield upload
     for client, item, path in reference_inputs.iter_uploaded_game_files(root):

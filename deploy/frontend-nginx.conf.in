@@ -1,0 +1,74 @@
+daemon off;
+worker_processes 2;
+pid logs/nginx-domain.pid;
+error_log stderr crit;
+
+events { worker_connections 1024; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    access_log off;
+    client_body_temp_path logs/nginx-client;
+    proxy_temp_path logs/nginx-proxy;
+    fastcgi_temp_path logs/nginx-fastcgi;
+    uwsgi_temp_path logs/nginx-uwsgi;
+    scgi_temp_path logs/nginx-scgi;
+
+    # 网关必须覆盖外部传入的转发头。会话 Cookie 独立强制 Secure。
+    map $http_x_forwarded_proto $original_scheme {
+        default $scheme;
+        https https;
+    }
+    map $http_x_forwarded_for $client_addr {
+        default $remote_addr;
+        "~^([0-9a-fA-F:.]+)$" $1;
+    }
+
+    server {
+        listen @BIND@:@PORT@;
+        server_name @DOMAIN@;
+        # 默认站点还要显式检查域名，防止其他 Host 落入工作台。
+        if ($host != @DOMAIN@) { return 421; }
+        @GATEWAYS@
+        deny all;
+        absolute_redirect off;
+        root frontend/dist;
+        index index.html;
+        client_max_body_size 520m;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy same-origin always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        # ALB 上尚未启用强制跳转时，拒绝从明文网页发起的登录和其它写操作。
+        if ($http_origin ~* "^http://") { return 403; }
+
+        # 不重写路径，自动转发 Cookie 与认证头，兼容上传、游戏预览和 MCP 流。
+        location ~ ^/(api|mcp)(/|$) {
+            proxy_pass http://127.0.0.1:@API@;
+            proxy_http_version 1.1;
+            proxy_set_header Host @DOMAIN@;
+            proxy_set_header Connection "";
+            proxy_set_header X-Forwarded-Proto $original_scheme;
+            proxy_set_header X-Forwarded-For $client_addr;
+            proxy_cookie_flags ~ secure httponly samesite=lax;
+            proxy_redirect http://@DOMAIN@/ https://@DOMAIN@/;
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_read_timeout 3600s;
+        }
+
+        # 构建产物之外只读取应用已发布的游戏。禁止软链接跳转至私有工作区。
+        location ~ (^|/)\. { return 404; }
+        location /games/ {
+            root frontend/public;
+            disable_symlinks on;
+            try_files $uri $uri/ =404;
+        }
+        location /assets/ { try_files $uri =404; }
+        location / {
+            expires -1;
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

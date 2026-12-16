@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/hint/hint_particle.go"
+load_dynamically: false
+dynamic_prototype: false

@@ -102,6 +102,26 @@ class ProjectDeletionTests(unittest.TestCase):
         self.assertTrue((self.store / "projects/owner.json").exists())
         self.assertEqual(self.delete().status_code, 200)
 
+    def test_mixed_layout_deletion_only_removes_owned_database_and_legacy_thread(self):
+        """同一项目的新库、旧库线程并存，删除不触及其他项目的库或线程。"""
+        self.write("state/runs/new-run.json", {"id": "new-run", "project_id": "owner",
+                                              "status": "completed", "checkpoint_store": "project"})
+        self.write("state/checkpoints/owner.sqlite", "独立项目库")
+        self.write("state/checkpoints/owner.sqlite-wal", "测试伴随文件")
+        other = self.write("state/checkpoints/other.sqlite", "另一个项目")
+        self.assertEqual(self.delete().status_code, 200)
+        self.assertFalse(any((self.store / "checkpoints").glob("owner.sqlite*")))
+        self.assertEqual(other.read_text(), "另一个项目")
+        with closing(sqlite3.connect(self.store / "checkpoints.sqlite")) as db:
+            self.assertEqual(db.execute("SELECT thread_id FROM checkpoints").fetchall(), [("other-run",)])
+
+    def test_shard_symlink_fails_before_any_game_file_is_deleted(self):
+        other = self.write("state/checkpoints/other.sqlite", "其他项目")
+        (self.store / "checkpoints/owner.sqlite").symlink_to(other)
+        self.assertNotEqual(self.delete().status_code, 200)
+        self.assertTrue((self.root / "games/custom/nested/dist/index.html").is_file())
+        self.assertEqual(other.read_text(), "其他项目")
+
     def test_partial_failure_keeps_a_project_retry_entry_even_after_record_removal(self):
         original_unlink = Path.unlink
 

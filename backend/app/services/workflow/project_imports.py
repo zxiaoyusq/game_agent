@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterator
+import errno
 import hashlib
-import json
-import os
 import re
 import shutil
-import stat
 import tempfile
 import threading
 import zipfile
 import zlib
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -22,15 +22,24 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.services.workflow import project_engines, upload_quota
+from app.services import documents
+from app.services.workflow import import_archive, import_baseline, upload_quota
 
-MAX_UPLOAD_BYTES = 500_000_000  # 页面和协议统一使用十进制 MB，恰好 500 MB。
-MAX_EXPANDED_BYTES = 2_000_000_000
-MAX_ENTRIES = 50_000
-MAX_MEMBER_BYTES = 500_000_000
-SKIP_DIRS = {".git", "node_modules", "__MACOSX", ".cache", "__pycache__", "Library", "Temp"}
-SECRET_NAMES = {".env", ".npmrc", "auth.json", "credentials.json", "id_rsa", "id_ed25519"}
-RESERVED_DIRS = {"workflow", "evidence", "releases", ".game-agent"}
+# Web、MCP 与离线取包脚本共用这些入口和限制。
+from app.services.workflow.import_archive import (
+    MAX_ENTRIES as MAX_ENTRIES,
+    MAX_EXPANDED_BYTES as MAX_EXPANDED_BYTES,
+    MAX_MEMBER_BYTES as MAX_MEMBER_BYTES,
+    MAX_UPLOAD_BYTES,
+    RESERVED_DIRS,
+    SECRET_NAMES as SECRET_NAMES,
+    SKIP_DIRS,
+    archive_manifest,
+    relative_path,
+    skip_import_path as skip_import_path,
+)
+from app.services.workflow.import_baseline import changes_from_record
+
 _LOCK = threading.Lock()
 
 
@@ -63,18 +72,6 @@ def explicit_import_intent(brief: str | dict) -> bool:
     return decision
 
 
-def relative_path(value: str, *, empty: bool = False) -> str:
-    """保留正常隐藏配置，拒绝跨平台路径穿越、控制符和歧义路径。"""
-    if empty and value in ("", "."):
-        return ""
-    if not value or "\\" in value or ":" in value or len(value) > 1024 or any(ord(c) < 32 for c in value):
-        raise ValueError("工程路径必须是 ZIP 内的普通相对路径")
-    parts = value.rstrip("/").split("/")
-    if any(part in ("", ".", "..") for part in parts):
-        raise ValueError("工程路径不能包含绝对路径或上级目录")
-    return "/".join(parts)
-
-
 def storage(root: Path) -> Path:
     return root / "backend/data/workflow/project_imports"
 
@@ -82,58 +79,10 @@ def storage(root: Path) -> Path:
 def _read_record(root: Path, upload_id: str, owner: str) -> dict:
     if not re.fullmatch(r"[a-f0-9]{32}", upload_id):
         raise ValueError("上传标识无效")
-    record = json.loads((storage(root) / upload_id / "record.json").read_text())
+    record = documents.read(storage(root) / upload_id / "record.json")
     if record["owner"] != owner:
         raise PermissionError("无权使用其他调用方的工程上传")
     return record
-
-
-def skip_import_path(name: str) -> bool:
-    parts = PurePosixPath(name).parts
-    return bool(set(parts) & SKIP_DIRS) or any(p in SECRET_NAMES or (p.startswith(".env.") and p not in {".env.example", ".env.sample"}) for p in parts)
-
-
-def archive_manifest(path: Path) -> dict:
-    """流式校验所有条目和 CRC；上传保存后不执行包内程序。"""
-    files, skipped, seen, total = [], [], set(), 0
-    with zipfile.ZipFile(path) as archive:
-        if len(archive.infolist()) > MAX_ENTRIES:
-            raise ValueError("ZIP 条目超过 50000 个")
-        for info in archive.infolist():
-            name = relative_path(info.filename)
-            canonical = name.casefold()
-            mode = info.external_attr >> 16
-            if canonical in seen or stat.S_ISLNK(mode) or stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR):
-                raise ValueError("ZIP 含重复名称、大小写冲突、符号链接或特殊文件")
-            seen.add(canonical)
-            if info.flag_bits & 1:
-                raise ValueError("工程 ZIP 不能加密")
-            total += info.file_size
-            if total > MAX_EXPANDED_BYTES or info.file_size > MAX_MEMBER_BYTES:
-                raise ValueError("工程展开上限 2 GB，单个文件上限 500 MB")
-            if info.file_size > max(info.compress_size, 1) * 1000:
-                raise ValueError("工程 ZIP 条目压缩比例异常")
-            if info.is_dir():
-                continue
-            if skip_import_path(name):
-                skipped.append(name)
-                continue
-            digest, size = hashlib.sha256(), 0
-            with archive.open(info) as stream:
-                while chunk := stream.read(1024 * 1024):
-                    size += len(chunk)
-                    if size > info.file_size or size > MAX_MEMBER_BYTES:
-                        raise ValueError("ZIP 文件实际大小超过声明")
-                    digest.update(chunk)
-            if size != info.file_size:
-                raise ValueError("ZIP 文件长度不符")
-            files.append({"path": name, "bytes": size, "sha256": digest.hexdigest()})
-    names = {item["path"].casefold() for item in files}
-    if any(any(parent.as_posix().casefold() in names for parent in PurePosixPath(item["path"]).parents if str(parent) != ".") for item in files):
-        raise ValueError("ZIP 中的文件与目录冲突")
-    if not files:
-        raise ValueError("ZIP 没有可导入的工程文件")
-    return {"files": files, "skipped": skipped, "expanded_bytes": total}
 
 
 def _check_upload_fields(filename: str, request_id: str) -> None:
@@ -145,12 +94,12 @@ def _check_upload_fields(filename: str, request_id: str) -> None:
 
 def _receipts(base: Path) -> Iterator[tuple[Path, dict]]:
     """只扫描已提交的 UUID 目录。并发上传的隐藏暂存目录仍可能被重命名。"""
-    for path in base.glob("*/record.json"):
+    for path in documents.paths(base, "*/record.json"):
         if re.fullmatch(r"[0-9a-f]{32}", path.parent.name):
-            yield path, json.loads(path.read_bytes())
+            yield path, documents.read(path)
 
 
-def _commit_upload(root: Path, temporary: Path, owner: str, filename: str, request_id: str, digest: str, size: int) -> dict:
+def _commit_upload(root: Path, temporary: Path, owner: str, filename: str, request_id: str, digest: str, size: int, *, supplied: bool = False) -> dict:
     """原始上传和已登记来源共用 ZIP 校验、身份、配额和原子提交。"""
     try:
         manifest = archive_manifest(temporary / "source.zip")
@@ -170,8 +119,20 @@ def _commit_upload(root: Path, temporary: Path, owner: str, filename: str, reque
         record = {"upload_id": identifier, "owner": owner, "request_id": request_id,
                   "filename": filename, "bytes": size, "sha256": digest,
                   "created_at": datetime.now(timezone.utc).isoformat(), **manifest}
-        (temporary / "record.json").write_text(json.dumps(record, ensure_ascii=False))
-        temporary.rename(base / identifier)
+        if supplied:
+            record["user_supplied"] = True
+        folder = base / identifier
+        receipt = folder / "record.json"
+        if documents.manages(receipt):
+            temporary.rename(folder)
+            try:
+                documents.write(receipt, record)
+            except Exception:
+                shutil.rmtree(folder)
+                raise
+        else:
+            documents.write(temporary / "record.json", record)
+            temporary.rename(folder)
         return public_record(record)
 
 
@@ -193,7 +154,16 @@ async def upload_project(root: Path, owner: str, filename: str, request_id: str,
         if not size:
             raise ValueError("不能上传空文件")
         return await asyncio.to_thread(_commit_upload, root, Path(temporary), owner, filename,
-                                       request_id, digest.hexdigest(), size)
+                                       request_id, digest.hexdigest(), size, supplied=True)
+
+
+def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
+    """只认可客户端主动提交的文件。采集器签收或其他账号的同名文件不能代替上传。"""
+    for path, record in _receipts(storage(root)):
+        if (record["owner"] == owner and record["sha256"] == digest and not record["skipped"]
+                and record.get("user_supplied") is True):
+            return _verified_zip(path.with_name("source.zip"), digest)
+    return None
 
 
 def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str) -> dict:
@@ -226,15 +196,73 @@ def public_record(record: dict) -> dict:
             "file_count": len(record["files"]), "skipped_count": len(record["skipped"]), "skipped": record["skipped"][:100]}
 
 
-def find_upload_by_digest(root: Path, owner: str, sha256: str) -> dict | None:
+def _verified_zip(path: Path, digest: str) -> Path:
+    """只接受上传目录中的原始归档，核对持久回执后才可复用或下载。"""
+    if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+        raise FileNotFoundError("工程 ZIP 不存在")
+    with path.open("rb") as archive:
+        if hashlib.file_digest(archive, "sha256").hexdigest() != digest:
+            raise ValueError("已登记的 ZIP 内容与回执不一致，请联系工厂维护者")
+    return path
+
+
+def original_file(root: Path, owner: str, upload_id: str) -> tuple[str, Path]:
+    """工程读权限与上传归属分开校验，仅向原上传身份交付冻结的 ZIP。"""
+    record = _read_record(root, upload_id, owner)
+    # 普通登记包可含不进入工作区的凭据或依赖，禁止利用原包端点取回已排除的内容。
+    if record["skipped"]:
+        raise PermissionError("原始 ZIP 含导入时排除的文件，无法整包下载")
+    path = storage(root) / upload_id / "source.zip"
+    return record["filename"], _verified_zip(path, record["sha256"])
+
+
+def recovery_packages(view: dict, download_base: str | None) -> dict:
+    """补源时先交付原包，立项后同时交付可编辑基线。只投影下载回执，不持久化地址。"""
+    source = view.get("source_import") or {}
+    recovery = view.get("recovery") or (source.get("origin") or {}).get("recovery")
+    if not recovery:
+        return {}
+    if download_base:
+        base_url, authentication = download_base.rstrip("/") + "/projects", "携带与 MCP 相同的 Authorization: Bearer 令牌"
+    else:
+        base_url, authentication = "/api/workflow/project-imports", "使用原网页登录会话"
+    result = {}
+    for field, upload_id, digest in (
+        ("runtime_package", recovery.get("runtime_upload_id"), recovery.get("runtime_sha256")),
+        ("editable_package", source.get("upload_id"), recovery.get("package_sha256")),
+    ):
+        if upload_id and digest:
+            result[field] = {"upload_id": upload_id, "sha256": digest, "method": "GET",
+                             "download_url": f"{base_url}/{upload_id}/source.zip", "authentication": authentication}
+    return result
+
+
+def with_recovery_downloads(view: dict, *, authorized: bool, download_base: str | None = None) -> dict:
+    """共享项目仍可核对版本与数量，其他查看者不能从此响应获得上传标识和下载链接。"""
+    if authorized:
+        return {**view, **recovery_packages(view, download_base)}
+    source = view.get("source_import") or {}
+    origin = source.get("origin") or {}
+    recovery = view.get("recovery") or origin.get("recovery")
+    if not recovery:
+        return view
+    summary = {k: v for k, v in recovery.items() if k != "runtime_upload_id"}
+    if not source:
+        return {**view, "recovery": summary}
+    visible = {k: v for k, v in source.items() if k != "upload_id"}
+    return {**view, "source_import": {**visible, "origin": {**origin, "recovery": summary}}}
+
+
+def find_upload_by_digest(root: Path, owner: str, sha256: str, *, upload_id: str | None = None) -> dict | None:
     """凭本地 ZIP 哈希找回同一身份已提交的回执。命中后复核磁盘字节，便于中断后续接。"""
     base = storage(root)
     for path, record in _receipts(base):
+        # 采集和用户补件可能各有一份同摘要的回执。已绑定某次上传时只验证该次原件。
+        if upload_id is not None and record["upload_id"] != upload_id:
+            continue
         if record["owner"] != owner or record["sha256"] != sha256.lower():
             continue
-        with path.with_name("source.zip").open("rb") as archive:
-            if hashlib.file_digest(archive, "sha256").hexdigest() != record["sha256"]:
-                raise ValueError("已登记的 ZIP 内容与回执不一致，请联系工厂维护者")
+        _verified_zip(path.with_name("source.zip"), record["sha256"])
         return public_record(record)
     return None
 
@@ -257,61 +285,19 @@ def verify_source_lineage(root: Path, owner: str, source: dict, baseline: dict, 
     if not original:
         raise ValueError("回写清单声明的原包与工程不符，也没有本客户端可验证的上游原包回执")
     record = _read_record(root, original["upload_id"], owner)
-    files = record["files"]
-    # 只能整体剥离一段相同的包内目录，禁止按文件名零散匹配到其他资产。
-    first = PurePosixPath(files[0]["path"]).parts
-    for count in range(len(first)):
-        prefix = "/".join(first[:count]) + "/" if count else ""
-        if all(item["path"].startswith(prefix) and
-               baseline.get(item["path"][len(prefix):]) == item["sha256"] for item in files):
-            return
-    raise ValueError("上游原包的文件未完整映射到该项目的导入基线")
+    import_baseline.verify_mapping(record["files"], baseline)
 
 
 def _inspect_record(root: Path, record: dict, project_root: str | None) -> dict:
-    names = {item["path"] for item in record["files"]}
-    candidates = project_engines.candidate_roots(names)
-    selected = relative_path(project_root, empty=True) if project_root is not None else (candidates[0] if len(candidates) == 1 else None)
-    result = {**public_record(record), "candidates": candidates, "project_root": selected, "needs_root": selected is None}
-    if selected is None:
-        return result
-    prefix = selected + "/" if selected else ""
-    subset = {name[len(prefix):] for name in names if name.startswith(prefix)}
-    if not subset:
-        raise ValueError("选定工程根目录没有文件")
-    with zipfile.ZipFile(storage(root) / record["upload_id"] / "source.zip") as archive:
-        # 仅 package.json 需要完整解析脚本；引擎探测只读标记文件的小段开头。
-        package = {}
-        if "package.json" in subset:
-            info = archive.getinfo(prefix + "package.json")
-            if info.file_size > 2_000_000:
-                raise ValueError("package.json 过大")
-            package = json.loads(archive.read(info))
-            if not isinstance(package, dict):
-                raise ValueError("package.json 必须是对象")
-        scripts = package.get("scripts") or {}
-        if not isinstance(scripts, dict):
-            raise ValueError("package.json 中的 scripts 必须是对象")
-        build = bool(isinstance(scripts.get("build"), str) and scripts["build"].strip())
-
-        def read_head(name: str) -> str:
-            with archive.open(prefix + name) as stream:
-                return stream.read(64 * 1024).decode("utf-8-sig", errors="replace")
-
-        profile = project_engines.detect_engine(subset, package, read_head, npm_build=build)
-    editor = profile["package_form"] in {"editor-source", "source-and-export"}
-    runnable = build or ("index.html" in subset and not editor)
-    engine = "npm-web" if build else "static-web" if runnable else "editor-project" if editor or "project.json" in subset else "unknown"
-    result.update(engine=engine, engine_profile=profile, scripts=sorted(scripts), suggested_output_dir="dist" if build else "",
-                  supported=runnable, importable=runnable or editor, has_lock="package-lock.json" in subset,
-                  file_count=len(subset))
-    return result
+    """用已核对归属的上传清单探测入口，避免对同一回执重复查库。"""
+    source = storage(root) / record["upload_id"] / "source.zip"
+    return {**public_record(record), **import_archive.inspect_archive(source, record["files"], project_root)}
 
 
 @lru_cache(maxsize=256)
 def _original_profile(root: Path, upload_id: str, digest: str, selected: str) -> dict | None:
     """旧项目从其绑定的不可变回执补识别。键包含包摘要和根目录，避免轮询重复打开 ZIP。"""
-    record = json.loads((storage(root) / upload_id / "record.json").read_bytes())
+    record = documents.read(storage(root) / upload_id / "record.json")
     if record.get("sha256") == digest:
         return _inspect_record(root, record, selected).get("engine_profile")
     return None
@@ -321,8 +307,11 @@ def with_engine_profile(root: Path, source: dict) -> dict:
     """只使用服务端项目记录中的上传关联；已冻结运行继续沿用自己的快照。"""
     upload_id = source.get("upload_id")
     profile = source.get("engine_profile") or {}
-    # 旧版档案没有数据入口。对可能受识别升级影响的项目，从绑定的原 ZIP 补证据。
-    if profile and (profile.get("source_engine") not in {"unknown", "unity", "native-web"} or "unity_data_paths" in profile):
+    # 部分早期恢复工程按普通静态网页签收。只对带恢复凭据的未知引擎补识别，不能直接信任登记名称。
+    recovery = (source.get("origin") or {}).get("recovery")
+    recheck = recovery and profile.get("source_engine") == "unknown"
+    if profile and not recheck and (profile.get("source_engine") not in {"unknown", "unity", "native-web"}
+                                    or "unity_data_paths" in profile):
         return source
     if not isinstance(upload_id, str) or not re.fullmatch(r"[a-f0-9]{32}", upload_id):
         return source
@@ -333,94 +322,112 @@ def with_engine_profile(root: Path, source: dict) -> dict:
     return {**source, "engine_profile": profile} if profile else source
 
 
-def materialize(root: Path, owner: str, selection: dict, workspace: Path, project_id: str, *, origin: dict | None = None) -> dict:
-    """只向新工作区导入；原包和基线清单留在私有存储，Agent 无法篡改它们。"""
-    options = ProjectImport.model_validate(selection)
-    options.project_root = relative_path(options.project_root, empty=True)
-    record = _read_record(root, options.upload_id, owner)
-    inspection = inspect_project(root, owner, options.upload_id, options.project_root)
-    if not inspection.get("importable"):
-        raise ValueError("未找到可启动的 Web 工程或可识别的编辑器源码，请检查工程根目录")
-    if any(workspace.iterdir()):
-        raise ValueError("工程导入必须使用全新的空工作区，不能覆盖已有项目")
-    prefix = options.project_root + "/" if options.project_root else ""
-    selected = [dict(item, path=item["path"][len(prefix):]) for item in record["files"] if item["path"].startswith(prefix)]
-    if any(PurePosixPath(item["path"]).parts[0] in RESERVED_DIRS for item in selected):
-        raise ValueError("原工程占用了平台保留目录 workflow/evidence/releases/.game-agent，请先调整包内目录")
-    output = relative_path(options.output_dir, empty=True) if options.output_dir is not None else inspection["suggested_output_dir"]
+@dataclass(frozen=True, slots=True)
+class PreparedImport:
+    """解压完成但还未绑定项目的工程及其私有基线。"""
+
+    directory: Path
+    files: dict[str, str]
+    metadata: dict
+
+
+def _build_metadata(options: ProjectImport, inspection: dict, files: dict[str, str], origin: dict | None) -> dict:
+    """冻结引擎、构建目录和发布入口。仅接受已识别的构建脚本，实际执行仍由运行沙箱负责。"""
+    output = inspection["suggested_output_dir"]
+    if options.output_dir is not None:
+        output = relative_path(options.output_dir, empty=True)
     if set(PurePosixPath(output).parts) & (RESERVED_DIRS | SKIP_DIRS):
         raise ValueError("构建输出不能使用平台保留目录或依赖目录")
     entry = relative_path(options.entry)
     if "/" in entry or not entry.endswith(".html"):
         raise ValueError("发布入口须为输出目录中的 HTML 文件")
     preserve = [relative_path(name) for name in options.preserve_paths]
-    paths = {item["path"] for item in selected}
-    if set(preserve) - paths:
+    if any(name not in files for name in preserve):
         raise ValueError("必须保留的文件未出现在选定工程中")
-    # 包自身摘要再次核对，避免上传后替换包导致基线与源码不一致。
-    source = storage(root) / options.upload_id / "source.zip"
-    with source.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != record["sha256"]:
-            raise ValueError("上传工程文件已改变，请重新上传")
-    with zipfile.ZipFile(source) as archive:
-        for item in selected:
-            destination = workspace / item["path"]
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            with archive.open(prefix + item["path"]) as incoming, destination.open("xb") as target:
-                shutil.copyfileobj(incoming, target, 1024 * 1024)
-            # 保留脚本的可执行性；不继承归属、特殊位或任意写权限。
-            executable = archive.getinfo(prefix + item["path"]).external_attr >> 16 & 0o111
-            destination.chmod(0o755 if executable else 0o644)
-    baseline = {item["path"]: item["sha256"] for item in selected}
-    metadata = {"upload_id": options.upload_id, "sha256": record["sha256"], "project_root": options.project_root,
-                "engine": inspection["engine"], "engine_profile": inspection["engine_profile"], "output_dir": output, "entry": entry,
-                "build_command": "npm run build" if inspection["engine"] == "npm-web" else None,
-                "test_command": "npm test" if "test" in inspection["scripts"] else None,
-                "preserve_paths": preserve, "file_count": len(selected)}
+    metadata = {
+        "upload_id": options.upload_id, "sha256": inspection["sha256"], "project_root": options.project_root,
+        "engine": inspection["engine"], "engine_profile": inspection["engine_profile"],
+        "output_dir": output, "entry": entry,
+        "build_command": "npm run build" if inspection["engine"] == "npm-web" else None,
+        "test_command": "npm test" if "test" in inspection["scripts"] else None,
+        "preserve_paths": preserve, "file_count": len(files),
+    }
     if options.target_engine:
         metadata["target_engine"] = options.target_engine
     if origin is not None:
         # 来源清单与原包逐文件基线一起冻结，后续登记的版本变化不影响现有项目。
         metadata["origin"] = origin
+    return metadata
+
+
+def _extract(root: Path, owner: str, selection: dict, workspace: Path, origin: dict | None) -> PreparedImport:
+    """复用原包检查和解压规则，完成前不写基线或项目文档。"""
+    options = ProjectImport.model_validate(selection)
+    options.project_root = relative_path(options.project_root, empty=True)
+    record = _read_record(root, options.upload_id, owner)
+    inspection = _inspect_record(root, record, options.project_root)
+    if not inspection.get("importable"):
+        raise ValueError("未找到可启动的 Web 工程或可识别的编辑器源码，请检查工程根目录")
+    if any(workspace.iterdir()):
+        raise ValueError("工程导入必须使用全新的空工作区，不能覆盖已有项目")
+    baseline = import_baseline.selected_files(record["files"], options.project_root)
+    metadata = _build_metadata(options, inspection, baseline, origin)
+    source = storage(root) / options.upload_id / "source.zip"
+    import_archive.extract_files(source, record["sha256"], workspace, options.project_root, baseline)
+    return PreparedImport(workspace, baseline, metadata)
+
+
+def _save_baseline(root: Path, project_id: str, prepared: PreparedImport,
+                   project_document: tuple[documents.DocumentKey, dict] | None = None) -> dict:
     baseline_dir = storage(root) / "baselines"
     baseline_dir.mkdir(exist_ok=True)
-    (baseline_dir / f"{project_id}.json").write_text(json.dumps({"files": baseline, "source_import": metadata}, ensure_ascii=False))
-    return metadata
+    path = baseline_dir / f"{project_id}.json"
+    source = {"files": prepared.files, "source_import": prepared.metadata}
+    if project_document is None:
+        # 独立的原包校验不创建项目，只写入自己的基线。
+        documents.write(path, source)
+    else:
+        documents.create_imported_project(*project_document, path, source)
+    return prepared.metadata
+
+
+def materialize(root: Path, owner: str, selection: dict, workspace: Path, project_id: str, *, origin: dict | None = None) -> dict:
+    """原版验证等已经隔离工作区的调用仍直接解压到调用方指定的空目录。"""
+    prepared = _extract(root, owner, selection, workspace, origin)
+    return _save_baseline(root, project_id, prepared)
+
+
+@contextmanager
+def stage_import(root: Path, owner: str, selection: dict, origin: dict | None) -> Iterator[PreparedImport]:
+    """在私有临时目录解压。校验失败或相同请求已经提交时自动清理，不暴露半成品工作区。"""
+    base = storage(root)
+    base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".extract-", dir=base) as temporary:
+        directory = Path(temporary) / "workspace"
+        directory.mkdir()
+        yield _extract(root, owner, selection, directory, origin)
+
+
+def commit_import(root: Path, owner: str, prepared: PreparedImport, workspace: Path, project_id: str,
+                  *, project_document: tuple[documents.DocumentKey, dict] | None = None) -> dict:
+    """锁内复核上传归属和版本，将准备好的内容交给本次独占创建的空工作区。"""
+    record = _read_record(root, prepared.metadata["upload_id"], owner)
+    if record["sha256"] != prepared.metadata["sha256"]:
+        raise ValueError("上传工程文件已改变，请重新上传")
+    if any(workspace.iterdir()):
+        raise ValueError("工程导入必须使用全新的空工作区，不能覆盖已有项目")
+    try:
+        prepared.directory.replace(workspace)
+    except OSError as error:
+        if error.errno != errno.EXDEV:
+            raise
+        # 数据目录和 games 分卷时不能直接重命名，保留原有文件权限和子目录结构。
+        shutil.copytree(prepared.directory, workspace, dirs_exist_ok=True)
+    return _save_baseline(root, project_id, prepared, project_document)
 
 
 def changes(root: Path, project_id: str, workspace: Path, *, record: dict | None = None) -> dict:
     """比较完整文件哈希；依赖、报告和发布暂存目录不计入工程改动。"""
     if record is None:
-        record = json.loads((storage(root) / "baselines" / f"{project_id}.json").read_text())
+        record = documents.read(storage(root) / "baselines" / f"{project_id}.json")
     return changes_from_record(workspace, record)
-
-
-def changes_from_record(workspace: Path, record: dict) -> dict:
-    """复用冻结输入计算差异，独立副本与正式工程使用各自的基线。"""
-    from app.services.workflow.artifact_privacy import RetiredArtifacts
-    retired = RetiredArtifacts.load_current()
-    original = retired.game_inputs(record["files"])
-    output = record["source_import"]["output_dir"]
-    def excluded(name):
-        return bool(set(PurePosixPath(name).parts) & (SKIP_DIRS | RESERVED_DIRS)) or (output and name.startswith(output + "/"))
-    before = {name: digest for name, digest in original.items() if not excluded(name)}
-    after = {}
-    for directory, dirs, files in os.walk(workspace, followlinks=False):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS | RESERVED_DIRS]
-        for name in dirs:
-            if (Path(directory) / name).is_symlink():
-                raise ValueError("工程修改不能引入符号链接目录")
-        dirs[:] = [name for name in dirs if not excluded((Path(directory) / name).relative_to(workspace).as_posix() + "/")]
-        for name in files:
-            path = Path(directory) / name
-            relative = path.relative_to(workspace).as_posix()
-            if path.is_symlink():
-                raise ValueError("工程修改不能引入符号链接")
-            if not excluded(relative):
-                with path.open("rb") as stream:
-                    after[relative] = hashlib.file_digest(stream, "sha256").hexdigest()
-    # 原包曾带入的私有历史在两侧按相同证据过滤；清理它不属于用户游戏的增删改。
-    after = retired.game_inputs(after)
-    return {"added": sorted(after.keys() - before.keys()), "deleted": sorted(before.keys() - after.keys()),
-            "modified": sorted(name for name in before.keys() & after.keys() if before[name] != after[name]),
-            "unchanged_count": sum(after.get(name) == digest for name, digest in before.items())}

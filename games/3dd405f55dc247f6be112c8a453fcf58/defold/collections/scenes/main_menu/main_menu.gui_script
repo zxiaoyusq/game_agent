@@ -1,0 +1,376 @@
+local msgs = require "modules.msgs"
+local ui_factory = require "modules.ui.ui_factory"
+local user_data = require "modules.save_data.user_data"
+local cfg = require "modules.onet.config"
+local monarch = require "monarch.monarch"
+local cards = require "collections.scenes.main_menu.cards"
+local helper = require "modules.render.helper"
+local game_transitions = require "modules.game_transitions"
+local anl = require "modules.analytics.anl"
+local data = require "modules.data"
+local flow = require "ludobits.m.flow"
+local scrolling_box = require "modules.ui.components.scrolling_box"
+local special_offer = require "modules.special_offer"
+local get_data = require "modules.save_data.get_data"
+local app = require "ludobits.m.app"
+local transactions = require "modules.transactions"
+local ui_animate = require "modules.ui.ui_animate"
+local chest = require "collections.popups.win_chest.chest"
+local time = require "modules.time"
+local input = require "modules.input.input"
+
+local push_notif = require "modules.push_notif"
+
+local progress = user_data.progress
+local options = user_data.options
+local wallet = user_data.wallet
+
+local function init_fly_gems(self)
+    self.gems_nodes = {}
+    local nd
+    for i = 1, 5 do
+        nd = gui.get_node("fly_gem" .. i)
+        gui.set_enabled(nd, false)
+        self.gems_nodes[#self.gems_nodes + 1] = nd
+    end
+end
+
+local function init_fly_coins(self)
+    self.coins_nodes = {}
+    self.coins_pos = {}
+    local nd
+    for i = 1, 25 do
+        nd = gui.get_node("fly_coin" .. i)
+        gui.set_enabled(nd, false)
+        self.coins_nodes[#self.coins_nodes + 1] = nd
+        self.coins_pos[#self.coins_pos + 1] = gui.get_position(nd)
+    end
+end
+
+local function start_fly_coins(self)
+    local count = #self.coins_nodes
+    local prize = data.BALANCE.CONST.free_coins_amount
+    local one_piece = math.floor(prize / count)
+    local counter = 0
+    local node
+    flow.start(function()
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_GET_POS)
+        flow.until_message(msgs.C_GET_POS)
+        for i = 1, count do
+            node = self.coins_nodes[i]
+            gui.set_position(node, self.coins_pos[i])
+            gui.set_enabled(node, true)
+            gui.set_scale(node, vmath.vector3(0, 0, 1))
+            ui_animate.scale_to(self, node, vmath.vector3(1, 1, 1), function(_, nd)
+                ui_animate.fly_to_x_arc(self, nd, self.top_bar_coin_pos, cfg.CHEST_FLY_KEY_BUY_SPEED, function(_, node)
+                    -- If the player start receiving coins and presses the play button, then there may be an error. It is monarch bug.
+                    if monarch.top(-1) == nil then
+                        return
+                    end
+                    gui.set_enabled(node, false)
+                    msg.post(msgs.PATH_MONEY_BAR, msgs.C_ATTENTION_TO_COIN, {bounce = true, time = 0.1})
+                    msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET,
+                        {count = wallet.coins - (one_piece * (count - i)), type = "coins", is_set = true})
+                    counter = counter + 1
+                    if counter == count then
+                        msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET, {count = wallet.coins, type = "coins", is_set = true})
+                    end
+                end, 0.5, gui.EASING_LINEAR)
+            end, 0.1, 0.05 * i + 0.1, gui.EASING_OUTBACK)
+        end
+    end)
+end
+
+local function on_btn_play(self)
+    local col = options.lvl_col
+    msg.post(msgs.PATH_MONEY_BAR, monarch.TRANSITION.SHOW_OUT)
+    msg.post(msgs.PATH_LOADER, msgs.C_SHOW, {id = msgs.SCREEN_GAME, collection = col, level = progress[col].current_num, options = {clear = true}})
+    cards.hide_tutorial(self)
+    self.ui_grass_anim:play_active("push_anim")
+end
+
+local function on_btn_chest(self, param, btn)
+    transactions.buy_chest_for_coins(function(success)
+        if not success then
+            msg.post(msgs.PATH_MONEY_BAR, msgs.C_ATTENTION_TO_COIN, {bounce = false})
+            msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {tip = "coins"})
+            return
+        end
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_ATTENTION_TO_COIN, {bounce = true})
+        self.fly_from_pos = gui.get_screen_position(self.n_chest_1)
+        helper.screen_to_gui(self.fly_from_pos, helper.fit)
+        chest.show_chest_in_menu(self)
+        cards.hide_tutorial(self)
+    end)
+end
+
+local function on_btn_back(self, back_data)
+    self.is_back = true
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    monarch.back(back_data)
+    gui.animate(self.ui_btn_close.node, gui.PROP_POSITION, self.ui_btn_close.hide_to, gui.EASING_INQUAD, data.CFG.SCR_TRANSITION_TIME)
+    cards.hide_tutorial(self)
+end
+
+local function on_btn_gems(self)
+    monarch.show(special_offer.get_shop(), nil, {place = anl.E.PLACE.MAINMENU})
+    cards.hide_tutorial(self)
+end
+
+local function on_btn_keys(self)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {tip = "keys"})
+end
+
+local function on_btn_coins(self)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {tip = "coins"})
+end
+
+local tm = {}
+
+tm.update_timer = function(self)
+    if get_data.collection_count_opened_card(1) < 1 then
+        gui.set_color(gui.get_node("free_gold_lock"), vmath.vector4(1, 1, 1, 1))
+        gui.set_enabled(gui.get_node("free_gold_sub"), false)
+        return
+    end
+    transactions.check_free_coins(function()
+        local regen = data.BALANCE.CONST.free_coins_time_regen
+        local dif = 0
+        dif = time.get_difference(wallet, "last_free_coins_got_time")
+        if (regen - dif > 0) then
+            if not self.txt_timer then
+                self.txt_timer = self.ui_factory:new_timer("txt_claim", 1, 0, tm.on_timer_end, true)
+            end
+            gui.stop_particlefx(self.fx_coins_shine)
+            self.txt_timer:set_interval(regen - dif, 0)
+            gui.set_enabled(gui.get_node("btn_claim"), false)
+        else
+            tm.on_timer_end(self)
+        end
+    end)
+end
+
+tm.on_btn_claim = function(self)
+    transactions.get_free_coins(function()
+        self.ui_factory:remove(self.txt_claim)
+        self.txt_claim = nil
+        self.ui_factory:remove(self.ui_btn_claim)
+        self.ui_btn_claim = nil
+        tm.update_timer(self)
+        start_fly_coins(self)
+    end)
+end
+
+tm.on_timer_end = function(self)
+    self.ui_factory:remove(self.txt_timer)
+    self.txt_timer = nil
+    self.txt_claim = self.ui_factory:new_text_field("txt_claim")
+    self.ui_btn_claim = self.ui_factory:new_button("free_gold", tm.on_btn_claim, nil, "btn_claim")
+    gui.play_particlefx(self.fx_coins_shine)
+    gui.set_enabled(self.ui_btn_claim.anim_node, true)
+    self.ui_factory:translate()
+end
+
+local function scrolling_callback(self, event, type, param)
+    if event == scrolling_box.START then
+        if type == scrolling_box.SCROLLING then
+            cards.hide_tutorial(self)
+        end
+    elseif event == scrolling_box.FINISH then
+        if type == scrolling_box.SCROLLING then
+            cards.show_tutorial(self)
+        end
+    end
+end
+
+local function check_monster_count(self)
+    local col = options.lvl_col
+    local mosnters_count = get_data.collection_count_opened_card(col)
+    self.txt_monster_counter.lang_params = mosnters_count
+
+    if mosnters_count >= #user_data.collection[col] then
+        self.ui_btn_chest.disabled = true
+        gui.set_enabled(self.ui_btn_chest.anim_node, false)
+        gui.set_enabled(self.n_chest_1, false)
+        gui.set_color(gui.get_node("monster_chest_lock"), vmath.vector4(1, 1, 1, 1))
+        if self.ui_btn_claim then
+            self.ui_btn_claim.disabled = true
+        end
+        gui.set_enabled(gui.get_node("free_gold_sub"), false)
+        gui.set_color(gui.get_node("free_gold_lock"), vmath.vector4(1, 1, 1, 1))
+        gui.stop_particlefx(self.fx_chest_shine)
+        gui.stop_particlefx(self.fx_coins_shine)
+    else
+        local price = data.BALANCE.CONST.buy_chest_price[col]
+        if wallet.coins >= price then
+            gui.play_particlefx(self.fx_chest_shine)
+        else
+            gui.stop_particlefx(self.fx_chest_shine)
+        end
+    end
+end
+
+function init(self)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "settings"})
+    self.ex_data = monarch.data(msgs.POPUP_MAIN_MENU)
+    local col = self.ex_data.col
+    options.lvl_col = col
+
+    self.pause_before_hided = self.ex_data.pause_before_hided
+    self.is_chest_closing = false
+
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+    gui.set_render_order(cfg.GUI_ORDER_MAIN_MENU)
+
+    gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+    self.content = game_transitions.create_transaction(self, "content")
+    game_transitions.standart(self)
+    self.cont_pos = gui.get_position(self.content)
+    self.n_chest_1 = gui.get_node("chest_1")
+
+    gui.set_text(gui.get_node("txt_price_1"), data.BALANCE.CONST.buy_chest_price[col])
+
+    self.ui_factory = ui_factory.new(self)
+    chest.init(self, {chest = 6})
+    self.ui_factory:new_back_handler(on_btn_back)
+    self.btn_play = self.ui_factory:new_button("btn_play", on_btn_play)
+    self.ui_factory:new_text_field("txt_btn_play")
+    self.btn_gems = self.ui_factory:new_button("btn_gems", on_btn_gems)
+    self.btn_keys = self.ui_factory:new_button("btn_keys", on_btn_keys)
+    self.btn_gold_bkg = self.ui_factory:new_button("gold_bkg", on_btn_coins)
+    self.ui_grass_anim = self.ui_factory:new_spine_anim("grass_anim", cfg.GRASS_ANIMATIONS)
+    self.ui_grass_anim:play_idle(col)
+    self.ui_btn_close = self.ui_factory:new_button("btn_close", on_btn_back)
+    self.ui_btn_chest = self.ui_factory:new_button("btn_chest_1", on_btn_chest, nil, "btn_price_1")
+    self.ui_btn_close.hide_to = vmath.vector3(self.ui_btn_close.pos)
+    self.ui_btn_close.hide_to.y = self.ui_btn_close.hide_to.y + helper.config_y
+    gui.set_position(self.ui_btn_close.node, self.ui_btn_close.hide_to)
+    self.particlefx = gui.get_node("particlefx")
+    gui.play_particlefx(self.particlefx)
+    self.fx_coins_shine = gui.get_node("coins_shine")
+    self.fx_chest_shine = gui.get_node("chest_shine")
+
+    self.window_listener = function(_self, event, message)
+        if event == window.WINDOW_EVENT_FOCUS_GAINED then
+            tm.update_timer(_self)
+        end
+    end
+    app.window.add_listener(self.window_listener)
+
+    tm.update_timer(self)
+
+    self.txt_free_chest = self.ui_factory:new_text_field("txt_free_chest")
+
+    self.txt_collection = self.ui_factory:new_text_field("txt_collection")
+    self.txt_collection_num = self.ui_factory:new_text_field("txt_collection_num", col)
+    self.txt_level = self.ui_factory:new_text_field("txt_level")
+    self.txt_monster_counter = self.ui_factory:new_text_field("txt_monster_counter")
+    check_monster_count(self)
+    self.txt_level.lang_params = progress[col].amount_lvl + 1
+
+    msg.post(msgs.PATH_LOADER, msgs.C_HIDE)
+
+    init_fly_gems(self)
+    init_fly_coins(self)
+
+    cards.create(self)
+    cards.update_data(self)
+
+    local last_card = self.cards[#self.cards]
+    local first_card = self.cards[1]
+    local max = gui.get_position(last_card.container)
+    max.x = max.x + gui.get_position(first_card.container).x
+    max.x = -(gui.get_position(gui.get_node("scrolled_box")).x + max.x - helper.config_x)
+    self.ui_scrolled_box = self.ui_factory:new_scrolling_box("scrolled_box", "scrolling_zone", vmath.vector3(1.4, 0, 0), max)
+
+    self.ui_factory:translate()
+
+    push_notif.register_6_h()
+    push_notif.register_24_h()
+end
+
+local function on_popup_opened(self)
+    gui.animate(self.ui_btn_close.node, gui.PROP_POSITION, self.ui_btn_close.pos, gui.EASING_OUTQUAD, data.CFG.SCR_TRANSITION_TIME)
+    cards.show_tutorial(self)
+    cards.scroll_to_next_free(self)
+end
+
+function on_message(self, message_id, message, sender)
+    if self.ui_factory then
+        self.ui_factory:on_message(message_id, message, sender)
+    end
+    if self.transition then
+        self.transition.handle(message_id, message, sender)
+    end
+    if message_id == monarch.TRANSITION.DONE then
+        if message.transition == monarch.TRANSITION.SHOW_IN and not self.pause_before_hided then
+            on_popup_opened(self)
+        end
+    elseif message_id == msgs.C_CLOSE then
+        if self.is_chest_open_state then
+            self.is_lock_input = true
+            game_transitions.standart(self, 0, 0.0001)
+            self.is_chest_open_state = nil
+            self.is_chest_closing = true
+            gui.set_color(gui.get_node("content"), vmath.vector4(1, 1, 1, 0))
+            chest.hide_chest_in_menu(self, function()
+                msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {btn = "settings"})
+                monarch.back({
+                    new_moster = true,
+                    is_first_monster = options.lvl_col == 1 and get_data.collection_count_opened_card(options.lvl_col) == 0
+                })
+            end)
+            chest.update_ui(self)
+        elseif not self.is_chest_closing then
+            on_btn_back(self, message)
+        end
+    elseif message_id == msgs.C_HIDED and self.pause_before_hided then
+        self.pause_before_hided = nil
+        on_popup_opened(self)
+    elseif message_id == msgs.C_GET_POS then
+        self.top_bar_gems_pos = message.gem
+        helper.screen_to_gui(self.top_bar_gems_pos, helper.fit)
+        self.top_bar_gems_pos.x = self.top_bar_gems_pos.x - self.cont_pos.x
+        self.top_bar_gems_pos.y = self.top_bar_gems_pos.y - self.cont_pos.y
+
+        self.top_bar_coin_pos = message.coin
+        helper.screen_to_gui(self.top_bar_coin_pos, helper.fit)
+        self.top_bar_coin_pos.x = self.top_bar_coin_pos.x - self.cont_pos.x
+        self.top_bar_coin_pos.y = self.top_bar_coin_pos.y - self.cont_pos.y
+    elseif message_id == msgs.C_MONSTER_ADDED then
+        check_monster_count(self)
+        self.ui_factory:translate()
+    end
+    flow.on_message(message_id, message, sender)
+end
+
+function on_input(self, action_id, action)
+    if self.is_lock_input then
+        return true
+    elseif action_id == input.A_SPACE then
+        if action.released then
+            if self.is_chest_open_state then
+                if not self.btn_collect.disabled then
+                    chest.on_btn_collect(self)
+                end
+            else
+                on_btn_play(self)
+            end
+        end
+    end
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function update(self, dt)
+    self.ui_factory:on_update(dt)
+end
+
+function final(self)
+    app.window.remove_listener(self.window_listener)
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    if self.is_back then
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {btn = "settings"})
+    end
+    flow.stop()
+end

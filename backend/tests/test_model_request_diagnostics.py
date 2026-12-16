@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-import httpx
+import httpx2
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from openai import APIConnectionError, InternalServerError
@@ -59,10 +59,10 @@ class ModelRequestDiagnosticsTests(unittest.TestCase):
             body = json.loads(request.content)
             observed.extend(block["image_url"] for item in body["input"] for block in item["content"]
                             if block["type"] == "input_image")
-            return httpx.Response(503, headers={"x-request-id": "req_mock-503"},
+            return httpx2.Response(503, headers={"x-request-id": "req_mock-503"},
                                   json={"error": {"message": "模拟响应", "type": "server_error"}})
 
-        with httpx.Client(transport=httpx.MockTransport(reject)) as client:
+        with httpx2.Client(transport=httpx2.MockTransport(reject)) as client:
             model = ChatOpenAI(model="test", api_key="fixture", base_url="https://example.invalid/v1",
                                use_responses_api=True, http_client=client, callbacks=[self.callback], max_retries=0)
             with self.assertRaises(InternalServerError):
@@ -82,16 +82,16 @@ class ModelRequestDiagnosticsTests(unittest.TestCase):
             {"type": "image_url", "image_url": {"url": "data:image/png;base64,YWJjZA=="}},
         ])]], run_id="model-1")
         self.callback.on_chat_model_start(None, [[HumanMessage(content="另一次调用")]], run_id="model-2")
-        request = httpx.Request("POST", "https://example.test/secret-route")
+        request = httpx2.Request("POST", "https://example.test/secret-route")
         error = APIConnectionError(request=request)
-        error.__cause__ = httpx.ReadTimeout("私有底层错误", request=request)
+        error.__cause__ = httpx2.ReadTimeout("私有底层错误", request=request)
         self.callback.on_llm_error(error, run_id="model-1")
         self.emit("failed", "执行失败", {"error": "Connection error."})
         run = {"id": "art-run", "project_id": "project", "stage": "art", "execution_mode": "standalone",
                "created_at": self.events[0]["time"], "status": "failed", "events": self.events, "artifacts": []}
         for view in (remote.run_view(run, after_event=0), activity.activity_run(run)):
             data = view["events"][3]["data"]
-            self.assertEqual(data["error_cause_types"], ["httpx.ReadTimeout"])
+            self.assertEqual(data["error_cause_types"], ["httpx2.ReadTimeout"])
             self.assertEqual(data["error_kind"], "model_timeout")
             self.assertNotIn("http_status", data)
             self.assertNotIn("upstream_request_id", data)
@@ -102,10 +102,10 @@ class ModelRequestDiagnosticsTests(unittest.TestCase):
                 self.assertNotIn(private, json.dumps(view, ensure_ascii=False))
 
     def test_only_safe_identifiers_and_http_status_are_taken_from_real_response(self):
-        request = httpx.Request("POST", "https://example.test")
+        request = httpx2.Request("POST", "https://example.test")
         body = {"error": {"message": "上游暂时不可用", "debug": "私有正文"}, "request": "私有请求"}
         for header, expected in (("req_atlas-503", "req_atlas-503"), ("not an id", None), ("fixture-secret", None)):
-            response = httpx.Response(503, request=request, headers={"x-request-id": header, "Authorization": "机密".encode()})
+            response = httpx2.Response(503, request=request, headers={"x-request-id": header, "Authorization": "机密".encode()})
             error = InternalServerError("完整原图及请求内容", response=response, body=body)
             with patch.object(model_runtime.config, "LLM_API_KEY", "fixture-secret"):
                 self.callback.on_llm_error(error, run_id="model-3")

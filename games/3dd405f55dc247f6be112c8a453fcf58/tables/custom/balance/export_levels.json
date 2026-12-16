@@ -1,0 +1,403 @@
+{
+  "0": [
+    {
+      "gold": 20,
+      "chest": 60,
+      "key": 90,
+      "max": 90,
+      "circle": 1,
+      "hard": ""
+    }
+  ],
+  "1": [
+    {
+      "gold": 80,
+      "chest": 140,
+      "key": 200,
+      "max": 200,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 120,
+      "chest": 190,
+      "key": 260,
+      "max": 260,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 150,
+      "chest": 250,
+      "key": 330,
+      "max": 330,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 150,
+      "chest": 220,
+      "key": 330,
+      "max": 330,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 220,
+      "chest": 330,
+      "key": 450,
+      "max": 450,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 180,
+      "chest": 300,
+      "key": 400,
+      "max": 400,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 270,
+      "chest": 390,
+      "key": 480,
+      "max": 480,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 420,
+      "chest": 650,
+      "key": 900,
+      "max": 900,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 200,
+      "chest": 380,
+      "key": 500,
+      "max": 500,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 200,
+      "chest": 300,
+      "key": 400,
+      "max": 400,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 300,
+      "chest": 480,
+      "key": 600,
+      "max": 600,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 400,
+      "chest": 750,
+      "key": 1200,
+      "max": 1200,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 600,
+      "chest": 850,
+      "key": 1250,
+      "max": 1250,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 800,
+      "chest": 1400,
+      "key": 1850,
+      "max": 1850,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 400,
+      "chest": 600,
+      "key": 800,
+      "max": 800,
+      "circle": 1,
+      "hard": ""
+    }
+  ],
+  "2": [
+    {
+      "gold": 100,
+      "chest": 200,
+      "key": 300,
+      "max": 300,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 250,
+      "chest": 450,
+      "key": 630,
+      "max": 630,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 0.91,
+      "chest": 20,
+      "key": 30,
+      "max": 45.5,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 550,
+      "chest": 750,
+      "key": 1000,
+      "max": 1000,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 500,
+      "chest": 720,
+      "key": 1000,
+      "max": 1000,
+      "circle": 0,
+      "hard": 1
+    },
+    {
+      "gold": 1.41,
+      "chest": 45,
+      "key": 60,
+      "max": 70.5,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 300,
+      "chest": 550,
+      "key": 750,
+      "max": 750,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 700,
+      "chest": 990,
+      "key": 1250,
+      "max": 1250,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 1000,
+      "chest": 1400,
+      "key": 1750,
+      "max": 1750,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 300,
+      "chest": 500,
+      "key": 650,
+      "max": 650,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 0.91,
+      "chest": 15,
+      "key": 30,
+      "max": 45.5,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 500,
+      "chest": 900,
+      "key": 1100,
+      "max": 1100,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 980,
+      "chest": 1600,
+      "key": 2050,
+      "max": 2050,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 500,
+      "chest": 850,
+      "key": 1200,
+      "max": 1200,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 480,
+      "chest": 720,
+      "key": 940,
+      "max": 940,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 550,
+      "chest": 950,
+      "key": 1100,
+      "max": 1100,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 550,
+      "chest": 990,
+      "key": 1200,
+      "max": 1200,
+      "circle": 1,
+      "hard": ""
+    }
+  ],
+  "3": [
+    {
+      "gold": 100,
+      "chest": 200,
+      "key": 250,
+      "max": 250,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 400,
+      "chest": 600,
+      "key": 800,
+      "max": 800,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 200,
+      "chest": 310,
+      "key": 410,
+      "max": 410,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 500,
+      "chest": 750,
+      "key": 990,
+      "max": 990,
+      "circle": 0,
+      "hard": ""
+    },
+    {
+      "gold": 450,
+      "chest": 700,
+      "key": 1090,
+      "max": 1090,
+      "circle": 0,
+      "hard": 1
+    },
+    {
+      "gold": 0.61,
+      "chest": 16,
+      "key": 20,
+      "max": 30.5,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 430,
+      "chest": 610,
+      "key": 930,
+      "max": 930,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 720,
+      "chest": 1090,
+      "key": 1500,
+      "max": 1500,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 300,
+      "chest": 470,
+      "key": 570,
+      "max": 570,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 800,
+      "chest": 1250,
+      "key": 1790,
+      "max": 1790,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 300,
+      "chest": 480,
+      "key": 640,
+      "max": 640,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 620,
+      "chest": 970,
+      "key": 1300,
+      "max": 1300,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 500,
+      "chest": 900,
+      "key": 1250,
+      "max": 1250,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 800,
+      "chest": 1450,
+      "key": 1900,
+      "max": 1900,
+      "circle": 1,
+      "hard": 1
+    },
+    {
+      "gold": 380,
+      "chest": 550,
+      "key": 750,
+      "max": 750,
+      "circle": 1,
+      "hard": ""
+    },
+    {
+      "gold": 550,
+      "chest": 930,
+      "key": 1200,
+      "max": 1200,
+      "circle": 1,
+      "hard": 1
+    }
+  ],
+  "ver": 1656239669
+}

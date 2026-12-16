@@ -1,0 +1,400 @@
+images {
+  image: "/sources/game/art/images/collections/decks_back.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_back_niche.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_power.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile_back.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile_btn.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile_btn_grey.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile_title.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_tile_title_grey.png"
+}
+images {
+  image: "/sources/game/art/images/collections/switch_btn.png"
+}
+images {
+  image: "/sources/game/art/images/collections/hud_coin.png"
+}
+images {
+  image: "/sources/game/art/images/collections/alpha.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/00_monster_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/01_monster_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/02_monster_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/prize_booster.png"
+}
+images {
+  image: "/sources/game/art/images/collections/prize_gems.png"
+}
+images {
+  image: "/sources/game/art/images/collections/prize_gold.png"
+}
+images {
+  image: "/sources/game/art/images/collections/prize_keys.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_play.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_play_back.png"
+}
+images {
+  image: "/sources/game/art/images/collections/chest_niche.png"
+}
+images {
+  image: "/sources/game/art/images/collections/chest_niche_title.png"
+}
+images {
+  image: "/sources/game/art/images/collections/dark_brown.png"
+}
+images {
+  image: "/sources/game/art/images/collections/hud_gems.png"
+}
+images {
+  image: "/sources/game/art/images/collections/popup_edge_dark.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_section_mark.png"
+}
+images {
+  image: "/sources/game/art/images/collections/switch_niche_mark.png"
+}
+images {
+  image: "/sources/game/art/images/collections/collection_lock.png"
+}
+images {
+  image: "/sources/game/art/images/collections/collection_lock_back.png"
+}
+images {
+  image: "/sources/game/art/images/collections/decks_power2.png"
+}
+images {
+  image: "/sources/game/art/images/collections/booster_1.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_play_back2.png"
+}
+images {
+  image: "/sources/game/art/images/collections/monsters_blur.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_icon_close.png"
+}
+images {
+  image: "/sources/game/art/images/collections/btn_back.png"
+}
+images {
+  image: "/sources/game/art/images/collections/booster_2.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/03_monster_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/plants_shadow.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_tile.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_tile_active.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_tile_line.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_tile_turn.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_block.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_ice.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_bomb.png"
+}
+images {
+  image: "/sources/game/art/images/collections/part_ice.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_11.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_12.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_13.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_14.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_15.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_16.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_17.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_18.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_19.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_20.png"
+}
+images {
+  image: "/sources/game/art/images/collections/blur.png"
+}
+images {
+  image: "/sources/game/art/images/collections/part_shine_blob.png"
+}
+images {
+  image: "/sources/game/art/images/collections/back_dark.png"
+}
+images {
+  image: "/sources/game/art/images/collections/black.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_21.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_22.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_23.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_24.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_25.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_26.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_27.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_28.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_29.png"
+}
+images {
+  image: "/sources/game/art/images/collections/egg_30.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_unknown.png"
+}
+images {
+  image: "/sources/game/art/images/collections/part_wood.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_bomb_effect.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_icon_wind.png"
+}
+images {
+  image: "/sources/game/art/images/collections/play_icon_convey.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_01.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_02.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_03.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_04.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_05.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_06.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_07.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_08.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_09.png"
+}
+images {
+  image: "/sources/game/art/images/collections/start_egg_10.png"
+}
+images {
+  image: "/sources/game/art/images/collections/part_star.png"
+}
+extrude_borders: 2

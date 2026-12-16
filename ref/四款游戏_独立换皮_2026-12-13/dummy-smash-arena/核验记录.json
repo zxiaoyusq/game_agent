@@ -1,0 +1,88 @@
+{
+  "project_id": "f7345315846f4edda8893cbf10475c27",
+  "id": "03615d81d6b64f968fc6270c630c0d77",
+  "stage": "art",
+  "model_provider": "api-key",
+  "model_id": "gpt-6.2-sol",
+  "attempt": 2,
+  "execution_mode": "standalone",
+  "status": "completed",
+  "created_at": "2026-12-13T07:24:06.191076+00:00",
+  "updated_at": "2026-12-13T08:45:55.176338+00:00",
+  "source_sha256": "ea7ee6f2115acc640e51b92e12a4fe58e9a28b58439725505e3c1014709d4396",
+  "original_file_count": 287,
+  "shipped_file_count": 293,
+  "changed": [
+    "index.html",
+    "src/characters/Character.js",
+    "src/core/GLBMap.js",
+    "src/main.js",
+    "src/system/i18n/strings.js"
+  ],
+  "added": [
+    "assets/sunclay/courtyard.webp",
+    "assets/sunclay/sunmark.svg",
+    "assets/sunclay/woven-trim.svg",
+    "css/sunclay.css",
+    "src/core/SunclayArt.js",
+    "tools/art-preview.html"
+  ],
+  "removed": [],
+  "artifacts": [
+    {
+      "path": "evidence/import-changes.json",
+      "size": 405,
+      "sha256": "a67d0817774c6b92a934326bb8a43c3813aad35e6ecc5f0aa1984d10a0b73f64"
+    },
+    {
+      "path": "evidence/art-preview/85b63094db7245a78fd1e2362773cb6d/desktop.png",
+      "size": 676204,
+      "sha256": "15e94f73d676653b8f40f00eb8e5a03557419ea084b538df11918f8bce13e63c"
+    },
+    {
+      "path": "evidence/art-preview/85b63094db7245a78fd1e2362773cb6d/mobile.png",
+      "size": 5242,
+      "sha256": "d376c5ec61b994ca2a29aa1568f9732fccaad4041e198ebcebd2b1ad5aea1912"
+    },
+    {
+      "path": "evidence/art-preview/85b63094db7245a78fd1e2362773cb6d/report.json",
+      "size": 625,
+      "sha256": "236ddaddb7c426827b82f494c3d5a5dc565f5d6a6c9b796e1a5db5c4248b171f"
+    },
+    {
+      "path": "evidence/art-preview/ebe851575f6b436791cea136ea21c93a/desktop.png",
+      "size": 676121,
+      "sha256": "eec4dac44eac8b2725a6d3ae4d17900c97d2bcdba6950d544b70e68092cbd90d"
+    },
+    {
+      "path": "evidence/art-preview/ebe851575f6b436791cea136ea21c93a/mobile.png",
+      "size": 230821,
+      "sha256": "b7ab1785af85972998c299ccb2d6bb264eaa51f05ea01b759c98142d85269410"
+    },
+    {
+      "path": "evidence/art-preview/ebe851575f6b436791cea136ea21c93a/report.json",
+      "size": 946,
+      "sha256": "04bf7fd343d9d1549c2fee22e76a7e084730494860d6666e288743efd6ea9c8c"
+    },
+    {
+      "path": "evidence/art-preview/ebe851575f6b436791cea136ea21c93a/mobile-landscape.png",
+      "size": 287619,
+      "sha256": "0570c53b7883900987d3ca614cc9a6f4a065a571500de55aeaa2fc1d7e55a2b1"
+    },
+    {
+      "path": "workflow/art.md",
+      "size": 5043,
+      "sha256": "dd4392cb30da7f172599e1bbbf6d7d271b2484e1b2c91bb7d488a6ed1fdac92e"
+    },
+    {
+      "path": "workflow/art-manifest.json",
+      "size": 3511,
+      "sha256": "dd24c84a0d69d13a4758f68fe3c04f2118a1f2c1f32bee43b646e95264d2aecd"
+    },
+    {
+      "path": "releases/modified-project.zip",
+      "size": 8139595,
+      "sha256": "b64d028552acc7a326c6a211571e533f965f7fcd7cad4feeeac4650e11ec8013"
+    }
+  ]
+}

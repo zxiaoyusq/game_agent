@@ -1,0 +1,1661 @@
+[
+  {
+    "number": 1,
+    "id": "tfc527edc5c3b",
+    "kind": "tutorial",
+    "path": "defold/collections/_loader/app_entry_point.script",
+    "name": "app_entry_point",
+    "line": 28
+  },
+  {
+    "number": 2,
+    "id": "a9bc621e9257b",
+    "kind": "animation",
+    "path": "defold/collections/_loader/grass/grass.gui_script",
+    "name": "grass",
+    "line": 28
+  },
+  {
+    "number": 3,
+    "id": "a46c93d0bda14",
+    "kind": "animation",
+    "path": "defold/collections/_loader/popup_bkg/popup_bkg.gui_script",
+    "name": "popup_bkg",
+    "line": 13
+  },
+  {
+    "number": 4,
+    "id": "ab0eed685d560",
+    "kind": "animation",
+    "path": "defold/collections/_loader/spiner/spiner.gui_script",
+    "name": "spiner",
+    "line": 16
+  },
+  {
+    "number": 5,
+    "id": "t669d742878ac",
+    "kind": "tutorial",
+    "path": "defold/collections/_loader/tutor_finger/tutor_finger.gui",
+    "name": "tutor_finger",
+    "line": 1
+  },
+  {
+    "number": 6,
+    "id": "t22953b0ac8a9",
+    "kind": "tutorial",
+    "path": "defold/collections/_loader/tutor_finger/tutor_finger.gui_script",
+    "name": "tutor_finger",
+    "line": 1
+  },
+  {
+    "number": 7,
+    "id": "a89dc97db9ccb",
+    "kind": "animation",
+    "path": "defold/collections/_loader/tutor_finger/tutor_finger.gui_script",
+    "name": "tutor_finger",
+    "line": 11
+  },
+  {
+    "number": 8,
+    "id": "t79b946929110",
+    "kind": "tutorial",
+    "path": "defold/collections/_loader/tutor_finger/tutor_finger.script",
+    "name": "tutor_finger",
+    "line": 1
+  },
+  {
+    "number": 9,
+    "id": "a818c3d71df03",
+    "kind": "animation",
+    "path": "defold/collections/gems_pack_template/gems_pack.lua",
+    "name": "gems_pack",
+    "line": 12
+  },
+  {
+    "number": 10,
+    "id": "eac02e6e6f99e",
+    "kind": "effect",
+    "path": "defold/collections/gems_pack_template/gems_pack.lua",
+    "name": "gems_pack",
+    "line": 22
+  },
+  {
+    "number": 11,
+    "id": "t8b564cf9138e",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/booster_hint_purchase/booster_hint_purchase.gui",
+    "name": "booster_hint_purchase",
+    "line": 553
+  },
+  {
+    "number": 12,
+    "id": "t391a73230400",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/booster_hint_purchase/booster_hint_purchase.gui_script",
+    "name": "booster_hint_purchase",
+    "line": 1
+  },
+  {
+    "number": 13,
+    "id": "tf39b7cd91147",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/end_level/end_level.gui_script",
+    "name": "end_level",
+    "line": 107
+  },
+  {
+    "number": 14,
+    "id": "ad8da0fdeaaf6",
+    "kind": "animation",
+    "path": "defold/collections/popups/end_level/end_level.gui_script",
+    "name": "end_level",
+    "line": 20
+  },
+  {
+    "number": 15,
+    "id": "e655914d54246",
+    "kind": "effect",
+    "path": "defold/collections/popups/end_level/end_level.gui_script",
+    "name": "end_level",
+    "line": 175
+  },
+  {
+    "number": 16,
+    "id": "abea203522287",
+    "kind": "animation",
+    "path": "defold/collections/popups/end_level/popup_stars.lua",
+    "name": "popup_stars",
+    "line": 38
+  },
+  {
+    "number": 17,
+    "id": "eefea196ec0bc",
+    "kind": "effect",
+    "path": "defold/collections/popups/end_level/popup_stars.lua",
+    "name": "popup_stars",
+    "line": 42
+  },
+  {
+    "number": 18,
+    "id": "ea18eb7d85d51",
+    "kind": "effect",
+    "path": "defold/collections/popups/gems_offer_1/gems_offer_1.gui_script",
+    "name": "gems_offer_1",
+    "line": 36
+  },
+  {
+    "number": 19,
+    "id": "ea726113ccf23",
+    "kind": "effect",
+    "path": "defold/collections/popups/gems_offer_2/gems_offer_2.gui_script",
+    "name": "gems_offer_2",
+    "line": 23
+  },
+  {
+    "number": 20,
+    "id": "e60a87dbb6821",
+    "kind": "effect",
+    "path": "defold/collections/popups/gems_offer_3/gems_offer_3.gui_script",
+    "name": "gems_offer_3",
+    "line": 92
+  },
+  {
+    "number": 21,
+    "id": "ae16a71ab75d1",
+    "kind": "animation",
+    "path": "defold/collections/popups/gems_shop/gems_shop.gui_script",
+    "name": "gems_shop",
+    "line": 30
+  },
+  {
+    "number": 22,
+    "id": "eb10b8d4e97d7",
+    "kind": "effect",
+    "path": "defold/collections/popups/gems_shop/gems_shop.gui_script",
+    "name": "gems_shop",
+    "line": 74
+  },
+  {
+    "number": 23,
+    "id": "t7698d084f629",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/no_more_moves/no_more_moves.gui_script",
+    "name": "no_more_moves",
+    "line": 103
+  },
+  {
+    "number": 24,
+    "id": "a38056ebb59bd",
+    "kind": "animation",
+    "path": "defold/collections/popups/no_more_moves/no_more_moves.gui_script",
+    "name": "no_more_moves",
+    "line": 148
+  },
+  {
+    "number": 25,
+    "id": "efa3e5c0f8f06",
+    "kind": "effect",
+    "path": "defold/collections/popups/rate_us/rate_us.gui_script",
+    "name": "rate_us",
+    "line": 43
+  },
+  {
+    "number": 26,
+    "id": "e2f9c1df2c377",
+    "kind": "effect",
+    "path": "defold/collections/popups/reward/reward.gui_script",
+    "name": "reward",
+    "line": 77
+  },
+  {
+    "number": 27,
+    "id": "abc8ebae0050a",
+    "kind": "animation",
+    "path": "defold/collections/popups/rewarded_video/rewarded_video.gui_script",
+    "name": "rewarded_video",
+    "line": 31
+  },
+  {
+    "number": 28,
+    "id": "aa1598d62a035",
+    "kind": "animation",
+    "path": "defold/collections/popups/settings/settings.gui_script",
+    "name": "settings",
+    "line": 47
+  },
+  {
+    "number": 29,
+    "id": "t3a145c625178",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/start/start.gui_script",
+    "name": "start",
+    "line": 102
+  },
+  {
+    "number": 30,
+    "id": "tf231fec36cdb",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/tutorial/tutorial.gui",
+    "name": "tutorial",
+    "line": 443
+  },
+  {
+    "number": 31,
+    "id": "tfee7c665227e",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/tutorial/tutorial.gui_script",
+    "name": "tutorial",
+    "line": 11
+  },
+  {
+    "number": 32,
+    "id": "t066b2088550f",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/tutorial_tips/tutorial_tips.gui",
+    "name": "tutorial_tips",
+    "line": 557
+  },
+  {
+    "number": 33,
+    "id": "tdc6e38d67781",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/tutorial_tips/tutorial_tips.gui_script",
+    "name": "tutorial_tips",
+    "line": 1
+  },
+  {
+    "number": 34,
+    "id": "a0a8036313bc8",
+    "kind": "animation",
+    "path": "defold/collections/popups/tutorial_tips/tutorial_tips.gui_script",
+    "name": "tutorial_tips",
+    "line": 46
+  },
+  {
+    "number": 35,
+    "id": "ea600e6adf220",
+    "kind": "effect",
+    "path": "defold/collections/popups/tutorial_tips/tutorial_tips.gui_script",
+    "name": "tutorial_tips",
+    "line": 26
+  },
+  {
+    "number": 36,
+    "id": "a07fda17b0a8d",
+    "kind": "animation",
+    "path": "defold/collections/popups/well_done/well_done.gui_script",
+    "name": "well_done",
+    "line": 37
+  },
+  {
+    "number": 37,
+    "id": "e1a2fc4143b3c",
+    "kind": "effect",
+    "path": "defold/collections/popups/well_done/well_done.gui_script",
+    "name": "well_done",
+    "line": 27
+  },
+  {
+    "number": 38,
+    "id": "t785905f08cd1",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/win_chest/chest.lua",
+    "name": "chest",
+    "line": 62
+  },
+  {
+    "number": 39,
+    "id": "a04a71cb69974",
+    "kind": "animation",
+    "path": "defold/collections/popups/win_chest/chest.lua",
+    "name": "chest",
+    "line": 23
+  },
+  {
+    "number": 40,
+    "id": "e25db0abe2575",
+    "kind": "effect",
+    "path": "defold/collections/popups/win_chest/chest.lua",
+    "name": "chest",
+    "line": 108
+  },
+  {
+    "number": 41,
+    "id": "a56968dcf7b09",
+    "kind": "animation",
+    "path": "defold/collections/popups/win_chest/chest_prizes.lua",
+    "name": "chest_prizes",
+    "line": 96
+  },
+  {
+    "number": 42,
+    "id": "e5c2ab0e90d5b",
+    "kind": "effect",
+    "path": "defold/collections/popups/win_chest/chest_prizes.lua",
+    "name": "chest_prizes",
+    "line": 94
+  },
+  {
+    "number": 43,
+    "id": "t6bc01896c681",
+    "kind": "tutorial",
+    "path": "defold/collections/popups/win_chest/win_chest.gui_script",
+    "name": "win_chest",
+    "line": 47
+  },
+  {
+    "number": 44,
+    "id": "a0bf30c6debbc",
+    "kind": "animation",
+    "path": "defold/collections/popups/win_chest/win_chest.gui_script",
+    "name": "win_chest",
+    "line": 38
+  },
+  {
+    "number": 45,
+    "id": "ea007e06da615",
+    "kind": "effect",
+    "path": "defold/collections/popups/win_chest/win_chest.gui_script",
+    "name": "win_chest",
+    "line": 180
+  },
+  {
+    "number": 46,
+    "id": "e37c09bfc96be",
+    "kind": "effect",
+    "path": "defold/collections/scenes/game/camera/camera.script",
+    "name": "camera",
+    "line": 53
+  },
+  {
+    "number": 47,
+    "id": "t8f9130e911c9",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/game/entry_point.script",
+    "name": "entry_point",
+    "line": 184
+  },
+  {
+    "number": 48,
+    "id": "t4f47a8948878",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/game/help_in_tutorial/help_in_tutorial.gui",
+    "name": "help_in_tutorial",
+    "line": 2214
+  },
+  {
+    "number": 49,
+    "id": "t6696f87c8bf0",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script",
+    "name": "help_in_tutorial",
+    "line": 1
+  },
+  {
+    "number": 50,
+    "id": "a6e10bfb16bc2",
+    "kind": "animation",
+    "path": "defold/collections/scenes/game/help_in_tutorial/help_in_tutorial.gui_script",
+    "name": "help_in_tutorial",
+    "line": 37
+  },
+  {
+    "number": 51,
+    "id": "ta84d3688e090",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/game/ui/left_bar.gui",
+    "name": "left_bar",
+    "line": 502
+  },
+  {
+    "number": 52,
+    "id": "t796494691730",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/game/ui/left_bar.gui_script",
+    "name": "left_bar",
+    "line": 33
+  },
+  {
+    "number": 53,
+    "id": "a58808bb156b0",
+    "kind": "animation",
+    "path": "defold/collections/scenes/game/ui/left_bar.gui_script",
+    "name": "left_bar",
+    "line": 61
+  },
+  {
+    "number": 54,
+    "id": "e62adaa50cf77",
+    "kind": "effect",
+    "path": "defold/collections/scenes/game/ui/left_bar.gui_script",
+    "name": "left_bar",
+    "line": 276
+  },
+  {
+    "number": 55,
+    "id": "a2fd9a562a13a",
+    "kind": "animation",
+    "path": "defold/collections/scenes/game/ui/tip.lua",
+    "name": "tip",
+    "line": 11
+  },
+  {
+    "number": 56,
+    "id": "a80b630f51e13",
+    "kind": "animation",
+    "path": "defold/collections/scenes/game/ui/top_bar.gui_script",
+    "name": "top_bar",
+    "line": 17
+  },
+  {
+    "number": 57,
+    "id": "e477d5282ca32",
+    "kind": "effect",
+    "path": "defold/collections/scenes/game/ui/top_bar.gui_script",
+    "name": "top_bar",
+    "line": 149
+  },
+  {
+    "number": 58,
+    "id": "ta9676c78d413",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/main_menu/cards.lua",
+    "name": "cards",
+    "line": 139
+  },
+  {
+    "number": 59,
+    "id": "a55a38dfb4097",
+    "kind": "animation",
+    "path": "defold/collections/scenes/main_menu/cards.lua",
+    "name": "cards",
+    "line": 76
+  },
+  {
+    "number": 60,
+    "id": "eec1a0bc5f769",
+    "kind": "effect",
+    "path": "defold/collections/scenes/main_menu/cards.lua",
+    "name": "cards",
+    "line": 56
+  },
+  {
+    "number": 61,
+    "id": "t36ee721f340e",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/main_menu/main_menu.gui_script",
+    "name": "main_menu",
+    "line": 88
+  },
+  {
+    "number": 62,
+    "id": "a2e76bb79d883",
+    "kind": "animation",
+    "path": "defold/collections/scenes/main_menu/main_menu.gui_script",
+    "name": "main_menu",
+    "line": 64
+  },
+  {
+    "number": 63,
+    "id": "e02ec7ce94627",
+    "kind": "effect",
+    "path": "defold/collections/scenes/main_menu/main_menu.gui_script",
+    "name": "main_menu",
+    "line": 170
+  },
+  {
+    "number": 64,
+    "id": "t391a13c4bde7",
+    "kind": "tutorial",
+    "path": "defold/collections/scenes/map/map.gui_script",
+    "name": "map",
+    "line": 27
+  },
+  {
+    "number": 65,
+    "id": "ab15f5e0a0d8f",
+    "kind": "animation",
+    "path": "defold/collections/scenes/map/map.gui_script",
+    "name": "map",
+    "line": 135
+  },
+  {
+    "number": 66,
+    "id": "e8e79c1311d5b",
+    "kind": "effect",
+    "path": "defold/collections/scenes/map/map.gui_script",
+    "name": "map",
+    "line": 285
+  },
+  {
+    "number": 67,
+    "id": "a0334ef33f8f3",
+    "kind": "animation",
+    "path": "defold/collections/scenes/map/trees.lua",
+    "name": "trees",
+    "line": 36
+  },
+  {
+    "number": 68,
+    "id": "e925f008fb827",
+    "kind": "effect",
+    "path": "defold/collections/scenes/map/trees.lua",
+    "name": "trees",
+    "line": 51
+  },
+  {
+    "number": 69,
+    "id": "a22cd748c5a57",
+    "kind": "animation",
+    "path": "defold/collections/scenes/money_top_bar/money_top_bar.gui_script",
+    "name": "money_top_bar",
+    "line": 36
+  },
+  {
+    "number": 70,
+    "id": "e9ca2b8b2c140",
+    "kind": "effect",
+    "path": "defold/collections/scenes/money_top_bar/money_top_bar.gui_script",
+    "name": "money_top_bar",
+    "line": 61
+  },
+  {
+    "number": 71,
+    "id": "ac8342c59982c",
+    "kind": "animation",
+    "path": "defold/modules/animate.lua",
+    "name": "animate",
+    "line": 23
+  },
+  {
+    "number": 72,
+    "id": "t639479fd9c60",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_FIRST_LEVEL",
+    "step": 1,
+    "line": 5
+  },
+  {
+    "number": 73,
+    "id": "t24cf9633a27f",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_CARDS",
+    "step": 2,
+    "line": 6
+  },
+  {
+    "number": 74,
+    "id": "t10ce0b03f283",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_CHEST",
+    "step": 3,
+    "line": 7
+  },
+  {
+    "number": 75,
+    "id": "tf486aa2f0fb0",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_OPEN_CHEST",
+    "step": 4,
+    "line": 8
+  },
+  {
+    "number": 76,
+    "id": "te77387b50f5f",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_BUY_CHEST",
+    "step": 5,
+    "line": 9
+  },
+  {
+    "number": 77,
+    "id": "tf633b90aacfc",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_FREE_KEYS",
+    "step": 6,
+    "line": 10
+  },
+  {
+    "number": 78,
+    "id": "tad118c95d90a",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_HINTS",
+    "step": 7,
+    "line": 11
+  },
+  {
+    "number": 79,
+    "id": "t4048642ca666",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_ROCKET",
+    "step": 8,
+    "line": 12
+  },
+  {
+    "number": 80,
+    "id": "t11d8147510b5",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/config.lua",
+    "name": "TUTOR_SHUFFLES",
+    "step": 9,
+    "line": 13
+  },
+  {
+    "number": 81,
+    "id": "tffd42a512e43",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/logic/l_hint.lua",
+    "name": "l_hint",
+    "line": 76
+  },
+  {
+    "number": 82,
+    "id": "tac7a05e19883",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/logic/level_creator.lua",
+    "name": "level_creator",
+    "line": 89
+  },
+  {
+    "number": 83,
+    "id": "tc6bede694c28",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/logic/logic.lua",
+    "name": "logic",
+    "line": 259
+  },
+  {
+    "number": 84,
+    "id": "tf5ab44ec9ca8",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/logic/modes/l_howtoplay.lua",
+    "name": "l_howtoplay",
+    "line": 33
+  },
+  {
+    "number": 85,
+    "id": "tf6e212f71990",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/logic/passable_state.lua",
+    "name": "passable_state",
+    "line": 257
+  },
+  {
+    "number": 86,
+    "id": "t981356f73b9c",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/modes.lua",
+    "name": "modes",
+    "line": 11
+  },
+  {
+    "number": 87,
+    "id": "t2f822254aa32",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/view/blocks.lua",
+    "name": "blocks",
+    "line": 38
+  },
+  {
+    "number": 88,
+    "id": "a342cbc0e6a4b",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/blocks.lua",
+    "name": "blocks",
+    "line": 47
+  },
+  {
+    "number": 89,
+    "id": "a4dfe212583ae",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/cell_icons.lua",
+    "name": "cell_icons",
+    "line": 46
+  },
+  {
+    "number": 90,
+    "id": "ab0bd7f9aeea5",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/field_anim.lua",
+    "name": "field_anim",
+    "line": 12
+  },
+  {
+    "number": 91,
+    "id": "ef4060ad9edb9",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/field_anim.lua",
+    "name": "field_anim",
+    "line": 66
+  },
+  {
+    "number": 92,
+    "id": "ac6caae1639c8",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/frames.lua",
+    "name": "frames",
+    "line": 26
+  },
+  {
+    "number": 93,
+    "id": "a086561fa100e",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/lines.lua",
+    "name": "lines",
+    "line": 29
+  },
+  {
+    "number": 94,
+    "id": "t5aee192be6e8",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/view/modes/v_howtoplay.lua",
+    "name": "v_howtoplay",
+    "line": 1
+  },
+  {
+    "number": 95,
+    "id": "a6b0f40997d35",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/modes/v_leisure.lua",
+    "name": "v_leisure",
+    "line": 64
+  },
+  {
+    "number": 96,
+    "id": "e50a67f13804f",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/modes/v_leisure.lua",
+    "name": "v_leisure",
+    "line": 32
+  },
+  {
+    "number": 97,
+    "id": "ab2600f4458cf",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/modes/v_time.lua",
+    "name": "v_time",
+    "line": 70
+  },
+  {
+    "number": 98,
+    "id": "eae3ae6d06247",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/modes/v_time.lua",
+    "name": "v_time",
+    "line": 43
+  },
+  {
+    "number": 99,
+    "id": "a3961ac8df82c",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/tiles.lua",
+    "name": "tiles",
+    "line": 80
+  },
+  {
+    "number": 100,
+    "id": "e77a394a1e832",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/tiles.lua",
+    "name": "tiles",
+    "line": 40
+  },
+  {
+    "number": 101,
+    "id": "a18bda96d7a96",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/v_bomb.lua",
+    "name": "v_bomb",
+    "line": 39
+  },
+  {
+    "number": 102,
+    "id": "e2256223beb33",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/v_bomb.lua",
+    "name": "v_bomb",
+    "line": 33
+  },
+  {
+    "number": 103,
+    "id": "t2fdf19a0bd49",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/view/v_hint.lua",
+    "name": "v_hint",
+    "line": 11
+  },
+  {
+    "number": 104,
+    "id": "a42eaba542590",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/v_hint.lua",
+    "name": "v_hint",
+    "line": 37
+  },
+  {
+    "number": 105,
+    "id": "edda204256ff5",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/v_hint.lua",
+    "name": "v_hint",
+    "line": 55
+  },
+  {
+    "number": 106,
+    "id": "af0c58fa8c35f",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/v_rocket.lua",
+    "name": "v_rocket",
+    "line": 34
+  },
+  {
+    "number": 107,
+    "id": "ece1af8a0b2a8",
+    "kind": "effect",
+    "path": "defold/modules/onet/view/v_rocket.lua",
+    "name": "v_rocket",
+    "line": 60
+  },
+  {
+    "number": 108,
+    "id": "t669082e443bc",
+    "kind": "tutorial",
+    "path": "defold/modules/onet/view/view.lua",
+    "name": "view",
+    "line": 151
+  },
+  {
+    "number": 109,
+    "id": "ae89950fe30a9",
+    "kind": "animation",
+    "path": "defold/modules/onet/view/view.lua",
+    "name": "view",
+    "line": 136
+  },
+  {
+    "number": 110,
+    "id": "e58a79820eaf5",
+    "kind": "effect",
+    "path": "defold/modules/particle.script",
+    "name": "particle",
+    "line": 18
+  },
+  {
+    "number": 111,
+    "id": "tce1a7d801b64",
+    "kind": "tutorial",
+    "path": "defold/modules/save_data/get_data.lua",
+    "name": "get_data",
+    "line": 73
+  },
+  {
+    "number": 112,
+    "id": "t2c65d18b52e3",
+    "kind": "tutorial",
+    "path": "defold/modules/services/service.lua",
+    "name": "service",
+    "line": 138
+  },
+  {
+    "number": 113,
+    "id": "t21d27e2e75f9",
+    "kind": "tutorial",
+    "path": "defold/modules/special_offer.lua",
+    "name": "special_offer",
+    "line": 36
+  },
+  {
+    "number": 114,
+    "id": "t78119b7f120d",
+    "kind": "tutorial",
+    "path": "defold/modules/transactions.lua",
+    "name": "transactions",
+    "line": 82
+  },
+  {
+    "number": 115,
+    "id": "acf3cdbcf105b",
+    "kind": "animation",
+    "path": "defold/modules/trust_shuffle.lua",
+    "name": "trust_shuffle",
+    "line": 21
+  },
+  {
+    "number": 116,
+    "id": "a4716aea4fef0",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/button.lua",
+    "name": "button",
+    "line": 32
+  },
+  {
+    "number": 117,
+    "id": "ab05e3161b4b7",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/flying_particles.lua",
+    "name": "flying_particles",
+    "line": 20
+  },
+  {
+    "number": 118,
+    "id": "ef4e90ed83cc9",
+    "kind": "effect",
+    "path": "defold/modules/ui/components/flying_particles.lua",
+    "name": "flying_particles",
+    "line": 18
+  },
+  {
+    "number": 119,
+    "id": "abf3bf352cb7c",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/image.lua",
+    "name": "image",
+    "line": 8
+  },
+  {
+    "number": 120,
+    "id": "a454ff1af1938",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/pie_progress_bar.lua",
+    "name": "pie_progress_bar",
+    "line": 34
+  },
+  {
+    "number": 121,
+    "id": "a262d7b87bff0",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/progress_bar.lua",
+    "name": "progress_bar",
+    "line": 13
+  },
+  {
+    "number": 122,
+    "id": "a5b5ab8ce25dc",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/scrolling_box.lua",
+    "name": "scrolling_box",
+    "line": 82
+  },
+  {
+    "number": 123,
+    "id": "ae6ea56eb7d98",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/spine_anim.lua",
+    "name": "spine_anim",
+    "line": 21
+  },
+  {
+    "number": 124,
+    "id": "a07107cc6dfef",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/tab_page.lua",
+    "name": "tab_page",
+    "line": 45
+  },
+  {
+    "number": 125,
+    "id": "a01ff501edf67",
+    "kind": "animation",
+    "path": "defold/modules/ui/components/text_field.lua",
+    "name": "text_field",
+    "line": 8
+  },
+  {
+    "number": 126,
+    "id": "a1f0fdf6d1cac",
+    "kind": "animation",
+    "path": "defold/modules/ui/ui_animate.lua",
+    "name": "ui_animate",
+    "line": 27
+  },
+  {
+    "number": 127,
+    "id": "e2790aa7750e8",
+    "kind": "effect",
+    "path": "defold/modules/ui/ui_animate.lua",
+    "name": "ui_animate",
+    "line": 50
+  },
+  {
+    "number": 128,
+    "id": "a3a330d36545e",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/branch/branch_anim.spinejson",
+    "name": "branch_idle",
+    "duration": 2
+  },
+  {
+    "number": 129,
+    "id": "a2636d1b3aa14",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/branch/branch_anim.spinejson",
+    "name": "branch_tap",
+    "duration": 0.5667
+  },
+  {
+    "number": 130,
+    "id": "a039d92818246",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "chest_open",
+    "duration": 1.3
+  },
+  {
+    "number": 131,
+    "id": "a6205fe91d893",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "chest_opened",
+    "duration": 0
+  },
+  {
+    "number": 132,
+    "id": "acd1dbafbafbb",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "idle_chest_0",
+    "duration": 2.6667
+  },
+  {
+    "number": 133,
+    "id": "a9eba81f2314c",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "idle_chest_1",
+    "duration": 2.6667
+  },
+  {
+    "number": 134,
+    "id": "afe5cbc741667",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "idle_chest_2",
+    "duration": 2.6667
+  },
+  {
+    "number": 135,
+    "id": "aea035cfbbb4b",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "lock_open_1",
+    "duration": 0.4667
+  },
+  {
+    "number": 136,
+    "id": "adb1c3a36667a",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_2/chest_2.spinejson",
+    "name": "lock_open_2",
+    "duration": 0.4667
+  },
+  {
+    "number": 137,
+    "id": "a56c42b7590e4",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "chest_open",
+    "duration": 1.3
+  },
+  {
+    "number": 138,
+    "id": "a2c686e55ac78",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "chest_opened",
+    "duration": 0
+  },
+  {
+    "number": 139,
+    "id": "aa390c492a72b",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "idle_chest_0",
+    "duration": 3
+  },
+  {
+    "number": 140,
+    "id": "a7c802ac3a562",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "idle_chest_1",
+    "duration": 3
+  },
+  {
+    "number": 141,
+    "id": "aaf3afc6d1bc1",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "idle_chest_2",
+    "duration": 3
+  },
+  {
+    "number": 142,
+    "id": "a218c78cf97a1",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "idle_chest_3",
+    "duration": 3
+  },
+  {
+    "number": 143,
+    "id": "a4b06647e35cd",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "lock_open_1",
+    "duration": 0.4
+  },
+  {
+    "number": 144,
+    "id": "ae1a7700b7384",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "lock_open_2",
+    "duration": 0.4667
+  },
+  {
+    "number": 145,
+    "id": "a17e7d0d3ec9b",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_3/chest_3.spinejson",
+    "name": "lock_open_3",
+    "duration": 0.4667
+  },
+  {
+    "number": 146,
+    "id": "afa420f19a35f",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "chest_open",
+    "duration": 1.2667
+  },
+  {
+    "number": 147,
+    "id": "a219213c19dc3",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "chest_opened",
+    "duration": 0
+  },
+  {
+    "number": 148,
+    "id": "a25c10a848709",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "idle_chest_0",
+    "duration": 2.6667
+  },
+  {
+    "number": 149,
+    "id": "a24e98067c4fa",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "idle_chest_1",
+    "duration": 2.6667
+  },
+  {
+    "number": 150,
+    "id": "a79f5c6008fc3",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "idle_chest_2",
+    "duration": 2.6667
+  },
+  {
+    "number": 151,
+    "id": "a091710d3e895",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "idle_chest_3",
+    "duration": 2.6667
+  },
+  {
+    "number": 152,
+    "id": "a4e2d5345253d",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "idle_chest_4",
+    "duration": 2.6667
+  },
+  {
+    "number": 153,
+    "id": "ac9628ab5d29c",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "lock_open_1",
+    "duration": 0.4
+  },
+  {
+    "number": 154,
+    "id": "a6373d035a796",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "lock_open_2",
+    "duration": 0.4333
+  },
+  {
+    "number": 155,
+    "id": "aba56c4d65ec1",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "lock_open_3",
+    "duration": 0.4333
+  },
+  {
+    "number": 156,
+    "id": "a13f8ef56c412",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_4/chest_4.spinejson",
+    "name": "lock_open_4",
+    "duration": 0.4667
+  },
+  {
+    "number": 157,
+    "id": "a2028ccf44a2e",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_6/chest_6.spinejson",
+    "name": "chest_open",
+    "duration": 1.2
+  },
+  {
+    "number": 158,
+    "id": "a274b666eb724",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_6/chest_6.spinejson",
+    "name": "chest_opened",
+    "duration": 0
+  },
+  {
+    "number": 159,
+    "id": "aadfebf265640",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_6/chest_6.spinejson",
+    "name": "idle_chest_0",
+    "duration": 3
+  },
+  {
+    "number": 160,
+    "id": "a5ab29ad2df6d",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_6/chest_6.spinejson",
+    "name": "idle_chest_1",
+    "duration": 3
+  },
+  {
+    "number": 161,
+    "id": "a3f5e842e8074",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/chest_6/chest_6.spinejson",
+    "name": "lock_open_1",
+    "duration": 0.4
+  },
+  {
+    "number": 162,
+    "id": "a25e6c51bb74f",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/finger/finger.spinejson",
+    "name": "finger_tap",
+    "duration": 1.5
+  },
+  {
+    "number": 163,
+    "id": "a21382d6ed595",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/finger/finger.spinejson",
+    "name": "swipe",
+    "duration": 1.3667
+  },
+  {
+    "number": 164,
+    "id": "a69de05d1e56e",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/loader_leaves/leaves.spinejson",
+    "name": "idle",
+    "duration": 1.6667
+  },
+  {
+    "number": 165,
+    "id": "a876676ef987d",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/loader_leaves/leaves.spinejson",
+    "name": "move",
+    "duration": 1.6667
+  },
+  {
+    "number": 166,
+    "id": "ad79e02bb193c",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/map_shine/map_shine.spinejson",
+    "name": "map_shine_idle",
+    "duration": 2
+  },
+  {
+    "number": 167,
+    "id": "accc5ee36d267",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/play_button/play_button.spinejson",
+    "name": "push_anim",
+    "duration": 0.2333
+  },
+  {
+    "number": 168,
+    "id": "a2ea8cd848518",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/play_button/play_button.spinejson",
+    "name": "stage_0",
+    "duration": 0.2667
+  },
+  {
+    "number": 169,
+    "id": "afe6526b16537",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/play_button/play_button.spinejson",
+    "name": "stage_1",
+    "duration": 0
+  },
+  {
+    "number": 170,
+    "id": "a1a34db9eaad9",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/play_button/play_button.spinejson",
+    "name": "stage_2",
+    "duration": 0
+  },
+  {
+    "number": 171,
+    "id": "adf16fe13e0ea",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/tree_heart/tree_heart.spinejson",
+    "name": "tree_heart_idle_0",
+    "duration": 2
+  },
+  {
+    "number": 172,
+    "id": "a619cdf172aa9",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/tree_heart/tree_heart.spinejson",
+    "name": "tree_heart_idle_1",
+    "duration": 2
+  },
+  {
+    "number": 173,
+    "id": "a67c927ae8d64",
+    "kind": "animation",
+    "path": "defold/sources/game/animations/tree_heart/tree_heart.spinejson",
+    "name": "tree_heart_idle_2",
+    "duration": 2
+  },
+  {
+    "number": 174,
+    "id": "e020b013b338a",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+    "name": "bomb_barker"
+  },
+  {
+    "number": 175,
+    "id": "efccc5f9472c6",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+    "name": "bomb_explosion"
+  },
+  {
+    "number": 176,
+    "id": "e7795a96ec49c",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/buy_gems.particlefx",
+    "name": "buy_gems"
+  },
+  {
+    "number": 177,
+    "id": "e8b6e0985e9c1",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/card_upgrade.particlefx",
+    "name": "card_upgrade"
+  },
+  {
+    "number": 178,
+    "id": "ef2621d3b9bce",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/chest_back_beams.particlefx",
+    "name": "chest_back_beams"
+  },
+  {
+    "number": 179,
+    "id": "ee596203f1d87",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/chest_landing.particlefx",
+    "name": "chest_landing"
+  },
+  {
+    "number": 180,
+    "id": "ed2f4fd5bc36d",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/chest_opened.particlefx",
+    "name": "chest_opened"
+  },
+  {
+    "number": 181,
+    "id": "ee1db16a31e68",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/coins_boom.particlefx",
+    "name": "coins_boom"
+  },
+  {
+    "number": 182,
+    "id": "ebf1e11030b2d",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/end_level_popup.particlefx",
+    "name": "end_level_popup"
+  },
+  {
+    "number": 183,
+    "id": "e66cce489a6d8",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/end_level_star_back.particlefx",
+    "name": "end_level_star_back"
+  },
+  {
+    "number": 184,
+    "id": "e4887416b5f63",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/end_level_star_show.particlefx",
+    "name": "end_level_star_show"
+  },
+  {
+    "number": 185,
+    "id": "e13b012a9a55f",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/gems_rewarded_pack.particlefx",
+    "name": "gems_rewarded_pack"
+  },
+  {
+    "number": 186,
+    "id": "e28e7f354044b",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/gems_shine.particlefx",
+    "name": "gems_shine"
+  },
+  {
+    "number": 187,
+    "id": "efc1d014320d7",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/gift_popup.particlefx",
+    "name": "gift_popup"
+  },
+  {
+    "number": 188,
+    "id": "ea99aee8c11b0",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/hint/hint.particlefx",
+    "name": "hint"
+  },
+  {
+    "number": 189,
+    "id": "ec899e1b260b2",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/hint_attension.particlefx",
+    "name": "hint_attension"
+  },
+  {
+    "number": 190,
+    "id": "e9cfe4128cdbe",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/ice/ice_crash.particlefx",
+    "name": "ice_crash"
+  },
+  {
+    "number": 191,
+    "id": "e5340e2ef46ec",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/keys_shine_back.particlefx",
+    "name": "keys_shine_back"
+  },
+  {
+    "number": 192,
+    "id": "e87ba3d6b89fd",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/lock_open.particlefx",
+    "name": "lock_open"
+  },
+  {
+    "number": 193,
+    "id": "e1ef48d8788e0",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/match_1fx/match_1fx.particlefx",
+    "name": "match_1fx"
+  },
+  {
+    "number": 194,
+    "id": "e39066d5a9022",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/match_2fx/match_2fx.particlefx",
+    "name": "match_2fx"
+  },
+  {
+    "number": 195,
+    "id": "e5975e20a77c8",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/match_3fx/match_3fx.particlefx",
+    "name": "match_3fx"
+  },
+  {
+    "number": 196,
+    "id": "e65b3b1670941",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/monster_back.particlefx",
+    "name": "monster_back"
+  },
+  {
+    "number": 197,
+    "id": "e964e02152fd2",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/monster_counter_back.particlefx",
+    "name": "monster_counter_back"
+  },
+  {
+    "number": 198,
+    "id": "e645fe1f2ac8e",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/monster_purchase.particlefx",
+    "name": "monster_purchase"
+  },
+  {
+    "number": 199,
+    "id": "ea87aa886a736",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+    "name": "expl_rocket"
+  },
+  {
+    "number": 200,
+    "id": "e618a65b34d5e",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+    "name": "fly_rocket"
+  },
+  {
+    "number": 201,
+    "id": "e763d7c0278f9",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/scores.particlefx",
+    "name": "scores"
+  },
+  {
+    "number": 202,
+    "id": "e888cc1ede657",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/star_show.particlefx",
+    "name": "star_show"
+  },
+  {
+    "number": 203,
+    "id": "eb1802b0b8359",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/tap_swipe_on_map.particlefx",
+    "name": "tap_swipe_on_map"
+  },
+  {
+    "number": 204,
+    "id": "e64566ddebc65",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/tree_heart_shine.particlefx",
+    "name": "tree_heart_shine"
+  },
+  {
+    "number": 205,
+    "id": "e044811a18d89",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/tree_heart_start.particlefx",
+    "name": "tree_heart_start"
+  },
+  {
+    "number": 206,
+    "id": "e3b7c071b6755",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/tree_shine.particlefx",
+    "name": "tree_shine"
+  },
+  {
+    "number": 207,
+    "id": "eec0324d31fdc",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/tutorial_tips.particlefx",
+    "name": "tutorial_tips"
+  },
+  {
+    "number": 208,
+    "id": "e4b0b4b426b95",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/unknown_crash/unknown_crash.particlefx",
+    "name": "unknown_crash"
+  },
+  {
+    "number": 209,
+    "id": "eaa7cf6a0aa1c",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/well_done.particlefx",
+    "name": "well_done"
+  },
+  {
+    "number": 210,
+    "id": "ef3a5525dca4d",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/win_card_back.particlefx",
+    "name": "win_card_back"
+  },
+  {
+    "number": 211,
+    "id": "e9194cb96de83",
+    "kind": "effect",
+    "path": "defold/sources/game/particles/win_card_take.particlefx",
+    "name": "win_card_take"
+  }
+]

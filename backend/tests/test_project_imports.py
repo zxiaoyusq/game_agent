@@ -100,6 +100,20 @@ class ProjectImportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({item['path'] for item in publishing.build_manifest(workspace)['files']},
                          {'index.html', 'scene.GB'})
 
+    async def test_defold_effects_in_static_preview(self):
+        from app.services.workflow import preview
+
+        workspace = self.root / 'games' / ('4' * 32)
+        workspace.mkdir(parents=True)
+        names = ['hand.spinejson', 'hand.spinescene', 'hint.particlefx']
+        for name in ['index.html', 'logic.lua', *names]:
+            (workspace / name).write_text(name)
+        staging = import_runtime.stage_build(workspace, {'output_dir': '', 'entry': 'index.html'})
+        base = workspace / staging["docroot"]
+        for name in names:
+            self.assertEqual(preview.preview_file(base, name).read_text(), name)
+        self.assertFalse((base / 'logic.lua').exists())
+
     async def test_zip_limits_and_bad_entries(self):
         self.assertEqual(imports.MAX_UPLOAD_BYTES, 500_000_000)
         for filename in ('game.rar', '../game.zip', 'game.js'):

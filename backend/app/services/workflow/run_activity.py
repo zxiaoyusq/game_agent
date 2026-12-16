@@ -92,99 +92,146 @@ def diagnostic_fields(events: list, index: int) -> dict:
     return fields
 
 
+class MemoryCalls:
+    """旧运行读取整份 JSON 时，保留原有的内存调用配对与并发顺序。"""
+
+    def __init__(self):
+        self.pending = {}
+        self.finished = set()
+
+    def clear(self):
+        self.pending.clear()
+
+    def put(self, kind, key, operation):
+        if kind == "tool":
+            if key not in self.finished:
+                self.pending.setdefault((kind, key), operation)
+        else:
+            self.pending[kind, key] = operation
+
+    def pop(self, kind, key):
+        return self.pending.pop((kind, key), None)
+
+    def finish_tool(self, key):
+        self.pop("tool", key)
+        self.finished.add(key)
+
+    def latest(self):
+        return next(reversed(self.pending.values()), None)
+
+
+def initial_activity(start):
+    """摘要只包含当前尝试的操作，工具 ID 另由按键索引保存。"""
+    return {"start": start, "last": start, "base": {"phase": "preparing", "started_at": start},
+            "graph_messages": 0, "graph_step": None}
+
+
+def apply_activity(state, calls, event, fields):
+    """新旧存储共用逐事件转换；已失败的尝试保持终止现场至下一次恢复。"""
+    kind, stamp, data = event["type"], event.get("time"), event.get("data") or {}
+    if state.get("failure") or kind in {"game_published", "metadata_reconciled", "skill_published"}:
+        return
+    base = state["base"]
+    state["last"] = stamp or state["last"]
+    if kind == "phase_started":
+        phase = data.get("phase")
+        if phase in {"preparing", "final_verification", "archiving"}:
+            calls.clear()
+            state["model_failure"] = None
+            state["base"] = {"phase": phase, "started_at": stamp}
+    elif kind in {"queued", "resumed", "human_input_answered", "human_input_requested"}:
+        calls.clear()
+        state["base"] = {"phase": "awaiting_input" if kind == "human_input_requested" else "queued", "started_at": stamp}
+    elif kind == "runtime_checked" and base["phase"] == "queued":
+        state["base"] = {"phase": "preparing", "started_at": stamp}
+    elif kind == "model_started":
+        state["model_failure"] = None
+        state["base"] = {"phase": "agent", "started_at": stamp}
+        op = {"phase": "model_inference", "started_at": stamp, **fields}
+        if "graph_step" in op:
+            state["graph_step"] = op["graph_step"]
+        calls.put("model", data.get("call_id"), op)
+    elif kind in {"model_completed", "model_error"}:
+        op = calls.pop("model", data.get("call_id")) or {"phase": "model_inference", "started_at": None}
+        if kind == "model_error":
+            state["model_failure"] = {**op, **fields}
+            if "elapsed_seconds" not in state["model_failure"]:
+                state["model_failure"]["elapsed_seconds"] = _elapsed(op.get("started_at"), stamp)
+        else:
+            state["model_failure"] = None
+            state["base"] = {"phase": "agent", "started_at": stamp}
+    elif kind == "graph_update":
+        state["graph_messages"] += 1
+        if base["phase"] in {"queued", "preparing"}:
+            state["base"] = {"phase": "agent", "started_at": stamp}
+        message = data.get("message") or {}
+        if not isinstance(message, dict):
+            message = {}
+        if message.get("type") == "ai":
+            for call in message.get("tool_calls") or []:
+                if (isinstance(call, dict) and isinstance(call.get("id"), str)
+                        and isinstance(call.get("name"), str)):
+                    calls.put("tool", call["id"], {"phase": "tool", "started_at": stamp,
+                                       "call_id": call["id"][:160], "tool": call["name"][:160]})
+        elif message.get("type") == "tool":
+            call_id = message.get("tool_call_id")
+            if isinstance(call_id, str):
+                calls.finish_tool(call_id)
+    elif kind == "tool_error":
+        calls.pop("tool", data.get("call_id"))
+    elif kind == "tool_started":
+        # 图更新会一次登记整批待执行工具。以拿锁时间替换队列中的同一项，保留其余调用的配对。
+        call_id, tool = data.get("call_id"), data.get("tool")
+        if isinstance(call_id, str) and isinstance(tool, str):
+            calls.pop("tool", call_id)
+            calls.put("tool", call_id, {"phase": "tool", "started_at": stamp,
+                                        "call_id": call_id[:160], "tool": tool[:160]})
+    elif kind == "validation_started":
+        calls.put("validation", data.get("command"), {"phase": "validation", "started_at": stamp, **fields})
+    elif kind == "validation_completed":
+        calls.pop("validation", data.get("command"))
+    elif kind == "failed":
+        # 工具错误可能被模型修正；只用造成此次终止的模型异常或当时正在执行的操作。
+        op = state.get("model_failure") or (calls.latest() or base)
+        reason = op.get("error_kind") or _failure_kind(op["phase"], data)
+        if reason == "graph_limit":
+            # 到达上限时模型可能刚发出工具请求，不能把整轮图步耗尽归咎于该工具。
+            op = {"phase": "agent", "started_at": state["start"]}
+        elif str(data.get("error", "")).startswith(("构建或测试后源码/资源已变更", "当前恢复尝试必须重新完成真实构建和测试",
+                                                    "本次原包试玩缺少成功的桌面和手机浏览器检查")):
+            # 旧门禁没有起始事件，可识别验收失败，但不能用上一模型调用的起点拼出验收耗时。
+            if op["phase"] not in {"validation", "final_verification"}:
+                op = {"phase": "final_verification", "started_at": None}
+            reason = "validation_error"
+        failure = {**op, "error_kind": reason}
+        if isinstance(data.get("error_type"), str):
+            failure.setdefault("error_type", data["error_type"][:160])
+        if "elapsed_seconds" not in failure:
+            failure["elapsed_seconds"] = _elapsed(op["started_at"], stamp)
+        state["failure"] = failure
+
+
 def run_activity(run: dict, *, now: str | None = None) -> dict:
-    """在查询时计算耗时。并发工具按真实调用 ID 配对，恢复后只展示本次尝试。"""
+    """新封面直接计算耗时，历史全量读取使用相同的事件转换和终态规则。"""
     status = run.get("status")
-    events = run.get("events") or []
-    # 历史事件不一定带 attempt，恢复事件是新尝试的持久分界线。
-    start = next((i for i in range(len(events) - 1, -1, -1) if events[i]["type"] == "resumed"), 0)
-    attempt_start = events[start].get("time") if events and events[start]["type"] == "resumed" else run.get("created_at")
-    base = {"phase": "preparing", "started_at": attempt_start}
-    pending = {}
-    finished_tools = set()
-    failure = None
-    model_failure = None
-    graph_messages = 0
-    graph_step = None
-    last_activity = attempt_start
-
-    for i in range(start, len(events)):
-        event = events[i]
-        kind, stamp, data = event["type"], event.get("time"), event.get("data") or {}
-        if kind in {"game_published", "metadata_reconciled", "skill_published"}:
-            continue
-        last_activity = stamp or last_activity
-        if kind == "phase_started":
-            phase = data.get("phase")
-            if phase in {"preparing", "final_verification", "archiving"}:
-                pending.clear()
-                model_failure = None
-                base = {"phase": phase, "started_at": stamp}
-        elif kind in {"queued", "resumed", "human_input_answered", "human_input_requested"}:
-            pending.clear()
-            base = {"phase": "awaiting_input" if kind == "human_input_requested" else "queued", "started_at": stamp}
-        elif kind == "runtime_checked" and base["phase"] == "queued":
-            base = {"phase": "preparing", "started_at": stamp}
-        elif kind == "model_started":
-            model_failure = None
-            base = {"phase": "agent", "started_at": stamp}
-            op = {"phase": "model_inference", "started_at": stamp, **diagnostic_fields(events, i)}
-            if "graph_step" in op:
-                graph_step = op["graph_step"]
-            pending[("model", data.get("call_id"))] = op
-        elif kind in {"model_completed", "model_error"}:
-            op = pending.pop(("model", data.get("call_id")), {"phase": "model_inference", "started_at": None})
-            if kind == "model_error":
-                model_failure = {**op, **diagnostic_fields(events, i)}
-            else:
-                model_failure = None
-                base = {"phase": "agent", "started_at": stamp}
-        elif kind == "graph_update":
-            graph_messages += 1
-            if base["phase"] in {"queued", "preparing"}:
-                base = {"phase": "agent", "started_at": stamp}
-            message = data.get("message") or {}
-            if not isinstance(message, dict):
-                continue
-            if message.get("type") == "ai":
-                for call in message.get("tool_calls") or []:
-                    if (isinstance(call, dict) and isinstance(call.get("id"), str)
-                            and isinstance(call.get("name"), str) and call["id"] not in finished_tools):
-                        pending.setdefault(("tool", call["id"]), {"phase": "tool", "started_at": stamp,
-                                           "call_id": call["id"][:160], "tool": call["name"][:160]})
-            elif message.get("type") == "tool":
-                call_id = message.get("tool_call_id")
-                if isinstance(call_id, str):
-                    pending.pop(("tool", call_id), None)
-                    finished_tools.add(call_id)
-        elif kind == "tool_error":
-            pending.pop(("tool", data.get("call_id")), None)
-        elif kind == "validation_started":
-            pending[("validation", data.get("command"))] = {"phase": "validation", "started_at": stamp,
-                                                           **diagnostic_fields(events, i)}
-        elif kind == "validation_completed":
-            pending.pop(("validation", data.get("command")), None)
-        elif kind == "failed":
-            # 工具错误可能被模型修正；只用造成此次终止的模型异常或当时正在执行的操作。
-            op = model_failure or next(reversed(pending.values()), base)
-            reason = op.get("error_kind") or _failure_kind(op["phase"], data)
-            if reason == "graph_limit":
-                # 到达上限时模型可能刚发出工具请求，不能把整轮图步耗尽归咎于该工具。
-                op = {"phase": "agent", "started_at": attempt_start}
-            elif str(data.get("error", "")).startswith(("构建或测试后源码/资源已变更", "当前恢复尝试必须重新完成真实构建和测试",
-                                                        "本次原包试玩缺少成功的桌面和手机浏览器检查")):
-                # 旧门禁没有起始事件，可识别验收失败，但不能用上一模型调用的起点拼出验收耗时。
-                if op["phase"] not in {"validation", "final_verification"}:
-                    op = {"phase": "final_verification", "started_at": None}
-                reason = "validation_error"
-            failure = {**op, "error_kind": reason}
-            if isinstance(data.get("error_type"), str):
-                failure.setdefault("error_type", data["error_type"][:160])
-            if "elapsed_seconds" not in failure:
-                failure["elapsed_seconds"] = _elapsed(op["started_at"], stamp)
-            break
-
-    op = failure or next(reversed(pending.values()), base)
+    if (state := run.get("_activity_state")) is None:
+        events = run.get("events") or []
+        start = next((i for i in range(len(events) - 1, -1, -1) if events[i]["type"] == "resumed"), 0)
+        attempt = events[start].get("time") if events and events[start]["type"] == "resumed" else run.get("created_at")
+        state = initial_activity(attempt)
+        calls = MemoryCalls()
+        for i in range(start, len(events)):
+            event = events[i]
+            fields = diagnostic_fields(events, i) if event["type"] in {"model_started", "model_error", "validation_started"} else {}
+            apply_activity(state, calls, event, fields)
+            if state.get("failure"):
+                break
+        pending_op = calls.latest()
+    else:
+        pending_op = state.get("latest_op")
+    failure, last_activity = state.get("failure"), state["last"]
+    graph_messages, graph_step = state["graph_messages"], state["graph_step"]
+    op = failure or pending_op or state["base"]
     if status in {"queued", "awaiting_input", "awaiting_confirmation", "completed", "cancelled", "interrupted"}:
         op = {"phase": status, "started_at": op["started_at"] if op["phase"] == status else last_activity}
     if status == "failed" and not failure:

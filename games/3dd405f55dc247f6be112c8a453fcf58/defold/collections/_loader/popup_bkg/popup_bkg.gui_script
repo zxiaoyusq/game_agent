@@ -1,0 +1,30 @@
+local msgs = require "modules.msgs"
+local cfg = require "modules.onet.config"
+local ui_animate = require "modules.ui.ui_animate"
+
+function init(self)
+  self.bkg = gui.get_node("bkg")
+  self.color_bkg = gui.get_color(self.bkg)
+end
+
+local function show(self)
+  gui.set_render_order(cfg.GUI_ORDER_POPUP_BKG)
+  gui.set_color(self.bkg, ui_animate.TINT_HIDE)
+  ui_animate.alpha(self, self.bkg, self.color_bkg)
+end
+
+local function hide(self, sender)
+  ui_animate.alpha(self, self.bkg, ui_animate.TINT_HIDE,
+    function()
+      msg.post(sender, msgs.C_HIDE, {force = true})
+    end
+  )
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_SHOW then
+    show(self)
+  elseif message_id == msgs.C_HIDE then
+    hide(self, sender)
+  end
+end

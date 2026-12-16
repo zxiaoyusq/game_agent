@@ -1,0 +1,1083 @@
+{
+  "package": "a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9",
+  "mode": "free",
+  "events": [
+    {
+      "event": "home",
+      "elapsed": 6.984,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "levels",
+      "elapsed": 11.937,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "first",
+      "elapsed": 16.531,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "placed",
+      "elapsed": 19.89,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "progress",
+      "elapsed": 35.671,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0.19186046511627908,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 0,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "won",
+      "elapsed": 76.031,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "won",
+        "campaignScore": 1,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 1,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 0,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "second",
+      "elapsed": 81.843,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 0,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "select",
+      "elapsed": 86.39,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "action",
+      "elapsed": 90.671,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "pause",
+      "elapsed": 95.093,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": true,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "resume",
+      "elapsed": 98.875,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "offline-bonus",
+      "elapsed": 102.906,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 2,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": false,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 2,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "returning",
+      "elapsed": 111.765,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "restored",
+      "elapsed": 117.312,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 1,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "cluster",
+            "amount": 2,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Cluster",
+            "short": "CLUSTER"
+          }
+        ],
+        "selectedSlot": 0,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 2,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": true,
+              "medal": 3,
+              "best": {
+                "score": 1,
+                "line": "516 of 516 blocks"
+              }
+            },
+            "watchtower": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "chain": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            },
+            "viaduct": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "PASS",
+      "elapsed": 117.468
+    }
+  ],
+  "external": [],
+  "errors": []
+}

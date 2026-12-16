@@ -1,11 +1,28 @@
 """项目路径边界、文件快照与运行输入指纹；根目录由调用方显式提供。"""
 
+import asyncio
 import hashlib
 import json
 import os
 from pathlib import Path
 
 from app.services.workflow.artifact_privacy import RetiredArtifacts
+
+
+async def run_workspace_io(function, /, *args, **kwargs):
+    """将工程扫描或归档移出事件循环；取消时等待线程释放工作目录，才允许下一轮接手。"""
+    writer = asyncio.create_task(asyncio.to_thread(function, *args, **kwargs))
+    try:
+        return await asyncio.shield(writer)
+    except asyncio.CancelledError:
+        # 用户取消与服务关闭可能同时到达。即便多次取消，也不能遗留仍在写原目录的线程。
+        finished = asyncio.gather(writer, return_exceptions=True)
+        while not finished.done():
+            try:
+                await asyncio.shield(finished)
+            except asyncio.CancelledError:
+                continue
+        raise
 
 
 def checked_child(base: Path, relative: str) -> Path:

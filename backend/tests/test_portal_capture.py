@@ -64,13 +64,13 @@ class PortalCaptureTests(unittest.TestCase):
                 "page_status": 200, "actions": [], "failures": [], "stop_reason": "idle_after_surface"}
 
     def test_official_pages_and_factory_intent(self):
-        poki = "https://poki.com/zh/g/monster-duo"
+        poki = "https://poki.com/zh/g/puzzle-demo"
         for raw, expected in [(PAGE, ("crazygames", PAGE)), (PAGE + "/?utm_medium=test", ("crazygames", PAGE)),
                               (poki, ("poki", poki))]:
             with self.subTest(raw=raw):
                 self.assertEqual(game_sources.portal_page(raw), expected)
         for raw in (PAGE + "?build=18", PAGE.replace("www.crazygames.com", "www.crazygames.com.example"),
-                    "https://play.crazygames.com/game/" + SLUG, "https://poki.com.example/zh/g/monster-duo"):
+                    "https://play.crazygames.com/game/" + SLUG, "https://poki.com.example/zh/g/puzzle-demo"):
             with self.subTest(raw=raw):
                 self.assertIsNone(game_sources.portal_page(raw))
         for page in (PAGE, poki):
@@ -99,12 +99,12 @@ class PortalCaptureTests(unittest.TestCase):
                 discover("crazygames", PAGE, crazy_page({**GAME, **changes}))
 
     def test_poki_launcher_uses_current_game_query_and_uuid(self):
-        page = "https://poki.com/zh/g/monster-duo"
-        game_uuid = "e3d3a8a9-cc86-467c-a544-a530ae42d5b6"
-        launcher = f"https://games.poki.com/458768/{game_uuid}"
-        game = {"id": 30388, "slug": "monster-duo", "developer": "Potato Jam", "title": "Monster Duo",
+        page = "https://poki.com/zh/g/puzzle-demo"
+        game_uuid = "00000001-0002-4003-8004-000000000005"
+        launcher = f"https://games.poki.com/123456/{game_uuid}"
+        game = {"id": 12345, "slug": "puzzle-demo", "developer": "Demo Studio", "title": "Puzzle Demo",
                 "file": {"content": launcher}, "pokifordevs_game_id": game_uuid, "version_last_updated": "2026-08-01"}
-        query = {"endpointName": "getGame", "status": "fulfilled", "originalArgs": {"slug": "monster-duo"}, "data": game}
+        query = {"endpointName": "getGame", "status": "fulfilled", "originalArgs": {"slug": "puzzle-demo"}, "data": game}
 
         def page_html(current):
             # 首页也可能包含同名推荐，只有页面自身的 getGame 查询给出了版本和作者。
@@ -114,7 +114,7 @@ class PortalCaptureTests(unittest.TestCase):
         discover = self.tool["discover_portal"]
         got = discover("poki", page, page_html(query))
         self.assertEqual((got["title"], got["developer"], got["game_id"], got["launcher"]),
-                         ("Monster Duo", "Potato Jam", "30388", launcher))
+                         ("Puzzle Demo", "Demo Studio", "12345", launcher))
         for change in ({"originalArgs": {"slug": "second-game"}}, {"status": "pending"},
                        {"data": {**game, "pokifordevs_game_id": "74970c44-c95a-4b62-a27a-c3714faecaef"}}):
             with self.subTest(change=change), self.assertRaises(ValueError):

@@ -1,0 +1,82 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local data = require "modules.data"
+local user_data = require "modules.save_data.user_data"
+
+local TEXTS = {
+  hints = "txt_gift_hints",
+  shufles = "txt_gift_shuffles",
+  rockets = "txt_gift_rockets",
+  gems99 = "txt_gift_bonus_gems"
+}
+
+local gems_for_add = math.floor((user_data.wallet.gems / 4) * 3)
+
+local ADD_COUNT = {
+  hints = data.BALANCE.CONST.start_hints,
+  shufles = data.BALANCE.CONST.free_shuffles,
+  rockets = data.BALANCE.CONST.start_rockets,
+  gems99 = gems_for_add < 50 and 50 or gems_for_add
+}
+
+local IMGS = {
+  hints = "booster_1",
+  shufles = "booster_4",
+  rockets = "booster_2",
+  gems99 = "hud_gems"
+}
+
+local function on_btn_play(self)
+  monarch.back({type_result = self.type})
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+function init(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+  self.ex_data = monarch.data(msgs.POPUP_REWARD)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_play)
+  self.ui_factory:new_button("btn_play", on_btn_play)
+  self.ui_factory:new_text_field("txt_great")
+  self.txt_gift_shuffles = self.ui_factory:new_text_field("txt_gift_shuffles")
+  self.ui_factory:new_text_field("txt_reward")
+  self.particlefx = gui.get_node("particlefx")
+
+  self.type = self.ex_data.type
+
+  if self.type ~= "gems99" then
+    self.txt_gift_shuffles.lang_key = TEXTS[self.type]
+    self.txt_free_gift = self.ui_factory:new_text_field("txt_free_gift", "+"..ADD_COUNT[self.type] - 1)
+    self.ui_factory:new_image("icon_gift", nil, IMGS[self.type])
+    gui.set_enabled(gui.get_node("ico_gift_gems"), false)
+  else
+    self.txt_gift_shuffles.lang_key = TEXTS[self.type]
+    self.txt_free_gift = self.ui_factory:new_text_field("txt_free_gems", "+"..ADD_COUNT[self.type] - 1)
+    self.ui_factory:new_image("icon_gift_gems", nil, IMGS[self.type])
+    gui.set_enabled(gui.get_node("ico_gift"), false)
+  end
+
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.standart(self)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == monarch.TRANSITION.DONE then
+    if message.transition == monarch.TRANSITION.SHOW_IN then
+      gui.play_particlefx(self.particlefx)
+    end
+  end
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end

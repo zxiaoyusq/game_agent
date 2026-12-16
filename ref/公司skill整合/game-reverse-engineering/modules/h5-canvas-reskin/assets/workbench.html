@@ -8,12 +8,14 @@
 <header><span class="tag" id="phase-tag"></span><h1 id="project-name"></h1><div class="small muted" id="version"></div><p id="next-action"></p><p class="notice small">在页面中选择、查看和反馈。提交后须由 AI 导入并回显新版本；仅选中选项或下载文件不代表已确认。</p><p id="paused" class="notice error" hidden>项目已暂停。恢复前不会继续生产。</p></header>
 <section class="box" aria-label="实际进度"><div class="counts" id="counts"></div><p class="small muted" id="coverage"></p></section>
 <section class="box" id="feature-workbench" aria-label="功能迭代工作台">
-<div class="row"><h2>研发范围与功能迭代</h2><span id="feature-stage" class="tag"></span></div>
+<div class="row"><h2>研发范围与玩法运营</h2><span id="feature-stage" class="tag"></span></div>
 <p>先确定本轮范围。纯美术换皮不增加代码或新玩法；仅功能迭代可独立推进，不需要先选全局美术风格。目录中的功能都是候选，费用与效果须由 AI 按实际游戏评估。</p>
 <form id="feature-form"><div class="formgrid"><label for="feature-mode">本轮研发范围<select id="feature-mode"><option value="">请选择或沿用已有授权</option><option value="art_only">纯美术换皮</option><option value="functional">仅功能 / 运营迭代</option><option value="combined">美术换皮 + 功能迭代</option></select></label><label for="feature-game-type">游戏玩法类型<select id="feature-game-type"><option value="">未知 / 请 AI 确认</option></select></label></div>
-<div id="feature-options" hidden><h3>希望改善的目标</h3><div id="feature-goals" class="row"></div><div class="formgrid"><label for="feature-protected">核心体验保护项与预算<textarea id="feature-protected" placeholder="原玩法、手感、存档、现有 UI、整包/低端机要求等"></textarea></label><label for="feature-platform">平台已知能力与待确认事项<textarea id="feature-platform" placeholder="离线核心、真实联网状态、SDK、语言、榜单、远程配置与支付等"></textarea></label></div><p id="feature-catalog-info" class="small muted"></p><p id="feature-warnings" class="error small"></p><h3>候选功能（可多选）</h3><div id="feature-grid"></div><h3>已选功能的参数草稿</h3><p class="small muted">可暂留空，请 AI 根据实际项目给出建议。这里输入的是设计参数，不会直接写入游戏。</p><div id="feature-parameters"></div></div>
+<div id="feature-options" hidden>
+<div id="playtest-review" class="choice" aria-live="polite" hidden></div>
+<h3>希望改善的目标</h3><div id="feature-goals" class="row"></div><div class="formgrid"><label for="feature-protected">核心体验保护项与预算<textarea id="feature-protected" placeholder="原玩法、手感、存档、现有 UI、整包/低端机要求等"></textarea></label><label for="feature-platform">平台已知能力与待确认事项<textarea id="feature-platform" placeholder="离线核心、真实联网状态、SDK、语言、榜单、远程配置与支付等"></textarea></label></div><p id="feature-catalog-info" class="small muted"></p><p id="feature-warnings" class="error small"></p><h3>候选功能（可多选）</h3><div id="feature-grid"></div><h3>已选功能的参数草稿</h3><p class="small muted">可暂留空，请 AI 根据实际项目给出建议。这里输入的是设计参数，不会直接写入游戏。</p><div id="feature-parameters"></div></div>
 <p><button type="submit" class="primary">提交研发范围与功能选择</button></p></form>
-<div id="feature-implementation" hidden><h3>实际采用功能与实施计划</h3><p id="feature-adopted"></p><div id="feature-plan-list"></div><p><button type="button" id="approve-feature-plan" class="primary">确认本轮功能实施计划</button></p><p class="small muted">计划确认不代表功能完成、正式宿主或上线已通过；新增 UI 仍需效果图评审。</p><div id="feature-progress" class="tablewrap"></div><details><summary>AI 按需联动的技能模块</summary><ul id="feature-routes"></ul></details></div>
+<div id="feature-implementation" hidden><h3>本轮实施计划</h3><div id="shared-plan" hidden></div><p id="feature-adopted"></p><div id="feature-plan-list"></div><p><button type="button" id="approve-feature-plan" class="primary">确认本轮功能实施计划</button></p><p class="small muted">计划确认不代表功能完成、正式宿主或上线已通过；新增 UI 仍需效果图评审。</p><div id="feature-progress" class="tablewrap"></div><details><summary>AI 按需联动的技能模块</summary><ul id="feature-routes"></ul></details></div>
 </section>
 <nav id="steps" class="steps" aria-label="查看流程阶段"></nav>
 
@@ -64,20 +66,61 @@ Object.entries(featureCatalog.goals||{}).forEach(([id,name])=>{const label=el('l
 const routeContext=data.feature_route_context||{};text('feature-catalog-info','功能目录 '+featureCatalog.version+' · 估计难度仅供粗筛；未自动选择任何建议。');text('feature-warnings',[...(featureCatalog.warnings||[]),...(routeContext.warnings||[])].filter(Boolean).join('；'));
 function selectedGoals(){return Array.from(document.querySelectorAll('input[name=feature-goal]:checked')).map(n=>n.value);}
 function drawFeatureParameters(){const box=$('feature-parameters');box.replaceChildren();if(!featureSelected.size)box.appendChild(el('p','尚未选择功能。','muted'));for(const id of featureSelected){const f=featureById.get(id);if(!f)continue;const block=el('div',undefined,'choice');block.appendChild(el('h3',f.name));const grid=el('div',undefined,'formgrid');for(const [key,name] of Object.entries(f.parameters||{})){const label=el('label',name);const input=el('textarea');input.dataset.feature=id;input.dataset.parameter=key;input.value=parameterDraft[id]?.[key]||'';input.placeholder='待确定；可交由 AI 根据项目提案';input.addEventListener('input',()=>{parameterDraft[id]??={};parameterDraft[id][key]=input.value;featureDirty=true;});label.appendChild(input);grid.appendChild(label);}block.appendChild(grid);box.appendChild(block);}}
-function drawFeatures(){const grid=$('feature-grid');grid.replaceChildren();const goals=selectedGoals(),game=$('feature-game-type').value,recs=new Map((iter.recommendations||[]).map(r=>[r.id,r.reason]));const groups=new Map();for(const f of features){if(!groups.has(f.group))groups.set(f.group,[]);groups.get(f.group).push(f);}for(const [name,items] of groups){const details=el('details');const summary=el('summary',name+'（'+items.length+' 项）');details.appendChild(summary);details.open=items.some(f=>featureSelected.has(f.id)||recs.has(f.id))||name==='回访与运营';const cards=el('div',undefined,'columns');for(const f of items){const card=el('article',undefined,'choice');const label=el('label',undefined,'row');const check=el('input');check.name='feature-choice';check.type='checkbox';check.value=f.id;check.checked=featureSelected.has(f.id);check.addEventListener('change',()=>{if(check.checked)featureSelected.add(f.id);else featureSelected.delete(f.id);featureDirty=true;drawFeatureParameters();});label.append(check,el('b',f.name));card.appendChild(label);card.appendChild(el('p',f.summary,'small'));const matched=(!game||f.game_types.includes('all')||f.game_types.includes(game))&&(!goals.length||f.goals.some(g=>goals.includes(g)));card.appendChild(el('p',(matched?'符合当前筛选 · ':'候选，需评估 · ')+f.effort+' · '+f.dependency,'small muted'));if(recs.has(f.id))card.appendChild(el('p','AI 推荐依据：'+recs.get(f.id),'small'));cards.appendChild(card);}details.appendChild(cards);grid.appendChild(details);}}
+const report=$('playtest-review'),review=iter.playtest_review||[];
+function showReview(){
+  report.replaceChildren();report.hidden=!review.length;
+  if(!review.length)return;
+  const [first,...later]=review;
+  const status=first.overlap.length?'先核对已有功能':first.missing.length?'先补试玩证据':'本轮优先建议';
+  report.append(el('h3',status+' · '+first.name),el('p',first.observation));
+  if(first.overlap.length)report.append(el('p','已有或已选 '+first.overlap.join('、')+'。对照目标、入口、周期和奖励用途，优先复用。','notice'));
+  if(first.missing.length)report.append(el('p','待核实 · '+first.missing.join(' / '),'small'));
+  report.append(el('p','复测 · '+first.check,'small'));
+  if(later.length){
+    const box=el('details');
+    box.append(el('summary','其余 '+later.length+' 个现象留待复测'));
+    for(const item of later)box.append(el('p',item.name+' · '+item.observation,'small'));
+    report.append(box);
+  }
+}
+showReview();
+$('feature-form').addEventListener('input',()=>{
+  if(review.length){
+    report.replaceChildren(el('p','选型草稿有变更。提交后按新范围复核，之前的建议不会自动加入计划。','muted'));
+  }
+});
+const shared=$('shared-plan');
+if(iter.mode==='combined'){
+  shared.hidden=false;
+  shared.append(el('p','美术与功能共用本轮排期。按依赖安排代表屏、功能合入与联合验收，分别保留批准记录。','small muted'));
+  const summary=el('ul');
+  for(const item of s.plan)summary.append(el('li','美术 · '+(typeof item==='string'?item:item.title||item.deliverable)));
+  for(const item of iter.plan)summary.append(el('li','功能 · '+item.title));
+  if(summary.children.length)shared.append(summary);
+}
+function drawFeatures(){const grid=$('feature-grid');grid.replaceChildren();const goals=selectedGoals(),game=$('feature-game-type').value,recs=new Map((iter.recommendations||[]).map(r=>[r.id,r.reason]));const groups=new Map();
+const byRecommendation=(a,b)=>Number(recs.has(b.id))-Number(recs.has(a.id));
+for(const f of [...features].sort(byRecommendation)){if(!groups.has(f.group))groups.set(f.group,[]);groups.get(f.group).push(f);}for(const [name,items] of groups){const details=el('details');const summary=el('summary',name+'（'+items.length+' 项）');details.appendChild(summary);details.open=items.some(f=>featureSelected.has(f.id)||recs.has(f.id))||(!recs.size&&name==='回访与运营');const cards=el('div',undefined,'columns');for(const f of items){const card=el('article',undefined,'choice');const label=el('label',undefined,'row');const check=el('input');check.name='feature-choice';check.type='checkbox';check.value=f.id;check.checked=featureSelected.has(f.id);check.addEventListener('change',()=>{if(check.checked)featureSelected.add(f.id);else featureSelected.delete(f.id);featureDirty=true;drawFeatureParameters();});label.append(check,el('b',f.name));card.appendChild(label);card.appendChild(el('p',f.summary,'small'));const matched=(!game||f.game_types.includes('all')||f.game_types.includes(game))&&(!goals.length||f.goals.some(g=>goals.includes(g)));card.appendChild(el('p',(matched?'符合当前筛选 · ':'候选，需评估 · ')+f.effort+' · '+f.dependency,'small muted'));if(recs.has(f.id))card.appendChild(el('p','AI 推荐依据：'+recs.get(f.id),'small'));cards.appendChild(card);}details.appendChild(cards);grid.appendChild(details);}}
 function toggleFeatureOptions(){const enabled=['functional','combined'].includes($('feature-mode').value);$('feature-options').hidden=!enabled;}
 toggleFeatureOptions();drawFeatures();drawFeatureParameters();$('feature-mode').addEventListener('change',()=>{featureDirty=true;toggleFeatureOptions();});$('feature-game-type').addEventListener('change',()=>{featureDirty=true;drawFeatures();});$('feature-goals').addEventListener('change',()=>{featureDirty=true;drawFeatures();});$('feature-protected').addEventListener('input',()=>featureDirty=true);$('feature-platform').addEventListener('input',()=>featureDirty=true);
 $('feature-form').addEventListener('submit',event=>{event.preventDefault();const mode=$('feature-mode').value;if(!mode){error('请选择本轮研发范围。');return;}const enabled=['functional','combined'].includes(mode);const selected=enabled?Array.from(featureSelected):[];const parameters={};for(const id of selected){const fields=Object.fromEntries(Object.entries(parameterDraft[id]||{}).filter(([k,v])=>v.trim()));if(Object.keys(fields).length)parameters[id]=fields;}stage('save_iteration',{mode,game_type:$('feature-game-type').value,goals:selectedGoals(),selected,parameters,constraints:$('feature-protected').value,platform_facts:$('feature-platform').value});});
 $('feature-implementation').hidden=!['functional','combined'].includes(iter.mode);text('feature-adopted',iter.selected.length?'已采用候选：'+iter.selected.map(id=>featureById.get(id)?.name||id).join('、'):'尚未采用候选。请先完成选型。');if(!iter.plan.length)$('feature-plan-list').appendChild(el('p','AI 将根据所选功能补齐规则、成本、依赖和验收方案。','muted'));
 for(const step of iter.plan){const card=el('div',undefined,'choice');card.appendChild(el('h3',step.title));for(const [label,key] of [['功能','feature_id'],['交付','deliverable'],['验收','qa'],['成本与影响','estimate'],['依赖','dependencies']]){if(step[key])card.appendChild(el('p',label+'：'+(Array.isArray(step[key])?step[key].join('、'):String(step[key])),'small'));}$('feature-plan-list').appendChild(card);}
-const planReady=iter.plan.length&&iter.selected.length&&iter.selected.every(id=>iter.plan.some(p=>p.feature_id===id))&&iter.plan.every(p=>p.title&&p.deliverable&&p.qa&&p.estimate&&(Array.isArray(p.dependencies)?p.dependencies.length:p.dependencies));$('approve-feature-plan').disabled=!planReady;if(iter.plan.length&&!planReady)$('feature-plan-list').appendChild(el('p','计划尚未覆盖全部选定功能或缺少成本、依赖、交付及验收信息。','notice small'));$('approve-feature-plan').addEventListener('click',()=>{if(featureDirty){error('有未回传的范围或参数修改，请先提交并由 AI 导入，再确认计划。');return;}stage('approve_iteration_plan',{plan_sha256:data.iteration_plan_sha256});});
+const planReady=iter.plan.length&&iter.selected.length&&iter.selected.every(id=>iter.plan.some(p=>p.feature_id===id))&&iter.plan.every(p=>p.title&&p.deliverable&&p.qa&&p.estimate&&(Array.isArray(p.dependencies)?p.dependencies.length:p.dependencies));$('approve-feature-plan').disabled=!planReady||!!iter.approval;if(iter.approval)text('approve-feature-plan','本轮实施计划已确认');if(iter.plan.length&&!planReady)$('feature-plan-list').appendChild(el('p','计划尚未覆盖全部选定功能或缺少成本、依赖、交付及验收信息。','notice small'));$('approve-feature-plan').addEventListener('click',()=>{if(featureDirty){error('有未回传的范围或参数修改，请先提交并由 AI 导入，再确认计划。');return;}stage('approve_iteration_plan',{plan_sha256:data.iteration_plan_sha256});});
 if(iter.selected.length){const table=el('table'),head=el('tr');['功能','实现','本地 QA','真实宿主 QA/证据'].forEach(v=>head.appendChild(el('th',v)));table.appendChild(head);for(const id of iter.selected){const p=iter.progress.find(x=>x.feature_id===id)||{},row=el('tr');row.appendChild(el('td',featureById.get(id)?.name||id));for(const key of ['implementation','qa_local','qa_host']){const cell=el('td',p[key]||'PENDING');for(const evidence of p[key+'_evidence']||[])cell.appendChild(el('p',String(evidence),'small muted'));row.appendChild(cell);}table.appendChild(row);}$('feature-progress').appendChild(table);}
 for(const route of data.feature_routes||[])$('feature-routes').appendChild(el('li',route+((routeContext.supplemental_routes||[]).includes(route)?'（现行目录补充参考）':''),'small'));
 let updated=s.updated_at;try{const opts={dateStyle:'medium',timeStyle:'short'};if(s.timezone)opts.timeZone=s.timezone;updated=new Intl.DateTimeFormat('zh-CN',opts).format(new Date(s.updated_at));}catch{}
 text('project-name',s.name);document.title=s.name+' · AHA 研发工作台';text('phase-tag',iter.mode==='functional'?featureStages[iter.stage]:titles[phases.indexOf(s.phase)]);text('version','项目版本 '+s.revision+' · 更新 '+updated+(s.timezone?' · '+s.timezone:''));text('next-action',s.next_action);$('paused').hidden=!s.paused;$('pause').hidden=!!s.paused;$('resume').hidden=!s.paused;
 const featureProgress=iter.progress||[],isFeatureTrack=['functional','combined'].includes(iter.mode);const tally=[];if(iter.mode!=='functional')tally.push(['素材范围',c.total],['已生成',c.generated],['技术通过',c.technical_pass],['已合入',c.integrated],['运行 QA 通过',c.qa_pass]);if(isFeatureTrack)tally.push(['已选功能',iter.selected.length],['实现通过',featureProgress.filter(x=>x.implementation==='PASS').length],['本地 QA 通过',featureProgress.filter(x=>x.qa_local==='PASS').length],['真实宿主 QA 通过',featureProgress.filter(x=>x.qa_host==='PASS').length]);tally.forEach(([name,v])=>{const n=el('span',name+' ');n.appendChild(el('b',String(v),'count'));$('counts').appendChild(n);});
 text('coverage',isFeatureTrack?'功能实现、本地 QA、真实宿主 QA 独立记录；已确认计划不代表实现。'+(iter.mode==='combined'?' 美术与功能完成度分别验收。':' 新增界面需要时另走美术评审。'):(c.total?'范围为当前有效素材 '+c.total+' 项；运行 QA 通过比例 '+c.qa_percent+'%，不等于整体或用户验收完成度。':'素材范围尚未确定，暂不计算百分比；不会用概念图或文件数量推算整体完成。'));
-phases.forEach((p,i)=>{const b=el('button',String(i+1)+' '+titles[i]);b.type='button';b.addEventListener('click',()=>show(p));$('steps').appendChild(b);});show(s.phase);
+phases.forEach((p,i)=>{const b=el('button',String(i+1)+' '+titles[i]);b.type='button';b.addEventListener('click',()=>show(p));$('steps').appendChild(b);});
+if(iter.mode==='functional'){
+  $('steps').hidden=true;
+  show('intake');
+  const brief=document.querySelector('[data-phase="intake"]');
+  const optional=el('details');optional.append(el('summary','按需补充市场与产品信息'));
+  brief.before(optional);optional.append(brief);
+}else show(s.phase);
 ['market','audience','position'].forEach(k=>fill(k,s.brief[k]));fill('brief-note',s.brief.constraints);fill('scope',s.brief.scope);fill('platforms',(s.brief.platforms||[]).join('、'));
 $('brief-form').addEventListener('submit',event=>{event.preventDefault();const values={market:$('market').value,audience:$('audience').value,position:$('position').value,constraints:$('brief-note').value,scope:s.brief.scope||'',platforms:s.brief.platforms||[],source:s.brief.source||''};if(!values.market||!values.audience||!values.position){error('请完成市场、用户和产品方向三个选择；不确定时可选推荐。');return;}stage('save_brief',values);});
 const sources=s.catalog.sources||{};text('catalog-source','GPT 生图 '+(sources.version||'版本待核对')+' · 模板与配色来自当前技能目录快照');text('catalog-warnings',(s.catalog.warnings||[]).join('；'));

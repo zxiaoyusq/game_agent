@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/unknown_crash/unknown_crash.go"
+load_dynamically: false
+dynamic_prototype: false

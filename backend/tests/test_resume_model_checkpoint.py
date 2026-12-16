@@ -7,12 +7,13 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-import httpx
+import httpx2
 
 from app import config
 from app.providers import llm
 from app.services.workflow import engine, pipeline
 from tests import test_model_runtime
+from tests.offline_checkpoints import checkpoint_path
 
 
 CLAUDE = "claude-sonnet-5-5-kiro"
@@ -33,7 +34,7 @@ def response(model, *, call=None, text=None, reasoning=False):
             content.append({"type": "tool_use", "id": identifier, "name": name, "input": args})
         if text:
             content.append({"type": "text", "text": text})
-        return model, httpx.Response(200, json={
+        return model, httpx2.Response(200, json={
             "id": f"msg-claude-{response_id}", "type": "message", "role": "assistant", "model": model,
             "stop_reason": "tool_use" if call else "end_turn", "stop_sequence": None,
             "content": content, "usage": {"input_tokens": 8, "output_tokens": 4},
@@ -48,7 +49,7 @@ def response(model, *, call=None, text=None, reasoning=False):
     if text:
         output.append({"type": "message", "id": f"msg-gpt-{response_id}", "role": "assistant", "status": "completed",
                        "content": [{"type": "output_text", "text": text, "annotations": []}]})
-    return model, httpx.Response(200, json={
+    return model, httpx2.Response(200, json={
         "id": f"resp-fixture-{response_id}", "object": "response", "created_at": 1, "status": "completed", "model": model,
         "output": output, "usage": {"input_tokens": 8, "output_tokens": 4, "total_tokens": 12,
                                    "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0}},
@@ -63,14 +64,13 @@ class ResumeModelCheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.patches.enter_context(patch.object(config, "LLM_OPENAI_API", "responses"))
         self.patches.enter_context(patch.object(llm, "get_llm_base_url", lambda provider:
             "https://workflow-test.invalid" if provider == "anthropic" else "https://workflow-test.invalid/v1"))
-        self.patches.enter_context(patch("langchain_anthropic.chat_models._get_default_async_httpx_client",
-                                         return_value=self.async_client))
         self.replies = []
 
     def create_test_model(self, model_id, **options):
         if model_id == GPT:
             return test_model_runtime.ApiModelWorkflowTests.create_test_model(self, model_id, **options)
-        return llm.get_chat_model(model_id, **options)
+        # 通过适配包的公开参数注入测试客户端，避免依赖 SDK 内部的工厂名称。
+        return llm.get_chat_model(model_id, http_client=self.http_client, http_async_client=self.async_client, **options)
 
     def dispatch_request(self, request):
         """只接收测试网关；同时检查每次真实 SDK 调用采用了指定模型的协议。"""
@@ -106,7 +106,7 @@ class ResumeModelCheckpointTests(unittest.IsolatedAsyncioTestCase):
 
     def checkpoint_hashes(self, run_id):
         """在同一线程核实旧检查点仍在且内容不变，包括提供商的原始消息。"""
-        with closing(sqlite3.connect(engine.STORE / "checkpoints.sqlite")) as db:
+        with closing(sqlite3.connect(checkpoint_path(engine.STORE, engine.load("runs", run_id)))) as db:
             rows = db.execute("SELECT checkpoint_id, checkpoint FROM checkpoints "
                               "WHERE thread_id = ? AND checkpoint_ns = ''", (run_id,))
             return {(identifier, hashlib.sha256(blob).hexdigest()) for identifier, blob in rows}
@@ -133,7 +133,7 @@ class ResumeModelCheckpointTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_claude_copy_resumes_with_gpt_responses_and_existing_asset(self):
         self.queue_asset(CLAUDE)
-        self.replies.append((CLAUDE, httpx.Response(400, json={"type": "error", "error": {
+        self.replies.append((CLAUDE, httpx2.Response(400, json={"type": "error", "error": {
             "type": "invalid_request_error", "message": "测试中断模型请求"}})))
         paused = await self.start_copy(CLAUDE)
         self.assertEqual(paused["status"], "failed")
@@ -151,6 +151,30 @@ class ResumeModelCheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([b["call_id"] for b in history if b.get("type") == "function_call"], ["asset_write"])
         self.assertEqual([b["call_id"] for b in history if b.get("type") == "function_call_output"], ["asset_write"])
         self.assertNotIn("fixture-claude-signature", json.dumps(first_gpt))
+
+    async def test_old_unmarked_run_resumes_from_shared_database_with_new_shard_present(self):
+        """模拟升级前的中断检查点，确保同一项目的新库不会遮住原模型历史。"""
+        self.queue_asset(CLAUDE)
+        self.replies.append((CLAUDE, httpx2.Response(400, json={"type": "error", "error": {
+            "type": "invalid_request_error", "message": "模拟旧进程退出前的失败"}})))
+        old = await self.start_copy(CLAUDE)
+        self.assertEqual(old["status"], "failed", old["error"])
+        shard = checkpoint_path(engine.STORE, old)
+        # 所有连接已退出，只在该用例临时目录中构造一个升级前的单库快照。
+        shard.rename(engine.STORE / "checkpoints.sqlite")
+        old.pop("checkpoint_store")
+        engine.save("runs", old)
+        history = self.checkpoint_hashes(old["id"])
+        self.assertTrue(history)
+        self.queue_report(GPT)
+        new = engine.start_run(old["project_id"], "prototype", skill_mode="manual", execution_mode="standalone",
+                               model_provider="api-key", model_id=GPT)
+        await engine.WORKERS[new["id"]]
+        self.assertEqual(engine.load("runs", new["id"])["status"], "completed")
+        self.assertTrue(shard.is_file())
+        self.assertEqual(history, self.checkpoint_hashes(old["id"]))
+        self.queue_report(GPT)
+        self.assert_finished(await self.resume_copy(old["id"], GPT), GPT, history)
 
     async def test_cancelled_question_survives_switch_from_gpt_responses_to_claude(self):
         self.queue_asset(GPT)

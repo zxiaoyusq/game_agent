@@ -1,0 +1,105 @@
+local cfg = require "modules.onet.config"
+local input = require "modules.input.input"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local snd = require "modules.sounds.snd"
+
+local ANIM = "move"
+local IDLE = "idle"
+local POS_Z = hash("position.z")
+local PAUSE = 0.4
+local end_function
+
+local anl
+
+local function hide_preloader(self)
+    if self.preloader_showed then
+        self.preloader_showed = false
+        msg.post(msgs.PATH_PRELOADER, msgs.C_HIDE)
+    end
+end
+
+function init(self)
+    -- self.splash = true
+    self.show = false
+    self.in_anim = false
+    gui.set_render_order(cfg.GUI_ORDER_GRASS)
+    self.sp_loader_anim = gui.get_node("sp_loader_anim")
+    gui.play_spine_anim(self.sp_loader_anim, ANIM, gui.PLAYBACK_ONCE_FORWARD, {playback_rate = 0})
+end
+
+local function show(self, message, sender)
+    gui.set_enabled(self.sp_loader_anim, true)
+    gui.cancel_spine(self.sp_loader_anim)
+    self.show = true
+    input.focus()
+    end_function = function()
+        self.in_anim = false
+        gui.play_spine_anim(self.sp_loader_anim, IDLE, gui.PLAYBACK_LOOP_FORWARD, {blend_duration = 0.1})
+        msg.post(sender, msgs.C_SHOWED)
+        if message and message.id then
+            monarch.show(message.id, message.options, message)
+            if not anl then
+                anl = require "modules.analytics.anl"
+            end
+            anl.screen(message.id)
+        end
+    end
+    self.in_anim = true
+    local play_from = message.skip_show and 1.66 or 0 -- TODO: replace to 0.99
+    if play_from == 0 then
+        snd.play_snd(snd.data.SND.leaves_appear)
+    end
+    gui.play_spine_anim(self.sp_loader_anim, ANIM, gui.PLAYBACK_ONCE_BACKWARD, {playback_rate = 2, offset = play_from}, end_function)
+    if not message.skip_show then
+        snd.fade_out_and_stop_music()
+    end
+end
+
+local function hide(self, sender)
+    if self.splash then
+        timer.delay(0.1, false, function()
+            hide(self, sender)
+        end)
+        return
+    end
+    end_function = function()
+        snd.play_snd(snd.data.SND.leaves_disappear)
+        gui.play_spine_anim(self.sp_loader_anim, ANIM, gui.PLAYBACK_ONCE_FORWARD, {playback_rate = 2.1, blend_duration = 0.1}, function()
+            hide_preloader(self)
+            self.in_anim = false
+            self.show = false
+            gui.set_enabled(self.sp_loader_anim, false)
+            msg.post(sender, msgs.C_HIDED)
+        end)
+    end
+    self.in_anim = true
+    gui.animate(self.sp_loader_anim, POS_Z, math.random() / 4, gui.EASING_LINEAR, PAUSE, 0, end_function)
+    snd.fade_in_and_play_msc(snd.data.MSC.track)
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == msgs.C_SHOW and not self.show then
+        show(self, message, sender)
+    elseif message_id == msgs.C_HIDE and self.show then
+        hide(self, sender)
+    elseif message_id == msgs.LAYOUT_CHANGED then
+        if self.in_anim then
+            end_function()
+        end
+    elseif message_id == msgs.C_SPLASH_DELETE then
+        self.splash = nil
+    elseif message_id == msgs.C_PRELOADER_SHOWED then
+        self.preloader_showed = true
+    end
+end
+
+function on_input(self, action_id, action)
+    return self.show
+end
+
+function update(self, dt)
+    if self.show then
+        input.focus()
+    end
+end

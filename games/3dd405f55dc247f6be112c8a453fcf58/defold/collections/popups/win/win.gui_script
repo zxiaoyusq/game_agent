@@ -1,0 +1,56 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local cfg = require "modules.onet.config"
+local flow = require "ludobits.m.flow"
+local monarch = require "monarch.monarch"
+local data = require "modules.data"
+
+local function on_btn_next(self)
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.SCREEN_MAP)
+end
+
+function init(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+
+  self.ui_factory = ui_factory.new(self)
+  self.btn_next = self.ui_factory:new_button("btn_next", on_btn_next)
+
+  self.ui_factory:new_text_field("txt_coins").lang_params = data.BALANCE.CONST.gems_per_round
+  self.ui_factory:new_text_field("txt_tips_upgrade")
+  self.ui_factory:new_text_field("txt_btn_next")
+  self.ui_factory:new_text_field("txt_tips_score")
+  self.ui_factory:translate()
+
+  self.btn_next:deactivate(false)
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.popup_to_popup(self)
+
+  flow.start(
+    function()
+      flow.until_message(monarch.TRANSITION.DONE)
+      msg.post(msgs.PATH_GAME_UI, msgs.POPUP_WIN_CHEST, {hide_gems = true})
+      flow.until_message(msgs.C_SHOW)
+      msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+      flow.delay(0.5)
+      self.btn_next:activate(true)
+    end
+  )
+end
+
+function final(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+  flow.stop()
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+  flow.on_message(message_id, message, sender)
+end

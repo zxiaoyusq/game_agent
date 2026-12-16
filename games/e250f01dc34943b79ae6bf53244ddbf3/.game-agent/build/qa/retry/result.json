@@ -1,0 +1,302 @@
+{
+  "package": "a58f46fb7d27f6f1e7f2b1958bdec886bc18ce5f11f0092414f4c32f4dc6bfa9",
+  "mode": "retry",
+  "events": [
+    {
+      "event": "home",
+      "elapsed": 7.735,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "levels",
+      "elapsed": 11.563,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "menu",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "first",
+      "elapsed": 19.61,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "turned",
+      "elapsed": 29.844,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 3,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 1,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "empty",
+      "elapsed": 33.922,
+      "view": [
+        390,
+        844
+      ],
+      "state": {
+        "gameMode": "campaign",
+        "campaignPhase": "active",
+        "campaignScore": 0,
+        "campaignMissionIdx": 0,
+        "campaignLoadout": [
+          {
+            "key": "igniter",
+            "amount": null,
+            "sealedBehindAd": false,
+            "adGroup": 0,
+            "sealed": false,
+            "name": "Igniter",
+            "short": "IGNITER"
+          },
+          {
+            "key": "tnt",
+            "amount": 0,
+            "sealedBehindAd": false,
+            "adGroup": 1,
+            "sealed": false,
+            "name": "TNT",
+            "short": "TNT"
+          },
+          {
+            "key": "mega",
+            "amount": 1,
+            "sealedBehindAd": true,
+            "adGroup": 2,
+            "sealed": true,
+            "name": "Mega TNT",
+            "short": "MEGA"
+          }
+        ],
+        "selectedSlot": 0,
+        "paused": false,
+        "settingsOpen": false,
+        "adBreak": false,
+        "adNotice": "",
+        "graphicsSettings": {
+          "shadowMapSize": 1024,
+          "debrisShadows": true,
+          "renderDistance": null,
+          "fog": null,
+          "fogStart": null,
+          "fogEnd": null
+        },
+        "campaignRecords": {
+          "version": 2,
+          "revision": 1,
+          "generation": 0,
+          "missions": {
+            "training": {
+              "unlocked": true,
+              "completed": false,
+              "medal": 0,
+              "best": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "event": "FAIL",
+      "elapsed": 210.969,
+      "error": "Frame.wait_for_function: Timeout 175000ms exceeded."
+    }
+  ],
+  "external": [],
+  "errors": []
+}

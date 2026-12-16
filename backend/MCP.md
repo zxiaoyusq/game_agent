@@ -1,9 +1,9 @@
 # 游戏研发 MCP 接入
 
-> **已有工程开发**可将原游戏链接和需求交给 `create_project`。工厂先查库，支持的未登记链接会自动取包。只换皮启动独立美术任务，只加关卡启动独立开发任务，同时要求换皮和改玩法才启动四阶段。上述任务均关闭自动发布。也可通过 `source_url` 找回团队登记的游戏版本，也可在明确要求基于上传工程开发时使用专用 ZIP 入口（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
+> **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
 使用 FastMCP 4.1.4，通过 Streamable HTTP 将四阶段工作流开放给可信内部客户端。
-MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQLite 检查点和产物快照。
+MCP 与 REST 同进程运行，共用 `workflow.engine`、PostgreSQL 中的运行记录和 LangGraph 检查点，以及磁盘上的产物快照。
 没有配置 `GAME_MCP_CONFIG` 时不挂载 MCP；已有工作台保持原有访问方式。
 
 服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
@@ -17,7 +17,7 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、JSON 运行记录、SQ
 
 ## 本机启动与连接验证
 
-在 `backend/` 目录操作：
+启动前先在服务环境或 `backend/.env` 设置 `GAME_DATABASE_URL`，详见[后端存储说明](README.md#postgresql-存储)。在 `backend/` 目录执行以下命令。
 
 ```bash
 conda activate base
@@ -95,7 +95,7 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 「已上传游戏」汇总 MCP 工程上传和参考资料上传中可识别的游戏，包含监控启用前的历史收据。游戏按标题归并，文件包按内容去重。展开游戏可查看各次上传的文件名、来源、客户端、大小和时间。
 
-调用记录保存在 `backend/data/mcp/activity.sqlite3`，仅保留接口名、认证客户端标识、时间、结果和耗时等元数据。从启用监控时开始采集，可查询最近 7 天。
+调用记录保存在 PostgreSQL 的 `game_mcp.calls` 表，仅保留接口名、认证客户端标识、时间、结果和耗时等元数据。从启用监控时开始采集，可查询最近 7 天。
 
 ## 远程部署
 
@@ -189,7 +189,7 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 3.1.4 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.1.5 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 
@@ -199,10 +199,10 @@ location / {
 | `query_catalog` | `kind="guide"` 直接返回接入指南的 Markdown。`templates`、`skills` 或 `references` 可搜索和分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。指南和模板详情忽略合法分页参数。 |
 | `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
-| `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制 |
+| `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制。独立任务传 `execution_mode="standalone"`，默认预览正式阶段。 |
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
-| `create_project` | 保存需求、`references`、模型设置和可选 `production_plan`，使用创建权限和 `request_id`。明确修改原游戏的单个链接可直接写在 `brief`，也可显式传 `source_url`。省略计划时按需求取得原包并执行。单项换皮或加关卡返回 `standalone_run`，用其 `id` 查询 `get_run`。同时要求换皮和改玩法则自动启动四阶段。`acquiring_source` 同参重查，`awaiting_source` 等待可用工程，`needs_source_selection` 提示澄清来源或用途。 |
-| `start_pipeline` | 按已确认的完整计划连续执行四阶段；参数 `project_id`、`request_id` |
+| `create_project` | 传 `name`、`request_id` 和 `brief`。原游戏链接放在正文或 `source_url`。按返回的 `standalone_run.id` 或 `pipeline.run_id` 查进度。`acquiring_source` 同参重查，`awaiting_source` 按提示补件，`needs_source_selection` 需澄清来源或用途。 |
+| `start_pipeline` | 传 `project_id`、`request_id` 启动已确认的计划。恢复工程可传 `validation_mode` 和 `motion_review`，明确返修时传 `revision_brief`。 |
 | `get_run` | 用 `run_id` 查询状态和待答问题，独立任务完成后在 `delivery` 返回可直接下载的文件。可传 `after_event`、`event_limit` 读事件，`question_offset`、`question_limit` 读问题。传 `include_details=true` 读 Skill 和导入基线证据。 |
 | `answer_questions` | 用 `run_id`、`answers`、`request_id` 回答当前问题并恢复同一运行 |
 | `cancel_task` / `resume_task` | 将查询响应的 `control_target` 作为 `target`，附上 `request_id`。恢复可选 `model_id` 和 `model_provider`，在原运行切换模型。 |
@@ -303,8 +303,7 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 `auto_publish:true` 在验收通过后发布网页构建；`publish_slug` 留空会用独立项目 ID，
 也可指定 3–64 位小写字母、数字、连字符构成的独立路径名，首尾不能是连字符。
 
-`create_project` 返回真实 `id`，记录为 `project_id`。创建只保存项目与草稿计划，
-不会立即调用模型。随后调用：
+显式传 `production_plan` 时，`create_project` 保存草稿。将返回的 `id` 用作 `project_id` 启动计划。省略计划且链接改版已自动启动时，直接查询进度。
 
 ```json
 {
@@ -316,6 +315,32 @@ ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受�
 以上是 `start_pipeline` 的参数。启动后按 `get_project.pipeline.current_stage` 和
 `pipeline.run_id` 定位当前阶段运行，再调用 `get_run`。启动瞬间 `run_id` 可能尚未写入，
 稍后重新读取项目即可；不要因为暂时没有 `run_id` 再次创建或手动启动阶段。
+
+### 恢复工程的验收与返修
+
+先看 `get_capabilities().import_runtime.defold_recovery`。新恢复管线及显式返修采用 `incremental-v1`。在已交付或独立验收明确退回的恢复工程上，按用户授权调用 `start_pipeline`。
+
+```json
+{
+  "project_id": "<已完成恢复项目的 ID>",
+  "request_id": "revision-001",
+  "revision_brief": "修复首次教学手势指错目标的问题，保留其余表现并复测。"
+}
+```
+
+返修沿用原工作区、模型和已确认的原型、美术，只跑开发与测试，关闭自动发布。相同请求重试复用原参数和请求 ID。每轮最多自动退回开发一次。普通执行错误走 `resume_task`。上次成功交付的运行 ID 在 `get_project.previous_delivery`。
+
+两个范围独立设置。仅在启动恢复草稿或提交返修时向 `start_pipeline` 传参。已启动的链接管线继续按冻结策略执行。
+
+| 参数 | 默认行为 | 用户明确要求完整验证时 |
+| --- | --- | --- |
+| `validation_mode` | `auto` 按改动选测，影响公共模块或范围不明时扩大覆盖，交付前执行一次桌面与模拟触屏简测 | `full` 运行全部规则用例和工程浏览器回归脚本，并执行双端简测 |
+| `motion_review` | `sample` 保留完整映射，独立测试抽查关键动画、特效及教学 | `full` 对照所有可执行场景 |
+
+已建立场景映射的恢复开发或测试在失败、取消、中断后，可向 `resume_task` 传最新管线 `control_target` 作为 `target`，另传新 `request_id` 和 `motion_samples`（1–16 个不重复的可执行场景 key）。这只调整画面对照。增量策略仍会补入已知缺陷和关联场景。
+
+**查结果时先看摘要**。从 `get_project` 返回的 `stages` 取测试阶段的 `run_id`。有签收记录后，向 `get_run` 传入该 ID 即可查看 `validation_summary`，其中有选测原因、关联用例、抽查项、缺陷与验证耗时。需要报告或交付包时，用 `query_artifacts` 传 `run_id`，从列表中按 `path` 找到条目，再传该条目的 `id` 作为 `artifact_id`。优先查看 `workflow/test.md`，更多证据及两个 ZIP 见[恢复工程的交付说明](PROJECT_IMPORT.md#恢复工程的基线与交付)。
+
 
 ### 4. 轮询与 human-in-the-loop
 
@@ -491,8 +516,7 @@ Creator 编辑器或设备工具，需检查能力限制与服务器环境。
   HITL 答复也须保存并复用原标识，防止网络重试被错误应用到后续新问题。
 - HTTP 超时或客户端断线不终止后台执行。服务关闭会停止实际任务，重启后活动运行标为
   `interrupted`，等待回答的运行保留问题；需要恢复时显式操作，不会替用户回滚已执行命令。
-- 当前是单进程 JSON 状态与 SQLite 检查点；提交去重不是多副本分布式事务，
-  不保证模型工具副作用在崩溃恢复时恰好执行一次。不要设置多个 Uvicorn worker，
+- 后端以单进程持有工作目录锁和 PostgreSQL 会话锁。提交回执可以防止重复提交，但模型工具在崩溃恢复时仍可能重复执行。不要设置多个 Uvicorn worker，
   或让多个后端实例共享同一数据／工作区目录。
 
 ## 代码边界与验证
@@ -500,7 +524,11 @@ Creator 编辑器或设备工具，需检查能力限制与服务器环境。
 | 模块 | 职责 |
 | --- | --- |
 | `app/mcp/auth.py` | 配置校验、令牌验证和客户端身份 |
-| `app/mcp/server.py` | 工具 Schema、协议错误与受保护下载路由 |
+| `app/mcp/server.py` | 装配认证器、控制锁、任务表和共享资源，按固定顺序注册 |
+| `app/mcp/tool_contracts.py` | 工具字段约束、权限标记和业务错误转换 |
+| `app/mcp/catalog_tools.py` | 资源声明、能力与目录发现 |
+| `app/mcp/project_tools.py`、`task_tools.py` | 项目、全流程、独立运行、单图和产物操作 |
+| `app/mcp/transport.py` | 工程和参考资料上传、图片与产物下载，复用应用的身份校验器 |
 | `app/mcp/configure.py` / `check.py` | 凭据生成与真实 HTTP 只读检查 |
 | `app/services/workflow/remote.py` | 项目授权、有限结果视图与文本分页，不依赖 MCP |
 | `app/services/workflow/submissions.py` | 请求指纹和持久记录查重，不执行任务 |
@@ -512,6 +540,7 @@ Creator 编辑器或设备工具，需检查能力限制与服务器环境。
 
 ```bash
 conda activate base
+python app/direct_network.py python -m pip install -r requirements-test.txt
 python -m unittest tests.test_mcp tests.test_mcp_pipeline tests.test_mcp_human_input \
   tests.test_reference_inputs tests.test_workflow_pipeline tests.test_workflow tests.test_workflow_tools \
   tests.test_production_library tests.test_skill_library -q
@@ -520,7 +549,7 @@ python -m unittest tests.test_mcp tests.test_mcp_pipeline tests.test_mcp_human_i
 测试使用临时目录和真实 MCP HTTP 协议，覆盖 TCP 连接、身份与项目授权、提交重试、
 模板与结构化计划、上传隔离与重试、HITL 分页与答复、全流程取消恢复、手动确认与发布门禁，
 以及断线重连、分页、快照篡改和文件下载。闭环测试实际执行 DeepAgents 建图、
-文件工具、SQLite 检查点与归档，仅替换模型答复及登录检查，不产生真实模型费用。
+文件工具、离线检查点与归档。模型答复使用固定数据，无需付费推理。PostgreSQL 集成测试需另行指定[隔离测试库](README.md#postgresql-存储)。
 这些测试不等于某个实际 Harness／Multica 部署环境已经通过验收。
 
 实现参考：[FastMCP FastAPI 集成](https://gofastmcp.com/integrations/fastapi)、

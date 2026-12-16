@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>TNT Sandbox</title>
+    
+    
+    <style>
+      html, body {
+        margin: 0; padding: 0; overflow: hidden; background: #0b0d0e; height: 100%;
+        overscroll-behavior: none; /* no iframe pull-to-refresh / rubber-banding */
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; /* no long-press menu on touch */
+      }
+      /* THE POINTER IS THE PAGE'S, not the HUD's, and it is the one piece of
+         chrome drawn outside the batch. A cursor drawn on 'frameend' trails the
+         real pointer by a frame at 60Hz and by more whenever a frame runs long
+         — which is exactly when someone is dragging the volume slider. The
+         compositor's cursor never does, and it costs no instance, no dirty
+         stamp and no frame.
+
+         It is only ever seen UNLOCKED — menus, the pause plate, the card grids
+         — because pointer lock hides the cursor outright and the in-game
+         reticle is Overlays.jsx's, drawn in the batch where it can answer to
+         the tool. `crosshair` is what the game had before and stays
+         as the fallback keyword the spec requires after a url().
+
+         `3 3` IS THE HOTSPOT, in CSS px of the image's own size. The arrow's
+         tip sits an eighth across and a twelfth down a 24x36 box — the padding
+         is there because the tip is a 46 degree miter, which at stroke-width
+         0.85 spikes 1.08 units past the point and would have been cropped by a
+         tip flush to the corner. That fraction of 24x36 is the pair here, and
+         it lands on integers, which is the reason for the two-unit pad over
+         the 1.08 the miter actually needs.
+
+         That stroke is thinner than the 1 the tool icons carry because this
+         file's units are drawn LARGER than theirs: 24 across a 16-unit box is
+         1.5 CSS px per unit against their 24-over-24, so 0.85 here and 1 there
+         are the same weight on the screen.
+
+         Its 24x36 is a SIZE, not a resolution, and that is why the file sits
+         at the top of assets/ rather than in assets/ui/: everything in that
+         folder is INPUT TO THE BAKE and comes out as a frame in the atlas at
+         the pixel size it was authored at, and this one is never drawn by the
+         batch — it is handed to the browser, which rasterises an svg cursor at
+         the device's own scale. So the hi-dpi copy is free, the numbers are
+         simply what it measures on screen (a shade larger than the system
+         arrow, which is the intent), and baking it would have been an atlas
+         frame nothing fetches. It is small enough that Vite inlines it here as
+         a data uri rather than emitting a file — so it costs no request
+         either, and its comment is kept short because a comment in that file
+         is bytes in this one. */
+      #gpu {
+        position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
+        cursor: url("data:image/svg+xml,%3c!--%20The%20pointer%20—%20index.html%20has%20the%20why,%20the%203%203%20hotspot%20and%20why%20this%20is%20not%20in%20assets/ui/.%20Kept%20terse%20because%20this%20one%20SHIPS:%20it%20is%20small%20enough%20to%20inline,%20so%20every%20byte%20here%20is%20a%20byte%20of%20the%20page.%20--%3e%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='36'%20viewBox='0%200%2016%2024'%3e%3cdefs%3e%3clinearGradient%20id='body'%20gradientUnits='userSpaceOnUse'%20x1='2'%20y1='2'%20x2='14'%20y2='22'%3e%3cstop%20offset='0'%20stop-color='%23e6ebee'/%3e%3cstop%20offset='0.55'%20stop-color='%23b6bfc5'/%3e%3cstop%20offset='1'%20stop-color='%238b949b'/%3e%3c/linearGradient%3e%3c/defs%3e%3cpath%20d='M2%202%20L2%2019.6%20L6.3%2015.7%20L9%2022%20L12%2020.7%20L9.3%2014.4%20L14.5%2013.9%20Z'%20fill='url(%23body)'%20stroke='%2322282b'%20stroke-width='0.85'%20stroke-linejoin='miter'/%3e%3c/svg%3e") 3 3, crosshair;
+      }
+      /* The HUD's own canvas, in SPLIT mode only — created and appended by
+         src/hud/mount.js, which is the file that decides whether there are one
+         canvas or two. The rule lives here anyway because this file is where
+         the page's element layout is stated, and the two properties below are
+         the whole contract between the two surfaces:
+
+         - it is AFTER #gpu in the DOM and therefore composites over it, which
+           is the same z-order the single-canvas build gets from drawing the HUD
+           on 'frameend';
+         - POINTER-EVENTS: NONE, and that one is load-bearing. Every listener
+           the game has is on #gpu — pointer lock, the look drag, setPointerCapture
+           — and a canvas on top that took hit-testing would be a game that never
+           hears a click again. The HUD does not need to be the target: its own
+           listeners are on window, in capture, which is earlier than either
+           (see stage.js). So this canvas is drawn on and never touched. */
+      #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+      /* The DEV nav overlay's canvas — created by npc-thread/npcnav.main.js
+         and RENDERED BY THE NPC WORKER through transferControlToOffscreen, so
+         no production page ever has the element. Same contract as #hud, one
+         difference: it is inserted BEFORE #hud, because debug lines belong
+         over the world and under the menus. pointer-events: none is the
+         load-bearing line, for #hud's reason exactly. */
+      #nav { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+      /* The FAKE CURSOR — created by src/hud/cursor.js, which is where the why
+         is. It is the one element in this page that is not a canvas, and it
+         earns that the same way the rule above earns being a CSS cursor: it is
+         moved on every mouse event, and a compositor transform is the only way
+         to move something at that rate for nothing. So the box is stated here,
+         once, and JS writes `transform` and nothing else — `will-change` gets
+         the layer cut before the first move rather than on it, and there is no
+         width, colour or position for a per-event write to invalidate.
+         `visibility` rather than `display` for the same reason: hiding it must
+         not throw the layer away, because the next popover needs it back in
+         the same frame it opens.
+         It is appended AFTER #hud and composites over it, which is the only
+         stacking that makes sense for a pointer. pointer-events: none because
+         it is not the pointer, it is a picture of one — every real event still
+         goes to #gpu (see #hud).
+         Its art is cursor.svg, named a second time in this file on purpose:
+         the page's own cursor and this one are the same pointer, seen once by
+         the compositor and once by us, and a second file for it would be two
+         drawings to keep in step. 24x36 is the size the other rule explains,
+         and the 3 3 hotspot is subtracted in cursor.js. */
+      #cursor {
+        position: fixed; left: 0; top: 0; width: 24px; height: 36px;
+        visibility: hidden; pointer-events: none; will-change: transform;
+        background: url("data:image/svg+xml,%3c!--%20The%20pointer%20—%20index.html%20has%20the%20why,%20the%203%203%20hotspot%20and%20why%20this%20is%20not%20in%20assets/ui/.%20Kept%20terse%20because%20this%20one%20SHIPS:%20it%20is%20small%20enough%20to%20inline,%20so%20every%20byte%20here%20is%20a%20byte%20of%20the%20page.%20--%3e%3csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='36'%20viewBox='0%200%2016%2024'%3e%3cdefs%3e%3clinearGradient%20id='body'%20gradientUnits='userSpaceOnUse'%20x1='2'%20y1='2'%20x2='14'%20y2='22'%3e%3cstop%20offset='0'%20stop-color='%23e6ebee'/%3e%3cstop%20offset='0.55'%20stop-color='%23b6bfc5'/%3e%3cstop%20offset='1'%20stop-color='%238b949b'/%3e%3c/linearGradient%3e%3c/defs%3e%3cpath%20d='M2%202%20L2%2019.6%20L6.3%2015.7%20L9%2022%20L12%2020.7%20L9.3%2014.4%20L14.5%2013.9%20Z'%20fill='url(%23body)'%20stroke='%2322282b'%20stroke-width='0.85'%20stroke-linejoin='miter'/%3e%3c/svg%3e") no-repeat;
+      }
+    </style>
+    
+  </head>
+  <body>
+    <script>
+        window.adUnitIdConfig = {
+            mediumId: "tntsandbox-cy01",
+            app_name: "TNT Sandbox",
+            app_version: "1.0.1",
+            progress: true
+        }
+    </script>
+    <script src="yysdk.min.dlightek.js" charset="utf-8"></script>
+<script>
+      (function () {
+        var ad = window.YYSDK && window.YYSDK.GameAD;
+        if (ad && ad.gameLoadingStart) ad.gameLoadingStart();
+        var poki = window.PokiSDK;
+        if (!poki) return;
+        poki.getDeviceInfo = function () {
+          var ua = navigator.userAgent || "";
+          var tablet = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua);
+          var mobile = /Android|iPhone|iPod|Mobile|Mobi/i.test(ua);
+          var category = tablet ? "tablet" : mobile ? "mobile" : "desktop";
+          return { category: category, isMobile: category !== "desktop" };
+        };
+        poki.movePill = function () {};
+      })();
+    </script>
+
+    <canvas id="gpu"></canvas>
+  
+    <script>
+		YYSDK.GameAD.gameLoadingStart();
+		function startEngine() {
+			var script = document.createElement('script');
+			script.type = 'module';
+			script.crossOrigin = 'anonymous';
+			script.src = './assets/index-BbYZTHL6.js';
+			script.onload = function () {
+				YYSDK.GameAD.gameLoadingFinish();
+			};
+			document.body.appendChild(script);
+		}
+		(window.__assetPackReady || Promise.resolve(false)).then(function () {
+			startEngine();
+		});
+	</script>
+</body>
+</html>

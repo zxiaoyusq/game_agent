@@ -5,6 +5,7 @@ license: MIT
 metadata:
   hermes:
     tags:
+    - gpt-image-2.5-flare
     - gpt-image-2.6-flare
     - gpt-image-2.6-sunburst
     - himodels

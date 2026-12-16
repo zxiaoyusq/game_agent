@@ -221,7 +221,7 @@ class ReferenceInputTests(unittest.IsolatedAsyncioTestCase):
             await self.upload("guide.txt", b"reference")
 
     async def test_failed_receipt_write_rolls_back_new_content_and_cleans_private_files(self):
-        with patch.object(reference_inputs.json, "dump", side_effect=OSError("模拟磁盘写入失败")):
+        with patch.object(reference_inputs.documents, "write", side_effect=OSError("模拟磁盘写入失败")):
             with self.assertRaisesRegex(OSError, "模拟磁盘"):
                 await self.upload("guide.md", b"reference")
         self.assertEqual([item for item in self.uploaded_files() if item.is_file()], [])
@@ -230,7 +230,7 @@ class ReferenceInputTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(private.rglob("*.json")), [])
         first = await self.upload("guide.md", b"reference")
         # 复用已有内容时收据失败，不能误删先前成功上传的文件。
-        with patch.object(reference_inputs.json, "dump", side_effect=OSError("模拟磁盘写入失败")):
+        with patch.object(reference_inputs.documents, "write", side_effect=OSError("模拟磁盘写入失败")):
             with self.assertRaises(OSError):
                 await self.upload("guide.md", b"reference", request_id="retry-new-id")
         self.assertEqual((self.root / "ref" / first["reference_path"]).read_bytes(), b"reference")

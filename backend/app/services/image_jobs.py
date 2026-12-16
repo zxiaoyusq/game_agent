@@ -7,22 +7,31 @@ import hashlib
 import io
 import os
 import re
-import sqlite3
 import tempfile
-from contextlib import ExitStack, closing, contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from PIL import Image
 
+from app.services.business_db import BusinessDatabase, BusinessStoreError
 from app.services.workflow import art_processing
-from app.services.workflow.submissions import describe_submission
 
 
-MAX_ACTIVE_JOBS = 2  # 每个存储目录合计，含等待首次调度的作业；满时不再积压请求。
+MAX_ACTIVE_JOBS = 2  # 同一业务库合计，含等待首次调度的作业；满时不再积压请求。
 MAX_REFERENCES = 4
 MAX_OUTPUT_BYTES = 64 * 1024 * 1024  # 最大请求画布即便为 16 位 RGBA，未压缩像素也小于此限。
+IMAGE_SCHEMA = "game_images"
+IMAGE_TABLES = (
+    """CREATE TABLE IF NOT EXISTS jobs (
+        id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+        status TEXT NOT NULL, project_id TEXT, model TEXT NOT NULL, size TEXT NOT NULL, quality TEXT NOT NULL,
+        reference_count INTEGER NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        width INTEGER, height INTEGER, bytes BIGINT, sha256 TEXT, error TEXT, UNIQUE(owner, request_id)
+    )""",
+    "CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status)",
+)
 _IDENTIFIER = re.compile(r"[a-z0-9_-]{1,128}")
 _INTERRUPTED = "图片作业已中断，未自动重新派发"
 _NOT_FOUND = "图片作业不存在"
@@ -32,7 +41,7 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _metadata(row: sqlite3.Row) -> dict:
+def _metadata(row) -> dict:
     """公开字段用白名单投影，内部身份、请求指纹和文件定位不进入回执。"""
     result = {key: row[key] for key in ("id", "status", "project_id", "model", "size", "quality",
                                         "reference_count", "created_at", "updated_at")}
@@ -113,82 +122,62 @@ def _png_info(data: bytes, size: str) -> tuple[int, int, int, str]:
 class ImageJobs:
     """每个实例在一个事件循环中派发；查询可跨线程，幂等与容量由存储事务保证。"""
 
-    def __init__(self, root: Path, store: Path):
+    def __init__(self, root: Path, store: Path, *, database: BusinessDatabase | None = None):
         self.root = root
         self.store = store
-        self._database = store / "jobs.sqlite3"
+        self.database = database or BusinessDatabase(IMAGE_SCHEMA, IMAGE_TABLES)
         self._admission = asyncio.Lock()
         self._tasks: dict[str, asyncio.Task] = {}
         self._closed = False
 
+    def setup(self) -> None:
+        self.database.setup()
+
     @contextmanager
-    def _db(self, *, create: bool = False):
-        """短事务不跨 await。每次调用独立连接，读取不存在的库不建目录或文件。"""
-        if not create and not self._database.is_file():
-            raise FileNotFoundError(_NOT_FOUND)
+    def _db(self, *, create: bool = False, snapshot: bool = False, admission: bool = False):
+        """图片文件按需建目录，短事务只存回执，受理和启动恢复共用同一个写锁。"""
         if create:
             try:
                 self.store.mkdir(mode=0o700, parents=True, exist_ok=True)
             except OSError:
                 raise ValueError("图片作业存储不可用") from None
         try:
-            with closing(sqlite3.connect(self._database, timeout=3)) as db, db:
-                db.row_factory = sqlite3.Row
-                if create:
-                    db.execute("""CREATE TABLE IF NOT EXISTS jobs (
-                        id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
-                        status TEXT NOT NULL, project_id TEXT, model TEXT NOT NULL, size TEXT NOT NULL, quality TEXT NOT NULL,
-                        reference_count INTEGER NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-                        width INTEGER, height INTEGER, bytes INTEGER, sha256 TEXT, error TEXT, UNIQUE(owner, request_id))""")
-                    db.execute("CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status)")
+            with self.database.connect(snapshot=snapshot, write_key="game-images-admission" if admission else None) as db:
                 yield db
-        except sqlite3.Error:
+        except BusinessStoreError:
             raise ValueError("图片作业存储暂不可用") from None
 
     @contextmanager
     def _job_lock(self, job_id: str):
-        """每个活动作业一把本机 SQLite 独占锁，进程死亡即释放，不需要心跳或超时猜测。"""
-        path = self.store / f".{job_id}.lock"
-        acquired = False
+        """通过持续到作业结束的连接持有独占锁，进程退出自动释放。"""
         try:
-            with closing(sqlite3.connect(path, timeout=0)) as lock:
-                try:
-                    lock.execute("BEGIN EXCLUSIVE")
-                    acquired = True
-                except sqlite3.OperationalError as error:
-                    if error.sqlite_errorcode not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
-                        raise
+            with self.database.try_session_lock(f"game-images-job:{job_id}") as acquired:
                 yield acquired
-        except sqlite3.Error:
+        except BusinessStoreError:
             raise ValueError("图片作业存储锁暂不可用") from None
-        finally:
-            if acquired:
-                path.unlink(missing_ok=True)
 
     def recover(self) -> int:
         """启动期显式调用，返回标为中断的条数；即使共享存储也不会中断持锁的活动作业。"""
-        if not self._database.is_file():
-            return 0
         recovered = 0
-        with self._db() as db:
-            db.execute("BEGIN IMMEDIATE")
+        with self._db(admission=True) as db:
             for row in db.execute("SELECT id FROM jobs WHERE status IN ('queued','running')").fetchall():
                 with self._job_lock(row["id"]) as acquired:
                     if acquired:
-                        db.execute("UPDATE jobs SET status='interrupted', error=?, updated_at=? WHERE id=?",
-                                   (_INTERRUPTED, _now(), row["id"]))
-                        recovered += 1
+                        # 查询与加锁之间，原作业可能已成功提交并释放了锁。
+                        result = db.execute("""UPDATE jobs SET status='interrupted', error=%s, updated_at=%s
+                            WHERE id=%s AND status IN ('queued','running')""", (_INTERRUPTED, _now(), row["id"]))
+                        recovered += result.rowcount
         return recovered
 
     @staticmethod
     def _check_submission(db, owner: str, request_id: str, fingerprint: str) -> dict | None:
         """重复请求不占名额；饱和时不读取参考图，最终写事务内再检查一次。"""
-        row = db.execute("SELECT * FROM jobs WHERE owner=? AND request_id=?", (owner, request_id)).fetchone()
+        row = db.execute("SELECT * FROM jobs WHERE owner=%s AND request_id=%s", (owner, request_id)).fetchone()
         if row is not None:
             if row["fingerprint"] != fingerprint:
                 raise ValueError("request_id 已用于不同参数，请为新请求使用新标识")
             return _metadata(row)
-        if db.execute("SELECT count(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0] >= MAX_ACTIVE_JOBS:
+        if db.execute("SELECT count(*) AS total FROM jobs WHERE status IN ('queued','running')").fetchone()["total"] >= MAX_ACTIVE_JOBS:
             raise ValueError("图片作业并发已满，请稍后用原 request_id 重试")
         return None
 
@@ -204,6 +193,9 @@ class ImageJobs:
                 (not isinstance(model, str) or not 1 <= len(model) <= 200)):
             raise ValueError("图片尺寸、质量或型号无效")
         names = _reference_names(client_id, reference_paths)
+        # 只在受理时加载提交逻辑，导入模块和检查空存储时不创建数据目录。
+        from app.services.workflow.submissions import describe_submission
+
         payload = dict(project_id=project_id, prompt=prompt, size=size, quality=quality, model=model, reference_paths=names)
         fingerprint = describe_submission(request_id, f"mcp:{client_id}:image", payload)["sha256"]
 
@@ -211,8 +203,8 @@ class ImageJobs:
         async with self._admission:
             if self._closed:
                 raise ValueError("图片作业服务已关闭")
-            with self._db(create=True) as db:
-                db.execute("BEGIN")  # 同一快照读取幂等键和容量，不能把刚由对端受理的重试误判为满额。
+            # 同一快照读取幂等键和容量，不能把刚由对端受理的重试误判为满额。
+            with self._db(create=True, snapshot=True) as db:
                 previous = self._check_submission(db, client_id, request_id, fingerprint)
             if previous is not None:
                 return previous
@@ -229,9 +221,8 @@ class ImageJobs:
             if self._closed:
                 raise ValueError("图片作业服务已关闭")
             with ExitStack() as pending:
-                with self._db() as db:
+                with self._db(admission=True) as db:
                     # 跨实例在写事务中二次判重，先查重再查容量；旧请求不占新名额。
-                    db.execute("BEGIN IMMEDIATE")
                     previous = self._check_submission(db, client_id, request_id, fingerprint)
                     if previous is not None:
                         return previous
@@ -239,7 +230,7 @@ class ImageJobs:
                     if not pending.enter_context(self._job_lock(job_id)):
                         raise ValueError("图片作业标识冲突，请稍后重试")
                     row = db.execute("""INSERT INTO jobs (id, owner, request_id, fingerprint, status, project_id, model,
-                        size, quality, reference_count, created_at, updated_at) VALUES (?,?,?,?,'queued',?,?,?,?,?,?,?) RETURNING *""",
+                        size, quality, reference_count, created_at, updated_at) VALUES (%s,%s,%s,%s,'queued',%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
                         (job_id, client_id, request_id, fingerprint, project_id, selected, size, quality, len(names), now, now)).fetchone()
                     receipt = _metadata(row)
 
@@ -253,7 +244,7 @@ class ImageJobs:
 
     def _stop(self, job_id: str, status: str, error: str):
         with self._db() as db:
-            db.execute("""UPDATE jobs SET status=?, error=?, updated_at=? WHERE id=? AND status IN ('queued','running')""",
+            db.execute("""UPDATE jobs SET status=%s, error=%s, updated_at=%s WHERE id=%s AND status IN ('queued','running')""",
                        (status, error, _now(), job_id))
 
     async def _run(self, receipt: dict, prompt: str, references: list):
@@ -264,7 +255,7 @@ class ImageJobs:
         publication = None
         try:
             with self._db() as db:
-                if not db.execute("UPDATE jobs SET status='running', updated_at=? WHERE id=? AND status='queued'",
+                if not db.execute("UPDATE jobs SET status='running', updated_at=%s WHERE id=%s AND status='queued'",
                                   (_now(), job_id)).rowcount:
                     return
             options = dict(prompt=prompt, size=receipt["size"], quality=receipt["quality"], model=receipt["model"])
@@ -295,8 +286,8 @@ class ImageJobs:
             linked = False
             try:
                 with self._db() as db:
-                    if db.execute("""UPDATE jobs SET status='completed', width=?, height=?, bytes=?, sha256=?, updated_at=?
-                                     WHERE id=? AND status='running'""", (*info, _now(), job_id)).rowcount:
+                    if db.execute("""UPDATE jobs SET status='completed', width=%s, height=%s, bytes=%s, sha256=%s, updated_at=%s
+                                     WHERE id=%s AND status='running'""", (*info, _now(), job_id)).rowcount:
                         os.link(staged.name, target)
                         linked = True
             except BaseException:
@@ -309,7 +300,7 @@ class ImageJobs:
         if not isinstance(job_id, str) or not re.fullmatch(r"[a-f0-9]{32}", job_id):
             raise FileNotFoundError(_NOT_FOUND)
         with self._db() as db:
-            row = db.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+            row = db.execute("SELECT * FROM jobs WHERE id=%s", (job_id,)).fetchone()
             if row is None:
                 raise FileNotFoundError(_NOT_FOUND)
             if row["owner"] != client_id:

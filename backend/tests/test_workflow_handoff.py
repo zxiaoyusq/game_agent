@@ -45,10 +45,10 @@ class CodeHandoffTests(unittest.TestCase):
         self.test["events"].extend([
             {"type": "model_completed", "data": {"tool_calls": [{
                 "id": call_id, "name": "write_file", "args": {"file_path": "/" + name, "content": content}}]}},
-            {"type": "file_written", "data": {"path": name, "call_id": call_id,
+            {"type": "file_written", "data": {"path": name, "call_id": call_id, "tool": "write_file",
                 "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}},
             {"type": "graph_update", "data": {"message": {
-                "type": "tool", "tool_call_id": call_id, "status": "success", "content": "Updated file /" + name}}},
+                "type": "tool", "tool_call_id": call_id, "status": "success", "content": "文件已保存"}}},
         ])
 
     def test_supplemental_script_keeps_code_valid_but_requires_fresh_final_tests(self):
@@ -154,7 +154,6 @@ class CodeHandoffTests(unittest.TestCase):
                   for stage in ("prototype", "art", "code")]
         project = {"id": "demo", "workspace": "games/demo", "link_pipeline": True, "stages": stages}
         records = {}
-        archived = {}
         for stage, files in [("prototype", []), ("art", ["workflow/art-manifest.json", name])]:
             report = f"workflow/{stage}.md"
             self.write(report, "阶段交接")
@@ -165,8 +164,7 @@ class CodeHandoffTests(unittest.TestCase):
                 saved = self.workspace / "archive" / stage / path
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 saved.write_bytes(data)
-                archived[stage, path] = saved
-                artifacts.append({"id": path, "path": path, "sha256": digest})
+                artifacts.append({"id": path, "path": path, "stored_path": path, "sha256": digest})
             records[stage] = {"id": stage, "status": "completed", "artifacts": artifacts}
         self.record_write(name, ".board { color: coral }")
         code = {"stage": "code", "link_pipeline": True, "project_id": "demo", "events": self.test["events"],
@@ -174,7 +172,7 @@ class CodeHandoffTests(unittest.TestCase):
         records["code"] = code
         with patch.object(engine, "resolve_workspace", return_value=self.workspace), \
              patch.object(engine, "load", side_effect=lambda _, key: records[key]), \
-             patch.object(engine, "artifact_file", side_effect=lambda run, key: archived[run, key]):
+             patch.object(engine, "_artifact_directory", side_effect=lambda run: self.workspace / "archive" / run):
             revised = engine.verify_confirmed_dependencies(project, "code")
             self.assertEqual(revised, {name: hashlib.sha256(css.read_bytes()).hexdigest()})
             # 自动返工会建立新运行；即使某个继承文件此次不用编辑，也必须验证它来自前一次真实写入。

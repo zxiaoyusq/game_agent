@@ -1,0 +1,75 @@
+local msgs = require "modules.msgs"
+local ui_factory = require "modules.ui.ui_factory"
+local ui_animate = require "modules.ui.ui_animate"
+
+local SCHEME = {
+  line = "line_",
+  frame = "frame_line_",
+  text = "txt_line_",
+  icon_1 = "icon_1_",
+  icon_2 = "icon_2_"
+}
+
+local COUNT = 3
+
+function init(self)
+  self.ui_factory = ui_factory.new(self)
+  self.help = {}
+  local item
+  self.txt_tutor_title = self.ui_factory:new_text_field("txt_tutor_title")
+  gui.set_enabled(self.txt_tutor_title.node, false)
+  for i = 1, COUNT do
+    item = {}
+    item.icon_1 = self.ui_factory:new_image(SCHEME.icon_1..i)
+    item.icon_2 = self.ui_factory:new_image(SCHEME.icon_2..i)
+    item.text = self.ui_factory:new_text_field(SCHEME.text..i)
+    item.line = gui.get_node(SCHEME.line..i)
+    gui.set_enabled(item.line, false)
+    item.frame = gui.get_node(SCHEME.frame..i)
+    self.help[i] = item
+  end
+  self.ui_factory:translate()
+end
+
+local function stop_anim(self, frame)
+  if frame then
+    gui.cancel_animation(frame, ui_animate.PROP_ALPHA)
+    ui_animate.alpha(self, frame, 1)
+  end
+end
+
+local function play_frame_anim(self, frame)
+  ui_animate.alpha(self, frame, 1,
+    function()
+      ui_animate.alpha(self, frame, 1,
+        function()
+          ui_animate.alpha(self, frame, 1,
+            function()
+              stop_anim(self, frame)
+            end
+          , 0.5, 0, gui.EASING_OUTSINE, gui.PLAYBACK_ONCE_PINGPONG)
+        end
+      , 0.5, 0, gui.EASING_OUTSINE, gui.PLAYBACK_ONCE_PINGPONG)
+    end
+  , 0.5, 0.5, gui.EASING_OUTSINE, gui.PLAYBACK_ONCE_PINGPONG)
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_SHOW then
+    if message.num == 1 then
+      gui.set_enabled(self.txt_tutor_title.node, true)
+    end
+    local item = self.help[message.num]
+    gui.set_enabled(item.line, true)
+    item.icon_1:set_to(message.type)
+    item.icon_2:set_to(message.type)
+    gui.set_color(item.frame, ui_animate.TINT_HIDE)
+    stop_anim(self, self.curr_anim)
+    play_frame_anim(self, item.frame)
+    self.curr_anim = item.frame
+  elseif message_id == msgs.C_HIDE then
+    stop_anim(self, self.help[COUNT].frame)
+  elseif message_id == msgs.POPUP_START then
+    gui.set_enabled(self.txt_tutor_title.node, true)
+  end
+end

@@ -1,0 +1,76 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [
+        "net::ERR_INTERNET_DISCONNECTED https://fonts.googleapis.com/css2",
+        "net::ERR_INTERNET_DISCONNECTED https://sdk.crazygames.com/crazygames-sdk-v3.js"
+      ],
+      "failedScripts": [
+        {
+          "url": "https://sdk.crazygames.com/crazygames-sdk-v3.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "warnings": [],
+      "resourceErrors": [
+        {
+          "url": "https://fonts.googleapis.com/css2",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "url": "https://sdk.crazygames.com/crazygames-sdk-v3.js",
+          "reason": "net::ERR_INTERNET_DISCONNECTED"
+        }
+      ],
+      "unityAssets": [],
+      "textureErrors": [],
+      "gameSurface": true,
+      "unity": [],
+      "screenshots": [
+        "evidence/gameplay/c15e0a1642494d36894c3e97c28b102e/step-1.png",
+        "evidence/gameplay/c15e0a1642494d36894c3e97c28b102e/step-2.png",
+        "evidence/gameplay/c15e0a1642494d36894c3e97c28b102e/step-3.png"
+      ]
+    }
+  ],
+  "passed": false,
+  "developmentReady": false,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 4300,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.29,
+      "y": 0.7,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1800,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.835,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3100,
+      "expect_text": null
+    }
+  ]
+}

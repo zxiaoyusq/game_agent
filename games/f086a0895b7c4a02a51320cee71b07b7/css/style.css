@@ -1,0 +1,862 @@
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../fonts/fredoka.woff2) format('woff2');
+}
+
+:root {
+  --out: #14122e;
+  --panel: #213d2c;
+  --card: #2c5039;
+  --text: #ffffff;
+  --muted: #b9d7c2;
+  --green: #5ad63e;
+  --green-d: #2f8f1f;
+  --gold: #ffc928;
+  --ol: .07em 0 var(--out), -.07em 0 var(--out), 0 .07em var(--out), 0 -.07em var(--out), .05em .05em var(--out), -.05em .05em var(--out), .05em -.05em var(--out), -.05em -.05em var(--out), 0 .14em var(--out);
+  --bg1: #c89a63;
+  --bg2: #7a4e28;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: clamp(10.5px, min(1.45vw, 2.75vh), 22px); height: 100%; }
+body {
+  height: 100%; overflow: hidden; background: #14122e; color: var(--text);
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; outline: none; }
+img { -webkit-user-drag: none; pointer-events: none; }
+.hidden { display: none !important; }
+
+/* viewport-fit=cover lets the page sit under a notch or rounded corner, so keep the UI out of the
+   inset areas. Resolves to 0 everywhere that has no insets, including inside the portal iframe. */
+#app { position: fixed; inset: 0; display: flex; }
+/* (the backgrounds run edge to edge under a notch - no black bars on an iPhone in landscape - while the controls
+   inside keep clear of it: the forest pads the notch side, the panel the other) */
+#stage { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#panel { padding: 0; }
+
+/* ---------------- stage ---------------- */
+#stage { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto auto; }
+/* grid items default to min-width:auto and would otherwise be sized by their content, letting a full
+   tool belt push past the edge of a phone screen instead of shrinking */
+#stage > * { min-width: 0; }
+/* The backdrop. Every layer is placed from the tree, not the screen: ui.js sets --gy (where the roots touch the
+   grass), --th (the tree's height) and --tx (its centre) on #stage, so the hills, the treeline and the props on the
+   ground keep their size next to the tree and the tree always stands on the grass, whatever the window's shape. */
+#bg { position: absolute; inset: 0; overflow: hidden; }
+#bg > * { position: absolute; }
+#sky { inset: 0; }
+#sun { width: calc(var(--th, 20rem) * .36); aspect-ratio: 1; border-radius: 50%; left: calc(var(--tx, 50%) + var(--th, 20rem) * .62);
+  top: calc(var(--gy, 70%) - var(--th, 20rem) * 1.08); background: radial-gradient(circle, #fffbe0 0 36%, #ffe680 38% 45%, rgba(255, 236, 140, .4) 47%, rgba(255, 236, 140, 0) 72%); }
+#sun.low { top: calc(var(--gy, 70%) - var(--th, 20rem) * .72); background: radial-gradient(circle, #fff0c0 0 36%, #ffb86b 38% 45%, rgba(255, 170, 100, .45) 47%, rgba(255, 170, 100, 0) 72%); }
+#sun.moon { width: calc(var(--th, 20rem) * .24); background: radial-gradient(circle, #f6f2ff 0 40%, rgba(225, 225, 255, .35) 44%, rgba(225, 225, 255, 0) 70%); }
+#sun.none { display: none; }
+#clouds { inset: 0; pointer-events: none; }
+#clouds i { position: absolute; left: -35%; width: calc(var(--th, 20rem) * .62); aspect-ratio: 220 / 100; background: center / contain no-repeat; animation: drift 150s linear infinite; }
+#clouds i:nth-child(1) { top: 9%; animation-delay: -40s; }
+#clouds i:nth-child(2) { top: 21%; width: calc(var(--th, 20rem) * .42); opacity: .85; animation-duration: 120s; animation-delay: -95s; }
+#clouds i:nth-child(3) { top: 3%; width: calc(var(--th, 20rem) * .5); animation-duration: 190s; animation-delay: -150s; }
+@keyframes drift { to { transform: translateX(150vw); } }
+#far { left: 0; right: 0; height: calc(var(--th, 20rem) * .62); bottom: calc(100% - var(--gy, 70%) + var(--th, 20rem) * .14); background: repeat-x left bottom / auto 100%; }
+#near { left: 0; right: 0; height: calc(var(--th, 20rem) * .52); bottom: calc(100% - var(--gy, 70%) - 2px); background: repeat-x center bottom / auto 100%; }
+#ground { left: 0; right: 0; bottom: 0; top: var(--gy, 70%); background-repeat: repeat, no-repeat; background-size: calc(var(--th, 20rem) * 1.25) auto, 100% 100%;
+  background-position: left calc(var(--th, 20rem) * .1), 0 0; }
+#grass { position: absolute; left: 0; right: 0; top: calc(var(--th, 20rem) * -.045); height: calc(var(--th, 20rem) * .1); background: repeat-x left top / auto 100%; }
+/* 3200 x 260 strip units, one unit = one tree unit (a tree is 320 tall), the ground line at y 200 */
+#props { width: calc(var(--th, 20rem) * 10); height: calc(var(--th, 20rem) * .8125); left: calc(var(--tx, 50%) - var(--th, 20rem) * 5);
+  top: calc(var(--gy, 70%) - var(--th, 20rem) * .625); pointer-events: none; }
+#props svg { width: 100%; height: 100%; display: block; }
+/* drifting motes, one kind per forest (positions and timing are set once in ui.js) */
+#motes { inset: 0; pointer-events: none; }
+#motes i { position: absolute; width: .55rem; height: .55rem; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+#motes.pollen i { background: #fffbd0; animation: moteRise linear infinite; }
+#motes.ember i { background: #ffb347; box-shadow: 0 0 .4rem #ff7a1a; animation: moteRise linear infinite; }
+#motes.leaf i, #motes.maple i, #motes.petal i { width: .8rem; height: .55rem; border-radius: 0 80% 0 80%; animation: moteFall linear infinite; }
+#motes.leaf i { background: #c9e86b; }
+#motes.maple i { background: #ff8a2a; }
+#motes.petal i { background: #ffc9e6; }
+#motes.snow i { background: #fff; animation: moteFall linear infinite; }
+#motes.firefly i { background: #e6ff7a; box-shadow: 0 0 .6rem #c9ff4a; animation: twinkle ease-in-out infinite; }
+#motes.spark i, #motes.star i { background: #e6ffff; box-shadow: 0 0 .5rem #7df9ff; animation: twinkle ease-in-out infinite; }
+#motes.star i { background: #fff6c4; box-shadow: 0 0 .5rem #fff; }
+#motes.mist i { display: none; }
+@keyframes moteRise { 0% { transform: translate(0, 0); opacity: 0; } 15%, 75% { opacity: .85; } 100% { transform: translate(4vw, -38vh); opacity: 0; } }
+@keyframes moteFall { 0% { transform: translate(0, -10vh) rotate(0); opacity: 0; } 10%, 85% { opacity: .9; } 100% { transform: translate(8vw, 55vh) rotate(500deg); opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1) translateY(-1rem); } }
+/* lite mode (a slow phone, see ui.js): nothing drifts */
+.lite #motes, .lite #clouds { display: none; }
+
+#topbar { position: relative; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; padding: .7rem .8rem 0; }
+.tb-left { display: flex; gap: .45rem; flex: 0 0 auto; }
+.icon-btn {
+  width: 3rem; height: 3rem; border-radius: .9rem; background: var(--panel); border: .2rem solid var(--out);
+  box-shadow: 0 .25rem 0 var(--out); display: grid; place-items: center; transition: transform .08s;
+}
+.icon-btn svg { width: 1.8rem; height: 1.8rem; }
+.icon-btn:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 var(--out); }
+
+.tb-right { text-align: right; flex: 0 0 auto; min-width: 9rem; }
+#coins { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; font-size: 2.3rem; line-height: 1; font-weight: 700; text-shadow: var(--ol); }
+#coins .ico svg { width: 2.1rem; height: 2.1rem; display: block; }
+#income { font-size: 1.15rem; color: #fff0c2; text-shadow: var(--ol); margin-top: .25rem; }
+#income .idle::before { content: ' \B7  '; }
+
+.goal {
+  flex: 0 1 22rem; min-width: 0; display: flex; align-items: center; gap: .5rem; padding: .4rem .7rem; text-align: left;
+  background: var(--panel); border: .2rem solid var(--out); border-radius: 1rem; box-shadow: 0 .25rem 0 var(--out); position: relative; overflow: hidden;
+}
+.goal svg { width: 1.9rem; height: 1.9rem; flex: 0 0 auto; position: relative; }
+.goal .g-txt { flex: 1; min-width: 0; position: relative; }
+/* two lines before it clamps: on a phone one line cut the goal to "Buy 3..." and "Unloc..." */
+.goal .g-title { font-size: 1.05rem; line-height: 1.05; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.goal .g-sub { font-size: .85rem; color: var(--muted); }
+.goal .g-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #3f7a4c; transition: width .3s; }
+.goal.done { background: var(--green); animation: pulse 1s infinite; }
+.goal.done .g-fill { display: none; }
+.goal.done .g-sub { color: #0d3a05; }
+.goal.done .g-title { text-shadow: var(--ol); }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+
+/* boosts */
+/* the left of the forest: running boosts */
+#leftCol { position: absolute; z-index: 3; left: calc(.8rem + env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: .55rem; }
+/* ---------------- ads (full-launch build only; the Basic Launch build never shows these) ---------------- */
+/* the Big Nest's optional video, out in the forest */
+#chestAd { width: 5.4rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .35rem .2rem .45rem; border-radius: 1rem;
+  font-size: .82rem; line-height: 1.05; text-align: center; text-shadow: var(--ol); background: linear-gradient(#ffcf5a, #ffb52e); color: #fff;
+  border: .2rem solid var(--out); box-shadow: inset 0 -.3rem 0 #d17d00, 0 .25rem 0 var(--out); animation: chestNudge 2.4s ease-in-out 2; }
+/* (it nudges twice when it appears, then keeps still: a reward video is never pushed at the player) */
+#chestAd svg { width: 2rem; height: 2rem; }
+#chestAd small { display: inline-flex; align-items: center; gap: .15rem; font-size: .72rem; }
+#chestAd small svg { width: 1rem; height: 1rem; }
+#chestAd:active { transform: translateY(.15rem); }
+@keyframes chestNudge { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-3deg); } }
+/* the banner: a 320x50 slot at the foot of the side panel. Its room (#bannerSpace) is part of the panel for good;
+   the banner (#bannerBox) is laid over it from #app (ads.js), above every pop-up (#modal is z 30) */
+#bannerSpace { flex: 0 0 auto; height: calc(50px + .7rem); background: var(--card); border-top: .2rem solid var(--out); }
+#bannerBox { position: absolute; z-index: 40; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+#bannerBox > div { pointer-events: auto; }
+/* Pop-ups keep clear of the banner WITHOUT shrinking the pop-up layer itself (padding it left a hard line across the
+   Lucky Wheel's rays where an unfilled banner would be): a dialog card moves up by the banner's height, and a
+   full-screen scene keeps its background and rays edge to edge while only its content sits above the banner. */
+#app.hasbanner #modal:not(.full) > .sheet { margin-bottom: calc(50px + 1.4rem); max-height: calc(100% - 50px - 1.4rem); }
+#app.hasbanner #modal.full > .ostage { padding-bottom: calc(50px + 1.4rem); }
+/* the panel is always wide enough for the 320px banner (CrazyGames' small player, phone landscape) */
+@media (orientation: landscape) { #panel.hasbanner { flex-basis: max(25rem, calc(320px + 1.25rem)); } }
+/* the game underneath is paused and unclickable while an ad plays */
+#adShield { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(12, 10, 30, .72); }
+#adShield .as-box { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1rem 1.6rem; border-radius: 1.2rem; background: var(--panel); border: .22rem solid var(--out); box-shadow: 0 .3rem 0 var(--out); text-shadow: var(--ol); }
+#adShield b { font-size: 1.7rem; }
+#adShield small { font-size: .95rem; color: var(--muted); }
+/* an optional video: always a video icon, always says it is optional */
+.vcard { display: flex; align-items: center; gap: .6rem; width: 100%; margin-bottom: .6rem; padding: .45rem .7rem; border-radius: 1rem; text-align: left;
+  background: linear-gradient(#ffcf5a, #ffb52e); color: #3a2400; border: .2rem solid var(--out); box-shadow: inset 0 -.3rem 0 #d17d00, 0 .2rem 0 var(--out); }
+.vcard svg { flex: 0 0 auto; width: 2rem; height: 2rem; }
+.vcard b { display: block; font-size: 1.05rem; }
+.vcard small { display: block; font-size: .8rem; font-weight: 500; opacity: .85; }
+.vcard:active { transform: translateY(.15rem); }
+.q-swap svg { width: 1.2rem; height: 1.2rem; }
+.q-swap { flex: 0 0 auto; height: 2.2rem; padding: 0 .4rem; margin-right: .3rem; border-radius: .7rem; background: #ffb52e; border: .16rem solid var(--out); box-shadow: inset 0 -.25rem 0 #d17d00;
+  display: inline-flex; align-items: center; gap: .1rem; font-size: 1.1rem; color: #3a2400; font-weight: 700; }
+.vnote { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+#boosts { display: flex; flex-direction: column; gap: .55rem; }
+.boost {
+  width: 5.4rem; padding: .35rem .2rem .3rem; border-radius: 1rem; background: var(--panel); border: .2rem solid var(--out); box-shadow: 0 .25rem 0 var(--out);
+  display: flex; flex-direction: column; align-items: center; line-height: 1.05;
+}
+.boost .b-ico { width: 2.2rem; height: 2.2rem; }
+.boost .b-ico svg { width: 100%; height: 100%; }
+.boost .b-name { font-size: .95rem; text-shadow: var(--ol); }
+.boost .b-sub { font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: .2rem; }
+.boost .b-sub svg { width: 1.1rem; height: 1.1rem; }
+.boost.on { background: linear-gradient(#ffb52e, #ff7a1a); animation: glow 1.2s infinite; }
+.boost.on .b-sub { color: #fff; }
+@keyframes glow { 50% { box-shadow: 0 .25rem 0 var(--out), 0 0 1.2rem #ffd23e; } }
+
+/* feed */
+#feed { position: absolute; z-index: 2; right: .8rem; top: 6.2rem; width: 15rem; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; pointer-events: none; }
+.feed-line { font-size: .9rem; padding: .15rem .55rem; border-radius: .6rem; background: rgba(20, 18, 46, .62); white-space: nowrap; animation: feedIn .25s; transition: opacity .6s; }
+.feed-line b { font-weight: 700; }
+@keyframes feedIn { from { transform: translateX(2rem); opacity: 0; } }
+
+/* the tree */
+/* the forest owns every touch inside it - no chance the browser reads a fast tap as a pan */
+#rockZone { touch-action: none; position: relative; z-index: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: .2rem 0 .1rem; }
+#layerName { font-size: 1.5rem; text-shadow: var(--ol); letter-spacing: .02em; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .1rem .45rem; line-height: 1.1; }
+#layerName .rlv { font-size: .85rem; padding: .05rem .45rem; border-radius: .6rem; background: rgba(20, 18, 46, .55); border: .13rem solid var(--out); color: #8dff9a; letter-spacing: 0; }
+#layerName .rlv.max { color: #ffe14a; border-color: #ffe14a; }
+/* the tutorial points at the badge: make it the thing on screen that moves */
+#layerName.hl .rlv { animation: pulse .6s infinite; box-shadow: 0 0 .7rem #8dff9a; }
+#layerName .ll { font-size: .8rem; padding: .05rem .45rem; border-radius: .6rem; background: #2c7a1f; border: .13rem solid var(--out); display: inline-flex; align-items: center; gap: .2rem; letter-spacing: 0; }
+#layerName .ll svg { width: .95rem; height: .95rem; }
+#rockWrap { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; cursor: pointer; }
+/* the tree box: its roots touch the grass at 95% of its height (Art.GROUND_AT) */
+#rock { position: relative; z-index: 0; height: 100%; max-height: 30rem; aspect-ratio: 240 / 320; transform-origin: 50% 95%; }
+#treeArt, #fall, #domino { position: absolute; inset: 0; }
+#treeArt { transform-origin: 50% 95%; will-change: transform; }
+#treeArt svg, #fall svg, #domino svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* one notch wedge per stage; the cut face of the stump only shows while the top is falling */
+.nk, .t-cut { display: none; }
+#rock[data-ck="1"] .nk1, #rock[data-ck="2"] .nk2, #rock[data-ck="3"] .nk3 { display: inline; }
+#treeArt.stumped .t-top, #treeArt.stumped .t-notch { visibility: hidden; }
+#treeArt.stumped .t-cut { display: inline; }
+/* the falling copy: only the top half goes over */
+.falling { position: absolute; inset: 0; will-change: transform, opacity; }
+.falling .t-base, .falling .t-notch, .falling svg > ellipse { display: none; }
+/* the picture has 10 units of margin round the 240 x 320 tree (see fallPic in ui.js) */
+.falling img { position: absolute; left: -4.1667%; top: -3.125%; width: 108.3333%; height: 106.25%; display: block; }
+#rock.lucky #treeArt { filter: drop-shadow(0 0 1rem #ffd23e); }
+/* the Elder Tree: the same tree, a size up and glowing ('scale', not 'transform', so the chop wobble keeps it) */
+#rock.geode #treeArt, .falling.elder { scale: 1.12; filter: drop-shadow(0 0 1.2rem #8dff9a); }
+#rock.geode #chopper { left: -24%; }
+/* your best axe, cocked back left of the trunk; ui.js swings it into the notch on every tap */
+#chopper { position: absolute; z-index: 2; left: -13%; top: 49%; width: 46%; aspect-ratio: 120 / 132; transform-origin: 49% 89%; transform: rotate(-38deg);
+  pointer-events: none; filter: drop-shadow(0 .3rem .25rem rgba(0, 0, 0, .25)); }
+#chopper img { width: 100%; height: 100%; display: block; }
+#chopper img.rainbow { animation: hue 2.4s linear infinite; }
+#rockZone.locked #chopper, #rockZone.locked #saw { display: none; }
+/* the Buzz Saw, once bought: it bites the trunk from the right and never stops turning */
+/* the Buzz Saw machine stands on the ground right of the trunk (200 x 140 units at 0.55 tree units: its ground line is the
+   tree's, y 304 of 320) and its blade's front teeth bite the trunk's base */
+#saw { position: absolute; z-index: 2; display: none; left: 54.8%; top: 71.6%; width: 45.8%; aspect-ratio: 200 / 140; pointer-events: none; }
+#saw svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#rock.saw #saw { display: block; }
+#saw .blade { transform-box: fill-box; transform-origin: center; animation: spin .45s linear infinite; }
+.lite #saw .blade { animation-duration: 1.2s; }
+#rock.geode #saw { display: none; }
+#rockZone.locked #treeArt { filter: brightness(.35) saturate(.6); }
+#rockLock { position: absolute; width: 5rem; height: 5rem; bottom: 40%; display: none; pointer-events: none; }
+#rockLock svg { width: 100%; height: 100%; }
+#rockZone.locked #rockLock { display: block; }
+#rockZone.locked #hpBar, #rockZone.locked #oddsBtn { display: none; }
+/* Domino: the next trees in the row stand behind, to the right, and go over one after another */
+#domino { z-index: -1; pointer-events: none; display: none; }
+#domino.on { display: block; }
+#domino .dm { position: absolute; width: 78%; height: 78%; bottom: 1.1%; left: 64%; transform-origin: 59% 72.5%; filter: brightness(.85); }
+#domino .d2 { width: 62%; height: 62%; bottom: 1.9%; left: 112%; filter: brightness(.7); }
+#domino .t-notch { display: none; }
+
+/* a big word that slams onto the forest: TIMBER! */
+.banner { position: absolute; z-index: 8; left: 0; right: 0; top: 30%; text-align: center; font-size: 4.4rem; font-weight: 700; letter-spacing: .04em; color: var(--bc);
+  text-shadow: var(--ol), 0 .32rem 0 var(--out); pointer-events: none; animation: bannerIn 1.15s both; }
+@keyframes bannerIn { 0% { transform: scale(2.3) rotate(-7deg); opacity: 0; } 16% { transform: scale(.94) rotate(-4deg); opacity: 1; } 26% { transform: scale(1.03) rotate(-4deg); }
+  80% { transform: rotate(-4deg); opacity: 1; } 100% { transform: translateY(-1.2rem) rotate(-4deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .banner { animation-duration: .8s; } #motes, #clouds { display: none; } }
+
+/* golden tree: a short, loud window where tapping beats idling */
+/* centred with auto margins, not translateX: its pulse animation sets transform, which silently dropped the
+   centring and pushed the banner off the right edge on phones */
+#luckyBar { position: absolute; z-index: 4; top: calc(var(--lnH, 1.8rem) + .5rem); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 1rem); display: flex; align-items: center; gap: .5rem;
+  padding: .3rem 1rem .4rem; border-radius: 1rem; background: linear-gradient(#ffd23e, #ff9d2e); border: .2rem solid var(--out);
+  box-shadow: 0 .25rem 0 var(--out); color: #3a2400; font-size: 1.2rem; font-weight: 700; white-space: nowrap; animation: luckyPop .3s, pulse .6s .3s infinite; }
+#luckyBar svg { width: 1.5rem; height: 1.5rem; }
+#luckyBar i { font-style: normal; font-variant-numeric: tabular-nums; }
+@keyframes luckyPop { from { transform: scale(.4); opacity: 0; } }
+
+/* tap combo: only your own taps feed it */
+/* fixed height and visibility, not display - otherwise the whole stage reflows on every tap */
+#combo { display: flex; align-items: center; gap: .45rem; height: 1.5rem; font-size: 1.05rem; text-shadow: var(--ol); }
+#combo.off { visibility: hidden; }
+#combo .c-track { width: 8rem; height: .8rem; border-radius: .5rem; background: #0f2216; border: .16rem solid var(--out); overflow: hidden; }
+/* a span is inline by default, and inline boxes ignore width - so the fill never drew at all */
+#combo .c-fill { display: block; width: 100%; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #ffd23e, #ff5d5d); transition: transform .1s linear; }
+#combo b { color: #ffe14a; font-size: 1.25rem; }
+#combo.hot b { animation: pulse .5s infinite; }
+
+#underRock { display: flex; flex-direction: column; align-items: center; gap: .35rem; min-height: 4.4rem; justify-content: flex-start; }
+#hpBar { position: relative; width: 17rem; height: 1.9rem; border-radius: 1rem; background: #0f2216; border: .2rem solid var(--out); overflow: hidden; }
+/* scaled, not resized, so the bar moves on the compositor instead of re-laying-out the mine on every hit */
+#hpFill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: 0 50%; background: linear-gradient(#ffd98a, #f0913f); border-radius: .7rem; transition: transform .08s linear; }
+#hpText { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.05rem; text-shadow: var(--ol); }
+#hpText.onehit { color: #ffe14a; font-size: .95rem; letter-spacing: .02em; }
+.chip { font-size: .95rem; padding: .2rem .8rem; border-radius: 1rem; background: rgba(20, 18, 46, .6); display: inline-flex; align-items: center; gap: .3rem; }
+.chip svg { width: 1.1rem; height: 1.1rem; }
+.chip u { text-decoration: none; color: #8dff9a; }
+
+/* the axe rack - the axes visibly swing with every chop, hanging off a plank */
+#beltWrap { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; padding: 0 .6rem .2rem; }
+/* slots shrink to fit so a full 8-tool belt still fits a phone in portrait */
+#belt { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: .5rem; height: 5.4rem; max-width: 100%; padding: 0 .4rem; }
+#belt::before { content: ''; position: absolute; left: 0; right: 0; bottom: .9rem; height: .95rem; border-radius: .45rem; background: linear-gradient(#d49a5a, #8a5a2f); border: .18rem solid var(--out); box-shadow: 0 .22rem 0 var(--out); }
+.bslot { flex: 0 1 4.4rem; min-width: 0; height: 100%; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+ /* the belt rests until something swings - it is driven per tap from ui.js, not on a loop,
+    because the tools ride on your swing rather than mining by themselves */
+.bslot .bswing { width: 100%; height: 100%; transform-origin: 50% 92%; transform: rotate(-36deg); }
+.bslot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.bslot .b-lv { position: absolute; bottom: -.2rem; left: 50%; transform: translateX(-50%); font-size: .8rem; padding: 0 .35rem; border-radius: .5rem; background: var(--gold); color: #3a2a00; border: .14rem solid var(--out); white-space: nowrap; }
+.bslot.empty { border: .2rem dashed rgba(20, 18, 46, .4); border-radius: .9rem; height: 3.6rem; }
+
+.bslot img.rainbow { animation: hue 2.4s linear infinite; }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+#beltLabel { margin-top: .5rem; font-size: 1.05rem; text-shadow: var(--ol); display: flex; align-items: center; justify-content: center; gap: .3rem; flex-wrap: wrap; white-space: nowrap; }
+#beltLabel svg:not(:first-child) { margin-left: .7rem; }
+#beltLabel svg { width: 1.3rem; height: 1.3rem; }
+#beltLabel b { color: #ffe14a; }
+
+#layerNav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .3rem 0 .6rem; }
+.nav-btn { width: 3.2rem; height: 3.2rem; font-size: 2.6rem; line-height: .8; padding-bottom: .35rem; border-radius: 50%; background: #fff; color: #2b3170; border: .2rem solid var(--out); box-shadow: 0 .25rem 0 var(--out); font-weight: 700; }
+.nav-btn:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 var(--out); }
+.nav-btn:disabled { opacity: .35; pointer-events: none; }
+.nav-btn.nudge { animation: nudge .7s infinite; background: var(--green); color: #fff; }
+@keyframes nudge { 50% { transform: translateX(.35rem) scale(1.08); } }
+#layerDots { display: flex; gap: .4rem; align-items: center; }
+#layerDots i { width: .8rem; height: .8rem; border-radius: 50%; background: rgba(20, 18, 46, .45); border: .12rem solid var(--out); }
+#layerDots i.open { background: #fff; }
+#layerDots i.cur { background: var(--gold); transform: scale(1.35); }
+#layerDots i.lucky { box-shadow: 0 0 0 .16rem #5ad63e; }
+
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+#flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; }
+#pops { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+
+.pop { position: absolute; width: 13rem; margin-left: -6.5rem; text-align: center; animation: popIn 1s both; --dx: 0%; }
+.pop img { width: 9rem; height: 9rem; display: block; margin: 0 auto -.4rem; position: relative; }
+.pop-name { font-size: 1.5rem; text-shadow: var(--ol); position: relative; line-height: 1.05; }
+.pop-rar { font-size: 1.15rem; font-weight: 700; text-shadow: var(--ol); position: relative; text-transform: uppercase; letter-spacing: .05em; }
+.pop-odds { font-size: 1rem; text-shadow: var(--ol); position: relative; opacity: .95; }
+.pop-rar .pop-odds { font-size: .8em; text-transform: none; letter-spacing: 0; color: #fff; }
+.pop-tag { position: absolute; z-index: 1; top: .4rem; right: .2rem; font-size: 1rem; padding: .05rem .5rem; border-radius: .6rem; background: #ff3d6e; border: .15rem solid var(--out); transform: rotate(12deg); animation: pulse .5s infinite; }
+.pop-tag.eq { background: var(--green); top: auto; bottom: 4.6rem; right: 0; transform: rotate(-8deg); }
+.pop-rays { position: absolute; left: 50%; top: 4.5rem; width: 22rem; height: 22rem; margin: -11rem 0 0 -11rem; border-radius: 50%; opacity: .55; display: none;
+  background: repeating-conic-gradient(var(--rc) 0 12deg, transparent 12deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%); mask-image: radial-gradient(circle, #000 20%, transparent 68%); animation: spin 5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pop.glow .pop-rays { display: block; }
+.pop.big { width: 18rem; margin-left: -9rem; }
+.pop.big img { width: 13rem; height: 13rem; }
+.pop.big .pop-name { font-size: 2.1rem; }
+.pop.big .pop-rar { font-size: 1.9rem; }
+.pop.big .pop-odds { font-size: 1.3rem; }
+.pop.big .pop-rays { width: 34rem; height: 34rem; margin: -17rem 0 0 -17rem; top: 6.5rem; }
+@keyframes popIn {
+  0% { transform: translate(var(--dx), 2rem) scale(.2); opacity: 0; }
+  14% { transform: translate(var(--dx), -1rem) scale(1.12); opacity: 1; }
+  22% { transform: translate(var(--dx), 0) scale(1); }
+  80% { transform: translate(var(--dx), -.6rem) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), 5rem) scale(.15); opacity: 0; }
+}
+
+.legal { margin: .9rem 0 0; font-size: .85rem; line-height: 1.35; opacity: .62; text-align: center; }
+.legal a { color: #9fd0ff; text-decoration: underline; }
+
+/* ---------------- panel ---------------- */
+#panel { flex: 0 0 25rem; display: flex; flex-direction: column; background: var(--panel); border-left: .25rem solid var(--out); position: relative; z-index: 8; min-height: 0; }
+#tabs { display: flex; gap: .3rem; padding: .6rem .6rem 0; }
+.tab { flex: 1; padding: .45rem .1rem .4rem; border-radius: .9rem .9rem 0 0; background: #16301f; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: .1rem; font-size: .9rem; position: relative; border: .2rem solid var(--out); border-bottom: 0; }
+.tab svg { width: 1.7rem; height: 1.7rem; }
+.tab.on { background: var(--card); color: #fff; }
+.tab .dot { position: absolute; top: .15rem; right: .3rem; width: .9rem; height: .9rem; border-radius: 50%; background: #ff3d6e; border: .15rem solid var(--out); display: none; animation: pulse .8s infinite; }
+.tab.notify .dot { display: block; }
+#tabBody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--card); border-top: .2rem solid var(--out); padding: .7rem; scrollbar-width: thin; scrollbar-color: #4f9a5e transparent; overscroll-behavior: contain; touch-action: pan-y; }
+#tabBody::-webkit-scrollbar { width: .5rem; }
+#tabBody::-webkit-scrollbar-thumb { background: #4f9a5e; border-radius: .3rem; }
+
+.explain { font-size: .95rem; font-weight: 500; line-height: 1.25; color: #e4f2e7; background: #16301f; border: .15rem solid var(--out); border-radius: .8rem; padding: .45rem .6rem; margin-bottom: .6rem; }
+.explain b { color: #ffe14a; font-weight: 700; }
+
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .55rem; gap: .5rem; }
+.sec-head h3 { font-size: 1.15rem; font-weight: 600; }
+.sec-head small { color: var(--muted); font-size: .9rem; font-weight: 500; }
+.sec-head .mastered { color: #0d3a05; background: var(--green); border: .12rem solid var(--out); border-radius: .5rem; padding: 0 .4rem; font-weight: 700; }
+.seg { display: flex; background: #16301f; border-radius: .8rem; padding: .2rem; border: .15rem solid var(--out); }
+.seg button { padding: .2rem .7rem; border-radius: .6rem; font-size: .95rem; color: var(--muted); }
+.seg button.on { background: #4f9a5e; color: #fff; }
+
+.upg { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .55rem; margin-bottom: .5rem; border-radius: 1rem; background: var(--panel); border: .2rem solid var(--out); box-shadow: 0 .2rem 0 var(--out); text-align: left; transition: transform .06s; }
+.upg:active { transform: translateY(.15rem); box-shadow: 0 .05rem 0 var(--out); }
+.upg-ico { flex: 0 0 3rem; height: 3rem; border-radius: .8rem; background: #16301f; display: grid; place-items: center; }
+.upg-ico svg { width: 2.1rem; height: 2.1rem; }
+.upg-txt { flex: 1; min-width: 0; }
+.upg-name { font-size: 1.1rem; display: flex; gap: .4rem; align-items: baseline; }
+.upg-name span { font-size: .85rem; color: var(--gold); }
+.upg-desc { font-size: .88rem; color: var(--muted); font-weight: 500; line-height: 1.15; }
+.upg-cost { flex: 0 0 6.2rem; height: 2.7rem; border-radius: .8rem; background: var(--green); border: .18rem solid var(--out); box-shadow: inset 0 -.3rem 0 var(--green-d); display: flex; align-items: center; justify-content: center; gap: .25rem; font-size: 1.1rem; text-shadow: var(--ol); padding-bottom: .2rem; }
+.upg-cost svg { width: 1.2rem; height: 1.2rem; }
+.upg.off .upg-cost { background: #5e6e63; box-shadow: inset 0 -.3rem 0 #3f4a43; color: #d0dcd3; }
+.upg.maxed .upg-cost { background: #4f9a5e; box-shadow: inset 0 -.3rem 0 #2f6b3d; }
+.upg.locked { opacity: .6; }
+.upg.locked .upg-ico svg, .upg.locked img { filter: grayscale(1); }
+.upg.locked .upg-cost { background: #5e6e63; box-shadow: inset 0 -.3rem 0 #3f4a43; }
+.upg.locked .upg-cost svg { width: 1.7rem; height: 1.7rem; }
+.upg.bought { animation: bump .18s; }
+/* the BEST tag: the upgrade worth the most wood for its price (Game.bestBuy) - a gold edge and a little label on top */
+.upg { position: relative; }
+.upg.best { border-color: #ffc31a; box-shadow: 0 .2rem 0 var(--out), 0 0 0 .14rem var(--out), 0 0 .9rem rgba(255, 210, 62, .55); }
+.upg.best::after { content: 'BEST'; position: absolute; top: -.62rem; right: 1.6rem; padding: .02rem .45rem .08rem; border-radius: .55rem; background: #ffd23e; color: #14122e;
+  border: .14rem solid var(--out); font-size: .72rem; font-weight: 700; letter-spacing: .04em; line-height: 1.1; pointer-events: none; }
+.upg.best.off::after { background: #e6c66a; }
+@keyframes bump { 50% { transform: scale(1.05); } }
+
+.btn { padding: .5rem 1.4rem .7rem; border-radius: 1rem; font-size: 1.3rem; font-weight: 700; text-shadow: var(--ol); border: .2rem solid var(--out); display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.btn svg { width: 1.5rem; height: 1.5rem; }
+.btn.green { background: var(--green); box-shadow: inset 0 -.35rem 0 var(--green-d), 0 .25rem 0 var(--out); }
+.btn.purple { background: #3fb56a; box-shadow: inset 0 -.35rem 0 #23804a, 0 .25rem 0 var(--out); }
+.btn.gold { background: #ffb52e; box-shadow: inset 0 -.35rem 0 #d17d00, 0 .25rem 0 var(--out); }
+.btn.grey { background: #5e6e63; box-shadow: inset 0 -.35rem 0 #3f4a43, 0 .25rem 0 var(--out); }
+.btn.red { background: #f0413f; box-shadow: inset 0 -.35rem 0 #a81f2a, 0 .25rem 0 var(--out); }
+.btn:active { transform: translateY(.2rem); }
+.btn.off { background: #5e6e63; box-shadow: inset 0 -.35rem 0 #3f4a43, 0 .25rem 0 var(--out); color: #d0dcd3; }
+
+/* tools + index */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; margin-bottom: .9rem; }
+.tcard { position: relative; border-radius: .9rem; background: var(--panel); border: .2rem solid var(--out); padding: .2rem .2rem .35rem; text-align: center; overflow: hidden; box-shadow: inset 0 -.25rem 0 var(--rc, #555); }
+.tcard img { width: 100%; aspect-ratio: 1; display: block; }
+.tcard .tc-name { font-size: .78rem; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+.tcard .tc-sub { font-size: .75rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.tcard .tc-lv { font-size: .78rem; color: var(--gold); text-shadow: var(--ol); position: relative; }
+.tcard .tc-bar { height: .45rem; margin: .15rem .2rem 0; border-radius: .3rem; background: #0f2216; overflow: hidden; }
+.tcard .tc-bar i { display: block; height: 100%; background: var(--gold); }
+.tcard.eq { background: #3a6b48; }
+.tcard.eq::before { content: 'ON RACK'; position: absolute; z-index: 1; top: .3rem; left: -1.7rem; transform: rotate(-38deg); background: var(--green); font-size: .58rem; padding: 0 1.7rem; border: .1rem solid var(--out); }
+.tcard.unknown img { filter: brightness(0); opacity: .3; }
+.tcard.unknown { box-shadow: none; }
+.tcard.unknown .tc-name { color: var(--muted); }
+/* the 1 in a million tool gets a shimmer so it never reads as just another card */
+.tcard.ultra:not(.unknown), .odds-row.ultra:not(.unknown) { background: linear-gradient(135deg, #2f5a3a, #6b9a5e, #2f5a3a); border-color: #fff; }
+.tcard.ultra:not(.unknown) .tc-name, .odds-row.ultra:not(.unknown) .o-name { color: #fff; text-shadow: var(--ol); }
+
+.empty-note { text-align: center; color: var(--muted); padding: 2rem 1rem; font-weight: 500; font-size: 1.05rem; }
+
+.statline { display: flex; justify-content: space-between; padding: .45rem .7rem; border-radius: .7rem; background: var(--panel); margin-bottom: .35rem; font-size: 1rem; }
+.statline span:last-child { color: var(--gold); }
+.statline em { font-style: normal; color: #8dff9a; }
+
+.rb { text-align: center; }
+.rb-ico svg { width: 5rem; height: 5rem; }
+.rb h2 { font-size: 1.7rem; text-shadow: var(--ol); }
+.rb p { color: var(--muted); font-weight: 500; font-size: .98rem; margin: .3rem 0 .8rem; line-height: 1.25; }
+.bar { position: relative; height: 2rem; border-radius: 1rem; background: #0f2216; border: .2rem solid var(--out); overflow: hidden; margin: .8rem 0; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#8dff9a, #3fb52a); }
+.bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1rem; text-shadow: var(--ol); }
+
+/* seeds */
+.gemhead { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 2.2rem; text-shadow: var(--ol); }
+.gemhead svg { width: 2.6rem; height: 2.6rem; }
+.gemhead small { font-size: 1rem; color: var(--muted); align-self: flex-end; margin-bottom: .45rem; }
+.rb p b { color: #ffcf6b; }
+.gup .upg-cost { background: #c98b3a; box-shadow: inset 0 -.3rem 0 #8a5a2f; }
+.gup.off .upg-cost { background: #5e6e63; box-shadow: inset 0 -.3rem 0 #3f4a43; color: #d0dcd3; }
+.gup.maxed .upg-cost { background: #4f9a5e; box-shadow: inset 0 -.3rem 0 #2f6b3d; }
+/* an inline icon in running text is sized to the text - an unsized SVG fills its whole container */
+.toast svg, .explain svg, .statline svg, .q-claim svg, .sheet p svg, .sheet h2 svg { width: 1.1em; height: 1.1em; vertical-align: -.18em; }
+
+/* sap and crafting */
+.statline.shards span:first-child { display: flex; align-items: center; gap: .3rem; }
+.statline.shards small { color: var(--muted); font-size: .8rem; font-weight: 500; }
+.statline.shards span:last-child { color: #ffb52e; }
+.tcard .tc-craft { position: absolute; top: .25rem; right: .25rem; z-index: 1; display: flex; align-items: center; gap: .1rem; font-size: .68rem; padding: 0 .25rem; border-radius: .4rem; background: rgba(15, 34, 22, .9); border: .1rem solid var(--out); color: #b0d0b8; }
+.tcard .tc-craft svg { width: .8rem; height: .8rem; }
+.tcard[data-craft] { cursor: pointer; }
+.tcard.afford { border-color: #ffb52e; box-shadow: 0 0 .5rem #ffb52e66; }
+.tcard.afford .tc-craft { color: #ffb52e; border-color: #ffb52e; }
+
+/* quests */
+.statline.lucky-day span:first-child { display: flex; align-items: center; gap: .3rem; }
+.statline.lucky-day span:last-child { color: #8dff9a; }
+.quest { background: var(--panel); border: .2rem solid var(--out); border-radius: 1rem; padding: .55rem .6rem .6rem; margin-bottom: .5rem; }
+.q-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.q-t { flex: 1; font-size: 1.02rem; line-height: 1.15; }
+.q-claim { flex: 0 0 auto; min-width: 4.6rem; height: 2.2rem; padding: 0 .5rem; border-radius: .7rem; background: #5e6e63; border: .16rem solid var(--out); box-shadow: inset 0 -.25rem 0 #3f4a43; display: inline-flex; align-items: center; justify-content: center; gap: .2rem; font-size: .95rem; text-shadow: var(--ol); color: #e4f2e7; }
+.quest.done .q-claim { background: var(--green); box-shadow: inset 0 -.25rem 0 var(--green-d); color: #fff; animation: pulse .8s infinite; }
+.quest.claimed { opacity: .55; }
+.q-bar { position: relative; height: 1.3rem; border-radius: .7rem; background: #0f2216; border: .15rem solid var(--out); overflow: hidden; }
+.q-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ffe14a, #f0a52a); transition: width .2s; }
+.quest.claimed .q-bar i { background: linear-gradient(#8dff9a, #3fb52a); }
+.q-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .8rem; text-shadow: var(--ol); }
+.statline.q-bonus span:first-child { display: flex; align-items: center; gap: .3rem; }
+
+/* ---------------- overlays ---------------- */
+#toasts { position: absolute; z-index: 20; left: 0; right: 25rem; top: 4.6rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; pointer-events: none; }
+.toast { padding: .35rem 1rem; border-radius: 1rem; background: rgba(20, 18, 46, .88); border: .15rem solid var(--out); font-size: 1.05rem; animation: toast 2.6s both; display: flex; align-items: center; gap: .4rem; }
+.toast img { width: 2rem; height: 2rem; }
+.toast b { color: #ffe14a; }
+.toast > span { min-width: 0; text-align: center; }
+@keyframes toast { 0% { transform: translateY(-1rem); opacity: 0; } 8%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+/* first-run coaching */
+#coach { position: absolute; z-index: 25; pointer-events: none; max-width: 17rem; padding: .55rem .8rem; border-radius: 1rem; background: #fffbe8; color: #2a2412; border: .22rem solid var(--out); box-shadow: 0 .3rem 0 var(--out); font-size: 1.05rem; line-height: 1.2; text-align: center; animation: coachIn .25s, coachBob 1.4s .25s infinite; }
+#coach b { color: #b8560a; }
+#coach:not(.up):not(.down):not(.right):not(.left)::after { display: none; }
+#coach::after { content: ''; position: absolute; width: .9rem; height: .9rem; background: #fffbe8; border: .22rem solid var(--out); border-top: 0; border-left: 0; transform: rotate(45deg); }
+#coach.up::after { top: -.62rem; left: calc(var(--ax, 50%) - .45rem); transform: rotate(-135deg); }
+#coach.down::after { bottom: -.62rem; left: calc(var(--ax, 50%) - .45rem); }
+#coach.right::after { right: -.62rem; top: calc(var(--ay, 50%) - .45rem); transform: rotate(-45deg); }
+#coach.left::after { left: -.62rem; top: calc(var(--ay, 50%) - .45rem); transform: rotate(135deg); }
+@keyframes coachIn { from { transform: scale(.7); opacity: 0; } }
+@keyframes coachBob { 50% { transform: translateY(-.35rem); } }
+
+#modal { position: absolute; inset: 0; z-index: 30; background: rgba(10, 9, 30, .72); display: grid; place-items: center; padding: 1rem; animation: fade .15s; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { width: min(30rem, 100%); max-height: 100%; overflow-y: auto; background: var(--card); border: .25rem solid var(--out); border-radius: 1.4rem; padding: 1.1rem; text-align: center; box-shadow: 0 .5rem 0 var(--out); animation: sheet .2s; position: relative; }
+@keyframes sheet { from { transform: scale(.85); } }
+.sheet h2 { font-size: 1.8rem; text-shadow: var(--ol); margin-bottom: .5rem; }
+.sheet p { color: var(--muted); font-weight: 500; margin-bottom: .7rem; line-height: 1.25; }
+.sheet .big-num { font-size: 2.2rem; color: var(--gold); text-shadow: var(--ol); display: flex; align-items: center; justify-content: center; gap: .4rem; margin: .4rem 0; }
+.sheet .big-num svg { width: 2.2rem; height: 2.2rem; }
+.sheet .row { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: .9rem; }
+.sheet .close { position: absolute; right: .7rem; top: .6rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #f0413f; border: .2rem solid var(--out); font-size: 1.3rem; line-height: 1; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; margin: .8rem 0; }
+.day { border-radius: .6rem; background: var(--panel); border: .15rem solid var(--out); padding: .3rem .1rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.day svg { width: 1.5rem; height: 1.5rem; }
+.day .d-n { font-size: .72rem; color: var(--muted); }
+.day .d-r { font-size: .68rem; color: var(--muted); line-height: 1.05; }
+.day.done { opacity: .45; }
+.day.now { background: var(--green); border-color: var(--out); animation: pulse 1s infinite; }
+.day.now .d-n, .day.now .d-r { color: #0d3a05; font-weight: 700; }
+
+.finds { display: flex; justify-content: center; gap: .5rem; margin: .6rem 0; }
+.finds .tcard { width: 6.5rem; }
+.odds-row { display: flex; align-items: center; gap: .6rem; padding: .25rem .6rem; border-radius: .8rem; background: var(--panel); margin-bottom: .3rem; text-align: left; }
+.odds-row img { width: 2.8rem; height: 2.8rem; }
+.odds-row.unknown img { filter: brightness(0); opacity: .3; }
+.odds-row .o-name { flex: 1; font-size: 1.05rem; line-height: 1.1; }
+.odds-row .o-name small { display: block; font-size: .8rem; }
+.odds-row .o-pct { font-size: 1.05rem; color: var(--gold); text-align: right; }
+.odds-row .o-pct small { display: block; font-size: .78rem; color: var(--muted); font-weight: 500; }
+
+#loader { position: absolute; inset: 0; z-index: 50; background: radial-gradient(circle, #3f7a4c, #0f2216); display: grid; place-content: center; justify-items: center; gap: 1rem; transition: opacity .35s; }
+#app:not(.loading) #loader { opacity: 0; pointer-events: none; }
+.loader-pick { width: 7rem; height: 7rem; background: #fff6dc; animation: wob .7s infinite; transform-origin: 50% 90%;
+  -webkit-mask: var(--pick) center/contain no-repeat; mask: var(--pick) center/contain no-repeat;
+  --pick: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M44 12C62 11 76 7 88 0C101 15 101 43 88 58C76 51 62 47 44 46Z"/><path d="M48 10L32 13C27 15 27 39 32 41L48 44Z"/><rect x="43" y="14" width="14" height="82" rx="7"/></svg>'); }
+.loader-text { font-size: 2.4rem; text-shadow: var(--ol); }
+@keyframes wob { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+
+/* ---------------- portrait / narrow ---------------- */
+@media (orientation: portrait) {
+  html { font-size: clamp(9px, min(3.3vw, 1.72vh), 22px); }
+  #app { flex-direction: column; }
+  #stage { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  #panel { padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  /* the forest gets most of a phone */
+  #stage { flex: 1 1 64%; }
+  #panel { flex: 0 0 36%; border-left: 0; border-top: .25rem solid var(--out); }
+  /* the layer arrows keep their full size and spacing: smaller and closer, Chrome's touch adjustment snapped
+     taps just under the belt onto the arrow and sent the player to a locked layer mid-tapping */
+  #toasts { right: 0; }
+  #feed { display: none; }
+  .grid { grid-template-columns: repeat(5, 1fr); }
+  .goal { flex-basis: 15rem; }
+  .tb-right { min-width: 7rem; }
+  /* stack "per chop" over "idle" so the goal chip gets the width */
+  #income { font-size: 1rem; line-height: 1.1; }
+  #income span { display: block; }
+  #income .idle::before { content: none; }
+  .goal .g-title { font-size: .95rem; }
+  #coins { font-size: 1.9rem; }
+  .boost { width: 4.6rem; }
+  #belt { height: 4.6rem; gap: .25rem; }
+  .bslot { flex-basis: 3.6rem; }
+  .bslot .b-lv { font-size: .7rem; padding: 0 .2rem; }
+  #beltLabel { font-size: .92rem; margin-top: .35rem; }
+  #beltLabel svg:not(:first-child) { margin-left: .35rem; }
+}
+
+/* ---------------- return-visit hooks ---------------- */
+/* the pill in the forest when the Elder Tree can be called or the nest is full (a button, so it never chops) */
+/* right-middle of the mine, mirroring the boost card on the left: clear of the toasts, the layer name and the
+   centred banners that the top corner collided with on a phone */
+#readyPill { position: absolute; z-index: 5; right: .6rem; top: 42%; transform: translateY(-50%); width: 5.4rem; display: flex; flex-direction: column;
+  align-items: center; gap: .1rem; padding: .35rem .2rem .45rem; border-radius: 1rem; font-size: .82rem; line-height: 1.05; text-align: center;
+  text-shadow: var(--ol); background: #3fb56a; border: .2rem solid var(--out); box-shadow: inset 0 -.3rem 0 #23804a, 0 .25rem 0 var(--out); animation: pillPulse .9s infinite; }
+#readyPill svg { width: 2rem; height: 2rem; }
+#readyPill.chest { background: #ffb52e; box-shadow: inset 0 -.3rem 0 #d17d00, 0 .25rem 0 var(--out); }
+@keyframes pillPulse { 50% { transform: translateY(-50%) scale(1.06); } }
+#luckyBar.geo { background: linear-gradient(#5ad67a, #23804a); color: #fff; text-shadow: var(--ol); }
+
+.streak { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: 1rem; background: linear-gradient(90deg, #5a2a10, #1d3a28); border: .2rem solid var(--out); margin-bottom: .55rem; }
+.streak svg { width: 2.4rem; height: 2.4rem; flex: 0 0 auto; }
+.streak b { display: block; font-size: 1.1rem; color: #ffcf6b; }
+.streak small { display: block; font-size: .82rem; color: #e6d9ff; font-weight: 500; line-height: 1.2; }
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .55rem; }
+.dcard { display: flex; flex-direction: column; gap: .3rem; padding: .5rem; border-radius: 1rem; background: var(--panel); border: .2rem solid var(--out); min-width: 0; }
+.dc-top { display: flex; align-items: center; gap: .35rem; font-size: 1rem; }
+.dc-top svg { width: 1.7rem; height: 1.7rem; flex: 0 0 auto; }
+.dcard small { font-size: .76rem; color: var(--muted); font-weight: 500; line-height: 1.2; flex: 1; }
+.btn.small { font-size: 1rem; padding: .3rem .6rem .45rem; border-radius: .8rem; }
+.sheet .waiting { color: #ffcf6b; font-weight: 600; margin: .35rem 0 0; }
+/* ---------------- Domino, special trees, achievements ---------------- */
+/* Domino: the whole forest burns at the edges while it runs */
+/* the glow is drawn once and only its opacity animates - animating a full-screen box-shadow repaints every
+   frame for 20 seconds, which a cheap phone feels */
+#stage.frenzy::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: opacity;
+  box-shadow: inset 0 0 4rem 1.4rem #ff9a2ecc, inset 0 0 9rem 3rem #ff3d2e77; animation: frenzyEdge .5s infinite alternate; }
+@keyframes frenzyEdge { from { opacity: .6; } to { opacity: 1; } }
+
+/* players whose device asks for less motion: no endless pulsing, no burning edges flickering */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+  #stage.frenzy::after { animation: none; opacity: .8; }
+}
+#combo.charge b { color: #ffb52e; }
+#combo.charge .c-fill { background: linear-gradient(90deg, #ff9f1c, #ff3d2e); }
+#combo.fz { color: #fff3b0; }
+#combo.fz b { color: #ff7a1a; }
+#combo.fz .c-fill { background: linear-gradient(90deg, #ff3d2e, #ffe14a); transition: none; }
+
+#luckyBar.sp { background: var(--spc); color: #1d1a38; }
+
+/* achievements */
+.seg.wide { margin-bottom: .6rem; }
+.seg.wide button { flex: 1; }
+.badges { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.badge { display: flex; align-items: center; gap: .45rem; padding: .4rem .45rem; border-radius: .8rem; background: #16301f; border: .15rem solid var(--out); opacity: .6; min-width: 0; }
+.badge svg { flex: 0 0 1.8rem; width: 1.8rem; height: 1.8rem; filter: grayscale(1); }
+.badge div { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; flex: 1; }
+.badge b { font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge small { font-size: .7rem; color: var(--muted); font-weight: 500; }
+.badge .bb { display: block; height: .3rem; margin-top: .2rem; border-radius: .2rem; background: #0f2216; overflow: hidden; }
+.badge .bb i { display: block; height: 100%; background: var(--gold); }
+.badge.got { opacity: 1; background: var(--panel); border-color: var(--gold); }
+.badge.got svg { filter: none; }
+.badge.got b { color: #ffe14a; }
+
+/* ---------------- first-visit "come back tomorrow" card ---------------- */
+/* it never takes a tap from the mine: only its close button is clickable */
+#hook { position: absolute; z-index: 9; left: 0; right: 0; bottom: 5.2rem; margin: 0 auto; width: max-content; max-width: calc(100% - 1.2rem);
+  pointer-events: none; display: grid; gap: .45rem; padding: .7rem .9rem .8rem; border-radius: 1.1rem; background: rgba(20, 18, 46, .92);
+  border: .2rem solid #ff7a1a; box-shadow: 0 .3rem 0 var(--out), 0 0 1.6rem rgba(255, 122, 26, .35); text-shadow: var(--ol); animation: hookIn .35s ease-out; }
+#hook.out { opacity: 0; transform: translateY(.6rem); transition: opacity .35s, transform .35s; }
+#hook .hk-x { pointer-events: auto; position: absolute; top: -.7rem; right: -.6rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--panel); border: .16rem solid var(--out); font-size: 1.2rem; line-height: 1; }
+#hook .hk-top { display: flex; align-items: center; gap: .45rem; font-size: 1.15rem; }
+#hook .hk-top svg { width: 1.5rem; height: 1.5rem; }
+#hook .hk-top span { margin-left: auto; color: #ffe14a; display: inline-flex; align-items: center; gap: .25rem; padding-left: .8rem; }
+#hook .hk-top span svg { width: 1.1rem; height: 1.1rem; }
+#hook .hk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+#hook .hk-day { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .25rem .1rem; border-radius: .55rem; background: var(--panel); border: .13rem solid var(--out); min-width: 2.6rem; font-size: .9rem; }
+#hook .hk-day svg { width: 1.2rem; height: 1.2rem; }
+#hook .hk-day i { font-style: normal; font-size: .62rem; color: var(--muted); white-space: nowrap; }
+#hook .hk-day.done { color: #62e36d; opacity: .75; }
+#hook .hk-day.next { background: var(--green); }
+#hook .hk-day.next i { color: #0d3a05; font-weight: 700; text-shadow: none; }
+#hook p { margin: 0; font-size: .95rem; line-height: 1.25; max-width: 24rem; }
+#hook p b { color: #ffe14a; }
+@keyframes hookIn { from { opacity: 0; transform: translateY(1rem) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { #hook { animation: none; } }
+
+
+/* ---------------- the Big Nest: the Golden Egg cracks open ---------------- */
+.eggshow { width: 12rem; height: 14rem; margin: -.3rem auto 0; }
+.eggshow svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.egg-whole { transform-box: view-box; transform-origin: 60px 130px; animation: eggWob .9s ease-in-out both; }
+.egg-top { transform-box: view-box; transform-origin: 60px 76px; animation: eggTop .55s .9s cubic-bezier(.2, .7, .4, 1) both; }
+.egg-bot { transform-box: view-box; transform-origin: 60px 130px; animation: eggBot .3s .9s ease-out both; }
+.egg-rays { transform-box: view-box; transform-origin: 60px 80px; opacity: 0; animation: eggRays 1.4s .9s ease-out both; }
+.egg-reward { animation: rewardIn .35s 1.15s both; }
+@keyframes eggWob { 0%, 100% { transform: none; } 15% { transform: rotate(-9deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } 75% { transform: scale(1.08, .94); } 90% { transform: scale(.96, 1.06); } }
+@keyframes eggTop { to { transform: translate(-28px, -62px) rotate(-38deg); opacity: 0; } }
+@keyframes eggBot { 50% { transform: scale(1.06, .9); } to { transform: none; } }
+@keyframes eggRays { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: .9; } 100% { opacity: .35; transform: scale(1.1) rotate(40deg); } }
+@keyframes rewardIn { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .egg-whole, .egg-top, .egg-bot, .egg-rays, .egg-reward { animation-duration: .01s; animation-delay: 0s; } }
+
+/* Settings: the stats in two columns */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .4rem; text-align: left; }
+.stats .statline { font-size: .9rem; padding: .35rem .55rem; margin-bottom: .3rem; }
+
+/* ---------------- landscape: give the tree the height ----------------
+   In the CrazyGames player (about 1257x600) the rows under the tree left it 41% of the height. On a landscape screen
+   the forest arrows move to the stage's bottom corners (well clear of the rack, so a fast thumb never lands on them)
+   with the dots between them, and the odds chip sits beside the HP bar instead of under it. */
+@media (orientation: landscape) {
+  #layerNav { position: absolute; left: calc(.8rem + env(safe-area-inset-left, 0px)); right: .8rem; bottom: calc(.45rem + env(safe-area-inset-bottom, 0px)); padding: 0; justify-content: space-between; pointer-events: none; }
+  #layerNav > * { pointer-events: auto; }
+  #layerDots { position: absolute; left: 0; right: 0; bottom: .2rem; justify-content: center; pointer-events: none; }
+  #beltWrap { padding-bottom: 1.9rem; }
+  #underRock { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: .6rem; row-gap: .3rem; min-height: 0; }
+  #underRock #combo { grid-column: 1 / -1; justify-self: center; }
+  #underRock #unlockBtn { grid-column: 1 / -1; justify-self: center; }
+}
+#luckyBar small { font-size: .78em; padding: .05rem .4rem; border-radius: .5rem; background: rgba(20, 18, 46, .2); }
+
+/* ---------------- the update: the lumber yard, the Tree Index, events ---------------- */
+/* the lumber yard, just right of the tree, in tree units like the props (520 x 200, ground at 180) */
+#yard { width: calc(var(--th, 20rem) * 1.625); height: calc(var(--th, 20rem) * .625); left: calc(var(--tx, 50%) + var(--th, 20rem) * .42);
+  top: calc(var(--gy, 70%) - var(--th, 20rem) * .5625); pointer-events: none; transform-origin: 30% 90%; }
+#yard svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tcard.tree img { aspect-ratio: 3 / 4; width: 80%; margin: 0 auto; }
+/* a storm darkens the forest, a golden hour warms it (one static filter on the backdrop, never animated) */
+#stage.storm #bg { filter: brightness(.6) saturate(.7) hue-rotate(-10deg); }
+#stage.goldhour #bg { filter: sepia(.35) saturate(1.35) brightness(1.06); }
+#bolt { position: absolute; z-index: 3; left: 38%; top: -18%; width: 24%; height: 60%; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 1rem #e6ecff); }
+#bolt svg { width: 100%; height: 100%; display: block; }
+/* the Giant Oak: the old Elder look, bigger, glowing red, on a timer */
+#rock.boss #treeArt { scale: 1.15; filter: drop-shadow(0 0 1.3rem #ff4d6d); }
+#rock.boss #chopper { left: -27%; }
+#luckyBar.boss { background: linear-gradient(#ff6b7d, #c0303f); color: #fff; text-shadow: var(--ol); }
+.boost.ev { background: var(--ec); }
+.boost.ev .b-sub { color: #14122e; }
+
+/* ===== the Lucky Wheel (from Mine) ===== */
+#readyPill.wheel { background: #ff8a1c; box-shadow: inset 0 -.3rem 0 #c45a00, 0 .25rem 0 var(--out); }
+.wheelcard { margin-bottom: .55rem; }
+.wheelbtn { background: #ff8a1c; box-shadow: inset 0 -.35rem 0 #c45a00, 0 .25rem 0 var(--out); }
+.wheelbtn.off { background: #4f6b58; box-shadow: inset 0 -.35rem 0 #33473a, 0 .25rem 0 var(--out); color: #c9dccf; }
+.wheelbtn svg { width: 1.3rem; height: 1.3rem; vertical-align: -.25rem; }
+/* what tomorrow brings, on the Daily tab */
+.tomorrow { margin-bottom: .55rem; padding: .5rem .7rem; border-radius: 1rem; background: rgba(255, 210, 62, .12); border: .2rem dashed #ffd23e; }
+.tomorrow > b { display: flex; align-items: center; gap: .35rem; color: #ffe14a; text-shadow: var(--ol); }
+.tomorrow ul { margin: .3rem 0 0; padding: 0; list-style: none; display: grid; gap: .15rem; font-size: .92rem; }
+.tomorrow li { display: flex; align-items: center; gap: .4rem; }
+.tomorrow svg { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; }
+#modal.full { padding: 0; background: rgba(10, 18, 12, .93); }
+.ostage { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+.obg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--rc) 45%, transparent), transparent 60%); opacity: .5; transition: opacity .4s; }
+.burst .obg { opacity: 1; }
+.orays { position: absolute; left: 50%; top: 42%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; background: repeating-conic-gradient(var(--rc) 0 7deg, transparent 7deg 18deg); opacity: 0; border-radius: 50%;
+  animation: orays 14s linear infinite; transition: opacity .4s; -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); }
+.burst .orays { opacity: .28; }
+@keyframes orays { to { transform: rotate(1turn); } }
+.wrays { opacity: .22; }
+.wx { position: absolute; z-index: 3; top: 1rem; right: 1rem; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: #ff4d6d; border: .2rem solid var(--out); font-size: 1.8rem; line-height: 1; color: #fff; text-shadow: var(--ol); box-shadow: 0 .2rem 0 var(--out); }
+.wtitle { position: relative; z-index: 2; text-align: center; font-size: clamp(2rem, 6vmin, 3.4rem); font-weight: 700; color: #ffd23e; text-shadow: var(--ol); letter-spacing: .04em; line-height: 1; }
+.wtitle small { display: block; font-size: .38em; color: #fff; letter-spacing: .02em; margin-top: .3rem; }
+.wheel { position: relative; width: min(19rem, 78vw); margin: .2rem auto; }
+.wheel.big { position: relative; z-index: 2; width: min(28rem, 66vmin, 88vw); margin: 0 auto; }
+.wheelsvg { width: 100%; height: auto; display: block; overflow: visible; }
+.wlab { font: 700 13px Fredoka, sans-serif; fill: #fff; stroke: #14122e; stroke-width: 4.5px; paint-order: stroke fill; text-anchor: middle; dominant-baseline: middle; letter-spacing: .5px; }
+.wheel .bulb { fill: #fff6a8; stroke: #14122e; stroke-width: 2; animation: chase 1.2s steps(1) infinite; }
+.spinning .wheel .bulb { animation-duration: .35s; }
+@keyframes chase { 0%, 18% { fill: #fff; filter: drop-shadow(0 0 4px #fff6a8); } 19%, 100% { fill: #ff9f1c; } }
+.wseg { transition: opacity .3s, filter .3s; }
+.wseg.dim { opacity: .45; }
+.wseg.win { animation: wwin .5s ease-in-out infinite alternate; }
+.wseg.win path { stroke: #fff; stroke-width: 6; }
+@keyframes wwin { to { filter: brightness(1.35) drop-shadow(0 0 8px #fff); } }
+.wfoot { position: relative; z-index: 2; transition: opacity .25s, transform .25s; }
+.wfoot.gone { opacity: 0; transform: scale(.7); pointer-events: none; }
+.wspin { font-size: 1.7rem; padding: .55rem 2.6rem .75rem; animation: pulse 1s ease-in-out infinite; }
+.wspin svg { width: 1.6rem; height: 1.6rem; vertical-align: -.3rem; }
+.wconf { position: absolute; left: 50%; top: 45%; width: 0; height: 0; z-index: 4; pointer-events: none; }
+.wconf i { position: absolute; width: .7rem; height: .45rem; margin: -.2rem 0 0 -.35rem; border-radius: .1rem; }
+.wprize { position: absolute; z-index: 5; left: 50%; bottom: 6%; transform: translate(-50%, 0); display: flex; align-items: center; gap: .9rem; padding: .7rem 1rem .7rem .8rem;
+  border-radius: 1.3rem; background: var(--card); border: .25rem solid var(--out); box-shadow: 0 .4rem 0 var(--out), 0 0 2rem color-mix(in srgb, var(--pc) 70%, transparent); max-width: 94vw; }
+.wp-ico { width: 4rem; height: 4rem; flex: 0 0 4rem; display: grid; place-items: center; border-radius: 1rem; background: color-mix(in srgb, var(--pc) 35%, #1d3a28); border: .18rem solid var(--out); }
+.wp-ico svg, .wp-ico img { width: 80%; height: 80%; }
+.wp-txt { display: flex; flex-direction: column; min-width: 0; }
+.wp-txt small { font-size: .8rem; color: var(--muted); letter-spacing: .08em; }
+.wp-txt b { font-size: 1.35rem; text-shadow: var(--ol); line-height: 1.1; }
+@media (orientation: portrait) { .wprize { flex-wrap: wrap; justify-content: center; text-align: center; } .wp-txt { align-items: center; } }
+
+/* Readable on a short screen (CrazyGames' review: a 764x385 Chromebook): the small labels never go under 9.5px.
+   max() keeps their usual size everywhere else. */
+.goal .g-sub { font-size: max(9.5px, .85rem); }
+#chestAd { font-size: max(9.5px, .82rem); }
+#chestAd small { font-size: max(9.5px, .72rem); }
+#layerName .rlv { font-size: max(9.5px, .85rem); }
+#layerName .ll { font-size: max(9.5px, .8rem); }
+.upg-name span { font-size: max(9.5px, .85rem); }
+.vcard small, .statline.shards small, .odds-row .o-name small, .odds-row .o-pct small, .streak small, .dcard small, .wp-txt small { font-size: max(9.5px, .8rem); }
+.badge small { font-size: max(9.5px, .7rem); }
+.upg-desc { font-size: max(9.5px, .88rem); }
+
+/* 2: every scrollbar matches the side panel's (CrazyGames' second review: the dialogs showed the browser's grey one) */
+* { scrollbar-width: thin; scrollbar-color: #4f9a5e transparent; }
+::-webkit-scrollbar { width: .5rem; height: .5rem; }
+::-webkit-scrollbar-thumb { background: #4f9a5e; border-radius: .3rem; }
+::-webkit-scrollbar-track { background: transparent; }
+/* 3: a phone in landscape (short and wide, e.g. an iPhone 14): the boost buttons sit beside the tree, above the HP bar
+   instead of on it, and the rack's caption row gives its height to the tree */
+@media (orientation: landscape) and (max-height: 460px) {
+  #leftCol { top: 40%; gap: .35rem; }
+  #beltLabel { display: none; }
+}
+/* The Lucky Wheel fits the height it really has: the screen minus its title, the SPIN button and the room kept for the
+   banner (it overflowed with the banner on, cutting the title and the button off) */
+.wheel.big { width: min(28rem, 88vw, calc(100vh - 14rem)); }
+#app.hasbanner .wheel.big { width: min(28rem, 88vw, calc(100vh - 14rem - 50px - 1.4rem)); }
+/* The Big Nest pop-up fits a short screen with its button in view: the egg scene shrinks with the height
+   (it had a fixed 14rem and pushed "Nice!" off the bottom at 1257x600 and below) */
+.eggshow { width: min(12rem, 24vh); height: min(14rem, 28vh); }
+/* the wheel's "YOU WON" card sits above the banner, which stays visible in front of pop-ups (CrazyGames' review) */
+#app.hasbanner .wprize { bottom: calc(6% + 50px + 1.4rem); }
+
+/* ---------------- CrazyGames' third review (23 Nov 2026): iPhone landscape ---------------- */
+/* The rack has its full size from the first second: an empty slot took no width (only an axe image gave a slot its
+   width), so the plank was a stub until the first axe landed and then jumped wider. */
+.bslot { width: 4.4rem; }
+@media (orientation: portrait) { .bslot { width: 3.6rem; } }
+/* The forest's name and its chips are drawn in front of the tree: an old tree (up to +12% at 100 rings, grown from
+   the roots) reached over the "76 rings" chip. */
+#layerName { position: relative; z-index: 2; }
+/* A dialog never scrolls: in landscape the banner is at the foot of the side panel, so a dialog is centred over the
+   forest beside the panel (full height) instead of being squeezed above the banner's row (Daily reward's Claim
+   button was cut off on an iPhone 14 in landscape). Portrait keeps the room under the dialog (the banner is under it). */
+@media (orientation: landscape) {
+  #app.hasbanner #modal:not(.full) { padding-right: calc(var(--panelW, 0px) + 1rem); }
+  #app.hasbanner #modal:not(.full) > .sheet { margin-bottom: 0; max-height: 100%; }
+}
+/* A short landscape screen (a phone on its side, about 280-460px tall). Everything around the tree keeps ONE size
+   whatever happens (the goal's text wrapping, a combo starting, the first axe landing) so the tree never jumps, and the
+   rows are tighter so the tree has the height. The tiles beside the tree (boosts, the nest video, the ready pill, the
+   feed) are compact and stay in the band between the top rows and the HP bar, and beside the tree, never over it:
+   ui.js fitBands() sets --lcTop/--lcH (the band), --sideL/--sideR (the room beside the tree) and --rpB. */
+@media (orientation: landscape) and (max-height: 460px) {
+  #topbar { padding-top: .45rem; }
+  .icon-btn { width: 2.7rem; height: 2.7rem; }
+  .icon-btn svg { width: 1.6rem; height: 1.6rem; }
+  #coins { font-size: 1.95rem; }
+  #coins .ico svg { width: 1.8rem; height: 1.8rem; }
+  #income { font-size: 1rem; margin-top: .1rem; }
+  /* the combo meter floats just above the HP bar instead of keeping a row of its own */
+  #underRock { min-height: 0; position: relative; }
+  #underRock #combo { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: .15rem; white-space: nowrap; }
+  #belt { height: 4.4rem; }
+  .bslot { width: 3.7rem; flex-basis: 3.7rem; }
+  .bslot.empty { height: 3rem; }
+  #beltWrap { padding-bottom: 1.55rem; }
+  #leftCol { top: var(--lcTop, 4rem); max-height: var(--lcH, 60%); max-width: var(--sideL, 8rem); transform: none; flex-wrap: wrap; align-content: flex-start; gap: .3rem; }
+  #boosts { display: contents; }
+  #leftCol .boost, #chestAd { width: auto; max-width: 100%; display: grid; grid-template-columns: auto auto; column-gap: .3rem; align-items: center; justify-items: start;
+    text-align: left; padding: .2rem .45rem .25rem .3rem; }
+  #leftCol .boost > :first-child, #chestAd > :first-child { grid-row: span 2; width: 1.5rem; height: 1.5rem; }
+  #stage.tightL #leftCol .boost .b-name, #stage.tightL #chestAd > span { display: none; }
+  #stage.tightL #leftCol .boost > :first-child, #stage.tightL #chestAd > :first-child { grid-row: auto; width: 1.3rem; height: 1.3rem; }
+  #readyPill { width: auto; max-width: var(--sideR, 8rem); flex-direction: row; gap: .3rem; text-align: left; padding: .25rem .45rem .3rem .3rem;
+    top: auto; bottom: var(--rpB, 40%); transform: none; animation-name: pillPulseS; }
+  #readyPill svg { width: 1.5rem; height: 1.5rem; flex: 0 0 auto; }
+  /* the tutorial's bubble sits beside the tree or the rack here (ui.js showCoach) */
+  #coach { font-size: 1rem; }
+  #stage.tutEarly #oddsBtn { visibility: hidden; }
+}
+/* A pop-up with a long list (Settings' stats, the drop odds) never scrolls as a whole: its title, buttons and notes stay
+   in view and only the list scrolls inside it (on a short screen the Settings buttons were below the fold). */
+.sheet.listsheet { display: flex; flex-direction: column; }
+.sheet.listsheet > * { flex: 0 0 auto; }
+.sheet.listsheet > .slist { flex: 0 1 auto; min-height: 3.5rem; overflow-y: auto; }
+/* every dialog fits a phone on its side without scrolling: tighter spacing, smaller cards and egg */
+@media (orientation: landscape) and (max-height: 460px) {
+  .sheet { padding: .75rem .9rem; }
+  .sheet h2 { font-size: 1.55rem; margin-bottom: .3rem; }
+  .sheet p { margin-bottom: .45rem; }
+  .sheet .row { margin-top: .55rem; }
+  .finds { margin: .4rem 0; }
+  .finds .tcard { width: 5.2rem; }
+  .eggshow { width: min(12rem, 20vh); height: min(14rem, 23vh); }
+  .legal { margin-top: .5rem; }
+}
+/* The Lucky Wheel in landscape: the banner is at the foot of the side panel, so the wheel's content sits over the
+   forest beside the panel at full height (it was shrunk to leave a row free under it, tiny on a phone on its side).
+   The rays still cover the whole screen. */
+@media (orientation: landscape) {
+  #app.hasbanner #modal.full > .ostage { padding-bottom: 0; padding-right: var(--panelW, 0px); }
+  #app.hasbanner .wheel.big { width: min(28rem, calc(100vw - var(--panelW, 0px) - 2rem), calc(100vh - 14rem)); }
+  #app.hasbanner .wprize { bottom: 6%; left: calc(50% - var(--panelW, 0px) / 2); }
+}
+/* Nothing around the tree changes height as the game goes on, so the tree never changes size (the first goal wraps
+   onto two lines and later ones don't; the rack's label changes text after the first axe): the goal is always as tall
+   as two lines and its sub-line, and the rack's label is one line. */
+.goal { min-height: 4.5rem; }
+#beltLabel { flex-wrap: nowrap; height: 1.5rem; overflow: hidden; }
+/* The find feed (landscape; portrait has none) stays in the room beside the tree, under the name row and any event
+   bar, and shows only the lines that fit above the HP bar and the ready pill (ui.js fitBands / fitFeed). On an iPad in
+   landscape its lines ran over the tree's crown. */
+@media (orientation: landscape) {
+  #feed { top: var(--frTop, 6.2rem); width: var(--sideR, 15rem); }
+  .feed-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #stage.narrowSide #feed { display: none; }
+}
+@keyframes pillPulseS { 50% { transform: scale(1.06); } }

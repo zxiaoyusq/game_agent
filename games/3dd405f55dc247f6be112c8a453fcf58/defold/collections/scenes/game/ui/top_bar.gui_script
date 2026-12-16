@@ -1,0 +1,220 @@
+local game_transitions = require "modules.game_transitions"
+local cfg = require "modules.onet.config"
+local msgs = require "modules.msgs"
+local user_data = require "modules.save_data.user_data"
+local modes = require "modules.onet.modes"
+local view = require "modules.onet.view.view"
+local monarch = require "monarch.monarch"
+local data = require "modules.data"
+local ui_factory = require "modules.ui.ui_factory"
+local ui_animate = require "modules.ui.ui_animate"
+local snd = require "modules.sounds.snd"
+local tip = require("collections.scenes.game.ui.tip")
+
+local curr_mode_module
+
+local function hide_active_elements(self)
+  ui_animate.fly_by_y(self, self.btn_settings.node, self.btn_settings.hide_pos_y, cfg.TOP_MENU_LABEL_SHOW_TIME)
+end
+
+local function show_active_elements(self)
+  ui_animate.fly_by_y(self, self.btn_settings.node, self.btn_settings.show_pos_y, cfg.TOP_MENU_LABEL_SHOW_TIME)
+end
+
+local function on_level_restart(self)
+  self.ui_pie_multiplier_bar:set_to(1)
+  self.ui_progress_bar:set_to(0)
+  self.ui_progress_bar:set_to(0)
+  self.ui_txt_counter:set_to(0)
+  self.ui_img_mult_num:set_to(1)
+  show_active_elements(self)
+end
+
+local function on_btn_settings(self)
+  monarch.show(msgs.POPUP_PAUSE)
+end
+
+local function on_level_end(self)
+  hide_active_elements(self)
+  game_transitions.game_top_menu_revert_fast_do_not_hide(self)
+end
+
+local function init_ui_elements(self)
+  self.n_bar_fill = gui.get_node("bar_fill")
+  self.n_ui = gui.get_node("ui")
+  self.n_prog_bar = gui.get_node("progress_bar")
+
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_pie_multiplier_bar = self.ui_factory:new_pie_progress("multiplier_bar", 1)
+  self.ui_factory:new_image("multiplier_bar", cfg.MULT_IMAGE_DEPEND_OF_MODE, self.lvl_mode)
+  self.ui_progress_bar = self.ui_factory:new_progress_bar("bar_fill", "x", 0)
+  self.flying_particle = self.ui_factory:new_flying_particles("fly_particle", 3,
+    function()
+      local to_pos = gui.get_position(self.n_bar_fill) + gui.get_position(self.n_ui) + gui.get_position(self.n_prog_bar)
+      to_pos.x = to_pos.x + (gui.get_size(self.n_bar_fill).x * gui.get_scale(self.n_bar_fill).x)
+      return to_pos
+    end
+  )
+
+  self.plus_gems = gui.get_node("plus_gems")
+  gui.set_enabled(self.plus_gems, false)
+  self.fly_to_pos = gui.get_position(self.plus_gems)
+
+  self.tips = {}
+  self.tips.mult = tip.init(self, "score_tips", "txt_mult_tips")
+  self.btn_multiplier_bar = self.ui_factory:new_button("multiplier_bar", tip.on_btn_tip, self.tips.mult)
+  
+  self.txt_added_gems = self.ui_factory:new_text_field("txt_added_gems")
+
+  self.ui_txt_counter = self.ui_factory:new_counter("txt_counter", 0, cfg.SCORE_BOUNNCE_CHANGE_IN)
+  self.ui_img_mult_num = self.ui_factory:new_image("bar_mult_num", cfg.BAR_MULT_NAMES, 1, cfg.MULT_BOUNNCE_CHANGE_IN)
+  self.ui_img_mult_num:set_color(cfg.BAR_MULT_COLORS[1])
+  self.ui_factory:new_image("bar_fill", cfg.BAR_IMAGE_DEPEND_OF_MODE, self.lvl_mode)
+  self.btn_settings = self.ui_factory:new_button("btn_settings", on_btn_settings)
+  self.btn_settings.hide_pos_y = gui.get_position(self.btn_settings.node).y + 100
+  self.btn_settings.show_pos_y = gui.get_position(self.btn_settings.node).y
+
+  self.fx_star_show = gui.get_node("fx_star_show")
+
+  self.fx_coins_boom = gui.get_node("coins_boom")
+  self.ui_factory:translate()
+end
+
+local function check_multiplier(self, mult)
+  if mult > 1 then
+    self.mult_num = mult
+    local start_bar = function()
+      self.ui_pie_multiplier_bar:start_progress_to(0, data.BALANCE.CONST.time_mult,
+        function()
+          self.ui_pie_multiplier_bar:fill_bar()
+          self.mult_num = self.mult_num - 1
+          if self.mult_num > 1 then
+            check_multiplier(self, self.mult_num)
+          else
+            self.ui_img_mult_num:bounce()
+            self.ui_img_mult_num:set_to(self.mult_num)
+            self.ui_img_mult_num:set_color(cfg.BAR_MULT_COLORS[self.mult_num])
+          end
+        end
+      )
+    end
+    self.ui_pie_multiplier_bar:fill_bar()
+    start_bar()
+    self.ui_img_mult_num:bounce()
+    self.ui_img_mult_num:set_to(self.mult_num)
+    self.ui_img_mult_num:set_color(cfg.BAR_MULT_COLORS[self.mult_num])
+  end
+end
+
+function init(self)
+  gui.set_render_order(cfg.GUI_ORDER_TOP_BAR_BEFORE_START_GAME)
+  game_transitions.create_transaction(self, "ui")
+  game_transitions.game_top_menu_revert(self)
+  self.mult_num = 1
+  self.lvl_mode = user_data.level.info.lvl_mode
+  init_ui_elements(self)
+  on_level_restart(self)
+  curr_mode_module = modes.get_current_view(self.lvl_mode)
+  if curr_mode_module.init then
+    curr_mode_module.init(self)
+  end
+end
+
+function on_input(self, action_id, action)
+  if view.is_can_click then
+    return self.ui_factory:on_input(action_id, action)
+  end
+end
+
+function update(self, dt)
+  if curr_mode_module.update then
+    curr_mode_module.update(self, dt)
+  end
+  self.ui_factory:on_update(dt)
+end
+
+local function show_coins_star(self, cb, count)
+  gui.set_position(self.fx_coins_boom, self.fly_to_pos)
+  self.txt_added_gems:set_to("+"..(count or data.BALANCE.CONST.gems_per_round))
+  gui.set_scale(self.plus_gems, vmath.vector3(0.2, 0.2, 1))
+  ui_animate.bounce(self, self.plus_gems, vmath.vector3(1, 1, 1),
+    function()
+      gui.set_enabled(self.plus_gems, false)
+      cb()
+    end,
+    1, go.EASING_INOUTBACK
+  )
+  gui.set_enabled(self.plus_gems, true)
+  gui.play_particlefx(self.fx_coins_boom)
+  snd.play_snd(snd.data.SND.coin_burst)
+end
+
+local function send_coordinates(self, message, sender)
+  if not message or not message.no_need_coords then
+    msg.post(sender, msgs.C_SHOW,
+      {
+        chest_pos = gui.get_screen_position(self.ui_img_chest.node),
+        key_pos = gui.get_screen_position(self.ui_img_key.node),
+        gold_pos = gui.get_screen_position(self.ui_img_gold.node),
+      }
+    )
+  end
+  if message.hide_chest then
+    ui_animate.bounce(self, self.ui_img_chest.node, vmath.vector3(0), nil, nil, gui.EASING_INBACK,
+    gui.PLAYBACK_ONCE_FORWARD)
+    msg.post(sender, msgs.C_SHOW)
+  elseif message.hide_key then
+    ui_animate.bounce(self, self.ui_img_key.node, vmath.vector3(0), nil, nil, gui.EASING_INBACK,
+    gui.PLAYBACK_ONCE_FORWARD)
+    msg.post(sender, msgs.C_SHOW)
+  elseif message.hide_gems then
+    ui_animate.bounce(self, self.ui_img_gold.node, vmath.vector3(0), nil, nil, gui.EASING_INBACK,
+    gui.PLAYBACK_ONCE_FORWARD)
+    show_coins_star(self,
+      function()
+        msg.post(sender, msgs.C_SHOW)
+      end
+    )
+  end
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_BAR_UPDATE then
+    check_multiplier(self, message.mult_num)
+  elseif message_id == msgs.C_HIDE then
+    hide_active_elements(self)
+  elseif message_id == msgs.C_SHOW then
+    show_active_elements(self)
+  elseif message_id == msgs.POPUP_START then
+    gui.set_render_order(cfg.GUI_ORDER_TOP_BAR)
+    game_transitions.game_top_menu(self)
+  elseif message_id == msgs.POPUP_END_LEVEL then
+    on_level_end(self)
+  elseif message_id == msgs.POPUP_WIN_CHEST then
+    if message.hide_gems then
+      ui_animate.fly_to(self, self.ui_img_gold.node, self.fly_to_pos, cfg.TOP_BAR_STAR_FLY_SPEED,
+        function()
+          ui_animate.bounce(self, self.ui_img_gold.node, ui_animate.V3_ZERO,
+            function()
+              send_coordinates(self, message, sender)
+            end
+            ,
+            nil, gui.EASING_INBACK, gui.PLAYBACK_ONCE_FORWARD
+          )
+        end,
+      nil, gui.EASING_OUTCIRC)
+    else
+      send_coordinates(self, message, sender)
+    end
+  elseif message_id == msgs.SCREEN_MAP then
+    gui.set_render_order(cfg.GUI_ORDER_TOP_BAR_BEFORE_START_GAME)
+  elseif message_id == msgs.C_RESTART_LEVEL then
+    on_level_restart(self)
+  end
+  self.ui_factory:on_message(message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  if curr_mode_module.on_message then
+    curr_mode_module.on_message(self, message_id, message, sender)
+  end
+end

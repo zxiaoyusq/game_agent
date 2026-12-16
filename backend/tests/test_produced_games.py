@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.routes.produced_games import router
+from app.services import game_deletion_receipts as receipts
 from app.services import produced_games as games
 from app.services import produced_game_deletion as deletion
 
@@ -293,14 +294,14 @@ class ProducedGamesTests(unittest.TestCase):
         self.assertTrue(pending["deletion_pending"])
         self.assertFalse(pending["available"])
         with self.assertRaises(deletion.GameDeletionConflict):
-            deletion.ensure_workspace_not_deleting(self.root, self.root, workspace)
+            receipts.ensure_workspace_not_deleting(self.root, self.root, workspace)
         from app.services.workflow import engine
         with patch.object(engine, "ROOT", self.root), patch.object(engine, "STORE", self.root):
             with self.assertRaises(deletion.GameDeletionConflict):
                 engine.ensure_workspace_available({"workspace": "games/source"})
             with patch.object(engine.model_runtime, "validate_selection", return_value={}), self.assertRaises(deletion.GameDeletionConflict):
                 engine.create_project("不能重建清理中的工程", "需求", "games/source", [])
-        deletion.ensure_workspace_not_deleting(self.root, self.root, self.root / "games/other")
+        receipts.ensure_workspace_not_deleting(self.root, self.root, self.root / "games/other")
         self.assertEqual(self.client.delete("/api/produced-games/release").status_code, 200)
         self.assertFalse(project_file.exists())
         self.assertFalse((self.root / "deletions/release.json").exists())

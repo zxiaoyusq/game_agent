@@ -10,9 +10,8 @@ from unittest.mock import patch
 
 import httpx
 
-from app import main
-from app.services.auth import AuthStore
-from app.services.mcp_activity import MCPActivity
+from tests import application
+from tests.offline_business import offline_activity, offline_auth
 from app.services.workflow import project_imports
 from tests import test_mcp
 from tests.test_project_imports import archive_bytes, chunks
@@ -25,7 +24,7 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         await test_mcp.MCPTests.asyncSetUp(self)
-        self.auth = AuthStore(self.root / "users.sqlite")
+        self.auth = offline_auth(self.root / "users.sqlite")
         self.app.state.auth_store = self.auth
         self.auth.create_user("test-admin", "test-monitor-pass")
         self.web = await self.stack.enter_async_context(httpx.AsyncClient(
@@ -180,7 +179,7 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_legacy_get_405_reclassified_without_losing_audit_history(self):
         path = self.root / "legacy.sqlite3"
-        MCPActivity(path).overview(1)
+        offline_activity(path).overview(1)
         now = time.time() - 1
         # 混入近似但应算失败的记录，验证迁移只匹配旧版入口 GET 的确切 HTTP 状态。
         with closing(sqlite3.connect(path)) as db, db:
@@ -192,7 +191,7 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
                 (5, now, "tool", "get_capabilities", "client", "ok", 40, ""),
             ])
         for _ in range(2):
-            activity = MCPActivity(path)
+            activity = offline_activity(path)
             summary = activity.overview(1)
             self.assertEqual((summary["total"], summary["failed"], summary["clients"],
                               summary["success_rate"], summary["mean_ms"]), (4, 3, 1, 25.0, 25))
@@ -228,12 +227,12 @@ class MCPMonitorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_retention_restart_and_disabled_service(self):
         path = self.root / "history.sqlite3"
-        activity = MCPActivity(path)
+        activity = offline_activity(path)
         with patch("app.services.mcp_activity.time.time", return_value=time.time() - 8 * 86400):
             await activity.record("protocol", "ping", "admin", "ok", time.perf_counter())
         await activity.record("protocol", "initialize", "admin", "ok", time.perf_counter())
         with patch.dict(os.environ, {"GAME_MCP_CONFIG": ""}):
-            disabled = main.create_app(auth_store=self.auth, mcp_activity_path=path)
+            disabled = application.create_app(auth_store=self.auth, mcp_activity_path=path)
         await self.login()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(disabled), base_url="https://testserver",
                                      cookies=self.web.cookies, headers={"X-Requested-With": "GameAgent"}) as web:

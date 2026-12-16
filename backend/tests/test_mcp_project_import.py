@@ -107,6 +107,8 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
             entry.write_text('按用户本次需求复核原工程')
             cap = await self.call(client, 'get_capabilities')
             self.assertIn('.unityweb', cap['import_runtime']['static_asset_suffixes'])
+            self.assertIn('defold', cap['import_runtime']['engine_inspection']['engines'])
+            self.assertFalse(cap['import_runtime']['defold_recovery']['auto_publish'])
             self.assertTrue(cap['import_runtime']['standalone_readonly_playtest'])
             args = {'project_id': project['id'], 'request_id': 'inspect', 'prompt': '只读试玩原包，给我报告'}
             reply = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'StandaloneDecision',

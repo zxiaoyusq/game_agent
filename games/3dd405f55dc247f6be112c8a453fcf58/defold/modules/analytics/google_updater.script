@@ -1,0 +1,28 @@
+-- local ga = require("googleanalytics.ga")
+
+local function setup_error_handling()
+    if not poki_sdk then
+        return
+    end
+
+    sys.set_error_handler(function(source, message, traceback)
+        -- Concatenate all args to make the error string like that:
+        -- lua: example/poki-sdk.gui_script:86: attempt to index global 'dsf' (a nil value)
+        -- stack traceback:
+        -- [C]:-1: in function set_position
+        --     example/poki-sdk.gui_script:31: in function <example/poki-sdk.gui_script:18>
+        poki_sdk.capture_error(tostring(source) .. ": " .. tostring(message) .. "\n" .. tostring(traceback))
+    end)
+end
+
+
+function init(self)
+    if html5 then
+        setup_error_handling()
+    end
+    --   ga.get_default_tracker().enable_crash_reporting(true)
+end
+
+function update(self, dt)
+    -- ga.update()
+end

@@ -1,9 +1,10 @@
 """交付时按原始回执识别平台私有字节，保留用户的同名游戏文件。"""
 
 import hashlib
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from app.services import documents
 
 
 @dataclass
@@ -16,9 +17,10 @@ class RetiredArtifacts:
     @classmethod
     def load(cls, store: Path) -> "RetiredArtifacts":
         path = store / "retired-artifacts.json"
-        if not path.exists():
+        try:
+            data = documents.read(path)
+        except FileNotFoundError:
             return cls()
-        data = json.loads(path.read_bytes())
         return cls({name: set(values) for name, values in data["files"].items()}, set(data["archives"]))
 
     @classmethod

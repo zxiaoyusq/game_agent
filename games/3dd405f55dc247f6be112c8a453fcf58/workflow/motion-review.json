@@ -1,0 +1,10 @@
+{
+  "hand": {"status":"pass","comparison":"原 l_howtoplay.lua 以 C_SHOW/C_HIDE 驱动指向；H5 复用原手附件及时间线投影。独立 evidence/motion/4ea6c25c8c44493887022460a2bee41b/hand-1–4 脚本断言首指、换指、暂停隐藏、继续后同牌取消回指。代表 PNG 已读取原件引用与哈希；首指、换指目标以脚本状态断言为准，原图可见白手指向棋盘实牌。主动回首指是 H5 适配。"},
+  "examples": {"status":"pass","comparison":"原 help_in_tutorial.gui_script 累计 C_SHOW，约 0.5 秒延时与三次 ping-pong。独立 evidence/motion/4ea6c25c8c44493887022460a2bee41b/examples-1–6 核对直线、一拐、两拐逐次露出、闪框和第三对清理。代表 PNG 读取只返回原件引用；示例阶段、数目及退出以探针断言为准，用户原图仅作上方独立示例与实牌层级对照。主题布局及清理桥接非原版逐帧等价。"},
+  "hintEdge": {"status":"pass","comparison":"原 v_hint.lua 与 hint.particlefx 是两牌各两束错相发射，H5 作 Canvas 投影。独立 evidence/motion/4ea6c25c8c44493887022460a2bee41b/hintEdge-1–2 断言旧目标撤销、空闲 4–5.5 秒恢复四束且无白手。代表 PNG 读取只返回原件引用；撤销与空闲恢复以探针断言为准，原图可见实牌亮边。"},
+  "match": {"status":"pass","comparison":"原 lines.lua 按路径绘制线段与折点，显隐参数 0.1/0.2 秒；独立 evidence/motion/4ea6c25c8c44493887022460a2bee41b/match-1–2 核对真实回合。同构建真实触控的 Canvas 补测 evidence/match-click/{line,burst,after}.png：路径中点 RGBA 239,190,118,255，另断言粒子、回收及 18→16。此批局内图读取只返回引用，不把截图标签当作路径已绘制的证据；双端 Pair cleared 文字断言通过。未测全路径粒子及精确显隐时长。"},
+  "bomb": {"status":"pass","comparison":"原 tiles.lua/field_anim.lua 挂载及切换 #174 引线；v_bomb.lua 起爆时逐牌停播；H5 使用 bomb_barker.particlefx 三路循环参数投影。独立 evidence/motion/4ea6c25c8c44493887022460a2bee41b/bomb-1–8：受控本地存档，经真实配对/道具进 02_17_02。断言开始窗无发射、0.75 秒相位的引线像素变化且计数不变、首配递减、已爆牌停播、失败清理与重开回 02_17_01 零步恢复。代表 PNG 本批仅收到原件引用；计数、引线区域像素变化与爆点顺序以探针断言为准，不宣称已量测遮挡或震幅。未精测震幅和每个爆点间隔。"},
+  "shopHost": {"status":"excluded","comparison":"仅排除宿主付费分支；poki_service.lua:184–185 关闭付费 offer，私有入口不初始化现金交易。金币购箱等本地流程非排除项，已做功能回归但未作逐项动效签核。"},
+  "ratingHost": {"status":"excluded","comparison":"原 poki_service.lua:203–204 禁用评分按钮，settings.gui_script:110–114 据此处理；私有入口不跳原站评分链接，设置本地界面不借此排除。"},
+  "videoHost": {"status":"excluded","comparison":"原 Poki 可启用奖励视频；rewarded_video.gui_script:107–125 依赖真实广告完成回调。私有入口未启用该服务、不发模拟奖励；共享本地赠礼与弹窗不因此排除。"}
+}

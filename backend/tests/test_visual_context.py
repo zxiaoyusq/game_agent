@@ -64,6 +64,76 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
         (self.workspace / (key + ".png")).write_bytes(raw)
         return key, "/" + key + ".png", image_block(raw)
 
+    async def test_recovery_art_repeats_keep_pixels_and_original_messages(self):
+        _, path, block = self.item("repeat", 11)
+        messages = []
+        for n in range(3):
+            messages += batch([(str(n), path, block)])
+        original = messages[-1]
+        adapter = visual_context.create_visual_context_adapter(self.workspace, self.emit, recovery_stage="art")
+        request = ModelRequest(model=Mock(), messages=messages)
+        receive = AsyncMock(return_value=ModelResponse(result=[]))
+        await adapter.awrap_model_call(request, receive)
+        result = receive.await_args.args[0].messages[-1]
+        self.assertEqual(result.tool_call_id, original.tool_call_id)
+        self.assertEqual(result.content[1], block)
+        self.assertIn("三次", result.content[-1]["text"])
+        self.assertEqual(len(original.content), 2)
+        self.assertIn("repeated_art_review", [call.args[0] for call in self.emit.call_args_list])
+        messages[-2:-2] = [HumanMessage(content="再看一次")]
+        self.assertFalse(visual_context._repeated_image_review(messages, visual_context._tool_images(messages)[0]))
+
+    async def test_recovery_code_and_test_mixed_screenshots_only_prompt_review(self):
+        _, path, block = self.item("mobile", 2)
+        messages = []
+        for n in range(3):
+            messages += batch([self.item(f"view-{n}", n + 10), (str(n), path, block)])
+            if n != 2:
+                messages += text_batch(f"check-{n}")
+        for stage in ("code", "test"):
+            with self.subTest(stage=stage):
+                adapter = visual_context.create_visual_context_adapter(self.workspace, self.emit, recovery_stage=stage)
+                receive = AsyncMock(return_value=ModelResponse(result=[]))
+                await adapter.awrap_model_call(ModelRequest(model=Mock(), messages=messages), receive)
+                result = receive.await_args.args[0].messages[-1]
+                self.assertEqual(result.content[1], block)
+                self.assertIn(f"workflow/{stage}.md", result.content[-1]["text"])
+                self.assertEqual(len(messages[-1].content), 2)
+        self.assertFalse(visual_context._repeated_image_review(messages[3:], visual_context._tool_images(messages[3:])[0]))
+
+    def test_same_screenshot_with_reference_read_in_middle_batch(self):
+        """模拟双端对照中同轮查阅原版，真实写入和重新取证仍须重新计数。"""
+        _, path, block = self.item("settlement", 4)
+        first, middle, last = [batch([(str(n), path, block)]) for n in range(3)]
+        for tool, repeated in (("read_reference", True), ("read_skill_resource", True),
+                               ("edit_file", False), ("probe_original_motion", False),
+                               ("validate_imported_project", False)):
+            with self.subTest(tool=tool):
+                call = {"name": tool, "args": {}, "id": "extra"}
+                mixed = middle[0].model_copy(update={"tool_calls": [*middle[0].tool_calls, call]})
+                messages = [*first, mixed, *middle[1:], ToolMessage(content="完成", name=tool, tool_call_id="extra"), *last]
+                images, _, _ = visual_context._tool_images(messages)
+                self.assertEqual(visual_context._repeated_image_review(messages, images), repeated)
+
+    async def test_sample_review_breaks_unchanged_image_loop_only_for_one_call(self):
+        _, path, block = self.item("same", 7)
+        messages = [message for n in range(3) for message in batch([(str(n), path, block)])]
+        tools = [Mock(), {"name": "edit_file"}]
+        tools[0].name = "read_file"
+        adapter = visual_context.create_visual_context_adapter(self.workspace, recovery_stage="test", sample_review=True)
+        receive = AsyncMock(return_value=ModelResponse(result=[]))
+        request = ModelRequest(model=Mock(), messages=messages, tools=tools)
+        await adapter.awrap_model_call(request, receive)
+        projected = receive.await_args.args[0]
+        self.assertEqual(projected.tools, [tools[1]])
+        self.assertEqual(projected.messages[-1].content[1], block)
+        self.assertEqual(len(request.tools), 2)
+        await adapter.awrap_model_call(request.override(messages=messages + text_batch("continue")), receive)
+        self.assertEqual(receive.await_args.args[0].tools, tools)
+        full = visual_context.create_visual_context_adapter(self.workspace, recovery_stage="test")
+        await full.awrap_model_call(request, receive)
+        self.assertEqual(receive.await_args.args[0].tools, tools)
+
     async def project(self, messages, budget):
         request = ModelRequest(model=CodexChatModel(), messages=messages)
         handler = AsyncMock(return_value=ModelResponse(result=[AIMessage(content="收到")]))
@@ -166,6 +236,21 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(history[2].content[1], second[2])
         self.assertEqual((self.workspace / "second.png").read_bytes(), base64.b64decode(second[2]["base64"]))
 
+    async def test_new_small_read_does_not_reupload_all_previous_originals(self):
+        # 上一次读过桌面大图，下一次只读取手机小图。总量虽低于 4 MiB，旧图仍应按历史预算发送。
+        raw = make_image(51, size=(1200, 400))
+        (self.workspace / "desktop.png").write_bytes(raw)
+        old = ("desktop", "/desktop.png", image_block(raw))
+        new = ("mobile", "/mobile.png", image_block(make_image(52, size=(20, 40))))
+        messages = [*batch([old]), *text_batch("list"), *batch([new])]
+        _, actual = await self.project(messages, visual_context.INLINE_IMAGE_BUDGET)
+        self.assertEqual(actual.messages[-1].content[1], new[2])
+        self.assertIn("/desktop.png", actual.messages[1].content[-1]["text"])
+        self.assertEqual(messages[1].content[1], old[2])
+        stats = self.emit.call_args.args[2]
+        self.assertLess(stats["before_bytes"], visual_context.INLINE_IMAGE_BUDGET)
+        self.assertLessEqual(stats["after_bytes"], visual_context.COMPARISON_IMAGE_BUDGET + len(new[2]["base64"]))
+
     async def test_text_rounds_keep_small_images_and_nonrecoverable_visual_evidence(self):
         small = ("tiny", "/tiny.png", image_block(make_image(9, size=(9, 9))))
         with patch.object(visual_context.asyncio, "to_thread", side_effect=AssertionError("小图无需压缩")):
@@ -260,6 +345,21 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(actual, request)
         self.assertEqual(actual.messages[-1].content[1], asset[2])
         self.emit.assert_not_called()
+
+    async def test_incremental_sample_batch_preserves_single_reads_and_original_material(self):
+        self.adapter = visual_context.create_visual_context_adapter(
+            self.workspace, self.emit, recovery_stage="test", incremental=True, sample_review=True)
+        (self.workspace / "evidence/motion").mkdir(parents=True)
+        frames = [self.item("evidence/motion/" + key, seed) for key, seed in (("a", 24), ("b", 25))]
+        source = self.item("original", 26)
+        history = batch([*frames, source])
+        _, projected = await self.project(history, visual_context.INLINE_IMAGE_BUDGET)
+        for i in (1, 2):
+            self.assertEqual(projected.messages[i].content[1]["mime_type"], "image/webp")
+            self.assertEqual(history[i].content[1], frames[i - 1][2])
+        self.assertIs(projected.messages[3], history[3])
+        _, detail = await self.project(batch(frames[:1]), visual_context.INLINE_IMAGE_BUDGET)
+        self.assertEqual(detail.messages[1].content[1], frames[0][2])
 
     async def test_weak_network_batch_keeps_unverified_original_and_text_round_has_no_batch_marker(self):
         changed, verified = self.item("changed", 25), self.item("verified", 26)

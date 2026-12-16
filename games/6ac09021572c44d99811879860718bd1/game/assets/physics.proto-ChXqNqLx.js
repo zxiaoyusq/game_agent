@@ -1,0 +1,1 @@
+var e=1/60,t=e*2;function n(t){return Math.max(0,Math.ceil(t/e-1e-6))}var r=4096,i=3072,a=114704,o=1.25;export{t as a,o as i,r as n,n as o,i as r,a as t};

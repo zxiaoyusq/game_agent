@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/bomb_explosion/bomb_explosion.go"
+load_dynamically: false
+dynamic_prototype: false

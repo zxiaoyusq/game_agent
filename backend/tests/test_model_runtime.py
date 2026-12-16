@@ -14,7 +14,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-import httpx
+import httpx2
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from PIL import Image
@@ -166,9 +166,9 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         self.requests = []
-        self.response_handler = lambda payload: httpx.Response(200, json=completion("测试响应"))
-        self.http_client = httpx.Client(transport=httpx.MockTransport(self.dispatch_request))
-        self.async_client = httpx.AsyncClient(transport=httpx.MockTransport(self.dispatch_request))
+        self.response_handler = lambda payload: httpx2.Response(200, json=completion("测试响应"))
+        self.http_client = httpx2.Client(transport=httpx2.MockTransport(self.dispatch_request))
+        self.async_client = httpx2.AsyncClient(transport=httpx2.MockTransport(self.dispatch_request))
         self.patches = ExitStack()
         for target, name, value in [
             (engine, "ROOT", self.root), (engine, "STORE", self.root / "state"),
@@ -201,7 +201,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.http_client.close()
         self.temporary.cleanup()
 
-    def dispatch_request(self, request: httpx.Request) -> httpx.Response:
+    def dispatch_request(self, request: httpx2.Request) -> httpx2.Response:
         """所有HTTP仅到内存传输层；校验网关身份而不输出凭据。"""
         self.assertEqual(request.url.host, "workflow-test.invalid")
         self.assertEqual(request.headers["authorization"], f"Bearer {TEST_KEY}")
@@ -246,10 +246,10 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
             requests.append(payload)
             response = completion(calls=[tool_call("status-ok", "report_status", {"status": "ok"})])
             response["model"] = model_id
-            return httpx.Response(200, json=response)
+            return httpx2.Response(200, json=response)
 
-        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as async_client:
-            with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        async with httpx2.AsyncClient(transport=httpx2.MockTransport(respond)) as async_client:
+            with httpx2.Client(transport=httpx2.MockTransport(respond)) as client:
                 def create_model(identifier, **options):
                     return llm.get_chat_model(identifier, http_client=client, http_async_client=async_client,
                                               http_socket_options=(), **options)
@@ -272,11 +272,12 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         def respond(request):
             self.assertEqual(request.url.path, "/v1/messages")
             self.assertEqual(request.headers["x-api-key"], TEST_KEY)
+            self.assertNotIn("authorization", request.headers)
             payload = json.loads(request.content)
             self.assertEqual(payload["model"], "claude-opus-5-5-20260820")
             self.assertEqual(payload["max_tokens"], 128_000)
             self.assertEqual(payload["tools"][0]["name"], "report_status")
-            return httpx.Response(200, json={
+            return httpx2.Response(200, json={
                 "id": "msg-workflow-test", "type": "message", "role": "assistant",
                 "model": "claude-opus-5-5", "stop_reason": "tool_use", "stop_sequence": None,
                 "content": [{"type": "tool_use", "id": "status-ok", "name": "report_status",
@@ -287,14 +288,27 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         tool = {"name": "report_status", "description": "报告状态", "parameters": {
             "type": "object", "properties": {"status": {"type": "string"}}, "required": ["status"],
         }}
-        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
-            with patch.object(model_runtime, "get_chat_model", llm.get_chat_model), \
-                 patch.object(llm, "get_llm_base_url", return_value="https://workflow-test.invalid"), \
-                 patch("langchain_anthropic.chat_models._get_default_async_httpx_client", return_value=client):
-                model = model_runtime.create_api_model("claude-opus-5-5")
-                response = await model.bind_tools([tool]).ainvoke("报告检查状态")
-        self.assertEqual(response.tool_calls[0]["args"], {"status": "ok"})
-        self.assertEqual(response.usage_metadata["output_tokens"], 5000)
+        # 仅注入模拟传输，保留生产工厂的鉴权钩子和重定向策略。
+        def sync_client(**kwargs):
+            return self.enterContext(httpx2.Client(transport=httpx2.MockTransport(respond), **kwargs))
+
+        def async_client(**kwargs):
+            client = httpx2.AsyncClient(transport=httpx2.MockTransport(respond), **kwargs)
+            self.addAsyncCleanup(client.aclose)
+            return client
+
+        with patch.object(model_runtime, "get_chat_model", llm.get_chat_model), \
+             patch.object(llm, "get_llm_base_url", return_value="https://workflow-test.invalid"), \
+             patch("anthropic.DefaultHttpxClient", side_effect=sync_client), \
+             patch("anthropic.DefaultAsyncHttpxClient", side_effect=async_client):
+            model = model_runtime.create_api_model("claude-opus-5-5")
+            self.assertFalse(model.http_client.follow_redirects)
+            self.assertFalse(model.http_async_client.follow_redirects)
+            self.assertNotIn(TEST_KEY, repr(model))
+            bound = model.bind_tools([tool])
+            for response in (bound.invoke("报告检查状态"), await bound.ainvoke("报告检查状态")):
+                self.assertEqual(response.tool_calls[0]["args"], {"status": "ok"})
+                self.assertEqual(response.usage_metadata["output_tokens"], 5000)
 
     async def test_responses_replays_tools_without_remote_resource_item_ids(self):
         """跨资源网关拒绝旧item引用；完整参数、call_id和本地文件证据必须仍成立。"""
@@ -316,7 +330,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(calls[0]["name"], "write_file")
                 output = [{"type": "message", "id": "msg-another-resource", "role": "assistant", "status": "completed",
                            "content": [{"type": "output_text", "text": "Responses工具验证完成", "annotations": []}]}]
-            return httpx.Response(200, json={
+            return httpx2.Response(200, json={
                 "id": f"resp-fixture-{number}", "object": "response", "created_at": 1, "status": "completed",
                 "model": MODEL_ID, "output": output,
                 "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15,
@@ -332,7 +346,8 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("workflow/prototype.md", written_file_evidence(run))
         original = [event["data"]["message"] for event in run["events"]
                     if event["type"] == "graph_update" and event["data"]["message"].get("type") == "ai"]
-        self.assertEqual(original[0]["content"][0]["id"], "fc-remote-resource")
+        self.assertEqual(original[0]["tool_calls"][0]["id"], "call-write")
+        self.assertNotIn("fc-remote-resource", json.dumps(original))
         self.assert_no_codex_fallback()
 
     async def test_native_api_executes_real_tools_and_collects_evidence(self):
@@ -349,7 +364,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 })]
             else:
                 calls = None
-            return httpx.Response(200, json=completion("" if calls else "真实工具回归完成", calls, count))
+            return httpx2.Response(200, json=completion("" if calls else "真实工具回归完成", calls, count))
 
         self.response_handler = scripted_response
         project = self.create_project()
@@ -359,8 +374,8 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(run["summary"], "真实工具回归完成")
         self.assertEqual(len(self.requests), 3)
         tool_names = {item["function"]["name"] for item in self.requests[0]["tools"]}
-        self.assertTrue({"write_file", "edit_file"}.issubset(tool_names))
-        self.assertNotIn("task", tool_names, "应禁用隐式子Agent以保持主图证据链完整")
+        self.assertTrue({"write_file", "edit_file", "write_todos"}.issubset(tool_names))
+        self.assertTrue({"task", "delete", "execute"}.isdisjoint(tool_names), "不得开放隐式子 Agent、删除或任意命令")
         report = engine.resolve_workspace(project["workspace"]) / "workflow/prototype.md"
         self.assertEqual(report.read_text(), "# 原型报告\n\n已验证的更新内容")
         digest = hashlib.sha256(report.read_bytes()).hexdigest()
@@ -384,7 +399,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         def callback(identifier):
             return lambda kind, message, data: records[identifier].append((kind, data))
 
-        self.response_handler = lambda payload: httpx.Response(
+        self.response_handler = lambda payload: httpx2.Response(
             200, json=completion(payload["messages"][-1]["content"], number=len(self.requests)),
         )
         models = {identifier: model_runtime.create_api_model(MODEL_ID, callback(identifier)) for identifier in records}
@@ -424,7 +439,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
                     elif message["role"] == "tool":
                         pending_tools.discard(message["tool_call_id"])
                     elif message["role"] == "user" and pending_tools:
-                        return httpx.Response(400, json={"error": {
+                        return httpx2.Response(400, json={"error": {
                             "message": "全部工具调用响应完成前不能插入用户图片消息",
                             "type": "invalid_request_error",
                         }})
@@ -439,14 +454,14 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
                         visual_inputs.append({"role": message["role"], "png": prefix == "data:image/png;base64",
                                               "bytes_match": base64.b64decode(encoded) == image_bytes})
                         if message["role"] != "user":
-                            return httpx.Response(400, json={"error": {
+                            return httpx2.Response(400, json={"error": {
                                 "message": "Chat Completions工具消息只接受文本，图片须作为user视觉内容传递",
                                 "type": "invalid_request_error",
                             }})
                 calls = [tool_call("write-visual-report", "write_file", {
                     "file_path": "/workflow/prototype.md", "content": "# 图片链路测试\n\n已收到真实PNG视觉输入。",
                 })] if count == 2 else None
-            return httpx.Response(200, json=completion("" if calls else "图片工具链路验证完成", calls, count))
+            return httpx2.Response(200, json=completion("" if calls else "图片工具链路验证完成", calls, count))
 
         self.response_handler = scripted_response
         run = await self.finish_run(project)
@@ -458,9 +473,10 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
                          and event["data"].get("message", {}).get("tool_call_id") == "read-reference"]
         self.assertEqual(len(read_messages), 1)
         self.assertEqual(read_messages[0]["status"], "success")
-        original_images = [block for block in read_messages[0]["content"] if block.get("type") == "image"]
-        self.assertEqual(len(original_images), 1, "图事件必须保留原始图片证据")
-        self.assertTrue(base64.b64decode(original_images[0]["base64"]) == image_bytes)
+        digest = hashlib.sha256(image_bytes).hexdigest()
+        self.assertIn(digest, read_messages[0]["content"])
+        self.assertNotIn(base64.b64encode(image_bytes).decode(), json.dumps(run["events"]))
+        self.assertEqual((engine.STORE / "inputs" / run["id"] / "checkpoint-images" / digest).read_bytes(), image_bytes)
         self.assertEqual(len(self.requests), 3)
         self.assert_no_codex_fallback()
 
@@ -493,7 +509,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejected_api_request_redacts_key_and_does_not_fallback(self):
         """上游错误即使回显凭据，运行状态与回调也必须隐藏密钥并保留失败来源。"""
-        self.response_handler = lambda payload: httpx.Response(401, json={"error": {
+        self.response_handler = lambda payload: httpx2.Response(401, json={"error": {
             "message": f"测试拒绝凭据 {TEST_KEY}", "type": "invalid_request_error", "code": "invalid_api_key",
         }})
         run = await self.finish_run(self.create_project())

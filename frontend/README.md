@@ -10,5 +10,5 @@
 
 在本目录运行 `npm run dev` 启动开发服务，运行 `npm run build` 检查并构建生产包。
 
-开发、构建和预览均使用项目直连环境。手工安装依赖请在本目录运行 `python3 ../backend/app/direct_network.py npm ci`；根目录的一键启动脚本在首次安装时也会应用该规则。
+开发和预览只监听本机。手工安装依赖请在本目录运行 `python3 ../backend/app/direct_network.py npm ci --ignore-scripts`。正式站用独立 Nginx 部署构建结果，详见[正式站安全运行说明](../docs/正式站安全运行.md)。
 完整启动配置见项目根目录 README。

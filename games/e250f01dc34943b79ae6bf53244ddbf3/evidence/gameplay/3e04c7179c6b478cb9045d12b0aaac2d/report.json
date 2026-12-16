@@ -1,0 +1,191 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "unityAssets": [],
+      "textureErrors": [],
+      "gameSurface": true,
+      "unity": [],
+      "screenshots": [
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-1.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-2.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-3.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-4.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-5.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-6.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-7.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-8.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-9.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-10.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-11.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-12.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-13.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-14.png",
+        "evidence/gameplay/3e04c7179c6b478cb9045d12b0aaac2d/step-15.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 9000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.2821,
+      "y": 0.801,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2600,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.7773,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 7000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.4897,
+      "y": 0.9419,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 700,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.3308,
+      "y": 0.63,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1200,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 800,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.3385,
+      "y": 0.9419,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 700,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.3308,
+      "y": 0.63,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 5000,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 4000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.4897,
+      "y": 0.9419,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 700,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.66,
+      "y": 0.63,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1200,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.3385,
+      "y": 0.9419,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 700,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.66,
+      "y": 0.63,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 5000,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 6000,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 6000,
+      "expect_text": null
+    }
+  ]
+}

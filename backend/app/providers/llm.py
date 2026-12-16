@@ -18,6 +18,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
+import httpx2
 from langchain.chat_models import init_chat_model
 
 from app.config import (
@@ -43,7 +44,7 @@ def _check_credentials(provider: str) -> None:
     """启动时不强制 key 必填（方便先跑骨架），真正调用前再校验。"""
     if not LLM_API_KEY:
         raise LLMConfigError(
-            "未配置 LLM_API_KEY；请在 backend/.env 中填写后再调用 LLM 接口"
+            "未配置模型密钥，请检查 LLM_API_KEY_FILE 或 LLM_API_KEY"
         )
     if not get_llm_base_url(provider):
         raise LLMConfigError(
@@ -51,7 +52,13 @@ def _check_credentials(provider: str) -> None:
         )
 
 
-# lru_cache key 必须是 hashable，所以把 overrides 转成 frozenset(items()) 再传入
+def _claude_gateway_auth(request: httpx2.Request) -> httpx2.Request:
+    """Anthropic 2.x 默认使用 Bearer，工程的 Claude 网关只接收 x-api-key。"""
+    # 仅转换 SDK 已为本次请求生成的凭据，避免把密钥写入可序列化的模型配置。
+    request.headers["x-api-key"] = request.headers.pop("authorization").removeprefix("Bearer ")
+    return request
+
+
 @lru_cache(maxsize=32)
 def _build_cached(model_id: str, override_items: frozenset) -> Any:
     """真正构造 chat model 的内部入口（带缓存）。
@@ -74,11 +81,17 @@ def _build_cached(model_id: str, override_items: frozenset) -> Any:
     if spec.get("openai_api"):
         # 网关的 Gemini 入口使用 Chat Completions，不能继承 GPT 的 Responses 默认协议。
         kwargs["use_responses_api"] = spec["openai_api"] == "responses"
+    kwargs.update(override_items)
     if provider == "anthropic":
+        from anthropic import DefaultAsyncHttpxClient, DefaultHttpxClient
+
         # Claude Messages 要求传 max_tokens，使用上游原生上限以免 SDK 默认值截断输出。
-        kwargs["max_tokens"] = spec["provider_max_output_tokens"]
-    # 用户层 overrides 优先级最高，可覆盖默认 temperature 之类
-    kwargs.update(dict(override_items))
+        kwargs.setdefault("max_tokens", spec["provider_max_output_tokens"])
+        # 沿用 SDK 连接池配置，禁止重定向转发网关密钥。外部显式传入客户端时由它接管传输。
+        if "http_client" not in kwargs:
+            kwargs["http_client"] = DefaultHttpxClient(auth=_claude_gateway_auth, follow_redirects=False)
+        if "http_async_client" not in kwargs:
+            kwargs["http_async_client"] = DefaultAsyncHttpxClient(auth=_claude_gateway_auth, follow_redirects=False)
     return init_chat_model(**kwargs)
 
 

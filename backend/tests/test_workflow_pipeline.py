@@ -421,7 +421,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(worker.done(), "停止接口返回前必须结束实际任务")
                 self.assertNotIn(run_id, engine.WORKERS)
                 self.assertNotIn(self.project["id"], pipeline.PIPELINES)
-                with closing(sqlite3.connect(engine.STORE / "checkpoints.sqlite")) as connection:
+                with closing(sqlite3.connect(engine.STORE / "checkpoints" / (self.project["id"] + ".sqlite"))) as connection:
                     count = connection.execute("SELECT COUNT(*) FROM checkpoints WHERE thread_id = ?", (run_id,)).fetchone()[0]
                 self.assertGreater(count, 0, "停止后必须保留持久检查点")
                 for path, content in files.items():

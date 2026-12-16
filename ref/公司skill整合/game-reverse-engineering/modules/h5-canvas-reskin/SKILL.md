@@ -1,16 +1,29 @@
 ---
 name: game-h5-canvas-reskin
-description: Use when 用户要给成品 AHA / H5 / canvas 游戏换皮、长线迭代选型或新增 UI，包括尚无效果图、目标市场或风格未定、纯美术与功能混合范围未定；也适用于 3D H5 外观、界面修改后的实景截图、保持资源契约、平铺接缝、功能辨识及输入停摆。
+description: Use when 用户要给成品 AHA / H5 / canvas 游戏换皮、玩法与运营统一选型、试玩诊断、时长和激励优化、回访活动、长线迭代选型或新增 UI，包括尚无效果图、目标市场或风格未定、纯美术与功能混合范围未定；也适用于只有门户游玩页链接、需要先取得未修改原包作为基线，以及要评估某款游戏真实包体是否值得拉取。
 metadata:
-  version: "2.4.0"
-  updated: "2026-12-03"
+  version: "3.0.0"
+  updated: "2026-12-14"
   created: "2026-10-23"
   author: bai-lian
-  tags: [reskin, skinning, h5, html5, canvas, phaser, webview, apk, atlas, tiling, alpha, luminance, visual-hierarchy, runtime-diagnosis, cdp, freeze, feature-planning, live-ops, ui-first-frame, 3d-runtime-appearance]
-  triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目标市场, H5换皮, canvas游戏换皮, Phaser换皮, webview换皮, 平铺背景重绘, 拼图没拼上, 接缝, 底板发暗, 深色块, 背景太花, 四级配色, 特效看不清, 卡死无法拖动, 拖不动, 输入锁死, 色相回锁, 图集契约, h5 reskin, AHA长线迭代, 功能选型, 运营配置, 新增功能UI, UI首帧重叠, 改完UI截图, 3D场景换皮, 远景雾色, 角色UV换色]
+  tags: [reskin, skinning, h5, html5, canvas, phaser, webview, apk, atlas, tiling, alpha, luminance, visual-hierarchy, runtime-diagnosis, cdp, freeze, feature-planning, live-ops, ui-first-frame, 3d-runtime-appearance, poki, portal-harvest, content-host, package-size, engine-manifest]
+  triggers: [AHA换皮, 换皮方向未定, 没有效果图, HTML设计评审, 目标市场, H5换皮, canvas游戏换皮, Phaser换皮, webview换皮, 平铺背景重绘, 拼图没拼上, 接缝, 底板发暗, 深色块, 背景太花, 四级配色, 特效看不清, 卡死无法拖动, 拖不动, 输入锁死, 色相回锁, 图集契约, h5 reskin, AHA长线迭代, 功能选型, 运营配置, 新增功能UI, UI首帧重叠, 改完UI截图, 3D场景换皮, 远景雾色, 角色UV换色, Poki取包, 门户站取包, 原包获取, 包体评估, 下载原包, 试玩诊断, 自动化玩法优化, 玩法优化工作台]
 ---
 
 # H5 / Canvas 游戏换皮流水线 (game-h5-canvas-reskin)
+
+## AHA 统一研发流程
+
+换皮、玩法和运营共用一份 `reskin-state.json` 与一个 [HTML 工作台](references/html-workbench.md)。先恢复项目、有效设计、暂停状态、批准范围与现有进度。已批准项目从未完成步骤继续，新增参考只补执行证据。
+
+| 阶段 | 实际动作与退出条件 |
+|---|---|
+| 1. 当前版本和范围 | 明确原包、最小可玩版本或实际测试入口。纯美术 `art_only` 跳过玩法选型，纯功能 `functional` 跳过全局美术阶段，混合 `combined` 共用排期。范围未知先用工作台澄清。 |
+| 2–3. 市场与美术 | 只补缺失的市场、产品、用户和风格方向。沿用有效目标，需设计时按[预输入与概念图](references/intake-and-direction.md)选择方向。 |
+| 4. 玩法与商业运营 | 有功能需求才读[统一选型](../hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型)。已指定活动直接做映射。目标开放时用同一轮试玩评估玩法、回访、成长、竞争、激励，核对现有功能后一次选型。 |
+| 5. 确认本轮计划 | 在同一页面呈现美术和功能依赖、成本、交付与 QA。用户已选的多项功能全部入计划，诊断推荐不覆盖指定项。分别保留设计确认与功能授权。 |
+| 6–8. 生产与合入 | 按依赖完成代表屏、素材及适用的 3D 模型，接入原生玩法、活动、奖励和平台语言。按选定功能 ID 读取专项，新界面走 [H5 UI](../ui-feature-pipeline/references/h5-ui-feature.md)。 |
+| 9–11. 性能、QA 与交付 | 复查整包、加载、低端机预算及离线主线，再走免费续玩、所选活动和激励的成功与异常路径。逐项交付实测、缺口与回退办法。发布按独立授权。 |
 
 ## 执行卡（先用这张卡，再读正文）
 
@@ -20,9 +33,13 @@ metadata:
 
 **有 3D 模型或场景换皮**：从 [3D 换皮生产](references/3d-reskin-production.md) 做批准主题、资产族/代表件、三视图/低模、原引擎合入、量产及最终预算 QA；视觉效果图不替真实功能绑定与验收。
 
-**先分流研发范围**：明确用户已授权的纯美术 / 仅功能 / 美术+功能。目标未定时在同一 HTML 工作台选择范围；`art_only` 继续原流程，不能自动增加功能。涉及留存、联网权益、广告/玩法/运营新增时，先读 [功能选型与配置](../hosted-minigame-harvest/references/aha-feature-planning.md)，按已选功能 ID 自动读取对应专项；旧工作台用现行目录补充路由，不改变已批准选项与参数；有新界面再读 [H5 新功能 UI](../ui-feature-pipeline/references/h5-ui-feature.md)。纯功能没有美术需求时不强制全局风格、概念图或代表素材门禁；有新 UI 仍需独立视觉基准。功能与美术审批/QA 分开记录，不能用改版授权自动扩大到未选功能或发布。
+**第一步做什么**　先读现有状态和授权，按上方统一流程核对当前可玩版本。只调功能时进入第 4 步，新增视觉只评审涉及的界面。
 
-**第一步做什么**：先检查已有 `reskin-state.json`、用户已给信息和明确授权。有有效设计就沿用、跳过重复问卷；无方向/无效果图时，先读 [方向预输入](references/intake-and-direction.md)，用 [HTML 工作台](references/html-workbench.md) 主动给出目标市场、用户和产品方向选择题，不要求用户先准备完整效果图。此时只核对原游戏入口与少量代表画面，不展开全库制作准备。选定方向后调用 GPT 生图形成项目概念候选；具体设计与计划明确后，按 [全程编排](references/end-to-end-orchestration.md) 连续推进：**代表屏落地 → 同族批量生产 → 累计回填 → 集中 QA → HTML 交付**。技术细节仍走 [散件定位](references/component-restoration.md) 和 [背景参考](references/background-reference-workflow.md)。
+**指定数据或体验标杆时**：用 [AHA 跨品类数据对标](../hosted-minigame-harvest/references/aha-cross-genre-benchmark.md) 对齐首局、续玩、回访、激励和加载的口径与自然操作。用目标游戏现有能力选改动，保持工作台已批准范围。
+
+**续接规则**　旧快照按已选 ID 补充现行专项，保留参数、审批摘要、进度和旧存档。只有实际改变范围才重新确认对应计划。
+
+**原包与美术准备（仅按实际需要）**：先检查已有 `reskin-state.json`、用户已给信息和明确授权。**手上没有原包时先取包**：若只有门户游玩页链接（Poki 等），读 [门户取原包](references/poki-source-harvest.md) 拿到未修改基线，再谈设计与生产；只有需要判断"某款游戏值不值得拉"时才做包体评估，不要把评估当成整件事的完成。有有效设计就沿用、跳过重复问卷；有美术任务且无方向/无效果图时，先读 [方向预输入](references/intake-and-direction.md)，用 [HTML 工作台](references/html-workbench.md) 主动给出目标市场、用户和产品方向选择题，不要求用户先准备完整效果图。此时只核对原游戏入口与少量代表画面，不展开全库制作准备。选定方向后调用 GPT 生图形成项目概念候选；具体设计与计划明确后，按 [全程编排](references/end-to-end-orchestration.md) 连续推进：**代表屏落地 → 同族批量生产 → 累计回填 → 集中 QA → HTML 交付**。技术细节仍走 [散件定位](references/component-restoration.md) 和 [背景参考](references/background-reference-workflow.md)。
 
 **做完怎么算完成**：功能条目仅在已选功能范围适用；其余美术项仅在本轮实际存在换皮/视觉工作时适用。
 - [ ] 功能迭代适用时，HTML 已导入真实功能选择与对应计划批准，逐功能分别记录实现、本地 QA、真实宿主 QA；实际完成需按专项功能契约，不能用素材进度代替
@@ -45,7 +62,7 @@ metadata:
 - [ ] 交付报告附**未解决项清单**；失败就写失败，不写"应该没问题"
 
 **红线（不可违反）**
-- **缺方向先引导，缺效果图先设计**：不能直接批量生图，或只登记缺参考后等待用户自行提供方案。方向确认前可做少量原版核对，不能用全量拆解替代产品讨论。
+- **有视觉任务时，缺方向先引导，缺效果图先设计**：不能直接批量生图，或只登记缺参考后等待用户自行提供方案。方向确认前可做少量原版核对，不能用全量拆解替代产品讨论。
 - **HTML 是主要沟通面**：问卷、设计评审、实施计划、进度、三列对照和验收均在同一工作台呈现。短消息引导打开/提交；每轮用户可见 UI 改动同时主动在当前回复附实际候选截图/短录屏和查看入口。离线选择单须由 AI 实际导入；宿主回传只在真实支持时启用。默认勾选、页面保存、下载或等待超时都不是确认。
 - **选型与生成分工明确**：先读 GPT 生图的美术指导与现行风格库；形式、配色、当地题材和玩法功能色分列。概念探索与正式素材生产分别调用生图技能，不把概念图当运行素材。已有授权范围连续推进，不逐件重复批准；暂停必须显式恢复。
 - **按真实契约分流**：用户要求 UI 轮廓不变时，以原资源作几何母版，只重绘轮廓内部；禁止先生成新造型，再缩放、裁切或强贴原 alpha 补救。独立图标能否缩放或重绘须按实际占位、状态和用户要求判断。
@@ -58,6 +75,7 @@ metadata:
 - 覆盖前必须备份；禁止只信复制动作或沿用旧清单
 
 **卡住时按顺序读**
+- 只有门户游玩页链接、原包还没拿到，或要判断某款游戏真实包体值不值得拉 → [门户取原包](references/poki-source-harvest.md)（先读）
 - 没有方向/效果图、目标市场或风格未定 → [方向预输入](references/intake-and-direction.md)（先读）
 - HTML 如何选择、回传、确认、展示进度或恢复 → [HTML 工作台](references/html-workbench.md)
 - 次留/联网率/商业化/新增玩法、运营系统或功能方向未定 → [AHA 功能选型](../hosted-minigame-harvest/references/aha-feature-planning.md)；已选功能进入 [运行契约](../hosted-minigame-harvest/references/aha-feature-integration.md)
@@ -102,6 +120,7 @@ metadata:
 
 | 文件 | 内容 |
 |---|---|
+| [poki-source-harvest.md](references/poki-source-harvest.md) | 门户站取原包：三段解析、按引擎清单枚举包体、兜底页与无长度文件、归档规格与完整性门禁 |
 | [intake-and-direction.md](references/intake-and-direction.md) | 先问市场与产品，接入现行 GPT 生图风格，概念比较与设计锁定 |
 | [html-workbench.md](references/html-workbench.md) | 初始化、回传导入、项目状态、图片与完成度、恢复执行 |
 | [end-to-end-orchestration.md](references/end-to-end-orchestration.md) | 各阶段用户交互、执行动作、证据与完成条件 |

@@ -1,0 +1,16 @@
+images {
+  image: "/sources/game/art/images/map_animations/tree_heart_circle.png"
+}
+images {
+  image: "/sources/game/art/images/map_animations/tree_heart_orb.png"
+}
+images {
+  image: "/sources/game/art/images/map_animations/tree_heart_ray.png"
+}
+images {
+  image: "/sources/game/art/images/map_animations/tree_shine_1.png"
+}
+images {
+  image: "/sources/game/art/images/map_animations/tree_shine_2.png"
+}
+extrude_borders: 2

@@ -1,0 +1,180 @@
+local msgs = require("modules.msgs")
+local file_loader = require("modules.save_data.file_loader")
+local lang = require("modules.localize.lang")
+local data = require("modules.data")
+local user_data = require("modules.save_data.user_data")
+local snd = require("modules.sounds.snd")
+local cfg = require("modules.onet.config")
+local push_notif = require("modules.push_notif")
+local get_data = require("modules.save_data.get_data")
+local save = require("modules.save_data.save")
+local ads = require("modules.ads")
+local service = require("modules.services.service")
+local set_service = require("modules.services.set_service")
+local info = require("modules.info")
+local global_events = require("modules.global_events.global_events")
+local debug_log = require("modules.debug.debug_log")
+
+local function set_start_values()
+    if user_data.stats.sessions <= 1 then
+        user_data.wallet.hints = data.BALANCE.CONST.start_hints
+        user_data.wallet.rockets = data.BALANCE.CONST.start_rockets
+        user_data.wallet.gems = data.BALANCE.CONST.start_gems
+        user_data.wallet.coins = data.BALANCE.CONST.start_coins
+        user_data.wallet.keys = data.BALANCE.CONST.start_keys
+    end
+end
+
+local function start_tutorial()
+    msg.post(".", global_events.FIRST_START)
+    -- monarch.show(msgs.POPUP_GDPR)
+    msg.post(msgs.PATH_LOADER, msgs.C_SHOW, {id = msgs.SCREEN_GAME, collection = 0, level = 1, skip_show = true})
+end
+
+local function on_iaps_init()
+    local anl = require("modules.analytics.anl")
+    service.setup_analytics()
+    anl.init()
+
+    local ui_factory = require("modules.ui.ui_factory")
+    ui_factory.BTN_SOUND_FUNC = function()
+        snd.play_snd(snd.data.SND.ui_button)
+    end
+    ui_factory.BTN_SOUND_DISABLE_FUNC = function()
+        snd.play_snd(snd.data.SND.ui_button_disable)
+    end
+    --
+    collectgarbage()
+
+    if html5 then
+        snd.is_blocked = true
+    end
+
+    info.unblock()
+    if get_data.get_tutorial_step_value(cfg.TUTOR_FIRST_LEVEL) then
+        msg.post(msgs.PATH_LOADER, msgs.C_SHOW, {id = msgs.SCREEN_MAP, skip_show = true})
+    else
+        set_start_values()
+        service.before_start_tutorial(start_tutorial)
+    end
+end
+
+local function start_game(self)
+    self.is_loading_now = false
+    file_loader.final()
+    ads.update_const_data()
+    local iaps = require("modules.iap.iaps")
+    if service.wait_iaps() then
+        iaps.init(on_iaps_init)
+    else
+        iaps.init()
+        on_iaps_init()
+    end
+end
+
+local function on_ads_loaded(self)
+    push_notif.reg()
+
+    ads.load_banner()
+
+    lang.init(user_data.options.lang or service.get_lang())
+    snd.turn_music(user_data.options.is_music, true)
+    snd.turn_sound(user_data.options.is_sound, true)
+
+    self.start_game = coroutine.create(function()
+        self.is_loading_now = true
+        for _, v in pairs(msgs.PRELOADED) do
+            msg.post(v, msgs.ASYNC_LOAD)
+        end
+        for _, v in pairs(msgs.PRELOADED) do
+            coroutine.yield()
+        end
+        coroutine.yield()
+        start_game(self)
+        self.start_game = nil
+    end)
+    local co_result, err = coroutine.resume(self.start_game)
+    if not co_result then
+        pprint(err)
+    end
+end
+
+local function on_save_loaded(self)
+    save.set_session()
+    save.start_check_save()
+
+    ads.setup()
+    ads.init(function()
+        on_ads_loaded(self)
+    end)
+
+    local stats_hub = require("modules.save_data.stats_hub")
+    stats_hub.check_all_stats_arrays()
+    stats_hub.clear_signatures()
+end
+
+local function init_service(self)
+    service.init(function()
+        save.init(function()
+            on_save_loaded(self)
+        end)
+    end)
+    service.verify_domain()
+end
+
+function init(self)
+    math.randomseed(os.time())
+    --- TODO: check other platforms
+    math.random()
+    math.random()
+    math.random()
+    math.random()
+    math.random()
+    math.random()
+    math.random()
+
+    debug_log.init()
+    info.block()
+
+    set_service.init()
+
+    local manifest_path = service.get_manifest()
+    file_loader.init(manifest_path)
+end
+
+-- TODO: load config with needed files and version check
+
+function update(self, dt)
+    if self.is_loading_now then
+        local files_load_done = file_loader.process(data)
+        if files_load_done == true then
+            self.is_loading_now = false
+            local co_result, err = coroutine.resume(self.start_game)
+            if not co_result then
+                pprint(err)
+            end
+        end
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == msgs.PROXY_LOADED then
+        local co_result, err = coroutine.resume(self.start_game)
+        if not co_result then
+            pprint(err)
+        end
+        msg.post(sender, msgs.ENABLE)
+    elseif message_id == push_notif.REG_NOTIF then
+        push_notif.init()
+    elseif message_id == msgs.C_CLOSE then
+        if html5 then
+            html5.run("document.location.reload();")
+        end
+    elseif message_id == msgs.C_START_SAVE_LISTNER then
+        save.start_check_save()
+    elseif message_id == global_events.FIRST_START then
+        global_events.trigger(global_events.FIRST_START)
+    elseif message_id == msgs.C_INIT_SERVICE then
+        init_service(self)
+    end
+end

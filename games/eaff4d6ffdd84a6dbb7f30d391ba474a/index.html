@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head>
+<script>window.__STATIC__ = true; window.__AX = '.webp'; window.__CG_BUILD__ = !/[?&]local\b/.test(location.search);</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d2540">
+<title>Chest Captain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&amp;family=Caveat:wght@600;700&amp;display=swap&amp;subset=cyrillic" rel="stylesheet">
+<link rel="canonical" href="https://www.crazygames.com/game/chest-captain-idle-rpg"></head><body>
+<div id="app">
+  <section id="battle"><canvas id="c"></canvas><div id="hud"></div><div id="toasts"></div></section>
+  <section id="panel"></section>
+</div>
+<div id="dev"></div>
+<!-- loading screen: shown at once (no script needed), art from assets/loading.jpg when it exists, a progress bar and rotating funny tips; fades out when the game is ready -->
+<div id="boot"><div class="bimg"></div><div class="bimg2"></div><div class="bfoot"><div class="bbar"><i></i></div><div class="btip"></div></div><div class="bver"></div></div>
+<style>
+#boot{position:fixed;inset:0;z-index:100;background:#0d2540;font-family:Rubik,system-ui,sans-serif;transition:opacity .5s ease-out}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bimg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#2f7fa8,#0d2540 75%) center/cover no-repeat}
+#boot .bimg.art{filter:blur(18px) brightness(.7);transform:scale(1.1)}
+#boot .bimg2{position:absolute;inset:0;background:center/cover no-repeat;animation:bzoom 14s ease-out both}
+@media (min-aspect-ratio:3/4){#boot .bimg2{background-size:contain}}   /* wide screens: the whole picture, a blurred copy fills the sides */
+#boot.wide .bimg2{background-size:cover;background-position:center 40%}
+@keyframes bzoom{from{transform:scale(1.06)}to{transform:scale(1)}}
+#boot .bfoot{position:absolute;left:0;right:0;bottom:0;padding:0 6% calc(env(safe-area-inset-bottom,0px) + 9vh);display:flex;flex-direction:column;align-items:center;gap:14px;
+  background:linear-gradient(transparent,rgba(5,12,22,.75) 45%)}
+#boot .bbar{width:min(82%,460px);height:clamp(16px,2.6vh,26px);border-radius:999px;background:#2a2f3b;box-shadow:0 0 0 3px #141820,inset 0 3px 0 rgba(0,0,0,.35);overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:3%;border-radius:999px;background:linear-gradient(#9dff8a,#3fbf4f);box-shadow:inset 0 3px 0 rgba(255,255,255,.4);transition:width .35s ease-out}
+#boot .bver{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));text-align:center;font:800 clamp(11px,1.6vh,15px) Rubik,sans-serif;color:rgba(255,255,255,.75);-webkit-text-stroke:2px #141820;paint-order:stroke fill}
+#boot .btip{min-height:1.3em;font-weight:800;font-size:clamp(15px,2.6vh,26px);color:#fff;text-align:center;-webkit-text-stroke:3px #141820;paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.5);transition:opacity .3s}
+</style>
+<script>
+(() => {   // loading screen: progress (window.__bootP(0..1)), tips that change every 2.5 s, the art once it has loaded
+  const q = new URLSearchParams(location.search), L0 = (q.get('lang') || (() => { if (window.__CG_BUILD__) return ''; try { return JSON.parse(localStorage.getItem('chestcaptain.save.v1') || '{}').lang; } catch (e) { return ''; } })() || navigator.language || 'en').toLowerCase().slice(0, 2);   // the saved language, else the browser's
+  const TIPSL = { uk: ['Сперечаємося, хто забув мапу…', 'Годуємо кракена, щоб був добрішим…', 'Натираємо гармати до блиску…', 'Шукаємо ключ від скрині…', 'Латаємо вітрила…', 'Рахуємо дублони…', 'Будимо капітана…', 'Проганяємо чайок із щогли…'], en: ['Arguing about who forgot the map…', 'Feeding the kraken so it is nicer…', 'Polishing the cannons…', 'Looking for the chest key…', 'Patching the sails…', 'Counting doubloons…', 'Waking up the captain…', 'Chasing gulls off the mast…'],
+    es: ['Discutiendo quién olvidó el mapa…', 'Dando de comer al kraken para que esté contento…', 'Puliendo los cañones…', 'Buscando la llave del cofre…', 'Remendando las velas…', 'Contando doblones…', 'Despertando al capitán…', 'Espantando gaviotas del mástil…'],
+    pt: ['Discutindo quem esqueceu o mapa…', 'Alimentando o kraken para ele ficar bonzinho…', 'Polindo os canhões…', 'Procurando a chave do baú…', 'Remendando as velas…', 'Contando dobrões…', 'Acordando o capitão…', 'Espantando gaivotas do mastro…'],
+    fr: ['On se dispute pour savoir qui a oublié la carte…', 'On nourrit le kraken pour qu\'il soit gentil…', 'On astique les canons…', 'On cherche la clé du coffre…', 'On rapièce les voiles…', 'On compte les doublons…', 'On réveille le capitaine…', 'On chasse les mouettes du mât…'],
+    de: ['Wir streiten, wer die Karte vergessen hat…', 'Wir füttern den Kraken, damit er lieb ist…', 'Wir polieren die Kanonen…', 'Wir suchen den Truhenschlüssel…', 'Wir flicken die Segel…', 'Wir zählen Dublonen…', 'Wir wecken den Kapitän…', 'Wir verscheuchen Möwen vom Mast…'],
+    tr: ['Haritayı kimin unuttuğunu tartışıyoruz…', 'Kraken uslu dursun diye onu besliyoruz…', 'Topları parlatıyoruz…', 'Sandığın anahtarını arıyoruz…', 'Yelkenleri yamıyoruz…', 'Altınları sayıyoruz…', 'Kaptanı uyandırıyoruz…', 'Martıları direkten kovalıyoruz…'],
+    pl: ['Kłócimy się, kto zapomniał mapy…', 'Karmimy krakena, żeby był milszy…', 'Polerujemy armaty…', 'Szukamy klucza do skrzyni…', 'Łatamy żagle…', 'Liczymy dublony…', 'Budzimy kapitana…', 'Przeganiamy mewy z masztu…'] };
+  const TIPS = TIPSL[L0] || TIPSL.en;
+  const boot = document.getElementById('boot'), bar = boot.querySelector('.bbar i'), tip = boot.querySelector('.btip'), img = boot.querySelector('.bimg');
+  let k = Math.floor(Math.random() * TIPS.length), shown = 0.03;
+  const next = () => { tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[k++ % TIPS.length]; tip.style.opacity = 1; }, 300); };
+  tip.textContent = TIPS[k++ % TIPS.length]; const tm = setInterval(next, 2500);
+  const wide = innerWidth > innerHeight * 1.2, pic = wide ? 'assets/loading_wide.jpg' : 'assets/loading.jpg';   // PC / landscape: the wide picture fills the screen; phones: the tall one
+  if (wide) boot.classList.add('wide');
+  const art = new Image(); art.onload = () => { img.style.backgroundImage = 'url(' + pic + ')'; img.classList.add('art'); boot.querySelector('.bimg2').style.backgroundImage = 'url(' + pic + ')'; }; art.src = pic;
+  window.__bootP = (p) => { shown = Math.max(shown, Math.min(1, p)); bar.style.width = (shown * 100) + '%'; };
+  window.__bootDone = () => { window.__bootP(1); setTimeout(() => { boot.classList.add('out'); clearInterval(tm); setTimeout(() => boot.remove(), 600); }, 350); };
+})();
+</script>
+<script>
+// LIVE PREVIEW. Scripts, styles and images load with a cache-buster; the page polls its sources and reloads itself when any of them
+// changes (progress is autosaved first, so a reload keeps your game). Dev keys: P pause, [ ] speed, . single step.
+// Query flags: ?render=1 (offline renderer for render.mjs/qa.mjs), ?nosdk (never load the CrazyGames SDK), ?sdk=1 (load it on localhost),
+//   ?fresh (ignore the save), ?away=7200 (pretend 2 h passed: offline income + timers), ?lang=uk, ?dev (fps overlay), ?speed=4 (sim speed), ?fx=0 (no fog/rays).
+const V = Date.now(), STATIC = !!window.__STATIC__; window.__V = V;
+// the game's clock: the server's time (the Date header of the page's own host), then the browser's monotonic timer.
+// Changing the device clock changes nothing: no extra days (tickets, shop, login), no free offline time.
+// The monotonic timer can stop while the device sleeps: when the wall clock has run ahead of it, the server is asked again
+// (and every 5 minutes anyway). Without an answer the device clock's jump is accepted (offline play: a sleep can't be told from a change).
+window.__t0 = Date.now(); window.__p0 = performance.now(); window.__w0 = Date.now(); window.__srv = false; let syncing = null;
+window.syncClock = () => syncing || (syncing = fetch('index.html?clock=' + Math.random(), { method: 'HEAD', cache: 'no-store' }).then((r) => { const d = Date.parse(r.headers.get('date'));
+  if (d) { const t = d + 500; window.__t0 = window.__srv ? Math.max(t, window.NOW() - 2000) : t; window.__p0 = performance.now(); window.__w0 = Date.now(); window.__srv = true; } return !!d; })   // (Date is whole seconds: +0.5 s on average)
+  .catch(() => false).then((ok) => { if (!ok) { const gap = (Date.now() - window.__w0) - (performance.now() - window.__p0); if (gap > 60000) { window.__t0 += gap; window.__w0 = Date.now() - (performance.now() - window.__p0); } } syncing = null; }));
+window.NOW = () => { const gap = (Date.now() - window.__w0) - (performance.now() - window.__p0); if (gap > 60000 && !syncing) window.syncClock(); return window.__t0 + (performance.now() - window.__p0); };
+setInterval(() => window.syncClock(), 5 * 60000); addEventListener('focus', () => window.syncClock()); addEventListener('pageshow', () => window.syncClock());
+const clockReady = window.syncClock();
+const load = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src + '?v=' + V; s.onload = res; s.onerror = () => rej(new Error('failed ' + src)); document.head.appendChild(s); });
+addEventListener('contextmenu', (e) => e.preventDefault());                       // no browser menu on right click (CrazyGames)
+(async () => {
+  const q0 = new URLSearchParams(location.search), q = window.__STATIC__ ? new URLSearchParams(q0.has('lang') ? 'lang=' + q0.get('lang') : '') : q0, render = q.has('render');   // the release build ignores the dev flags (?speed ?away ?fresh ?render …), only ?lang stays
+  // the CrazyGames SDK first: "loading started" is reported at once (players leaving during the download are not counted as never started)
+  for (let i = 0; i < 4 && !window.CG; i++) { try { await load('cg.js' + (i ? '?r=' + i : '')); } catch (e) { await new Promise((w) => setTimeout(w, 400 * (i + 1))); } } if (!window.CG) throw new Error('failed cg.js');
+  const cgReady = CG.init().then(() => CG.loadingStart());
+  const css = new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'ui.css?v=' + V; l.onload = res; l.onerror = res; document.head.appendChild(l); });
+  // every other script downloads at the same time (one round trip instead of 19 in a row) and still runs in this order
+  { const opt = { 'artreal.js': () => { window.ARTREAL = []; }, 'bgmeta.js': () => { window.BGMETA = {}; }, 'shipmeta.js': () => { window.SHIPMETA = {}; }, 'capmeta.js': () => { window.CAPMETA = null; } };
+    const fs = ['artreal.js', 'bgmeta.js', 'shipmeta.js', 'capmeta.js', 'assets.js', 'sizes.js', 'gl.js', 'lib.js', 'mapmask.js', 'data.js', 'items.js', 'langs.js', 'arena.js', 'net.js', 'sim.js', 'scene.js', 'icons.js', 'ui.js', 'audio.js'];
+    // each file is downloaded as text (all at once, every one retried up to 4 times: a dropped request on a weak connection used to stop the
+    // whole game with "failed <file>"), then run in this order from memory
+    let n = 0; const get = async (f) => { for (let i = 0; i < 4; i++) { try { const r = await fetch(f + '?v=' + V + (i ? '&r=' + i : '')); if (r.ok) { const t = await r.text(); n++; if (window.__bootP) __bootP(0.02 + 0.08 * n / fs.length); return t; } } catch (e) {} await new Promise((w) => setTimeout(w, 400 * (i + 1))); } return null; };
+    const run = (f, t) => new Promise((ok) => { const el = document.createElement('script'), u = URL.createObjectURL(new Blob([t + '\n//# sourceURL=' + f], { type: 'text/javascript' })); el.src = u; el.onload = () => { URL.revokeObjectURL(u); ok(true); }; el.onerror = () => ok(false); document.head.appendChild(el); });
+    const txt = await Promise.all(fs.map(get));
+    for (let i = 0; i < fs.length; i++) { if (txt[i] !== null && await run(fs[i], txt[i])) continue; if (opt[fs[i]]) opt[fs[i]](); else throw new Error('failed ' + fs[i]); }   // the art lists are optional, the code is not
+    await css; }
+  { const v = document.querySelector('#boot .bver'); if (v) v.textContent = 'v' + DATA.VERSION + ' · Cozy Wyvern'; }   // version + studio at the bottom of the loading screen
+  const VW = SIM.VIEW.W, VH = SIM.VIEW.H;
+  { // a big or sharp screen gets a sharper battle: the canvas renders at the pixels it is shown at (×1 … ×2, in steps of ¼)
+    const cv = document.getElementById('c'), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const k = Math.min(2, Math.max(1, Math.ceil(Math.max(r.width / VW, r.height / VH) * dpr * 4 - 0.5) / 4));
+    G.init(cv, VW, VH, k); }
+  {                                                                                     // battle textures: at most 8 downloads at a time, each retried; one broken file never stops the game
+    const todo = Object.keys(ASSETS).filter((n) => !/^(it_|ui_|rank_|icon_|hunt_|map_|vault$|avatar|chest_|captain_|cap_|ship_(hull|sail|cannon|flag)_)/.test(n) && !(/^bg_/.test(n) && n !== 'bg_sky'));
+    const one = async (n) => { for (let i = 0; i < 3; i++) { try { await G.load(n, 'assets/' + n + (window.__AX || '.png') + '?v=' + V + (i ? '&r=' + i : ''), {}); return; } catch (e) { await new Promise((r) => setTimeout(r, 300 * (i + 1))); } } console.warn('asset failed', n); };
+    // everything else is fetched now too, behind the loading screen, so nothing pops in later (CrazyGames: no loading mid-game):
+    // UI pictures, ship kits, monsters, backdrops and the sound files. Pictures are only downloaded into the browser cache (not kept decoded:
+    // ~370 MB of pixels held at once made phones close the tab); later <img> and
+    // texture loads of the same URL come straight from memory; sound files go to window.__sfx for the audio module.
+    const rest = Object.keys(ASSETS).filter((n) => !todo.includes(n)), sfx = await fetch('sfx/list.json?v=' + V).then((r) => r.json()).catch(() => []);
+    window.__img = {}; window.__sfx = {};
+    const pic1 = (n, i) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(true);  im.onerror = () => ok(false); im.src = 'assets/' + n + (window.__AX || '.png') + '?v=' + V + (i ? '&r=' + i : ''); });
+    const pic = async (n) => { for (let i = 0; i < 3; i++) { if (await pic1(n, i)) return; await new Promise((r) => setTimeout(r, 300 * (i + 1))); } };   // retried: a busy server can drop a request
+    const snd = (n) => fetch('sfx/' + n + '.mp3?v=' + V).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { if (b) window.__sfx[n] = b; }).catch(() => {});
+    // Only what the first screen needs is waited for: the current sea's backdrop and monsters, the UI, the gear on the ship, the sounds.
+    // Everything else (other seas, other gear pictures, hunts art …) downloads quietly in the background once the game runs (window.__later).
+    const sv = (CG.ready || !window.__CG_BUILD__ ? CG.load() : null) || {};   // where the player is (CrazyGames: from the Data Module only)
+    const loc = DATA.loc(sv.stage || 0), here = new Set(loc.mons.map(([id, base]) => [id, base]).flat());
+    const monHere = (n) => { const m = /^(mon|boss)_(.+)$/.exec(n); return !m || here.has(m[2]) || n === 'boss_kraken'; };   // this sea's monsters (+ the archetype stand-ins)
+    const eq = (Array.isArray(sv.equip) ? sv.equip : []).filter(Boolean), tiers = new Set([0, 1, ...eq.map((it) => it.tier)]);
+    const wantNow = (n) => (/^(ui_|icon_|rank_|chest_|captain_|cap_(head|torso|arm|leg|cutlass|spyglass)|mat_|coin$|key$|gem$|vault$|avatar$|ball$)/.test(n) && !/^ui_shop_/.test(n))   // (the shop's pack pictures and the treasure map come in the background)
+      || n === 'bg_' + loc.id || n === 'avatar_' + ((sv.prof && sv.prof.av) || 0)
+      || eq.some((it) => n === 'it_' + DATA.SLOTS[it.slot].id + '_' + 'ab'[it.k || 0] + '_' + it.tier)
+      || ((/^ship_(hull|sail|cannon|flag)_(\d+)$/.exec(n) || [])[2] !== undefined && tiers.has(+/_(\d+)$/.exec(n)[1]));
+    const nowGl = todo.filter(monHere), laterGl = todo.filter((n) => !monHere(n));
+    const nowImg = rest.filter(wantNow), laterImg = rest.filter((n) => !wantNow(n));
+    window.__later = [...laterGl.map((n) => () => one(n)), ...laterImg.map((n) => () => pic(n))];
+    const jobs = [...nowGl.map((n) => () => one(n)), ...nowImg.map((n) => () => pic(n)), ...sfx.filter((n) => !/^music/.test(n) && !['sea', 'rain', 'thunder', 'kraken_rise'].includes(n)).map((n) => () => snd(n))]   /* the music themes (5 MB) come later: audio.js fetches them while the game runs */;
+    const total = jobs.length || 1; let done = 0;                                       // the first screen's files: 10% … 100% of the bar
+    await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) { await jobs.shift()(); done++; if (window.__bootP) __bootP(0.1 + 0.9 * done / total); } }));
+  }   // UI-only pictures load as <img>, not as WebGL textures
+  const svgTex = (name) => new Promise((res) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    cv.getContext('2d').drawImage(im, 0, 0, 128, 128); G.canvasTex(name, cv); res(); }; im.onerror = res; im.src = ICONS.url(name); });
+  for (const n of ['coin', 'key', 'gem']) if (!(window.ARTREAL || []).includes(n)) await svgTex(n);   // flying loot in the battle uses the same vector art as the UI
+  SCENE.programs();
+  window.__duration = SIM.L;
+  window.__renderAt = (t) => { SCENE.render(t); return document.getElementById('c').toDataURL('image/png'); };
+  if (render) { window.__ready = true; if (window.__bootDone) __bootDone(); return; }
+
+  await cgReady;
+  let S, away = 0;
+  await Promise.race([clockReady, new Promise((r) => setTimeout(r, 2500))]);
+  const saved = q.has('fresh') ? null : CG.load();
+  if (saved && saved.seen > NOW() && !window.__srv) { window.__t0 += saved.seen - NOW(); }   // no server time and the device clock went back: time never runs backwards
+  if (saved) { S = SIM.load(saved); if (saved.seen) away = Math.max(0, (NOW() - saved.seen) / 1000); } else S = SIM.create();
+  if (q.get('away')) away += +q.get('away');                                            // dev: pretend the player was away for N seconds (?away=7200)
+  if (away > 0) SIM.cmd(S, { k: 'elapse', secs: away });                               // offline income + chest upgrade timers keep running while the game is closed
+  if (q.get('lang')) { DATA.setLang(q.get('lang')); S.lang = DATA.lang; }
+  window.__game = { get S() { return S; }, SIM, UI, CG, DATA, set S(v) { S = v; UI.setState(S); } };
+  UI.init(S);
+  LIB.setLow(S.gfx === 1);                                                             // the player's graphics choice (Settings)
+  const news = !!saved && S.verSeen !== DATA.VERSION; S.verSeen = DATA.VERSION;
+  if (news && (!S.pgift || S.pgift.v !== DATA.VERSION)) S.pgift = { v: DATA.VERSION, got: false };   // played before this version: a gift waits in "What's new"        // a player of an older version: "What's new" first (then the offline income)
+  if (!saved || (!S.opened && !S.best && !(S.hints && S.hints.guide))) UI.openGuide();
+  { let ref = null; try { ref = CG.inviteParam('ref'); } catch (e) {} if (ref && !saved && !S.invited) SIM.cmd(S, { k: 'invited' }); }   // came from a friend's invite link: a welcome gift (shown once the guide is closed)   // a new player: the short guide first (the goal, chests, new gear, upgrades)
+  if (news && S.best >= DATA.EXTRA_UNLOCK) UI.openNews(() => { if (away >= 120 && !S.pending) UI.openVault(); });
+  else if (away >= 120 && !S.pending) UI.openVault();   // (a player still before battle 1-10 sees What's new later, from its button once it appears)
+
+  let lastDraw = 0, accB = 0, hitches = [], slowT = 0, perfT0 = performance.now(), perfN = 0, paused = false, stepOnce = false, speed = +q.get('speed') || 1, adPause = false, acc = 0, simT = 0, last = performance.now(), fps = 60, fpsAcc = 0, fpsN = 0, lastSave = performance.now(), hiddenAt = 0;
+  const dev = document.getElementById('dev');
+  let noSave = false;
+  let savedAt = 0;   // the Data Module is written at most every 30 s; leaving the page (hidden / closed / reset) always saves
+  const save = (force) => { if (noSave) return; const t = performance.now(); if (force !== true && t - savedAt < 30000) return; savedAt = t; try { CG.save(Object.assign(SIM.serialize(S), { seen: NOW() })); } catch (e) { console.warn('save failed', e); } };
+  // log in / out on CrazyGames: the auth listener only refreshes the name (ui.js, CG.onUser); the Data Module and CrazyGames handle the progress
+  CG.onAdStart = () => { adPause = true; if (window.AUDIO) AUDIO.duck(true); document.body.classList.add('adon'); };   // an ad: the game stands still and silent, taps are blocked
+  CG.onAdEnd = () => { adPause = false; if (window.AUDIO) AUDIO.duck(false); document.body.classList.remove('adon'); last = performance.now(); save(); };
+  if (!STATIC) addEventListener('keydown', (e) => { if (e.code === 'KeyP') paused = !paused; else if (e.code === 'Period') { stepOnce = true; paused = true; }
+    else if (e.code === 'BracketLeft') speed = Math.max(0.25, speed / 2); else if (e.code === 'BracketRight') speed = Math.min(16, speed * 2); });
+  document.addEventListener('visibilitychange', () => {
+    AUDIO.visible(!document.hidden);
+    if (document.hidden) { hiddenAt = NOW(); save(true); }   // (no gameplayStop / Start here: the CrazyGames SDK handles focus and tab changes itself)
+    else { last = performance.now(); const h0 = hiddenAt; hiddenAt = 0; if (!h0) return;   // back: the server clock again (a sleeping device may pause the timer), then the time away
+      Promise.race([syncClock(), new Promise((r) => setTimeout(r, 2500))]).then(() => catchUp((NOW() - h0) / 1000)); }
+  });
+  // back from another tab: the ship kept sailing — the battles of that time are played for real (up to 4 h, a few frames of work),
+  // anything longer counts as offline income (the vault). Events of those battles make no banners / ads / toasts afterwards.
+  let catching = false;
+  const catchUp = (gone) => { if (gone <= 1 || catching) return; catching = true; const real = Math.min(gone, 4 * 3600), rest = gone - real; let left = Math.round(real / SIM.DT);
+    const chunk = () => { try { for (let i = 0; i < 40000 && left > 0; i++, left--) SIM.step(S); } catch (e) { left = 0; }
+      if (left > 0) { setTimeout(chunk, 0); return; }
+      UI.skipEvents(); catching = false; last = performance.now();
+      if (rest > 1) SIM.cmd(S, { k: 'elapse', secs: rest }); if (rest >= 120 && !S.pending) UI.openVault(); };
+    chunk(); };
+  addEventListener('pagehide', () => save(true));
+  addEventListener('pageshow', () => AUDIO.visible(!document.hidden)); addEventListener('focus', () => AUDIO.visible(!document.hidden));   // some phones skip visibilitychange on the way back
+  UI.resetGame = () => {                                                              // Settings → Reset progress: a brand-new game, keeping language and sound settings
+    const keep = { lang: S.lang, sfx: S.sfx, music: S.music, gfx: S.gfx, gfxAuto: S.gfxAuto, verSeen: DATA.VERSION }; CG.clear();   // a fresh start of this version: no "What's new", no patch gift
+    S = Object.assign(SIM.create(), keep); save(true);
+    document.body.style.transition = 'opacity .35s'; document.body.style.opacity = 0; setTimeout(() => { save(true); location.reload(); }, 1500);   // time for the Data Module to store the fresh game before the restart   // a full restart: loading screen, music from the top
+  };
+
+  CG.loadingStop(); UI.armGameplay();   // (gameplayStart comes from UI.tick once no popup is open: the guide / "What's new" / the vault can be up at the start)
+  window.__ready = true; if (window.__bootDone) __bootDone();
+  setTimeout(() => { const q2 = window.__later || []; for (let w = 0; w < 4; w++) (async () => { while (q2.length) await q2.shift()(); })(); }, 1500);   // the rest, in the background (4 at a time)
+  // one bad frame must never stop the game: each part of the frame is guarded, the error is logged once per part and the next frame goes on
+  const oopsSeen = {}, oops = (part, e) => { if (oopsSeen[part]) return; oopsSeen[part] = 1; console.warn('frame error (' + part + ')', e); };
+  // a phone may take the GPU away (a long background, low memory): the frame stops drawing, and when it comes back the game restarts cleanly
+  { const cv = document.getElementById('c'); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(true); }); cv.addEventListener('webglcontextrestored', () => { save(true); location.reload(); }); }
+  const loop = () => {
+    const now = performance.now(), gap = now - last, wall = Math.min(0.1, gap / 1000); last = now;
+    fpsAcc += wall; fpsN++; if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+    // a slow computer: under 30 real frames a second for 8 s in a row (visible, not paused) lowers the graphics once by itself;
+    // measured on the real clock (the step above caps a frame at 0.1 s); a gap over 3 s is a hidden tab or a sleep, not a slow frame
+    perfN++; const pd = now - perfT0;
+    if (gap > 400 && gap <= 3000 && !catching && !document.hidden && !paused && !adPause && simT > 10) { hitches = hitches.filter((t) => now - t < 60000); hitches.push(now);   // a frozen frame (the game hung for a moment)
+      if (hitches.length >= 3 && !S.gfx) { SIM.cmd(S, { k: 'gfx', low: true, auto: true }); LIB.setLow(true); hitches = []; try { UI._debug.toast(DATA.t('set.gfxAuto'), '', 'stats'); } catch (e) {} } }
+    if (pd > 3000) { perfT0 = now; perfN = 0; }
+    else if (pd >= 1000) { const realFps = perfN * 1000 / pd; perfT0 = now; perfN = 0;
+      if (!S.gfx && !S.gfxAuto && !document.hidden && !paused && simT > 10) { slowT = realFps < 30 ? slowT + pd / 1000 : 0;
+        if (slowT >= 4) { SIM.cmd(S, { k: 'gfx', low: true, auto: true }); LIB.setLow(true); try { UI._debug.toast(DATA.t('set.gfxAuto'), '', 'stats'); } catch (e) {} } } }
+    const fast = S.spdT > 0 && !adPause && !paused; if (fast) S.spdT = Math.max(0, S.spdT - wall);   // the ×2 boost (from an ad) runs on real time
+    const dt = adPause ? 0 : paused ? (stepOnce ? 1 / 60 : 0) : wall * speed; stepOnce = false; simT += dt; acc += dt; if (fast) accB += dt;
+    let n = 0; try { while (acc >= SIM.DT && n++ < 2400) { SIM.step(S); acc -= SIM.DT; }
+      while (accB >= SIM.DT && n++ < 4800) { SIM.step(S, true); accB -= SIM.DT; } } catch (e) { acc = 0; accB = 0; oops('sim', e); } if (acc > 1) acc = 0; if (accB > 1) accB = 0;   // ×2: one more battle-only step per step
+    SCENE.state = S;
+    // drawing is capped: 60 fps (a 120/144 Hz screen drew twice as often for nothing), 30 fps on low graphics (weak devices, battery); the battle itself always runs at full rate
+    const cap = S.gfx ? 30 : 60; if (now - lastDraw >= 1000 / cap - 4) { lastDraw = now;
+      try { SCENE.render(simT); } catch (e) { oops('render', e); }
+      try { UI.tick(S); } catch (e) { oops('ui', e); } }
+    try { AUDIO.tick(S); } catch (e) { oops('audio', e); }
+    if (now - lastSave > 30000) { lastSave = now; save(); }   // CrazyGames: the Data Module at most every 30 s (and when the tab is hidden / closed)
+    if (!STATIC) { dev.style.display = (paused || speed !== 1 || q.has('dev')) ? 'block' : 'none'; dev.textContent = `${paused ? 'PAUSED' : speed + 'x'}  ${fps.toFixed(0)} fps  ${CG.env}`; } else dev.style.display = 'none';
+    requestAnimationFrame(loop);
+  };
+  loop();
+  if (STATIC) return;
+  const WATCH = ['index.html', 'ui.css', 'data.js', 'items.js', 'sim.js', 'scene.js', 'ui.js', 'icons.js', 'cg.js', 'lib.js', 'gl.js', 'assets.js', 'artreal.js', 'audio.js'], stamp = {};
+  const poll = async () => {
+    for (const f of WATCH) {
+      try { const r = await fetch(f + '?poll=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); const m = r.headers.get('last-modified') + r.headers.get('content-length');
+        if (stamp[f] && stamp[f] !== m) { save(true); location.reload(); return; } stamp[f] = m; } catch (e) {}
+    }
+    setTimeout(poll, 700);
+  };
+  poll();
+})().catch((e) => { console.error(e);   // a friendly window (in the player's language) instead of a raw stack: most often an old browser or graphics driver without WebGL2
+  const M = { en: ['The game could not start', 'Please update your browser and turn on hardware acceleration in its settings, then reload.', 'Reload'],
+    uk: ['Гра не змогла запуститися', 'Оновіть браузер і увімкніть апаратне прискорення в його налаштуваннях, потім перезавантажте сторінку.', 'Перезавантажити'],
+    es: ['El juego no pudo iniciarse', 'Actualiza tu navegador y activa la aceleración por hardware en su configuración, luego recarga.', 'Recargar'],
+    pt: ['O jogo não conseguiu iniciar', 'Atualize o navegador e ative a aceleração de hardware nas configurações, depois recarregue.', 'Recarregar'],
+    fr: ['Le jeu n’a pas pu démarrer', 'Mets à jour ton navigateur et active l’accélération matérielle dans ses paramètres, puis recharge.', 'Recharger'],
+    de: ['Das Spiel konnte nicht starten', 'Bitte aktualisiere deinen Browser und schalte in den Einstellungen die Hardwarebeschleunigung ein, dann neu laden.', 'Neu laden'],
+    tr: ['Oyun başlatılamadı', 'Lütfen tarayıcını güncelle ve ayarlardan donanım hızlandırmayı aç, sonra yeniden yükle.', 'Yeniden yükle'],
+    pl: ['Nie udało się uruchomić gry', 'Zaktualizuj przeglądarkę i włącz akcelerację sprzętową w jej ustawieniach, a potem odśwież.', 'Odśwież'] };
+  const lg = (navigator.language || 'en').slice(0, 2).toLowerCase(), m = M[lg] || M.en, esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:999;background:#0b1424;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Rubik,Arial,sans-serif;color:#fff;text-align:center"><div style="max-width:420px"><div style="font-size:22px;font-weight:800;margin-bottom:10px">' + m[0] + '</div><div style="font-size:15px;opacity:.85;line-height:1.4;margin-bottom:18px">' + m[1] + '</div><button onclick="location.reload()" style="font:800 16px Rubik,Arial,sans-serif;padding:12px 28px;border:0;border-radius:12px;background:#f5b72e;color:#3a2200;cursor:pointer">' + m[2] + '</button><details style="margin-top:18px;opacity:.5;font-size:11px"><summary>details</summary><pre style="white-space:pre-wrap;text-align:left">' + esc(e && (e.stack || e.message) || e) + '</pre></details></div></div>');
+  const f = ['scene.js', 'sim.js', 'ui.js', 'data.js', 'lib.js', 'gl.js', 'assets.js', 'index.html', 'ui.css', 'cg.js'], st = {};               // keep polling: fixing the error reloads by itself
+  setInterval(async () => { for (const x of f) { try { const r = await fetch(x + '?p=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); const m = r.headers.get('last-modified');
+    if (st[x] && st[x] !== m) location.reload(); st[x] = m; } catch (e) {} } }, 800); });
+</script>
+</body></html>

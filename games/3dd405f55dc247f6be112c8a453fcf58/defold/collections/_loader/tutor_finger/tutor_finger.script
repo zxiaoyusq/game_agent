@@ -1,0 +1,48 @@
+local msgs = require "modules.msgs"
+
+go.property("proxy", msg.url())
+
+local TUTOR_FINGER_PATH = "tutor_finger:/tutor_finger#tutor_finger"
+
+local function show(self, message)
+    if not self.show then
+        self.show = true
+        ---When disable and enable called at the same frame the enable not working
+        timer.delay(0, false, function()
+            if self.show then
+                msg.post(self.sender, msgs.ENABLE)
+            end
+        end)
+    end
+    msg.post(TUTOR_FINGER_PATH, msgs.C_SHOW, message)
+end
+
+local function hide(self, message, sender)
+    if message.force then
+        if self.show then
+            self.show = false
+            msg.post(self.sender, msgs.DISABLE)
+        end
+        msg.post(self.hider or sender, msgs.C_HIDED_FINGER)
+    else
+        self.hider = sender
+        msg.post(TUTOR_FINGER_PATH, msgs.C_HIDE)
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == msgs.C_SHOW then
+        self.hider = nil
+        if self.sender then
+            show(self, message)
+        else
+            self.message = message
+            msg.post(self.proxy, msgs.SYNC_LOAD)
+        end
+    elseif message_id == msgs.C_HIDE and self.show then
+        hide(self, message, sender)
+    elseif message_id == msgs.PROXY_LOADED then
+        self.sender = sender
+        show(self, self.message)
+    end
+end

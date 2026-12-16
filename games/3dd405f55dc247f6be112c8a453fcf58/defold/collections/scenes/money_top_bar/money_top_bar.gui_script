@@ -1,0 +1,218 @@
+local ui_factory = require "modules.ui.ui_factory"
+local cfg = require "modules.onet.config"
+local user_data = require "modules.save_data.user_data"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local transactions = require "modules.transactions"
+local data = require "modules.data"
+local ui_animate = require "modules.ui.ui_animate"
+local game_transitions = require "modules.game_transitions"
+local app = require "ludobits.m.app"
+local anl = require "modules.analytics.anl"
+local special_offer = require "modules.special_offer"
+local tip = require("collections.scenes.game.ui.tip")
+local time = require("modules.time")
+
+local wallet = user_data.wallet
+
+local function on_btn_gems_click(self)
+    monarch.show(special_offer.get_shop(), nil, {place = self.is_game and anl.E.PLACE.WINPOPUP or anl.E.PLACE.MAP})
+end
+
+local function on_btn_menu_click(self)
+    monarch.show(msgs.POPUP_SETTINGS)
+end
+
+local function hide_btn(self, btn_name, sender)
+    local btn = self.BTNS[btn_name]
+    if btn.show and (not btn.sender_show or btn.sender_show == sender) then
+        btn.show = false
+        if not btn.sender_show then
+            btn.sender_hide = sender
+        else
+            btn.sender_hide = nil
+            btn.sender_show = nil
+        end
+        ui_animate.fly_by_y(self, btn.btn.node, btn.btn.hide_pos_y, cfg.TOP_MENU_LABEL_SHOW_TIME)
+    end
+end
+
+local function show_btn(self, btn_name, sender)
+    local btn = self.BTNS[btn_name]
+    if not btn.show and (not btn.sender_hide or btn.sender_hide == sender) then
+        btn.show = true
+        if not btn.sender_hide then
+            btn.sender_show = sender
+        else
+            btn.sender_hide = nil
+            btn.sender_show = nil
+        end
+        ui_animate.fly_by_y(self, btn.btn.node, btn.btn.show_pos_y, cfg.TOP_MENU_LABEL_SHOW_TIME)
+    end
+end
+
+local function attention(self, el1, ui_el2, bounce, time)
+    if bounce then
+        gui.set_scale(el1, self.initial_scales[el1])
+        gui.set_scale(ui_el2.node, ui_el2.scale_from)
+        ui_animate.bounce(self, el1, self.initial_scales[el1] * 1.2, nil, time, gui.EASING_INOUTSINE, gui.PLAYBACK_ONCE_PINGPONG)
+        ui_animate.bounce(self, ui_el2.node, ui_el2.scale_from * 1.2, nil, time, gui.EASING_INOUTSINE, gui.PLAYBACK_ONCE_PINGPONG)
+    else
+        ui_animate.shake(self, el1, nil, -50, time or 0.25)
+        ui_animate.shake(self, ui_el2.node, nil, -50, time or 0.25)
+    end
+end
+
+local function start_timer(self)
+    transactions.check_keys(function()
+        self.ui_txt_keys:set_to(wallet.keys)
+        local max_keys = data.BALANCE.CONST.max_key_counts[wallet.max_key_index]
+        if wallet.keys < max_keys then
+            local regen = data.BALANCE.CONST.key_time_regen
+            local dif = time.get_difference(wallet, "last_key_use_time")
+            gui.set_enabled(self.timer_bkg, true)
+            if regen <= dif then
+                dif = regen - 1
+            end
+            self.ui_txt_timer:set_interval(regen - dif, 0)
+        else
+            self.ui_txt_timer:set_work_mode(false)
+            gui.set_enabled(self.timer_bkg, false)
+        end
+    end)
+end
+
+local function update_values(self, animate)
+    start_timer(self)
+    if animate then
+        self.ui_txt_coins:animate_to(wallet.coins)
+        self.ui_txt_gems:animate_to(wallet.gems)
+        self.ui_txt_keys:animate_to(wallet.keys)
+    else
+        self.ui_txt_coins:set_to(wallet.coins)
+        self.ui_txt_gems:set_to(wallet.gems)
+        self.ui_txt_keys:set_to(wallet.keys)
+    end
+end
+
+local function init_ui_elements(self)
+    self.ui_factory = ui_factory.new(self)
+    self.ui_txt_coins = self.ui_factory:new_counter("txt_coins_in_bar", wallet.coins)
+    self.ui_txt_gems = self.ui_factory:new_counter("txt_gems", wallet.gems)
+    self.ui_txt_keys = self.ui_factory:new_counter("txt_keys", wallet.keys)
+    self.btn_gems = self.ui_factory:new_button("btn_gems", on_btn_gems_click)
+    self.btn_menu = self.ui_factory:new_button("btn_menu", on_btn_menu_click)
+    self.BTNS = {}
+    self.BTNS["shop"] = {btn = self.btn_gems, show = true}
+    self.BTNS["settings"] = {btn = self.btn_menu, show = true}
+
+    self.tips = {}
+    self.tips.coins = tip.init(self, "coins_tips", "txt_coins_tips")
+    self.btn_gold_bkg = self.ui_factory:new_button("gold_bkg", tip.on_btn_tip, self.tips.coins)
+    self.tips.keys = tip.init(self, "keys_tips", "txt_keys_tips")
+    self.btn_key_bkg = self.ui_factory:new_button("key_bkg", tip.on_btn_tip, self.tips.keys)
+
+    self.btn_gems.hide_pos_y = gui.get_position(self.btn_gems.node).y + 100
+    self.btn_gems.show_pos_y = gui.get_position(self.btn_gems.node).y
+
+    self.btn_menu.hide_pos_y = gui.get_position(self.btn_menu.node).y + 100
+    self.btn_menu.show_pos_y = gui.get_position(self.btn_menu.node).y
+
+    self.ui_txt_timer = self.ui_factory:new_timer("txt_timer", 10, 0, function()
+        start_timer(self)
+    end)
+    self.timer_bkg = gui.get_node("timer_bkg")
+    self.img_key = gui.get_node("key")
+    self.img_gem = gui.get_node("gems")
+    self.img_coin = gui.get_node("coin")
+    self.initial_scales = {}
+    self.initial_scales[self.img_key] = gui.get_scale(self.img_key)
+    self.initial_scales[self.img_gem] = gui.get_scale(self.img_gem)
+    self.initial_scales[self.img_coin] = gui.get_scale(self.img_coin)
+
+    -- self.container = gui.get_node("container")
+    self.ui_txt_timer:set_work_mode(false)
+    start_timer(self)
+    self.ui_factory:translate()
+end
+
+function init(self)
+    msgs.PATH_MONEY_BAR = msg.url()
+
+    self.is_game = msgs.PATH_MONEY_BAR.socket == hash("game")
+
+    self.window_listener = function(_self, event, message)
+        if event == window.WINDOW_EVENT_FOCUS_GAINED and monarch.top() ~= msgs.POPUP_WIN_CHEST and not self.block_wallet then
+            msg.post(msgs.PATH_MONEY_BAR, msgs.C_UPDATE_WALLET)
+        end
+    end
+
+    app.window.add_listener(self.window_listener)
+    gui.set_render_order(cfg.GUI_ORDER_TOP_BAR_BEFORE_START_GAME)
+    init_ui_elements(self)
+    self.block_wallet = false
+
+    game_transitions.create_transaction(self, "container")
+    game_transitions.top_bar(self)
+    msg.post(msgs.PATH_COMP, monarch.TRANSITION.SHOW_OUT)
+end
+
+function final(self)
+    app.window.remove_listener(self.window_listener)
+end
+
+function on_message(self, message_id, message, sender)
+    self.ui_factory:on_message(message_id, message, sender)
+    if self.transition then
+        self.transition.handle(message_id, message, sender)
+    end
+    if message_id == msgs.C_UPDATE_WALLET then
+        if next(message) then
+            if message.is_set then
+                self["ui_txt_" .. message.type]:set_to(message.count)
+            else
+                self["ui_txt_" .. message.type]:animate_to(message.count)
+            end
+        else
+            update_values(self, true)
+        end
+    elseif message_id == monarch.TRANSITION.SHOW_IN then
+        gui.set_render_order(cfg.GUI_ORDER_MONEY_TOP_BAR)
+    elseif message_id == msgs.C_ATTENTION_TO_KEY then
+        attention(self, self.img_key, self.ui_txt_keys, message.bounce, message.time)
+    elseif message_id == msgs.C_ATTENTION_TO_GEM then
+        attention(self, self.img_gem, self.ui_txt_gems, message.bounce, message.time)
+    elseif message_id == msgs.C_ATTENTION_TO_COIN then
+        attention(self, self.img_coin, self.ui_txt_coins, message.bounce, message.time)
+    elseif message_id == msgs.C_GET_POS then
+        msg.post(sender, msgs.C_GET_POS, {
+            key = gui.get_screen_position(self.img_key),
+            gem = gui.get_screen_position(self.img_gem),
+            coin = gui.get_screen_position(self.img_coin)
+        })
+    elseif message_id == msgs.C_SHOW then
+        if message.btn then
+            show_btn(self, message.btn, sender)
+        elseif message.tip then
+            tip.on_btn_tip(self, self.tips[message.tip])
+        end
+    elseif message_id == msgs.C_HIDE then
+        if message.btn then
+            hide_btn(self, message.btn, sender)
+        end
+    elseif message_id == msgs.SCREEN_MAP then
+        gui.set_render_order(cfg.GUI_ORDER_TOP_BAR_BEFORE_START_GAME)
+    elseif message_id == msgs.C_BLOCK_AUTO_WALLET then
+        self.block_wallet = true
+    elseif message_id == msgs.C_UNBLOCK_AUTO_WALLET then
+        self.block_wallet = false
+    end
+end
+
+function on_input(self, action_id, action)
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function update(self, dt)
+    self.ui_factory:on_update(dt)
+end

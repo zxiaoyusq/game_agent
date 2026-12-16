@@ -10,13 +10,14 @@ import shutil
 import hashlib
 import os
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 import yaml
 
-from app.services import knowledge
+from app.services import documents, knowledge, knowledge_index
 
 logger = logging.getLogger(__name__)
 SYNC_LOCK = threading.RLock()
@@ -106,7 +107,10 @@ def _checked_path(root: Path, relative: Path) -> Path:
 def _read_import_state(base: Path) -> dict:
     """只读旧清单，兼容仅保存 paths 的历史版本，不在查询时创建目录。"""
     path = _checked_path(base, Path(".skill-import.json"))
-    state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    try:
+        state = documents.read(path)
+    except FileNotFoundError:
+        state = {}
     if not isinstance(state, dict) or not isinstance(state.get("paths", []), list):
         raise ValueError("技能导入清单格式错误")
     return state
@@ -184,14 +188,32 @@ def _item_metadata(relative: Path, source_label: str, base: Path) -> tuple[str, 
     return relative.stem, [source_label, "配套资料", package_title], f"{package_title}的配套文件：{relative.as_posix()}"
 
 
-def _refresh_metadata(base: Path, existing: dict, file_sources: dict[str, str], *, update_generated: bool = False) -> dict[str, int]:
+def _refresh_metadata(
+    base: Path,
+    existing: knowledge_index.CategoryIndex,
+    file_sources: dict[str, str],
+    *,
+    update_generated: bool = False,
+) -> dict[str, int]:
+    """只在完整合并后提交分类，避免先把自动生成的默认字段写入索引。"""
+    def update(current: knowledge_index.CategoryIndex) -> None:
+        _update_metadata(base, existing, current, file_sources, update_generated)
+
+    items = knowledge.sync_category("skill", "docs", update_metadata=update).items
+    return {"skill_entries": sum(item.filename == "SKILL.md" for item in items), "files": len(items)}
+
+
+def _update_metadata(
+    base: Path,
+    existing: knowledge_index.CategoryIndex,
+    current: knowledge_index.CategoryIndex,
+    file_sources: dict[str, str],
+    update_generated: bool,
+) -> None:
     """仅补新条目文案；显式同步可替换旧自动文案，用户自定义字段保持原值。"""
-    existing_item_keys = {(item.get("folder", ""), item.get("stored_name", "")) for item in existing["items"]}
-    existing_folder_paths = {folder["path"] for folder in existing["folders"]}
-    knowledge._sync_cache.pop(("skill", "docs"), None)
-    items = knowledge._read_index("skill", "docs")
-    folders = knowledge._read_folders("skill", "docs")
-    for item in items:
+    existing_item_keys = {(item.folder, item.stored_name) for item in existing.items}
+    existing_folder_paths = {folder.path for folder in existing.folders}
+    for item in current.items:
         relative = Path(item.folder) / item.stored_name
         source_label = file_sources.get(relative.as_posix())
         if (item.folder, item.stored_name) not in existing_item_keys and source_label:
@@ -205,7 +227,7 @@ def _refresh_metadata(base: Path, existing: dict, file_sources: dict[str, str], 
                 item.title = title
             if item.summary == old_summary:
                 item.summary = summary
-    for folder in folders:
+    for folder in current.folders:
         leaf = Path(folder.path).name
         if folder.path in existing_folder_paths:
             if update_generated and leaf in LEGACY_SKILL_DESCRIPTIONS:
@@ -228,8 +250,14 @@ def _refresh_metadata(base: Path, existing: dict, file_sources: dict[str, str], 
             folder.desc = f"{title}：{summary}"
         else:
             folder.desc = FOLDER_DESCRIPTIONS.get(leaf, "技能包配套资料目录")
-    knowledge._write_index("skill", "docs", items, folders)
-    return {"skill_entries": sum(item.filename == "SKILL.md" for item in items), "files": len(items)}
+
+
+@contextmanager
+def _skill_transaction():
+    """与知识库接口共享分类锁；先拒绝链接，避免绕过来源同步的目录校验。"""
+    _checked_path(knowledge.KNOWLEDGE_DIR, Path("skill/docs"))
+    with SYNC_LOCK, knowledge.category_transaction("skill", "docs"):
+        yield
 
 
 def import_skill_library(
@@ -238,8 +266,7 @@ def import_skill_library(
     restore_deleted: bool = False,
 ) -> dict[str, int]:
     """串行补导新资料；显式来源同步与工程技能发布使用同一进程锁。"""
-    with SYNC_LOCK:
-        _checked_path(knowledge.KNOWLEDGE_DIR, Path("skill/docs"))
+    with _skill_transaction():
         return _import_skill_library(project_root, restore_deleted=restore_deleted)
 
 
@@ -251,11 +278,11 @@ def _import_skill_library(project_root: Path | None = None, *, restore_deleted: 
     列表和刷新接口不触发本函数，也不会执行任何导入包中的脚本。
     """
     project_root = project_root or Path(__file__).resolve().parents[3]
-    base = knowledge._category_dir("skill", "docs")
+    base = knowledge.category_directory("skill", "docs")
     state_path = base / ".skill-import.json"
     state = _read_import_state(base)
     imported_paths = set(state.get("paths", []))
-    existing = knowledge._read_raw_index("skill", "docs")
+    existing = _raw_metadata(base)
     file_sources: dict[str, str] = {}
     copied = 0
     entries = _source_entries(project_root)
@@ -286,7 +313,7 @@ def _import_skill_library(project_root: Path | None = None, *, restore_deleted: 
 
     summary = _refresh_metadata(base, existing, file_sources)
     state["paths"] = sorted(imported_paths)
-    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    knowledge_index.write_payload(state_path, state)
     result = {
         "packages": sum(source.is_dir() for source, _, _ in entries),
         **summary,
@@ -333,20 +360,16 @@ def _source_sync_inputs(project_root: Path) -> list[tuple[Path, Path, str | None
 
 
 def _file_hash(path: Path) -> str | None:
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    try:
+        return hashlib.sha256(documents.read_bytes(path)).hexdigest()
+    except FileNotFoundError:
+        return None
 
 
-def _raw_metadata(base: Path) -> dict:
+def _raw_metadata(base: Path) -> knowledge_index.CategoryIndex:
     """读取元数据但不触发目录创建或磁盘重建，供预览和写入前快照使用。"""
     index = _checked_path(base, Path("index.json"))
-    if not index.exists():
-        return {"items": [], "folders": []}
-    value = json.loads(index.read_text(encoding="utf-8"))
-    if isinstance(value, list):
-        value = {"items": value, "folders": []}
-    if not isinstance(value, dict) or not isinstance(value.get("items", []), list) or not isinstance(value.get("folders", []), list):
-        raise ValueError("技能知识库索引格式错误")
-    return {**value, "items": value.get("items", []), "folders": value.get("folders", [])}
+    return knowledge_index.read_index(index)
 
 
 def plan_company_skill_sync(project_root: Path | None = None) -> dict:
@@ -391,25 +414,34 @@ def plan_company_skill_sync(project_root: Path | None = None) -> dict:
         return {"digest": digest, "counts": counts, "files": files}
 
 
+def _checked_sync_plan(project_root: Path, expected_digest: str) -> dict:
+    """来源或目标已变化时拒绝应用旧计划。调用方在锁内作最终复核。"""
+    plan = plan_company_skill_sync(project_root)
+    if not expected_digest or expected_digest != plan["digest"]:
+        raise ValueError("同步计划已过期，请重新检查来源资料变动")
+    if plan["counts"]["conflicts"]:
+        first = next(item for item in plan["files"] if item["status"] == "conflicts")
+        raise ValueError(f"技能资料存在来源或路径冲突：{first['path']}：{first['reason']}")
+    return plan
+
+
 def apply_company_skill_sync(reason: str, expected_digest: str, project_root: Path | None = None) -> dict:
     """显式同步复核过的工程与公司版本，先备份再替换，保留操作清单和原字节。"""
     if not reason.strip() or len(reason) > 2000:
         raise ValueError("同步必须填写不超过 2000 字的原因")
-    with SYNC_LOCK:
-        project_root = project_root or Path(__file__).resolve().parents[3]
-        plan = plan_company_skill_sync(project_root)
-        if not expected_digest or expected_digest != plan["digest"]:
-            raise ValueError("同步计划已过期，请重新检查来源资料变动")
-        if plan["counts"]["conflicts"]:
-            first = next(item for item in plan["files"] if item["status"] == "conflicts")
-            raise ValueError(f"技能资料存在来源或路径冲突：{first['path']}：{first['reason']}")
+    project_root = project_root or Path(__file__).resolve().parents[3]
+    if not _checked_path(knowledge.KNOWLEDGE_DIR, Path("skill/docs")).exists():
+        # 首次同步遇到冲突时保持磁盘不变。创建分类目录后仍在锁内复核。
+        _checked_sync_plan(project_root, expected_digest)
+    with _skill_transaction():
+        plan = _checked_sync_plan(project_root, expected_digest)
         base = _checked_path(knowledge.KNOWLEDGE_DIR, Path("skill/docs"))
         existing = _raw_metadata(base)
         changes = [item for item in plan["files"] if item["status"] in {"added", "updated"}]
         result = {"operation_id": None, "plan_digest": plan["digest"], "counts": plan["counts"], "backup_path": None}
         if not changes:
-            return {**result, "summary": {"files": len(existing["items"]),
-                                           "skill_entries": sum(item.get("filename") == "SKILL.md" for item in existing["items"])}}
+            return {**result, "summary": {"files": len(existing.items),
+                                           "skill_entries": sum(item.filename == "SKILL.md" for item in existing.items)}}
 
         # 在修改任何目标前固定本批输入及原字节，遇到读取失败不会留下部分更新。
         payloads = []
@@ -427,7 +459,7 @@ def apply_company_skill_sync(reason: str, expected_digest: str, project_root: Pa
         old_metadata = {}
         for name in ["index.json", ".skill-import.json"]:
             path = _checked_path(base, Path(name))
-            old_metadata[name] = path.read_bytes() if path.exists() else None
+            old_metadata[name] = documents.read_bytes(path) if documents.exists(path) else None
             if old_metadata[name] is not None:
                 (archive / ("before-" + name.lstrip("."))).write_bytes(old_metadata[name])
         for item, _, _, previous in payloads:
@@ -462,7 +494,7 @@ def apply_company_skill_sync(reason: str, expected_digest: str, project_root: Pa
                 imported.update(part.as_posix() for part in [path, *path.parents] if part != Path("."))
             state["paths"] = sorted(imported)
             state["last_company_sync"] = operation_id
-            (base / ".skill-import.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+            knowledge_index.write_payload(base / ".skill-import.json", state)
             summary = _refresh_metadata(base, existing, {item["path"]: item["origin"] for item in plan["files"]}, update_generated=True)
             record["status"] = "completed"
         except Exception as error:
@@ -472,8 +504,10 @@ def apply_company_skill_sync(reason: str, expected_digest: str, project_root: Pa
                     target.unlink() if previous is None else target.write_bytes(previous)
             for name, content in old_metadata.items():
                 path = base / name
-                path.unlink(missing_ok=True) if content is None else path.write_bytes(content)
-            knowledge._sync_cache.pop(("skill", "docs"), None)
+                if content is None:
+                    documents.delete(path, missing_ok=True)
+                else:
+                    knowledge_index.replace_bytes(path, content)
             record.update(status="failed", error=str(error))
             raise
         finally:
@@ -484,7 +518,9 @@ def apply_company_skill_sync(reason: str, expected_digest: str, project_root: Pa
 
 def sync_skill_revision(relative_path: str, reason: str, run_id: str, project_root: Path | None = None) -> dict:
     """与来源同步共用锁，避免显式发布同时覆盖同一个知识库文件。"""
-    with SYNC_LOCK:
+    with _skill_transaction():
+        # 修订正文和归档前确认旧索引完整，失败时整个分类保持原状。
+        _raw_metadata(knowledge.KNOWLEDGE_DIR / "skill/docs")
         return _sync_skill_revision(relative_path, reason, run_id, project_root)
 
 
@@ -521,8 +557,7 @@ def _sync_skill_revision(relative_path: str, reason: str, run_id: str, project_r
     (archive / f"{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}.json").write_text(json.dumps(revision, ensure_ascii=False, indent=2), encoding="utf-8")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content, encoding="utf-8")
-    knowledge._sync_cache.pop(("skill", "docs"), None)
-    knowledge._read_index("skill", "docs")
+    knowledge.sync_category("skill", "docs")
     return revision
 
 

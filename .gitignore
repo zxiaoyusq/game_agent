@@ -30,6 +30,7 @@ Desktop.ini
 # 任何位置的 .env 都不要进仓库；如需示例请使用 .env.example
 .env
 .env.*
+/backend/.AHA-DATA-ENV
 !.env.example
 !.env.*.example
 
@@ -93,6 +94,7 @@ backend/data/dev_demo/*
 # 真实工作流的项目、事件、产物快照与 SQLite 检查点保留在本机。
 backend/data/workflow/*
 !backend/data/workflow/.gitkeep
+backend/.postgres/
 
 # -------------------- 其它临时文件 --------------------
 *.tmp

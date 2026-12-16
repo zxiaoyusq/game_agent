@@ -1,0 +1,19 @@
+[Unit]
+Description=游戏工作台启动校验与容器恢复
+Requires=docker.service game-agent-builder.socket
+Wants=network-online.target
+After=docker.service game-agent-builder.socket network-online.target
+PartOf=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@BUILD@/start-site.sh @ROOT@
+TimeoutStartSec=180
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

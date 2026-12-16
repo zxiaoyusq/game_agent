@@ -1,0 +1,59 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local snd = require "modules.sounds.snd"
+
+local function on_btn_restart(self)
+  if self.ex_data and self.ex_data.transaction_out then
+    game_transitions[self.ex_data.transaction_out](self)
+  else
+    game_transitions.no_time(self)
+  end
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.C_RESTART_LEVEL)
+end
+
+local function on_btn_main_menu(self)
+  msg.post(msgs.PATH_GAME_LOGIC, msgs.SCREEN_MAP)
+end
+
+function init(self)
+  self.ex_data = monarch.data(msgs.POPUP_LOOSE_LEVEL)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_main_menu)
+  self.ui_factory:new_button("btn_restart", on_btn_restart)
+  self.ui_factory:new_button("btn_main_menu", on_btn_main_menu)
+
+  self.ui_factory:new_text_field("txt_btn_restart")
+  self.ui_factory:new_text_field("txt_btn_menu")
+  self.ui_factory:new_text_field("txt_fail")
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  if self.ex_data and self.ex_data.transaction_in then
+    game_transitions[self.ex_data.transaction_in](self)
+  else
+    game_transitions.standart(self)
+  end
+  self.btn_restart = gui.get_node("btn_restart")
+  self.btn_main_menu = gui.get_node("btn_main_menu")
+  snd.play_snd(snd.data.SND.game_defeat)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end
+
+
+function final(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end

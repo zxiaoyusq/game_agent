@@ -1,0 +1,19 @@
+{
+  "title": "Savanna Axes RNG",
+  "mode": "hybrid",
+  "entry": "index.html",
+  "sourceImportSha256": "c7608dafc1cd2e22a78a5f02524096b4d9d32c547762c9a333e38b91e3f3c418",
+  "assets": [
+    {"path":"public/assets/acacia-sky.webp","sha256":"22e64ab8adcad56642871ffdef7312cb49993178ac828478473904007a82aa3a","usage":"Acacia Plains 首区 #sky；1280×720，不拉伸，cover 裁边；Art.scene(0) 引用","source":"工厂 HiModels / gpt-image-2 实际生成；未使用参考图"},
+    {"path":"public/assets/savanna-weave.svg","sha256":"53ad9d20ae3017ba7963ee55a948d1e3a56606adc3afb66c46146b542ee61dbf","usage":"96×24 菱格重复纹带，侧栏品牌标与加载页标题","source":"本轮原创程序化矢量图形，不对应特定族群纹样"},
+    {"path":"js/app.js","sha256":"5bd99ebfea89027db4075c57e5dced2935f413e3acf0b89291f234456d410a27","usage":"十区场景名与配色、首区和次区轮廓及配置、内联 SVG 场景与道具、斧柄与索引图共用渲染","source":"原包 JS 内按视觉职责改写；原画布分层与动画驱动保留"},
+    {"path":"css/style.css","sha256":"a2bda0e163519194b203d166e585a8f3d17267faa7e366c2ebc9cf3e189eff62","usage":"常用 HUD、升级和页签面板、卡片、弹窗与加载页的统一样式","source":"在原 CSS 后追加本轮视觉规则"},
+    {"path":"index.html","sha256":"5868213169eff0cc544c9351ee5ea2cef9e3f3e7b2c2b9c1cf0a73a94029b468","usage":"浏览器标题、主界面标题、加载页标题；继续使用原入口","source":"原包 HTML 就地修改展示名称，原 SDK 和 canonical 保留"},
+    {"path":"fonts/fredoka.woff2","sha256":"99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2","usage":"原 Fredoka 字体，未改动","source":"原导入包"}
+  ],
+  "evidence": {
+    "desktop":"evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/desktop.png",
+    "mobile":"evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/mobile.png",
+    "report":"evidence/art-preview/911d012e38d840a2820a743c8f3a2b4b/report.json"
+  }
+}

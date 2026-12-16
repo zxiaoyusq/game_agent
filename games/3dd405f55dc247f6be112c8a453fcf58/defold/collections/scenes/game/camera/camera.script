@@ -1,0 +1,58 @@
+local msgs = require "modules.msgs"
+local perlin = require "modules.perlin"
+
+-- local PROP_POSITION = hash("position")
+
+go.property("camera", msg.url())
+
+function init(self)
+  self.position = go.get_world_position()
+  self.shake_pos = vmath.vector3(self.position)
+  self.shake_timer = 0
+  self.shake_range = vmath.vector3(30, 30, 1)
+end
+
+function final(self)
+  msg.post(self.camera, msgs.REMOVE_CAMERA_FOCUS)
+end
+
+function update(self, dt)
+  if self.shake_timer > 0 then
+    local p = self.shake_pos
+    p.x = self.position.x + (perlin.noise(self.shake_timer + 0.1, 14.23, 0.58) * self.shake_range.x)
+    p.y = self.position.y + (perlin.noise(self.shake_timer + 0.1, 1.23, 18.58) * self.shake_range.y)
+    go.set_position(p)
+    self.shake_timer = self.shake_timer - 1
+    if self.shake_timer == 0 then
+      go.set_position(self.position)
+      self.shake_pos = vmath.vector3(self.position)
+      timer.delay(0, false,
+        function()
+          msg.post(self.camera, msgs.REMOVE_CAMERA_FOCUS)
+        end
+      )
+    end
+  end
+end
+
+local function shake(self, duration)
+  msg.post(self.camera, msgs.ADD_CAMERA_FOCUS)
+  self.shake_timer = duration
+end
+
+-- local function camero_go(self, to, time)
+--   self.position = to
+--   if time == 0 then
+--     go.set_position(to)
+--     return
+--   end
+--   go.animate(".", PROP_POSITION, go.PLAYBACK_ONCE_FORWARD, to, go.EASING_LINEAR, time)
+-- end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.C_CAMERA_SHAKE then
+    shake(self, message.duration)
+    -- elseif message_id == msgs.C_CAMERA_GO then
+    -- camero_go(self, message.to, message.time)
+  end
+end

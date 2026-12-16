@@ -210,6 +210,12 @@ try {
     .getByRole('button', { name: '重试' })
     .click()
   await frame.getByRole('heading', { name: '交互验收构建 v4' }).waitFor()
+  // 首次检查遇到短暂故障时，下一个相同版本的活动快照也能自动重试。
+  failBuild = true
+  build('v5')
+  await page.locator('.preview-error').waitFor()
+  failBuild = false
+  await frame.getByRole('heading', { name: '交互验收构建 v5' }).waitFor()
 
   // 查看历史时不自动抢走滚动位置；用户可显式回到最新记录。
   for (let index = 0; index < 22; index++)
@@ -287,7 +293,7 @@ try {
       await page.getByRole('tab', { name: /游戏预览/ }).click()
       assert(
         await frame
-          .getByRole('heading', { name: '交互验收构建 v4' })
+          .getByRole('heading', { name: `交互验收构建 ${project.preview.revision}` })
           .isVisible(),
       )
       await page.getByRole('tab', { name: /制作进展/ }).click()

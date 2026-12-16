@@ -1,0 +1,367 @@
+local ui_factory = require "modules.ui.ui_factory"
+local ui_helper = require "modules.ui.ui_helper"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local cfg = require "modules.onet.config"
+local monarch = require "monarch.monarch"
+local user_data = require "modules.save_data.user_data"
+local data = require "modules.data"
+local flow = require "ludobits.m.flow"
+local chest = require "collections.popups.win_chest.chest"
+local helper = require "modules.render.helper"
+local transactions = require "modules.transactions"
+local ui_animate = require "modules.ui.ui_animate"
+local anl = require "modules.analytics.anl"
+local get_data = require "modules.save_data.get_data"
+local snd = require "modules.sounds.snd"
+local special_offer = require "modules.special_offer"
+local app = require "ludobits.m.app"
+local double_offer = require "modules.double_offer"
+local ads = require "modules.ads"
+local service = require "modules.services.service"
+local input   = require "modules.input.input"
+
+local wallet = user_data.wallet
+local options = user_data.options
+
+local function on_btn_next(self)
+    if chest.is_in_game(self) then
+        if self.is_attension then
+            snd.play_snd(snd.data.SND.game_shuffle)
+            self.btn_next.disabled = true
+            chest.change_tap_text(self, "txt_throw_warning")
+            local color = gui.get_color(self.txt_tap.node)
+            color.w = 0
+            gui.set_color(self.txt_tap.node, color)
+            self.ui_factory:translate()
+            color.w = 1
+            ui_animate.color(self, self.txt_tap.node, color)
+            local scale = gui.get_scale(self.txt_tap.node) * 1.2
+            ui_animate.bounce(self, self.txt_tap.node, scale, nil, nil, nil, nil, 0.3)
+            ui_animate.scale_y_from_to(self, self.btn_next.node, 1, 0.1, function()
+                gui.play_flipbook(gui.get_node("btn_next_body"), "btn_red_body")
+                self.txt_btn_next.lang_key = "txt_throw"
+                self.ui_factory:translate()
+                if wallet.keys > 0 then
+                    chest.show_finger(self, gui.get_screen_position(self.ui_chest.node))
+                elseif not get_data.get_tutorial_step_value(cfg.TUTOR_FREE_KEYS) then
+                    self.show_finger_free_keys = true
+                    chest.show_finger(self, gui.get_screen_position(self.btn_get_keys_2.node))
+                end
+                ui_animate.scale_y_from_to(self, self.btn_next.node, 0.1, 1, function()
+                    self.btn_next.disabled = false
+                    self.is_attension = false
+                end)
+            end)
+        else
+            chest.track_chest_anl(self, true)
+            msg.post(msgs.PATH_MONEY_BAR, monarch.TRANSITION.SHOW_OUT)
+            msg.post(msgs.PATH_GAME_LOGIC, msgs.SCREEN_MAP)
+        end
+    else
+        monarch.back()
+        if key_anim then
+            gui.set_enabled(self.key_anim.node, false)
+        end
+        chest.hide_finger(self, true)
+    end
+end
+
+local function on_btn_gems(self)
+    monarch.show(special_offer.get_shop(), nil, {is_game = chest.is_in_game(self), place = chest.is_in_game(self) and anl.E.PLACE.WINPOPUP})
+end
+
+local function on_btn_keys(self)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {tip = "keys"})
+end
+
+local function on_btn_coins(self)
+    msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {tip = "coins"})
+end
+
+local function start_fly_keys(self, param)
+    local count = data.BALANCE.CONST.open_chest_key_amount[param]
+    flow.start(function()
+        chest.send_msg_to_bar(self, msgs.C_GET_POS)
+        flow.until_message(msgs.C_GET_POS)
+        for i = 1, count do
+            gui.set_position(self.key_nodes[i], self.key_nodes.from[param])
+            gui.set_enabled(self.key_nodes[i], true)
+            gui.set_scale(self.key_nodes[i], vmath.vector3(0, 0, 1))
+            ui_animate.scale_to(self, self.key_nodes[i], vmath.vector3(1, 1, 1), function(_, nd)
+                gui.set_position(nd, self.key_nodes.from[param])
+                ui_animate.fly_to(self, nd, self.top_bar_key_pos, cfg.CHEST_FLY_KEY_BUY_SPEED, function(_, node)
+                    gui.set_enabled(node, false)
+                    chest.send_msg_to_bar(self, msgs.C_ATTENTION_TO_KEY, {bounce = true, time = 0.1})
+                    chest.send_msg_to_bar(self, msgs.C_UPDATE_WALLET, {count = wallet.keys - (count - i), type = "keys", is_set = true})
+                end, 0, gui.EASING_LINEAR)
+            end, 0.1, 0.2 * i + 0.1, gui.EASING_OUTBACK)
+        end
+    end)
+end
+
+local function init_fly_keys(self)
+    self.key_nodes = {}
+    local nd
+    for i = 1, 5 do
+        nd = gui.get_node("fly_key" .. i)
+        gui.set_enabled(nd, false)
+        self.key_nodes[#self.key_nodes + 1] = nd
+    end
+    self.key_nodes.from = {}
+    self.key_nodes.from[2] = gui.get_position(nd)
+    self.fly_key_alt_pos = gui.get_node("fly_key_alt_pos")
+    self.key_nodes.from[1] = gui.get_position(self.fly_key_alt_pos)
+    gui.set_enabled(self.fly_key_alt_pos, false)
+end
+
+local function on_btn_get_keys(self, param)
+    if self.show_finger_free_keys then
+        chest.hide_finger(self)
+    end
+    transactions.buy_keys(param, function(success)
+        if success then
+            self.txt_price_1.lang_key = nil
+            self.txt_price_1:set_to(data.BALANCE.CONST.open_chest_key_price[1])
+            if get_data.get_tutorial_step_value(cfg.TUTOR_FREE_KEYS) then
+                self.txt_price_2.lang_key = nil
+                self.txt_price_2:set_to(data.BALANCE.CONST.open_chest_key_price[2])
+            end
+            ui_helper.centrate_text_with_icon(self.txt_price_1.node, self.n_price_1)
+            ui_helper.centrate_text_with_icon(self.txt_price_2.node, self.n_price_2)
+            start_fly_keys(self, param)
+            chest.send_msg_to_bar(self, msgs.C_UPDATE_WALLET, {count = wallet.gems, type = "gems"})
+            snd.play_snd(snd.data.SND.purchase_spend)
+        else
+            chest.send_msg_to_bar(self, msgs.C_ATTENTION_TO_GEM)
+            monarch.show(special_offer.get_shop(), nil, {is_game = chest.is_in_game(self), place = chest.is_in_game(self) and anl.E.PLACE.WINPOPUP})
+        end
+    end)
+end
+
+local function on_btn_offer(self)
+    monarch.show(msgs.POPUP_GEMS_OFFER_3, nil, {sender = msg.url()})
+end
+
+local function update_timer(self)
+    if self.txt_offer_time then
+        local time = options.offer_3_time - os.time()
+        time = time > 0 and time or 1
+        self.txt_offer_time:set_interval(time, 0)
+    end
+end
+
+local function update_app_listener(self)
+    self.window_listener = function(_self, event, message)
+        if event == window.WINDOW_EVENT_FOCUS_GAINED then
+            update_timer(_self)
+        end
+    end
+    app.window.add_listener(self.window_listener)
+end
+
+local function hide_offer(self, callback)
+    if self.special_offer then
+        ui_animate.fly_to(self, self.special_offer, self.special_offer_hide_pos, 10, callback)
+    end
+end
+
+local function on_timer_end(self)
+    local special_offer_node = self.special_offer
+    hide_offer(self, function()
+        gui.set_enabled(special_offer_node, false)
+    end)
+    self.special_offer = nil
+end
+
+local function show_double_button(self)
+    self.btn_double.disabled = false
+    ui_animate.alpha(self, self.btn_double.node, 1)
+    gui.play_particlefx(self.double_effect_node)
+end
+
+local function hide_double_button(self)
+    if self.btn_double then
+        self.btn_double.disabled = true
+        local btn = self.btn_double
+        ui_animate.alpha(self, self.btn_double.node, 0, function()
+            gui.set_enabled(btn.node, false)
+        end)
+        gui.stop_particlefx(self.double_effect_node)
+        self.btn_double = nil
+    end
+end
+
+local function on_chest_showed(self)
+    if self.btn_double then
+        show_double_button(self)
+    end
+end
+
+local function on_btn_double(self)
+    self.btn_next.disabled = true
+    ads.show_rewarded(function(success)
+        if success then
+            hide_double_button(self)
+            chest.add_prize(self, function()
+                self.btn_next.disabled = false
+            end)
+            double_offer.apply()
+        end
+    end)
+end
+
+function init(self)
+    update_app_listener(self)
+    self.key_count = wallet.keys
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+    self.ui_factory = ui_factory.new(self)
+    chest.init(self, nil, on_chest_showed)
+    self.is_attension = true
+    self.btn_next = self.ui_factory:new_button("btn_next", on_btn_next)
+    self.btn_gems = self.ui_factory:new_button("btn_gems", on_btn_gems)
+    self.btn_keys = self.ui_factory:new_button("btn_keys", on_btn_keys)
+    self.btn_gold_bkg = self.ui_factory:new_button("gold_bkg", on_btn_coins)
+    self.btn_get_keys_1 = self.ui_factory:new_button("btn_get_keys_1", on_btn_get_keys, 1)
+    self.btn_get_keys_2 = self.ui_factory:new_button("btn_get_keys_2", on_btn_get_keys, 2)
+    self.btn_chest = self.ui_factory:new_button("btn_chest", chest.on_btn_chest, nil, nil, nil, ui_factory.input.PRESSED)
+    self.btn_open = self.ui_factory:new_button("btn_open", chest.on_btn_chest, nil, nil, nil, ui_factory.input.PRESSED)
+
+    local title
+    if self.chest.locks == 0 then
+        title = "txt_tap_open"
+    else
+        title = "txt_tap"
+    end
+    self.txt_tap = self.ui_factory:new_text_field("txt_tap")
+    self.txt_open_chest = self.ui_factory:new_text_field("txt_open_chest")
+    self.txt_tap.lang_key = title
+    self.txt_btn_next = self.ui_factory:new_text_field("txt_btn_next")
+
+    self.ui_factory:new_text_field("txt_many_keys_1").lang_params = data.BALANCE.CONST.open_chest_key_amount[1]
+    self.ui_factory:new_text_field("txt_many_keys_2").lang_params = data.BALANCE.CONST.open_chest_key_amount[2]
+    self.txt_price_1 = self.ui_factory:new_text_field("txt_price_1", data.BALANCE.CONST.open_chest_key_price[1])
+    self.txt_price_2 = self.ui_factory:new_text_field("txt_price_2", data.BALANCE.CONST.open_chest_key_price[2])
+
+    self.n_price_1 = gui.get_node("price_1")
+    self.n_price_2 = gui.get_node("price_2")
+    self.fx_lock_open = gui.get_node("lock_open")
+    self.fx_chest_beams = gui.get_node("chest_beams")
+
+    if special_offer.try_to_start_offer_3() and service.is_show_money_offers() then
+        self.special_offer = gui.get_node("special_offer")
+        self.special_offer_pos = gui.get_position(self.special_offer)
+        self.special_offer_hide_pos = vmath.vector3(self.special_offer_pos)
+        self.special_offer_hide_pos.y = self.special_offer_hide_pos.y + 250
+        self.ui_factory:new_text_field("txt_btn_offer_keys")
+        self.txt_offer_time = self.ui_factory:new_timer("txt_offer_time", 1, 0, on_timer_end)
+        update_timer(self)
+        self.ui_factory:new_button("btn_offer", on_btn_offer)
+    else
+        gui.set_enabled(gui.get_node("special_offer"), false)
+    end
+
+    if double_offer.try_to_start(self.chest.type) then
+        self.btn_double = self.ui_factory:new_button("btn_double", on_btn_double)
+        self.btn_double.disabled = true
+        gui.set_alpha(self.btn_double.node, 0)
+        self.double_effect_node = gui.get_node("double_effect")
+    else
+        gui.set_enabled(gui.get_node("btn_double"), false)
+    end
+
+    init_fly_keys(self)
+
+    self.n_sub_container = gui.get_node("sub_container")
+
+    gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+    self.n_continer = game_transitions.create_transaction(self, "continer")
+    self.cont_pos = gui.get_position(self.n_continer)
+    if chest.is_in_game(self) then
+        game_transitions.popup_to_popup(self)
+    else
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "settings"})
+        self.txt_btn_next.lang_key = "txt_btn_back"
+        game_transitions.standart(self)
+    end
+
+    if not get_data.get_tutorial_step_value(cfg.TUTOR_FREE_KEYS) then
+        self.txt_price_2.lang_key = "txt_btn_free"
+    end
+
+    self.ui_factory:translate()
+    chest.show_chest(self)
+
+    ui_helper.centrate_text_with_icon(self.txt_price_1.node, self.n_price_1)
+    ui_helper.centrate_text_with_icon(self.txt_price_2.node, self.n_price_2)
+end
+
+function update(self, dt)
+    self.ui_factory:on_update(dt)
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_SPACE then
+        if action.released and not self.btn_collect.disabled then
+            chest.on_btn_collect(self)
+        end
+    end
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == msgs.C_SHOW then
+        if message.chest_pos then
+            self.fly_from_pos = message.chest_pos
+            helper.screen_to_gui(self.fly_from_pos, helper.fit)
+            self.fly_from_pos.x = self.fly_from_pos.x - self.cont_pos.x
+            self.fly_from_pos.y = self.fly_from_pos.y - self.cont_pos.y - 10
+        end
+        if message.key_pos then
+            self.fly_key_from_pos = message.key_pos
+            helper.screen_to_gui(self.fly_key_from_pos, helper.fit)
+            self.fly_key_from_pos.x = self.fly_key_from_pos.x - self.cont_pos.x
+            self.fly_key_from_pos.y = self.fly_key_from_pos.y - self.cont_pos.y
+        end
+    elseif message_id == msgs.C_GET_POS then
+        self.top_bar_key_pos = message.key
+        helper.screen_to_gui(self.top_bar_key_pos, helper.fit)
+        self.top_bar_key_pos.x = self.top_bar_key_pos.x - self.cont_pos.x
+        self.top_bar_key_pos.y = self.top_bar_key_pos.y - self.cont_pos.y
+    elseif message_id == msgs.C_TAKE_CARD then
+        hide_double_button(self)
+    elseif message_id == msgs.C_CLOSE then
+        chest.on_btn_collect(self)
+    elseif message_id == monarch.FOCUS.LOST then
+        chest.hide_finger(self)
+        hide_offer(self)
+    elseif message_id == msgs.C_OFFER_RESPONSE then
+        if message.success and self.special_offer then
+            gui.set_enabled(self.special_offer, false)
+            self.special_offer = nil
+        end
+    elseif message_id == monarch.FOCUS.GAINED then
+        update_timer(self)
+        update_app_listener(self)
+        if self.special_offer then
+            ui_animate.fly_to(self, self.special_offer, self.special_offer_pos, 10)
+        end
+    end
+    flow.on_message(message_id, message, sender)
+    if self.ui_factory then
+        self.ui_factory:on_message(message_id, message, sender)
+    end
+    if self.transition then
+        self.transition.handle(message_id, message, sender)
+    end
+end
+
+function final(self)
+    app.window.remove_listener(self.window_listener)
+    chest.hide_finger(self, true)
+    flow.stop()
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+    if self.ex_data.chest ~= 0 then
+        msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {btn = "settings"})
+    end
+end

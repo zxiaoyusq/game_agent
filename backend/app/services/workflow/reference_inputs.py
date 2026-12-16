@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from app.services import reference_games
+from app.services import documents, reference_games
 from app.services.workflow import upload_quota
 from app.services.workflow.reference_tools import _open_archive, _read_member
 from app.services.workflow.submissions import describe_submission
@@ -94,14 +94,12 @@ def _private_root(root: Path) -> Path:
 def _upload_records(root: Path, client_id: str) -> list[dict]:
     """只扫描本调用方的收据；记录存于私有目录，不跟随链接或输出内部路径。"""
     directory = _plain_child(_private_root(root), Path("receipts") / client_id)
-    if not directory.exists():
-        return []
     records = []
-    for path in sorted(directory.glob("*.json")):
-        if path.is_symlink() or not path.is_file():
+    for path in sorted(documents.paths(directory)):
+        if path.is_symlink() or (not documents.manages(path) and not path.is_file()):
             raise ValueError("上传收据不是普通文件")
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            record = documents.read(path)
             if record.get("client_id") != client_id or not isinstance(record.get("reference"), dict):
                 raise ValueError
         except (ValueError, TypeError, AttributeError):
@@ -113,10 +111,8 @@ def _upload_records(root: Path, client_id: str) -> list[dict]:
 def iter_uploaded_game_files(root: Path):
     """从已提交的 MCP 收据定位可能包含游戏的输入，只供管理员汇总。"""
     receipts = _plain_child(_private_root(root), Path("receipts"))
-    if not receipts.is_dir():
-        return
-    for directory in receipts.iterdir():
-        if not directory.is_dir() or directory.is_symlink():
+    for directory in sorted({path.parent for path in documents.paths(receipts, "*/*.json")}):
+        if directory.is_symlink():
             continue
         client_id = _client_id(directory.name)
         for record in _upload_records(root, client_id):
@@ -254,20 +250,6 @@ def _validate_content(temporary_root: Path, filename: str, size: int) -> dict:
         raise ValueError("参考图片损坏或像素总量超过允许上限") from None
 
 
-def _write_receipt(receipt: Path, record: dict) -> None:
-    """先在私有目录写完收据再原子替换，任何写入失败都清理临时文件。"""
-    temporary_path = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=receipt.parent,
-                                         suffix=".tmp", delete=False) as temporary:
-            temporary_path = Path(temporary.name)
-            json.dump(record, temporary, ensure_ascii=False, indent=2)
-        temporary_path.replace(receipt)
-    finally:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
-
-
 def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, source: Path,
                    digest: str, size: int, validation: dict) -> dict:
     """在进程内串行提交内容和收据；同请求异内容拒绝，文件不可覆盖。"""
@@ -321,7 +303,7 @@ def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, s
         try:
             receipt.parent.mkdir(parents=True, exist_ok=True)
             receipt = _plain_child(_private_root(root), Path("receipts") / client_id / receipt_name)
-            _write_receipt(receipt, record)
+            documents.write(receipt, record)
         except BaseException:
             # 新文件和收据作为一次提交；失败时只移除本次创建的文件，保留复用的旧内容。
             if created:

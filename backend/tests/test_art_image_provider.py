@@ -13,6 +13,36 @@ class ImageProviderTests(unittest.IsolatedAsyncioTestCase):
     def response(self):
         return httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(b"image-fixture").decode()}]})
 
+    async def test_edit_streams_original_images_in_order_across_retries(self):
+        """使用真实 multipart 编码，模拟首次上传中途超时，核对第二次从原始字节开头发送。"""
+        first = b"a" * 1_337_995
+        second = b"b" * 51_530
+        attempts = []
+
+        class Transport(httpx.AsyncBaseTransport):
+            async def handle_async_request(self, request):
+                chunks = []
+                attempts.append(chunks)
+                async for chunk in request.stream:
+                    chunks.append(chunk)
+                    if len(attempts) == 1 and chunk.startswith(b"aaa"):
+                        raise httpx.WriteTimeout("模拟参考图上传超时")
+                return httpx.Response(200)
+
+        client = httpx.AsyncClient
+        def create_client(**options):
+            return client(transport=Transport(), **options)
+
+        files = [("image[]", ("first.png", first, "image/png")), ("image[]", ("second.webp", second, "image/webp"))]
+        with patch.object(httpx, "AsyncClient", side_effect=create_client), patch.object(art_image.asyncio, "sleep"):
+            response = await art_image._post_with_retry("https://image.invalid/edit", op="edit", timeout=180, files=files)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(attempts), 2)
+        self.assertLessEqual(max(map(len, attempts[1])), 64 * 1024)
+        body = b"".join(attempts[1])
+        self.assertEqual((body.count(first), body.count(second)), (1, 1))
+        self.assertLess(body.index(first), body.index(second))
+
     def test_model_preference_only_changes_the_order_of_enabled_models(self):
         with patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_MODEL="default", IMAGE_AVAILABLE_MODELS=("flare",)):
             self.assertEqual(art_image.model_candidates(preferred="flare"), ["flare", "default"])

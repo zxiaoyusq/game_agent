@@ -5,7 +5,7 @@ import re
 from pathlib import PurePosixPath
 from typing import Callable
 
-LABELS = {"unity": "Unity", "cocos": "Cocos Creator", "native-web": "原生 Web / Canvas", "unknown": "引擎待确认"}
+LABELS = {"defold": "Defold", "unity": "Unity", "cocos": "Cocos Creator", "native-web": "原生 Web / Canvas", "unknown": "引擎待确认"}
 FORMS = {"editor-source": "编辑器源码", "source-and-export": "编辑器源码与 Web 导出包",
          "web-export": "Web 导出包", "web-project": "Web 工程", "unidentified": "工程形态待确认"}
 COCOS_MODULE = re.compile(r"(?:cocos2d-js(?:-min)?|cc)(?:\.[\w-]+)?\.js")
@@ -57,6 +57,12 @@ def _object(text: str) -> dict:
 
 def _version(value) -> str | None:
     return value if isinstance(value, str) and re.fullmatch(r"[0-9][0-9A-Za-z.+_-]{0,39}", value) else None
+
+
+def defold_archive(names: set[str], prefix: str = "") -> bool:
+    """加载器、分包清单和索引必须位于同一页面目录，单个文件名不足以识别引擎。"""
+    return (prefix + "dmloader.js" in names and prefix + "archive/archive_files.json" in names
+            and (prefix + "archive/game.arci0" in names or prefix + "archive/game.arci" in names))
 
 
 def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str], *, npm_build: bool) -> dict:
@@ -117,7 +123,11 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
                         break
         cocos_js = next((p for p in sorted(by_dir.get(parent, []) + by_dir.get(prefix + "cocos-js", []))
                          if COCOS_MODULE.fullmatch(p.rsplit("/", 1)[-1])), None)
-        if loader and data:
+        if defold_archive(names, prefix):
+            kind = "defold"
+            markers = [(prefix + "dmloader.js", "Defold 网页加载器"),
+                       (prefix + "archive/archive_files.json", "配套的分片归档清单和索引")]
+        elif loader and data:
             kind = "unity"
             markers.extend([(loader, "Unity Web 加载器"), (data[0], "同目录的游戏数据")])
             unity_data.extend(data)
@@ -146,10 +156,16 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
     engine = editor or (next(iter(export_kinds)) if len(export_kinds) == 1 else "unknown")
     if not editor and not export_kinds and native:
         engine = "native-web"
+    recovered = {"defold/game.project", "game-data/lua.json", "game-data/art.json"} <= names
+    if recovered and not editor and not export_kinds:
+        engine = "defold"
+        record("defold/game.project", "Defold 原版配置、Lua 原文和图集索引")
     exporter = bool(export_kinds)
     form = ("source-and-export" if editor in export_kinds else "editor-source" if editor else
             "web-export" if exporter else "web-project" if npm_build or "index.html" in names else "unidentified")
-    if editor:
+    if recovered and engine == "defold":
+        scope = "可编辑恢复的脚本与图集。静态网页入口须接入原玩法后另行验证。"
+    elif editor:
         scope = "可修改源工程中的贴图，保留 .meta、UUID/GUID、图集坐标及动画引用。"
     elif exporter:
         scope = "可替换有引用证据的独立图片和网页加载层。内嵌纹理、场景、动画需取得对应源码或经验证的回写能力。"
@@ -173,8 +189,15 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
             "build_note": build_note}
 
 
+def host_bound_source(source: dict | None) -> bool:
+    """只依据工厂冻结的采集回执判断，不从用户需求推测运行能力。"""
+    return (source or {}).get("origin", {}).get("capture", {}).get("status") == "host_bound"
+
+
 def restrict_stage(source: dict | None, stage: str, *, standalone: bool) -> None:
-    """只有需要重新构建的操作才检查执行器，可先完成独立美术或源码分析。"""
+    """依赖原站的历史包不能启动生产任务。可编辑源码仍支持单独分析和换图。"""
+    if host_bound_source(source):
+        raise ValueError("当前原包依赖原托管站点，请提供可独立运行的构建后再启动任务。")
     profile = (source or {}).get("engine_profile", {})
     if profile.get("requires_editor_build") and not (standalone and stage in {"art", "prototype"}):
         raise ValueError(EDITOR_LIMIT + "仅处理已导出网页时，可在导入检查中另选导出包根目录。")

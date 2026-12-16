@@ -5,7 +5,7 @@ import StudioIcon from '../components/StudioIcon.vue'
 
 const emit = defineEmits(['navigate'])
 
-// A 至 AJ 按模板顺序排列。没有接口来源的列只保留表头。
+// A 至 AJ 保持原模板顺序，AK 为追加的收入列。没有接口来源的列只保留表头。
 const identityColumns = [
   { label: '日期', field: 'dwDate', pin: 'pin-date' },
   { label: '游戏ID', field: 'gameId', pin: 'pin-id' },
@@ -61,6 +61,9 @@ const metricGroups = [
   { label: '新用户维度', columns: [
     { label: '首次玩游戏人均play时长min' },
     { label: '首次玩游戏次留' },
+  ] },
+  { label: '收入', columns: [
+    { label: '万 ARPU（分成前）', field: 'arpu10k', title: '每万游玩 UV 分成前收入' },
   ] },
 ]
 const metricColumns = metricGroups.flatMap(({ columns }) => columns)

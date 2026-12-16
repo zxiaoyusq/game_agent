@@ -1,0 +1,100 @@
+{
+  "hand": [
+    {
+      "file": "hand-1.png",
+      "observed": "第一目标；白手点击"
+    },
+    {
+      "file": "hand-2.png",
+      "observed": "选中第一枚；白手切到第二枚"
+    },
+    {
+      "file": "hand-3.png",
+      "observed": "暂停，白手隐藏"
+    },
+    {
+      "file": "hand-4.png",
+      "observed": "取消选择后，白手回到第一枚"
+    }
+  ],
+  "examples": [
+    {
+      "file": "examples-1.png",
+      "observed": "一段直线"
+    },
+    {
+      "file": "examples-2.png",
+      "observed": "2 段刚出现"
+    },
+    {
+      "file": "examples-3.png",
+      "observed": "2 段闪亮"
+    },
+    {
+      "file": "examples-4.png",
+      "observed": "3 段刚出现"
+    },
+    {
+      "file": "examples-5.png",
+      "observed": "3 段闪亮"
+    },
+    {
+      "file": "examples-6.png",
+      "observed": "第三对完成，教学卡片全部移除"
+    }
+  ],
+  "hintEdge": [
+    {
+      "file": "hintEdge-1.png",
+      "observed": "教学结束：旧目标亮边撤销"
+    },
+    {
+      "file": "hintEdge-2.png",
+      "observed": "约五秒空闲恢复四束提示，白手不再出现"
+    }
+  ],
+  "bomb": [
+    {
+      "file": "bomb-1.png",
+      "observed": "第 17 关开始窗遮住棋盘，未发射引线粒子"
+    },
+    {
+      "file": "bomb-2.png",
+      "observed": "02_17_02：初始 02/04/06，存活炸弹引线循环相位 A"
+    },
+    {
+      "file": "bomb-3.png",
+      "observed": "超过首批粒子寿命，计数不变，引线循环相位 B"
+    },
+    {
+      "file": "bomb-4.png",
+      "observed": "一次成功连接后，最短计数 01，引线仍在发射"
+    },
+    {
+      "file": "bomb-5.png",
+      "observed": "首枚爆炸并停止引线，未起爆牌继续发射，未弹失败窗"
+    },
+    {
+      "file": "bomb-6.png",
+      "observed": "随后爆炸，已爆牌无引线且输入仍锁定"
+    },
+    {
+      "file": "bomb-7.png",
+      "observed": "最后爆点后约一秒出现失败窗，无引线残留"
+    },
+    {
+      "file": "bomb-8.png",
+      "observed": "重开回真实第一盘，新棋盘存活炸弹重新发射"
+    }
+  ],
+  "match": [
+    {
+      "file": "match-1.png",
+      "observed": "真实配对，连接线和牌高亮"
+    },
+    {
+      "file": "match-2.png",
+      "observed": "消除提交后的棋盘"
+    }
+  ]
+}

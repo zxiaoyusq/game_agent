@@ -7,10 +7,12 @@ import os
 import re
 import shutil
 from pathlib import Path
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from app.direct_network import DIRECT_ENV
+from app.services import documents
+from app.services.workflow import web_runner
 from app.services.workflow.codex_model import stop_process
 from app.services.workflow.project_imports import SKIP_DIRS, RESERVED_DIRS, storage
 
@@ -31,7 +33,10 @@ def import_record(workspace: Path) -> dict | None:
             return record
     else:
         path = storage(workspace.parent.parent) / "baselines" / f"{workspace.name}.json"
-    return json.loads(path.read_text()) if path.is_file() else None
+    try:
+        return documents.read(path)
+    except FileNotFoundError:
+        return None
 
 
 def plain_path(workspace: Path, relative: str) -> Path:
@@ -94,7 +99,9 @@ def sandbox_command(workspace: Path, args: list[str], *, network: bool = False) 
 
 
 async def execute(workspace: Path, args: list[str], *, network: bool = False, timeout: int = 300) -> dict:
-    """限制日志内存和执行时间；取消同时终止隔离进程组。"""
+    """通过独立服务执行时不传网络权限，保留未配置服务时的本机隔离流程。"""
+    if path := web_runner.socket_path():
+        return await web_runner.execute(path, workspace, args, timeout)
     return await execute_sandbox(sandbox_command(workspace, args, network=network), timeout=timeout)
 
 
@@ -164,7 +171,8 @@ def _check_editor_export(workspace: Path, output_path: Path, settings: dict, rec
     raise ValueError("编辑器源文件已改变，但暂存的 Web 文件仍与上传包相同。请重新生成包含本次修改的 Web 导出。")
 
 
-def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] | None = None) -> dict:
+def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] | None = None,
+                recovery_build: bool = False, exclude_paths: set[str] | None = None) -> dict:
     """把原输出复制到平台暂存目录，不改原构建路径；发布只能使用这份被验收的字节。"""
     from app.services.workflow import engine
     from app.services.workflow.artifact_privacy import RetiredArtifacts
@@ -211,7 +219,12 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
                 # 只读试玩只暂存冻结的游戏输入，后写的机器报告也不能混进网页。
                 if input_files is not None and path.relative_to(workspace).as_posix() not in input_files:
                     continue
+                # 独立验收可以增补脚本，但这些脚本不能成为玩家运行包的一部分。
+                if exclude_paths and path.relative_to(workspace).as_posix() in exclude_paths:
+                    continue
                 if (name == "import-check.mjs" or ".test." in name or name.lower() in PRIVATE_FILENAMES
+                        or (recovery_build and parts == ("scripts",) and name == "motion-check.mjs"
+                            and "scripts/motion-check.mjs" not in original_files)
                         or (name.startswith(".") and name.lower() != ".htaccess")):
                     continue
                 relative = path.relative_to(source)
@@ -349,7 +362,7 @@ def _applied_writeback(workspace: Path, project_id: str, originals: dict) -> dic
         if all(current.get(name) == digest for name, digest in originals.items()):
             return latest
         if previous is None:
-            records = (json.loads(path.read_bytes()) for path in file.parent.parent.glob("*/receipt.json"))
+            records = (documents.read(path) for path in documents.paths(file.parent.parent, "*/receipt.json"))
             previous = sorted((r for r in records if r.get("status") == "applied" and r.get("project_id") == project_id),
                               key=lambda r: r["applied_at"], reverse=True)
         expected_tree, latest_time = receipt["tree_before"], receipt["applied_at"]
@@ -366,13 +379,15 @@ def _restore_original(root: Path, temporary: Path, project_id: str, record: dict
     selection = {key: source[key] for key in project_imports.ProjectImport.model_fields if key in source}
     options = project_imports.ProjectImport.model_validate(selection)
     upload = storage(root) / options.upload_id
-    upload_record = json.loads((upload / "record.json").read_bytes())
+    upload_record = documents.read(upload / "record.json")
     if upload_record["upload_id"] != options.upload_id or upload_record["sha256"] != source["sha256"]:
         raise ValueError("原工程上传回执与冻结的项目基线不一致")
     # 原上传只供宿主导入器读取。沙箱中只挂载下方展开的 games/<id>，看不到私有上传存储。
     private_store = storage(temporary)
-    private_store.mkdir(parents=True)
-    (private_store / options.upload_id).symlink_to(upload.resolve(), target_is_directory=True)
+    material = private_store / options.upload_id
+    material.mkdir(parents=True)
+    (material / "source.zip").symlink_to((upload / "source.zip").resolve())
+    documents.write(material / "record.json", upload_record)
     original = temporary / "games" / project_id
     original.mkdir(parents=True)
     project_imports.materialize(temporary, upload_record["owner"], selection, original, project_id)
@@ -440,7 +455,7 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
     from app.services.workflow.workspace import fingerprint_snapshot
 
     baseline = storage(root) / "baselines" / f"{project_id}.json"
-    record = json.loads(baseline.read_bytes())
+    record = documents.read(baseline)
     if record.get("runtime_baseline"):
         return record["runtime_baseline"]
     if await asyncio.to_thread(_matches_import, workspace, record["files"]):
@@ -451,7 +466,12 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
         receipt = await asyncio.to_thread(_applied_writeback, workspace, project_id, record["files"])
         if receipt is None:
             raise ValueError("原工程已修改，不能再声称建立原版运行基线；请重新创建导入项目")
-        with TemporaryDirectory(prefix="import-original-baseline-") as temp:
+        # 独立服务只映射已批准的工作目录。临时根还包含上传回执，仅交给沙箱下层的 games/<项目>。
+        parent = None
+        if web_runner.socket_path():
+            parent = storage(root).parent / "inputs"
+            parent.mkdir(exist_ok=True)
+        with TemporaryDirectory(prefix="import-original-baseline-", dir=parent) as temp:
             original = await asyncio.to_thread(_restore_original, root, Path(temp), project_id, record)
             result = await _measure_original(original, record["source_import"])
             # 检查期间若有人改了游戏，保留现有证据；不要把这次检查挂到另一个版本上。
@@ -467,12 +487,5 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
                           writeback_id=receipt["id"])
     if result.get("development_ready"):
         # 替换完整的 JSON，崩溃或取消后仍能读取原有基线并重试。
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=baseline.parent, delete=False) as file:
-            temporary = Path(file.name)
-            try:
-                json.dump({**record, "runtime_baseline": result}, file, ensure_ascii=False)
-                file.flush()
-                temporary.replace(baseline)
-            finally:
-                temporary.unlink(missing_ok=True)
+        documents.write(baseline, {**record, "runtime_baseline": result})
     return result

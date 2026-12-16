@@ -1,0 +1,174 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local utable = require "modules.utils.utable"
+local lang = require "modules.localize.lang"
+local user_data = require "modules.save_data.user_data"
+local save = require "modules.save_data.save"
+local ui_animate = require "modules.ui.ui_animate"
+local snd = require "modules.sounds.snd"
+local rate_us = require "modules.rate_us"
+local service = require "modules.services.service"
+local input   = require "modules.input.input"
+
+local LANG_PREFIX = "settings_lang_"
+
+local options = user_data.options
+
+local function on_btn_continue(self)
+  monarch.back()
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+local function on_btn_rate(self)
+    rate_us.show_own(nil, 0)
+end
+
+local function on_btn_info(self)
+  monarch.show(msgs.POPUP_PRIVACY_EULA)
+end
+
+local function get_current_lang_num()
+  local curr = lang.get_current_lang()
+  local list = lang.get_all_lang_list()
+  return utable.find_key_by_value(list, curr)
+end
+
+local function on_btn_language(self)
+  local list = lang.get_all_lang_list()
+  local num = get_current_lang_num()
+  num = num + 1
+  num = num > #list and 1 or num
+  local set_lang = list[num]
+  lang.init(set_lang)
+  self.btn_language.disabled = true
+  ui_animate.fly_by_x(self, self.lang.node, self.lang.hide_posx, 0.2, function()
+      msg.post(msgs.PATH_MAIN_MENU_UI, ui_factory.TRANSLATABLE)
+      msg.post(msgs.PATH_COMP, ui_factory.TRANSLATABLE)
+      self.lang:set_to(num)
+      ui_animate.fly_by_x(self, self.lang.node, self.lang.start_posx, 0.2,
+        function()
+          self.btn_language.disabled = false
+        end,
+        0, gui.EASING_INSINE
+      )
+    end,
+    0, gui.EASING_OUTSINE
+  )
+  user_data.options.lang = set_lang
+  save.options()
+end
+
+local function on_btn_help(self)
+  sys.open_url(cfg.SUPPORT_LINK)
+  --[[
+  local link = ""
+  local version = "version:"..sys.get_config("project.version")
+  local sysdata = sys.get_sys_info()
+  if sysdata.system_name == "Android" then
+    version = version.."|"..sys.get_config("android.version_code")
+  elseif sysdata.system_name == "iPhone OS" then
+    sysdata.system_name = "iPhone%20OS"
+  end
+  sysdata.ad_ident = nil
+  sysdata.ad_tracking_enabled = nil
+  sysdata.device_ident = nil
+  link = link.."%0A"..utable.tostring(sysdata, "%0A", "", "", "")
+  link = link..utable.tostring(sys.get_engine_info(), "%0A", "", "", "")
+  link = cfg.SUPPORT_LINK.."DebugInfo:%0A"..version..link.."%0A"
+  sys.open_url(link)
+  ]]--
+end
+
+local function on_btn_sound(self)
+  options.is_sound = not options.is_sound
+  snd.turn_sound(options.is_sound)
+  self.img_sound:set_color(self.img_sound.color[options.is_sound])
+  save.options()
+end
+
+local function on_btn_music(self)
+  options.is_music = not options.is_music
+  snd.turn_music(options.is_music)
+  self.img_music:set_color(self.img_music.color[options.is_music])
+  save.options()
+end
+
+function init(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "settings"})
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_HIDE, {btn = "shop"})
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_continue)
+  self.ui_factory:new_button("btn_continue", on_btn_continue)
+  self.ui_factory:new_button("btn_settings", on_btn_continue)
+  self.ui_factory:new_button("btn_sound", on_btn_sound)
+  self.ui_factory:new_button("btn_music", on_btn_music)
+  self.btn_rate = self.ui_factory:new_button("btn_rate", on_btn_rate)
+  if not service.is_show_rate() then
+    self.btn_rate:deactivate()
+    gui.set_enabled(gui.get_node("niche_btn_rate"), false)
+  end
+  self.btn_language = self.ui_factory:new_button("btn_language", on_btn_language)
+  self.ui_factory:new_button("btn_info", on_btn_info)
+
+  self.img_sound = self.ui_factory:new_image("img_sound")
+  self.img_sound.color = {
+    [true] = gui.get_color(self.img_sound.node),
+    [false] = gui.get_color(self.img_sound.node) * 0.5
+  }
+  self.img_music = self.ui_factory:new_image("img_music")
+  self.img_music.color = {
+    [true] = gui.get_color(self.img_music.node),
+    [false] = gui.get_color(self.img_music.node) * 0.5
+  }
+
+  self.img_sound:set_color(self.img_sound.color[options.is_sound])
+  self.img_music:set_color(self.img_music.color[options.is_music])
+
+  local list = lang.get_all_lang_list()
+  local anims = {}
+  for k, v in pairs(list) do
+    anims[k] = LANG_PREFIX..v
+  end
+  self.lang = self.ui_factory:new_image("lang", anims, get_current_lang_num())
+  self.lang.start_posx = gui.get_position(self.lang.node).x
+  self.lang.hide_posx = self.lang.start_posx - gui.get_size(self.lang.node).x - 50
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.top(self)
+
+  self.ui_factory:new_button("btn_help", on_btn_help)
+
+  self.ui_factory:new_text_field("txt_facebook")
+  -- self.ui_factory:new_text_field("txt_btn_log_in")
+  self.ui_factory:new_text_field("txt_btn_help")
+  self.ui_factory:new_text_field("txt_btn_language")
+  self.ui_factory:new_text_field("txt_btn_back")
+  self.ui_factory:translate()
+
+  gui.set_text(gui.get_node("txt_version"), sys.get_engine_info().version.." "..sys.get_config("project.version"))
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_SPACE then
+        if action.released then
+            on_btn_continue(self)
+        end
+    end
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {btn = "settings"})
+  msg.post(msgs.PATH_MONEY_BAR, msgs.C_SHOW, {btn = "shop"})
+end

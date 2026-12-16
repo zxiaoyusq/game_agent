@@ -1,4 +1,4 @@
-"""应用路径、知识库分类与模型服务配置，密钥从环境变量读取。"""
+"""应用路径、知识库分类与模型服务配置，模型密钥可使用独立的只读挂载。"""
 
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ configure_direct_network()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # 运行时数据根目录，约定不入版本控制
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("GAME_DATA_DIR") or BASE_DIR / "data").resolve()
 KNOWLEDGE_DIR = DATA_DIR / "knowledge"
 
 # 知识库模块 -> 允许的子分类。子分类对应物理子目录，
@@ -32,10 +32,13 @@ KB_MODULE_CATEGORIES: dict[str, list[str]] = {
 # 单文件上传大小上限（字节）。默认 50MB，可通过环境变量调整。
 KB_MAX_UPLOAD_BYTES = int(os.getenv("KB_MAX_UPLOAD_BYTES", str(50 * 1024 * 1024)))
 
-# 同步确保所有知识库子分类目录存在（即便用户未提前手动建好）
-for _module, _cats in KB_MODULE_CATEGORIES.items():
-    for _cat in _cats:
-        (KNOWLEDGE_DIR / _module / _cat).mkdir(parents=True, exist_ok=True)
+
+def prepare_knowledge_directories() -> None:
+    """正式启动取得工作流所有权后才创建目录，导入配置和预检不写入磁盘。"""
+    for module, categories in KB_MODULE_CATEGORIES.items():
+        for category in categories:
+            (KNOWLEDGE_DIR / module / category).mkdir(parents=True, exist_ok=True)
+
 
 # CORS 允许的前端来源；本地开发时 Vite 默认 5173/5174 都放行
 CORS_ALLOW_ORIGINS = os.getenv(
@@ -47,8 +50,24 @@ CORS_ALLOW_ORIGINS = os.getenv(
 # 统一走中转网关：不同 provider 共享同一份 key，base_url 在大多数网关下也共享。
 # 但部分网关对不同 provider 转发到不同子路径（例如 OpenAI 兼容协议要求 /v1）；
 # 因此允许通过 LLM_GATEWAY_URL_<PROVIDER> 单独覆盖某个 provider 的 base_url。
+def _model_api_key() -> str:
+    """指定密钥文件后只认该文件。轮换期间允许查阅项目和连接 MCP。"""
+    filename = os.getenv("LLM_API_KEY_FILE", "").strip()
+    if not filename:
+        return os.getenv("LLM_API_KEY", "").strip()
+    try:
+        key = Path(filename).read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeError):
+        raise RuntimeError("无法读取模型密钥文件，请核对挂载与权限") from None
+    if key and (not key.isascii() or not key.isprintable() or " " in key or key.startswith("LLM_API_KEY=")):
+        raise RuntimeError("模型密钥文件应只包含一行密钥值")
+    return key
+
+
 LLM_GATEWAY_URL = os.getenv("LLM_GATEWAY_URL", "")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_API_KEY = _model_api_key()
 # 新版OpenAI推理模型的原生工具调用使用Responses；旧网关可显式选chat-completions。
 LLM_OPENAI_API = os.getenv("LLM_OPENAI_API", "responses")
 
@@ -59,14 +78,9 @@ def get_llm_base_url(provider: str) -> str:
     return specific or LLM_GATEWAY_URL
 
 
-# 同步到 langchain 各 provider 期望的官方环境变量名，避免再去显式 setenv
-# 仅当用户没有单独配置 ANTHROPIC_API_KEY / DEEPSEEK_API_KEY 时才用 LLM_API_KEY 兜底
-if LLM_API_KEY:
-    os.environ.setdefault("ANTHROPIC_API_KEY", LLM_API_KEY)
-    os.environ.setdefault("DEEPSEEK_API_KEY", LLM_API_KEY)
-
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+# 模型工厂显式传入凭据，文件中的密钥不能再复制进子进程可继承的环境变量。
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", LLM_API_KEY)
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", LLM_API_KEY)
 
 # ---- Azure OpenAI 图片生成 -------------------------------------------------
 # 工作流生图工具可使用独立的 Azure OpenAI 部署，与文本模型网关分开管理。

@@ -6,12 +6,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
-from deepagents.middleware.filesystem import FilesystemMiddleware
-from deepagents.middleware.summarization import create_summarization_middleware
+from deepagents.middleware import FilesystemMiddleware, SummarizationMiddleware
+from deepagents.middleware.summarization import SUMMARIZATION_SESSION_ID_KEY
+from langchain.agents.middleware import ModelRequest, ModelResponse, ToolCallRequest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
-from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.services.workflow import engine, import_runtime, import_tools, project_imports, runtime_storage, standalone, workspace as files
 from app.services.workflow.runtime_storage_migration import migrate_legacy_workspaces
@@ -51,24 +52,35 @@ class RuntimeStorageTests(unittest.IsolatedAsyncioTestCase):
         before = files.source_snapshot(self.workspace)
         backend = runtime_storage.create_runtime_backend(self.store, run, self.workspace)
 
-        # 实际调用当前安装版本落盘的两条路径，而非只手动往约定目录写文件。
-        model = FakeMessagesListChatModel(responses=[])
-        summaries = create_summarization_middleware(model, backend)
-        with patch("deepagents.middleware.summarization.get_config", return_value={"configurable": {"thread_id": run["id"]}}):
-            saved = await summaries._aoffload_to_backend(backend, [HumanMessage(content="本运行独有的临时上下文")])
-        self.assertEqual(saved, runtime_storage.VIRTUAL_ROOT + "conversation_history/current.md")
+        # 固定会话 ID 让摘要与游戏文件重名，用消息阈值触发真实的摘要及历史落盘。
+        model = FakeMessagesListChatModel(responses=[AIMessage(content="摘要已生成")])
+        summaries = SummarizationMiddleware(model=model, backend=backend, trigger=("messages", 3), keep=("messages", 1))
+        messages = [HumanMessage("本运行独有的临时上下文"), AIMessage("已收到"), HumanMessage("继续")]
+        request = ModelRequest(model=model, messages=messages,
+                               state={"messages": messages, SUMMARIZATION_SESSION_ID_KEY: run["id"]})
+        receive = AsyncMock(return_value=ModelResponse(result=[AIMessage("完成")]))
+        await summaries.awrap_model_call(request, receive)
+        saved = runtime_storage.VIRTUAL_ROOT + "conversation_history/current.md"
+        self.assertIn(saved, receive.await_args.args[0].messages[0].text)
+
+        # 从工具中间件入口触发大结果外置，模型仅收到私有路径和预览。
         middleware = FilesystemMiddleware(backend=backend, tool_token_limit_before_evict=1)
-        message = ToolMessage(content="大结果样本" * 40, tool_call_id="tool.1")
-        result, evicted = await middleware._aprocess_large_message(message, backend)
-        self.assertTrue(evicted)
-        self.assertIn(runtime_storage.VIRTUAL_ROOT + "large_tool_results/tool_1", result.content)
+        call = {"name": "inspect_assets", "id": "tool.1", "args": {}}
+        tool_request = ToolCallRequest(tool_call=call, tool=None, state={}, runtime=None)
+        message = ToolMessage(content="大结果样本" * 1000, tool_call_id=call["id"], name=call["name"])
+        result = await middleware.awrap_tool_call(tool_request, AsyncMock(return_value=message))
+        result_path = runtime_storage.VIRTUAL_ROOT + "large_tool_results/tool_1"
+        self.assertIn(result_path, result.content)
+        self.assertLess(len(result.content), len(message.content))
         self.assertEqual(files.source_snapshot(self.workspace), before)
 
         reopened = runtime_storage.create_runtime_backend(self.store, run, self.workspace)
         self.assertIn("本运行独有", reopened.read(saved).file_data["content"])
+        self.assertEqual(reopened.read(result_path).file_data["content"], message.content)
         self.assertEqual(user_file.read_text(), "游戏里的收藏手记")
         other = runtime_storage.create_runtime_backend(self.store, {**run, "id": "another"}, self.workspace)
         self.assertTrue(other.read(saved).error)
+        self.assertTrue(other.read(result_path).error)
         import_tools.write_import_archive(self.workspace, {}, store=self.store, settings={"preserve_paths": []})
         with zipfile.ZipFile(self.workspace / "releases/modified-project.zip") as archive:
             self.assertEqual(set(archive.namelist()), {"index.html", "conversation_history/current.md"})

@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import math
+import os
 import time
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -13,7 +14,7 @@ import httpx
 REPORT_URL = "https://data.ahagamecenter.com/api/reportData/h5/v2/list/excellent"
 COUNT_FIELDS = ("h5ShowPv", "h5ShowUv", "h5PlayUv", "networkPlayUv", "noNetworkPlayUv")
 RATE_FIELDS = ("pctr", "uctr", "playRet1Rate")
-DECIMAL_FIELDS = ("avgPlayDur", "networkAvgPlayDur", "noNetworkAvgPlayDur", "avgPlayCnt")
+DECIMAL_FIELDS = ("avgPlayDur", "networkAvgPlayDur", "noNetworkAvgPlayDur", "avgPlayCnt", "arpu10k")
 
 
 class ReportUpstreamError(Exception):
@@ -62,10 +63,46 @@ def _report_row(raw: dict, game_id: str, date_from: date | None, date_to: date |
 
 
 class H5ReportClient:
-    def __init__(self, app_id: str, app_secret: str):
+    def __init__(self, app_id: str, app_secret: str, *, socket_path: str = ""):
         self._app_id = app_id.strip()
         self._secret = app_secret.strip().encode()
-        self.configured = bool(self._app_id and self._secret)
+        self._socket_path = socket_path
+        self.configured = bool(socket_path or (self._app_id and self._secret))
+
+    @classmethod
+    def from_env(cls):
+        """隔离部署只使用本机报表服务，不读取直连密钥，也不在故障时回退直连。"""
+        socket_path = os.getenv("H5_REPORT_SOCKET", "").strip()
+        if socket_path:
+            if not os.path.isabs(socket_path):
+                raise ValueError("H5_REPORT_SOCKET 必须指定本机套接字的绝对路径。")
+            return cls("", "", socket_path=socket_path)
+        return cls(os.getenv("H5_REPORT_APP_ID", ""), os.getenv("H5_REPORT_APP_SECRET", ""))
+
+    def _fetch_local(self, game_id: str, date_from: date | None, date_to: date | None) -> list[dict]:
+        # 仅传业务筛选条件。套接字受目录权限保护，不解析主机名，不转发浏览器请求头。
+        payload = {"game_id": game_id}
+        if date_from is not None:
+            payload.update(date_from=date_from.isoformat(), date_to=date_to.isoformat())
+        try:
+            transport = httpx.HTTPTransport(uds=self._socket_path, trust_env=False)
+            with httpx.Client(transport=transport, timeout=15, trust_env=False, follow_redirects=False) as client:
+                response = client.post("http://localhost/reports", json=payload)
+                response.raise_for_status()
+                rows = response.json()
+        except httpx.TimeoutException:
+            raise ReportUpstreamError("日报同步服务响应超时。") from None
+        except (httpx.HTTPError, ValueError):
+            raise ReportUpstreamError("日报同步服务请求失败。") from None
+
+        # 与直连共用字段白名单，异常结果不得覆盖已成功的快照。
+        limit = (date_to - date_from).days + 1 if date_from is not None else 1
+        if not isinstance(rows, list) or len(rows) > limit:
+            raise ReportUpstreamError("日报同步服务返回的记录数不正确。")
+        records = [_report_row(row, game_id, date_from, date_to) for row in rows]
+        if len({row["dwDate"] for row in records}) != len(records):
+            raise ReportUpstreamError("日报同步服务返回了重复的日期。")
+        return records
 
     def _page(self, client: httpx.Client, payload: dict) -> tuple[int, list]:
         # 签名哈希必须使用实际发送的请求体。密钥及签名不写入缓存或日志。
@@ -103,6 +140,8 @@ class H5ReportClient:
     def fetch(self, game_id: str, date_from: date | None, date_to: date | None) -> list[dict]:
         if not self.configured:
             raise ReportUpstreamError("日报接口未配置。")
+        if self._socket_path:
+            return self._fetch_local(game_id, date_from, date_to)
         latest = date_from is None
         # 不传排序字段，使用正式接口的默认日期倒序。最新模式只需取第一条。
         payload = {"gameId": game_id, "page": 1, "limit": 1 if latest else 31}

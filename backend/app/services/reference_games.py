@@ -11,6 +11,9 @@ import hashlib
 import json
 import os
 import re
+import stat
+import time
+from functools import lru_cache
 from pathlib import Path
 
 REFERENCE_GAMES_ROOT = Path(__file__).resolve().parents[3] / "ref" / "公司skill整合" / "AHAgames"
@@ -59,31 +62,60 @@ def _identifier(info: dict, directory: Path) -> str:
     return "folder-" + hashlib.sha256(directory.name.encode("utf-8")).hexdigest()[:20]
 
 
-def _discover_games(root: Path) -> tuple[list[tuple[str, Path, dict]], list[str]]:
-    """仅发现实际存在的元数据；坏文件被列为问题，不阻断其它参考资料。"""
-    games, warnings = [], []
+def _read_metadata(root: Path, directory: Path) -> dict:
+    """实际读取前校验从来源目录到文件的路径，仅保留用于展示和索引的字段。"""
+    metadata = _child(root, f"{directory.name}/gameInfo.json")
+    info = json.loads(metadata.read_text(encoding="utf-8-sig"))
+    if not isinstance(info, dict):
+        raise ValueError("元数据应为对象")
+    return {key: info.get(key) for key in ("gameId", "apiName", "category", "source", "match")}
+
+
+@lru_cache(maxsize=256)
+def _cached_metadata(root: Path, directory: Path, version: tuple[int, ...]) -> dict:
+    """仅在同一路径和同一文件版本之间复用解析结果。"""
+    return _read_metadata(root, directory)
+
+
+def _discover_games(root: Path) -> tuple[dict[str, tuple[Path, dict]], list[str]]:
+    """每次核对目录和文件版本，新增、替换和删除的条目立即参与重复标识检查。"""
+    games, warnings, duplicates = {}, [], set()
     if not root.is_dir():
         return games, ["本地公司游戏参考资料目录尚不存在"]
+    # 文件系统时间戳精度可能低于实际写入频率。刚写入的同长度文件先直接读，避免沿用旧 ID。
+    stable_before = time.time() - 1
     for directory in sorted(root.iterdir()):
         if directory.is_symlink() or not directory.is_dir() or directory.name.startswith("."):
             continue
         try:
-            metadata = _child(root, directory.name + "/gameInfo.json")
-            if not metadata.is_file():
+            metadata = directory / "gameInfo.json"
+            try:
+                entry = metadata.lstat()
+            except FileNotFoundError:
                 continue
-            if metadata.stat().st_size > 1024 * 1024:
+            if stat.S_ISLNK(entry.st_mode):
+                raise ValueError("参考资料文件不能使用符号链接")
+            if not stat.S_ISREG(entry.st_mode):
+                continue
+            if entry.st_size > 1024 * 1024:
                 raise ValueError("元数据文件过大")
-            info = json.loads(metadata.read_text(encoding="utf-8-sig"))
-            if not isinstance(info, dict):
-                raise ValueError("元数据应为对象")
-            games.append((_identifier(info, directory), directory, info))
+            if max(entry.st_ctime, entry.st_mtime) >= stable_before:
+                info = _read_metadata(root, directory)
+            else:
+                version = (entry.st_dev, entry.st_ino, entry.st_size, entry.st_mtime_ns, entry.st_ctime_ns)
+                info = _cached_metadata(root, directory, version)
+            identifier = _identifier(info, directory)
+            if identifier in games:
+                duplicates.add(identifier)
+            else:
+                games[identifier] = (directory, info)
         except (ValueError, OSError) as error:
             warnings.append(f"未加载 {directory.name}：{error}")
     # 重复标识不能随目录遍历顺序指向不同游戏；从可服务集合移除并明确记录。
-    duplicates = {identifier for identifier, _, _ in games if sum(row[0] == identifier for row in games) > 1}
     if duplicates:
         warnings.append("重复的游戏标识未对外提供：" + "、".join(sorted(duplicates)))
-        games = [row for row in games if row[0] not in duplicates]
+        for identifier in duplicates:
+            del games[identifier]
     return games, warnings
 
 
@@ -147,10 +179,11 @@ def _research_summary(root: Path, name: str, *, prefix: str = REFERENCE_PREFIX) 
                 path = Path(base) / filename
                 if not filename.startswith(".") and not path.is_symlink() and path.is_file():
                     count += 1
-                    size += path.stat().st_size
-                    if path.suffix.lower() == ".md" and path.stat().st_size <= MAX_DOCUMENT_BYTES:
+                    file_size = path.stat().st_size
+                    size += file_size
+                    if path.suffix.lower() == ".md" and file_size <= MAX_DOCUMENT_BYTES:
                         documents.append({"name": path.stem, "reference_path": f"{prefix}/{path.relative_to(root).as_posix()}",
-                                          "bytes": path.stat().st_size})
+                                          "bytes": file_size})
     return {"name": name, "reference_path": f"{prefix}/{name}", "file_count": count, "bytes": size,
             "documents": documents}
 
@@ -215,7 +248,8 @@ def list_reference_games(*, root: Path | None = None, include_research: bool = T
         except (ValueError, OSError) as error:
             warnings.append(f"未读取 manifest.json：{error}")
     art_by_id = {str(row.get("id", "")): row for row in art_rows}
-    items = [_item(root, identifier, directory, info, art_by_id.get(identifier, {})) for identifier, directory, info in games]
+    items = [_item(root, identifier, directory, info, art_by_id.get(identifier, {}))
+             for identifier, (directory, info) in games.items()]
     if json_count is not None and json_count != len(csv_rows):
         warnings.append(f"历史清单数量不一致：manifest.json 为 {json_count} 条，manifest.csv 为 {len(csv_rows)} 条；游戏列表按实际 gameInfo 生成")
     present = sum(item["package_status"] == "present" for item in items)
@@ -235,32 +269,39 @@ def list_reference_games(*, root: Path | None = None, include_research: bool = T
     }}
 
 
-def get_reference_game(identifier: str) -> dict:
-    """返回单个实际游戏资料；未知标识或重复标识均不能指向任意目录。"""
+def _lookup_game(identifier: str) -> tuple[Path, Path, dict]:
+    """未知标识和重复标识均不得指向任意目录。"""
     if not IDENTIFIER.fullmatch(identifier):
         raise ValueError("游戏参考标识无效")
     root = _root()
     games, _ = _discover_games(root)
-    game = next((item for item in games if item[0] == identifier), None)
+    game = games.get(identifier)
     if game is None:
         raise FileNotFoundError("游戏参考资料不存在")
+    return root, *game
+
+
+def get_reference_game(identifier: str) -> dict:
+    """按标识读取当前资料及介绍文案。"""
+    root, directory, info = _lookup_game(identifier)
     # 单条读取不重复遍历研究目录；缺失的文案清单不影响图片与元数据访问。
     try:
         rows = _csv_rows(root, "art_manifest.csv")
     except (ValueError, OSError, csv.Error):
         rows = []
     art_info = next((row for row in rows if str(row.get("id", "")) == identifier), {})
-    return _item(root, *game, art_info)
+    return _item(root, identifier, directory, info, art_info)
 
 
 def reference_game_asset(identifier: str, asset_name: str) -> Path:
     """下载只限已列出的本地商店图片；不开放 HTML、脚本、原包或通用文件读取。"""
     if "/" in asset_name or "\\" in asset_name or "\x00" in asset_name:
         raise ValueError("商店图片名称无效")
-    game = get_reference_game(identifier)
-    if asset_name not in {item["name"] for item in game["assets"]}:
+    # 图片请求只检查当前游戏的商店图，不再读取介绍文案和包体列表。
+    root, directory, _ = _lookup_game(identifier)
+    if asset_name not in {item["name"] for item in _assets(root, identifier, directory)}:
         raise FileNotFoundError("商店图片不存在或不在允许列表中")
-    path = _child(_root(), f"{game['directory']}/art/{asset_name}")
+    path = _child(root, f"{directory.name}/art/{asset_name}")
     if not path.is_file():
         raise FileNotFoundError("商店图片已不存在")
     return path

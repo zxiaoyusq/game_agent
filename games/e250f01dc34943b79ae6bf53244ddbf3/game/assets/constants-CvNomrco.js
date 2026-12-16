@@ -1,0 +1,1 @@
+var e=4294967295,t=[11,8,13],n=4294967294,r=[233/255,223/255,28/255],i=[45/255,125/255,245/255],a=[`happy`,`angry`,`crazy`],o=.4;function s(e,t=!1){return Math.max(0,Math.min(a.length-1,Math.floor((e+1e-7)*a.length)))*2+ +!!t}var c=1.2,l=c/2;export{o as a,e as c,l as i,s as l,i as n,c as o,n as r,r as s,t};

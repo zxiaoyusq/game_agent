@@ -1,0 +1,22 @@
+name: "popup_bkg"
+instances {
+  id: "popup_bkg"
+  prototype: "/_generated_19b3572efb9daf24.go"
+  position {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  rotation {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+  }
+  scale3 {
+    x: 1.0
+    y: 1.0
+    z: 1.0
+  }
+}
+scale_along_z: 0

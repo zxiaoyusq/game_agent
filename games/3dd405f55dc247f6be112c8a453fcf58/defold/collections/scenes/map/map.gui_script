@@ -1,0 +1,365 @@
+local msgs = require "modules.msgs"
+local ui_factory = require "modules.ui.ui_factory"
+local scrolling_box = require "modules.ui.components.scrolling_box"
+local helper = require "modules.render.helper"
+local trees = require "collections.scenes.map.trees"
+local monarch = require "monarch.monarch"
+local ui_animate = require "modules.ui.ui_animate"
+local user_data = require "modules.save_data.user_data"
+local save = require "modules.save_data.save"
+local get_data = require "modules.save_data.get_data"
+local input = require "modules.input.input"
+local cfg = require "modules.onet.config"
+local data = require "modules.data"
+local gems_pack = require "collections.gems_pack_template.gems_pack"
+local snd = require "modules.sounds.snd"
+
+local options = user_data.options
+
+local NUM = "number"
+
+local function show_finger(self, pos, anim)
+    if self.no_need_finger then
+        return
+    end
+    if not self.show_finger then
+        self.show_finger = true
+        msg.post(msgs.PATH_TUTOR_FINGER, msgs.C_SHOW, {pos = pos, anim = anim})
+    end
+end
+
+local function hide_finger(self)
+    if self.tutorial_finger_timer then
+        timer.cancel(self.tutorial_finger_timer)
+        self.tutorial_finger_timer = nil
+    end
+    if self.show_finger then
+        self.show_finger = false
+        msg.post(msgs.PATH_TUTOR_FINGER, msgs.C_HIDE)
+    end
+end
+
+local function show_swipe_finger_if_need(self, ex_data)
+    if ex_data and ex_data.is_open_new_tree then
+        ex_data.is_open_new_tree = nil
+        local next_col = options.lvl_col
+        self.trees[next_col].btn.disabled = true
+        timer.delay(data.CFG.SCR_TRANSITION_TIME, false, function()
+            trees.just_open_tree(self, options.lvl_col)
+            timer.delay(cfg.PAUSE_BEFORE_SHOW_ARROW_AND_FINGER, false, function()
+                timer.delay(1, false, function()
+                    self.trees[next_col].btn.disabled = false
+                end)
+                local avaliable_col = get_data.last_opened_col()
+                if options.lvl_col < avaliable_col then
+                    local swipe_pos = gui.get_screen_position(self.btn_right.node)
+                    show_finger(self, swipe_pos)
+                end
+            end)
+        end)
+    end
+end
+
+local function show_finger_anim(self)
+    local pos = gui.get_screen_position(self.trees[1].main_tree.node)
+    pos.y = pos.y - 100
+    show_finger(self, pos)
+end
+
+local function show_first_tutorial_if_need(self)
+    if self.is_hided then
+        if not get_data.get_tutorial_step_value(cfg.TUTOR_FIRST_LEVEL) then
+            show_finger_anim(self)
+            self.ui_scroll.swipe.is_x = false
+        elseif not get_data.get_tutorial_step_value(cfg.TUTOR_OPEN_CHEST) and options.lvl_col == 1 then
+            show_finger_anim(self)
+        end
+    end
+end
+
+local function find_index(self, num)
+    if not num then
+        return nil
+    end
+    if type(num) == NUM then
+        return num
+    else
+        for k, v in pairs(self.scroll_positions) do
+            if v.x == num.x and v.y == num.y then
+                return k
+            end
+        end
+    end
+end
+
+local function update_paralax(self)
+    self.scroll_pos = gui.get_position(self.ui_scroll.node)
+    self.p_t_1_pos = self.scroll_pos * 1.5
+    gui.set_position(self.paralax_1, self.p_t_1_pos)
+    self.p_t_2_pos = self.scroll_pos * 2
+    gui.set_position(self.paralax_2, self.p_t_2_pos)
+end
+
+local function back_handler(self)
+    monarch.show(msgs.POPUP_QUIT)
+end
+
+local function change_tree(self, num, is_save)
+    local col_num = num
+    self.txt_map_stage.lang_params = col_num
+    self.txt_map_tree.lang_key = "txt_map_tree_" .. col_num
+    if not self.trees[num].is_active then
+        self.txt_map_tree.lang_key = "txt_map_locked"
+        gui.set_enabled(self.txt_map_stage.node, false)
+    else
+        gui.set_enabled(self.txt_map_stage.node, true)
+    end
+    self.ui_factory:translate()
+    if is_save then
+        options.lvl_col = col_num
+        save.options()
+    end
+    if num == 1 then
+        gui.set_enabled(self.btn_left.node, false)
+        gui.set_enabled(self.btn_right.node, true)
+    elseif num == #self.scroll_positions then
+        gui.set_enabled(self.btn_left.node, true)
+        gui.set_enabled(self.btn_right.node, false)
+    else
+        gui.set_enabled(self.btn_left.node, true)
+        gui.set_enabled(self.btn_right.node, true)
+    end
+end
+
+local function show_gui(self)
+    ui_animate.alpha(self, self.tree_name, 1)
+    ui_animate.alpha(self, self.btn_play.node, 1)
+    ui_animate.alpha(self, self.btn_left.node, 1)
+    ui_animate.alpha(self, self.btn_right.node, 1)
+    self.btn_play.disabled = false
+    self.btn_left.disabled = false
+    self.btn_right.disabled = false
+end
+
+local function hide_gui(self)
+    ui_animate.alpha(self, self.tree_name, 0)
+    ui_animate.alpha(self, self.btn_play.node, 0)
+    ui_animate.alpha(self, self.btn_left.node, 0)
+    ui_animate.alpha(self, self.btn_right.node, 0)
+    self.btn_play.disabled = true
+end
+
+local function on_btn_change_tree(self, param)
+    self.btn_left.disabled = true
+    self.btn_right.disabled = true
+    hide_gui(self)
+    local lvl_col = options.lvl_col or 1
+    trees.hide_tree(self, lvl_col)
+    local tree = lvl_col + param
+    self.is_scrolling = true
+    hide_finger(self)
+    timer.delay(0.2, false, function()
+        trees.show_tree(self, find_index(self, tree))
+    end)
+    self.ui_scroll:scroll_to(self.scroll_positions[tree], true, function()
+        change_tree(self, tree, true)
+        show_swipe_finger_if_need(self)
+        show_first_tutorial_if_need(self)
+        show_gui(self)
+        timer.delay(0.2, false, function()
+            self.is_scrolling = false
+        end)
+    end)
+end
+
+local function on_btn_play(self)
+    trees.on_click_on_tree(self, options.lvl_col or 1)
+end
+
+local function scrolling_callback(self, event, type, param)
+    if event == scrolling_box.START then
+        if type == scrolling_box.SCROLLING then
+            self.is_scrolling = true
+            hide_gui(self)
+            trees.hide_tree(self, options.lvl_col)
+            hide_finger(self)
+        elseif type == scrolling_box.OUT_OF_ZONE_MOVE or type == scrolling_box.INTEREST_MOVE then
+            trees.show_tree(self, find_index(self, param))
+        end
+    elseif event == scrolling_box.FINISH then
+        if type == scrolling_box.SCROLLING then
+            self.is_scrolling = false
+            update_paralax(self)
+            show_gui(self)
+        elseif type == scrolling_box.OUT_OF_ZONE_MOVE or type == scrolling_box.INTEREST_MOVE then
+            change_tree(self, find_index(self, param), true)
+            show_swipe_finger_if_need(self)
+            show_first_tutorial_if_need(self)
+        end
+    end
+end
+
+function init(self)
+    self.is_sound_started = false
+    self.ui_factory = ui_factory.new(self)
+    self.ui_factory:new_back_handler(back_handler)
+    self.fx_tap_swipe_on_map = gui.get_node("tap_swipe_on_map")
+
+    trees.init(self)
+    trees.update_activity(self)
+
+    self.scroll_positions = {}
+    local tmp_pos
+    for k, v in pairs(self.trees) do
+        tmp_pos = vmath.vector3(v.pos)
+        tmp_pos.y = 0
+        tmp_pos.x = -(tmp_pos.x - helper.config_x / 2)
+        self.scroll_positions[k] = tmp_pos
+    end
+    self.txt_map_tree = self.ui_factory:new_text_field("txt_map_tree")
+    self.txt_map_stage = self.ui_factory:new_text_field("txt_map_stage")
+    self.txt_btn_play = self.ui_factory:new_text_field("txt_btn_play")
+    self.tree_name = gui.get_node("tree_name")
+    self.paralax_1 = gui.get_node("paralax_1")
+    self.paralax_2 = gui.get_node("paralax_2")
+
+    self.btn_left = self.ui_factory:new_button("btn_left", on_btn_change_tree, -1)
+    self.btn_right = self.ui_factory:new_button("btn_right", on_btn_change_tree, 1)
+    self.btn_play = self.ui_factory:new_button("btn_play", on_btn_play, 1)
+
+    self.ui_scroll = self.ui_factory:new_scrolling_box("collections", nil, -- "back_dark", 
+    vmath.vector3(1.6, 0, 0), vmath.vector3(self.scroll_positions[#self.scroll_positions]), self.scroll_positions, scrolling_callback)
+
+    local show_now = options.lvl_col
+    show_now = show_now == 0 and 1 or show_now
+    show_now = show_now > #data.BALANCE.SCORE and #data.BALANCE.SCORE or show_now
+    options.lvl_col = show_now
+
+    self.ui_scroll:scroll_to(self.scroll_positions[show_now], false)
+    update_paralax(self)
+    self.ui_scroll.swipe.min_speed = 8
+    change_tree(self, show_now)
+    local avaliable_col = get_data.last_opened_col()
+    for k, v in pairs(self.scroll_positions) do
+        if k ~= show_now or show_now > avaliable_col then
+            trees.hide_tree(self, k)
+        end
+    end
+
+    if not get_data.get_tutorial_step_value(cfg.TUTOR_FIRST_LEVEL) then
+        gui.set_enabled(self.btn_right.node, false)
+        self.turned_off_btn = true
+        self.ui_scroll.swipe.is_x = false
+    end
+
+    local end_load = function()
+        msg.post(msgs.PATH_MAIN_MENU_MAP, msgs.C_LOADED)
+    end
+
+    monarch.preload(msgs.POPUP_MAIN_MENU, end_load)
+
+    gems_pack.init(self)
+    if os.time() > options.rewarded_time then
+        gems_pack.show(self)
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == monarch.FOCUS.GAINED then
+        -- if save.remake_old_save_99 then
+        --   save.remake_old_save_99 = false
+        --   monarch.show(msgs.POPUP_REWARD, nil, {type = "gems99"})
+        -- end
+        trees.update_activity(self)
+        local avaliable_col = get_data.last_opened_col()
+        if options.lvl_col <= avaliable_col then
+            trees.tap_effect_tree(self, options.lvl_col, false)
+        end
+        show_first_tutorial_if_need(self)
+        local ex_data = monarch.data(msgs.SCREEN_MAP)
+        if ex_data and ex_data.new_moster then
+            self.block_input = true
+            ex_data.new_moster = nil
+            local new_moster_spawn = gui.get_node("new_moster_spawn")
+            local fly_monster = gui.get_node("fly_monster")
+            gui.play_particlefx(new_moster_spawn)
+            local pos = gui.get_position(new_moster_spawn)
+            gui.set_position(fly_monster, pos)
+            timer.delay(0.1, false, function()
+                gui.play_particlefx(fly_monster)
+                local to_pos = trees.get_tree_anim_pos(self, options.lvl_col)
+                helper.screen_to_gui(to_pos, helper.fit)
+                ui_animate.fly_to_x_arc(self, fly_monster, to_pos, 2, function()
+                    gui.stop_particlefx(fly_monster)
+                    trees.play_start_fx(self, options.lvl_col)
+                    self.block_input = false
+                    if ex_data.is_first_monster then
+                        self.tutorial_finger_timer = timer.delay(0.5, false, function()
+                            show_finger_anim(self)
+                        end)
+                    end
+                end)
+            end)
+        end
+        show_swipe_finger_if_need(self, ex_data)
+        if self.turned_off_btn then
+            timer.delay(data.CFG.SCR_TRANSITION_TIME + cfg.PAUSE_BEFORE_SHOW_ARROW_AND_FINGER, false, function()
+                self.turned_off_btn = false
+                gui.set_enabled(self.btn_right.node, true)
+                self.ui_scroll.swipe.is_x = true
+            end)
+        end
+    elseif message_id == monarch.FOCUS.LOST then
+        hide_finger(self)
+    elseif message_id == msgs.C_LOADED then
+        msg.post(msgs.PATH_LOADER, msgs.C_HIDE)
+        local ex_data = monarch.data(msgs.SCREEN_MAP)
+        if ex_data and ex_data.with_prize then
+            ex_data.with_prize = false
+            trees.tap_effect_tree(self, options.lvl_col, true)
+            msg.post(msgs.PATH_MONEY_BAR, monarch.TRANSITION.SHOW_IN)
+            monarch.show(msgs.POPUP_MAIN_MENU, nil, {col = options.lvl_col, pause_before_hided = true})
+        end
+    elseif message_id == msgs.C_HIDED then
+        self.is_hided = true
+        msg.post(msgs.PATH_MONEY_BAR, monarch.TRANSITION.SHOW_IN)
+        show_first_tutorial_if_need(self)
+        show_swipe_finger_if_need(self)
+    end
+    self.ui_factory:on_message(message_id, message, sender)
+end
+
+function on_input(self, action_id, action)
+    if self.block_input then
+        return
+    end
+    if html5 and snd.is_blocked and action_id == input.A_CLICK and not self.is_sound_started then
+        self.is_sound_started = true
+        timer.delay(0.5, false, function()
+            snd.is_blocked = false
+            snd.fade_in_and_play_msc(snd.data.MSC.track)
+        end)
+    end
+    if action_id == input.A_CLICK then
+        if action.pressed then
+            gui.play_particlefx(self.fx_tap_swipe_on_map)
+            gui.set_position(self.fx_tap_swipe_on_map, helper.action_to_mode(action, helper.zoom))
+        elseif action.released then
+            gui.stop_particlefx(self.fx_tap_swipe_on_map)
+        end
+    elseif action_id == nil then
+        gui.set_position(self.fx_tap_swipe_on_map, helper.action_to_mode(action, helper.zoom))
+    elseif action_id == input.A_SPACE then
+        if action.released then
+            on_btn_play(self)
+        end
+    end
+    return self.ui_factory:on_input(action_id, action)
+end
+
+function update(self, dt)
+    self.ui_factory:on_update(dt)
+    if self.is_scrolling then
+        update_paralax(self)
+    end
+end

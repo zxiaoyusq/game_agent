@@ -1,11 +1,11 @@
 """登录后录入游戏 ID、筛选日报及手动同步。"""
 
 import logging
-import sqlite3
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
 
 from app.services.game_reports import GameReportLimitError
@@ -30,27 +30,28 @@ def _filters(name: Annotated[str, Query(max_length=120)] = "",
     return {"name": name, "game_id": game_id, "date_from": date_from, "date_to": date_to}
 
 
-def _call(action, response: Response, *args, **kwargs):
-    response.headers["Cache-Control"] = "private, no-store"
+def _call(action, *args, **kwargs):
     try:
-        return action(*args, **kwargs)
+        result = action(*args, **kwargs)
     except GameReportLimitError as error:
         raise HTTPException(409, str(error)) from error
-    except (OSError, sqlite3.Error) as error:
+    except OSError as error:
         logger.exception("读写游戏日报缓存失败")
         raise HTTPException(503, "暂时无法读写日报缓存，请重试。") from error
+    # 字段均由日报服务规范化，在查询线程完成 JSON 编码。
+    return JSONResponse(result, headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("")
-def reports(request: Request, response: Response, filters: Annotated[dict, Depends(_filters)]):
-    return _call(request.app.state.game_report_store.query, response, **filters)
+def reports(request: Request, filters: Annotated[dict, Depends(_filters)]):
+    return _call(request.app.state.game_report_store.query, **filters)
 
 
 @router.post("/games")
-def register_game(game: GameIn, request: Request, response: Response):
-    return _call(request.app.state.game_report_store.register, response, game.game_id)
+def register_game(game: GameIn, request: Request):
+    return _call(request.app.state.game_report_store.register, game.game_id)
 
 
 @router.post("/refresh")
-def refresh_reports(request: Request, response: Response, filters: Annotated[dict, Depends(_filters)]):
-    return _call(request.app.state.game_report_store.query, response, refresh=True, **filters)
+def refresh_reports(request: Request, filters: Annotated[dict, Depends(_filters)]):
+    return _call(request.app.state.game_report_store.query, refresh=True, **filters)

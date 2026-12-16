@@ -53,6 +53,15 @@ def decode_art_image(content: bytes) -> tuple[Image.Image, str]:
     return image, actual_format
 
 
+def inspect_pixels(content: bytes) -> dict:
+    """仅对点选的单帧图做像素检查，返回实际宽高与透明度，不把有通道等同于有透明像素。"""
+    image, encoding = decode_art_image(content)
+    alpha = _alpha_summary(image)
+    return {"encoding": encoding, "width": image.width, "height": image.height,
+            "alpha_range": alpha["extrema"], "transparent_pixels": alpha["transparent_pixels"],
+            "semitransparent_pixels": alpha["semitransparent_pixels"]}
+
+
 def texture_replacement(original: bytes, candidate: bytes) -> bytes:
     """按原贴图的真实编码和宽高替换。多帧图沿用显式动画流程，不丢帧或静默缩放。"""
     previous, target_format = decode_art_image(original)

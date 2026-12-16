@@ -130,6 +130,35 @@ class SkillRoutingTests(unittest.TestCase):
         self.assertNotIn(routing.HARVEST, self.plan(stage="art", prompt="采集托管小游戏原包")["selected_paths"])
         self.assertNotIn(routing.HARVEST, self.plan(prompt="不用下载小游戏")["selected_paths"])
 
+    def test_standalone_competitor_reports_scope_defaults_but_keep_explicit_skills(self):
+        project = self.project(framework="cocos-web", brief="做一款游戏并美术换皮")
+        project["production_profile"]["knowledge_paths"].append("genre/docs/custom.md")
+        report = "只承担三款 H5 的竞品与性能分析。只交付三份文档，不开发游戏。"
+        for prompt in [report, "只做竞品拆解", "将四款游戏拆解成四份报告，不改/解包/发布游戏。",
+                       "Prepare a competitor analysis report."]:
+            with self.subTest(prompt=prompt):
+                plan = self.plan(project, prompt=prompt, execution_mode="standalone",
+                                 task_skill_paths=[routing.COMPETITOR, routing.COCOS])
+                self.assertEqual(plan["selected_paths"], [routing.COMPETITOR])
+                self.assertEqual(plan["context"]["knowledge_paths"], ["genre/docs/general.md", "genre/docs/custom.md"])
+        manual = self.plan(project, prompt=report, execution_mode="standalone",
+                           mode="manual", include_paths=[routing.COCOS])
+        self.assertEqual(manual["selected_paths"], [routing.COCOS])
+        self.assertEqual(manual["items"][0]["source"], "manual")
+        augmented = self.plan(project, prompt=report, execution_mode="standalone", include_paths=[routing.COCOS])
+        self.assertEqual(augmented["selected_paths"], [routing.COMPETITOR, routing.COCOS])
+
+        # 同样的报告若处在正式流水线中，或本次还确实要制作原型，保留技术要求。
+        cases = [(report, "workflow"), ("交付竞品分析报告并使用 Cocos 实现原型，不发布游戏", "standalone"),
+                 ("先给游戏换皮，再交付竞品分析报告", "standalone"), ("制作可玩的游戏原型", "standalone"),
+                 ("Produce a competitor analysis report and build a prototype.", "standalone")]
+        for prompt, mode in cases:
+            with self.subTest(prompt=prompt):
+                plan = self.plan(project, prompt=prompt, execution_mode=mode)
+                self.assertIn(routing.GENERAL, plan["selected_paths"])
+                self.assertIn(routing.COCOS, plan["selected_paths"])
+                self.assertIn("framework/docs/cocos-web.md", plan["context"]["knowledge_paths"])
+
     def test_creator_is_only_selected_for_explicit_review_and_remains_reference(self):
         project = self.project(framework="cocos-web")
         self.assertNotIn(routing.CREATOR, self.plan(project, "code")["selected_paths"])

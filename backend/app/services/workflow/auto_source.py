@@ -12,10 +12,11 @@ import time
 import zipfile
 from collections import OrderedDict
 from concurrent.futures import Future
+from dataclasses import dataclass
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
 
-from app.services.workflow import game_sources, project_imports
+from app.services.workflow import game_sources, project_engines, project_imports
 
 TOOLS = Path(__file__).resolve().parents[4] / "scripts/game-import"
 # 用固定数量的浏览器限流；相同身份的重叠请求等待同一采集结果，其他调用方独立签收与计费。
@@ -27,6 +28,17 @@ _RECENT = OrderedDict()
 
 class CaptureBusy(ValueError):
     """采集进程容量已满，本次调用尚未尝试下载，可按原请求重试。"""
+
+
+@dataclass(frozen=True)
+class RecoveryRequired:
+    """可交付的原始运行包。不能作为普通项目导入，也不能据此宣称已能离线运行。"""
+
+    runtime_upload_id: str
+    runtime_sha256: str
+    status: str
+    evidence_id: str
+    detail: str = ""
 
 
 def _run(arguments: list[str], work: Path, timeout: int) -> int:
@@ -65,10 +77,8 @@ def _capture(root: Path, owner: str, platform: str, url: str):
         if info.get("source_url") != url or info.get("platform", "y8") != platform:
             return None, "采集回执的游戏来源与请求不一致"
         observed_status = info.get("status")
-        if platform != "y8" and observed_status not in {"observed_runtime", "verified_runtime"}:
-            reason = {"host_bound": "游戏依赖原托管站点，需提供可独立运行的构建",
-                      "incomplete_runtime": "发布包存在缺件或运行错误，需提供可用构建",
-                      "awaiting_source": "未能从官方详情页进入对应游戏，仍在等待工程来源"}
+        if platform != "y8" and observed_status not in {"observed_runtime", "verified_runtime", "host_bound", "incomplete_runtime"}:
+            reason = {"awaiting_source": "未能从官方详情页进入对应游戏，仍在等待工程来源"}
             return None, reason.get(observed_status, "采集结果无法建立原工程基线")
 
         name = info.get("filename", "")
@@ -93,11 +103,29 @@ def _capture(root: Path, owner: str, platform: str, url: str):
                 return None, "未能完成 Y8 原包断网回放"
         replay = json.loads((out / "replay.json").read_bytes())
         surface = replay.get("surface")
-        if replay.get("host_redirect") or replay.get("external_navigation_origins"):
-            return None, "游戏离开本地入口并跳向外部宿主，需要独立构建"
-        if (replay.get("entry_status") != 200 or not surface or replay.get("page_errors")
-                or replay.get("local_failures") or info.get("failures")):
-            return None, "本地原包未成功显示游戏画面，或存在缺件及运行异常"
+        # 缺件、失败的网络响应和错误来源不能按完整原包交接。宿主依赖则保留证据和可下载的原包。
+        if (replay.get("entry_status") != 200 or replay.get("local_failures")
+                or info.get("failures") or info.get("missing_required")):
+            return None, "本地原包入口不可用或存在缺件，需提供完整运行包"
+        redirect = bool(replay.get("host_redirect") or replay.get("external_navigation_origins"))
+        recovery = "host_bound" if redirect else "incomplete_runtime" if replay.get("page_errors") or not surface else None
+        if platform != "y8" and (recovery or observed_status in {"host_bound", "incomplete_runtime"}):
+            if observed_status != recovery and not (observed_status == "observed_runtime" and not surface and not redirect):
+                return None, "离线核验与游戏来源回执不一致，无法交接"
+        verified = observed_status == "verified_runtime" and replay.get("gameplay_verified") is True
+        # Defold 封包可能只显示加载画布。没有玩法操作证据及可编辑文件时，不能把加载页当作可换皮的局内工程。
+        paths = {row["path"] for row in info.get("files", [])}
+        if (not recovery and not verified and project_engines.defold_archive(paths)
+                and not any(path.endswith((".lua", ".script", ".atlas", "game.project")) for path in paths)):
+            recovery = "packed_defold"
+        if recovery:
+            # 只有文件清单和各项摘要均与归档匹配时才签收，普通异常页不能触发特殊管线。
+            manifest = project_imports.archive_manifest(archive)
+            rows = info.get("files", [])
+            actual = {row["path"]: row["sha256"] for row in manifest["files"]}
+            if (manifest["skipped"] or "index.html" not in actual or len(actual) < 2 or len(rows) != len(actual)
+                    or actual != {row["path"]: row["sha256"] for row in rows}):
+                return None, "恢复所需的原包与采集文件清单不符或缺少资源"
 
         digest = info["archive_sha256"]
         title = info.get("title") or url.rsplit("/", 1)[-1]
@@ -123,7 +151,8 @@ def _capture(root: Path, owner: str, platform: str, url: str):
             except OSError:
                 if not evidence.is_dir():
                     raise
-        verified = observed_status == "verified_runtime" and replay.get("gameplay_verified") is True
+        if recovery:
+            return None, RecoveryRequired(upload["upload_id"], digest, recovery, url_hash)
         origin = {**source.model_dump(), "capture": {"method": "capture", "platform": platform,
                   "status": "verified_runtime" if verified else "baseline_required", "file_count": upload["file_count"],
                   "online_loaded": True, "offline_surface": surface, "gameplay_verified": verified,
@@ -131,7 +160,7 @@ def _capture(root: Path, owner: str, platform: str, url: str):
         return ({"upload_id": upload["upload_id"], "project_root": ""}, origin), ""
 
 
-def acquire_source(root: Path, owner: str, url: str) -> tuple[tuple[dict, dict] | None, str]:
+def acquire_source(root: Path, owner: str, url: str) -> tuple[tuple[dict, dict] | None, str | RecoveryRequired]:
     """只接收平台详情页；原版启动失败时保留原因，调用方可用原请求重新接续。"""
     page = game_sources.portal_page(game_sources.normalize_game_url(url))
     if not page:

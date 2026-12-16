@@ -1,6 +1,6 @@
 # 游戏 Agent 系统
 
-后端使用 FastAPI，运行在 Conda `base` 环境；前端使用 Vue 3 和 Vite。
+后端使用 FastAPI，本地开发通过 Conda `base` 运行 Python 3.13，正式站使用独立的 Python 3.14 容器。前端使用 Vue 3 和 Vite。参见[工作流框架版本和升级验证](docs/agent-production/framework-upgrade-20261215.md)。
 
 网站统一通过登录后的全流程工作台创建和执行游戏项目，首页提供「全流程工作台」、「知识库管理」、
 「产出游戏」和「数据看板」入口。旧版独立策划、美术、研发和运营页面及其专用接口已移除。
@@ -38,7 +38,8 @@
 
 - 已安装 Conda、Python 和 Node.js。
 - 后端依赖已安装在 Conda `base` 环境中。
-- 前端依赖已安装；首次启动时脚本会自动执行 `npm install`。
+- 后端使用 PostgreSQL。启动前在服务环境或 `backend/.env` 中设置 `GAME_DATABASE_URL`，已迁移的服务继续连接原库。首次部署和旧库导入见[后端存储说明](backend/README.md#postgresql-存储)。
+- 使用项目专用普通账号，开发模式缺少依赖时自动执行 `npm ci --ignore-scripts`。正式站需要 Nginx 和预先构建的 `frontend/dist`，不在启动时安装依赖。
 
 ## 产出游戏
 
@@ -54,9 +55,11 @@
 
 登录后从首页「数据看板」录入数字游戏 ID，项目内共用录入清单。未指定日期时默认展示查询结果中最新一个有数据的统计日，可按游戏名称、游戏 ID 和日期组合筛选。只填写一个日期时查当天，日期区间最多 31 天。
 
-「核心指标」显示当前结果中有值的指标列，包括曝光、点击率和有网/无网数据，真实零值也会显示；「模板全列」保留原模板 36 列及顺序。
+「核心指标」显示当前结果中有值的指标列，包括曝光、点击率、有网/无网数据和万 ARPU（分成前），真实零值也会显示；「模板全列」保留原模板 36 列及顺序，在第 37 列追加「万 ARPU（分成前）」。
 
-在服务端的 `backend/.env` 配置 `H5_REPORT_APP_ID`、`H5_REPORT_APP_SECRET`，变更后重启后端；不要放入前端环境变量。后端按游戏 ID 查询正式 H5 日报接口，将登记列表和查询缓存写入 `backend/data/game-reports/reports.sqlite3`。相同查询的缓存有效期为 30 分钟，「手动刷新」可立即向上游重查；上游失败时保留并标记该查询上次成功的缓存。源接口未返回的字段不补零。
+隔离部署时，后端只配置 `H5_REPORT_SOCKET`，通过本机 Unix 套接字访问独立报表服务。报表服务单独加载从 `backend/.AHA-DATA-ENV` 发布的只读凭据，部署和轮换见[报表专用出口](docs/正式站安全运行.md#报表专用出口)。允许直连的本地环境仍可在 `backend/.env` 配置 `H5_REPORT_APP_ID`、`H5_REPORT_APP_SECRET` 后重启后端。不要把凭据放入前端环境变量。
+
+后端按游戏 ID 查询正式 H5 日报接口，将登记列表和查询缓存写入 PostgreSQL 的 `game_reports`。相同查询的缓存有效期为 30 分钟，「手动刷新」可立即向上游重查；上游失败时保留并标记该查询上次成功的缓存。源接口未返回的字段不补零。
 
 ## 启动
 
@@ -75,11 +78,16 @@
 
 ### 域名模式
 
-前端默认监听 `0.0.0.0:24681`，供入口负载均衡回源。启动进程不会创建公网监听或修改 DNS：
+使用 Nginx 提供静态文件，默认仅监听 `127.0.0.1:24681`。在可信构建环境生成发布包，先检查 Nginx 配置，再启动服务。
 
 ```bash
+npm --prefix frontend ci --ignore-scripts
+npm --prefix frontend run build
+python3 -I -S scripts/static_frontend.py --check
 ./start.sh domain
 ```
+
+远程负载均衡需先在防火墙限制回源地址，再把已核实的回源 IPv4 地址或网段以英文逗号分隔，设置为 `GAME_GATEWAY_CIDR`。显式配置远程来源后 Nginx 才会监听外部接口。部署检查和应急恢复见[正式站安全运行说明](docs/正式站安全运行.md)。
 
 启动后访问：
 
@@ -98,9 +106,9 @@
 
 本地和域名模式下，前端服务、后端、MCP、模型与生图 SDK、依赖安装和工作流子进程均直连。项目启动时清除继承的 HTTP、SOCKS 和 SDK 代理，设置 `NO_PROXY=*` 和 `no_proxy=*`。直连失败时不会回退到 Mihomo。此规则不再受旧的 `HIMODELS_DIRECT` 控制，不更改系统代理、证书校验或其他工程。
 
-使用上面的启动命令即可。手工从继承代理的终端执行本工程相关命令时，可以从根目录用同一策略启动，例如 `python3 backend/app/direct_network.py npm --prefix frontend ci`。策略文件是 `resources/direct-network.json`。变更部署时需重启前后端。
+使用上面的启动命令即可。手工从继承代理的终端执行本工程相关命令时，可以从根目录用同一策略启动，例如 `python3 backend/app/direct_network.py npm --prefix frontend ci --ignore-scripts`。策略文件是 `resources/direct-network.json`。变更部署时需重启前后端。
 
-网站域名的负载均衡和 Vite 到本机后端的 `/api`、`/mcp` 转发属于入站路径，保留不变。仓库提供的 MCP 自检和上传脚本也直连；外部桌面客户端或访客浏览器由其所在机器控制，需在客户端将 `pagent.ahagamecenter.com` 设为直连，而不是关闭整机代理。
+域名模式由 Nginx 转发 `/api` 和 `/mcp`，本机开发使用 Vite。仓库提供的 MCP 自检和上传脚本也直连；外部桌面客户端或访客浏览器由其所在机器控制，需在客户端将 `pagent.ahagamecenter.com` 设为直连，而不是关闭整机代理。
 
 ## 停止
 

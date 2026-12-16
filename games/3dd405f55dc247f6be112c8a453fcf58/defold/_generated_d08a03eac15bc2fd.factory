@@ -1,0 +1,3 @@
+prototype: "/sources/game/particles/rockets/expl_rocket.go"
+load_dynamically: false
+dynamic_prototype: false

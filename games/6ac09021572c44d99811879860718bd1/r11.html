@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>TNT Sandbox — Contracts</title>
+<style>
+  :root{
+    --tap:44px; --gap:8px; --pad:12px;
+    --ink:#e9eef2; --muted:#93a4b1; --bg:#0b1019; --panel:#131c26; --line:#243343;
+    --accent:#ff7a45; --steel:#4fd1c5; --gold:#ffc857;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none;
+    -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  body{height:100dvh;display:flex;flex-direction:column;
+    padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #stage{flex:1;min-height:0;min-width:0;display:flex;justify-content:center;container-type:size}
+  #game{display:block;width:100%;max-width:64cqh;height:100%;border:0;touch-action:none;background:#0b0d0e}
+  [hidden]{display:none!important}
+
+  #hub{flex:none;display:flex;align-items:center;gap:var(--gap);
+    min-height:var(--tap);padding:2px 10px;border:0;border-block-end:1px solid var(--line);
+    background:#0f1620;color:var(--ink);font:600 11px/1.15 system-ui,sans-serif;
+    letter-spacing:.06em;text-transform:uppercase;cursor:pointer;width:100%;text-align:start}
+  #hub:active{background:#182434}
+  #hub .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #hub .chip{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 9px;
+    border:1px solid var(--line);border-radius:999px;background:#0d151e;color:var(--ink);
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+  #hub .chip.free{color:var(--steel);border-color:#2a5a56}
+  #hub .chip.gold{color:var(--gold)}
+
+  #sheet{position:fixed;inset-inline:0;inset-block-end:0;z-index:30;
+    max-height:min(78%,640px);display:flex;flex-direction:column;
+    background:var(--panel);color:var(--ink);border-start-start-radius:18px;border-start-end-radius:18px;
+    border-block-start:1px solid var(--line);box-shadow:0 -18px 40px #0008;
+    padding-block-end:env(safe-area-inset-bottom)}
+  #bar{display:flex;align-items:center;gap:var(--gap);padding:10px var(--pad) 6px}
+  #bar .title{font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;
+    border:1px solid var(--line);border-radius:999px;background:#0d151e;color:var(--ink);
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+  .chip.free{color:var(--steel);border-color:#2a5a56}
+  #close{min-width:var(--tap);min-height:var(--tap);border-radius:12px;border:1px solid var(--line);
+    background:#0d151e;color:var(--ink);font:600 12px/1 system-ui,sans-serif;cursor:pointer}
+  #body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px var(--pad) 12px}
+  #tabs{display:flex;gap:var(--gap);padding:8px var(--pad) 10px;border-block-start:1px solid var(--line);background:#101822}
+  #tabs button{flex:1;min-width:0;min-height:var(--tap);border-radius:12px;border:1px solid var(--line);
+    background:#0d151e;color:var(--muted);font:600 10px/1.15 system-ui,sans-serif;letter-spacing:.04em;
+    text-transform:uppercase;cursor:pointer;padding:4px 2px}
+  #tabs button[aria-selected="true"]{background:#1a2634;color:var(--ink);border-color:#3a5570;box-shadow:inset 0 -2px 0 var(--accent)}
+
+  .card{border:1px solid var(--line);border-radius:14px;background:#0f1720;padding:12px;margin-block:0 10px}
+  .card h2{margin:0 0 6px;font:700 13px/1.25 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  .card p{margin:0;color:var(--muted);font:400 13px/1.45 system-ui,sans-serif}
+  .row{display:flex;align-items:center;gap:var(--gap);min-height:var(--tap)}
+  .row + .row{margin-block-start:var(--gap)}
+  .row .name{flex:1;min-width:0;font:600 13px/1.3 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .stars{font:600 12px/1 ui-monospace,monospace;color:var(--gold);letter-spacing:.08em}
+  .row .stars.off{color:#3b4b5c}
+  .go{min-height:var(--tap);min-width:var(--tap);padding:0 14px;border-radius:11px;border:1px solid #365061;
+    background:#16222e;color:var(--ink);font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+  .go[disabled]{opacity:.45;cursor:default}
+  .meter{height:8px;border-radius:999px;background:#1b2735;overflow:hidden;margin-block-start:8px}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold))}
+  .states{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font:400 12px/1.4 ui-monospace,monospace;color:var(--muted)}
+  .states b{color:var(--ink);font-weight:600}
+  .langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--gap)}
+  .langs button{min-height:var(--tap);border-radius:11px;border:1px solid var(--line);background:#0d151e;
+    color:var(--ink);font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;padding:6px 10px;text-align:start}
+  .langs button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .toast{position:fixed;inset-inline:0;inset-block-end:calc(var(--tap) * 2.2);margin-inline:auto;width:max-content;max-width:88%;
+    background:#1b2b1f;color:#d9ffe0;border:1px solid #2f5c3a;border-radius:999px;padding:10px 16px;
+    font:600 12px/1.2 system-ui,sans-serif;z-index:40;pointer-events:none;opacity:0;transition:opacity .18s}
+  .toast[data-on="1"]{opacity:1}
+</style>
+</head>
+<body>
+  <button id="hub" type="button" aria-haspopup="dialog" aria-controls="sheet">
+    <span class="title" id="hubTitle">Contracts</span>
+    <span class="chip gold" id="hubStars">0</span>
+    <span class="chip" id="starChip">0/30</span>
+    <span class="chip free" id="freeBadge">FREE</span>
+  </button>
+
+  <div id="stage"><iframe id="game" title="TNT Sandbox" src="./dist/web/game/index.html" allow="autoplay; fullscreen"></iframe></div>
+
+  <section id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" hidden>
+    <header id="bar">
+      <span class="title" id="sheetTitle">Contracts</span>
+      <button id="close" type="button">✕</button>
+    </header>
+    <div id="body"></div>
+    <nav id="tabs" role="tablist"></nav>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app/ui.js"></script>
+</body>
+</html>

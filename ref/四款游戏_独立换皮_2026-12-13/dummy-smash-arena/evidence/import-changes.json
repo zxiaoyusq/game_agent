@@ -1,0 +1,19 @@
+{
+  "added": [
+    "assets/sunclay/courtyard.webp",
+    "assets/sunclay/sunmark.svg",
+    "assets/sunclay/woven-trim.svg",
+    "css/sunclay.css",
+    "src/core/SunclayArt.js",
+    "tools/art-preview.html"
+  ],
+  "deleted": [],
+  "modified": [
+    "index.html",
+    "src/characters/Character.js",
+    "src/core/GLBMap.js",
+    "src/main.js",
+    "src/system/i18n/strings.js"
+  ],
+  "unchanged_count": 282
+}

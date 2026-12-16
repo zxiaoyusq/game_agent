@@ -1,0 +1,32 @@
+{
+  "added": [
+    "assets/goldcoast-weave.svg",
+    "coast-art.css",
+    "coast-art.js",
+    "public/assets/goldcoast-avatar.webp",
+    "public/assets/goldcoast-boot-portrait.png",
+    "public/assets/goldcoast-boot-wide.png",
+    "public/assets/goldcoast-chest-closed.png",
+    "public/assets/goldcoast-chest-open.png",
+    "public/assets/goldcoast-chest-raised.webp",
+    "public/assets/goldcoast-chest-shut.webp",
+    "public/assets/goldcoast-loading-wide.webp",
+    "public/assets/goldcoast-loading.webp",
+    "public/assets/goldcoast-sail-draft.png",
+    "public/assets/goldcoast-sail.webp",
+    "public/assets/goldcoast-shallows-final.webp",
+    "public/assets/goldcoast-shallows-master.png",
+    "public/assets/goldcoast-shallows.webp",
+    "tools/art-review.html"
+  ],
+  "deleted": [],
+  "modified": [
+    "assets/avatar.webp",
+    "assets/bg_shallows.webp",
+    "gl.js",
+    "index.html",
+    "langs.js",
+    "ui.js"
+  ],
+  "unchanged_count": 727
+}

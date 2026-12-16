@@ -43,9 +43,18 @@ stop_pid() {
     return 0
   fi
 
+  # 旧 PID 可能已被复用。业务进程的输出仍须指向该实例的日志。
+  case "$(basename "$pid_file")" in
+    frontend*.pid|backend*.pid)
+      if [[ ! "/proc/$pid/fd/1" -ef "${pid_file%.pid}.log" ]]; then
+        warn "$name 与日志文件不匹配，跳过停止"
+        return 0
+      fi
+      ;;
+  esac
   info "停止 $name (pid=$pid)"
   pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')"
-  if [[ -n "$pgid" ]]; then
+  if [[ "$pgid" == "$pid" ]]; then
     kill -- "-$pgid" 2>/dev/null || kill "$pid" 2>/dev/null || true
   else
     kill "$pid" 2>/dev/null || true
@@ -57,7 +66,7 @@ stop_pid() {
   done
   if pid_alive "$pid"; then
     warn "$name 未正常退出，强制停止"
-    [[ -n "$pgid" ]] && kill -9 -- "-$pgid" 2>/dev/null || kill -9 "$pid" 2>/dev/null || true
+    [[ "$pgid" == "$pid" ]] && kill -9 -- "-$pgid" 2>/dev/null || kill -9 "$pid" 2>/dev/null || true
   fi
   rm -f "$pid_file"
 }
@@ -65,8 +74,7 @@ stop_pid() {
 stop_mode() {
   local mode="$1"
 
-  stop_pid "$mode 模式日志进程" "$LOG_DIR/tail-$mode.pid"
-  stop_pid "$mode 模式看门狗" "$LOG_DIR/watch-$mode.pid"
+  # 启动脚本在服务退出后自行回收日志与监视进程。
   stop_pid "$mode 模式前端" "$LOG_DIR/frontend-$mode.pid"
   stop_pid "$mode 模式后端" "$LOG_DIR/backend-$mode.pid"
 }

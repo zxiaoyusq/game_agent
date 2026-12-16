@@ -6,8 +6,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.services.workflow import engine, model_runtime, remote, remote_actions
+from app.services.workflow import engine, model_runtime, remote, remote_actions, submission_status
 from app.services.workflow.codex_model import CodexChatModel
+from app.services.workflow.stages import STAGES, STAGE_IDS, Stage
 from app.services.workflow.submissions import describe_submission, find_request_record
 
 
@@ -22,7 +23,7 @@ STAGE_EXAMPLES = {
 class StandaloneDecision(BaseModel):
     """按本次要求的交付件选择一个阶段，或说明用户需要补充什么。"""
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
-    target: Literal["prototype", "art", "code", "test", "needs_clarification", "requires_pipeline"]
+    target: Literal[Stage, "needs_clarification", "requires_pipeline"]
     reason: str = Field(min_length=1, max_length=1000, description="简短中文理由；需要澄清时填写一个具体问题")
     skill_ids: list[int] = Field(max_length=50, description="相关专项技能在本次目录中的编号，无需专项技能时填空数组")
     runtime_only: bool = Field(default=False, description="仅当任务是只读试玩已导入的静态原包、只需运行证据而无需回归用例或发布验收时为真")
@@ -30,7 +31,7 @@ class StandaloneDecision(BaseModel):
 
 def stage_catalog() -> list[dict]:
     """发现接口与分类器使用运行引擎的同一份阶段列表。"""
-    return [{"id": key, "name": label, "example": STAGE_EXAMPLES[key]} for key, label in engine.STAGES]
+    return [{"id": key, "name": label, "example": STAGE_EXAMPLES[key]} for key, label in STAGES]
 
 
 async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
@@ -78,7 +79,7 @@ async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
         raise ValueError("模型分派失败。修正原因后可用新请求标识重新分派。" + model_runtime.safe_error(error)) from None
     route = {"target": decision.target, "reason": decision.reason,
             "skill_paths": list(dict.fromkeys(skills[i]["path"] for i in decision.skill_ids))
-            if decision.target in dict(engine.STAGES) else []}
+            if decision.target in STAGE_IDS else []}
     if decision.runtime_only and decision.target == "test" and context["imported_engine"] == "static-web":
         route["runtime_only"] = True
     return route
@@ -112,7 +113,7 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
                 current.setdefault("remote_operations", []).append(receipt)
                 engine.save("projects", current)
     route = receipt["route"]
-    if route["target"] not in dict(engine.STAGES):
+    if route["target"] not in STAGE_IDS:
         return {"started": False, "status": route["target"], "project_id": project_id,
                 "request_id": request_id, "message": route["reason"]}
     run = engine.start_run(project_id, route["target"], prompt, execution_mode="standalone", task_route=route,
@@ -154,13 +155,13 @@ class StandaloneTasks:
             if digest != submission["sha256"]:
                 raise ValueError("request_id 已用于不同参数，请为新请求生成新的标识")
         else:
+            submission_status.start_submission("routing", submission, project["id"])
             task = asyncio.create_task(_submit(project, prompt, submission, model_provider, model_id, self.public_url))
             self.pending[key] = (submission["sha256"], task)
 
             def finished(done: asyncio.Task) -> None:
                 self.pending.pop(key, None)
-                if not done.cancelled():
-                    done.exception()  # 客户端可能已经离线，仍需回收任务异常。
+                submission_status.finish_submission("routing", submission, done, project["id"])
 
             task.add_done_callback(finished)
 

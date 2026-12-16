@@ -5,10 +5,11 @@ import StudioIcon from './StudioIcon.vue'
 
 const props = defineProps({
   preview: Object,
+  standaloneRun: Object,
   name: String,
   publication: Object,
-  versionLabel: { type: String, default: '开发版本' },
 })
+const emit = defineEmits(['artifacts'])
 const automatic = ref(true)
 const device = ref('desktop')
 const frameSrc = ref('')
@@ -19,21 +20,15 @@ const surface = ref(null)
 let controller,
   timeout,
   requestVersion = 0
+let checkingRevision = ''
 
-const candidate = computed(() => {
-  if (props.preview?.status !== 'ready' || !props.preview.url) return null
-  const url = new URL(props.preview.url, window.location.origin)
-  // 预览入口只接受本工作台的后端构建地址。
-  if (
-    url.origin !== window.location.origin ||
-    !url.pathname.startsWith('/api/workflow/projects/')
-  )
-    return null
-  return { url, revision: props.preview.revision || props.preview.url }
-})
-const hasUpdate = computed(
-  () => candidate.value && candidate.value.revision !== loadedRevision.value,
-)
+const candidate = computed(() => props.preview?.status === 'ready' ? props.preview : null)
+const revision = computed(() => candidate.value?.revision || candidate.value?.url)
+const unavailable = computed(() => !candidate.value && !!props.standaloneRun && (
+  props.preview?.status === 'unavailable' ||
+  ['completed', 'failed', 'cancelled', 'interrupted', 'awaiting_confirmation'].includes(props.standaloneRun.status)
+))
+const hasUpdate = computed(() => !!revision.value && revision.value !== loadedRevision.value)
 const publishedUrl = computed(() => {
   try {
     const url = new URL(props.publication?.url)
@@ -44,16 +39,17 @@ const publishedUrl = computed(() => {
 })
 
 async function loadPreview(force = false) {
-  if (!candidate.value || (!force && !hasUpdate.value)) return
-  const version = ++requestVersion,
-    next = candidate.value
+  const nextRevision = revision.value
+  if (!candidate.value || (!force && (!hasUpdate.value || checkingRevision === nextRevision))) return
+  const version = ++requestVersion
+  checkingRevision = nextRevision
   controller?.abort()
   clearTimeout(timeout)
   controller = new AbortController()
   loading.value = true
   error.value = ''
-  const url = new URL(next.url)
-  url.searchParams.set('v', next.revision)
+  const url = new URL(candidate.value.url, window.location.origin)
+  url.searchParams.set('v', nextRevision)
   if (force) url.searchParams.set('reload', String(Date.now()))
   try {
     // iframe 的 load 也可能是错误页，先核对入口确实能以 HTML 返回。
@@ -69,7 +65,7 @@ async function loadPreview(force = false) {
       throw new Error('游戏入口暂时不可用，等待构建完成后重试。')
     await response.body?.cancel()
     if (version !== requestVersion) return
-    loadedRevision.value = next.revision
+    loadedRevision.value = nextRevision
     frameSrc.value = url.href
     timeout = setTimeout(() => {
       loading.value = false
@@ -79,6 +75,8 @@ async function loadPreview(force = false) {
     if (version !== requestVersion || cause.name === 'AbortError') return
     loading.value = false
     error.value = cause.message
+  } finally {
+    if (version === requestVersion) checkingRevision = ''
   }
 }
 function loaded() {
@@ -96,10 +94,22 @@ async function fullscreen() {
     error.value = '当前浏览器不支持全屏，请使用独立窗口试玩。'
   }
 }
-// 只有真实构建版本变化才刷新；日志、设备尺寸或普通状态同步都不改变 iframe。
+// 新快照可重试上次失败的入口；同一版本正在检查或已经打开时保留现有请求和游戏状态。
 watch(
-  () => [candidate.value?.revision, automatic.value],
+  [candidate, automatic, unavailable],
   () => {
+    // 运行撤回可玩产物时，同时清除该版本和在途请求，避免迟到的 HTML 回填空态。
+    if (unavailable.value) {
+      requestVersion++
+      controller?.abort()
+      clearTimeout(timeout)
+      error.value = ''
+      checkingRevision = ''
+      loadedRevision.value = ''
+      frameSrc.value = ''
+      loading.value = false
+      return
+    }
     if (automatic.value && hasUpdate.value) loadPreview()
   },
   { immediate: true },
@@ -114,7 +124,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="live-preview" aria-label="实时游戏预览">
     <header class="preview-toolbar">
-      <span v-if="frameSrc" class="preview-version">{{ versionLabel }}</span>
+      <span v-if="frameSrc" class="preview-version">{{ standaloneRun ? '本次运行版本' : '开发版本' }}</span>
       <div class="preview-tools">
         <div class="device-switch" aria-label="预览尺寸">
           <button
@@ -156,7 +166,7 @@ onBeforeUnmount(() => {
           v-if="frameSrc"
           :href="frameSrc"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           aria-label="独立窗口试玩"
           title="独立窗口试玩"
         >
@@ -188,13 +198,14 @@ onBeforeUnmount(() => {
         v-if="frameSrc"
         :src="frameSrc"
         :title="`${name} · 实时游戏预览`"
-        sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+        :sandbox="standaloneRun ? 'allow-scripts allow-pointer-lock' : 'allow-scripts allow-same-origin allow-pointer-lock'"
+        referrerpolicy="no-referrer"
         allow="fullscreen; autoplay; gamepad"
         allowfullscreen
         @load="loaded"
         @error="failed"
       />
-      <div v-else class="live-preview-empty">
+      <div v-else-if="!loading" class="live-preview-empty">
         <div class="preview-placeholder">
           <div class="placeholder-bar">
             <i />
@@ -209,22 +220,20 @@ onBeforeUnmount(() => {
             <StudioIcon name="spark" :size="25" />
           </span>
         </div>
-        <span class="preview-eyebrow">从想法，到可以玩的世界</span>
-        <h2>你的游戏，正在这里诞生。</h2>
+        <h2>{{ unavailable ? '本次运行没有可试玩版本' : '你的游戏，正在这里诞生。' }}</h2>
         <p>
-          {{
-            preview?.reason || 'Agent 生成可加载的游戏构建后，这里会自动打开。'
-          }}
-          <br />
-          你可以先在左侧跟随制作进展。
+          {{ preview?.reason || (unavailable ? '可在任务产物中查看这次运行的交付。' : 'Agent 生成可加载的游戏构建后，这里会自动打开。') }}
         </p>
-        <span class="preview-waiting">
+        <button v-if="unavailable" type="button" class="preview-waiting" @click="emit('artifacts')">
+          查看任务产物 <StudioIcon name="arrow" :size="14" />
+        </button>
+        <span v-else class="preview-waiting">
           <i />
           等待首个游戏构建
         </span>
       </div>
     </div>
-    <footer class="preview-footer">
+    <footer v-if="!unavailable" class="preview-footer">
       <label>
         <input v-model="automatic" type="checkbox" />
         自动加载新版本
@@ -412,11 +421,6 @@ onBeforeUnmount(() => {
   right: -14px;
   top: -12px;
   color: #7bb9a3;
-}
-.preview-eyebrow {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #6f9e8c;
 }
 .live-preview-empty h2 {
   color: #dbe6e3;

@@ -20,6 +20,10 @@ await page.route('**/api/**', async route => {
   const request = route.request(), pathname = new URL(request.url()).pathname
   // Vite 源码也包含 /src/api/ 路径，仅拦截服务端接口，不能替换前端模块。
   if (!pathname.startsWith('/api/')) return route.continue()
+  // 这组模板从头创建游戏。判定导入意图是只读预检，仍然拦截其他未声明的写请求。
+  if (pathname === '/api/workflow/project-imports/intent' && request.method() === 'POST') {
+    return liveReads ? route.continue() : route.fulfill({ json: { explicit: false } })
+  }
   if (pathname.endsWith('/templates/validate')) {
     if (liveReads) return route.continue()
     const template = request.postDataJSON()
@@ -44,6 +48,7 @@ await page.route('**/api/**', async route => {
   if (pathname.endsWith('/activity')) return route.fulfill({ json: { project, runs: [] } })
   if (pathname.endsWith('/projects')) return route.fulfill({ json: project ? [project] : [] })
   if (liveReads) return route.continue()
+  if (pathname === '/api/auth/session') return route.fulfill({ json: { user: { username: 'tester' } } })
   if (pathname.endsWith('/templates')) return route.fulfill({ json: templates })
   if (pathname.endsWith('/runtime')) return route.fulfill({ json: { available: true, configured: true, ready: true, models: [{ id: 'gpt-6.2-sol', name: 'GPT 6.2 Sol' }] } })
   if (pathname.endsWith('/catalog')) return route.fulfill({ json: {

@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -68,6 +69,19 @@ class ImportedWritebackBaselineTests(unittest.IsolatedAsyncioTestCase):
 
     async def prepare(self):
         return await import_runtime.prepare_environment(self.root, self.workspace, self.project_id, self.settings)
+
+    async def test_isolated_runner_receives_only_the_restored_game_under_inputs(self):
+        self.applied("index.html", "改版")
+        with patch.dict(os.environ, {"GAME_WEB_RUNNER_SOCKET": str(self.root / "test.sock")}), \
+                patch.object(import_runtime, "_measure_original", return_value={"ready": False}) as measure:
+            await self.prepare()
+        workspace = measure.await_args.args[0]
+        self.assertEqual(workspace.parent.name, "games")
+        self.assertEqual(workspace.name, self.project_id)
+        temporary = workspace.parent.parent
+        self.assertEqual(temporary.parent, engine.STORE / "inputs")
+        self.assertTrue(temporary.name.startswith("import-original-baseline-"))
+        self.assertFalse(temporary.exists())
 
     @unittest.skipUnless(shutil.which('bwrap') and shutil.which('npm'), '集成回归需要隔离器和 npm')
     async def test_original_build_and_unit_tests_run_outside_current_game(self):

@@ -1,0 +1,1 @@
+var e=null,t=null,n=null;function r(r){n&&=(n.destroy(),null),e=r,e&&t&&(n=t(e))}function i(t){t&&e!==t||(n&&=(n.destroy(),null),e=null)}function a(r){t=r,n&&=(n.destroy(),null),e&&t&&(n=t(e))}function o(){return n}export{r as i,o as n,a as r,i as t};

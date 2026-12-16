@@ -1,0 +1,141 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local iaps = require "modules.iap.iaps"
+local data = require "modules.data"
+local anl = require "modules.analytics.anl"
+local iaps_data = require "modules.iap.iaps_data"
+local user_data = require "modules.save_data.user_data"
+local special_offer = require "modules.special_offer"
+local app = require "ludobits.m.app"
+local ui_helper = require "modules.ui.ui_helper"
+local umonarch  = require "modules.utils.umonarch"
+
+local options = user_data.options
+local ALPHA_1 = vmath.vector4(1, 1, 1, 1)
+
+local function on_btn_continue(self)
+  monarch.back()
+  if self.monarch_data.sender then
+    msg.post(self.monarch_data.sender, msgs.C_OFFER_RESPONSE, {success = self.success})
+  end
+end
+
+local function on_btn_buy(self, num)
+  iaps.buy(data.BALANCE.CONST.iap_ids_offer_3[num],
+  function(transaction)
+    self.success = true
+    timer.delay(0.5, false, function()
+      special_offer.reset_offer_3()
+      msg.post(self.money_top, msgs.C_UPDATE_WALLET)
+      msg.post(self.money_top, msgs.C_ATTENTION_TO_KEY, {bounce = true})
+      anl.post(anl.E.IAP,
+        {
+          item = iaps_data.get_purchaise_info(data.BALANCE.CONST.iap_ids_offer_3[num]),
+          type = anl.E.T.OFFER_3_..num,
+          place = anl.E.PLACE.WINPOPUP,
+          id = data.BALANCE.CONST.iap_ids_offer_3[num]
+        }
+      )
+      timer.delay(1, false,
+        function()
+          on_btn_continue(self)
+        end)
+      end)
+    end)
+end
+
+local function update_timer(self)
+  local time = options.offer_3_time - os.time()
+  time = time > 0 and time or 1
+  self.txt_timer:set_interval(time, 0)
+end
+
+---Sets icon for special currency
+---@param self userdata
+---@param info table iap info
+---@param i number index
+local function set_currency(self, info, i)
+    local txt_currency = self["txt_price_" .. i]
+    local img_currency = self.ui_factory:new_image("img_currency_" .. i)
+    txt_currency:set_to(info.price)
+    img_currency:set_color(ALPHA_1)
+    ui_helper.centrate_text_with_img(txt_currency.node, img_currency.node)
+end
+
+function init(self)
+  self.window_listener = function(_self, event, message)
+    if event == window.WINDOW_EVENT_FOCUS_GAINED then
+      update_timer(_self)
+    end
+  end
+  app.window.add_listener(self.window_listener)
+  self.success = false
+  self.monarch_data = umonarch.get_and_clean_data(msgs.POPUP_GEMS_OFFER_3)
+ 
+  self.money_top = msgs.PATH_MONEY_BAR
+  msg.post(self.money_top, msgs.C_HIDE, {btn = "shop"})
+  msg.post(self.money_top, msgs.C_HIDE, {btn = "settings"})
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_continue)
+  self.ui_factory:new_button("btn_continue", on_btn_continue)
+  self.ui_factory:new_text_field("txt_btn_back")
+  self.ui_factory:new_text_field("txt_offer_title_3")
+  self.ui_factory:new_text_field("txt_offer_time_3")
+  self.ui_factory:new_text_field("txt_offer_keys_1")
+  self.ui_factory:new_text_field("txt_offer_keys_2")
+  self.keys_shine_1 = gui.get_node("keys_shine_1")
+  self.keys_shine_2 = gui.get_node("keys_shine_2")
+  gui.play_particlefx(self.keys_shine_1)
+  gui.play_particlefx(self.keys_shine_2)
+
+
+  self.txt_timer = self.ui_factory:new_timer("txt_timer", 1, 0, function() end)
+  update_timer(self)
+
+  local info, price
+  local CONST = data.BALANCE.CONST
+  for i = 1, #CONST.iap_ids_offer_3 do
+    info = iaps_data.get_purchaise_info(CONST.iap_ids_offer_3[i])
+    price = info and iaps_data.get_string_price(info) or CONST.iap_price_offer_3[i]
+    self.ui_factory:new_button("btn_slot_"..i, on_btn_buy, i)
+    self["txt_price_" .. i] = self.ui_factory:new_text_field("txt_price_"..i, price)
+    self.ui_factory:new_text_field("txt_value_offer_keys_"..i, CONST.iap_keys_offer_3[i])
+    if info and iaps_data.is_special_currency(info) then
+        set_currency(self, info, i)
+    end
+  end
+
+  self.ui_factory:translate()
+
+  gui.set_render_order(cfg.GUI_ORDER_POPUP_UNDER_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.top(self)
+end
+
+function on_input(self, action_id, action)
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function update(self, dt)
+  self.ui_factory:on_update(dt)
+end
+
+
+function on_message(self, message_id, message, sender)
+  if self.transition then
+    self.transition.handle(message_id, message, sender)
+  end
+  self.ui_factory:on_message(message_id, message, sender)
+end
+
+function final(self)
+  app.window.remove_listener(self.window_listener)
+  msg.post(self.money_top, msgs.C_SHOW, {btn = "shop"})
+  if not self.is_game then
+    msg.post(self.money_top, msgs.C_SHOW, {btn = "settings"})
+  end
+end

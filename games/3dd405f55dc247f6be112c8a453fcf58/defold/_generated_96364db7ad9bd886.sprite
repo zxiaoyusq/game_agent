@@ -1,0 +1,4 @@
+tile_set: "/sources/game/art/collections.atlas"
+default_animation: "black"
+material: "/builtins/materials/sprite.material"
+blend_mode: BLEND_MODE_ALPHA

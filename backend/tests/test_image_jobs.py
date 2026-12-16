@@ -25,6 +25,7 @@ from PIL import Image
 from app import services
 from app.services import image_jobs
 from app.services.workflow import art_processing
+from tests.offline_business import offline_images
 
 
 def picture(size=(1024, 1024), fmt="PNG", **options):
@@ -60,7 +61,7 @@ class ImageJobsTests(unittest.IsolatedAsyncioTestCase):
                          size="1024x1024", quality="high", model=None, reference_paths=[])
 
     def service(self, store=None):
-        jobs = image_jobs.ImageJobs(self.root, store or self.store)
+        jobs = offline_images(self.root, store or self.store)
         self.addAsyncCleanup(jobs.shutdown)
         return jobs
 
@@ -106,11 +107,17 @@ sys.addaudithook(audit)
 from app.services.image_jobs import ImageJobs
 root = Path(sys.argv[1])
 jobs = ImageJobs(root, root / "jobs")
-assert jobs.recover() == 0
+try:
+    jobs.recover()
+except RuntimeError as error:
+    assert "PostgreSQL" in str(error)
+else:
+    raise AssertionError("无 PostgreSQL 配置时不能隐式切换存储")
 assert "app.config" not in sys.modules and "app.services.art_image" not in sys.modules
 '''
         subprocess.run([sys.executable, "-B", "-c", script, str(self.root)], check=True, timeout=10,
                        cwd=self.root, env={"PYTHONPATH": str(Path(__file__).resolve().parents[1])})
+        self.assertEqual(self.jobs.recover(), 0)
         with self.assertRaises(FileNotFoundError):
             self.jobs.get("0" * 32, "client-a")
         self.assertEqual(list(self.root.iterdir()), [])
@@ -167,7 +174,7 @@ assert "app.config" not in sys.modules and "app.services.art_image" not in sys.m
             return ["fixture-1"]
 
         async def submit():
-            jobs = image_jobs.ImageJobs(self.root, self.store)
+            jobs = offline_images(self.root, self.store)
             try:
                 receipt = await jobs.start(**self.args)
                 return await self.terminal(receipt["id"], jobs=jobs)

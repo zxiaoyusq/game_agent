@@ -1,0 +1,117 @@
+local helper = require "modules.render.helper"
+local msgs = require "modules.msgs"
+local broadcast = require "ludobits.m.broadcast"
+
+local function update_window(self)
+  helper.win_x = render.get_window_width()
+  helper.win_y = render.get_window_height()
+  -- if helper.win_x <= 0 then
+  --   helper.win_x = helper.settings_x
+  -- end
+  -- if helper.win_y <= 0 then
+  --   helper.win_y = helper.settings_y
+  -- end
+  helper.config_x = helper.settings_x
+  helper.config_y = helper.settings_y
+  local sx, sy = helper.win_x / helper.config_x, helper.win_y / helper.config_y
+  local scale = math.min(sx, sy) -- scale for FIT mode is the -smaller- of sx and sy
+  helper.fit.sx = scale
+  helper.fit.sy = scale
+  helper.fit.ox = (helper.win_x - helper.config_x * scale) * 0.5 / scale
+  helper.fit.oy = (helper.win_y - helper.config_y * scale) * 0.5 / scale
+
+  scale = math.max(sx, sy) -- scale for ZOOM mode is the -larger- of sx and sy
+  helper.zoom.sx = scale
+  helper.zoom.sy = scale
+  helper.zoom.ox = (helper.win_x - helper.config_x * scale) * 0.5 / scale
+  helper.zoom.oy = (helper.win_y - helper.config_y * scale) * 0.5 / scale
+
+  helper.stretch.sx = sx -- scale for STRETCH mode is...stretched - the scale is non-uniform
+  helper.stretch.sy = sy
+  -- distorts to fit window, offsets always zero
+
+  self.projected_width = helper.win_x / helper.fit.sx
+  self.projected_height = helper.win_y / helper.fit.sy
+
+  self.full_proj = vmath.matrix4_orthographic(-helper.fit.ox, self.projected_width - helper.fit.ox,
+  -helper.fit.oy, self.projected_height - helper.fit.oy, - 1, 1)
+
+  self.view = vmath.matrix4()
+  self.gui_projection = vmath.matrix4_orthographic(0, helper.win_x, 0, helper.win_y, - 1, 1)
+end
+
+function init(self)
+  self.bkg_pred = render.predicate({"bkg"})
+  self.particle_pred = render.predicate({"particle"})
+  self.tile_pred = render.predicate({"tile"})
+  self.gui_pred = render.predicate({"gui"})
+  self.text_pred = render.predicate({"text"})
+  self.render_target_pred = render.predicate({"render_target"})
+
+  helper.settings_x = render.get_width()
+  helper.settings_y = render.get_height()
+  helper.curr_x = helper.settings_x
+  helper.curr_y = helper.settings_y
+
+  self.clear_color = vmath.vector4(0, 0, 0, 0)
+  self.clear_color.x = sys.get_config("render.clear_color_red", 0)
+  self.clear_color.y = sys.get_config("render.clear_color_green", 0)
+  self.clear_color.z = sys.get_config("render.clear_color_blue", 0)
+  self.clear_color.w = sys.get_config("render.clear_color_alpha", 0)
+
+  self.view = vmath.matrix4()
+  self.clear_param = {
+    [render.BUFFER_COLOR_BIT] = self.clear_color,
+    [render.BUFFER_DEPTH_BIT] = 1,
+    [render.BUFFER_STENCIL_BIT] = 0
+  }
+  update_window(self)
+end
+
+function update(self)
+  if helper.win_x == 0 or helper.win_y == 0 then
+    update_window(self)
+    return
+  end
+  render.set_depth_mask(true)
+  render.clear(self.clear_param)
+
+  render.set_viewport(0, 0, helper.win_x, helper.win_y)
+  render.set_view(self.view)
+  render.set_depth_mask(false)
+  render.disable_state(render.STATE_DEPTH_TEST)
+  render.disable_state(render.STATE_STENCIL_TEST)
+  render.enable_state(render.STATE_BLEND)
+  render.set_blend_func(render.BLEND_SRC_ALPHA, render.BLEND_ONE_MINUS_SRC_ALPHA)
+  render.disable_state(render.STATE_CULL_FACE)
+
+  render.set_projection(self.gui_projection)
+  render.draw(self.bkg_pred)
+
+  render.set_projection(self.full_proj)
+  render.draw(self.tile_pred)
+  render.draw(self.particle_pred)
+  render.draw_debug3d()
+
+  render.set_view(self.view)
+  render.set_projection(self.gui_projection)
+
+  render.enable_state(render.STATE_STENCIL_TEST)
+  render.draw(self.gui_pred)
+  render.draw(self.text_pred)
+  render.disable_state(render.STATE_STENCIL_TEST)
+
+  render.set_depth_mask(false)
+end
+
+function on_message(self, message_id, message, sender)
+  if message_id == msgs.CLEAR_COLOR then
+    self.clear_color = message.color
+    self.clear_param[render.BUFFER_COLOR_BIT] = self.clear_color
+  elseif message_id == msgs.WINDOW_RESIZED then
+    update_window(self)
+    broadcast.send(msgs.WINDOW_RESIZED, message)
+  elseif message_id == msgs.SET_VIEW_PROJECTION then
+    self.view = message.view
+  end
+end

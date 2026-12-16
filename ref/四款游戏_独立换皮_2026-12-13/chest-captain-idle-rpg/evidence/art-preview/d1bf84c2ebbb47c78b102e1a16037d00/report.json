@@ -1,0 +1,25 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "desktop",
+      "asset": "assets/bg_shallows.webp",
+      "expectedSha256": "e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433",
+      "status": 200,
+      "receivedSha256": "e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/d1bf84c2ebbb47c78b102e1a16037d00/desktop.png"
+    },
+    {
+      "name": "mobile",
+      "asset": "assets/bg_shallows.webp",
+      "expectedSha256": "e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433",
+      "status": 200,
+      "receivedSha256": "e6575453e63704056ed1ad42c071c4c6d7c1f9d4abe77f6849247bde4c233433",
+      "imageScreenshot": null,
+      "screenshot": "evidence/art-preview/d1bf84c2ebbb47c78b102e1a16037d00/mobile.png"
+    }
+  ],
+  "passed": true,
+  "entry": "index.html"
+}

@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from app.services import documents
 from app.services.workflow.runtime_storage import LEGACY_DIRS, LegacyRun, legacy_runs, run_storage, thread_summary
 from app.services.workflow.workspace import resolve_workspace
 
@@ -111,10 +112,10 @@ def migrate_legacy_workspaces(root: Path, store: Path, *, apply: bool) -> dict:
         by_project[run.project_id].append(run)
     report = {"matched": 0, "moved": 0, "workspaces": 0, "unverified": [], "preserved_imports": 0}
     for project_id, project_runs in by_project.items():
-        project_file = store / "projects" / (project_id + ".json")
-        if not project_file.is_file():
+        try:
+            project = documents.read(documents.project_key(store, project_id))
+        except FileNotFoundError:
             continue
-        project = json.loads(project_file.read_bytes())
         project_workspace = resolve_workspace(root, project["workspace"])
         locations = [(None, project_workspace)]
         origins = defaultdict(list)
@@ -124,8 +125,8 @@ def migrate_legacy_workspaces(root: Path, store: Path, *, apply: bool) -> dict:
             for name in run.names:
                 origins[name].append(run)
         source = store / "project_imports" / "baselines" / (project_id + ".json")
-        protected = {name for name in json.loads(source.read_bytes())["files"]
-                     if name.partition("/")[0] in LEGACY_DIRS} if source.is_file() else set()
+        protected = {name for name in documents.read(source)["files"]
+                     if name.partition("/")[0] in LEGACY_DIRS} if documents.exists(source) else set()
         for copy_id, workspace in locations:
             matched = False
             for dirname in sorted(LEGACY_DIRS):

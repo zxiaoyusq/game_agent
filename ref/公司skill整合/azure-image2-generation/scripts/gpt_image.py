@@ -5,7 +5,9 @@
 文本生图 / 带参考图编辑，支持智能尺寸识别、透明底生成与 alpha 自动质检。零第三方依赖（标准库）。
 
 后端与模型分档（默认 himodels）：
-  标准档 gpt-image-2.6-flare     默认；日常素材 / 批量出图 / 草图探索 / UI 稿 / 图标
+  标准档 gpt-image-2.5-sunburst  默认；日常素材 / 批量出图 / 草图探索 / UI 稿 / 图标
+  （2026-12-08 压测选型：2.5-sunburst 4/4 成功 48~59s 零卡死；2.5-flare / gpt-image-2 / 2.6-flare
+    均仅 2/4 成功，卡死 147~185s。选型依据见 references/generation-backends.md）
   进阶档 gpt-image-2.6-sunburst  用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图」等 → --tier advanced
   备用档 Azure gpt-image-2       仅当 HiModels 不可用时：--backend azure [--html <ai_image_tool.html>]
 
@@ -53,8 +55,8 @@ for _stream in (sys.stdout, sys.stderr):
 # 后端常量
 # ---------------------------------------------------------------------------
 HIMODELS_BASE_URL = "https://api.himodels.ai/v1"
-MODEL_STANDARD = "gpt-image-2.6-flare"
-MODEL_ADVANCED = "gpt-image-2.6-sunburst"
+MODEL_STANDARD = "gpt-image-2.5-sunburst"  # 2026-12-08 两轮压测：2.5-sunburst 4/4 成功(48~59s)零卡死；2.5-flare / gpt-image-2 / 2.6-flare 均只有 2/4，卡死 147~185s
+MODEL_ADVANCED = "gpt-image-2.5-sunburst"  # 同步：数据表现最好，精修档也用它
 HIMODELS_KEY_NAMES = (
     "HIMODELS_API_KEY",
     "HIMODELS_API_KEY_LINSHENG",
@@ -661,7 +663,7 @@ def mask_path(args):
 def parse_args(argv):
     p = argparse.ArgumentParser(
         prog="gpt_image.py",
-        description="GPT 生图：默认 HiModels（gpt-image-2.6-flare / sunburst），备用 Azure gpt-image-2",
+        description="GPT 生图：默认 HiModels（gpt-image-2.5-flare / sunburst），备用 Azure gpt-image-2",
     )
     p.add_argument("--prompt", "-p", required=True, help="提示词")
     p.add_argument("--ref", "-r", action="append", default=[], dest="ref",
@@ -675,7 +677,7 @@ def parse_args(argv):
     p.add_argument("--backend", choices=["himodels", "azure"], default="himodels",
                    help="himodels（默认，HiModels 网关）/ azure（备用后端）")
     p.add_argument("--tier", choices=["standard", "advanced"], default=None,
-                   help="standard=gpt-image-2.6-flare（默认）；advanced=gpt-image-2.6-sunburst（大图/精修）")
+                   help="standard=gpt-image-2.5-flare（默认）；advanced=gpt-image-2.6-sunburst（大图/精修）")
     p.add_argument("--model", default=None, help="直接指定模型名，覆盖 --tier")
     p.add_argument("--size", "-s", default="auto",
                    help="auto / 1024x1024 / 1280x720 / 2048x1152 / 2560x1440 / "

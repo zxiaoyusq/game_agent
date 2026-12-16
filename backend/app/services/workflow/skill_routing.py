@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import re
 
-from app.services.workflow import unity_assets
+from app.services.workflow import recovery_scope, unity_assets
+from app.services.workflow.recovery_validation import recovery_input
+from app.services.workflow.stages import STAGE_NAMES as STAGES
 
-VERSION = "1.3.0"
-STAGES = {"prototype": "原型定义", "art": "美术资源", "code": "代码与集成", "test": "测试验收"}
+VERSION = "1.5.0"
 REVERSE = "game-reverse-engineering/modules/"
 GENERAL = "casual-game-production/SKILL.md"
 COCOS = "cocos-game-production/SKILL.md"
@@ -23,6 +24,8 @@ H5_RESKIN = REVERSE + "h5-canvas-reskin/SKILL.md"
 SKINNING = REVERSE + "skinning-pipeline/SKILL.md"
 CREATOR = REVERSE + "cocos-project-standards/SKILL.md"
 HARVEST = REVERSE + "hosted-minigame-harvest/SKILL.md"
+ITERATION = "existing-game-iteration/SKILL.md"
+H5_RECOVERY = "h5-recovery/SKILL.md"
 
 # 每阶段只加入必需的流程方法；特定任务在后面的条件规则中补充。
 STAGE_SKILLS = {
@@ -39,15 +42,26 @@ INTENTS = {
     "asset_export": r"拆包|解包|(?:提取|导出|拆解).{0,24}(?:美术|资源|素材|模型|网格|贴图|纹理|动画)|(?:资源|素材|模型|贴图).{0,10}(?:提取|导出)|\b(?:extract|export|unpack)\b.{0,30}\b(?:assets?|textures?|meshes|models?|sprites?|game)\b",
     "reskin": r"换皮|换肤|美术替换|替换美术|(?:替换|更换|换|重绘|改|更新).{0,12}(?:logo|标志|贴图|纹理|图集|立绘|皮肤|图标|加载图)|\b(?:replace|swap|change|recolou?r)\b.{0,28}\b(?:logo|texture|sprite|atlas|skin|artwork)\b|\breskin(?:ning)?\b",
     "image": r"生图|生成(?:AI)?(?:图片|图像|美术|素材)|AI(?:图片|图像|美术)生成|(?:制作|生成)(?:真)?透明(?:素材|图片|贴图)|参考图编辑|编辑参考图|结构锁定换皮|\bimage\s+generat(?:ion|e)\b|\bgenerate\s+(?:images?|art)\b",
-    "competitor": r"竞品(?:研究|分析|拆解|调研)|(?:研究|分析|拆解|调研)竞品|\bcompetitor\s+(?:research|analysis)\b",
+    "competitor": (r"竞品(?:(?:与|和|及)性能)?(?:研究|分析|拆解|调研|报告)|(?:研究|分析|拆解|调研)竞品"
+                   r"|游戏(?:分别)?(?:拆解|对比|横评).{0,30}(?:报告|文档)|\bcompetit(?:or|ive)\s+(?:research|analysis|reports?)\b"),
     "harvest": r"(?:采集|抓取|拉取|下载|收集).{0,16}(?:宿主|托管|小游戏|AHA\s*Games)|(?:宿主|托管|小游戏|AHA\s*Games).{0,16}(?:采集|抓取|拉取|下载)|\b(?:harvest|download)\s+(?:hosted\s+)?minigames?\b",
     "restore": r"(?:原版|原码|原包|已有\s*H5|现有\s*H5).{0,12}(?:还原|恢复|复现|迭代|二开|二次开发)|(?:还原|恢复|复现|迭代|二开).{0,12}(?:原版|原码|原包|H5|托管小游戏)|\b(?:restore|iterate)\s+(?:existing\s+)?h5\b",
     "optimize": r"(?:包体|加载|首屏|内存|低\s*RAM).{0,8}(?:优化|压缩|裁剪|瘦身|降低)|(?:优化|压缩|裁剪|缩小|降低).{0,8}(?:包体|加载|首屏|内存)|\b(?:package|loading|memory)\s+optimization\b",
     "creator": r"(?<![A-Za-z0-9_])(?:cocos\s+)?creator(?![A-Za-z0-9_])",
     "standards": r"规范|体检|审查|审计|架构检查|\b(?:standards?|audit|review)\b",
 }
-NEGATION = re.compile(r"(?:不需要|无需|不用|不要|不必|不做|不想|不使用|不涉及|不进行|不执行|不是|并非|暂不|禁止|不再|仅参考|只参考).{0,12}$|不$|(?:\bno\b|\bnot\b|\bdon't\b|\bwithout\b|\bskip\b).{0,20}$", re.I)
+NEGATION = re.compile(r"(?:不需要|不要求|无需|不用|不要|不必|不做|不想|不使用|不涉及|不进行|不执行|不是|并非|暂不|禁止|不再|仅参考|只参考).{0,12}$|不$|(?:\bno\b|\bnot\b|\bdon't\b|\bwithout\b|\bskip\b).{0,20}$", re.I)
 NEGATION_AFTER = re.compile(r"^\s*(?:不需要|无需|不用|不要|不必|暂不|不做|不执行|不适用)")
+# “不改/解包/发布游戏”、“无游戏制作、换皮、代码修改”里的否定同样覆盖后续并列动作。
+NEGATED_ACTION_LIST = re.compile(r"(?:不|无)(?:[\w -]{1,8}[/、]){1,6}\s*$")
+
+# 独立研究的范围取自本次交付。含制作动作的混合请求继续按原型制作选型。
+REPORT_DELIVERY = re.compile(r"报告|文档|纯(?:分析|研究)|(?:只|仅)(?:做|要|需|进行)?竞品|\b(?:reports?|research only|analysis only)\b", re.I)
+GAME_DELIVERY = (
+    r"(?:开发|制作|构建|搭建|实现|交付|发布|修改|重做|做出)\s*(?:一个|一款|个)?(?:可玩(?:的)?)?\s*(?:Cocos|游戏|原型|试玩包|玩法|关卡|代码)"
+    r"|Cocos(?:\s+Creator)?[\s\d.]*(?:开发|实现|制作|构建|搭建)"
+    r"|\b(?:build|create|develop|implement|ship)\s+(?:an?\s+|the\s+)?(?:playable\s+)?(?:cocos|games?|prototypes?|levels?|gameplay)\b"
+)
 
 
 def _as_dict(value) -> dict:
@@ -65,13 +79,15 @@ def _brief_text(brief) -> str:
     return ""
 
 
-def _intent_in_text(text: str, pattern: str) -> bool | None:
-    """处理常见明确否定；同一请求最后一次明确提及优先，不推断复杂自然语言。"""
+def _intent_in_text(text: str, pattern: str, *, any_positive: bool = False) -> bool | None:
+    """按分句辨别肯定与否定；默认沿用最后一次提及，混合交付则保留要求执行的任何一项。"""
     state = None
     for clause in re.split(r"[，,。；;！!？?\n]", text):
         for match in re.finditer(pattern, clause, re.I):
             before, after = clause[:match.start()], clause[match.end():]
-            state = not (NEGATION.search(before) or NEGATION_AFTER.search(after))
+            state = not (NEGATION.search(before) or NEGATED_ACTION_LIST.search(before) or NEGATION_AFTER.search(after))
+            if state and any_positive:
+                return True
     return state
 
 
@@ -99,7 +115,7 @@ def _context(project: dict, stage: str) -> dict:
 
 def _usage(path: str, framework: str, *, local_h5: bool = False, unity_export: bool = False) -> tuple[str, str]:
     """资料可读与专项执行分开描述；手动选择同样不能绕过实际工具边界。"""
-    if path in {GENERAL, ART_STYLE, "existing-game-iteration/SKILL.md"}:
+    if path in {GENERAL, ART_STYLE, ITERATION, H5_RECOVERY}:
         return "workflow", ""
     if path == COCOS:
         if framework.startswith("import-"):
@@ -148,7 +164,10 @@ def _usage(path: str, framework: str, *, local_h5: bool = False, unity_export: b
 def _resource_paths(path: str, stage: str, *, restore: bool, optimize: bool) -> list[str]:
     """只提示当前任务的起读资料；正文仍由冻结读取工具按需提供。"""
     names = []
-    if path == H5_RESKIN:
+    if path == H5_RECOVERY:
+        names = [{"prototype": "source-analysis.md", "art": "art-reskin.md",
+                  "code": "motion-guide.md", "test": "testing.md"}[stage]]
+    elif path == H5_RESKIN:
         names = {
             "prototype": ["intake-and-direction.md", "html-workbench.md"],
             "art": ["end-to-end-orchestration.md", "component-restoration.md"],
@@ -165,10 +184,22 @@ def _resource_paths(path: str, stage: str, *, restore: bool, optimize: bool) -> 
     return [path.removesuffix("SKILL.md") + "references/" + name for name in names]
 
 
+def is_competitor_report(prompt: str, suggested_skills: list[str] | None = None) -> bool:
+    """识别明确的竞品报告；项目原简报和默认引擎不能为本次独立需求增加制作工作。"""
+    competitor = _intent_in_text(prompt, INTENTS["competitor"])
+    if competitor is None:
+        competitor = COMPETITOR in (suggested_skills or [])
+    if not competitor or not REPORT_DELIVERY.search(prompt):
+        return False
+    # 明确要交付换皮、素材或工程的混合需求仍应保留该部分的制作技能。
+    operations = [GAME_DELIVERY, *(INTENTS[name] for name in ("reskin", "asset_export", "image", "harvest", "restore"))]
+    return not any(_intent_in_text(prompt, pattern, any_positive=True) for pattern in operations)
+
+
 def plan_skill_selection(project: dict, stage: str, prompt: str, available_skills: list[dict], *,
                          mode: str = "auto", include_paths: list[str] | None = None,
                          exclude_paths: list[str] | None = None,
-                         task_skill_paths: list[str] | None = None) -> dict:
+                         task_skill_paths: list[str] | None = None, execution_mode: str = "workflow") -> dict:
     """生成可解释的选择计划；自动推荐加人工增减，手动模式采用明确列表。
 
     缺少自动候选只提示并跳过，尊重知识库删除；手工指定未知文件直接报错。
@@ -203,7 +234,7 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     optimize = web and stage in {"prototype", "code", "test"} and _intent(prompt, brief, "optimize")
     candidates = list(STAGE_SKILLS[stage])
     if project.get("source_import"):
-        candidates = [("existing-game-iteration/SKILL.md", "基于导入工程迭代，保留原结构和未要求修改的功能")]
+        candidates = [(ITERATION, "基于导入工程迭代，保留原结构和未要求修改的功能")]
         # 美术与换皮能力仍由下面的意图路由加入，不重复新建 Agent。
         restore = False
     if unity_export and _intent(prompt, brief, "asset_export"):
@@ -234,13 +265,35 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
         candidates.append((ART, "依据原工程的素材引用制作和核验本次美术交付"))
     if framework == "import-cocos" and profile.get("package_form") in {"editor-source", "source-and-export"}:
         candidates.append((CREATOR, "检查 Creator 源码中的 UUID、资源导入设置和动画引用"))
-    known = {path for path, _ in candidates}
     # 自然语言分派给出的技能是建议，不能把 Web 导出包误送到 Canvas 或新建 Creator 工程流程。
-    incompatible = set()
+    # 独立任务的自动分派可能读取整个技能目录，只有正式恢复管线具备本技能所需的同版交接和工具。
+    incompatible = {H5_RECOVERY}
     if imported:
         incompatible.add(COCOS)
         if framework != "native-web":
             incompatible.add(H5_RESKIN)
+    if execution_mode == "standalone" and stage == "prototype" and not imported and is_competitor_report(prompt, task_skill_paths):
+        # 研究报告按竞品方法取证；保留品类和附加资料。显式指定的技能仍在下方合入并冻结验收。
+        context["task_scope"] = "competitor_report"
+        framework_docs = _as_dict(_as_dict(project.get("production_profile")).get("framework")).get("knowledge_paths", [])
+        context["knowledge_paths"] = [path for path in context["knowledge_paths"] if path not in framework_docs]
+        candidates = [(COMPETITOR, "本次独立交付竞品报告，按来源区分可证事实、推断和待验证项")]
+        incompatible.update((GENERAL, COCOS))
+    # 只有启用新策略且同版交接已核验的链接管线换用短入口。
+    # 旧版续跑沿用原选择，显式追加的资料仍由下方人工选择逻辑冻结。
+    plan = _as_dict(project.get("pipeline"))
+    incremental = (execution_mode == "workflow" and plan.get("status") in {None, "draft", "running"}
+                   and recovery_scope.enabled(plan)
+                   and bool(recovery_input(project)))
+    required = ITERATION
+    if incremental:
+        candidates = [(H5_RECOVERY, "依据同版交接和当前阶段，按需读取恢复、换皮与增量验证方法")]
+        if H5_RECOVERY in available:
+            required = H5_RECOVERY
+        else:
+            # 兼容尚未同步新版资料的知识库，避免旧技能误导模型执行普通导入包流程。
+            candidates.append((ITERATION, "恢复技能暂未入库，按本阶段的恢复工程指令执行"))
+    known = {path for path, _ in candidates}
     candidates.extend((path, "按本次自然语言需求和技能说明自动选中")
                       for path in dict.fromkeys(task_skill_paths or []) if path not in known and path not in incompatible)
     warnings, recommended = [], []
@@ -257,7 +310,6 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     selected = list(recommended_by_path) if mode == "auto" else []
     selected = [path for path in dict.fromkeys([*selected, *includes]) if path not in excludes]
     if project.get("source_import"):
-        required = "existing-game-iteration/SKILL.md"
         if required not in available:
             raise ValueError("已有工程迭代 Skill 尚未导入，请刷新服务端技能库")
         if required not in selected:

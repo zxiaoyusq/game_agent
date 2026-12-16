@@ -1,0 +1,158 @@
+{
+  "entry": [
+    {
+      "file": "entry-1.png",
+      "observed": "新档：教学开始提示"
+    },
+    {
+      "file": "entry-2.png",
+      "observed": "点击后过渡到真实棋盘"
+    }
+  ],
+  "hand": [
+    {
+      "file": "hand-1.png",
+      "observed": "第一目标；白手点击"
+    },
+    {
+      "file": "hand-2.png",
+      "observed": "选中第一枚；白手切到第二枚"
+    },
+    {
+      "file": "hand-3.png",
+      "observed": "暂停，白手隐藏"
+    },
+    {
+      "file": "hand-4.png",
+      "observed": "取消选择后，白手回到第一枚"
+    }
+  ],
+  "examples": [
+    {
+      "file": "examples-1.png",
+      "observed": "一段直线"
+    },
+    {
+      "file": "examples-2.png",
+      "observed": "2 段刚出现"
+    },
+    {
+      "file": "examples-3.png",
+      "observed": "2 段闪亮"
+    },
+    {
+      "file": "examples-4.png",
+      "observed": "3 段刚出现"
+    },
+    {
+      "file": "examples-5.png",
+      "observed": "3 段闪亮"
+    },
+    {
+      "file": "examples-6.png",
+      "observed": "第三对完成，教学卡片全部移除"
+    }
+  ],
+  "tutorialLayout": [
+    {
+      "file": "tutorialLayout-1.png",
+      "observed": "00_01_01：原始棋盘和18张牌"
+    },
+    {
+      "file": "tutorialLayout-2.png",
+      "observed": "提交第一次配对，余16张"
+    }
+  ],
+  "hintEdge": [
+    {
+      "file": "hintEdge-1.png",
+      "observed": "教学结束：旧目标亮边撤销"
+    },
+    {
+      "file": "hintEdge-2.png",
+      "observed": "约五秒空闲恢复四束提示，白手不再出现"
+    }
+  ],
+  "start": [],
+  "tutorialDone": [
+    {
+      "file": "tutorialDone-1.png",
+      "observed": "教学结算，尚未领取"
+    },
+    {
+      "file": "tutorialDone-2.png",
+      "observed": "保存教学完成后进入地图"
+    }
+  ],
+  "hintPurchase": [],
+  "scoreResult": [],
+  "shuffle": [],
+  "reward": [],
+  "settings": [
+    {
+      "file": "settings-1.png",
+      "observed": "设置打开"
+    },
+    {
+      "file": "settings-2.png",
+      "observed": "开关状态更新"
+    },
+    {
+      "file": "settings-3.png",
+      "observed": "关闭设置"
+    }
+  ],
+  "tips": [],
+  "round": [
+    {
+      "file": "round-1.png",
+      "observed": "真实第17关第一盘"
+    },
+    {
+      "file": "round-2.png",
+      "observed": "第一盘结束后自动接续第二盘，未领取关卡奖励"
+    }
+  ],
+  "chestLanding": [],
+  "chestTutorial": [],
+  "chestUnlock": [],
+  "chestExtraIdle": [],
+  "chestOpen": [],
+  "chestPrizes": [],
+  "chestWinTutor": [],
+  "cardsTutor": [],
+  "chestBuy": [],
+  "keysTutor": [],
+  "bomb": [
+    {
+      "file": "bomb-1.png",
+      "observed": "02_17_02 第二盘，初始炸弹 02/04/06"
+    }
+  ],
+  "hintTutor": [],
+  "rocketTutor": [],
+  "boosters": [],
+  "points": [],
+  "journalTutor": [],
+  "journal": [],
+  "mapTutor": [],
+  "map": [],
+  "treeUnlock": [],
+  "wallet": [],
+  "field": [],
+  "match": [
+    {
+      "file": "match-1.png",
+      "observed": "真实配对，连接线和牌高亮"
+    },
+    {
+      "file": "match-2.png",
+      "observed": "消除提交后的棋盘"
+    }
+  ],
+  "coverIce": [],
+  "clock": [],
+  "rocket": [],
+  "spinePlayer": [],
+  "monsterBack": []
+}

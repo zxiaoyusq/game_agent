@@ -11,6 +11,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import NAMESPACE_URL, uuid5
 
+from app import database
+from app.services import documents
 from app.services.workflow.artifact_privacy import RetiredArtifacts
 from app.services.workflow.artifact_snapshots import artifact_record
 from app.services.workflow.import_runtime import plain_path
@@ -102,12 +104,12 @@ def _replace_archive(base: Path, private: Path, run_id: str, original: dict, rem
 
 def migrate_artifact_records(store: Path, rules: RetiredArtifacts, *, apply: bool) -> dict:
     """逐运行提交，先保留原件和完整审计清单，再一次替换所有对外可见的工件。"""
+    from app.services.workflow import run_store
     totals = {"archives_replaced": 0, "files_withdrawn": 0, "runs_changed": 0}
-    for path in sorted((store / "runs").glob("*.json")):
-        stamp = path.stat()
-        run = json.loads(path.read_bytes())
+    for key in run_store.keys(store / "runs"):
+        run = run_store.fields(key, ("id", "status", "artifacts"))
         run_id = run["id"]
-        if run_id != path.stem or path.is_symlink():
+        if run_id != run_store.identifier(key) or isinstance(key, Path) and key.is_symlink():
             raise ValueError("运行标识与元数据路径不符")
         base = plain_path(store, f"artifacts/{run_id}")
         ledger = plain_path(store, f"inputs/{run_id}/artifact-revisions/receipts.json")
@@ -158,22 +160,25 @@ def migrate_artifact_records(store: Path, rules: RetiredArtifacts, *, apply: boo
         if changed:
             totals["runs_changed"] += 1
         if changed and apply:
-            latest = path.stat()
-            if (run["status"] in {"queued", "running"} or
-                    (latest.st_ino, latest.st_size, latest.st_mtime_ns) != (stamp.st_ino, stamp.st_size, stamp.st_mtime_ns)):
-                # 维护命令应在服务停止写入后执行，拒绝合并到正在更新的运行状态。
+            # 归档复制可能耗时。提交前重读状态和产物，拒绝覆盖准备期间发生的变更。
+            if run["status"] in {"queued", "running"} or run_store.fields(key, tuple(run)) != run:
                 raise ValueError(f"运行 {run_id} 在迁移期间有写入，请在空闲窗口重试")
             _write_json(ledger, {"version": 1, "revisions": list(revisions.values())})
-            _write_json(path, {**run, "artifacts": updated})
+            if isinstance(key, Path) and json.loads(key.read_bytes()).get("run_store_version") != 1:
+                # 仅旧格式离线测试会传入文件键。正式维护只更新数据库的产物字段。
+                _write_json(key, {**run_store.load(key), "artifacts": updated})
+            else:
+                run_store.update(key, {"artifacts": updated})
     return totals
 
 
-def migrate(root: Path, store: Path, *, apply: bool) -> dict:
+def _migrate(root: Path, store: Path, *, apply: bool) -> dict:
+    from app.services.workflow import run_store
     from app.services.workflow.runtime_storage import legacy_runtime_hashes
     from app.services.workflow.runtime_storage_migration import migrate_legacy_workspaces
 
-    if apply and any(json.loads(p.read_bytes()).get("status") in {"queued", "running"}
-                     for p in (store / "runs").glob("*.json")):
+    if apply and any(run_store.fields(key, ("status",)).get("status") in {"queued", "running"}
+                     for key in run_store.keys(store / "runs")):
         raise ValueError("当前有运行正在写入，请先等空闲窗口再迁移")
     workspaces = migrate_legacy_workspaces(root, store, apply=apply)
     rules = RetiredArtifacts.load(store)
@@ -191,10 +196,23 @@ def migrate(root: Path, store: Path, *, apply: bool) -> dict:
         registry = store / "retired-artifacts.json"
         data = {"version": 1, "files": {k: sorted(v) for k, v in sorted(rules.files.items())},
                 "archives": sorted(rules.archives)}
-        if not registry.is_file() or json.loads(registry.read_bytes()) != data:
-            _write_json(registry, data)
+        if not documents.exists(registry) or documents.read(registry) != data:
+            documents.write(registry, data)
     artifacts = migrate_artifact_records(store, rules, apply=apply)
     return {"workspaces": workspaces, **artifacts}
+
+
+def migrate(root: Path, store: Path, *, apply: bool) -> dict:
+    """离线变更与在线服务互斥；发现索引的 mtime 不代表运行数据库没有并发更新。"""
+    if not apply:
+        return _migrate(root, store, apply=False)
+    from app.lifespan import own_workflow_store
+    with own_workflow_store(store):
+        if database.offline_test_mode():
+            return _migrate(root, store, apply=True)
+        # 即使其他实例使用不同数据目录，同一数据库也只能有一个写入方。
+        with database.own_postgres_store():
+            return _migrate(root, store, apply=True)
 
 
 if __name__ == "__main__":

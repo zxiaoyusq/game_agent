@@ -1,4 +1,4 @@
-"""按内联图片字节预算整理模型输入。检查点、工作区原图和工具回执保持完整。"""
+"""按内联图片字节预算整理模型输入。只修改向模型发送的副本，工作区原图和持久回执保持原样。"""
 
 import asyncio
 import base64
@@ -24,9 +24,16 @@ from app.services.workflow.visual_retry import full_resolution_webp
 
 
 INLINE_IMAGE_BUDGET = 4 * 1024 * 1024
-# 纯文字轮只需保留最近的视觉参照。已在这个预算内的小图不必再次解码或压缩。
+# 纯文字轮只留最近一次的视觉参照。新读图时允许多留近一轮的对照素材。
 HISTORY_IMAGE_BUDGET = 256 * 1024
+COMPARISON_IMAGE_BUDGET = 1024 * 1024
 PREVIEW_EDGE = 768
+# 查阅原版和技能不会改变截图。相邻两次看图之间查资料时，保留已读次数。
+# 写入、重新构建、取证及未知工具仍中断计数，避免把新一轮复验当作重复阅读。
+_REVIEW_READS = {
+    "read_file", "grep", "ls", "glob", "get_project_changes", "inspect_assets",
+    "read_reference", "read_reference_archive", "list_reference_archive", "read_skill", "read_skill_resource",
+}
 
 
 @dataclass(frozen=True)
@@ -179,7 +186,7 @@ def _project(messages, images, has_new_images, before, workspace, cache, budget,
                 if path else "当前工作区未核对到与这次工具结果字节一致的原图。")
         preview = None
         if protected_image:
-            # 已确认故障的图步或弱网运行的一批并行调用可以用同尺寸副本，前提是原件可重读。
+            # 批量抽查或已确认弱网的图步可用同尺寸副本，前提是工作区的原件仍可重读。
             converted = full_resolution_webp(raw) if path else None
             if not converted:
                 continue
@@ -231,9 +238,105 @@ def _matched_retry_step(retry_graph_step):
     return current if type(current) is int and current == retry_graph_step else None
 
 
+def _repeated_image_review(messages: list, images: list[_InlineImage]) -> bool:
+    """检查本批是否有图片已读三轮。实际变更、重新验证或人工输入后重新计数。"""
+    if len(images) < 3:
+        return False
+    # 只比较最近几轮。使用完整编码避免两张同尺寸图片被合并，直接比较字符串不复制像素。
+    batches = {}
+    for item in images:
+        batches.setdefault(item.batch, []).append(item)
+    current = images[-1].batch
+    # 复验截图常与新图片混合读取，按图比较而不要求整批顺序相同。同轮重复文件只计一次。
+    counts = [0] * len(batches[current])
+    for index in range(current, max(-1, current - 60), -1):
+        msg = messages[index]
+        if isinstance(msg, HumanMessage):
+            break
+        if not isinstance(msg, AIMessage):
+            continue
+        if any(t["name"] not in _REVIEW_READS for t in msg.tool_calls):
+            break
+        items = batches.get(index, [])
+        for pos, image in enumerate(batches[current]):
+            if any(image.encoded == item.encoded and image.offset == item.offset for item in items):
+                counts[pos] += 1
+                if counts[pos] >= 3:
+                    return True
+    return False
+
+
+def _deduplicate_results(messages: list, images: list[_InlineImage]) -> tuple[list, int]:
+    """保留同内容的最新一次读取，旧位置引用工具 ID。只构建请求副本，原回执及用户图片不动。"""
+    # 相同文件名不代表同一内容。仅比较原工具回执，不能用有损缩略图、尺寸或路径判断相等。
+    by_message = {}
+    for image in images:
+        by_message.setdefault(image.message, []).append(image)
+    keep = {}
+    result = messages
+    count = 0
+    for index in reversed(range(len(messages))):
+        message = messages[index]
+        if not isinstance(message, ToolMessage) or message.status != "success":
+            continue
+        content = message.content
+        if isinstance(content, str) and len(content) > 512 and message.name in {
+            "read_file", "read_skill", "read_skill_resource", "inspect_assets", "inspect_original_motion",
+            "check_motion_plan", "get_project_changes",
+        }:
+            key = (message.name, hashlib.sha256(content.encode()).digest())
+            if key in keep:
+                content = f"与后续工具结果 {keep[key]} 全文相同，详见该次读取。"
+            else:
+                keep[key] = message.tool_call_id
+        for image in reversed(by_message.get(index, [])):
+            # 直接对内联编码计算摘要，不重新解码大图。保留最新一次主动请求的原始像素。
+            key = ("image", hashlib.sha256(image.encoded[image.offset:].encode()).digest())
+            if key in keep:
+                if content is message.content:
+                    content = list(content)
+                content[image.block] = {"type": "text", "text": f"图像与工具结果 {keep[key]} 完全相同，合并展示。"}
+                count += 1
+            else:
+                keep[key] = message.tool_call_id
+        if content is not message.content:
+            if result is messages:
+                result = list(messages)
+            result[index] = message.model_copy(update={"content": content})
+    return result, count
+
+
+def _compact_history(messages: list) -> list:
+    """只压缩以前读过的大段工程原文。保留本批、近期上下文、问题、验证回执和模型决策。"""
+    last = max((i for i, m in enumerate(messages) if isinstance(m, (AIMessage, HumanMessage))), default=-1)
+    paths = {c["id"]: c["args"].get("file_path") or c["args"].get("path")
+             for m in messages if isinstance(m, AIMessage) for c in m.tool_calls if c.get("id")}
+    remaining = 48_000
+    result = messages
+    for i in reversed(range(len(messages))):
+        item = messages[i]
+        if (not isinstance(item, ToolMessage) or item.status != "success" or not isinstance(item.content, str)
+                or item.name not in {"read_file", "grep", "ls", "glob", "read_reference", "read_reference_archive",
+                                     "list_reference_archive", "inspect_assets", "inspect_original_motion"}):
+            continue
+        raw = item.content
+        remaining -= len(raw)
+        if i > last or remaining >= 0 or len(raw) < 2000:
+            continue
+        # 有明确的节选标识，不能把前后片段拼作替换文本。原始工具消息仍保存在检查点。
+        path = paths.get(item.tool_call_id) or item.name
+        short = (f"历史读取 {path}，共 {len(raw)} 字符。以下仅为首尾节选，编辑前按需重读相关行。\n"
+                 + raw[:380] + "\n…已略去中间内容…\n" + raw[-160:])
+        if result is messages:
+            result = list(messages)
+        result[i] = item.model_copy(update={"content": short})
+    return result
+
+
 def create_visual_context_adapter(
     workspace: Path, emit=None, *, retry_graph_step: int | None = None, reduced_batch_uploads: bool = False,
-    on_retry_success: Callable[[], bool] | None = None,
+    on_retry_success: Callable[[], bool] | None = None, recovery_stage: str | None = None,
+    sample_review: bool = False, incremental: bool = False,
 ):
     """在 DeepAgents 原有摘要之后、供应商协议转换之前处理大图。单次调用从不改写图状态。"""
     cache = _PreviewCache()
@@ -242,21 +345,72 @@ def create_visual_context_adapter(
     async def compact_visual_context(request, handler):
         nonlocal reduced_batch_uploads, on_retry_success
         images, has_new_images, current_calls = _tool_images(request.messages)
+        if recovery_stage in {"art", "code", "test"} and has_new_images and _repeated_image_review(request.messages, images):
+            # 在模型的本轮工具结果副本中附加提醒，不改检查点、图片或原调用 ID，允许继续核对细节。
+            messages = list(request.messages)
+            last = images[-1].message
+            step = {
+                "art": "检查还缺哪些局内素材或映射，使用 inspect_assets 核实清单，补齐美术交接。",
+                "code": "将已观察到的效果、差异和证据路径写入 workflow/code.md。验证满足要求后交给独立测试。",
+                "test": "将已观察到的结果与未覆盖项写入 workflow/test.md，仅补验缺少的证据。发现问题应如实报告。",
+            }[recovery_stage]
+            if incremental and recovery_stage in {"code", "test"}:
+                step = "核对仍缺的验证，完成后用 submit_recovery_review 提交结论与限制。"
+            hint = {"type": "text", "text": "本批有图片已至少查看三次。若无新问题，请停止重复读取。" + step}
+            # 同一张截图被多轮反复请求时，仅本次推理先记录结论或补做验证。
+            # 下一次非读图调用后 has_new_images 即为假，读图自动恢复。保留工具回执和全部原图。
+            if sample_review and recovery_stage in {"code", "test"}:
+                tools = [t for t in request.tools if (t.get("name") if isinstance(t, dict) else t.name) != "read_file"]
+                if tools and len(tools) < len(request.tools):
+                    request = request.override(tools=tools)
+                    hint["text"] += "本轮请先记录结论、未覆盖项或执行缺少的操作验证。下一轮可再次读取文件。"
+            messages[last] = messages[last].model_copy(update={"content": [*messages[last].content, hint]})
+            request = request.override(messages=messages)
+            if emit:
+                emit(f"repeated_{recovery_stage}_review", "提醒避免重复核对未变化的图片", {})
+        original_size = sum(image.size for image in images)
+        duplicates = 0
+        if incremental and recovery_stage:
+            # 在历史预算分配之前合并完全相同的图，避免重复图挤占新图或同屏对照的预算。
+            messages, duplicates = await asyncio.to_thread(_deduplicate_results, request.messages, images)
+            messages = _compact_history(messages)
+            if messages is not request.messages:
+                request = request.override(messages=messages)
+                if duplicates:
+                    images, has_new_images, current_calls = _tool_images(messages)
+        before = sum(image.size for image in images) if duplicates else original_size
+        # 整批上限及当前读图保护规则不变；预算内的混合请求也要避免重复上传大量历史原图。
         budget = INLINE_IMAGE_BUDGET if has_new_images else min(INLINE_IMAGE_BUDGET, HISTORY_IMAGE_BUDGET)
-        before = sum(image.size for image in images)
+        if has_new_images and before <= budget:
+            current_bytes = sum(image.size for image in images if image.batch == images[-1].batch)
+            budget = min(budget, current_bytes + COMPARISON_IMAGE_BUDGET)
         retry_step = _matched_retry_step(retry_graph_step) if has_new_images else None
-        # 仅在已确认弱网的运行预先缩减并行读图。下一轮单独 read_file 可再次请求原始像素。
+        # 增量抽查的大批证据截图采用等分辨率预览。单独读取、原版素材和逐项验收保留原策略。
         reduced_calls = current_calls if reduced_batch_uploads and has_new_images and len(current_calls) > 1 else set()
+        if incremental and recovery_stage == "test" and sample_review and has_new_images and not reduced_calls:
+            evidence_calls = set()
+            for image in images:
+                if image.batch != images[-1].batch:
+                    continue
+                message = request.messages[image.message]
+                path = str(message.additional_kwargs.get("read_file_path", "")).lstrip("/")
+                if message.tool_call_id in current_calls and path.startswith(("evidence/gameplay/", "evidence/motion/")):
+                    evidence_calls.add(message.tool_call_id)
+            if len(evidence_calls) > 1:
+                reduced_calls = evidence_calls
         if before <= budget:
             has_large_current = (retry_step is not None or bool(reduced_calls)) and any(
                 image.batch == images[-1].batch and image.size > HISTORY_IMAGE_BUDGET for image in images
             )
-            if not has_large_current:
+            if not has_large_current and not duplicates:
                 return await handler(request)
         # 哈希、核对文件和 Pillow 编码都在线程中进行；同服务其他任务和 MCP 查询可继续响应。
         messages, stats = await asyncio.to_thread(_project, request.messages, images, has_new_images, before, workspace, cache, budget, retry_step, reduced_calls)
-        if messages is request.messages:
+        if messages is request.messages and not duplicates:
             return await handler(request)
+        if duplicates:
+            stats["before_bytes"] = original_size
+            stats["referenced_images"] += duplicates
         if emit is not None:
             # 保存大型历史运行的事件也涉及磁盘，避免影响其他会话的轮询。
             await asyncio.to_thread(emit, "visual_context_compacted", "已为本次推理精简历史图片，保留原图和工具调用记录", stats)

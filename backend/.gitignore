@@ -6,6 +6,7 @@ venv/
 
 # 本地环境变量
 .env
+.himodel
 
 # 网站账号、密码摘要与登录会话仅保存在部署机器。
 data/auth/

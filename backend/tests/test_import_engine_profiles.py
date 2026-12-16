@@ -22,6 +22,85 @@ class ImportEngineProfileTests(unittest.IsolatedAsyncioTestCase):
         receipt = await project_imports.upload_project(self.root, "alice", "game.zip", "case", chunks(archive_bytes(files)))
         return project_imports.inspect_project(self.root, "alice", receipt["upload_id"], selected)
 
+    async def test_art_preview_supports_svg_without_claiming_visibility(self):
+        build = self.root / "dist"
+        build.mkdir()
+        asset = build / "pattern.svg"
+        asset.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+        portrait = build / "portrait.webp"
+        portrait.write_bytes(b"portrait")
+        (build / "index.html").write_text('<img src="pattern.svg">')
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+        run = {"source_import": {"engine": "static-web"}, "stage": "art", "execution_mode": "standalone"}
+        tools = import_tools.create_import_tools(self.root, self.root, run, lambda *args: None)
+        preview = next(tool for tool in tools if tool.name == "preview_imported_art")
+
+        async def observe(workspace, args):
+            plan = json.loads(args[-1])
+            self.assertEqual(plan["sha256"], digest)
+            mobile_digest = digest
+            if "portrait" in plan:
+                mobile_digest = hashlib.sha256(portrait.read_bytes()).hexdigest()
+                self.assertEqual(plan["portrait"], {"asset": portrait.name, "sha256": mobile_digest})
+            folder = workspace / plan["directory"]
+            folder.mkdir(parents=True)
+            # 资源已被获取，但有转屏遮挡或未能定位元素，都不能证明显示。
+            views = [{"name": "desktop", "receivedSha256": digest},
+                     {"name": "mobile", "receivedSha256": mobile_digest, "imageScreenshot": "m.png", "requiresLandscape": True},
+                     {"name": "mobile-landscape", "receivedSha256": digest, "imageScreenshot": "l.png"}]
+            (folder / "report.json").write_text(json.dumps({"views": views}))
+            return {"exit_code": 0}
+
+        with patch.object(import_runtime, "stage_build"), patch.object(import_runtime, "execute", observe):
+            result = json.loads(await preview.ainvoke({"asset": asset.name}))
+            self.assertEqual(result["received_on"], ["desktop", "mobile", "mobile-landscape"])
+            self.assertEqual(result["visible_on"], ["mobile-landscape"])
+            separate = json.loads(await preview.ainvoke({"asset": asset.name, "portrait_asset": portrait.name}))
+            self.assertEqual(separate["received_on"], result["received_on"])
+            self.assertEqual(separate["portrait"]["asset"], portrait.name)
+            with self.assertRaisesRegex(ValueError, "未找到该贴图"):
+                await preview.ainvoke({"asset": asset.name, "portrait_asset": "absent.webp"})
+            with self.assertRaisesRegex(ValueError, "未找到该贴图"):
+                await preview.ainvoke({"asset": "missing.svg"})
+            with self.assertRaisesRegex(ValueError, "只支持"):
+                await preview.ainvoke({"asset": "index.html"})
+            with self.assertRaisesRegex(ValueError, "原游戏入口"):
+                await preview.ainvoke({"asset": asset.name, "entry": "tools/art-preview.html"})
+
+    async def test_standalone_art_probes_fresh_build_only_for_independent_runtime(self):
+        workspace = self.root
+        build = workspace / "dist"
+        build.mkdir()
+        source = {"engine": "static-web"}
+        run = {"source_import": source, "stage": "art", "execution_mode": "standalone"}
+
+        def available():
+            return {tool.name: tool for tool in import_tools.create_import_tools(workspace, workspace, run, lambda *args: None)}
+
+        def stage(*args):
+            (build / "index.html").write_text("<canvas></canvas>")
+
+        probe = available()["probe_import_gameplay"]
+        with patch.object(import_runtime, "stage_build", side_effect=stage) as stage_build, \
+             patch.object(import_runtime, "execute", return_value={"exit_code": 0}) as execute:
+            result = json.loads(await probe.ainvoke({"viewport": "mobile", "actions": [{"action": "tap"}]}))
+        stage_build.assert_called_once_with(workspace, source)
+        self.assertEqual(result["viewport"], "mobile")
+        self.assertEqual(json.loads(execute.await_args.args[1][-1])["actions"][0]["action"], "tap")
+        run["execution_mode"] = "pipeline"
+        self.assertNotIn("probe_import_gameplay", available())
+        run["execution_mode"] = "standalone"
+        source["origin"] = {"capture": {"status": "host_bound"}}
+        self.assertNotIn("probe_import_gameplay", available())
+
+    def test_host_bound_history_cannot_start_any_stage(self):
+        source = {"origin": {"capture": {"status": "host_bound"}}}
+        for stage in ("prototype", "art", "code", "test"):
+            for standalone in (True, False):
+                with self.subTest(stage=stage, standalone=standalone):
+                    with self.assertRaisesRegex(ValueError, "可独立运行"):
+                        project_engines.restrict_stage(source, stage, standalone=standalone)
+
     async def test_unity_inside_web_shell_routes_by_source_even_with_cocos_target(self):
         files = {"game/index.html": "<iframe src='inner/index.html'>", "game/inner/index.html": "Unity",
                  "game/inner/Build/test.loader.js": "", "game/inner/Build/test.data.unityweb": b"binary"}

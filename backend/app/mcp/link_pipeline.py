@@ -2,7 +2,7 @@
 
 import asyncio
 
-from app.services.workflow import engine, pipeline
+from app.services.workflow import engine, pipeline, submission_status
 from app.services.workflow.submissions import describe_submission
 
 
@@ -37,19 +37,20 @@ class LinkPipelineRequests:
     async def submit(self, arguments, action):
         scope, request_id = arguments["request_scope"], arguments["request_id"]
         key = (scope, request_id)
-        digest = describe_submission(request_id, scope, arguments)["sha256"]
+        submission = describe_submission(request_id, scope, arguments)
+        digest = submission["sha256"]
         if key in self.pending:
             saved, task = self.pending[key]
             if saved != digest:
                 raise ValueError("request_id 已用于不同参数，请为新请求生成新的标识")
         else:
+            submission_status.start_submission("source", submission)
             task = asyncio.create_task(self._run(arguments, action))
             self.pending[key] = (digest, task)
 
             def retire(done):
                 self.pending.pop(key, None)
-                if not done.cancelled():
-                    done.exception()
+                submission_status.finish_submission("source", submission, done)
 
             task.add_done_callback(retire)
         # 请求超时或客户端断开不取消已授权的采集工作。后台拿到包后直接启动流水线，无需一次轮询来推动。

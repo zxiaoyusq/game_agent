@@ -1,0 +1,125 @@
+{
+  "browser": "chromium",
+  "views": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "errors": [],
+      "failedScripts": [],
+      "warnings": [],
+      "resourceErrors": [],
+      "unityAssets": [],
+      "textureErrors": [],
+      "gameSurface": true,
+      "unity": [],
+      "screenshots": [
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-1.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-2.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-3.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-4.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-5.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-6.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-7.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-8.png",
+        "evidence/gameplay/0184fa94aed849d2bf576d9b3161bd28/step-9.png"
+      ]
+    }
+  ],
+  "passed": true,
+  "developmentReady": true,
+  "entry": "index.html",
+  "actions": [
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 9000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.28,
+      "y": 0.8,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2600,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.5,
+      "y": 0.777,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 6000,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.36,
+      "y": 0.62,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1800,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.318,
+      "y": 0.94,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 1200,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 800,
+      "expect_text": null
+    },
+    {
+      "action": "tap",
+      "x": 0.53,
+      "y": 0.363,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 5000,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 2500,
+      "expect_text": null
+    },
+    {
+      "action": "observe",
+      "x": 0.5,
+      "y": 0.5,
+      "end_x": 0.5,
+      "end_y": 0.5,
+      "key": "Space",
+      "wait_ms": 3000,
+      "expect_text": null
+    }
+  ]
+}

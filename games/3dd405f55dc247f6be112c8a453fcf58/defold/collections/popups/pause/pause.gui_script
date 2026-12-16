@@ -1,0 +1,98 @@
+local ui_factory = require "modules.ui.ui_factory"
+local game_transitions = require "modules.game_transitions"
+local msgs = require "modules.msgs"
+local monarch = require "monarch.monarch"
+local cfg = require "modules.onet.config"
+local save = require "modules.save_data.save"
+local snd = require "modules.sounds.snd"
+local user_data = require "modules.save_data.user_data"
+local input     = require "modules.input.input"
+
+local options = user_data.options
+
+local function on_btn_continue(self)
+  monarch.back()
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+end
+
+local function on_btn_main_menu(self)
+  monarch.show(msgs.POPUP_CONFIRM, nil, msgs.SCREEN_MAP)
+  self.lock_bkg = true
+end
+
+local function on_btn_restart(self)
+  monarch.show(msgs.POPUP_CONFIRM, nil, msgs.C_RESTART_LEVEL)
+  self.lock_bkg = true
+  --game_transitions.no_time(self)
+end
+
+function final(self)
+  if not self.lock_bkg then
+    msg.post(msgs.PATH_POPUP_BKG, msgs.C_HIDE)
+  end
+end
+
+local function on_btn_sound(self)
+  options.is_sound = not options.is_sound
+  snd.turn_sound(options.is_sound)
+  self.img_sound:set_color(self.img_sound.color[options.is_sound])
+  save.options()
+end
+
+local function on_btn_music(self)
+  options.is_music = not options.is_music
+  snd.turn_music(options.is_music)
+  self.img_music:set_color(self.img_music.color[options.is_music])
+  save.options()
+end
+
+function init(self)
+  msg.post(msgs.PATH_POPUP_BKG, msgs.C_SHOW)
+
+  self.ui_factory = ui_factory.new(self)
+  self.ui_factory:new_back_handler(on_btn_continue)
+  self.ui_factory:new_button("btn_continue", on_btn_continue)
+  self.btn_main_menu = self.ui_factory:new_button("btn_main_menu", on_btn_main_menu)
+  self.btn_restart = self.ui_factory:new_button("btn_restart", on_btn_restart)
+  self.ui_factory:new_button("btn_settings", on_btn_continue)
+
+  self.ui_factory:new_text_field("txt_pause")
+  self.ui_factory:new_text_field("txt_btn_restart")
+  self.ui_factory:new_text_field("txt_btn_continue")
+  self.ui_factory:new_text_field("txt_btn_menu")
+  self.ui_factory:new_button("btn_sound", on_btn_sound)
+  self.ui_factory:new_button("btn_music", on_btn_music)
+  self.ui_factory:translate()
+
+  self.img_sound = self.ui_factory:new_image("img_sound")
+  self.img_sound.color = {
+    [true] = gui.get_color(self.img_sound.node),
+    [false] = gui.get_color(self.img_sound.node) * 0.5
+  }
+  self.img_music = self.ui_factory:new_image("img_music")
+  self.img_music.color = {
+    [true] = gui.get_color(self.img_music.node),
+    [false] = gui.get_color(self.img_music.node) * 0.5
+  }
+
+  self.img_sound:set_color(self.img_sound.color[options.is_sound])
+  self.img_music:set_color(self.img_music.color[options.is_music])
+
+  gui.set_render_order(cfg.GUI_ORDER_STANDART_POPUP)
+  game_transitions.create_transaction(self, "continer")
+  game_transitions.top(self)
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_SPACE then
+        if action.released then
+            on_btn_continue(self)
+        end
+    end
+  return self.ui_factory:on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+  self.transition.handle(message_id, message, sender)
+  self.ui_factory:on_message(message_id, message, sender)
+end

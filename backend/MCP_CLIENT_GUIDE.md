@@ -36,7 +36,7 @@
 
 省略 `stage` 时由工厂从原话选择阶段和 Skill。回执为 `routing` 时按 `poll_after_seconds` 用原参数重查同一工具；`started:true` 后以返回的 `id` 查询 `get_run`。若为 `needs_clarification`，向用户转达实际问题，得到补充后用新标识提交完整需求。`requires_pipeline` 表示应核对用户对全流程或发布的要求，再转相应入口。`routing_failed` 时先看具体错误，排除原因后用新标识重新分派。
 
-已经知道阶段时，显式传 `stage` 就会直接启动。四个值为 `prototype`（策划）、`art`（美术）、`code`（开发）、`test`（测试）。调整 Skill 时须指定阶段；`skill_mode:"auto"` 可用 `skill_paths` 补充、`excluded_skill_paths` 排除，`manual` 采用显式列表。用 `query_catalog({"kind":"skills"})` 获取路径，`preview_skill_selection` 查选择原因。
+已经知道阶段时，显式传 `stage` 就会直接启动。四个值为 `prototype`（策划）、`art`（美术）、`code`（开发）、`test`（测试）。调整 Skill 时须指定阶段；`skill_mode:"auto"` 可用 `skill_paths` 补充、`excluded_skill_paths` 排除，`manual` 采用显式列表。用 `query_catalog({"kind":"skills"})` 获取路径。预览独立任务时，给 `preview_skill_selection` 传入相同的 `stage`、`prompt` 和 `execution_mode:"standalone"`。例如“比较三款 H5，只交付竞品分析报告”会按竞品分析选择 Skill，手选的额外 Skill 仍会冻结并核验读取记录。
 
 **只读试玩已导入的静态原包。** 导入记录为 `static-web` 且只要浏览器运行报告时，用独立任务 `stage:"test"` 配 `runtime_only:true`。也可只描述试玩需求让工厂判断。编写回归用例走普通测试。
 
@@ -72,6 +72,7 @@ Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.un
 - **图片调用遇到连接故障。** 已经压缩过的调用在同一图步恢复时，可使用原分辨率的高画质 WebP 副本完成传输。查看事件中的 `retry_graph_step` 和 `full_resolution_preview_images` 即可核对。模型后续可重读原图，继续写代码等纯文本操作时会自动缩减历史图片。
 - **连续出现图片传输故障。** 同一运行的同一模型在两个不同图步成功用小体积副本恢复后，工厂会提前缩减后续批量查图的请求。看到 `reduced_batch_uploads=1` 就表示这一批用了高画质副本。需要原始像素时让模型单独读一张图即可。
 - **等待输入。** 当 `requires_input:true` 时，读取 `interrupts` 里的原始问题和 ID。若 `has_more_interrupts:true`，用 `question_offset=next_question_offset` 取全。按用户实际回答一次提交所有当前问题，例如 `answer_questions({"run_id":"example-run","request_id":"answers-01","answers":{"example-question":"保留棋子原动画。"}})`。提交后从原检查点继续。
+- **在网页试玩。** 登录工作台，打开项目并选择对应的独立运行。有可玩构建时，右侧会自动加载该次运行的游戏。独立试玩页的浏览器存储只在本次打开期间有效，刷新会清空。只交付报告的运行会直接展示可下载的任务产物。
 - **独立任务交付。** 完成后从 `get_run` 的 `delivery.items` 选文件，用当前 MCP Bearer 直接 HTTP GET 其 `download_url`，核对 `size` 和 `sha256`。以原标识和参数重试 `start_standalone_task` 也能取得清单。最多 8 项，依次优先列主工程 ZIP、其他交付 ZIP、阶段报告或美术清单、常规文件。
 - **完整目录与预览。** `delivery.has_more:true` 或服务未提供 `delivery` 时，从 `query_artifacts(run_id, offset=0)` 开始，按目录的 `next_offset` 翻页。目录也含运行中预览；文本按 `artifact_id`、`next_text_offset` 续读。
 - **发布。** 用户授权发布且验收已通过时，使用计划的自动发布，或显式调用 `publish_project({"project_id":"example-project","slug":"orchard-run","request_id":"publish-01"})`。用 `get_project.publication.url` 交付实际试玩地址。

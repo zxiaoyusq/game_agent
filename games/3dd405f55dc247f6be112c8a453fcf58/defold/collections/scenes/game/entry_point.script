@@ -1,0 +1,342 @@
+local level_creator = require "modules.onet.logic.level_creator"
+local user_data = require "modules.save_data.user_data"
+local logic = require "modules.onet.logic.logic"
+local view = require "modules.onet.view.view"
+local v_hint = require "modules.onet.view.v_hint"
+local v_bomb = require "modules.onet.view.v_bomb"
+local v_rocket = require "modules.onet.view.v_rocket"
+local omsgs = require "modules.onet.omsgs"
+local monarch = require "monarch.monarch"
+local msgs = require "modules.msgs"
+local input = require "modules.input.input"
+local modes = require "modules.onet.modes"
+local broadcast = require "ludobits.m.broadcast"
+local app = require "ludobits.m.app"
+local helper = require "modules.render.helper"
+local save = require "modules.save_data.save"
+local stats_hub = require "modules.save_data.stats_hub"
+local game_transitions = require "modules.game_transitions"
+local ads = require "modules.ads"
+local data = require "modules.data"
+local global_events = require "modules.global_events.global_events"
+local debug_log = require "modules.debug.debug_log"
+
+local level = user_data.level
+local level_info = level.info
+local wallet = user_data.wallet
+
+local curr_mode_module, move_handler
+
+local function init_levels(self, collection, number)
+    msg.post(msgs.PATH_GAME_UI, omsgs.HINT, {hints = wallet.hints})
+    msg.post(msgs.PATH_GAME_UI, omsgs.ROCKET, {rockets = wallet.rockets})
+    local lvl_stage = 0
+    local name
+    level.data = {}
+    repeat
+        lvl_stage = lvl_stage + 1
+        level.data[lvl_stage] = {}
+        name = level_creator.load(collection, number, lvl_stage, level.data[lvl_stage])
+        if name then
+            print("LOAD LEVEL: ", name)
+            level.data[lvl_stage].file_name = name
+        else
+            level.data[lvl_stage] = nil
+        end
+    until not name
+    self.lvl_mode = level.data[1].mode
+    curr_mode_module = modes.get_current_logic(self.lvl_mode)
+    for index, value in ipairs(level.data) do
+        level.data[index].tileset = level_creator.generate[self.lvl_mode](value, collection)
+        level_creator.prepair_data(value)
+    end
+    level_info.rewarded_shuffle = true
+    level_info.rewarded_time = true
+    level_info.shuffle_counter = 1
+    level_info.lvl_col = collection
+    level_info.lvl_num = number
+    level_info.amount_lvl = user_data.progress[collection].amount_lvl + 1
+    debug_log.add_breadcrumb("log", "init_levels: level_info.amount_lvl: " .. tostring(level_info.amount_lvl))
+    lvl_stage = 1
+    level_info.lvl_stage = lvl_stage
+    debug_log.add_breadcrumb("log", "init_levels: level_info.lvl_stage: " .. tostring(level_info.lvl_stage))
+    level.curr_data = level.data[lvl_stage]
+    logic.handleGameMove(omsgs.INIT)
+    curr_mode_module.init(self)
+    level_info.lvl_mode = self.lvl_mode
+
+    for _, value in ipairs(level.data) do
+        value.tiles.copy = nil
+    end
+
+    stats_hub.starts_counter(self, collection, level_info.amount_lvl)
+    stats_hub.init_level_data_stats(self, lvl_stage)
+
+    collectgarbage()
+end
+
+local function restart(self)
+    self.is_game_started = false
+    msg.post(msgs.PATH_LOADER, msgs.C_SHOW,
+        {id = msgs.SCREEN_GAME, options = {clear = true, reload = true}, collection = level_info.lvl_col, level = level_info.lvl_num})
+end
+
+local function next_lvl(self)
+    stats_hub.data_event_post(self, level_info.lvl_stage)
+    local lvl = level_info.lvl_stage + 1
+    msg.post(msgs.PATH_GAME_UI, msgs.C_SUBLEVEL_FINISH, {level = level_info.lvl_stage})
+    if level.data[lvl] then
+        stats_hub.init_level_data_stats(self, lvl)
+        level_info.lvl_stage = lvl
+        level.curr_data = level.data[lvl]
+        view.hide(self, 0, function()
+            view.update_orient(self, self.orientation, false)
+            view.show(self)
+        end)
+        return true
+    end
+    return false
+end
+
+local function win_level(self, ads_shown)
+    self.is_win = true
+    local params = curr_mode_module.get_win_popup(self)
+    params.chest = 0
+    params.col = level_info.lvl_col
+    params.ads_shown = ads_shown
+    timer.delay(0, true, function(self, handle)
+        if not monarch.is_busy() then
+            timer.cancel(handle)
+            monarch.show(msgs.POPUP_END_LEVEL, nil, params)
+        end
+    end)
+end
+
+local function show_end_game_popup(self, popup, message)
+    if message and message.not_hide_panel then
+        self.not_hide_panel = true
+    elseif popup == msgs.POPUP_LOOSE_LEVEL and not self.top_bar_hided then
+        msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_OUT)
+        msg.post(msgs.PATH_GAME_UI_TOP_BAR, msgs.C_SHOW)
+        self.not_hide_panel = false
+    end
+    monarch.show(popup, nil, message)
+end
+
+local function update_orientation(self, width, height, is_need_to_hide_tiles)
+    local orientation = msgs.L_LANDSCAPE
+    if self.orientation ~= orientation then
+        self.orientation = orientation
+        view.update_orient(self, self.orientation, is_need_to_hide_tiles)
+    end
+end
+
+local function show_shuffle_popup(self)
+    show_end_game_popup(self, msgs.POPUP_END_NO_MOVES, {not_hide_panel = true})
+    stats_hub.add_shuffle_show(self)
+end
+
+move_handler = function(self, message_id, message)
+    local response = logic.handleGameMove(message_id, message)
+    if response.command == omsgs.DRAW_LINE then
+        curr_mode_module.match2tiles(self, response)
+    end
+    if response.level_end then
+        if not next_lvl(self) then
+            if curr_mode_module.end_game then
+                curr_mode_module.end_game(self)
+            end
+            msg.post(msgs.PATH_COMP, msgs.C_END_LEVEL)
+        end
+    elseif response.end_with_bomb then
+        view.is_can_click = false
+        v_bomb.show_explosions(self, level.curr_data.specials, function()
+            monarch.show(msgs.POPUP_LOOSE_LEVEL, nil, {transaction_out = game_transitions.CLOSE_POPUP_TO_POPUP})
+        end)
+    elseif response.no_moves then
+        view.before_shuffle_anim(self, show_shuffle_popup)
+    end
+    if curr_mode_module.move_handler then
+        curr_mode_module.move_handler(self, message_id, response)
+    end
+    return response
+end
+
+local function window_listener(self, event, message)
+    if event == window.WINDOW_EVENT_FOCUS_LOST then
+        if monarch.is_top(msgs.SCREEN_GAME) and not ads.is_showing_now then
+            monarch.show(msgs.POPUP_PAUSE)
+        end
+    end
+end
+
+function init(self)
+    input.focus()
+    app.window.add_listener(window_listener)
+    window.set_dim_mode(window.DIMMING_OFF)
+    self.monarch_data = monarch.data(msgs.SCREEN_GAME)
+    self.top_bar_hided = false
+
+    stats_hub.start_level(self, self.monarch_data.collection, self.monarch_data.level)
+
+    init_levels(self, self.monarch_data.collection, self.monarch_data.level)
+    view.init(self, move_handler)
+    v_hint.init(self)
+    v_rocket.init(self)
+    update_orientation(self, helper.win_x, helper.win_y, true)
+    broadcast.register(msgs.WINDOW_RESIZED)
+
+    self.continue_loader = function()
+        if coroutine.status(self.loader_couroutine) == msgs.IS_RUNNING then
+            timer.delay(0, false, self.continue_loader)
+        else
+            local co_result, err = coroutine.resume(self.loader_couroutine)
+            if not co_result then
+                pprint(err)
+            end
+        end
+    end
+
+    self.loader_couroutine = coroutine.create(function()
+        monarch.preload(msgs.POPUP_END_LEVEL, self.continue_loader)
+        coroutine.yield()
+        monarch.preload(msgs.POPUP_WIN_CHEST, self.continue_loader)
+        coroutine.yield()
+        msg.post(msgs.PATH_LOADER, msgs.C_HIDE)
+    end)
+    self.continue_loader()
+end
+
+function update(self, dt)
+    if curr_mode_module.update then
+        curr_mode_module.update(self, dt)
+    end
+    if not self.started then
+        local is_hard = false
+        if self.monarch_data.level and data.BALANCE.SCORE[self.monarch_data.collection] and
+            data.BALANCE.SCORE[self.monarch_data.collection][self.monarch_data.level] then
+            is_hard = data.BALANCE.SCORE[self.monarch_data.collection][self.monarch_data.level].hard == 1
+        end
+        self.started = monarch.show(msgs.POPUP_START, nil, {first_init = true, is_hard = is_hard})
+    end
+end
+
+function on_input(self, action_id, action)
+    if action_id == input.A_CLICK then
+        view.on_click(self, action)
+    end
+end
+
+function final(self)
+    app.window.remove_listener(window_listener)
+    window.set_dim_mode(window.DIMMING_ON)
+    broadcast.unregister(msgs.WINDOW_RESIZED)
+end
+
+function on_message(self, message_id, message)
+    if self.started then
+        if message_id == monarch.FOCUS.GAINED then
+            global_events.gameplay_start()
+        elseif message_id == monarch.FOCUS.LOST then
+            global_events.gameplay_stop()
+        end
+    end
+    if message_id == msgs.WINDOW_RESIZED then
+        update_orientation(self, message.width, message.height)
+    elseif message_id == msgs.SCREEN_MAP then
+        msg.post(msgs.PATH_GAME_UI, msgs.SCREEN_MAP)
+        msg.post(msgs.PATH_LOADER, msgs.C_SHOW, {id = msgs.SCREEN_MAP, options = {clear = true}, with_prize = message.with_prize})
+        self.is_game_started = false
+    elseif message_id == msgs.POPUP_START then
+        msg.post(msgs.PATH_GAME_UI, msgs.POPUP_START)
+        view.show(self)
+        self.is_game_started = true
+    elseif message_id == omsgs.SHUFFLE then
+        view.shuffle(self)
+        stats_hub.add_shuffle_made(self)
+    elseif message_id == msgs.C_SHOW_END_POPUP then
+        show_end_game_popup(self, message.popup, message)
+    elseif message_id == omsgs.HINT then
+        if message and message.ignore then
+            local response = move_handler(self, omsgs.HINT, self.smessage)
+            v_hint.hint(self, response)
+        elseif wallet.hints ~= 0 then
+            wallet.hints = wallet.hints - 1
+            save.wallet()
+            msg.post(msgs.PATH_GAME_UI, omsgs.HINT, {hints = wallet.hints})
+            local response = move_handler(self, omsgs.HINT, self.smessage)
+            v_hint.hint(self, response)
+            stats_hub.add_hint(self)
+        end
+    elseif message_id == omsgs.ROCKET then
+        if wallet.rockets ~= 0 then
+            wallet.rockets = wallet.rockets - 1
+            save.wallet()
+            msg.post(msgs.PATH_GAME_UI, omsgs.ROCKET, {rockets = wallet.rockets})
+            view.is_can_click = false
+            local response = move_handler(self, omsgs.ROCKET, self.smessage)
+            v_hint.cancel_hint_anim(self)
+            v_rocket.run(self, response, level.curr_data.tiles.scheme, function()
+                view.end_move_callback(self)
+                msg.post(msgs.PATH_GAME_UI, msgs.C_SHOWED, {after_rockets = true})
+            end, function(num)
+                if num % 2 == 0 then
+                    move_handler(self, omsgs.END_ROCKET, self.smessage)
+                    response.clicked_tiles[1] = self.tiles[response.rockets[num - 1].id]
+                    response.clicked_tiles[2] = self.tiles[response.rockets[num].id]
+                    curr_mode_module.match2tiles(self, response)
+                    response.clicked_tiles[1] = nil
+                    response.clicked_tiles[2] = nil
+                end
+            end)
+            stats_hub.add_rocket(self)
+        end
+    elseif message_id == msgs.C_RESTART_LEVEL then
+        restart(self)
+    elseif message_id == msgs.C_END_LEVEL then
+        ads.load_interstitial(callback)
+        msg.post(msgs.PATH_GAME_UI_TOP_BAR, msgs.C_HIDE)
+        msg.post(msgs.PATH_GAME_UI, msgs.POPUP_END_LEVEL)
+        monarch.show(msgs.POPUP_WELL_DONE)
+    elseif message_id == monarch.FOCUS.GAINED and message.id == msgs.POPUP_WELL_DONE then
+        if not self.is_showed then
+            ads.show_interstitial(function(ads_shown)
+                if not self.is_win then
+                    self.is_showed = true
+                    win_level(self, ads_shown)
+                end
+            end, {place = ads.LOC_INT_LEVEL_END})
+        end
+    elseif message_id == msgs.C_SHOW_SHUFFLE then
+        view.before_shuffle_anim(self, show_shuffle_popup)
+    elseif message_id == msgs.C_SHOW_NO_TIME then
+        curr_mode_module.show_no_time(self)
+    else
+        if message_id == monarch.FOCUS.LOST then
+            broadcast.send(monarch.FOCUS.LOST, message)
+        elseif message_id == monarch.FOCUS.GAINED then
+            broadcast.send(monarch.FOCUS.GAINED, message)
+        end
+        if self.is_game_started then
+            if message_id == monarch.FOCUS.LOST then
+                if self.not_hide_panel then
+                    msg.post(msgs.PATH_GAME_UI_TOP_BAR, msgs.C_HIDE)
+                else
+                    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_OUT)
+                    self.top_bar_hided = true
+                end
+            elseif message_id == monarch.FOCUS.GAINED then
+                if self.not_hide_panel then
+                    msg.post(msgs.PATH_GAME_UI_TOP_BAR, msgs.C_SHOW)
+                    self.not_hide_panel = false
+                else
+                    msg.post(msgs.PATH_GAME_UI_TOP_BAR, monarch.TRANSITION.SHOW_IN)
+                    self.top_bar_hided = false
+                end
+            end
+        end
+    end
+    if curr_mode_module.on_message then
+        curr_mode_module.on_message(self, message_id, message)
+    end
+end

@@ -1,0 +1,1 @@
+import{E as e,T as t}from"./npc.proto-DfXME3Mx.js";var n=t*2,r=e,i=.34,a=-.08;export{n as i,i as n,r,a as t};
