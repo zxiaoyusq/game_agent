@@ -12,9 +12,20 @@ from decimal import Decimal, InvalidOperation
 import httpx
 
 REPORT_URL = "https://data.ahagamecenter.com/api/reportData/h5/v2/list/excellent"
-COUNT_FIELDS = ("h5ShowPv", "h5ShowUv", "h5PlayUv", "networkPlayUv", "noNetworkPlayUv")
-RATE_FIELDS = ("pctr", "uctr", "playRet1Rate")
-DECIMAL_FIELDS = ("avgPlayDur", "networkAvgPlayDur", "noNetworkAvgPlayDur", "avgPlayCnt", "arpu10k")
+COUNT_FIELDS = (
+    "h5ShowPv", "h5ShowUv", "networkH5ShowPv", "networkH5ShowUv", "noNetworkH5ShowPv", "noNetworkH5ShowUv",
+    "networkH5ClickPv", "networkH5ClickUv", "noNetworkH5ClickPv", "noNetworkH5ClickUv",
+    "h5PlayUv", "h5PlayDurtimeUv", "networkPlayUv", "noNetworkPlayUv",
+)
+RATE_FIELDS = (
+    "pctr", "uctr", "loadSuccessRatePv", "networkLoadSuccessRatePv", "noNetworkLoadSuccessRatePv",
+    "playRet1Rate", "newuserPlayRetentionRate",
+)
+DECIMAL_FIELDS = (
+    "avgLoadDurationS", "networkAvgLoadDurationS", "noNetworkAvgLoadDurationS",
+    "h5PlayDurtimeExclLoadHour", "avgPlayDur", "avgPlayDurationPlayuvMin", "networkAvgPlayDur",
+    "noNetworkAvgPlayDur", "avgPlayCnt", "newuserAvgPlayDurationMin", "arpu10k",
+)
 
 
 class ReportUpstreamError(Exception):
@@ -59,6 +70,9 @@ def _report_row(raw: dict, game_id: str, date_from: date | None, date_to: date |
     row = {"dwDate": day.isoformat(), "gameId": game_id, "gameName": name.strip()}
     for field in (*COUNT_FIELDS, *RATE_FIELDS, *DECIMAL_FIELDS):
         row[field] = _number(raw.get(field), count=field in COUNT_FIELDS, rate=field in RATE_FIELDS)
+    # 只有分网点击次数都有效时才能合计。跨网络的用户可能重复，不能同样推算点击 UV。
+    online, offline = row["networkH5ClickPv"], row["noNetworkH5ClickPv"]
+    row["h5ClickPv"] = online + offline if online is not None and offline is not None else None
     return row
 
 
@@ -133,6 +147,9 @@ class H5ReportClient:
         data = result.get("data")
         if not isinstance(data, dict) or type(data.get("total")) is not int or data["total"] < 0:
             raise ReportUpstreamError("日报接口未返回有效的分页总数。")
+        # 查询首份日报以前的日期时，上游用 null 表示空列表。非零总数仍须严格校验。
+        if data["total"] == 0 and "list" in data and data["list"] is None:
+            return 0, []
         if not isinstance(data.get("list"), list):
             raise ReportUpstreamError("日报接口未返回有效的数据列表。")
         return data["total"], data["list"]

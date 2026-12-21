@@ -23,6 +23,10 @@ const toolStatus = {
   awaiting_input: '待补充',
   unfinished: '未完成',
 }
+const noticeIcons = {
+  failed: 'alert', warning: 'alert', started: 'activity', autonomous: 'spark',
+  cancelled: 'pause', interrupted: 'pause', resumed: 'activity',
+}
 const groups = computed(() =>
   [...props.runs]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -200,7 +204,7 @@ onMounted(() => nextTick(toLatest))
             </details>
             <div v-else class="activity-notice" :class="entry.status">
               <StudioIcon
-                :name="entry.status === 'failed' ? 'alert' : entry.status === 'autonomous' ? 'spark' : 'check'"
+                :name="noticeIcons[entry.status] || 'check'"
                 :size="14"
               />
               <div>
@@ -516,6 +520,9 @@ onMounted(() => nextTick(toLatest))
   margin-top: 4px;
   overflow-wrap: anywhere;
   color: #81998f;
+}
+.activity-notice.warning {
+  color: #dfbf86;
 }
 .activity-notice.failed,
 .activity-run-error {

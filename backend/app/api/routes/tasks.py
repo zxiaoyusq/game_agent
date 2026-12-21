@@ -3,14 +3,59 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query, Request, Response
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
-from app.services.workflow.task_query import TaskIdConflict, query_task
+from app.services.workflow import h5_prepare
+from app.services.workflow.task_query import TaskIdConflict, query_task, resolved_h5_task
 
 router = APIRouter(prefix="/tasks", tags=["任务查询"])
 TaskId = Annotated[str, Path(pattern=r"^[A-Za-z0-9_.:-]{1,128}$", description="提交回执返回的任务标识")]
 ProjectId = Annotated[str | None, Query(pattern=r"^[a-z0-9_-]{1,128}$")]
-TaskKind = Literal["run", "pipeline", "image", "writeback", "source", "routing"]
+TaskKind = Literal["run", "pipeline", "image", "writeback", "source", "routing", "h5"]
 NO_STORE = {"Cache-Control": "private, no-store"}
+
+
+class H5Link(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    url: str = Field(min_length=1, max_length=2048, validation_alias=AliasChoices("url", "source_url"))
+
+
+def _scope(request: Request) -> str:
+    """网页账号和远程客户端的准备记录各自隔离。"""
+    client = getattr(request.state, "task_mcp_client", None)
+    if client:
+        return f"mcp:{client.client_id}"
+    if user := getattr(request.state, "user", None):
+        return f"web:{user['username']}"
+    raise HTTPException(401, "请先登录或提供有效的 Bearer 令牌", headers=NO_STORE)
+
+
+@router.post("/prepare", summary="按 H5 链接查询已有任务，或预检新游戏并登记为准备生成")
+def prepare_h5(body: H5Link, request: Request, response: Response) -> dict:
+    """已有游戏返回真实任务状态，只有新游戏需要通过浏览器预检。"""
+    response.headers.update(NO_STORE)
+    client = getattr(request.state, "task_mcp_client", None)
+    if client and not client.can_create_projects:
+        raise HTTPException(403, "当前令牌没有创建任务权限", headers=NO_STORE)
+    allowed = client.project_ids if client else ("*",)
+    try:
+        record = h5_prepare.prepare(body.url, _scope(request), allowed)
+    except ValueError as error:
+        raise HTTPException(422, str(error), headers=NO_STORE) from None
+    except OSError:
+        raise HTTPException(503, "链接检测或任务存储暂不可用，请稍后重试", headers=NO_STORE) from None
+    if not (task_id := record.get("resolved_task_id")):
+        return record
+    # 已有任务也只返回简要回执，事件和产物由调用方按需从 status_url 读取。
+    try:
+        result = resolved_h5_task(record, allowed, None, limit=1, after_event=None)
+    except (FileNotFoundError, PermissionError):
+        raise HTTPException(404, "任务不存在或无权访问", headers=NO_STORE) from None
+    except (OSError, ValueError):
+        raise HTTPException(503, "任务状态暂不可读，请稍后重试", headers=NO_STORE) from None
+    fields = ("source_url", "status_url", "kind", "status", "status_label", "progress",
+              "project_id", "pipeline_id", "run_id", "created_at", "updated_at")
+    return {"task_id": task_id, **{key: result.get(key) for key in fields}}
 
 
 @router.get("/{task_id}", summary="按提交标识查询任务状态和最新输出",
@@ -26,10 +71,7 @@ def task_status(
     """读取当前持久状态。轮询不会重复执行，失败和等待输入照常返回最新快照。"""
     response.headers.update(NO_STORE)
     client = getattr(request.state, "task_mcp_client", None)
-    user = getattr(request.state, "user", None)
-    if not client and not user:
-        raise HTTPException(401, "请先登录或提供有效的 Bearer 令牌", headers=NO_STORE)
-    scope = f"mcp:{client.client_id}" if client else f"web:{user['username']}"
+    scope = _scope(request)
     try:
         result = query_task(
             task_id, kind=kind, allowed=client.project_ids if client else ("*",), scope=scope,

@@ -163,6 +163,8 @@ def _pipeline_result(project: dict, download_base: str | None, limit: int, after
             "pipeline_id": plan.get("id") if plan else None, "run_id": current["id"] if current else run_id,
             "stage": (plan or {}).get("current_stage") or active.get("stage"), "stages": stages,
             "attempt": state.get("attempt", 1), "activity": active.get("activity"),
+            **{key: active[key] for key in ("verification", "baseline_mode", "milestones", "milestone_progress",
+                                              "delivery_state", "acceptance") if key in active},
             "progress": 100 if status == "completed" else None,
             "requires_input": status == "awaiting_input", "interrupts": active.get("interrupts", []),
             "poll_after_seconds": 3 if status in _WAITING else None,
@@ -227,10 +229,36 @@ def _writeback_result(task_id: str, allowed: Collection[str], project_id: str | 
     return _receipt_result("writeback", {**record, "updated_at": record.get("applied_at") or record.get("created_at")}, artifacts, limit)
 
 
+def resolved_h5_task(record: dict, allowed: Collection[str], download_base: str | None,
+                     limit: int, after_event: int | None) -> dict:
+    """复用正式查询的权限、进度、事件和产物，禁止回执里的旧状态覆盖真实状态。"""
+    task_id = record["resolved_task_id"]
+    if record["resolved_kind"] == "run":
+        result = _run_result(task_id, allowed, download_base, limit, after_event)
+    else:
+        project = _project_for_pipeline(task_id, allowed)
+        if not project:
+            raise FileNotFoundError("任务不存在")
+        result = _pipeline_result(project, download_base, limit, after_event)
+    labels = {"completed": "已完成", "running": "执行中", "queued": "排队中", "failed": "执行失败",
+              "awaiting_input": "等待输入", "interrupted": "已中断", "cancelled": "已取消",
+              "awaiting_confirmation": "等待确认", "pending": "待执行", "draft": "草稿"}
+    return {**result, "source_url": record["source_url"], "status_url": f"/api/tasks/{task_id}",
+            "status_label": labels.get(result["status"], result["status"])}
+
+
 def query_task(task_id: str, *, kind: str | None, allowed: Collection[str], scope: str,
                download_base: str | None, image_jobs: ImageJobs | None, image_owner: str | None, can_create_projects: bool,
                project_id: str | None, limit: int, after_event: int | None) -> dict:
     """使用任务记录、计划、独立作业和提交回执，查询本身不启动或恢复执行。"""
+    if kind in {None, "h5"} and re.fullmatch(r"h5_[0-9a-f]{32}", task_id):
+        from app.services.workflow.h5_prepare import get_preparation
+
+        record = get_preparation(task_id, scope, allowed)
+        if resolved := record.get("resolved_task_id"):
+            result = resolved_h5_task(record, allowed, download_base, limit, after_event)
+            return {**result, "resolved_task_id": resolved}
+        return {**_receipt_result("h5", record, [], limit), **record}
     if kind in {"source", "routing"}:
         from app.services.workflow.submission_status import lookup_submission
 

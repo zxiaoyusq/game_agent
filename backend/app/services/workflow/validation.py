@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from app.services.workflow.validation_inputs import describe_source_changes
+from app.services.workflow.verification_policy import attempt_validations, relaxed_verification, required_validations
 from app.services.workflow.workspace import checked_child, fingerprint_snapshot, is_source_path, source_snapshot
 
 # 清点与验收共用同一资源类型表，避免 JPEG 等文件可清点却无法交接。
@@ -14,23 +15,26 @@ ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".avif", ".b
 PROCEDURAL_SUFFIXES = {".md", ".json", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".py", ".glsl", ".wgsl", ".svg"}
 
 
-def required_validations(run: dict) -> list[str]:
-    """门禁只采用本次运行冻结的命令，历史运行继续使用原来的两项验证。"""
-    if run.get("runtime_only"):
-        return ["import:runtime"]
-    if run.get("validation_policy") == "incremental-v1" and run.get("stage") in {"code", "test"}:
-        # 开发交接完整指纹与单点测试回执。独立验收重新核对暂存字节并实际操作双端。
-        return ["import:build", "import:test" if run["stage"] == "code" else "import:check"]
-    profile = run.get("production_profile")
-    return profile["framework"]["required_validations"] if profile else ["npm run build", "npm test"]
+def is_game_change(workspace: Path, before: dict, name: str, digest: str) -> bool:
+    """分版交付和免测交付对实际工程变更采用同一判断。"""
+    path = Path(name)
+    if (before.get(name) == digest or path.parts[0] in {"test", "tests", "tools", "evidence", "workflow", "releases"}
+            or path.name in {"package-lock.json", "npm-shrinkwrap.json", "import-check.mjs", "motion-check.mjs"}
+            or path.suffix.lower() in {".md", ".log"} or re.search(r"\.(test|spec)\.[cm]?[jt]sx?$", path.name)):
+        return False
+    return (workspace / path).stat().st_size > 0
 
 
-def attempt_validations(run: dict) -> dict[str, dict]:
-    """每条命令只认同一次尝试的最后一份回执，包括后来失败的回执。"""
-    attempt = run.get("attempt", 1)
-    return {item["data"]["command"]: item["data"] for item in run["events"]
-            if item["type"] == "validation_completed" and item["data"].get("attempt") == attempt
-            and item["data"].get("command")}
+def verify_effective_changes(run: dict, workspace: Path, *, inputs: dict[str, str] | None = None) -> None:
+    """跳过完整测试也要有游戏文件变动，不能只改报告、依赖锁、测试脚本或重新打包。"""
+    if not relaxed_verification(run):
+        return
+    before = run.get("milestone_snapshot")
+    if before is None:
+        before = run["initial_snapshot"]
+    current = inputs if inputs is not None else source_snapshot(workspace)
+    if not any(is_game_change(workspace, before, name, digest) for name, digest in current.items()):
+        raise ValueError("当前版本未交付游戏文件改动，请完成实际素材或代码修改后再提交")
 
 
 def validation_failure(run: dict, command: str, receipt: dict) -> ValueError:
@@ -52,6 +56,8 @@ def require_checked_build(run: dict, build_sha256: str, *, for_publication: bool
     """按冻结要求核对暂存字节；公开发布必须有浏览器证据，包括旧版运行。"""
     required = required_validations(run)
     receipts = attempt_validations(run)
+    if for_publication and (relaxed_verification(run) or any(v.get("reused_from_attempt") for v in receipts.values())):
+        raise ValueError("发布需要最终版本本轮真实验收，请完整重测")
     command = "import:check" if run.get("source_import") else "npm run check"
     if (for_publication or command in required) and not checked_same_build(receipts.get(command, {}), build_sha256):
         raise ValueError(f"当前网页构建缺少相同字节版本的浏览器验收，请重新执行 {command}")
@@ -85,10 +91,20 @@ def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, 
         for field in ("source_before", "source_after"):
             if evidence.get(field) != final_fingerprint:
                 raise changed_validation_error(command, evidence.get(field), inputs, manifest_dir)
+    # 复用只在入图前完成。图里仍可能安装依赖或修改检查报告，收尾必须再次核对。
+    reused = {name: item for name, item in validations.items() if item.get("reused_from_attempt")}
+    if check_build and reused:
+        from app.services.workflow.verification_reuse import reused_evidence_intact
+        if not reused_evidence_intact(workspace, reused):
+            raise ValueError("已复用的环境、构建或浏览器报告发生变化，请在本轮重新验证")
     if check_build and run.get("source_import") and {"import:build", "import:check"}.intersection(required):
         from app.services.workflow.publishing import build_manifest
         # 同字节核验不改变独立开发允许原始广告 SDK、正式发布另查离线引用的规则。
         require_checked_build(run, build_manifest(workspace, validate_links=False)["sha256"])
+    if check_build and not run.get("source_import") and relaxed_verification(run) == "basic":
+        from app.services.workflow.publishing import build_manifest
+        if not checked_same_build(validations.get("npm run build", {}), build_manifest(workspace)["sha256"]):
+            raise ValueError("轻量构建需要本轮生成的相同网页文件，请重新执行 npm run build")
 
 
 def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None = None, *,
@@ -257,7 +273,7 @@ def written_file_evidence(run: dict) -> dict[str, str]:
         request = item["data"] if item["type"] == "model_completed" else message
         if isinstance(request, dict) and (item["type"] == "model_completed" or request.get("type") == "ai"):
             for call in request.get("tool_calls", []):
-                if call["name"] in {"write_file", "edit_file"}:
+                if call["name"] in {"write_file", "edit_file", "batch_update_game_config"}:
                     requests[call["id"]] = call
         if item["type"] == "file_written":
             attestations[item["data"].get("call_id")] = item["data"]

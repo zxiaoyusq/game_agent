@@ -2,11 +2,13 @@
 
 import asyncio
 import json
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.workflow import engine, model_runtime, remote, remote_actions, submission_status
+from app.services.workflow import execution_plan, game_sources
 from app.services.workflow.codex_model import CodexChatModel
 from app.services.workflow.stages import STAGES, STAGE_IDS, Stage
 from app.services.workflow.submissions import describe_submission, find_request_record
@@ -52,6 +54,7 @@ async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
         "prototype 交付玩法、数值、竞品分析或设计方案；art 交付美术、素材、贴图替换或视觉效果；"
         "code 交付功能实现、接入或故障修复（可包括相应回归）；test 交付对已有实现的验证、复现或测试报告。"
         "例如仅换皮并保留玩法和动画选 art，验证换皮后动画是否正常选 test，接入广告并补回归用例选 code。"
+        "在同一副本改玩法并换皮、分版开发都属于一项 code，可同时选择美术技能。保留用户对测试范围的原话。"
         "用户要从已有 Unity WebGL 包提取美术并分析如何在 JS 复用时，素材 ZIP 和分析属于同一项独立 prototype 任务，选择 unity-extract。"
         "只读原工程可以实际导出新素材。按 request 原话区分盘点、导出和改动游戏，不把提取需求改写为只出文档。"
         "engine_profile 是上传包实证，framework 是平台交付配置，target_engine 是用户明确的目标。不可把目标当作现有源码。Unity 或 Creator 导出包只按实际可引用资源换皮。需要编辑器的部分单独报告，继续可做部分。"
@@ -85,8 +88,23 @@ async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
     return route
 
 
+async def _select_route(project: dict, prompt: str, selection: dict, execution: dict | None) -> dict:
+    """明确的版本开发和免测改版直接进入编码；歧义、发布与其他请求仍由分派器判断。"""
+    options = execution or {}
+    if not re.search(r"发布|上线|全流程|流水线|能否|怎么|方案|[?？]|\b(?:publish|deploy|pipeline)\b", prompt, re.I):
+        versions = options.get("milestones")
+        if versions is None:
+            versions = execution_plan.requested_milestones(prompt)
+        if versions:
+            return {"target": "code", "reason": "在同一工程副本中按版本依序交付", "skill_paths": []}
+        if (execution_plan.requested_verification(prompt) == "none"
+                and game_sources.link_work(prompt) == "code"):
+            return {"target": "code", "reason": "在独立副本中开发并按要求免测", "skill_paths": []}
+    return await classify_task(project, prompt, selection)
+
+
 async def _submit(project: dict, prompt: str, submission: dict, model_provider: str | None,
-                  model_id: str | None, public_url: str) -> dict:
+                  model_id: str | None, public_url: str, execution: dict | None) -> dict:
     """持久化最终分派决定，再使用运行自身的去重机制启动或找回同一个任务。"""
     project_id = project["id"]
     request_id = submission["request_id"]
@@ -100,7 +118,7 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
         selection = model_runtime.validate_selection(model_provider or project.get("model_provider", "codex-login"),
                                                      model_id or project.get("model_id", model_runtime.LEGACY_CODEX_MODEL))
         try:
-            route = await classify_task(project, prompt, selection)
+            route = await _select_route(project, prompt, selection, execution)
         except ValueError as error:
             # 慢模型的失败也要可查；客户端轮询不会反复触发同一笔付费推理。
             route = {"target": "routing_failed", "reason": model_runtime.safe_error(error), "skill_paths": []}
@@ -117,7 +135,7 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
         return {"started": False, "status": route["target"], "project_id": project_id,
                 "request_id": request_id, "message": route["reason"]}
     run = engine.start_run(project_id, route["target"], prompt, execution_mode="standalone", task_route=route,
-                           runtime_only=route.get("runtime_only", False),
+                           runtime_only=route.get("runtime_only", False), execution=execution,
                            model_provider=receipt["model_provider"], model_id=receipt["model_id"],
                            request_id=request_id, request_scope=submission["scope"])
     return {"started": True, "request_id": request_id, **remote.run_view(run, public_url=public_url)}
@@ -141,12 +159,13 @@ class StandaloneTasks:
             raise ValueError("request_id 已用于自然语言分派，请为显式阶段使用新的标识")
 
     async def start(self, project: dict, prompt: str, request_id: str, scope: str, *,
-                    model_provider: str | None = None, model_id: str | None = None) -> dict:
+                    model_provider: str | None = None, model_id: str | None = None, execution: dict | None = None) -> dict:
         if not prompt.strip():
             raise ValueError("请提供本次独立任务的需求")
         submission = describe_submission(request_id, scope, {
             "operation": "start_standalone_task", "project_id": project["id"], "prompt": prompt,
             "model_provider": model_provider, "model_id": model_id,
+            **({"execution": execution} if execution else {}),
         })
         key = (scope, request_id)
         # 同一事件循环中，检查与登记之间没有 await。不同项目及不同请求可以同时分派。
@@ -156,7 +175,7 @@ class StandaloneTasks:
                 raise ValueError("request_id 已用于不同参数，请为新请求生成新的标识")
         else:
             submission_status.start_submission("routing", submission, project["id"])
-            task = asyncio.create_task(_submit(project, prompt, submission, model_provider, model_id, self.public_url))
+            task = asyncio.create_task(_submit(project, prompt, submission, model_provider, model_id, self.public_url, execution))
             self.pending[key] = (submission["sha256"], task)
 
             def finished(done: asyncio.Task) -> None:

@@ -1,0 +1,13 @@
+[Unit]
+Description=H5 游戏入口检查
+
+[Socket]
+ListenStream=@BUILD@/socket/h5-probe.sock
+SocketMode=0660
+SocketGroup=game-web-runner
+Accept=yes
+MaxConnections=3
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

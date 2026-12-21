@@ -9,3 +9,4 @@
 | 日期 | 阶段 | 实际结果 | 偏差与回填 | 证据与边界 |
 |---|---|---|---|---|
 | 2026-10-12 | 离线商业契约与失败反馈 CASE_ONLY_JIGSAWCARD | 4个真实入口盘点；显式激励失败可关闭，奖励不变；6组284项隔离检查通过 | 仅有facade不足以证明调用者处理失败；补同步身份、业务claim、暂停归属、原版文案与流程分级，以及真实adapter→消费者QA | 项目docs/ad-fallback-audit-20261012.md及verification.json；桌面OpenGL与测试adapter，未验Android新包或正式供应商 |
+| 2026-12-14 | AHA 激励完成与防重 | 分开检测 SDK 能力、可信观看回执与业务入账 | 检测到方法不能证明填充。补[终态与业务核销](ad-fallback-and-reward-lifecycle.md#aha-激励视频验收) | 离线适配器验证 SDK 未被预检调用、请求匹配和重复回执，未测真实广告或钱包 |

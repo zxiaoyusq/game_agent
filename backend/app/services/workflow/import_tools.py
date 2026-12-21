@@ -7,10 +7,11 @@ import os
 import re
 import time
 import zipfile
+from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NamedTuple
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,9 +25,11 @@ from app.services.workflow.project_engines import host_bound_source
 from app.services.workflow.publishing import build_manifest
 from app.services.workflow.recovery_validation import probe_evidence, recovery_input, verify_recovery
 from app.services.workflow.validation import (
-    attempt_validations, changed_validation_error, checked_same_build, required_validations, validation_failure,
+    attempt_validations, changed_validation_error, checked_same_build, relaxed_verification,
+    required_validations, validation_failure,
 )
 from app.services.workflow.validation_inputs import record_source_fingerprint
+from app.services.workflow.verification_reuse import attest_environment, reused_evidence_intact
 from app.services.workflow.web_resources import original_ad_scripts
 from app.services.workflow.workspace import source_fingerprint, source_snapshot
 
@@ -53,12 +56,96 @@ def _browser_report_version(workspace: Path) -> tuple[int, int] | None:
     return stat.st_ino, stat.st_ctime_ns
 
 
+@asynccontextmanager
+async def _baseline_budget(run: dict, emit, operation: str):
+    """仅限制正式原型复核的实际工具耗时；读资料、等待用户和最终版本的验收不占预算。"""
+    if run["stage"] != "prototype":
+        yield
+        return
+    full = run.get("baseline_mode") == "full"
+    probes, seconds = (8, 1200) if full else (3, 600)
+    records = [item["data"] for item in run.get("events", []) if item["type"] == "baseline_operation"]
+    used = sum(item["elapsed_seconds"] for item in records)
+    count = sum(item["operation"] == operation for item in records)
+    if used >= seconds or count >= (probes if operation == "probe" else 2):
+        raise ValueError("本轮原版复核已到上限，请依据现有证据提交原型报告，列出尚未验证的部分")
+    started = time.monotonic()
+    try:
+        async with asyncio.timeout(seconds - used):
+            yield
+    except TimeoutError as error:
+        raise ValueError("原版复核已超时，请依据现有证据记录阻塞，不再重复探查") from error
+    finally:
+        emit("baseline_operation", "已记录原版复核耗时", {
+            "operation": operation, "elapsed_seconds": round(time.monotonic() - started, 3),
+        })
+
+
+class FileReplacement(NamedTuple):
+    """落盘前的完整变更。批处理预检和回滚都使用同一份原字节及回执。"""
+    original: bytes
+    content: bytes
+    receipt: dict
+
+
+def prepare_imported_texture(workspace: Path, settings: dict, record: dict | None, candidate: str,
+                             destination: str, expected_sha256: str) -> FileReplacement:
+    """单图和批量换皮共用原文件、保护清单与真实尺寸校验。这里只准备字节，不落盘。"""
+    from app.services.workflow.art_processing import IMAGE_FORMATS, MAX_IMAGE_BYTES, texture_replacement
+    name = project_imports.relative_path(destination)
+    source = import_runtime.plain_path(workspace, project_imports.relative_path(candidate))
+    target = import_runtime.plain_path(workspace, name)
+    if not record or name not in record["files"] or name in settings.get("preserve_paths", []):
+        raise ValueError("目标须为允许修改的原工程贴图")
+    if source == target:
+        raise ValueError("请指定不同于目标的候选图片")
+    for file in (source, target):
+        if file.suffix.lower() not in IMAGE_FORMATS or not file.is_file() or file.stat().st_size > MAX_IMAGE_BYTES:
+            raise ValueError("候选与原贴图均须为不超过10MB的 PNG/JPEG/WebP 文件")
+    original = target.read_bytes()
+    if hashlib.sha256(original).hexdigest() != expected_sha256:
+        raise ValueError("原贴图已变化，请重新 inspect_assets 后再替换")
+    content = texture_replacement(original, source.read_bytes())
+    if len(content) > MAX_IMAGE_BYTES:
+        raise ValueError("候选图按原格式编码后超过10MB")
+    result = {"path": name, "sha256": hashlib.sha256(content).hexdigest(), "source_path": candidate,
+              "previous_sha256": expected_sha256, "size": len(content)}
+    result["verification"] = "file_replaced"
+    # 对源工程同时交接未被替换操作改动的导入元数据，方便沿同一 UUID/GUID 查找动画引用。
+    profile = settings.get("engine_profile", {})
+    if profile.get("package_form") in {"editor-source", "source-and-export"} and name + ".meta" in record["files"]:
+        meta = import_runtime.plain_path(workspace, name + ".meta")
+        if meta.is_file():
+            with meta.open("rb") as stream:
+                meta_hash = hashlib.file_digest(stream, "sha256").hexdigest()
+            result["import_metadata"] = {"path": name + ".meta", "sha256": meta_hash,
+                                         "matches_input": meta_hash == record["files"][name + ".meta"]}
+    return FileReplacement(original, content, result)
+
+
+def replace_file_bytes(target: Path, content: bytes) -> None:
+    """校验完成后在同目录原子替换，沿用原文件模式与路径。"""
+    with NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+        temporary = Path(temp.name)
+    try:
+        temporary.write_bytes(content)
+        temporary.chmod(target.stat().st_mode & 0o777)
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifest_dir: Path | None = None, load_run=None):
     settings = run["source_import"]
     standalone = run.get("execution_mode") == "standalone"
     recovery = recovery_input(run)
     incremental = bool(recovery and recovery_scope.enabled(run))
     current_run = load_run or (lambda: run)
+    mode = relaxed_verification(run)
+    baseline_mode = run.get("baseline_mode", "auto")
+    # 独立副本与复用已审清单的正式流程均跳过原版安装，按实际构建需要准备依赖。
+    prepare_dependencies = standalone or baseline_mode == "reuse"
+    with_art = run["stage"] == "art" or (standalone and run["stage"] == "code" and run.get("include_art"))
 
     @tool
     async def export_unity_web_assets(source: str = "") -> str:
@@ -72,9 +159,17 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         """正式原型阶段采集原版基线。ready 表示启动检查通过；development_ready 表示可带已记录的问题继续开发，仍需验证最终版本。"""
         if standalone or run["stage"] != "prototype":
             raise ValueError("原工程基线只在原型定义阶段建立")
-        result = await import_runtime.prepare_environment(root, workspace, run["project_id"], settings)
+        current = current_run()
+        # 同一运行的成功结果可直接引用，强制复核也只在首次调用时刷新旧缓存。
+        previous = next((e["data"] for e in reversed(current.get("events", [])) if e["type"] == "import_baseline_checked"), {})
+        if previous.get("ready") or previous.get("development_ready"):
+            return json.dumps({**previous, "reused": True}, ensure_ascii=False)
+        async with _baseline_budget(current, emit, "prepare"):
+            result = await import_runtime.prepare_environment(root, workspace, run["project_id"], settings, mode=baseline_mode)
         if result["ready"]:
             message = "原工程启动检查通过"
+        elif result.get("mode") == "minimal":
+            message = "原工程已核对构建入口，未运行单元测试和浏览器检查"
         elif result.get("development_ready"):
             message = "原工程可继续开发，外部广告不可用，页面运行异常待重验"
         else:
@@ -99,7 +194,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         """在当前暂存游戏上开启新浏览器会话，按序等待、点击、按键或滑动，每步保存截图。可用 expect_text 断言操作后出现的可见文字。entry 可为包内独立游戏页。"""
         relative = project_imports.relative_path(entry)
         # 独立美术可能刚写回新图，重新暂存以免截到上一次预览的旧构建。其他阶段沿用已验证的基线。
-        if standalone and run["stage"] == "art":
+        if standalone and with_art and settings.get("engine") == "static-web":
             import_runtime.stage_build(workspace, settings)
         build = import_runtime.build_directory(workspace)
         page = import_runtime.plain_path(build, relative)
@@ -111,8 +206,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if recovery:
             plan["recovery"] = True
             manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
-        result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs",
-                                                         json.dumps(plan)], timeout=360)
+        async with _baseline_budget(current_run(), emit, "probe"):
+            result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs",
+                                                             json.dumps(plan)], timeout=360)
         result.update(directory=directory, entry=relative, viewport=viewport)
         if run.get("link_pipeline"):
             result.update(player_inputs=[a.action for a in actions if a.action in {"tap", "press", "swipe"}],
@@ -219,47 +315,11 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     @tool
     def replace_imported_texture(candidate: str, destination: str, expected_sha256: str) -> str:
         """美术换皮：把工作区候选图替换到原 PNG/JPEG/WebP 路径，保持宽高和真实格式。expected_sha256 使用 inspect_assets 核对的目标当前哈希。"""
-        from app.services.workflow.art_processing import IMAGE_FORMATS, MAX_IMAGE_BYTES, texture_replacement
-        name = project_imports.relative_path(destination)
-        source = import_runtime.plain_path(workspace, project_imports.relative_path(candidate))
-        target = import_runtime.plain_path(workspace, name)
-        record = import_runtime.import_record(workspace)
-        if not record or name not in record["files"] or name in settings.get("preserve_paths", []):
-            raise ValueError("目标须为允许修改的原工程贴图")
-        if source == target:
-            raise ValueError("请指定不同于目标的候选图片")
-        for file in (source, target):
-            if file.suffix.lower() not in IMAGE_FORMATS or not file.is_file() or file.stat().st_size > MAX_IMAGE_BYTES:
-                raise ValueError("候选与原贴图均须为不超过10MB的 PNG/JPEG/WebP 文件")
-        original = target.read_bytes()
-        if hashlib.sha256(original).hexdigest() != expected_sha256:
-            raise ValueError("原贴图已变化，请重新 inspect_assets 后再替换")
-        content = texture_replacement(original, source.read_bytes())
-        if len(content) > MAX_IMAGE_BYTES:
-            raise ValueError("候选图按原格式编码后超过10MB")
-        result = {"path": name, "sha256": hashlib.sha256(content).hexdigest(), "source_path": candidate,
-                  "previous_sha256": expected_sha256, "size": len(content)}
-        result["verification"] = "file_replaced"
-        # 对源工程同时交接未被替换操作改动的导入元数据，方便沿同一 UUID/GUID 查找动画引用。
-        profile = settings.get("engine_profile", {})
-        if profile.get("package_form") in {"editor-source", "source-and-export"} and name + ".meta" in record["files"]:
-            meta = import_runtime.plain_path(workspace, name + ".meta")
-            if meta.is_file():
-                with meta.open("rb") as stream:
-                    meta_hash = hashlib.file_digest(stream, "sha256").hexdigest()
-                result["import_metadata"] = {"path": name + ".meta", "sha256": meta_hash,
-                                             "matches_input": meta_hash == record["files"][name + ".meta"]}
-        # 编码与校验全部完成后才原子替换，引用原文件名与图集坐标可继续复用。
-        with NamedTemporaryFile(dir=target.parent, delete=False) as temp:
-            temporary = Path(temp.name)
-        try:
-            temporary.write_bytes(content)
-            temporary.chmod(target.stat().st_mode & 0o777)
-            temporary.replace(target)
-        finally:
-            temporary.unlink(missing_ok=True)
-        emit("image_processed", "已按原尺寸和编码替换工程贴图", result)
-        return json.dumps(result, ensure_ascii=False)
+        change = prepare_imported_texture(
+            workspace, settings, import_runtime.import_record(workspace), candidate, destination, expected_sha256)
+        replace_file_bytes(import_runtime.plain_path(workspace, change.receipt["path"]), change.content)
+        emit("image_processed", "已按原尺寸和编码替换工程贴图", change.receipt)
+        return json.dumps(change.receipt, ensure_ascii=False)
 
     def preview_asset(build: Path, asset: str) -> dict:
         """桌面和竖屏素材都从同一份构建中校验，预期哈希只能由服务器计算。"""
@@ -333,14 +393,25 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     @tool
     async def validate_imported_project(action: str = "build", timeout_seconds: int = 300) -> str:
         """依次调用 build、test、check。build 暂存原构建；test 独立运行原用例；check 运行 scripts/import-check.mjs 及平台浏览器。独立任务保留原入口广告并记录，公开发布有独立的离线检查。"""
-        if run["stage"] not in {"code", "test"} or action not in {"build", "test", "check"}:
+        if mode == "none" or (mode == "basic" and action != "build"):
+            raise ValueError("本轮未授权该验证命令。仅构建时只能使用 build")
+        if (run["stage"] not in {"code", "test"} and mode != "basic") or action not in {"build", "test", "check"}:
             raise ValueError("原工程验证只在代码与测试阶段使用 build/test/check")
         command = "import:" + action
         emit("validation_started", "开始执行原工程验证", {"command": command, "attempt": run.get("attempt", 1)})
         timeout_seconds = min(max(timeout_seconds, 1), 600)
         before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
         if action == "build":
-            result = await import_runtime.execute(workspace, ["npm", "run", "build"], timeout=timeout_seconds) if settings.get("build_command") else {"exit_code": 0, "output": "原静态工程无需编译", "sandbox": "无需执行"}
+            # 轻量构建没有浏览器安装工具，按导入声明单独准备构建依赖。
+            install = None
+            if mode == "basic" and prepare_dependencies and settings.get("build_command"):
+                install = await import_runtime.install_project_dependencies(workspace)
+            if install and install["exit_code"]:
+                result = install
+            elif settings.get("build_command"):
+                result = await import_runtime.execute(workspace, ["npm", "run", "build"], timeout=timeout_seconds)
+            else:
+                result = {"exit_code": 0, "output": "原静态工程无需编译", "sandbox": "无需执行"}
             if result["exit_code"] == 0:
                 try:
                     result["staging"] = import_runtime.stage_build(workspace, settings)
@@ -390,16 +461,17 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                 result.update(exit_code=1, output="浏览器验收缺少 evidence/import-browser.json")
         after = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
         result.update(command=command, attempt=run.get("attempt", 1), source_before=before, source_after=after)
+        await asyncio.to_thread(attest_environment, run, workspace, result)
         emit("validation_completed", "原工程验证完成" if result["exit_code"] == 0 else "原工程验证未通过", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
     async def prepare_import_browser() -> str:
         """安装独立的浏览器验收依赖到 .game-agent/browser，不改原 package.json；脚本可从该目录导入 playwright。"""
-        if standalone and run["stage"] in {"code", "test"} and not run.get("runtime_only"):
+        if prepare_dependencies and run["stage"] in {"code", "test"} and not run.get("runtime_only"):
             dependencies = await import_runtime.install_project_dependencies(workspace)
             if dependencies and dependencies["exit_code"]:
-                emit("runtime_prepared", "独立副本的原工程依赖安装失败", dependencies)
+                emit("runtime_prepared", "原工程依赖安装失败", dependencies)
                 return json.dumps(dependencies, ensure_ascii=False)
         result = await import_runtime.prepare_browser(workspace)
         emit("runtime_prepared", "已有工程浏览器验收环境准备完成", result)
@@ -421,14 +493,21 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         return [*tools, prepare_import_browser, inspect_import_runtime, probe_import_gameplay]
     if unity_assets.sources(settings.get("engine_profile") or {}) and unity_assets.available():
         tools.append(export_unity_web_assets)
-    if run["stage"] == "art":
+    if with_art:
         tools.append(replace_imported_texture)
-        if settings.get("engine") == "static-web" and not recovery:
-            tools.extend([prepare_import_browser, preview_imported_art])
+        if not mode and settings.get("engine") == "static-web" and not recovery:
+            if run["stage"] == "art":
+                tools.append(prepare_import_browser)
+            tools.append(preview_imported_art)
             if standalone and not host_bound_source(settings):
                 tools.append(probe_import_gameplay)
-    if run["stage"] == "prototype" and not standalone and not recovery:
-        tools.extend([prepare_project_environment, probe_import_gameplay])
+    if run["stage"] == "prototype" and not standalone and not recovery and baseline_mode != "reuse":
+        tools.append(prepare_project_environment)
+        if baseline_mode != "minimal":
+            tools.append(probe_import_gameplay)
+    if mode:
+        validate_imported_project.description = "本轮仅构建。使用 action='build' 暂存工程，无需执行测试或浏览器验收。"
+        return [*tools, validate_imported_project] if mode == "basic" else tools
     if run["stage"] in {"code", "test"}:
         tools.extend([validate_imported_project, prepare_import_browser])
         if run["stage"] == "test" or recovery:
@@ -446,7 +525,8 @@ def delivers_source_archive(run: dict) -> bool:
 
 async def complete_import_validations(tools: list, run: dict, workspace: Path, *, manifest_dir: Path | None = None) -> None:
     """正常结束后对冻结要求做一轮补验。输入变化或命令失败就停止，避免反复重试掩盖问题。"""
-    if not run.get("source_import") or run.get("runtime_only") or run["stage"] not in {"code", "test"}:
+    if (not run.get("source_import") or run.get("runtime_only")
+            or (run["stage"] not in {"code", "test"} and relaxed_verification(run) != "basic")):
         return
     # 按构建、单测、浏览器的实际依赖顺序执行；不改变旧运行冻结的命令或只读试玩的契约。
     required = required_validations(run)
@@ -457,6 +537,11 @@ async def complete_import_validations(tools: list, run: dict, workspace: Path, *
     receipts = attempt_validations(run)
     stable = {command: receipt for command, receipt in receipts.items()
               if receipt.get("source_before") == receipt.get("source_after") == current}
+    reused = {name: item for name, item in stable.items() if item.get("reused_from_attempt")}
+    if reused and not await asyncio.to_thread(reused_evidence_intact, workspace, reused):
+        # 复用后又安装了依赖或重写了报告，只补验失效证据；真正的失败仍要返回。
+        for command in reused:
+            del stable[command]
     for command in commands:
         if command in stable and stable[command].get("exit_code") != 0:
             raise validation_failure(run, command, stable[command])
@@ -496,8 +581,21 @@ def verify_import_result(root: Path, workspace: Path, run: dict) -> dict:
     record = import_runtime.import_record(workspace)
     if not record:
         raise ValueError("缺少导入工程的原始文件清单")
-    baseline = record.get("runtime_baseline", {})
+    baseline_mode = run.get("baseline_mode", "auto")
+    baseline = record.get("minimal_baseline" if baseline_mode == "minimal" else "runtime_baseline", {})
     recovery = recovery_input(run)
+    if baseline_mode == "reuse":
+        # 复用的是与原包绑定的清单。清单本身也须原样保留，不能伪造浏览器结果。
+        from app.services.workflow.execution_plan import verify_baseline
+        if not run.get("baseline_path") or not run.get("baseline_receipt"):
+            raise ValueError("已审清单未与导入基线绑定")
+        verify_baseline(workspace, run)
+        baseline = {"development_ready": True}
+    if baseline_mode == "full" and run["stage"] == "prototype" and run.get("execution_mode") != "standalone":
+        if not any(item["type"] == "import_baseline_checked"
+                   and (item["data"].get("ready") or item["data"].get("development_ready"))
+                   for item in run.get("events", [])):
+            raise ValueError("完整复核需要本次运行实际核验原工程启动情况")
     if not recovery and run.get("execution_mode") != "standalone" and not (baseline.get("ready") or baseline.get("development_ready")):
         raise ValueError("原工程尚未完成真实基线构建，请先调用 prepare_project_environment")
     changed = project_imports.changes(root, run["project_id"], workspace, record=record)
@@ -522,8 +620,8 @@ def verify_import_result(root: Path, workspace: Path, run: dict) -> dict:
     protected = set(run["source_import"].get("preserve_paths", []))
     # 保护文件独立比较，即使文件位于构建目录也不能被差异报告的排除规则跳过。
     for name in protected:
-        path = workspace / name
-        if not path.is_file() or path.is_symlink():
+        path = import_runtime.plain_path(workspace, name)
+        if not path.is_file():
             raise ValueError("删除了用户明确要求原样保留的文件：" + name)
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()

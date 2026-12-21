@@ -6,9 +6,12 @@ from app.services.workflow.run_activity import activity_fields, diagnostic_field
 from app.services.workflow.task_metrics import run_metrics
 
 RUN_FIELDS = ("id", "stage", "status", "created_at", "updated_at", "summary", "error", "model",
-              "provider", "attempt", "interrupts", "artifacts", "skill_paths", "autonomous", "execution_mode")
+              "provider", "attempt", "interrupts", "artifacts", "skill_paths", "autonomous", "execution_mode",
+              "verification", "baseline_mode", "milestones", "milestone_index", "interpreter_reason")
 TOOL_ARGUMENT_FIELDS = ("file_path", "path", "member", "destination", "command", "pattern", "query", "directory", "output_path", "todos")
-EVENT_DATA_FIELDS = ("path", "member", "command", "exit_code", "error", "count", "url", "model", "provider", "call_id", "tool", "arguments")
+EXECUTION_FIELDS = ("name", "verification", "artifact_id")
+EVENT_DATA_FIELDS = ("path", "member", "command", "exit_code", "error", "count", "url", "model",
+                     "provider", "call_id", "tool", "arguments", *EXECUTION_FIELDS)
 
 
 def public_text(content) -> str:
@@ -48,10 +51,13 @@ def activity_run(run: dict, *, at: float | None = None) -> dict:
                     key: (value[:1000] if isinstance(value, str) else value)
                     for key, value in arguments.items() if key in TOOL_ARGUMENT_FIELDS}})
             visible["message"]["tool_calls"] = calls
+        elif kind == "interpreter_completed":
+            visible = {key: data[key] for key in ("call_id", "reads", "elapsed_ms", "success") if key in data}
         elif kind == "autonomous_decision":
             # 独立展示 AI 的取舍及依据，不把它渲染成用户补充或阶段通过。
             visible = {key: data[key] for key in ("question", "context", "options", "decision", "reason", "source") if key in data}
-        elif kind in {"model_started", "model_completed", "model_error", "visual_context_compacted", "phase_started", "failed"}:
+        elif kind in {"model_started", "model_completed", "model_error", "visual_context_compacted", "phase_started", "failed",
+                      "graph_segment_started", "graph_budget_warning", "graph_budget_stopped"}:
             # 正文由 graph_update 展示一次；这里只给诊断字段及经过脱敏的错误。
             visible = diagnostic_fields(history, index)
             if kind in {"model_error", "failed"} and isinstance(data.get("error"), str):

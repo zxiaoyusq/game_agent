@@ -1167,6 +1167,393 @@
           ]
         }
       ]
+    },
+    {
+      "id": "PKNG01",
+      "region": "PKNG",
+      "name": "彩绘市集",
+      "levels": [
+        {
+          "level": 1,
+          "hex": "#FF8044",
+          "colors": [
+            "#FF8044"
+          ]
+        },
+        {
+          "level": 2,
+          "hex": "#08695F",
+          "colors": [
+            "#08695F",
+            "#A33255"
+          ]
+        },
+        {
+          "level": 3,
+          "hex": "#FFF0D2",
+          "colors": [
+            "#FFF0D2",
+            "#AF8060"
+          ]
+        },
+        {
+          "level": 4,
+          "hex": "#D8C6AC",
+          "colors": [
+            "#D8C6AC",
+            "#E5D8C4"
+          ]
+        }
+      ],
+      "note": "暖沙色店铺与青绿按钮。彩绘花边配靛蓝遮棚，适合经营、三消与整理。",
+      "foreground": "#F9F5E9",
+      "neutral_board": "#F6F0E3",
+      "text_dark": "#26332E",
+      "control_family": {
+        "base": "L2_support",
+        "icon_primary": "neutral_light",
+        "icon_accent": "L2_primary",
+        "container": "L3_panel",
+        "frame": "L3_frame",
+        "scope": "UI controls, not board objects; tier1 only actual monetization"
+      },
+      "seed_colors": [
+        {
+          "id": "L1_commercial",
+          "level": 1,
+          "role": "商业化强调",
+          "hex": "#FF8044",
+          "hsl": [
+            19,
+            100,
+            63
+          ]
+        },
+        {
+          "id": "L2_primary",
+          "level": 2,
+          "role": "主交互主色",
+          "hex": "#08695F",
+          "hsl": [
+            174,
+            86,
+            22
+          ]
+        },
+        {
+          "id": "L2_support",
+          "level": 2,
+          "role": "主交互辅色",
+          "hex": "#A33255",
+          "hsl": [
+            341,
+            53,
+            42
+          ]
+        },
+        {
+          "id": "L3_panel",
+          "level": 3,
+          "role": "UI底板",
+          "hex": "#FFF0D2",
+          "hsl": [
+            40,
+            100,
+            91
+          ]
+        },
+        {
+          "id": "L3_frame",
+          "level": 3,
+          "role": "UI框架/色层",
+          "hex": "#AF8060",
+          "hsl": [
+            24,
+            33,
+            53
+          ]
+        },
+        {
+          "id": "L4_background",
+          "level": 4,
+          "role": "背景基调",
+          "hex": "#D8C6AC",
+          "hsl": [
+            35,
+            36,
+            76
+          ]
+        },
+        {
+          "id": "L4_related",
+          "level": 4,
+          "role": "背景近似色",
+          "hex": "#E5D8C4",
+          "hsl": [
+            36,
+            39,
+            83
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PKNG02",
+      "region": "PKNG",
+      "name": "蓝染河畔",
+      "levels": [
+        {
+          "level": 1,
+          "hex": "#FFBD31",
+          "colors": [
+            "#FFBD31"
+          ]
+        },
+        {
+          "level": 2,
+          "hex": "#275394",
+          "colors": [
+            "#275394",
+            "#00725F"
+          ]
+        },
+        {
+          "level": 3,
+          "hex": "#E4F3F1",
+          "colors": [
+            "#E4F3F1",
+            "#64999C"
+          ]
+        },
+        {
+          "level": 4,
+          "hex": "#263D56",
+          "colors": [
+            "#263D56",
+            "#354E66"
+          ]
+        }
+      ],
+      "note": "靛蓝水岸与暖金重点。砖格廊影配蓝染棚帆，适合跑酷、竞速与探索。",
+      "foreground": "#F9F5E9",
+      "neutral_board": "#F6F0E3",
+      "text_dark": "#26332E",
+      "control_family": {
+        "base": "L2_support",
+        "icon_primary": "neutral_light",
+        "icon_accent": "L2_primary",
+        "container": "L3_panel",
+        "frame": "L3_frame",
+        "scope": "UI controls, not board objects; tier1 only actual monetization"
+      },
+      "seed_colors": [
+        {
+          "id": "L1_commercial",
+          "level": 1,
+          "role": "商业化强调",
+          "hex": "#FFBD31",
+          "hsl": [
+            41,
+            100,
+            60
+          ]
+        },
+        {
+          "id": "L2_primary",
+          "level": 2,
+          "role": "主交互主色",
+          "hex": "#275394",
+          "hsl": [
+            216,
+            58,
+            37
+          ]
+        },
+        {
+          "id": "L2_support",
+          "level": 2,
+          "role": "主交互辅色",
+          "hex": "#00725F",
+          "hsl": [
+            170,
+            100,
+            22
+          ]
+        },
+        {
+          "id": "L3_panel",
+          "level": 3,
+          "role": "UI底板",
+          "hex": "#E4F3F1",
+          "hsl": [
+            172,
+            38,
+            92
+          ]
+        },
+        {
+          "id": "L3_frame",
+          "level": 3,
+          "role": "UI框架/色层",
+          "hex": "#64999C",
+          "hsl": [
+            183,
+            22,
+            50
+          ]
+        },
+        {
+          "id": "L4_background",
+          "level": 4,
+          "role": "背景基调",
+          "hex": "#263D56",
+          "hsl": [
+            211,
+            39,
+            24
+          ]
+        },
+        {
+          "id": "L4_related",
+          "level": 4,
+          "role": "背景近似色",
+          "hex": "#354E66",
+          "hsl": [
+            209,
+            32,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PKNG03",
+      "region": "PKNG",
+      "name": "果园球场",
+      "levels": [
+        {
+          "level": 1,
+          "hex": "#E7C833",
+          "colors": [
+            "#E7C833"
+          ]
+        },
+        {
+          "level": 2,
+          "hex": "#396B36",
+          "colors": [
+            "#396B36",
+            "#873E59"
+          ]
+        },
+        {
+          "level": 3,
+          "hex": "#F5F1D5",
+          "colors": [
+            "#F5F1D5",
+            "#889965"
+          ]
+        },
+        {
+          "level": 4,
+          "hex": "#BBCDB4",
+          "colors": [
+            "#BBCDB4",
+            "#D0DDC7"
+          ]
+        }
+      ],
+      "note": "浅绿庭院与深莓红按钮。彩绘木牌配编织果篮，适合农场、体育与轻社交。",
+      "foreground": "#F9F5E9",
+      "neutral_board": "#F6F0E3",
+      "text_dark": "#26332E",
+      "control_family": {
+        "base": "L2_support",
+        "icon_primary": "neutral_light",
+        "icon_accent": "L2_primary",
+        "container": "L3_panel",
+        "frame": "L3_frame",
+        "scope": "UI controls, not board objects; tier1 only actual monetization"
+      },
+      "seed_colors": [
+        {
+          "id": "L1_commercial",
+          "level": 1,
+          "role": "商业化强调",
+          "hex": "#E7C833",
+          "hsl": [
+            50,
+            79,
+            55
+          ]
+        },
+        {
+          "id": "L2_primary",
+          "level": 2,
+          "role": "主交互主色",
+          "hex": "#396B36",
+          "hsl": [
+            117,
+            33,
+            32
+          ]
+        },
+        {
+          "id": "L2_support",
+          "level": 2,
+          "role": "主交互辅色",
+          "hex": "#873E59",
+          "hsl": [
+            338,
+            37,
+            39
+          ]
+        },
+        {
+          "id": "L3_panel",
+          "level": 3,
+          "role": "UI底板",
+          "hex": "#F5F1D5",
+          "hsl": [
+            52,
+            62,
+            90
+          ]
+        },
+        {
+          "id": "L3_frame",
+          "level": 3,
+          "role": "UI框架/色层",
+          "hex": "#889965",
+          "hsl": [
+            80,
+            20,
+            50
+          ]
+        },
+        {
+          "id": "L4_background",
+          "level": 4,
+          "role": "背景基调",
+          "hex": "#BBCDB4",
+          "hsl": [
+            103,
+            20,
+            75
+          ]
+        },
+        {
+          "id": "L4_related",
+          "level": 4,
+          "role": "背景近似色",
+          "hex": "#D0DDC7",
+          "hsl": [
+            95,
+            24,
+            82
+          ]
+        }
+      ]
     }
   ],
   "version": "seven-seeds-four-visual-tiers"

@@ -2,11 +2,13 @@
 
 ## 已接入的客户端怎样更新
 
-服务地址和权限未变时，沿用原 Streamable HTTP 地址及 Bearer 令牌，重连并刷新 `tools/list`。脚本、定时任务及提示词中的旧接口见下表。已有项目、运行和单图作业继续用原 ID 查询。
+使用本人当前有效的 Bearer 令牌连接 Streamable HTTP 服务。换发后更新实际客户端中的凭据，重连并刷新 `tools/list`。脚本、定时任务及提示词中的旧接口见下表。已有项目和运行用原 ID 查询。
 
 1. 服务版本见握手的 `serverInfo.version` 或 `get_capabilities().server_version`。以当前工具 Schema 为准。
 2. 调用 `get_capabilities({})` 查看 `project_ids`、`can_create_projects`、`workflow_features`、`default_model_selection` 和 `model_runtime`。当前新项目默认使用服务器 API Key 和 `gpt-6.2-sol`。可以显式指定模型，阶段运行默认继承项目的选择。默认只检查配置。客户端只持有 MCP 令牌，模型密钥由服务器管理。
-3. 用 `query_catalog({"kind":"guide"})` 读本指南，支持 Resources 时也可读取 `game://guide/client`。这些入口可在 `get_capabilities().client_guide` 中发现。用 `list_projects({})` 查当前身份可访问的项目。
+3. 从 `query_catalog({"kind":"guide"})` 返回的 `content` 读取本指南，支持 Resources 时也可读取 `game://guide/client`。只需上述只读检查即可验收连接，无须提交任务。按需用 `list_projects({})` 查当前身份可访问的项目。
+
+**权限核对。** `project_ids: ["*"]` 表示全部项目，`can_create_projects: true` 表示允许创建项目及上传资料。两项同时满足即为完整 MCP 项目权限。关闭创建权限不等于只读。新身份不能代领其他身份的单图作业、上传原包或恢复基线；后两者还要求保有创建权限。网站登录和模型密钥不通过 MCP 令牌授予。不要在消息或 URL 中传递令牌。
 
 ## 从 2.x 升级到 3.x
 
@@ -36,7 +38,7 @@
 
 省略 `stage` 时由工厂从原话选择阶段和 Skill。回执为 `routing` 时按 `poll_after_seconds` 用原参数重查同一工具；`started:true` 后以返回的 `id` 查询 `get_run`。若为 `needs_clarification`，向用户转达实际问题，得到补充后用新标识提交完整需求。`requires_pipeline` 表示应核对用户对全流程或发布的要求，再转相应入口。`routing_failed` 时先看具体错误，排除原因后用新标识重新分派。
 
-已经知道阶段时，显式传 `stage` 就会直接启动。四个值为 `prototype`（策划）、`art`（美术）、`code`（开发）、`test`（测试）。调整 Skill 时须指定阶段；`skill_mode:"auto"` 可用 `skill_paths` 补充、`excluded_skill_paths` 排除，`manual` 采用显式列表。用 `query_catalog({"kind":"skills"})` 获取路径。预览独立任务时，给 `preview_skill_selection` 传入相同的 `stage`、`prompt` 和 `execution_mode:"standalone"`。例如“比较三款 H5，只交付竞品分析报告”会按竞品分析选择 Skill，手选的额外 Skill 仍会冻结并核验读取记录。
+已经知道阶段时，显式传 `stage` 就会直接启动。四个值为 `prototype`（策划）、`art`（美术）、`code`（开发）、`test`（测试）。调整 Skill 时须指定阶段；`skill_mode:"auto"` 可用 `skill_paths` 补充、`excluded_skill_paths` 排除，`manual` 采用显式列表。用 `query_catalog({"kind":"skills"})` 获取路径。预览独立任务时，给 `preview_skill_selection` 传入相同的 `project_id`、`stage`、`prompt` 和 `execution_mode:"standalone"`。例如“比较三款 H5，只交付竞品分析报告”会按竞品分析选择 Skill，手选的额外 Skill 仍会冻结并核验读取记录。
 
 **只读试玩已导入的静态原包。** 导入记录为 `static-web` 且只要浏览器运行报告时，用独立任务 `stage:"test"` 配 `runtime_only:true`。也可只描述试玩需求让工厂判断。编写回归用例走普通测试。
 
@@ -50,6 +52,44 @@
 
 **根据游戏链接修改原作。** 明确要对链接指向的原游戏动手时，将其 HTTPS 链接作为 `create_project.source_url`，保留原始 `brief`。例如同一需求里明确要求给该游戏换皮、增加关卡并测试，省略 `production_plan` 时，支持的链接会触发取包并运行四阶段，完成后交付 ZIP，自动发布关闭。回执为 `acquiring_source` 时按建议间隔用原创建参数重查，取得项目 ID 后只需查项目进度。出现 `needs_source_selection` 时澄清目标或链接用途；`awaiting_source` 时按回执取得并登记原工程，再用原参数和原标识重试。链接仅作设计参考时写进 `brief`。上传的原工程使用下节的 `source_import`，与 `source_url` 二选一。
 
+## 3.2 分版本开发和验收范围
+
+**已有项目直接改版**可以调用 `start_standalone_task`，把用户原话传给 `prompt`。例如「改游戏玩法并换皮，不用验证测试」会选择编码副本，按改版范围选用美术工具。原工程保留，不发布。只要求换皮并保留原玩法时仍可单做美术。给普通可编辑游戏链接同时要求换皮和加关卡时，明确免测也会转入独立编码。无法独立运行、必须专门恢复的原包不能用免测代替恢复。
+
+**连续开发**可以说「按工程内的计划先做 R1.1，再按计划推进到 R6，只在最后一版测试」。明确的连续编号会展开成 R1.1、R2、R3、R4、R5、R6。要逐条核对或指定非连续版本，请直接传清单。以下示例适用于已导入且包含 `docs/baseline.md` 的工程。没有清单时去掉 `baseline_path`。
+
+```json
+{
+  "project_id": "example-project",
+  "request_id": "levels-01",
+  "prompt": "按已审清单继续开发，保留原动画和存档。只在最终版完整测试。",
+  "execution": {
+    "baseline_path": "docs/baseline.md",
+    "verification": "full",
+    "intermediate_verification": "none",
+    "milestones": [
+      {"name": "R1.1", "request": "换皮", "requirements": ["替换地图贴图", "更新关卡图标"]},
+      {"name": "R2", "request": "丰富关卡", "requirements": ["增加奖励关", "增加新关卡计分规则"]}
+    ]
+  }
+}
+```
+
+- 一次最多 12 版，每版最多 50 条。省略 `requirements` 时按一项整体目标校验。空数组 `milestones:[]` 关闭自动拆版。服务端逐版核对实际写入、证据清单和源码快照，无法仅凭文件变更证明玩法质量。相同请求重试请保持原参数和 `request_id`。
+- `full` 按阶段和工程执行常规验收，`basic` 只构建，`none` 跳过构建、单测与浏览器检查。独立编码和美术副本可减少验证，仍核对工程改动、保护文件和归档。中间版默认只构建，整项免测时所有版本免测。正式四阶段的 `production_plan.execution` 也能指定里程碑和中间版验收，最终版必须完整验收。不要把 `acceptance=build_only` 或 `unverified` 当作测试通过。
+- 普通导入工程的 `baseline_mode` 默认 `auto`。正式原型阶段也可选 `minimal` 仅检查构建入口，或 `full` 强制重测。原版准备和探查的累计工具时间默认最多 10 分钟、探查 3 次，完整复核最多 20 分钟、探查 8 次。独立副本没有前置原型复测。复用已审清单时传工程 ZIP 内的相对路径 `baseline_path`，工厂会核对首次输入与导入原件，并持续校验清单摘要。其他会话、本机文件路径和未上传的清单不会自动传入。
+- 一个 `run_id` 贯穿所有版本。断开聊天后工厂继续工作。用 `get_run` 看 `milestone_progress` 和 `delivery_state`，`partial` 表示只交付了部分版本。已完成版本的 `milestones[].artifact_id` 可随时交给 `query_artifacts` 下载该版源码 ZIP。用 `include_details:true` 看已交付版本的逐项证据。待答时用 `answer_questions`，失败时用最新 `control_target` 调 `resume_task`，不要另开任务重做第一版。
+- 普通任务每段 1000 个图步。每个阶段或版本在一次尝试内最多 3 段，只有近期有新写入或验证证据、且检查点可继续才自动续跑。专用恢复沿用其单段额度。查看 `activity.segment`、`step_limit`、`remaining_steps`，图步数不能当作完成百分比。若连续 15 分钟没有有效进展且反复执行相同操作，或达到时间、用量预算，工厂会保留检查点并说明原因。无需每隔几分钟自行重复启动。
+
+## 批量素材与配置分析
+
+继续用现有的 `start_standalone_task`、`start_stage` 或 `start_pipeline`。无需在客户端安装 JavaScript 运行库、填写新参数或切换模型。可以直接说「基于已导入的游戏，批量清点贴图、按哈希去重，再按映射换皮，保留玩法和动画，运行原测试脚本」。
+
+- `get_capabilities().workflow_features.readonly_code_interpreter` 表示服务器已支持自动选用只读分析。单图作业、简单改动和原包只读试玩沿用原流程。
+- `get_run.interpreter_reason` 说明当前任务具备分析能力的原因。实际执行要看 `get_run` 传入 `after_event` 后返回的 `interpreter_read` 和 `interpreter_completed` 事件。前者记录调用的只读工具，后者记录读取次数、耗时及是否成功。没有这些事件时，不要断言调用了解释器。
+- 参考包分析只读项目明确引用的 ZIP。程序仅负责汇总、对比和计算映射。实际换图、写配置、构建和浏览器测试各有独立回执，分析成功不代表已经替换或验收通过。原有 Skill 和脚本照常使用。
+- 加入该能力之前创建的运行在恢复时保留原有工具集合。现有工具仍可完成任务，无需为此重开运行。
+
 ## 发送本机文件
 
 上传前查看 `can_create_projects`。同样是 ZIP，要按用户要求它发挥的作用选择入口：
@@ -61,7 +101,7 @@
 
 按返回的 `url`、类型与大小限制发送 HTTP POST。查询参数为 URL 编码的 `filename` 和 `request_id`，正文为文件原始字节，类型 `application/octet-stream`。Authorization 头用同一 Bearer。重试复用标识、文件名和原始字节。工程 ZIP 可给 `get_upload_info` 传 `kind:"project"` 和 `sha256`，找回已有回执。
 
-Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.unity_writeback.available`，在清单指定的隔离项目上调用 `apply_unity_web_replacements(project_id, plan_reference, request_id)`。从回执 `download_urls` 取游戏、报告、启动证据和回滚包。`applied` 表示已回写并通过启动检查。
+Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.unity_writeback.available`。获准回写后，在清单指定的隔离项目上调用 `apply_unity_web_replacements({"project_id":"example-project","request_id":"writeback-01","plan_reference":"<上传回执的 reference_path>"})`。从回执 `download_urls` 取游戏、报告、启动证据和回滚包。`applied` 表示已回写并通过启动检查。
 
 ## 接收进度、回答问题和取结果
 

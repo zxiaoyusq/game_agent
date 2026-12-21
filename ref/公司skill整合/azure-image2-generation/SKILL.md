@@ -39,8 +39,8 @@ metadata:
     - comfyui
     - spine-animation-pipeline
     category: creative
-  version: 2.3.0
-  updated: "2026-12-01"
+  version: 2.4.0
+  updated: "2026-12-14"
   author: Hermes Agent
   platforms:
   - linux
@@ -64,6 +64,7 @@ metadata:
 |---|---|---|
 |**AHA 上架物料 / 联运物料 / 商店素材**|[AHA 上架物料模块](modules/aha-store-materials/SKILL.md)，结合本游戏实拍、母图和渠道样包生产与验收|点名版位时按项交付，要求照样包做一套时读取清单。尺寸、编码与上限以当前表单为准|
 |仅选风格、配色或写提示词|休闲游戏使用 [美术指导模块](modules/casual-game-art-style/SKILL.md)；其他需求按需找 [模板](references/prompt-template-routing.md)|不检查密钥，不调用生图|
+|巴基斯坦与尼日利亚共用一套换皮|[双市场融合方案 PKNG01–03](modules/casual-game-art-style/references/regional-palettes.md#巴基斯坦与尼日利亚融合)，结合已选画法、品类与语言比较代表屏|多国发行时先核对是否共用美术，保留已定方案|
 |普通生图/参考图编辑|下方简要流程；需要场景模板时再查模板|不默认走换皮/图集流程|
 |休闲游戏效果图、单体素材或风格比较|[美术指导模块](modules/casual-game-art-style/SKILL.md)|概念图不等于切图/可运行UI|
 |成品 AHA/H5 新功能 UI（每日奖励、挑战、排行榜、锁态、联网空态、领奖及其他活动）|先读取 `game-reverse-engineering` 的 `modules/ui-feature-pipeline/references/h5-ui-feature.md` 中当前游戏实景风格锚、状态与控件复用要求；按本技能生成实际需要的概念/单件|只生图时不拓展为功能开发；正式接入由 `ai-art-automation` 与游戏模块负责，不把程序占位或整屏效果图当实际控件|

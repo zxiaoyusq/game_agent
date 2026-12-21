@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from app.services.workflow.model_runtime import DEFAULT_MODEL
+from app.services.workflow.execution_plan import ExecutionOptions
 from app.services.workflow.project_imports import ProjectImport
 from app.services.workflow.templates import ProductionPlan
 
@@ -40,6 +41,7 @@ class RunModelSelection(BaseModel, extra="forbid"):
 
 class RunRequest(RunModelSelection, extra="ignore"):
     stage: str
+    execution: ExecutionOptions | None = None
     execution_mode: Literal["workflow", "standalone"] = "workflow"
     prompt: str = ""
     skill_paths: SkillPaths = Field(default_factory=list)

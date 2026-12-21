@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 
 IMAGE_REQUEST_METRICS = ("inline_image_count", "inline_image_base64_bytes")
+BUDGET_FIELDS = ("segment", "max_segments", "step_limit", "segment_start_step", "remaining_steps")
 
 
 def valid_upstream_request_id(value) -> bool:
@@ -27,7 +28,9 @@ def _failure_kind(phase: str, data: dict) -> str:
     """按错误发生处分类；旧运行缺异常类型时使用当时记录的错误描述。"""
     error_type = str(data.get("error_type", "")).lower()
     message = str(data.get("error", "")).lower()
-    if error_type == "graphrecursionerror" or "recursion limit" in message:
+    if error_type == "graphstalled":
+        return "graph_stalled"
+    if error_type in {"graphrecursionerror", "graphbudgetexceeded"} or "recursion limit" in message:
         return "graph_limit"
     causes = data.get("error_cause_types")
     cause_timeout = isinstance(causes, list) and any(isinstance(name, str) and "timeout" in name.lower() for name in causes)
@@ -41,6 +44,9 @@ def diagnostic_fields(events: list, index: int) -> dict:
     """只投影诊断字段；旧模型事件按同一轮次、调用 ID 与起止时间补出耗时。"""
     event = events[index]
     kind, data = event["type"], event.get("data") or {}
+    if kind in {"graph_segment_started", "graph_budget_warning", "graph_budget_stopped"}:
+        keys = (*BUDGET_FIELDS, "idle_seconds", "known_tokens")
+        return {key: data[key] for key in keys if type(data.get(key)) is int and data[key] >= 0}
     if kind == "visual_context_compacted":
         # 只向调用者展示请求投影的数字，原图、路径、工作区和检查点内容保持私有。
         keys = ("before_bytes", "after_bytes", "full_images", "preview_images", "referenced_images",
@@ -144,12 +150,29 @@ def apply_activity(state, calls, event, fields):
         state["base"] = {"phase": "awaiting_input" if kind == "human_input_requested" else "queued", "started_at": stamp}
     elif kind == "runtime_checked" and base["phase"] == "queued":
         state["base"] = {"phase": "preparing", "started_at": stamp}
+    elif kind == "graph_segment_started":
+        # 新里程碑会创建独立线程；自动续段则从同一线程的检查点继续计数。
+        budget = {key: data[key] for key in BUDGET_FIELDS if type(data.get(key)) is int}
+        state["budget"] = budget
+        # 人工回答后同段继续，剩余额度已扣除提问前实际走过的图步。
+        limit = budget.get("step_limit", 0)
+        used = max(0, limit - budget.get("remaining_steps", limit))
+        state["graph_step"] = (budget.get("segment_start_step", 0) + used) or None
+        state["base"] = {"phase": "agent", "started_at": stamp}
+    elif kind in {"graph_budget_warning", "graph_budget_stopped"} and state.get("budget"):
+        if type(data.get("remaining_steps")) is int:
+            state["budget"]["remaining_steps"] = data["remaining_steps"]
     elif kind == "model_started":
         state["model_failure"] = None
         state["base"] = {"phase": "agent", "started_at": stamp}
         op = {"phase": "model_inference", "started_at": stamp, **fields}
         if "graph_step" in op:
-            state["graph_step"] = op["graph_step"]
+            # 旧任务偶尔含通用子 Agent 的局部图步，不能用子图的第 2 步覆盖主图第 254 步。
+            state["graph_step"] = max(state["graph_step"] or 0, op["graph_step"])
+            budget = state.get("budget") or {}
+            if "segment_start_step" in budget and "step_limit" in budget:
+                used = max(0, state["graph_step"] - budget["segment_start_step"])
+                budget["remaining_steps"] = max(0, budget["step_limit"] - used)
         calls.put("model", data.get("call_id"), op)
     elif kind in {"model_completed", "model_error"}:
         op = calls.pop("model", data.get("call_id")) or {"phase": "model_inference", "started_at": None}
@@ -194,7 +217,7 @@ def apply_activity(state, calls, event, fields):
         # 工具错误可能被模型修正；只用造成此次终止的模型异常或当时正在执行的操作。
         op = state.get("model_failure") or (calls.latest() or base)
         reason = op.get("error_kind") or _failure_kind(op["phase"], data)
-        if reason == "graph_limit":
+        if reason in {"graph_limit", "graph_stalled"}:
             # 到达上限时模型可能刚发出工具请求，不能把整轮图步耗尽归咎于该工具。
             op = {"phase": "agent", "started_at": state["start"]}
         elif str(data.get("error", "")).startswith(("构建或测试后源码/资源已变更", "当前恢复尝试必须重新完成真实构建和测试",
@@ -238,7 +261,7 @@ def run_activity(run: dict, *, now: str | None = None) -> dict:
         op = {**op, "error_kind": _failure_kind(op["phase"], {"error": run.get("error")})}
     active = status in {"running", "queued"}
     end = (now or datetime.now(timezone.utc).isoformat()) if active else last_activity
-    return {**op, "active": active, "last_activity_at": last_activity,
+    return {**op, **state.get("budget", {}), "active": active, "last_activity_at": last_activity,
             "elapsed_seconds": op.get("elapsed_seconds", _elapsed(op["started_at"], end)),
             "attempt": run.get("attempt", 1), "graph_messages": graph_messages, "graph_step": graph_step}
 

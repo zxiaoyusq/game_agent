@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { pipelineCheckpointRun, statusLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { pipelineCheckpointRun, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
 import { activityDetails, currentActivity, elapsedTime } from '../utils/workflowActivity.js'
 import StudioIcon from './StudioIcon.vue'
 import WorkflowActivityFeed from './WorkflowActivityFeed.vue'
+import WorkflowMilestones from './WorkflowMilestones.vue'
 import WorkflowLivePreview from './WorkflowLivePreview.vue'
 import WorkflowHumanInput from './WorkflowHumanInput.vue'
 import WorkflowRevisionChat from './WorkflowRevisionChat.vue'
@@ -49,6 +50,14 @@ const activeRun = computed(
     ) ||
     orderedRuns.value[0],
 )
+// 测试阶段仍能查看本次编码的快照；独立副本只展示所选运行，不能串到其他历史任务。
+const versionRun = computed(() => {
+  if (props.standalone || activeRun.value?.milestones?.length) return activeRun.value
+  const codeId = props.project.stages?.find(stage => stage.id === 'code')?.run_id
+  return props.runs.find(run => run.id === codeId)
+})
+const verification = computed(() => verificationLabels[activeRun.value?.verification])
+const unverified = computed(() => ['basic', 'none'].includes(activeRun.value?.verification))
 // 独立任务在各自的工程副本里交付；历史运行的游戏、产物与左侧记录使用同一个运行 ID。
 const previewRoot = computed(() => {
   if (!props.standalone) return `/api/workflow/projects/${encodeURIComponent(props.project.id)}/preview/`
@@ -227,11 +236,11 @@ const stageStatus = (id) =>
         <i />
         {{ statusLabel }}
       </span>
-      <button v-if="standalone" class="run-details-button" aria-label="打开项目工作台" :disabled="busy" @click="emit('workflow')">
+      <button v-if="standalone && !project.production_plan?.standalone_code" class="run-details-button" aria-label="打开项目工作台" :disabled="busy" @click="emit('workflow')">
         <StudioIcon name="layers" :size="15" />
         <span>项目工作台</span>
       </button>
-      <button v-else class="run-details-button" aria-label="项目详情" @click="emit('details')">
+      <button v-else-if="!standalone" class="run-details-button" aria-label="项目详情" @click="emit('details')">
         <StudioIcon name="layers" :size="15" />
         <span>项目详情</span>
       </button>
@@ -330,10 +339,11 @@ const stageStatus = (id) =>
               {{
                 (status === 'cancelled' ? '生成任务已停止，可以稍后继续' : activity) ||
                 (status === 'completed'
-                  ? (standalone && !runHasGame ? '任务已完成，可查看产物' : '制作已完成，可以试玩游戏')
+                  ? (unverified || (standalone && !runHasGame) ? '任务已完成，可查看产物' : '制作已完成，可以试玩游戏')
                   : statusLabel || '等待开始制作')
               }}
             </strong>
+            <small v-if="verification" :class="{ unverified }">{{ activeRun.milestones?.length ? '本版验收' : '验收方式' }} · {{ verification }}</small>
             <small v-if="activityDetail">{{ activityDetail }}</small>
             <small v-else-if="activeRun || !standalone">
               {{ activeRun ? `本阶段历时 ${duration}` : '四阶段自动衔接' }}
@@ -341,6 +351,7 @@ const stageStatus = (id) =>
           </div>
           <button v-if="stageFilter" @click="stageFilter = ''">看全部</button>
         </div>
+        <WorkflowMilestones v-if="versionRun?.milestones?.length" :key="versionRun.id" :run="versionRun" />
         <div
           v-if="error || (pipeline?.error && status !== 'cancelled')"
           class="workspace-sync-error"
@@ -432,6 +443,7 @@ const stageStatus = (id) =>
       >
         <header v-if="artifactRun" class="artifact-toolbar">
           <span>{{ stageName(artifactRun.stage) }} · {{ artifacts.length }} 份</span>
+          <span v-if="standalone && unverified" class="unverified">{{ verification }}</span>
           <select v-if="!standalone && orderedRuns.length > 1" aria-label="选择查看产物的运行"
                   :value="artifactRun.id" @change="selectedArtifactRunId = $event.target.value">
             <option v-for="item in orderedRuns" :key="item.id" :value="item.id">
@@ -750,6 +762,7 @@ const stageStatus = (id) =>
   color: #687f72;
   margin-top: 3px;
 }
+.current-activity small.unverified, .artifact-toolbar .unverified { color: #e4bc86; }
 .current-activity button {
   font-size: 10px;
   color: #85bda4;

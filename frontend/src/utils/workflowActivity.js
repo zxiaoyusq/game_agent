@@ -18,12 +18,29 @@ const toolNames = {
   process_art_image: '处理游戏贴图',
   prepare_web_runtime: '准备游戏运行环境',
   inspect_assets: '检查美术资源',
+  eval: '批量只读分析',
+  batch_inspect_assets: '清点素材与重复文件',
+  compare_asset_manifests: '对比资源清单',
+  apply_asset_mapping: '按映射批量替换贴图',
+  batch_update_game_config: '批量更新游戏配置',
   ask_user: '请求补充信息',
   request_user_input: '请求补充信息',
   list_reference_archive: '检查参考包',
   read_reference_archive: '读取参考工程',
   copy_reference_asset: '提取参考素材',
   extract_reference_asset: '提取参考素材',
+}
+
+// 启动事件只证明进入了一个执行段或版本，不能用完成标记展示。
+const progressEvents = {
+  graph_segment_started: 'started',
+  graph_budget_warning: 'warning',
+  graph_budget_stopped: 'failed',
+  interpreter_unavailable: 'warning',
+  baseline_reused: 'completed',
+  milestone_started: 'started',
+  milestone_submitted: 'started',
+  milestone_completed: 'completed',
 }
 
 export function messageText(content) {
@@ -103,6 +120,11 @@ export function runActivity(run) {
             latestSuccess = Math.max(latestSuccess, event.seq)
         }
       }
+    } else if (event.type === 'interpreter_completed') {
+      // 分页读取合并到同一次分析，完成状态仍以图中的真实工具响应为准。
+      const call = calls.get(data.call_id)
+      if (call?.name === 'eval' && Number.isInteger(data.reads))
+        call.detail = `调用只读工具 ${data.reads} 次 · ${(data.elapsed_ms / 1000).toFixed(1)} 秒`
     } else if (event.type === 'tool_error') {
       // 新日志直接使用调用 ID；旧日志通过真实错误响应配对，避免同一次失败显示两遍。
       const response =
@@ -135,6 +157,10 @@ export function runActivity(run) {
           time: event.time,
         })
       }
+    } else if (Object.hasOwn(progressEvents, event.type)) {
+      entries.push({
+        id, kind: 'notice', title: event.message, status: progressEvents[event.type], time: event.time,
+      })
     } else if (event.type === 'autonomous_decision') {
       entries.push({
         id, kind: 'notice', title: 'AI 自主决策', status: 'autonomous', time: event.time,
@@ -198,7 +224,7 @@ export function currentActivity(run) {
     const reasons = {
       model_timeout: '模型请求超时', model_error: '模型调用失败',
       validation_timeout: '验证超时', validation_error: '工程验证失败',
-      graph_limit: '达到图步上限', archive_error: '交付归档失败',
+      graph_limit: '达到执行上限', graph_stalled: '重复操作且没有新进展，已停止', archive_error: '交付归档失败',
       tool_error: '工具执行失败', tool_timeout: '工具执行超时',
     }
     return reasons[activity.error_kind] || '执行失败'
@@ -241,6 +267,11 @@ export function activityDetails(run, now) {
   const activity = run?.activity
   if (!activity || !['running', 'failed', 'queued'].includes(run.status)) return ''
   const parts = []
+  // 步数按段计算，每个版本可有多段，不能当作整个任务的完成百分比。
+  if (Number.isInteger(activity.segment) && Number.isInteger(activity.max_segments))
+    parts.push(`执行段 ${activity.segment}/${activity.max_segments}`)
+  if (Number.isInteger(activity.remaining_steps) && Number.isInteger(activity.step_limit))
+    parts.push(`本段剩余 ${activity.remaining_steps}/${activity.step_limit} 图步`)
   if (activity.active && activity.started_at)
     parts.push(`当前操作已用 ${elapsedTime(activity.started_at, now)}`)
   else if (Number.isFinite(activity.elapsed_seconds))

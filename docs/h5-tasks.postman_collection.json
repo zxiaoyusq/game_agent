@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "H5 游戏任务 · 提交与查询",
+    "description": "请在本地环境中设置 GAME_AGENT_MCP_TOKEN。先发送预检请求，再按回执编号查询状态。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{GAME_AGENT_MCP_TOKEN}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "task_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. 提交游戏链接并保存任务编号",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "request": {
+        "method": "POST",
+        "url": "https://pagent.ahagamecenter.com/api/tasks/prepare",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://www.crazygames.com/game/bubble-woods\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.collectionVariables.set('task_id', '');"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('成功取得任务编号', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const id = pm.response.json().task_id;",
+              "    pm.expect(id).to.match(/^[a-z0-9_-]{1,128}$/);",
+              "    pm.collectionVariables.set('task_id', id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. 查询任务状态",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "request": {
+        "method": "GET",
+        "url": "https://pagent.ahagamecenter.com/api/tasks/{{task_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('任务编号一致且包含状态', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.task_id).to.equal(pm.variables.get('task_id'));",
+              "    pm.expect(result.status).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

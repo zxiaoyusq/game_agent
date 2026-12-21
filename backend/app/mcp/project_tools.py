@@ -116,7 +116,7 @@ def register_project_tools(
         source_import: ProjectImport | None = None,
         source_url: Annotated[str, Field(min_length=1, max_length=2048, description="原游戏 HTTPS 链接。换皮与玩法实现任务会对支持的未登记页面自动取包。与 source_import 互斥。")] | None = None,
     ) -> dict:
-        """创建游戏项目。省略 production_plan 时，普通链接单项换皮或加关卡跑独立任务，两项合并跑四阶段。需要恢复的原包先交付 runtime_package，核验可编辑工程后自动跑四阶段，关闭自动发布。acquiring_source 时同参重查。"""
+        """创建游戏项目。省略 production_plan 时，普通链接单项改版或明确免测的换皮加玩法走独立任务，其他组合走四阶段。需要恢复的原包先交付 runtime_package，核验可编辑工程后自动跑四阶段，关闭自动发布。acquiring_source 时同参重查。"""
         client = current_client()
         with business_errors():
             if not client.can_create_projects:

@@ -248,6 +248,51 @@ class FeatureIterationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wb.refresh_feature_catalog(s)
 
+    def test_guidance_routes_and_legacy_plan(self):
+        route = "modules/h5-canvas-reskin/references/player-guidance.md"
+        selected = ["guided-onboarding", "onboarding-missions", "feature-unlock",
+                    "idle-assist", "next-action", "level-progression"]
+        catalog = self.state["feature_catalog"]
+        for fid in selected:
+            self.assertIn(route, wb.feature_routes(catalog, [fid]), fid)
+        self.assertEqual(wb.feature_routes(catalog, selected).count(route), 1)
+        self.assertNotIn(route, wb.feature_routes(catalog, ["banner-refresh", "settings-help"]))
+        legacy = copy.deepcopy(self.state)
+        old = legacy["feature_catalog"]
+        old["version"], old["sha256"] = "1.6.0", "6" * 64
+        old["routes"].pop("guidance")
+        for item in old["features"]:
+            item["routes"] = [key for key in item["routes"] if key != "guidance"]
+        fid = "guided-onboarding"
+        legacy = self.submit(legacy, "save_iteration", self.selection(selected=[fid], parameters={}))
+        legacy["iteration"]["plan"] = [self.step(fid)]
+        legacy = self.submit(legacy, "approve_iteration_plan", {"plan_sha256": wb.iteration_plan_digest(legacy)})
+        before = copy.deepcopy(legacy)
+        self.assertIn(route, wb.feature_route_context(legacy)["supplemental_routes"])
+        self.assertEqual(legacy, before)
+
+    def test_network_duration_routes_preserve_approved_plan(self):
+        route = "modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md"
+        catalog = self.state["feature_catalog"]
+        for fid in ("next-action", "online-time", "first-touch-timer", "runtime-budget", "rewarded-trial"):
+            routes = wb.feature_routes(catalog, [fid])
+            self.assertIn(route, routes)
+        self.assertNotIn(route, wb.feature_routes(catalog, ["settings-help"]))
+        legacy = copy.deepcopy(self.state)
+        old = legacy["feature_catalog"]
+        old["version"] = "1.5.0"
+        old["sha256"] = "1" * 64
+        old["routes"].pop("benchmark")
+        for item in old["features"]:
+            item["routes"] = [key for key in item["routes"] if key != "benchmark"]
+        legacy = self.submit(legacy, "save_iteration", self.selection(selected=["next-action"], parameters={}))
+        legacy["iteration"]["plan"] = [self.step("next-action")]
+        legacy = self.submit(legacy, "approve_iteration_plan", {"plan_sha256": wb.iteration_plan_digest(legacy)})
+        before = copy.deepcopy(legacy)
+        context = wb.feature_route_context(legacy)
+        self.assertIn(route, context["supplemental_routes"])
+        self.assertEqual(legacy, before)
+
     def test_catalog_has_real_specialist_routes_and_no_implicit_selection(self):
         self.assertFalse(self.state["iteration"]["selected"])
         catalog = self.state["feature_catalog"]

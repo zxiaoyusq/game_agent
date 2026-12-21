@@ -174,6 +174,22 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(conflict.is_error)
             self.assertIn("不同参数", conflict.content[0].text)
 
+    async def test_batch_analysis_uses_existing_mcp_entry_and_freezes_reason(self):
+        """解释器只对工厂内部可见。相同请求恢复原选择，不给客户端开放任意执行接口。"""
+        async with self.client() as client:
+            caps = await self.call(client, "get_capabilities")
+            self.assertTrue(caps["workflow_features"]["readonly_code_interpreter"])
+            args = dict(project_id=self.project["id"], stage="prototype", skill_mode="manual",
+                        prompt="拆解基线并按素材哈希汇总重复项", request_id="analysis-1")
+            result = await self.call(client, "start_standalone_task", **args)
+            self.assertEqual(result["interpreter_reason"], "baseline")
+            with patch.dict(os.environ, GAME_CODE_INTERPRETER="off"):
+                same = await self.call(client, "start_standalone_task", **args)
+                self.assertEqual((same["id"], same["interpreter_reason"]), (result["id"], "baseline"))
+                current = await self.call(client, "get_run", run_id=result["id"])
+                self.assertEqual(current["interpreter_reason"], "baseline")
+                self.assertNotIn("interpreter_archives", current)
+
     async def test_project_creation_is_idempotent_and_requires_permission(self):
         async with self.client() as client:
             first = await self.call(client, "create_project", request_id="project-1", name="远程项目", framework_id="canvas-web")
@@ -553,7 +569,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
-                self.assertEqual(client.initialize_result.server_info.version, "3.1.5")
+                self.assertEqual(client.initialize_result.server_info.version, "3.2.0")
                 self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",
@@ -582,11 +598,19 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 })
                 self.assertNotIn("gpt-image-2.5-flare", [item["id"] for item in runtime["models"]])
                 self.assertIn("保留用户原话", capabilities["instructions"])
-                self.assertTrue({"gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-astra"} <= {item["id"] for item in runtime["models"]})
-                for model_id in ("gpt-6.2-sol", "gpt-6.2-astra"):
+                available_ids = {item["id"] for item in runtime["models"]}
+                self.assertTrue({"gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.3-astra"} <= available_ids)
+                self.assertNotIn("gpt-6.2-astra", available_ids)
+                # 项目标识保持稳定，只有显式映射的型号使用不同的网关名称。
+                for model_id, upstream in (
+                    ("gpt-6.2-sol", "gpt-6.2-sol"),
+                    ("gpt-6.3-astra", "gpt-6.3-astra-20260820"),
+                    ("gpt-6.2-astra", "gpt-6.2-astra"),
+                ):
                     with self.subTest(model_id=model_id):
                         selected = (await self.call(client, "get_capabilities", model_provider="api-key", model_id=model_id))["model_runtime"]
-                        self.assertEqual(selected["upstream_model"], model_id)
+                        self.assertEqual(selected["model"], model_id)
+                        self.assertEqual(selected["upstream_model"], upstream)
                         self.assertTrue(selected["configured"])
                         self.assertFalse(selected["connection_checked"])
                 self.assertEqual(capabilities["default_model_selection"], {

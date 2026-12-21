@@ -41,6 +41,42 @@
 
 周赛、地区挑战及个人成绩榜直接进入 [排行榜设计与 QA](aha-leaderboard-design-and-qa.md)。分别核对同一状态开关榜页、真实对局结算、跨期与复网的变化，按实际结算 ID 去重。榜内与固定本人行、对手身份、奖励与滚动的验收纳入同一候选。活动的立项、参考映射和交付步骤见 [运营活动立项与交付](aha-activity-reference-and-delivery.md)。
 
+### AHA 联网状态检测与联网激励对接
+
+三条链分别验收。项目已核实的 AHA 桥或业务验证器优先，未发现统一可套用的 AHA 网络状态桥。不要臆造 SDK 方法、把读取语言头当作网络验证，或为探测而访问外部网站。接入前记录接口来源、版本、返回字段、回调、超时、可信范围和清理位置。代码路径见[可复用适配器](../scripts/aha_host_adapter.mjs)，在该脚本目录执行 `node --test test_aha_host_adapter.mjs` 可离线跑模拟分支。
+
+**接口预检**　按现有宿主层级调用 `inspectCapabilities({host, adHost, readConnection, verify})`。`host` 是当前受信窗口，`adHost` 是已核实挂载 SDK 的窗口。`readConnection` 仅在项目有真实网络状态接口时传入，经平台适配后同步返回布尔值；异步接口先按正式回调更新缓存，再由该函数读取，过期返回未知。`verify` 用于活动资格校验。预检只读已提供的网络状态并检查方法存在性，不读整个头、不请求广告、不执行资格调用。设备或宿主明确离线时先离线；已接网络读取器却报错时保留未知。记录脱敏状态，不输出原始对象。
+
+```js
+import { inspectCapabilities, createVerifier, watchNetwork } from "./aha_host_adapter.mjs";
+// 参数由项目从实际 SDK 适配。没有正式接口就省略该参数。
+function bindConnectivity({host, adHost, readConnection, verify, showState}) {
+  const verifier = createVerifier({verify});
+  function update() {
+    verifier.invalidate();
+    showState(inspectCapabilities({host, adHost, readConnection, verify}));
+  }
+  const cleanup = watchNetwork(host, update);
+  update();
+  return {update, check: verifier.check, dispose() { cleanup(); verifier.invalidate(); }};
+}
+```
+
+宿主网络回调变化时也调用 `update()`，离开场景释放监听。点击领取前获取最新快照，用 `check(key, snapshot.connection)` 验证，只有合格结果才能继续业务处理。界面高频事件应合并，不在每帧或每次重绘发起探测。
+
+| 检查层 | 调用和结果 | 允许影响 |
+|---|---|---|
+| 设备连接 | `networkState(window)` 初读，`watchNetwork(window, callback)` 监听 online、offline、回前台、恢复与聚焦。保留清理函数，销毁时调用 | 仅表示 online、offline、unknown。offline 和 unknown 不新增联网权益，离线主线继续。网络状态变化不自动领奖 |
+| 服务与活动资格 | `createVerifier({verify, allowLocal:false, timeoutMs})` 注入目标项目已核实的只读验证器。按活动、玩家、周期、档位生成 key，`check(key,state)` 合并同键在途请求。离线、换账号、切日、销毁时 `invalidate()` 丢弃旧结果 | 只有验证器返回布尔真才命中 verified。未提供验证器且已批准本地虚拟模式时才显式允许 local。超时、拒绝、结果过期或错误保护原状态，待复网复核 |
+| 视频广告 | `adReady(host)` 只看样本方法是否存在，SDK 初始化、填充与[可信完播](../../sdk-replacement/references/ad-fallback-and-reward-lifecycle.md#aha-激励视频验收)逐项核对 | 已联网不等于有广告，完播也不代替联网服务资格或钱包到账 |
+
+**业务落地**
+
+1. 日常免费礼物、联网礼物、在线时长奖励、激励视频各有独立条件。进入页面查资格，主动领取时再核验当前网络、玩家、日期、档位和领取记录，落账后红点与钱包同步。已有可信回执不得因一瞬掉线丢失。用业务身份保证双击、双页并发、重开和重复回调只入账一次，失败保留可恢复状态。
+2. 在线时长只累计资格有效、前台可操作且正在有效游玩的区间。广告、弹窗、后台、停滞及失联停表，恢复从当前时刻续计。按真实玩法判定有效操作，保留棋类思考等合法决策。跨日、跳时、双页区间重合、存档中止和满档停止探测都需验证。分档奖励按周期加档位独立核销。
+3. One Connect 的设备在线判断只可支持获准的本地虚拟模式。Harvest 的同源静态标记仅适合已授权且确已部署的可达性核对。限制同源、免凭据、禁缓存、拒重定向，核对响应状态与标记正文，拒绝门户页和缓存代答。它不能证明账号、真实服务器资格或广告填充。没有已核实的在线能力时明确降级，无需为单机主线引入远端依赖。
+4. 复测离线冷启、游戏中掉线、在线但服务不可达、未知网络、跨期、恢复、快切、重复领取、广告取消与迟到回调。分别记录设备状态、资格结果、当前 UI、请求/领取身份、库存差值、首次有效使用和免费续玩。仅记录必要的脱敏结果。
+
 ### 有效时长、自然等待、限时试用三种不同契约
 
 - **游玩时长**：实际业务运行 owner 发出有效区间，仅交互或规则明确允许的游玩状态累计，用单调时钟、有界采样、按会话去重；空闲、加载、前后台切换、暂停、广告与等待分别归类，不将缺失心跳或巨幅跳时计入。重启恢复已确认进度，不双计；业务达标→待领取→到账→播放演出分开。统计分母与广告时长完全分列。

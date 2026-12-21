@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from app.database import offline_test_mode
+from app.services.workflow import execution_plan
 from app.services.workflow.runs import now
-from app.services.workflow.skill_routing import plan_skill_selection
+from app.services.workflow.skill_routing import analysis_reason, plan_skill_selection
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.submissions import describe_submission
 
@@ -30,6 +31,7 @@ class RunRequest:
     execution_mode: str
     task_route: dict | None
     runtime_only: bool
+    execution: dict | None = None
 
     @property
     def standalone(self) -> bool:
@@ -44,6 +46,8 @@ class RunRequest:
         }
         if self.execution_mode not in {"workflow", "standalone"}:
             raise ValueError("执行方式须为 workflow 或 standalone")
+        if self.execution:
+            payload["execution"] = self.execution
         if self.runtime_only:
             if not self.standalone or self.stage_id != "test":
                 raise ValueError("原包只读试玩仅适用于独立测试阶段")
@@ -65,9 +69,16 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
                 inherited_art: dict[str, str], load_run: Callable[[str], dict]) -> dict:
     """使用当前技能库和已确认的上游生成独立运行记录，保留本次实际生效的选择。"""
     stage_id, task_route = request.stage_id, request.task_route
+    # 版本范围也可能包含换皮要求，使用同一段文本规划技能与授权工具。
+    scope = request.execution or {}
+    if request.pipeline_id:
+        scope = project.get("production_plan", {}).get("execution") or {}
+    skill_prompt = request.prompt
+    if stage_id == "code" and scope.get("milestones"):
+        skill_prompt += "\n" + "\n".join(item["request"] for item in scope["milestones"])
     selection = plan_skill_selection(
         project if request.pipeline_id else {**project, "link_pipeline": False},
-        stage_id, request.prompt, skills, mode=request.skill_mode,
+        stage_id, skill_prompt, skills, mode=request.skill_mode,
         include_paths=request.skill_paths, exclude_paths=request.excluded_skill_paths,
         task_skill_paths=task_route["skill_paths"] if task_route is not None else None,
         execution_mode=request.execution_mode,
@@ -138,4 +149,22 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
         # 运行记录独立保存配置与资料全文；目录更新、资料编辑不会改变恢复输入。
         run["production_profile"] = json.loads(json.dumps(project["production_profile"], ensure_ascii=False))
         run["knowledge_snapshot"] = snapshot_knowledge(selection["context"]["knowledge_paths"])
+    execution_plan.configure(run, project, request.execution)
+    if selection["context"].get("include_art"):
+        run["include_art"] = True
+        if project.get("production_plan", {}).get("standalone_code") and project["production_plan"].get("image_model"):
+            run["image_model"] = project["production_plan"]["image_model"]
+    # 复用原型阶段冻结的清单，防止后续美术或编码的合法变更触发整包重审。
+    if run.get("baseline_path") and not request.standalone and stage_id != "prototype":
+        previous = load_run(project["stages"][0]["run_id"])
+        if previous.get("baseline_receipt"):
+            run["baseline_receipt"] = previous["baseline_receipt"]
+    # 冻结批量分析的用途和允许读取的参考包。后续改简报、换模型或恢复旧图不会扩大读取范围。
+    if reason := analysis_reason(run, skill_prompt, project):
+        from app.services.workflow import interpreter
+
+        if interpreter.available():
+            run["interpreter_reason"] = reason
+            owner_scope = (project.get("submission") or {}).get("scope") or request.request_scope
+            run["interpreter_archives"] = interpreter.allowed_archives(project.get("references", []), owner_scope)
     return run

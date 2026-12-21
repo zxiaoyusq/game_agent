@@ -37,8 +37,11 @@ def _transport_failed(data: dict) -> bool:
 
 
 def _is_preparing(event: dict) -> bool:
-    return event.get("type") == "runtime_checked" or (
-        event.get("type") == "phase_started" and (event.get("data") or {}).get("phase") == "preparing")
+    # 恢复前的额度登记和提醒不会调用模型。自动续段已推进检查点，不能借用旧图步的错误。
+    kind, data = event.get("type"), event.get("data") or {}
+    return (kind in {"runtime_checked", "graph_budget_warning"}
+            or (kind == "graph_segment_started" and data.get("segment") == 1)
+            or (kind == "phase_started" and data.get("phase") == "preparing"))
 
 
 def _api_model(data: dict, model_id: str) -> bool:

@@ -9,6 +9,8 @@ from app.services.workflow import engine, model_runtime, pipeline, run_store, ta
 from app.services.workflow.project_list import run_project_id
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.run_activity import activity_fields, diagnostic_fields
+from app.services.workflow.activity import EXECUTION_FIELDS
+from app.services.workflow.milestones import public_progress
 
 
 def _text(value, limit: int) -> str:
@@ -203,6 +205,9 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         "id", "project_id", "stage", "status", "created_at", "updated_at",
     )}
     result.update(activity_fields(run, live=live_activity))
+    result.update(public_progress(run))
+    if run.get("interpreter_reason"):
+        result["interpreter_reason"] = run["interpreter_reason"]
     result.update(
         attempt=run.get("attempt", 1), control_target=control_target,
         execution_mode=run.get("execution_mode", "workflow"),
@@ -240,6 +245,12 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         result["delivery"] = _standalone_delivery(run, public_url)
     if not include_details:
         return result
+    if run.get("baseline_receipt"):
+        result["baseline_receipt"] = run["baseline_receipt"]
+    if run.get("milestones"):
+        # 重新提交以最后一次验收通过的版本为准，不返回已作废的证据。
+        latest = {e["data"]["index"]: e["data"] for e in run["events"] if e["type"] == "milestone_submitted"}
+        result["milestone_receipts"] = [latest[i] for i in range(run["milestone_index"]) if i in latest]
     result.update(skill_selection=run.get("skill_selection"), skill_snapshot=run.get("skill_snapshot", []))
     # 远程协调者也能核对实际读取版本；不返回工具正文或配套资源的完整输入清单。
     reads = {(event["data"].get("path"), event["data"].get("sha256")): event["data"]
@@ -271,6 +282,13 @@ def event_page(run: dict, after: int, limit: int) -> dict:
             # 客户端可核对实际路由和成品哈希，避免把原图、提示词或完整上游响应带进事件分页。
             data = item.get("data") or {}
             record["data"] = {key: data[key] for key in ("gateway", "model", "path", "sha256") if key in data}
+        elif item["type"] in {"interpreter_read", "interpreter_completed", "interpreter_unavailable"}:
+            data = item.get("data") or {}
+            record["data"] = {key: data[key] for key in ("tool", "call_id", "success", "elapsed_ms", "bytes", "reads")
+                              if key in data}
+        elif item["type"] in {"milestone_started", "milestone_completed", "milestone_submitted"}:
+            data = item.get("data") or {}
+            record["data"] = {key: data[key] for key in EXECUTION_FIELDS if key in data}
         elif item["type"] in {"original_motion_inspected", "original_motion_planned", "original_motion_probed"}:
             # 远程只返回范围、版本和数量，完整截图与报告按项目授权领取。
             data = item["data"]
@@ -287,7 +305,8 @@ def event_page(run: dict, after: int, limit: int) -> dict:
             keys = ("attempt", "previous_model_provider", "previous_model_id", "model_provider", "model_id", "model_changed")
             record["data"] = {key: item["data"][key] for key in keys if key in item["data"]}
         elif item["type"] in {"phase_started", "visual_context_compacted", "model_started", "model_completed", "model_error", "failed",
-                              "tool_error", "validation_started", "validation_completed"}:
+                              "tool_error", "validation_started", "validation_completed", "graph_segment_started",
+                              "graph_budget_warning", "graph_budget_stopped"}:
             fields = diagnostic_fields(history, index)
             if fields:
                 record["data"] = fields

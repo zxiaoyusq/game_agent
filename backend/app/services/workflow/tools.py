@@ -16,8 +16,9 @@ from langgraph.errors import GraphBubbleUp
 from app.services.workflow.report_backend import WorkspaceBackend
 from app.services.workflow.skill_inputs import read_frozen_skill
 from app.services.workflow.stages import STAGE_IDS
-from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge
+from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge, relaxed_verification
 from app.services.workflow.validation_inputs import record_source_fingerprint
+from app.services.workflow.verification_reuse import attest_environment
 from app.services.workflow.workspace import checked_child, normalize_reference, snapshot
 from app.services.workflow.production_tools import create_production_tools, execute_web_command
 from app.services.workflow.model_runtime import safe_error
@@ -40,7 +41,9 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                    and e["data"].get("tool") == "write_file"}
     file_io_tools = {"inspect_original_motion", "check_motion_plan", "probe_original_motion", "probe_import_gameplay", "inspect_import_runtime", "preview_imported_art", "prepare_project_environment", "prepare_import_browser", "validate_imported_project", "get_project_changes", "read_file", "write_file", "edit_file", "ls", "glob", "grep", "inspect_assets", "run_validation",
                      "prepare_web_runtime", "generate_art_image", "process_art_image", "replace_imported_texture",
-                     "extract_reference_asset", "submit_recovery_review"}
+                     "extract_reference_asset", "submit_recovery_review", "submit_milestone",
+                     "eval", "batch_inspect_assets", "compare_asset_manifests",
+                     "apply_asset_mapping", "batch_update_game_config"}
 
     async def call_and_record(request, handler):
         nonlocal inspected, planned
@@ -123,12 +126,16 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
         except Exception as error:
             message = safe_error(error)
             # 日志保留调用关联和定位参数；不复制文件正文、图片或任意凭据字段。
-            arguments = {key: safe_error(ValueError(str(value))) for key, value in request.tool_call.get("args", {}).items()
+            # 解释器错误可能回显程序、内容或调用参数。具体纠错信息只回传模型，不进入公开事件。
+            analysis = request.tool_call["name"] == "eval"
+            log_message = "批量分析出错，请缩小范围或使用原生工具" if analysis else message
+            logged_args = {} if analysis else request.tool_call.get("args", {})
+            arguments = {key: safe_error(ValueError(str(value))) for key, value in logged_args.items()
                          if key in {"path", "member", "destination", "file_path", "command", "query"}}
-            emit("tool_error", "工具调用失败，已返回模型修正参数", {"tool": request.tool_call["name"], "error": message,
+            emit("tool_error", "工具调用失败，已返回模型修正参数", {"tool": request.tool_call["name"], "error": log_message,
                  "error_type": type(error).__name__, "call_id": request.tool_call["id"], "arguments": arguments})
             return ToolMessage(content=f"工具调用错误：{message}。请检查路径、参数或允许的命令后修正重试，不得声称本次操作成功。",
-                               tool_call_id=request.tool_call["id"], status="error")
+                               tool_call_id=request.tool_call["id"], name=request.tool_call["name"], status="error")
 
     return recover_tool_errors
 
@@ -299,12 +306,15 @@ def _validation_tool(workspace: Path, run: dict, emit: Callable, load_run: Calla
         """在当前游戏工作区运行真实验证。仅允许 npm run build/test/check、npm test、node --test、node scripts/ 下脚本；禁止 shell 拼接。"""
         if run.get("source_import"):
             raise ValueError("导入工程请使用隔离工具 validate_imported_project")
+        mode = relaxed_verification(run)
+        if mode == "none" or (mode == "basic" and command != "npm run build"):
+            raise ValueError("本轮未授权该验证命令。仅构建时只能运行 npm run build")
         args = shlex.split(command)
         allowed = (args[:2] == ["npm", "test"] and len(args) == 2) or (args[:2] == ["npm", "run"] and len(args) == 3 and args[2] in {"build", "test", "check"})
         allowed = allowed or (len(args) >= 2 and args[0] == "node" and (args[1] == "--test" or args[1].startswith("scripts/")))
         if not allowed or any(any(char in arg for char in [";", "|", "&", "`", "\n", "$", ">", "<"]) or ".." in Path(arg).parts for arg in args):
             raise ValueError("验证命令不在当前项目允许列表内")
-        emit("validation_started", "开始执行真实项目验证", {"command": command})
+        emit("validation_started", "开始执行真实项目验证", {"command": command, "attempt": run.get("attempt", 1)})
         before_validation = snapshot(workspace)
         source_before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
         result = await execute_web_command(workspace, run, args, min(max(timeout_seconds, 1), 300))
@@ -318,9 +328,12 @@ def _validation_tool(workspace: Path, run: dict, emit: Callable, load_run: Calla
                 result["build_sha256"] = build_manifest(workspace)["sha256"]
             except (ValueError, OSError) as error:
                 result["build_error"] = str(error)
+        await asyncio.to_thread(attest_environment, run, workspace, result)
         emit("validation_completed", "真实验证完成" if result["exit_code"] == 0 else "真实验证失败", result)
         return json.dumps(result, ensure_ascii=False)
 
+    if relaxed_verification(run) == "basic":
+        run_validation.description = "本轮仅构建，唯一可用命令是 npm run build。未执行测试或浏览器验收。"
     return run_validation
 
 
@@ -354,12 +367,23 @@ def create_workflow_tools(
     reads = [create_user_input_tool(run, emit), read_reference, *knowledge, inspect_assets]
     if run.get("runtime_only"):
         return [*import_tools, *reads]
+    if run.get("interpreter_reason"):
+        from app.services.workflow.batch_reads import create_batch_read_tools
+        from app.services.workflow.batch_writes import create_batch_write_tools
+
+        # 原工具保持原位。批量写入须沿用导入工具的权限，并在工作区外留有运行私有备份。
+        reads.extend(create_batch_read_tools(workspace, run, emit))
+        if skill_input_dir and import_tools:
+            import_tools.extend(create_batch_write_tools(
+                workspace, run, emit, backup_dir=skill_input_dir.parent / "batch-backups",
+                allowed_tools={item.name for item in import_tools},
+            ))
     skill_writes = [] if run.get("execution_mode") == "standalone" else [save_skill]
     production = create_production_tools(workspace, run, emit)
-    validators = [run_validation]
-    if run.get("source_import"):
-        # 导入工程走自身运行时。避免让模型误用新建 Web 工程的构建工具。
-        validators = []
+    mode = relaxed_verification(run)
+    validators = [] if run.get("source_import") or mode == "none" else [run_validation]
+    if run.get("source_import") or mode:
+        # 导入工程走自己的运行时。交付未验收副本时不开放独立浏览器安装工具。
         production = [tool for tool in production if tool.name != "prepare_web_runtime"]
     if run.get("validation_policy") == "incremental-v1" and run["stage"] in {"code", "test"}:
         # 恢复交接已冻结美术，不再注入生图、工程外写入及无关构建工具。

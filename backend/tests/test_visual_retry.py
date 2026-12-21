@@ -31,6 +31,9 @@ class VisualRetryStepTests(unittest.TestCase):
         failure = event("failed", error_type="APIConnectionError")
         valid = [event("resumed", attempt=4), *compacted_call(), failure, event("artifact_collection_failed"), *resume]
         self.assertEqual(visual_retry_step(valid), 119)
+        self.assertEqual(visual_retry_step([*valid, event("graph_segment_started", segment=1),
+                                            event("graph_budget_warning")]), 119)
+        self.assertIsNone(visual_retry_step([*valid, event("graph_segment_started", segment=2)]))
         self.assertIsNone(visual_retry_step(compacted_call()))  # 运行中不能触发恢复。
         self.assertIsNone(visual_retry_step([*valid, event("model_started", graph_step=120, call_id="new")]))
         self.assertIsNone(visual_retry_step([*valid, event("phase_started", phase="archiving")]))

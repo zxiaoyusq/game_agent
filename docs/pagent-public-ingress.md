@@ -2,7 +2,22 @@
 
 目标是让获准用户从公司外部连接 `https://pagent.ahagamecenter.com/`，保留工作台身份验证、MCP Bearer 认证和另外两个工程的现有规则。域名可达不等于允许匿名使用业务接口。
 
-## 已验证的区别（2026-12-08）
+## H5 任务公网入口（2026-12-17）
+
+通过部署域名两个公网 IPv4 入口分别核验了 `POST /api/tasks/prepare` 和 `GET /api/tasks/{task_id}`。带有效 Bearer 的请求均返回 200，无凭据请求均返回 401。通过独立 HTTPS 隧道也验证了提交与查询。调用方使用域名即可，详见[公网接入指南](h5-tasks-api.md)。
+
+隔离站点在 Nginx 的 `http` 中按方法和路径选取查询接口的认证头。在原有通用 `/api/` 代理位置使用 `proxy_set_header Authorization $task_auth;`，保留站点原有的来源和网关限制。
+
+```nginx
+map "$request_method:$uri" $task_auth {
+    default "";
+    ~^GET:/api/tasks/[^/]+$ $http_authorization;
+}
+```
+
+提交接口由独立的[精确路径配置](../deploy/isolated-h5-prepare.conf.in)透传认证头。部署步骤见[正式站安全运行](正式站安全运行.md#h5-链接预检)。下面的故障记录保留用于排查历史问题。
+
+## 历史连接故障（2026-12-08）
 
 从部署服务器直连，以原域名发送 HTTPS 请求，分别验证各自解析出的两个 IPv4 地址：
 

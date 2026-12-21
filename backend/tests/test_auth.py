@@ -62,10 +62,10 @@ class AuthTests(unittest.TestCase):
         for prefix in ("/api/art", "/api/planning", "/api/dev", "/api/chat", "/api/models"):
             with self.subTest(prefix=prefix):
                 self.assertFalse(any(path == prefix or path.startswith(prefix + "/") for path in paths))
-        # 任务命名空间只允许新查询，旧任务提交和管理接口仍未注册。
+        # 任务命名空间仅开放 H5 链接预检和按 ID 查询。
         task_paths = {path: set(operations) for path, operations in paths.items()
                       if path == "/api/tasks" or path.startswith("/api/tasks/")}
-        self.assertEqual(task_paths, {"/api/tasks/{task_id}": {"get"}})
+        self.assertEqual(task_paths, {"/api/tasks/prepare": {"post"}, "/api/tasks/{task_id}": {"get"}})
         for method, path in (("POST", "/api/art/image/generate"), ("POST", "/api/planning/stream"),
                              ("POST", "/api/dev/demo/plan"), ("POST", "/api/dev/demo/generate"),
                              ("GET", "/api/tasks/ping"), ("GET", "/api/chat/ping"), ("GET", "/api/models")):

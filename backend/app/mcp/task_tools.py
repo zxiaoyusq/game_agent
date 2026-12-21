@@ -13,6 +13,7 @@ from app.mcp.tool_contracts import (
 from app.services import art_image
 from app.services.image_jobs import ImageJobs
 from app.services.workflow import engine, pipeline, remote, task_routing
+from app.services.workflow.execution_plan import ExecutionOptions
 from app.services.workflow.stages import Stage
 
 
@@ -74,22 +75,24 @@ def register_task_tools(
         skill_mode: Literal["auto", "manual"] = "auto",
         excluded_skill_paths: Annotated[list[str], Field(max_length=50)] | None = None,
         runtime_only: bool = False, model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
+        execution: ExecutionOptions | None = None,
     ) -> dict:
-        """在工程副本独立做策划、换皮、编码或测试。省略 stage 时用用户原话自动选阶段与 Skill，routing 时用原参数重查。已导入的静态原包只读试玩用 stage=test、runtime_only=true。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。同参找回已完成运行也返回 delivery。"""
+        """在工程副本做策划、换皮、编码或测试。省略 stage 时用原话选阶段与 Skill，routing 时用原参数重查。改玩法并换皮可一次交付。分版开发可传 execution.milestones，服务器逐版接力。仅用户明确要求时用 verification=basic（只构建）或 none（免测），不发布。已导入静态原包只读试玩用 stage=test、runtime_only=true。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。"""
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
             project = remote.require_project(project_id, client.project_ids)
+            options = execution.model_dump(exclude_none=True) if execution else None
             if stage is None:
                 if skill_paths or excluded_skill_paths or skill_mode != "auto" or runtime_only:
                     raise ValueError("指定 Skill 选项或 runtime_only 时请同时提供独立阶段 stage")
                 return await standalone_tasks.start(project, prompt, request_id, scope,
-                                                    model_provider=model_provider, model_id=model_id)
+                                                    model_provider=model_provider, model_id=model_id, execution=options)
             standalone_tasks.require_explicit_request(scope, request_id)
             # 复用原显式副本请求的参数和提交摘要，迁移后的重试仍能找回历史运行。
             run = engine.start_run(project_id, stage, prompt, skill_paths, skill_mode=skill_mode,
                                    excluded_skill_paths=excluded_skill_paths, execution_mode="standalone",
-                                   runtime_only=runtime_only, model_provider=model_provider, model_id=model_id,
+                                   runtime_only=runtime_only, model_provider=model_provider, model_id=model_id, execution=options,
                                    request_id=request_id, request_scope=scope)
             return {"started": True, "request_id": request_id, **run_view(run)}
 

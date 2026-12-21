@@ -11,7 +11,9 @@ HEADER_FIELDS = ("id", "project_id", "stage", "status", "created_at", "updated_a
                  "pipeline_id", "model", "provider", "attempt", "progress", "summary", "error", "last_error",
                  "artifacts", "interrupts", "autonomous", "active_spans", "skill_paths", "runtime_only",
                  "task_route", "checkpoint_store", "submission", "resumptions", "answer_submissions", "started_at", "ended_at",
-                 "validation_policy", "validation_mode", "validation_summary", "h5_base")
+                 "validation_policy", "validation_mode", "validation_summary", "h5_base",
+                 "verification", "baseline_mode", "baseline_receipt", "milestones", "milestone_index",
+                 "interpreter_reason")
 INTERNAL_FIELDS = frozenset({"run_store_version", "_latest_text", "usage_summary", "_activity_state", "legacy_timing"})
 IDENTITY_FIELDS = ("id", "project_id", "submission")
 

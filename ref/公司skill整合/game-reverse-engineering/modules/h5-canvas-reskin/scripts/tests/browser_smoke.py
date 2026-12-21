@@ -32,7 +32,7 @@ def main():
         info.value.save_as(submission)
         request = wb.read_json(submission)
         assert request["action"] == action
-        proc = subprocess.run([sys.executable, str(SCRIPT), "import", "--state", str(state_path),
+        proc = subprocess.run([sys.executable, "-B", str(SCRIPT), "import", "--state", str(state_path),
                                "--submission", str(submission)], capture_output=True, text=True, encoding="utf8")
         assert proc.returncode == 0, proc.stderr
         page.goto(page_path.as_uri())
@@ -73,7 +73,7 @@ def main():
         assert current["revision"] == 3 and current["phase"] == "concept"
         assert not current["approvals"]
         before = state_path.read_bytes()
-        stale = subprocess.run([sys.executable, str(SCRIPT), "import", "--state", str(state_path),
+        stale = subprocess.run([sys.executable, "-B", str(SCRIPT), "import", "--state", str(state_path),
                                 "--submission", str(first)], capture_output=True)
         assert stale.returncode != 0 and before == state_path.read_bytes()
         report["steps"].append({"action": "reject_stale_submission", "ok": True})

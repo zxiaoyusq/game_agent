@@ -1,0 +1,28 @@
+[Unit]
+Description=用隔离浏览器检查单个 H5 游戏链接
+
+[Service]
+User=game-web-runner
+Group=game-web-runner
+ExecStart=/srv/runtime/usr/local/bin/node /srv/probe/check-h5.mjs
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+TemporaryFileSystem=/srv
+BindReadOnlyPaths=@BUILD@/runtime:/srv/runtime @BUILD@/h5-probe:/srv/probe
+UMask=0077
+RuntimeMaxSec=38
+TimeoutStopSec=2
+KillMode=control-group
+MemoryMax=1500M
+TasksMax=192
+CPUQuota=200%

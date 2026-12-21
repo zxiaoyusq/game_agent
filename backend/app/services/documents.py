@@ -72,7 +72,7 @@ def project_key(store: Path, project_id: str) -> DocumentKey:
 
 def receipt_key(store: Path, kind: str, scope: str, request_id: str) -> DocumentKey:
     """保留提交方隔离和原来的空字符分隔规则，重放时可命中已有的补源、分派回执。"""
-    if kind not in {"awaiting_sources", "source", "routing"}:
+    if kind not in {"awaiting_sources", "source", "routing", "h5"}:
         raise ValueError("无效的回执类型")
     digest = hashlib.sha256(f"{scope}\0{request_id}".encode()).hexdigest()
     directory = "awaiting_sources" if kind == "awaiting_sources" else f"submission_status/{kind}"

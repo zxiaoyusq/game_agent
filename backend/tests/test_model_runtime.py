@@ -166,7 +166,10 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         self.requests = []
-        self.response_handler = lambda payload: httpx2.Response(200, json=completion("测试响应"))
+        self.expected_upstream_model = MODEL_ID
+        self.response_handler = lambda payload: httpx2.Response(
+            200, json={**completion("测试响应"), "model": payload["model"]},
+        )
         self.http_client = httpx2.Client(transport=httpx2.MockTransport(self.dispatch_request))
         self.async_client = httpx2.AsyncClient(transport=httpx2.MockTransport(self.dispatch_request))
         self.patches = ExitStack()
@@ -206,7 +209,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request.url.host, "workflow-test.invalid")
         self.assertEqual(request.headers["authorization"], f"Bearer {TEST_KEY}")
         payload = json.loads(request.content)
-        self.assertEqual(payload["model"], MODEL_ID)
+        self.assertEqual(payload["model"], self.expected_upstream_model)
         self.assertFalse(payload.get("stream", False))
         self.assertTrue({"max_tokens", "max_completion_tokens", "max_output_tokens"}.isdisjoint(payload))
         self.requests.append(payload)
@@ -230,6 +233,20 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
     def assert_no_codex_fallback(self):
         self.codex_probe.assert_not_called()
         self.codex_model.assert_not_called()
+
+    async def test_astra_keeps_stable_id_and_sends_versioned_upstream_model(self):
+        """API Key 模式保留项目模型 ID，真实工厂发出的请求使用指定上游版本。"""
+        model_id = "gpt-6.3-astra"
+        self.expected_upstream_model = "gpt-6.3-astra-20260820"
+        runtime = await model_runtime.inspect_runtime("api-key", model_id)
+        self.assertEqual(runtime["model"], model_id)
+        self.assertEqual(runtime["upstream_model"], self.expected_upstream_model)
+        self.assertFalse(self.requests)
+
+        model = model_runtime.create_api_model(model_id)
+        await model.ainvoke("测试请求")
+        self.assertEqual(len(self.requests), 1)
+        self.assert_no_codex_fallback()
 
     async def test_gemini_uses_chat_completions_even_when_gpt_uses_responses(self):
         """用真实 SDK 验证协议隔离、网关凭据和工具调用解析，避免 Gemini 误发 Responses。"""
@@ -350,6 +367,34 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("fc-remote-resource", json.dumps(original))
         self.assert_no_codex_fallback()
 
+    async def test_api_interpreter_preserves_tools_and_mandatory_report(self):
+        """使用真实 SDK 和模拟 HTTP。分析只返回摘要，项目交付仍由原写入工具完成。"""
+        def scripted_response(payload):
+            names = {entry["function"]["name"] for entry in payload["tools"]}
+            self.assertTrue({"eval", "batch_inspect_assets", "inspect_assets", "write_file", "run_validation"} <= names)
+            self.assertTrue({"task", "execute", "delete", "apply_asset_mapping", "batch_update_game_config"}.isdisjoint(names))
+            number = len(self.requests)
+            if number == 1:
+                calls = [tool_call("summary", "eval", {"code": "(await tools.batchInspectAssets({})).files"})]
+            elif number == 2:
+                self.assertIn("<result>0</result>", str(payload["messages"][-1]))
+                calls = [tool_call("save", "write_file", {"file_path": "/workflow/prototype.md",
+                                                         "content": "# 批量素材分析结果"})]
+            else:
+                calls = None
+            return httpx2.Response(200, json=completion("" if calls else "已交付", calls, number))
+
+        self.response_handler = scripted_response
+        project = self.create_project()
+        queued = engine.start_run(project["id"], "prototype", prompt="批量分析素材清单", skill_mode="manual")
+        await engine.WORKERS[queued["id"]]
+        run = engine.load("runs", queued["id"])
+        self.assertEqual(run["status"], "awaiting_confirmation", run["error"])
+        self.assertEqual(run["interpreter_reason"], "inventory")
+        self.assertEqual(list(written_file_evidence(run)), ["workflow/prototype.md"])
+        self.assertEqual([e["data"]["reads"] for e in run["events"] if e["type"] == "interpreter_completed"], [1])
+        self.assert_no_codex_fallback()
+
     async def test_native_api_executes_real_tools_and_collects_evidence(self):
         """从引擎入口启动，真实write/edit工具结果必须与模型回调及最终哈希对应。"""
         def scripted_response(payload):
@@ -375,6 +420,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.requests), 3)
         tool_names = {item["function"]["name"] for item in self.requests[0]["tools"]}
         self.assertTrue({"write_file", "edit_file", "write_todos"}.issubset(tool_names))
+        self.assertNotIn("eval", tool_names, "普通任务不加入批量分析上下文")
         self.assertTrue({"task", "delete", "execute"}.isdisjoint(tool_names), "不得开放隐式子 Agent、删除或任意命令")
         report = engine.resolve_workspace(project["workspace"]) / "workflow/prototype.md"
         self.assertEqual(report.read_text(), "# 原型报告\n\n已验证的更新内容")

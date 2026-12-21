@@ -2,6 +2,14 @@
 
 8.0.0 起，根 `SKILL.md` 只保留路由入口，行为级变更记录统一落在本文件。版本规则见根 `SKILL.md`「落地迭代协议」：行为级内容更新 → minor bump；新模块/路由重构/结构级变更 → major bump。
 
+- **13.0.0 (2026-12-16)**　合并总集的意图分发和模块全览，部署路径归入部署说明。H5 换皮 3.4.0 按任务范围进入 11 步流程，宿主小游戏 2.4.0 按功能、接口和采集查找专项。保留模块名、目录 ID、原工作台和旧计划。
+
+- **12.3.0 (2026-12-16)**　H5 换皮 3.3.0 与宿主小游戏 2.3.0 共享[手指教学与长期游玩引导](../modules/h5-canvas-reskin/references/player-guidance.md)。区分局内教学、闲置帮助、活动访问与跨局成长。目录 1.7.0 为六个已有选项补充路由，沿用已批准计划。
+
+- **12.2.0 (2026-12-15)**　宿主小游戏 2.2.0 与 H5 换皮 3.2.0 将[有网时长口径](../modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md#aha-有网时长与分网统计)接入[连续游玩开发与验收](../modules/hosted-minigame-harvest/references/aha-feature-planning.md#提高有网时长的开发步骤)。目录 1.6.0 只补专项路由，保留已批准计划和原有功能。TNT 跨日数据仅供案例复核。补充[原链接对版与实玩验收](../modules/hosted-minigame-harvest/references/hosted-game-lifecycle.md#原测试链接覆盖与站点验收)。
+
+- **12.1.0 (2026-12-14)**　新增 [AHA 基础交付规范](../modules/h5-canvas-reskin/SKILL.md#aha-基础交付规范)。H5 换皮 3.1.0 支持双市场配色与整包证据检查，宿主小游戏 2.1.0 加入 13 语、联网资格与接口示例，SDK 1.8.0 加入激励完成验收。完整 ZIP 必须小于 20 MB，建议小于 10 MB。
+
 - **12.0.0 (2026-12-14)**　[AHA 统一研发流程](../modules/h5-canvas-reskin/SKILL.md#aha-统一研发流程)合并换皮、试玩与运营选型。H5 换皮 3.0.0 和宿主小游戏 2.0.0 共用目录 1.4.0、一个工作台及既有审批。新增活动复用检查、按证据补件、同计划续接，旧 ID、参数及专项路径保留。
 
 - **11.11.0 (2026-12-14)**　宿主小游戏 1.17.0 将[五个项目的经验](../modules/hosted-minigame-harvest/references/aha-live-ops-benchmark-evidence.md#五个项目的时长与激励案例)整理成试玩条件和复测动作。H5 换皮 2.7.0 工作台按当前证据生成单项建议，SDK 1.7.0 补奖励用途与实际消耗验收。

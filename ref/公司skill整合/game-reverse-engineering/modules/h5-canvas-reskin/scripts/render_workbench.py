@@ -4,6 +4,7 @@ import argparse
 import base64
 import copy
 import hashlib
+import importlib.util
 import json
 import mimetypes
 import os
@@ -17,6 +18,9 @@ PHASES = ["intake", "direction", "concept", "plan", "representative",
           "production", "integration", "qa", "delivery"]
 STATUSES = {"PENDING", "PASS", "FAIL", "BLOCKED", "NEEDS_CONTEXT"}
 MODULE = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("aha_delivery", MODULE / "scripts/aha_delivery.py")
+delivery = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(delivery)
 SKILL_ROOT = MODULE.parents[1]
 FEATURE_SOURCE = MODULE.parent / "hosted-minigame-harvest/references/aha-feature-catalog.json"
 ITERATION_MODES = {"", "art_only", "functional", "combined"}
@@ -704,7 +708,7 @@ def render(state, base_dir):
     for screen in s["screens"]:
         screen["previews"] = {key: image_uri(screen.get(key), base_dir) for key in ("original", "target", "current")}
     route_context = feature_route_context(s)
-    payload = {"state": s, "counts": counts(s), "plan_sha256": digest(s["plan"]),
+    payload = {"state": s, "counts": counts(s), "aha_delivery": delivery.panel(s), "plan_sha256": digest(s["plan"]),
                "brief_revision": digest([s["brief"], s["direction"]]),
                "iteration_plan_sha256": iteration_plan_digest(s),
                "feature_routes": route_context["routes"], "feature_route_context": route_context}
@@ -721,13 +725,14 @@ def save_state(path, state, backup=True):
     atomic_write(path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
 
 
-def initialize(out_dir, name, catalog, timezone_name=""):
+def initialize(out_dir, name, catalog, timezone_name="", target="aha"):
     dest = Path(out_dir)
     state_path = dest / "reskin-state.json"
     if state_path.exists():
         raise FileExistsError("Project state already exists; use render to resume")
     state = new_state(name, catalog)
     state["timezone"] = timezone_name
+    state["delivery_target"] = target
     html = render(state, dest)
     save_state(state_path, state, backup=False)
     atomic_write(dest / "index.html", html)
@@ -741,7 +746,16 @@ def main():
     init.add_argument("--out", required=True)
     init.add_argument("--name", required=True)
     init.add_argument("--image-skill-root")
+    init.add_argument("--target", choices=["aha", "h5"], default="aha", help="非 AHA 的普通 H5 选择 h5")
     init.add_argument("--timezone", default="", help="Client IANA timezone; otherwise use the browser timezone")
+    audit = sub.add_parser("audit", help="核对完整 ZIP 与 AHA 交付证据，默认只读")
+    audit.add_argument("--state", required=True)
+    audit.add_argument("--zip", required=True)
+    source = audit.add_mutually_exclusive_group()
+    source.add_argument("--template", help="为当前项目和构建新建空白证据清单")
+    source.add_argument("--evidence", help="本轮验收证据 JSON")
+    audit.add_argument("--strict", action="store_true", help="完整交付时，未通过或缺证据返回非零")
+    audit.add_argument("--save", action="store_true", help="保存本轮摘要到当前工作台并刷新 HTML")
     for name in ("render", "validate", "import", "diagnose"):
         p = sub.add_parser(name)
         p.add_argument("--state", required=True)
@@ -757,11 +771,39 @@ def main():
             p.add_argument("--submission", required=True)
     args = parser.parse_args()
     if args.command == "init":
-        path = initialize(args.out, args.name, load_catalog(args.image_skill_root), args.timezone)
+        path = initialize(args.out, args.name, load_catalog(args.image_skill_root), args.timezone, args.target)
         print(json.dumps({"ok": True, "state": str(path), "html": str(path.parent / "index.html")}, ensure_ascii=False))
         return
     path = Path(args.state).resolve()
     s = validate_state(read_json(path), None if args.command == "import" else path.parent)
+    if args.command == "audit":
+        if s.get("delivery_target") == "h5":
+            raise ValueError("此项目明确为非 AHA 的 H5，不套用 AHA 交付规范。")
+        if (args.save or args.template) and s.get("paused"):
+            raise ValueError("暂停中的项目只允许只读核查。")
+        archive = delivery.archive_info(args.zip)
+        evidence = delivery.template(s, archive)
+        if args.template:
+            with Path(args.template).open("x", encoding="utf-8") as output:
+                json.dump(evidence, output, ensure_ascii=False, indent=2)
+        if args.evidence:
+            evidence = read_json(args.evidence)
+        report = delivery.assess(s, archive, evidence, Path(args.evidence).resolve().parent if args.evidence else path.parent)
+        if args.save:
+            if digest(read_json(path)) != digest(s):
+                raise ValueError("工作台已更新。请重读当前项目状态。")
+            s["revision"] += 1
+            s["updated_at"] = now()
+            s["aha_audit"] = dict(report, revision=s["revision"])
+            s["history"].append({"action": "aha_audit", "target": archive["sha256"],
+                                 "status": report["status"], "at": s["updated_at"]})
+            html = render(s, path.parent)
+            save_state(path, s)
+            atomic_write(path.parent / "index.html", html)
+        print(json.dumps(report, ensure_ascii=False))
+        if report["status"] == "FAIL" or (args.strict and report["status"] != "PASS"):
+            raise SystemExit(2)
+        return
     if args.command == "diagnose":
         result = diagnose_playtest(s, read_json(args.observations))
         if args.save:

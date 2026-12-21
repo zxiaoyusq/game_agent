@@ -51,11 +51,24 @@ LangChain、LangGraph、DeepAgents 与模型适配包一起验证。升级时先
 
 正式站设置 `GAME_WEB_RUNNER_SOCKET=/service/.builder/runner.sock` 后，全流程和独立任务都经本机套接字在离线沙箱中执行 Node、npm 和浏览器检查。连接失败会终止该次命令。部署、启动与发布验证见[正式站安全运行](../docs/正式站安全运行.md#隔离构建发布与开机恢复)。
 
+### 批量分析与原生工具
+
+当前依赖锁使用 `langchain-quickjs==0.4.2` 的 [CodeInterpreterMiddleware](https://docs.langchain.com/oss/python/deepagents/interpreters)。该接口处于 Beta，更新时须同时验证 Python 3.13 和 3.14、工具约束和 PostgreSQL 恢复。保持当前 DeepAgents 和 LangGraph 版本。默认按任务启用，设置 `GAME_CODE_INTERPRETER=off` 并重载服务可对新任务关闭。未安装运行库时保留原流程。
+
+原型拆解、导入基线、批量资源映射、游戏配置和测试报告等场景按任务选择。选择依据与允许读取的 ZIP 在创建运行时冻结，旧运行恢复时不加入新工具。每次 `eval` 使用独立 JS 上下文，限制为 64 MiB、15 秒虚拟机执行时间、32 次只读调用和 8000 字符的结果。排队和宿主读取合计在 30 秒后发起取消，已开始的文件读取会在释放锁前完成。最多同时执行两个解释器。
+
+- 禁用文件系统桥接与子 Agent。只读桥接取本阶段已注册工具与白名单的交集。只允许 `inspect_assets` 点选素材、`get_project_changes`、明确引用的 ZIP 的目录和文本读取，以及下面两项清单工具。每次内部读取都与外层调用 ID 关联。普通脚本、Skill 读取、人工中断、生成、构建和浏览器验收继续走原工具及其凭据。
+- `batch_inspect_assets` 按内容哈希统计重复素材，`compare_asset_manifests` 比较导入清单或当前运行的初始快照。默认只返回汇总，设 `limit` 为 1 至 100 查看明细，按 `next_offset` 翻页。单次最多检查 5 万个目录条目、500 MB 素材，超限时分目录执行。
+- 写入工具仅供已授权的导入工程阶段直接调用，解释器无法调用它们。已有单图替换权限时，`apply_asset_mapping` 每批可处理 1 到 16 张普通贴图，替换前后合计不超过 32 MiB。编码阶段的 `batch_update_game_config` 每次仅更新一份已存在的关卡、战斗或经济数据 JSON 中的 1 到 64 个数字或布尔值。原包只读、链接恢复和增量验收不开放这两项写入。
+- 全批预检原始哈希和保护路径，私有备份写在 `inputs/<run_id>/batch-backups/`，每批按 `<batch_id>.json` 保存目标路径及前后哈希。可捕获的写入失败会逆序回滚。进程强杀或断电后，应按清单核对现有文件与备份，保留并发修改，不能假定整批已经自动还原。
+
+验证时运行 `python -m pytest tests/test_interpreter.py tests/test_batch_reads.py tests/test_batch_writes.py`。检查点用例需要独立的 `GAME_TEST_POSTGRES_URL`。通过 MCP 查看选用情况和实际调用见[客户端指南](MCP_CLIENT_GUIDE.md#批量素材与配置分析)。
+
 ## 远程 MCP 接入
 
 已提供 FastMCP 工具接口，复用四阶段工作流的启动、状态、取消恢复和产物校验。
 按 [MCP 接入说明](MCP.md) 生成客户端凭据，并设置 `GAME_MCP_CONFIG` 后启用 `/mcp/`。
-默认不开启。MCP 使用独立 Bearer 凭据，任务查询 `GET /api/tasks/{task_id}` 可用同一凭据或网站会话。其他受保护的网站接口和 API 文档使用登录会话。
+默认不开启。MCP 使用独立 Bearer 凭据，H5 链接预检和任务查询可用同一凭据或网站会话。其他受保护的网站接口和 API 文档使用登录会话。
 创建和启动接口还可传入 `request_id`，相同请求重试返回原项目／运行。
 
 模型网关独立配置。设置 `LLM_API_KEY_FILE` 后只读取指定文件中的单行密钥值，文件缺失或为空时模型显示未配置，MCP 仍可查询历史任务。未指定文件时可用 `LLM_API_KEY`。更换密钥后重启工作流 API，详见[正式站安全运行](../docs/正式站安全运行.md)。
@@ -174,7 +187,8 @@ Codex 在独立只读临时目录中只产生结构化推理结果；实际文�
 模型调用失败则如实记录失败。取消会结束实际进程组；恢复继续使用原运行检查点。
 每次创建图都把当前 attempt 和恢复标记写进系统提示；挂起工具继续使用原消息顺序，
 代码及测试恢复后仍须在新 attempt 重做构建、测试和任务明确要求的其他验证。
-单次图执行上限为 300 个 LangGraph 图步。网页及 MCP 展示当前操作、耗时和错误分类，图步数供诊断。
+网页和 MCP 任务每次执行默认上限为 1000 个 LangGraph 图步，从检查点恢复时按新一轮计数。链接恢复流程的普通代码阶段上限为 450 步，动效开发为 1000 步，动效测试为 600 步。
+网页和 MCP 展示当前操作、耗时和错误分类。图步包含模型推理和工具执行等节点，不能直接换算为模型请求次数。
 每次运行的文件读写、目录检索和验证共用异步锁，避免模型并发编辑同一文件导致内容
 覆盖或读取半写入文件；同一文件的连续编辑仍要求模型按最新内容串行安排。
 
@@ -204,6 +218,7 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 | `POST /api/workflow/projects/{id}/skill-selection` | 只读预览阶段技能选择、理由与能力限制 |
 | `GET /api/workflow/projects/{id}/runs` | 项目运行历史 |
 | `GET /api/workflow/runs/{id}` | 持久运行状态、事件、产物及错误 |
+| `POST /api/tasks/prepare` | 传入 `{"url":"https://…"}` 查询已有任务，仅为新游戏检查入口并签发准备编号 |
 | `GET /api/tasks/{task_id}` | 按提交 ID 查询任务状态、最近事件和产物 |
 | `GET /api/workflow/runs/{id}/events?after=0&limit=50` | 读取指定序号之后的事件，可指定每页 1～1000 条。省略 limit 时保留原有的全量导出行为 |
 | `POST /api/workflow/runs/{id}/cancel` | 终止当前运行及其子进程 |
@@ -222,12 +237,34 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 - 下次使用 `event_cursor`，它包含被过滤掉的内部事件。每次都更新运行列表、状态、耗时、Token、产物和预览。切换项目后清空游标。
 - 活动接口仅返回用于展示的事件。完整证据仍由运行详情接口提供。计量缓存只保存有限的时间和用量信息，缓存失效时从库里重建。
 
+### 用脚本检查 H5 入口
+
+[公网接入指南](../docs/h5-tasks-api.md)提供正式域名的 curl 示例和 [Postman 请求集合](../docs/h5-tasks.postman_collection.json)。仓库中的脚本位于 [scripts/prepare-h5.py](../scripts/prepare-h5.py)，支持 `--prepare-only` 单独提交，或 `--task-id` 单独查询。
+
+向 `POST /api/tasks/prepare` 发送 `{"url":"https://poki.com/zh/g/monster-duo"}`，也可使用 `source_url`。脚本使用具有创建权限的 MCP Bearer 令牌，网页可以使用登录 Cookie 和 `X-Requested-With: GameAgent`。带上同一身份即可直接访问回执中的 `status_url`。
+
+在工程根目录设置好 `GAME_AGENT_MCP_TOKEN` 后，可用下面的脚本依次提交多个链接并自动查询，逐行输出 JSON。
+
+```bash
+python3 scripts/prepare-h5.py 'https://poki.com/zh/g/monster-duo' 'https://zh.y8.com/games/pothole_party_io'
+```
+
+接口先在当前身份可访问的工程中核对实际导入来源。只在需求中提到游戏链接不会命中。成功时返回 HTTP 200 和 `task_id`、`status_url`、`source_url`、`kind`、`status`、`status_label`、`progress`。
+
+- **已有任务**。按工程创建时间从新到旧匹配，复用工作台的独立任务或流水线编号（`kind="run"` 或 `"pipeline"`）。已完成的任务返回 `completed` 和进度 100。跳过浏览器预检，不新增准备记录。
+- **新游戏**。浏览器检查通过后签发 `h5_` 开头的编号，返回 `kind="h5"`、`status="ready_to_generate"`、`status_label="准备生成"` 和 `progress=0`。正式任务出现前，同一身份重复提交会重新检测并复用编号。
+
+两种情况都不会启动生成或修改原任务。若已持有准备编号，正式任务创建后仍可用原身份查询该编号，响应中的 `resolved_task_id` 和 `status_url` 指向正式任务，进度和产物随正式任务更新。
+
+支持标准端口的公网 HTTPS 链接。隔离浏览器检查可见画布（`canvas`）或游戏控件（`game_controls`）。CrazyGames、Poki、Y8 详情页还会核对游戏标识并访问启动文档（`game_entry`）。检查范围到游戏入口，不含通关或玩法验收。链接不可用或未识别到游戏入口时返回 422，不签发 ID。令牌无创建权限返回 403，检查服务繁忙或暂不可用返回 503。
+
 ### 按 ID 查询任务
 
 网页与远程提交共用 `GET /api/tasks/{task_id}`。网页会话通过登录 Cookie 查询，远程客户端可以在该 HTTP 接口使用现有的 `Authorization: Bearer`。项目白名单与单图作业的提交者权限继续生效。
 
 | 提交回执 | 查询地址 |
 | --- | --- |
+| H5 预检的 `task_id` | `/api/tasks/{task_id}` |
 | 阶段运行或独立任务的 `id` | `/api/tasks/{run_id}` |
 | 全流程的 `pipeline.id` 或回执顶层项目 `id` | `/api/tasks/{pipeline_id}` 或 `/api/tasks/{project_id}` |
 | 单图作业的 `id` | `/api/tasks/{job_id}` |

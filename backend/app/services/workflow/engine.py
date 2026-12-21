@@ -20,7 +20,8 @@ from app.services import documents
 from app.services.game_deletion_receipts import ensure_workspace_not_deleting, pending_projects, pending_run_ids
 from app.services.workflow import workspace as workspace_files
 from app.services.workflow import (
-    agent_runner, artifact_snapshots, handoff, model_runtime, projects, run_store, runs, skill_inputs,
+    agent_runner, artifact_snapshots, execution_plan, handoff, milestones, model_runtime, projects, run_store, runs,
+    skill_inputs, validation, verification_reuse,
 )
 from app.services.workflow.artifact_privacy import RetiredArtifacts
 # 保留原有产物构造入口，旧调用方仍可经引擎访问。
@@ -284,13 +285,13 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
               request_id: str | None = None, request_scope: str = "rest",
               model_provider: str | None = None, model_id: str | None = None,
               pipeline_id: str | None = None, execution_mode: str = "workflow", task_route: dict | None = None,
-              runtime_only: bool = False) -> dict:
+              runtime_only: bool = False, execution: dict | None = None) -> dict:
     """提交阶段并立即返回；请求标识随运行落盘，客户端重试只取回原运行。"""
     request = RunRequest(
         project_id=project_id, stage_id=stage_id, prompt=prompt, skill_paths=skill_paths, skill_mode=skill_mode,
         excluded_skill_paths=excluded_skill_paths, request_id=request_id, request_scope=request_scope,
         model_provider=model_provider, model_id=model_id, pipeline_id=pipeline_id, execution_mode=execution_mode,
-        task_route=task_route, runtime_only=runtime_only,
+        task_route=task_route, runtime_only=runtime_only, execution=execution,
     )
     submission = request.submission()
     standalone = request.standalone
@@ -511,11 +512,11 @@ def publish_generated_preview(run_id: str, name: str, content: bytes) -> None:
     """仅由生图工具在独占写入成功后调用，不接收工作区文件或从事件反推图片。"""
     with LOCK:
         try:
-            run = run_store.fields(run_key(run_id), ("stage", "status", "artifacts"))
+            run = run_store.fields(run_key(run_id), ("stage", "status", "artifacts", "include_art"))
         except FileNotFoundError:
             # 单独装配生产工具时可以没有持久运行；不得凭工具参数创建伪运行。
             return
-        if run["stage"] != "art" or run["status"] not in ACTIVE:
+        if (run["stage"] != "art" and not run.get("include_art")) or run["status"] not in ACTIVE:
             raise ValueError("仅能给正在执行的美术运行发布生成图预览")
         digest = hashlib.sha256(content).hexdigest()
         record = art_snapshot(_artifact_directory(run_id), run_id, name, digest, io.BytesIO(content), "generated_asset")
@@ -579,10 +580,14 @@ def collect_artifacts(run_id: str, workspace: Path, before: dict, *, include_sou
         paths = [name for name in paths if name != "releases/modified-project.zip"]
     run = load("runs", run_id)
     from app.services.workflow.import_tools import delivers_source_archive
-    return artifact_snapshots.collect_artifacts(
+    # 版本包由工厂单独归档。失败现场与最终汇总均保留已分发的下载 ID。
+    versions = [item for item in run.get("artifacts", []) if item.get("provenance") == "milestone"]
+    paths = [p for p in paths if not p.startswith((".versions/", "releases/versions/"))]
+    results = artifact_snapshots.collect_artifacts(
         STORE, run_id, run, workspace, paths=paths, after=after,
         deliver_source_archive=include_source_archive and delivers_source_archive(run),
     )
+    return results + versions
 
 
 async def _save_initial_snapshot(run: dict, workspace: Path, before: dict) -> dict:
@@ -630,7 +635,7 @@ async def _check_runtime(run: dict) -> dict:
 async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool) -> tuple[str | None, list]:
     """工具绑定当前工作区与运行，导入工程验收还需复用同一组工具。"""
     run_id = run["id"]
-    emit = partial(event, run_id)
+    emit = agent_runner.ExecutionBudget(run, partial(event, run_id))
     load_run = partial(load, "runs", run_id)
     tools = create_workflow_tools(
         root=ROOT, knowledge_dir=KNOWLEDGE_DIR, workspace=workspace, run=run,
@@ -638,6 +643,9 @@ async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool
         skill_input_dir=STORE / "inputs" / run_id / "skills",
     )
 
+    if run.get("milestones"):
+        tools.append(milestones.submission_tool(workspace, load_run, emit))
+        run = {**run, "prompt": milestones.current_request(run)}
     summary = await agent_runner.run_agent(
         run, project, store=STORE, workspace=workspace, tools=tools, resume=resume,
         emit=emit, load_run=load_run, pause=partial(_pause_for_answers, run_id),
@@ -655,6 +663,8 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
     current = load("runs", run_id)
     verify_skill_reads(current, STORE / "inputs" / run_id / "skills")
     verify_knowledge_reads(current)
+    if current.get("baseline_path"):
+        await run_workspace_io(execution_plan.verify_baseline, workspace, current)
     if run["stage"] == "art":
         manifest = json.loads((workspace / "workflow" / "art-manifest.json").read_text(encoding="utf-8"))
         verify_art_manifest(workspace, manifest)
@@ -678,14 +688,17 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
         current = load("runs", run_id)
         changes = await run_workspace_io(verify_import_result, ROOT, workspace, current)
     verified_sources = None
-    if run["stage"] in {"code", "test"}:
+    if run["stage"] in {"code", "test"} or validation.relaxed_verification(current):
         if run.get("source_import") and not run.get("runtime_only"):
             # 归档直接复用门禁正在核对的逐文件清单，避免验收和实际复制间混入新版本。
             verified_sources = await run_workspace_io(workspace_files.source_snapshot, workspace)
+        await run_workspace_io(validation.verify_effective_changes, current, workspace, inputs=verified_sources)
         await run_workspace_io(verify_validation_evidence, current, workspace, inputs=verified_sources,
                                manifest_dir=manifest_dir)
     emit("phase_started", "正在归档交付文件", {"phase": "archiving"})
-    if run.get("source_import") and delivers_source_archive(current):
+    # 中间版另有只读源码快照，避免每版重复压缩并覆盖最终交付包。
+    last_version = not run.get("milestones") or run["milestone_index"] == len(run["milestones"]) - 1
+    if last_version and run.get("source_import") and delivers_source_archive(current):
         await run_workspace_io(write_import_archive, workspace, changes, store=STORE,
                                settings=run["source_import"], verified_sources=verified_sources)
         if current.get("validation_policy") == "incremental-v1":
@@ -693,6 +706,55 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
             await run_workspace_io(write_runtime_archive, workspace, current)
         return True
     return False
+
+
+def _record_execution(run_id: str, fields: dict, kind: str, message: str, data: dict) -> dict:
+    """在相同事务提交新版本或清单与它的可见事件，避免断电后重复接单。"""
+    with LOCK:
+        entry = event_entry(kind, message, data)
+        run_store.update(run_key(run_id), {**fields, "updated_at": entry["time"]}, entry)
+        return load("runs", run_id)
+
+
+async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool):
+    """未设置里程碑时执行一次。多版本任务在服务端顺序交接，用户暂停或验证失败立即停止。"""
+    run_id = run["id"]
+    if run.get("baseline_path"):
+        receipt = await run_workspace_io(execution_plan.verify_baseline, workspace, run, resolve_workspace(project["workspace"]))
+        if not run.get("baseline_receipt"):
+            run = _record_execution(run_id, {"baseline_receipt": receipt}, "baseline_reused",
+                                    "已核对并接受用户提供的基线清单", receipt)
+    if not run.get("milestones") and validation.relaxed_verification(run) and "milestone_snapshot" not in run:
+        inputs = await run_workspace_io(workspace_files.source_snapshot, workspace)
+        run_store.update(run_key(run_id), {"milestone_snapshot": inputs})
+        run["milestone_snapshot"] = inputs
+    while True:
+        if run.get("milestones"):
+            fields = await run_workspace_io(milestones.start_fields, run, workspace)
+            if fields:
+                current = fields["milestones"][run["milestone_index"]]
+                run = _record_execution(run_id, fields, "milestone_started", f"开始开发 {current['name']}",
+                                        {"name": current["name"], "verification": current["verification"]})
+                resume = False
+        if resume and await run_workspace_io(verification_reuse.reuse_previous_validations,
+                                             run, workspace, partial(event, run_id)):
+            run = load("runs", run_id)
+        summary, tools = await _execute_graph(run, project, workspace, resume)
+        if summary is None:
+            return None
+        if run.get("milestones"):
+            run = load("runs", run_id)
+            receipt = await run_workspace_io(milestones.verify_submission, run, workspace)
+        ready = await _verify_delivery(run, project, workspace, tools)
+        if not run.get("milestones"):
+            return summary, ready, {}
+        artifact = await run_workspace_io(milestones.archive_version, STORE, run, workspace, receipt)
+        fields = milestones.completed_fields(run, receipt, artifact)
+        # 最后一版与整个阶段一起确认。归档失败时仍可从当前版本重试。
+        if fields["milestone_index"] == len(fields["milestones"]):
+            return summary, ready, fields
+        run = _record_execution(run_id, fields, "milestone_completed", f"已交付 {receipt['name']}，继续下一版",
+                                {"name": receipt["name"], "verification": run["verification"], "artifact_id": artifact["id"]})
 
 
 async def execute_run(run_id: str, resume: bool = False) -> None:
@@ -737,17 +799,24 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
                                  event_entry("h5_base_installed", "已初始化 H5 工程基线", receipt))
             run["h5_base"] = receipt
         run = await _check_runtime(run)
-        summary, tools = await _execute_graph(run, project, workspace, resume)
-        if summary is None:
+        result = await _run_versions(run, project, workspace, resume)
+        if result is None:
             return
-        source_archive_ready = await _verify_delivery(run, project, workspace, tools)
+        summary, source_archive_ready, versions = result
         artifacts = await run_workspace_io(collect_artifacts, run_id, workspace, before)
         if not any(item["path"] == f"workflow/{run['stage']}.md" for item in artifacts):
             raise RuntimeError("模型未产出当前阶段的真实报告，不能进入确认")
+        if versions:
+            artifacts.append(versions.pop("artifacts")[-1])
+            summary = f"已交付全部 {len(versions['milestones'])} 个版本。\n{summary}"
+            run = load("runs", run_id)
+        if validation.relaxed_verification(run):
+            scope = "仅构建，未完成测试验收" if run["verification"] == "basic" else "未执行验证测试"
+            summary = f"独立副本，{scope}，未发布。\n{summary}"
         collected = event_entry("artifacts_collected", "已归档真实产物快照、来源类别与哈希", {
             "count": len(artifacts), "provenance": dict(Counter(item["provenance"] for item in artifacts))})
         set_status(run_id, "completed" if standalone else "awaiting_confirmation", progress=100, summary=summary,
-                   artifacts=artifacts, interrupts=[], pending_answers={}, event_entry=collected)
+                   artifacts=artifacts, interrupts=[], pending_answers={}, event_entry=collected, **versions)
     except OwnershipLost:
         # 新实例可能已接管。旧协程不能再扫描归档目录或尝试把运行改成失败。
         return

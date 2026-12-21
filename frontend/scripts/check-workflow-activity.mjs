@@ -92,6 +92,23 @@ for (const withCallId of [true, false]) {
   assert.equal(entries[1].status, 'completed')
 }
 
+// 内部读取不独立计作写入或交付，也不向界面展示模型编写的程序。
+const analysis = { id: 'zip', status: 'running', activity: { phase: 'tool', tool: 'eval' }, events: [
+  { seq: 1, type: 'graph_update', data: { message: { type: 'ai', tool_calls: [
+    { id: 'scan', name: 'eval', args: { code: 'privateCode' } },
+  ] } } },
+  { seq: 2, type: 'interpreter_read', data: { call_id: 'scan', tool: 'list_reference_archive' } },
+  { seq: 3, type: 'interpreter_completed', data: { call_id: 'scan', reads: 3, elapsed_ms: 1210 } },
+] }
+assert.equal(currentActivity(analysis), '等待工具返回 · 批量只读分析')
+assert.equal(runActivity(analysis).length, 1)
+assert.equal(runActivity(analysis)[0].status, 'running')
+assert.equal(runActivity(analysis)[0].detail, '调用只读工具 3 次 · 1.2 秒')
+assert.ok(!JSON.stringify(runActivity(analysis)).includes('privateCode'))
+analysis.events.push({ seq: 4, type: 'graph_update',
+  data: { message: { type: 'tool', tool_call_id: 'scan', name: 'eval', status: 'success' } } })
+assert.equal(runActivity(analysis)[0].status, 'completed')
+
 const { run } = fixture(true)
 run.events.pop()
 assert.equal(

@@ -68,6 +68,12 @@ def create_runtime_backend(store: Path, run: dict, workspace: Path) -> Composite
     base = run_storage(store, run["id"])
     private = base / "deepagents"
     private.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # 新版继承工程文件；会话摘要和长工具回执按版本分开，避免不同模型重用同一工具调用 ID。
+    if run.get("milestones"):
+        private = private / f"version-{run['milestone_index'] + 1}"
+        if private.is_symlink():
+            raise ValueError("版本私有存储不能使用符号链接")
+        private.mkdir(mode=0o700, exist_ok=True)
     if run.get("runtime_only"):
         default = RuntimeReportBackend(workspace, import_record(workspace)["files"])
     else:

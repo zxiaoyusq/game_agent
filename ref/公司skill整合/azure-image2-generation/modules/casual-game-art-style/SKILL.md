@@ -1,6 +1,9 @@
 ---
 name: casual-game-art-style
 description: "Use when selecting reference-grounded casual-game art templates, separating shape/rendering/UI/scenes from localized palettes and cultural content, or compiling and reviewing game-art prompts."
+metadata:
+  version: "1.1.0"
+  updated: "2026-12-14"
 ---
 
 # 休闲游戏美术指导
@@ -15,7 +18,8 @@ description: "Use when selecting reference-grounded casual-game art templates, s
 |---|---|
 |选择造型与绘制方式、UI/场景组织|[重建模板T01—T08](references/style-masters.md)，只提取选中模板|
 |核对某条判断是否有截图证据|[竞品证据索引](references/competitor-evidence.md)；只看局内可见区域，区分观察与项目迁移|
-|本地化配色、UI家族、四级职责、图标简约与背景层级|[设计系统](references/design-system.md)与[九套七色方案](references/regional-palettes.md)；既定项目方案优先|
+|本地化配色、UI家族、四级职责、图标简约与背景层级|[设计系统](references/design-system.md)与[十二套七色方案](references/regional-palettes.md)；既定项目方案优先|
+|巴基斯坦和尼日利亚共用美术|[PKNG01–03 融合提案](references/regional-palettes.md#巴基斯坦与尼日利亚融合)，选一组场景与物件，另选 T01–T08 画法|
 |当前项目已认可的视觉参考|[项目基准与旧编号迁移](references/project-baselines.md)，不将项目偏好推广为所有游戏规则|
 |编写、改图或比较提示词|[提示词编译](references/prompt-recipes.md)|
 

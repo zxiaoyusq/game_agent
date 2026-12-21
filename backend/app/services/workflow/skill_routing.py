@@ -97,6 +97,37 @@ def _intent(prompt: str, brief: str, key: str) -> bool:
     return current if current is not None else bool(_intent_in_text(brief, INTENTS[key]))
 
 
+def analysis_reason(run: dict, prompt: str, project: dict) -> str | None:
+    """只按任务范围选用批量分析。独立请求不继承项目旧简报里的批量要求。"""
+    if run.get("runtime_only"):
+        return None
+    brief = "" if run.get("execution_mode") == "standalone" else _brief_text(project.get("brief"))
+    text = prompt or brief
+    # 大工程也可能只改一张图片。显式的小范围操作优先于工程规模。
+    single = (r"(?:仅|只|单独).{0,8}(?:一张|单张|一个|logo|图标|标题|按钮)"
+              r"|(?:一张|单张|一个).{0,4}(?:图|logo|按钮)|\bsingle (?:image|icon|file)\b")
+    if re.search(single, text, re.I) and not re.search(r"批量|整套|全部|\bbatch\b", text, re.I):
+        return None
+    stage = run["stage"]
+    source = run.get("source_import") or {}
+    if stage == "prototype" and ((source and run.get("baseline_mode") != "reuse") or _intent(prompt, brief, "asset_export")
+                                 or _intent_in_text(text, r"拆解|基线|拆包|解包|清点|资源盘点|baseline|inventory")):
+        return "baseline"
+    if stage == "test" and (source or _intent_in_text(text, r"报告|对比|汇总|回归|report|regression")):
+        return "report"
+    if stage == "code" and _intent_in_text(text, r"关卡表|数值表|配置表|关卡配置|游戏配置|经济配置|(?:level|game) config"):
+        return "config"
+    inventory = (r"批量|全量|图集|去重|(?:资产|资源|素材|关卡|贴图|文件|场景|逐项)(?:盘点|比对|映射|清单)"
+                 r"|\d{2,}\s*(?:张|份|项)|\b(?:batch|atlas|manifest|deduplicate)\b")
+    if _intent_in_text(text, inventory):
+        return "inventory"
+    if stage in {"art", "code"} and _intent(prompt, brief, "reskin"):
+        return "reskin"
+    if stage == "prototype" and any(path.lower().endswith(".zip") for path in project.get("references", [])):
+        return "archive"
+    return None
+
+
 def _context(project: dict, stage: str) -> dict:
     """冻结配置优先；没有配置的历史项目不从名字猜测引擎或品类。"""
     profile = _as_dict(project.get("production_profile"))
@@ -263,6 +294,12 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
 
     if imported and stage == "art":
         candidates.append((ART, "依据原工程的素材引用制作和核验本次美术交付"))
+    # 合并换皮和玩法需求只作用于本次副本，正式编码阶段仍须尊重美术交接。
+    if execution_mode == "standalone" and stage == "code" and _intent(prompt, "", "reskin"):
+        context["include_art"] = True
+        candidates.extend([(ART, "在同一副本制作和回填换皮素材"), (ART_STYLE, "保持风格及交互动效一致")])
+        if _intent(prompt, "", "image"):
+            candidates.append((IMAGE, "按本次换皮要求生成新素材"))
     if framework == "import-cocos" and profile.get("package_form") in {"editor-source", "source-and-export"}:
         candidates.append((CREATOR, "检查 Creator 源码中的 UUID、资源导入设置和动画引用"))
     # 自然语言分派给出的技能是建议，不能把 Web 导出包误送到 Canvas 或新建 Creator 工程流程。

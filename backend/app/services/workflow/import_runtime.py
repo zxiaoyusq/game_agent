@@ -409,8 +409,8 @@ def _archive_baseline(source: Path, destination: Path) -> None:
             shutil.copyfile(original, archived)
 
 
-async def _measure_original(workspace: Path, settings: dict) -> dict:
-    """完整执行上传工程原有的安装、构建与单测，再暂存并检查真实网页入口。"""
+async def _measure_original(workspace: Path, settings: dict, *, minimal: bool = False) -> dict:
+    """最小基线只核对可构建的入口和真实文件，完整基线还要执行单测及浏览器检查。"""
     steps = []
     installed = await install_project_dependencies(workspace)
     if installed:
@@ -423,7 +423,7 @@ async def _measure_original(workspace: Path, settings: dict) -> dict:
         if result["exit_code"]:
             return {"ready": False, "steps": steps}
     has_node_tests = any((workspace / name).is_dir() for name in ("test", "tests")) or any(workspace.glob("*.test.*"))
-    if settings.get("test_command") or has_node_tests:
+    if not minimal and (settings.get("test_command") or has_node_tests):
         args = ["npm", "test"] if settings.get("test_command") else ["node", "--test"]
         result = await execute(workspace, args)
         steps.append(result)
@@ -432,6 +432,9 @@ async def _measure_original(workspace: Path, settings: dict) -> dict:
     staging = stage_build(workspace, settings)
     from app.services.workflow.publishing import build_manifest
     manifest = build_manifest(workspace, validate_links=False, include_companions=True)
+    if minimal:
+        return {"ready": False, "development_ready": True, "mode": "minimal", "steps": steps,
+                "staging": staging, "build_sha256": manifest["sha256"], "file_count": manifest["file_count"]}
     installed = await prepare_browser(workspace)
     steps.append(installed)
     if installed["exit_code"]:
@@ -449,18 +452,23 @@ async def _measure_original(workspace: Path, settings: dict) -> dict:
               "staging": staging, "steps": steps, "build_sha256": manifest["sha256"], "file_count": manifest["file_count"]}
 
 
-async def prepare_environment(root: Path, workspace: Path, project_id: str, settings: dict) -> dict:
+async def prepare_environment(root: Path, workspace: Path, project_id: str, settings: dict, *, mode: str = "auto") -> dict:
     """首次核验原版；合法回写后的项目从绑定的原上传重建基线，恢复则复用已归档的证据。"""
     from app.services.workflow import standalone
     from app.services.workflow.workspace import fingerprint_snapshot
 
     baseline = storage(root) / "baselines" / f"{project_id}.json"
     record = documents.read(baseline)
-    if record.get("runtime_baseline"):
-        return record["runtime_baseline"]
+    if mode not in {"auto", "minimal", "full"}:
+        raise ValueError("原工程运行基线仅支持 auto、minimal、full")
+    # 轻量检查永远不能覆盖正式运行证据；明确要求全量复核时不得直接返回旧成功。
+    minimal = mode == "minimal"
+    key = "minimal_baseline" if minimal else "runtime_baseline"
+    if mode != "full" and record.get(key):
+        return record[key]
     if await asyncio.to_thread(_matches_import, workspace, record["files"]):
-        result = await _measure_original(workspace, settings)
-        if result.get("development_ready"):
+        result = await _measure_original(workspace, settings, minimal=minimal)
+        if not minimal and result.get("development_ready"):
             _archive_baseline(workspace, workspace)
     else:
         receipt = await asyncio.to_thread(_applied_writeback, workspace, project_id, record["files"])
@@ -473,12 +481,12 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
             parent.mkdir(exist_ok=True)
         with TemporaryDirectory(prefix="import-original-baseline-", dir=parent) as temp:
             original = await asyncio.to_thread(_restore_original, root, Path(temp), project_id, record)
-            result = await _measure_original(original, record["source_import"])
+            result = await _measure_original(original, record["source_import"], minimal=minimal)
             # 检查期间若有人改了游戏，保留现有证据；不要把这次检查挂到另一个版本上。
             current = await asyncio.to_thread(standalone.input_hashes, workspace)
             if fingerprint_snapshot(current) != receipt["tree_after"]:
                 raise ValueError("原版基线验证期间当前工程发生变化，请核对后重试")
-            if (original / "evidence/import-browser.json").is_file():
+            if not minimal and (original / "evidence/import-browser.json").is_file():
                 _archive_baseline(original, workspace)
                 result["browser_report"] = "evidence/baseline-import-browser.json"
             else:
@@ -487,5 +495,5 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
                           writeback_id=receipt["id"])
     if result.get("development_ready"):
         # 替换完整的 JSON，崩溃或取消后仍能读取原有基线并重试。
-        documents.write(baseline, {**record, "runtime_baseline": result})
+        documents.write(baseline, {**record, key: result})
     return result

@@ -1,6 +1,6 @@
-"""单次 DeepAgents 图执行。运行归属、阶段变更和产物验收均由调用方负责。"""
+"""同一检查点线程内的 DeepAgents 图执行。运行归属、阶段变更和产物验收均由调用方负责。"""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from deepagents.backends import CompositeBackend
@@ -8,12 +8,14 @@ from deepagents.middleware.filesystem import FilesystemMiddleware, FilesystemPer
 from deepagents.profiles import GeneralPurposeSubagentProfile, HarnessProfile, register_harness_profile
 from langchain.agents.middleware import TodoListMiddleware, before_model
 from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
 from app.config import LLM_AVAILABLE_MODELS, LLM_MODEL_INDEX
-from app.services.workflow import model_runtime
+from app.services.workflow import interpreter, model_runtime
 from app.services.workflow.checkpoint_images import CheckpointImageMiddleware
 from app.services.workflow.checkpoint_store import open_checkpointer
+from app.services.workflow.execution_budget import ExecutionBudget
 from app.services.workflow.human_input import pending_interrupts
 from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.runtime_storage import VIRTUAL_ROOT, create_runtime_backend
@@ -25,13 +27,30 @@ def _review_summary(messages: list) -> str | None:
     if len(messages) < 2:
         return None
     request, answer = messages[-2:]
-    if (not isinstance(answer, ToolMessage) or answer.status != "success" or answer.name != "submit_recovery_review"
+    if (not isinstance(answer, ToolMessage) or answer.status != "success"
+            or answer.name not in {"submit_recovery_review", "submit_milestone"}
             or not isinstance(request, AIMessage) or len(request.tool_calls) != 1):
         return None
     call = request.tool_calls[0]
     if call["name"] == answer.name and call["id"] == answer.tool_call_id:
+        if answer.name == "submit_milestone":
+            # 交接工具已经核对了每项证据，正文只展示提交结果。文件和需求完整性仍由引擎复验。
+            evidence = call["args"].get("evidence") or []
+            return "\n".join(f"第 {item['item']} 项 · {item['result']}" for item in evidence)
         return call["args"].get("summary")
     return None
+
+
+def _ends_with_receipt(run: dict) -> bool:
+    return bool(run.get("milestones")) or (
+        run.get("validation_policy") == "incremental-v1" and run["stage"] in {"code", "test"})
+
+
+def _thread_events(run: dict) -> list:
+    """每个版本有自己的主图步和模型历史，同号图步的图片降载不能跨版本匹配。"""
+    if run.get("milestones"):
+        return [e for e in run["events"] if e["seq"] > run["milestone_start_seq"]]
+    return run["events"]
 
 
 @before_model(can_jump_to=["end"])
@@ -43,15 +62,21 @@ async def finish_recovery_review(state, runtime):
 
 def register_profiles() -> None:
     """原生模型按供应商和 ID 匹配。各阶段只运行主图，防止隐式子 Agent 改变交付证据。"""
-    names = ["codexchatmodel", *(f"{item['provider']}:{item['id']}" for item in LLM_AVAILABLE_MODELS)]
+    # 有些网关使用带日期的模型名。DeepAgents 按真正传给模型客户端的名称查找配置。
+    names = {"codexchatmodel"}
+    for item in LLM_AVAILABLE_MODELS:
+        names.add(f"{item['provider']}:{item['id']}")
+        if item.get("upstream_model"):
+            names.add(f"{item['provider']}:{item['upstream_model']}")
     for name in names:
         profile = HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False))
         register_harness_profile(name, profile)
 
 
 def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
-                emit: Callable, load_run: Callable, resume: bool, *, backend: CompositeBackend) -> list:
+                emit: Callable, load_run: Callable, resume: bool, *, backend: CompositeBackend, tools: Sequence = ()) -> list:
     """文件中间件与图共用同一后端，模型适配只处理当前请求的消息副本。"""
+    events = _thread_events(run)
     layers = [
         # 按同名中间件替换 SDK 的默认文件工具，避免自动开放删除和任意命令执行。
         FilesystemMiddleware(
@@ -68,22 +93,26 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         TodoListMiddleware(),
         create_tool_guard(backend.default, emit, link_stage=run["stage"] if run.get("link_pipeline") else None,
                           incremental=run.get("validation_policy") == "incremental-v1",
-                          motion_events=run["events"] if run.get("motion_required") else None),
+                          motion_events=events if run.get("motion_required") else None),
         CheckpointImageMiddleware(inputs / "checkpoint-images"),
     ]
-    if run.get("validation_policy") == "incremental-v1" and run["stage"] in {"code", "test"}:
+    # 放在原工具守卫内侧。整次 eval 都在工作区锁中，桥接读取无需重复上锁。
+    layers.extend(interpreter.create_layers(run, workspace, tools, emit))
+    if isinstance(emit, ExecutionBudget):
+        layers.append(emit.middleware())
+    if _ends_with_receipt(run):
         layers.append(finish_recovery_review)
     if transport in {"anthropic", "openai"}:
         from app.services.workflow.visual_context import create_visual_context_adapter
         from app.services.workflow.visual_retry import has_repeated_visual_recovery, visual_retry_step
 
         # 重试只精简失败图步的图片。两次不同图步降载成功后，才提前缩小后续的批量读图。
-        retry_step = visual_retry_step(run["events"]) if resume else None
-        reduced = resume and has_repeated_visual_recovery(run["events"], run["model"])
+        retry_step = visual_retry_step(events) if resume else None
+        reduced = resume and has_repeated_visual_recovery(events, run["model"])
 
         def check_recovered_uploads():
             # 只在降载调用成功时读取最新日志，不能使用建图时尚无本次回执的快照。
-            return has_repeated_visual_recovery(load_run()["events"], run["model"])
+            return has_repeated_visual_recovery(_thread_events(load_run()), run["model"])
 
         from app.services.workflow import recovery_scope
         from app.services.workflow.recovery_validation import recovery_input
@@ -94,7 +123,7 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
                                                     sample_review=bool(run.get("motion_samples")),
                                                     reduced_batch_uploads=reduced,
                                                     on_retry_success=check_recovered_uploads))
-    if any(item["type"] == "resumed" and item.get("data", {}).get("model_changed") for item in run["events"]):
+    if any(item["type"] == "resumed" and item.get("data", {}).get("model_changed") for item in events):
         from app.services.workflow.model_messages import create_model_handoff_adapter
 
         # 换模后即使再次恢复，也可能读到由前一个供应商生成的历史消息。
@@ -121,14 +150,8 @@ async def _stream(agent, config: dict, inputs, emit: Callable) -> None:
 
 async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable, pause: Callable) -> str | None:
     """问题与已答 ID 完全匹配才恢复。图有未完成节点时以空输入续跑，避免插入多余消息。"""
-    # 恢复开发需要逐项核对原脚本、运行适配和交互回归。保留有限步数，仅对这一个阶段增加余量。
-    from app.services.workflow.recovery_validation import recovery_input
-    recovery_code = run.get("stage") == "code" and recovery_input(run)
-    limit = 450 if recovery_code else 300
-    # 逐场景映射、脚本调试和对照取证比旧版冒烟检查需要更多工具轮次。
-    if run.get("motion_required"):
-        limit = {"code": 1000, "test": 600}.get(run["stage"], limit)
-    config = {"configurable": {"thread_id": run["id"]}, "recursion_limit": limit}
+    budget = emit if isinstance(emit, ExecutionBudget) else ExecutionBudget(run, emit)
+    config = {"configurable": {"thread_id": budget.thread}, "recursion_limit": budget.limit}
     state = await agent.aget_state(config) if resume else None
     pending = pending_interrupts(state) if state else []
     if pending:
@@ -142,13 +165,27 @@ async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable
     else:
         inputs = {"messages": [{"role": "user", "content": prompt}]}
 
-    await _stream(agent, config, inputs, emit)
-    state = await agent.aget_state(config)
+    # 仅捕获框架的图步耗尽。取消、模型异常及工具故障原样交给调度器，绝不重放问题或原始任务。
+    config["recursion_limit"] = budget.start_segment(state)
+    while True:
+        try:
+            await _stream(agent, config, inputs, budget)
+        except GraphRecursionError:
+            state = await agent.aget_state(config)
+            if pending := pending_interrupts(state):
+                pause(pending, new=True)
+                return None
+            budget.require_progress(state)
+            config["recursion_limit"] = budget.start_segment(state, continuation=True)
+            inputs = None
+        else:
+            state = await agent.aget_state(config)
+            break
     if pending := pending_interrupts(state):
         pause(pending, new=True)
         return None
     messages = state.values.get("messages", [])
-    if run.get("validation_policy") == "incremental-v1" and (summary := _review_summary(messages)):
+    if _ends_with_receipt(run) and (summary := _review_summary(messages)):
         return summary
     return next((str(msg.text) for msg in reversed(messages)
                  if msg.type == "ai" and not getattr(msg, "tool_calls", [])), "")
@@ -167,7 +204,9 @@ async def run_agent(run: dict, project: dict, *, store: Path, workspace: Path, t
     instructions, prompt = build_run_prompts(run, project, resume)
     inputs = store / "inputs" / run["id"]
     backend = create_runtime_backend(store, run, workspace)
-    layers = _middleware(run, model, transport, workspace, inputs, emit, load_run, resume, backend=backend)
+    layers = _middleware(run, model, transport, workspace, inputs, emit, load_run, resume, backend=backend, tools=tools)
+    if any(layer.name == "CodeInterpreterMiddleware" for layer in layers):
+        instructions += interpreter.INSTRUCTIONS
     # 中断也在检查点连接关闭前通知业务层，保证问题与已持久化的图状态一致。
     async with open_checkpointer(store, run) as checkpointer:
         agent = create_agent(model=model, backend=backend, tools=tools, system_prompt=instructions,

@@ -248,9 +248,10 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | `modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md` | `GENERALIZED_PATTERN`：当前磁盘版本保护、包/传输/加载/内存分口径、资源可达性、构建和缓存、输入与低 RAM 验证；跨 H5 引擎重新取证，案例字节、数量、设备和收益只留项目日志 |
 | `modules/hosted-minigame-harvest/references/hosted-h5-restoration.md` | `GENERALIZED_PATTERN` + One Connect 案例专属：资源/参数/UI 实验、关卡与宿主接口、自然交互和证据交接；案例 SID/尺寸/规则不得外借 |
 | `modules/hosted-minigame-harvest/references/iteration-editor-and-delegation.md` | `GENERALIZED_PATTERN`：宿主 H5 关卡可视化编辑器分层（数据/视图/提交）、跨会话解码委派与技能回写纪律；引擎/牌面/存档 key/SDK/路径均需重新取证，不复制案例值 |
+| `modules/h5-canvas-reskin/scripts/aha_delivery.py` · `modules/hosted-minigame-harvest/scripts/aha_host_adapter.mjs` | `GENERALIZED_PATTERN`　团队 AHA 默认按[基础交付规范](../modules/h5-canvas-reskin/SKILL.md#aha-基础交付规范)检查。宿主接口与回调须核对目标版本，预算不外推到其他平台。 |
 | `modules/hosted-minigame-harvest/references/aha-feature-planning.md` · `modules/hosted-minigame-harvest/references/aha-feature-catalog.json` | `GENERALIZED_PATTERN`　换皮、运营与玩法统一选型，核实已有功能、免费续玩和真实奖励用途。指定功能直接按 ID 接续，推荐不替代选择与审批。 |
 | `modules/hosted-minigame-harvest/references/aha-live-ops-benchmark-evidence.md` | `GENERALIZED_PATTERN` + `CASE_ONLY_AHA`：样本静态结构只能用于提出假设；具体榜组、数字、语言、频控以及项目配置不外推为推流规则或因果 |
-| `modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md` | `GENERALIZED_PATTERN`：对标口径、首局/续玩/回访/激励的品类映射、加载阶段和依赖确认；原包指标与技术常量只在案例证据页 |
+| `modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md` | `GENERALIZED_PATTERN`：分网事件与时长分母、对标口径、首局/续玩/回访/激励的品类映射、加载阶段和依赖确认；原包指标与技术常量只在案例证据页 |
 | `modules/h5-canvas-reskin/references/3d-reskin-production.md` | `GENERALIZED_PATTERN`：三视图/低模、真实资产合同、代表动态件、原引擎量产及包体/画质/启动合成门禁；Harvest 资源占比和预算是案例 |
 | `modules/hosted-minigame-harvest/references/aha-feature-integration.md` | `GENERALIZED_PATTERN`：原生对局/道具/领奖的 owner 和适配边界、活动隔离、跨期/联网资格/事务与功能 QA；不复制项目 ID/奖励/时间/排名数值 |
 | `modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md` · `modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md` | `GENERALIZED_PATTERN`：参考行为逐项映射、按玩法选活动、真实结算与原生领取、榜单本人行/国旗/前三/实际滚动，以及旧档升级回归 |

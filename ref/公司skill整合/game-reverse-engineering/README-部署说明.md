@@ -55,7 +55,18 @@ skill 里有大量**旧项目/历史证据路径**，例如：
 
 ## 四、多端入口（按实际发现）
 
-当前电脑使用 `D:\skills\game-reverse-engineering` 单一维护源，11 个已发现入口通过 Junction 共用，不需要复制。入口与路径以根 `SKILL.md` 的发布表为准；新机器只有存在独立副本时才先合并再同步，并对照全树哈希。
+当前电脑使用 `D:\skills\game-reverse-engineering` 单一维护源，11 个已发现入口通过 Junction 共用，不需要复制。入口与路径见下表，迁移时重新核对；新机器只有存在独立副本时才先合并再同步，并对照全树哈希。
+
+| 当前有效入口 | 路径 |
+|---|---|
+| 共享 Agents | `%USERPROFILE%\.agents\skills` |
+| Codex | `%USERPROFILE%\.codex\skills` |
+| OpenCode C / D | `%USERPROFILE%\.config\opencode\skills` / `D:\Config\opencode\skills` |
+| DSH | `%USERPROFILE%\.dsh\skills` |
+| Trae / Trae CN | `%USERPROFILE%\.trae\skills` / `%USERPROFILE%\.trae-cn\skills` |
+| Claude | `%USERPROFILE%\.claude\skills` |
+| QwenWork CN | `%USERPROFILE%\.qwenworkcn\skills` |
+| WorkBuddy / WorkBuddy AI | `%USERPROFILE%\.workbuddy\skills` / `%USERPROFILE%\.workbuddy-ai\skills` |
 
 可移植部署保留环境变量约定。PowerShell 构建/QA/Spine 工具脚本调用 `scripts/resolve_environment.ps1` 读取进程环境并验证路径，也接受显式工具参数；目录型变量自动追加工具名，完整文件路径不会重复追加。文档示例 `${VAR}` 不等于 shell 自动展开。旧机器路径仅供历史对照，须检查真实存在性。
 

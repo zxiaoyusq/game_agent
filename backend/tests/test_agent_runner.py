@@ -62,7 +62,7 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
     async def invoke(self, *states, answers=None, resume=True, updates=()):
         self.emit, self.pause = Mock(), Mock()
         self.inputs = []
-        config = {"configurable": {"thread_id": "run-one"}, "recursion_limit": 300}
+        config = {"configurable": {"thread_id": "run-one"}, "recursion_limit": 1000}
 
         async def stream(inputs, supplied, *, stream_mode, version):
             self.assertEqual(supplied, config)
@@ -89,11 +89,23 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result, "")  # 无摘要仍要继续验收，不能当作暂停。
                 self.pause.assert_not_called()
 
-    async def test_only_recovery_code_gets_more_graph_steps(self):
-        for stage, link, limit in [("art", True, 300), ("code", False, 300), ("code", True, 450), ("test", True, 300)]:
-            with self.subTest(stage=stage, link=link):
+    async def test_graph_step_limits_for_regular_and_recovery_stages(self):
+        """普通阶段共用默认额度，动效任务优先使用对应阶段的专项额度。"""
+        cases = [
+            ("prototype", False, False, 1000),
+            ("art", False, False, 1000),
+            ("code", False, False, 1000),
+            ("test", False, False, 1000),
+            ("art", True, False, 1000),
+            ("code", True, False, 450),
+            ("test", True, False, 1000),
+            ("code", True, True, 1000),
+            ("test", True, True, 600),
+        ]
+        for stage, link, motion, limit in cases:
+            with self.subTest(stage=stage, link=link, motion=motion):
                 graph = SimpleNamespace(aget_state=AsyncMock(return_value=checkpoint()))
-                run = {"id": "recovery", "stage": stage, "link_pipeline": link,
+                run = {"id": "recovery", "stage": stage, "link_pipeline": link, "motion_required": motion,
                        "source_import": {"origin": {"recovery": {"runtime_sha256": "a" * 64}}}}
                 with patch.object(agent_runner, "_stream", new_callable=AsyncMock) as stream:
                     await agent_runner._invoke(graph, run, "工程适配", resume=False, emit=Mock(), pause=Mock())
@@ -122,7 +134,7 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(self.inputs[0], Command)
         self.assertEqual(self.inputs[0].resume, answers)
         self.pause.assert_called_once_with([{"id": "c", "value": "背景"}], new=True)
-        self.emit.assert_not_called()
+        self.assertEqual([call.args[0] for call in self.emit.call_args_list], ["graph_segment_started"])
 
     async def test_update_order_and_final_non_tool_summary(self):
         answer = AIMessage(content="本次交付")
@@ -130,7 +142,7 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
         events = [{"model": {"messages": [answer, tool]}}, {"tools": {"messages": [{"text": "已读"}]}}]
         result = await self.invoke(checkpoint(messages=[answer, tool]), resume=False, updates=events)
         self.assertEqual(result, "本次交付")
-        self.assertEqual([call.args[2] for call in self.emit.call_args_list], [
+        self.assertEqual([call.args[2] for call in self.emit.call_args_list if call.args[0] == "graph_update"], [
             {"node": "model", "message": answer.model_dump(mode="json")},
             {"node": "model", "message": tool.model_dump(mode="json")},
             {"node": "tools", "message": {"text": "已读"}},

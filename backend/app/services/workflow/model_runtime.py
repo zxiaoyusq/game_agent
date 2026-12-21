@@ -48,7 +48,8 @@ async def inspect_runtime(provider: str = "api-key", model_id: str = DEFAULT_MOD
     result = {"provider": "api-key", "model": model_id, "upstream_model": spec.get("upstream_model", model_id), "framework": "deepagents",
               "configured": configured, "available": configured, "connection_checked": False,
               "transport": f"langchain {spec['provider']} " + (api if spec['provider'] == 'openai' else 'API'), "capabilities": capabilities(),
-              "models": [{"id": item["id"], "name": item["label"]} for item in config.LLM_AVAILABLE_MODELS]}
+              "models": [{"id": item["id"], "name": item["label"]} for item in config.LLM_AVAILABLE_MODELS
+                         if item.get("selectable", True)]}
     if not configured:
         result["error"] = "服务器未配置有效的模型密钥或网关地址，请检查 LLM_API_KEY_FILE、LLM_API_KEY 和 LLM_GATEWAY_URL"
     return result

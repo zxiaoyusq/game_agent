@@ -83,7 +83,7 @@ async function chooseFile(event) {
 <template>
   <section class="project-import-card" aria-label="已有工程导入">
     <div class="import-heading"><div><span class="import-eyebrow">CONTINUE YOUR GAME</span><h3>在原来的游戏上，继续创造</h3></div><span class="import-badge">ZIP · 最大 500 MB</span></div>
-    <p>保留原工程与功能，按你的需求改玩法、换皮或增加功能。先验证原版，再执行修改、测试与发布。</p>
+    <p>保留原工程与功能，按你的需求改玩法、换皮或增加功能。导入 Web 工程后，可在「执行与交付」中选择基线和验收方式。</p>
     <button v-if="!explicit" type="button" class="import-enable" @click="emit('request-intent')">基于上传工程继续开发</button>
     <template v-else>
       <label class="import-upload"><input type="file" accept=".zip,application/zip" :disabled="busy" @change="chooseFile" /><strong>{{ busy ? '正在上传并检查工程…' : '选择游戏工程 ZIP' }}</strong><span>{{ upload?.filename || '仅上传源代码、素材和项目配置；依赖与缓存会跳过' }}</span></label>
@@ -104,7 +104,7 @@ async function chooseFile(event) {
           <label v-if="inspection.supported">原构建输出目录<input v-model="outputDir" placeholder="静态工程留空；Vite 通常为 dist" /></label>
           <label>目标引擎<select v-model="targetEngine"><option value="">沿用原工程</option><option value="cocos">迁移到 Cocos</option><option value="unity">迁移到 Unity</option><option value="native-web">迁移到原生 Web</option></select></label>
           <label>必须原样保留的文件（可选，每行一项）<textarea v-model="preserve" rows="2" placeholder="例如 assets/original-logo.png" /></label>
-          <p class="import-ready">{{ inspection.supported ? '确认需求后开始全流程。' : '确认后保存工程。可以用 MCP 单独做美术或原型分析。' }}</p>
+          <p class="import-ready">{{ inspection.supported ? '可选择四阶段制作或独立编码副本。' : '确认后保存工程。可以用 MCP 单独做美术或原型分析。' }}</p>
         </template>
       </div>
     </template>

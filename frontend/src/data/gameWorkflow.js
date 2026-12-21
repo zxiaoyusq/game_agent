@@ -17,6 +17,64 @@ export const statusLabels = {
   cancelled: '已取消', interrupted: '已中断', stale: '上游已更新',
   awaiting_input: '等待你的补充', draft: '待确认开始',
 }
+// 运行完成只表示已按约定交付，简化验证的副本仍需注明未验收。
+export const verificationLabels = {
+  full: '完整验收', basic: '仅构建 · 未验收', none: '跳过测试 · 未验收',
+}
+
+// 草稿保留清单换行与未填内容，导出和提交共用去空白后的同一份计划。
+export function deliveryPlan(plan, sourceOnly) {
+  if (!plan) return null
+  if (sourceOnly) {
+    const source = { ...plan, auto_publish: false, publish_slug: '' }
+    delete source.standalone_code
+    delete source.execution
+    return source
+  }
+  if (!plan.execution && !plan.standalone_code) return plan
+  const execution = { ...plan.execution }
+  const result = { ...plan, execution }
+  if (plan.standalone_code) {
+    result.auto_publish = false
+    result.publish_slug = ''
+    execution.verification ||= 'full'
+    if (execution.verification === 'none') execution.intermediate_verification = 'none'
+  }
+  if (execution.baseline_path) {
+    execution.baseline_path = execution.baseline_path.trim()
+    execution.baseline_mode = 'reuse'
+  }
+  if (execution.milestones) {
+    execution.milestones = execution.milestones.map(({ name, request, requirements = [] }) => {
+      const checks = requirements.map(item => item.trim()).filter(Boolean)
+      const row = { name: name.trim(), request: request.trim() }
+      if (checks.length) row.requirements = checks
+      return row
+    })
+  }
+  return result
+}
+
+// 只做能即时反馈的表单检查。清单存在性、文件指纹等由后端核验。
+export function executionError(execution, imported) {
+  if (!execution) return ''
+  const { baseline_mode: baseline, baseline_path: path } = execution
+  const milestones = execution.milestones || []
+  if (!imported && baseline && baseline !== 'auto') return '请先导入原工程 ZIP，或把基线改为自动判断。'
+  if (baseline === 'reuse' && (!path || path.length > 1024 || /[\\:]/.test(path) || path.split('/').some(part => ['', '.', '..'].includes(part))))
+    return '请填写清单在工程内的相对路径，例如 docs/baseline.json。'
+  const names = new Set()
+  if (milestones.length > 12) return '每次最多开发 12 个版本。'
+  for (const [index, version] of milestones.entries()) {
+    const { name, request, requirements = [] } = version
+    if (!name || !request) return `请补齐第 ${index + 1} 个版本的名称和需求。`
+    if (names.has(name.toLowerCase())) return `版本名「${name}」重复，请修改。`
+    names.add(name.toLowerCase())
+    if (requirements.length > 50 || requirements.some(item => Array.from(item).length > 300))
+      return `「${name}」的交付清单最多 50 项，每项不超过 300 字。`
+  }
+  return ''
+}
 export const createBrief = () => ({
   name: '', genre: '', platform: 'Web / H5',
   engine: '', audience: '休闲游戏玩家',

@@ -46,7 +46,7 @@ function changeStage(id, key, value) {
         />
       </label>
       <p>
-        美术参考文件在下方「参考资料路径」或公司游戏参考中选择。以上要求会提供给全部阶段。
+        美术参考文件在下方「参考资料路径」或公司游戏参考中选择。以上要求会提供给{{ modelValue.standalone_code ? '独立编码任务' : '全部阶段' }}。
       </p>
     </template>
     <details
@@ -54,9 +54,9 @@ function changeStage(id, key, value) {
       class="advanced-plan"
     >
       <summary>
-        高级配置：四阶段提示词与 Skill（已预填，无需逐阶段输入）
+        高级配置 · {{ modelValue.standalone_code ? '编码' : '四阶段' }}提示词与 Skill（已预填）
       </summary>
-      <div v-for="step in workflowSteps" :key="step.id" class="stage-plan">
+      <div v-for="step in workflowSteps.filter(item => !modelValue.standalone_code || item.id === 'code')" :key="step.id" class="stage-plan">
         <h4>{{ step.name }}</h4>
         <label>
           预置提示词

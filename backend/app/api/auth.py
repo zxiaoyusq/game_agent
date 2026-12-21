@@ -39,8 +39,10 @@ class LoginRequiredMiddleware:
         # 不透明沙箱读取 ES 模块时不会发送站点 Cookie。只有这一条只读路由自行校验运行票据。
         if request.method in {"GET", "HEAD"} and _RUN_PREVIEW_PATH.fullmatch(path):
             return await self.app(scope, receive, send)
-        # 任务查询可携带现有远程客户端令牌。其他网站接口仍要求网页会话。
-        if request.method == "GET" and _TASK_QUERY_PATH.fullmatch(path) and "authorization" in request.headers:
+        # 只有任务查询和链接预检可用远程令牌。浏览器会话仍须校验写请求头。
+        task_request = ((request.method == "GET" and _TASK_QUERY_PATH.fullmatch(path))
+                        or (request.method == "POST" and path == "/api/tasks/prepare"))
+        if task_request and "authorization" in request.headers:
             verifier = getattr(scope["app"].state, "task_mcp_verifier", None)
             scheme, _, credential = request.headers["authorization"].partition(" ")
             token = await verifier.verify_token(credential) if verifier and scheme.lower() == "bearer" and credential else None

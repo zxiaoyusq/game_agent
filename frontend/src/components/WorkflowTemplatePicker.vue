@@ -31,7 +31,8 @@ async function importFile(event) {
   const file = event.target.files?.[0]
   if (!file) return
   try {
-    if (file.size > 256 * 1024) throw new Error('模板文件不能超过 256KB')
+    // 12 个版本各自可携带 50 项中文交付清单，导出的合法模板可能超过 256 KB。
+    if (file.size > 1024 * 1024) throw new Error('模板文件不能超过 1 MB')
     await apply(JSON.parse(await file.text()), { imported: true })
   } catch (cause) {
     error.value = `导入失败：${cause.message}`

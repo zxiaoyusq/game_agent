@@ -3,10 +3,21 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏换皮工作台</title>
 <style>
 :root{--ink:#1c352b;--muted:#63786b;--bg:#f3f7f4;--paper:#fff;--line:#dbe6de;--accent:#24664e;--soft:#e4f0e8;--error:#a32c27;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:32px 26px 60px}h1{font-size:29px;line-height:1.4;margin:8px 0}h2{font-size:22px;margin:6px 0 16px}h3{font-size:18px;margin:7px 0}p{margin:9px 0}.muted,small{color:var(--muted)}small,.small{font-size:14px}.box{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px;margin:18px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tag{display:inline-block;padding:3px 11px;border-radius:20px;background:var(--soft);font-size:14px}.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:block}button,input,select,textarea{font:inherit}select,input[type=text],textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:10px}textarea{min-height:85px}button{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}button:hover,button[aria-pressed=true],button.primary{background:var(--accent);color:white}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7fb295;outline-offset:2px}.choice{border:1px solid var(--line);border-radius:10px;padding:14px;height:100%}.choice:has(input:checked){border-color:var(--accent);background:var(--soft)}.choice img{display:block;max-width:100%;height:170px;object-fit:contain;margin:12px auto}.reference{filter:grayscale(1)}.choice input{margin-right:7px}.concept img,.screen img{display:block;width:100%;height:auto;object-fit:contain;max-height:700px}.notice{border-left:3px solid var(--accent);padding-left:12px}.error{color:var(--error)}table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--muted);font-size:14px}.tablewrap{overflow:auto}code{font-size:13px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.counts{display:flex;gap:18px;flex-wrap:wrap}.counts span{white-space:nowrap}.count{font-weight:650}#submission{border-color:var(--accent)}#submission-text{min-height:160px;font-size:13px}a{color:var(--accent);overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer}li{margin:6px 0}[hidden]{display:none!important}@media(max-width:760px){main{padding:20px 14px}.columns,.formgrid{grid-template-columns:1fr}.box{padding:17px}.steps button{flex:1 1 135px}h1{font-size:25px}.row button{min-height:44px}th,td{padding:7px}}
+#aha-checks{border-top:4px solid var(--accent);overflow-wrap:anywhere}#aha-checks summary{cursor:pointer}#aha-checks .tag{white-space:normal}#aha-checks p{margin:8px 0}#aha-checks li{margin:5px 0}
+#market-options{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));grid-column:1/-1}
+#market-options[hidden]{display:none}#market-options button{display:block;width:100%;text-align:left;white-space:normal;line-height:1.5;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:14px}
+#market-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.palette-strip{display:flex;height:26px;overflow:hidden;border-radius:6px;margin:9px 0}.palette-strip i{flex:1}
 </style></head>
 <body><main>
 <header><span class="tag" id="phase-tag"></span><h1 id="project-name"></h1><div class="small muted" id="version"></div><p id="next-action"></p><p class="notice small">在页面中选择、查看和反馈。提交后须由 AI 导入并回显新版本；仅选中选项或下载文件不代表已确认。</p><p id="paused" class="notice error" hidden>项目已暂停。恢复前不会继续生产。</p></header>
 <section class="box" aria-label="实际进度"><div class="counts" id="counts"></div><p class="small muted" id="coverage"></p></section>
+<section class="box" id="aha-checks" hidden>
+<div class="row"><h2>AHA 基础交付检查</h2><span class="tag" id="aha-status"></span></div>
+<p id="aha-budget"></p><p class="small" id="aha-build"></p>
+<details><summary id="aha-languages"></summary><div class="row" id="aha-locale-list"></div></details>
+<details><summary>宿主接口、联网奖励和低端机验证</summary><ul id="aha-requirements"></ul>
+<p class="small muted">单机核心须能离线运行。只有明确采用的联网权益才接入业务，广告可用、观看完成和奖励到账分别核对。缺真机证据保留待验状态。</p></details>
+</section>
 <section class="box" id="feature-workbench" aria-label="功能迭代工作台">
 <div class="row"><h2>研发范围与玩法运营</h2><span id="feature-stage" class="tag"></span></div>
 <p>先确定本轮范围。纯美术换皮不增加代码或新玩法；仅功能迭代可独立推进，不需要先选全局美术风格。目录中的功能都是候选，费用与效果须由 AI 按实际游戏评估。</p>
@@ -20,7 +31,7 @@
 <nav id="steps" class="steps" aria-label="查看流程阶段"></nav>
 
 <section class="box phase" data-phase="intake"><h2>先了解你的市场与产品</h2><p>每轮先完成这三个选择；不确定时可以让 AI 推荐。已有信息会自动带入。</p><form id="brief-form"><div class="formgrid">
-<label for="market">目标市场<select id="market"><option value="">请选择</option><option>尼日利亚</option><option>南亚·巴基斯坦</option><option>东南亚·菲律宾</option><option>拉丁美洲</option><option>全球通用</option><option>其他市场，见补充</option><option>不确定，请推荐</option></select></label>
+<label for="market">目标市场<select id="market"><option value="">请选择</option><option>尼日利亚</option><option>南亚·巴基斯坦</option><option>东南亚·菲律宾</option><option>拉丁美洲</option><option>全球通用</option><option>巴基斯坦＋尼日利亚</option><option>其他市场，见补充</option><option>不确定，请推荐</option></select></label>
 <label for="audience">目标用户与体验<select id="audience"><option value="">请选择</option><option>大众休闲，轻松直观</option><option>偏精致品质与长期养成</option><option>偏角色、宠物与情境叙事</option><option>已有明确用户，见补充</option><option>不确定，请结合产品推荐</option></select></label>
 <label for="position">产品方向<select id="position"><option value="">请选择</option><option>沿用原题材，提升整体美术品质</option><option>玩法不变，面向目标市场本地化</option><option>玩法不变，采用全新主题</option><option>统一已有品牌或系列风格</option><option>不确定，先比较方向</option><option>保留现有画风，扩展玩法与运营功能</option></select></label>
 <label for="brief-note">国家、语言、用户、目标产品或其他补充<textarea id="brief-note" placeholder="可填写具体国家、语言、目标产品、已有参考与禁用内容"></textarea></label>
@@ -28,7 +39,7 @@
 
 <section class="box phase" data-phase="direction" hidden><h2>选择形式、配色和题材</h2><p id="catalog-source" class="small muted"></p><div id="catalog-warnings" class="notice"></div><p>参考图是归档商店画面的形式观察，不是本项目已生成或获批的方案；不继承竞品配色与题材。</p><div id="style-grid" class="columns"></div><p><button id="all-styles" type="button" hidden>查看全部库内方向</button></p>
 <form id="direction-form"><div class="formgrid"><label for="style-special">也可以选择<select id="style-special"><option value="">使用上方选中的模板</option><option value="CUSTOM">自定义风格或自己的参考</option><option value="RECOMMEND">请 AI 提出少量推荐方向</option></select></label><label for="style-note">自定义风格 / 参考图说明<input id="style-note" type="text" placeholder="旧 M 编号请附具体项目或图像，避免混同"></label>
-<label for="palette">地区配色<select id="palette"><option value="">请选择</option></select></label><label for="palette-note">自定义配色与本地化内容<input id="palette-note" type="text" placeholder="库外市场可定制；不按国家自动推断审美"></label>
+<div id="market-options" hidden aria-label="双市场配色提案"></div><label for="palette">地区配色<select id="palette"><option value="">请选择</option></select></label><label for="palette-note">自定义配色与本地化内容<input id="palette-note" type="text" placeholder="库外市场可定制；不按国家自动推断审美"></label>
 <label for="theme">产品题材或主题<input id="theme" type="text" placeholder="如保留原题材、海滨、自然生活，或请 AI 提案"></label><label for="localization">本地化强度<select id="localization"><option value="">请选择或保留待讨论</option><option>全球通用，仅语言本地化</option><option>轻度本地化，局部点缀</option><option>明确地域题材与场景</option><option>请 AI 比较并说明取舍</option></select></label></div><p><button type="submit" class="primary">提交设计方向</button></p></form></section>
 
 <section class="box phase" data-phase="concept" hidden><h2>比较本项目概念图</h2><p>候选必须由 GPT 生图实际生成，并用同一代表屏比较。选定设计后才进入正式素材生产。</p><div id="concepts" class="columns"></div><label for="concept-feedback">想保留或修改的内容<textarea id="concept-feedback" placeholder="指出具体候选和局部；反馈不会自动视为整体批准"></textarea></label></section>
@@ -59,6 +70,25 @@ function error(message){text('error',message);}
 function stage(action,values){error('');if(s.paused&&!['resume','feedback'].includes(action)){error('项目已暂停，请先明确恢复。');return;}currentSubmission={project_id:s.project_id,state_revision:s.revision,action,values};$('submission').hidden=false;text('submission-text',JSON.stringify(currentSubmission,null,2));text('submission-status','选择单已准备，尚未由 AI 接收或采用。');$('submission').scrollIntoView({block:'start',behavior:'auto'});}
 function option(select,value,label){const o=el('option',label);o.value=value;select.appendChild(o);}
 const iter=s.iteration,featureCatalog=s.feature_catalog,features=featureCatalog.features||[],featureById=new Map(features.map(f=>[f.id,f]));
+const baseline=data.aha_delivery;
+if(baseline){
+  $('aha-checks').hidden=false;
+  const result=baseline.report, archive=result?.archive;
+  const statuses={PENDING:'待核实',FAIL:'未通过',NA:'无此功能，已核对',PASS:'材料已记录'};
+  text('aha-status',baseline.stale?'工作台已更新，请复测':result?statuses[result.status]:'等待候选包');
+  text('aha-budget','完整 ZIP 必须小于 '+baseline.limit/1e6+' MB，建议小于 '+baseline.suggested/1e6+' MB。1 GB、2 GB 真机分别复测，离线冷启动到实际可操作不超过 '+baseline.cold_ms/1000+' 秒。');
+  if(archive)text('aha-build','本次记录 · '+archive.sha256.slice(0,12)+' · '+archive.bytes.toLocaleString('zh-CN')+' 字节 · '+({PASS:'达到建议目标',OPTIMIZE:'符合硬上限，建议优化',FAIL:'已达或超过硬上限'})[archive.budget]+'。材料检查不代替实机复核。');
+  const rows=result?.rows||[],langs=Object.entries(baseline.locales);
+  const rowOf=k=>rows.find(r=>r.id===k);
+  text('aha-languages','语言验收 · '+langs.filter(([id])=>rowOf(id)?.status==='PASS').length+' / '+langs.length+' 有通过记录 · 阿拉伯语与乌尔都语 RTL');
+  for(const [id,name] of langs){
+    $('aha-locale-list').append(el('span',name+' '+id+(baseline.rtl.includes(id)?' · RTL':'')+' · '+(statuses[rowOf(id)?.status]||'待核实'),'tag'));
+  }
+  for(const [id,label] of Object.entries({...baseline.checks,'device-1':'1 GB 真机','device-2':'2 GB 真机'})){
+    const r=rowOf(id);
+    $('aha-requirements').append(el('li',label+' · '+(statuses[r?.status]||'待核实')+(r?.worst_ms?' · 最慢 '+r.worst_ms+' ms':'')));
+  }
+}
 const featureSelected=new Set(iter.selected||[]),parameterDraft=JSON.parse(JSON.stringify(iter.parameters||{}));let featureDirty=false;
 const featureStages={selection:'功能选型',plan:'方案待确认',approved:'计划已确认',implementation:'功能开发',qa:'功能 QA',delivery:'功能交付'};
 text('feature-stage',featureStages[iter.stage]||iter.stage);fill('feature-mode',iter.mode);Object.entries(featureCatalog.game_types||{}).forEach(([id,name])=>option($('feature-game-type'),id,name));fill('feature-game-type',iter.game_type);fill('feature-protected',iter.constraints);fill('feature-platform',iter.platform_facts);
@@ -122,13 +152,31 @@ if(iter.mode==='functional'){
   brief.before(optional);optional.append(brief);
 }else show(s.phase);
 ['market','audience','position'].forEach(k=>fill(k,s.brief[k]));fill('brief-note',s.brief.constraints);fill('scope',s.brief.scope);fill('platforms',(s.brief.platforms||[]).join('、'));
-$('brief-form').addEventListener('submit',event=>{event.preventDefault();const values={market:$('market').value,audience:$('audience').value,position:$('position').value,constraints:$('brief-note').value,scope:s.brief.scope||'',platforms:s.brief.platforms||[],source:s.brief.source||''};if(!values.market||!values.audience||!values.position){error('请完成市场、用户和产品方向三个选择；不确定时可选推荐。');return;}stage('save_brief',values);});
+$('brief-form').addEventListener('submit',event=>{event.preventDefault();const values={market:$('market').value,audience:$('audience').value,position:$('position').value,constraints:$('brief-note').value,scope:s.brief.scope||'',platforms:s.brief.platforms||[],...(s.brief.languages?{languages:s.brief.languages}:{}),source:s.brief.source||''};if(!values.market||!values.audience||!values.position){error('请完成市场、用户和产品方向三个选择；不确定时可选推荐。');return;}stage('save_brief',values);});
 const sources=s.catalog.sources||{};text('catalog-source','GPT 生图 '+(sources.version||'版本待核对')+' · 模板与配色来自当前技能目录快照');text('catalog-warnings',(s.catalog.warnings||[]).join('；'));
 const recs=s.recommendations||[];const recIds=recs.map(x=>typeof x==='string'?x:x.id);let showingAll=!recIds.length;
 function drawStyles(){const previous=document.querySelector('input[name=style]:checked')?.value||s.direction.style_id;$('style-grid').replaceChildren();s.catalog.styles.filter(x=>showingAll||recIds.includes(x.id)).forEach(st=>{const card=el('label',undefined,'choice');const input=el('input');input.type='radio';input.name='style';input.value=st.id;input.checked=previous===st.id;input.addEventListener('change',()=>{$('style-special').value='';});card.appendChild(input);card.appendChild(document.createTextNode(st.id+' · '+st.name));card.appendChild(image(st.preview,st.name+'形式观察证据','reference'));card.appendChild(el('p',st.use,'small'));const rec=recs.find(r=>r.id===st.id);if(rec&&rec.reason)card.appendChild(el('p','推荐依据：'+rec.reason,'small'));card.appendChild(el('small','归档商店截图局部 · 非本项目概念图'));$('style-grid').appendChild(card);});$('all-styles').hidden=showingAll;}
 drawStyles();$('all-styles').addEventListener('click',()=>{showingAll=true;drawStyles();});
 if(['CUSTOM','RECOMMEND'].includes(s.direction.style_id))fill('style-special',s.direction.style_id);fill('style-note',s.direction.style_note);
 s.catalog.palettes.forEach(p=>option($('palette'),p.id,p.region+' · '+p.id+' '+p.name));option($('palette'),'CUSTOM','其他市场 / 自定义配色');option($('palette'),'RECOMMEND','请 AI 提案并解释');['palette','palette-note','theme','localization'].forEach(id=>fill(id,s.direction[{palette:'palette_id','palette-note':'palette_note',theme:'theme',localization:'localization'}[id]]));
+const jointMarket=String(s.brief.market||'').includes('巴基斯坦')&&String(s.brief.market||'').includes('尼日利亚');
+const jointSchemes=s.catalog.palettes.filter(p=>p.id.startsWith('PKNG'));
+if(jointMarket){
+  const grid=$('market-options');grid.hidden=false;
+  if(!jointSchemes.length)grid.append(el('p','当前快照缺少双市场提案。请核对生图技能版本，沿用已批准设计或补充自定义方向。','notice'));
+  for(const item of jointSchemes){
+    const choice=el('button',item.id+' · '+item.name);choice.type='button';choice.dataset.id=item.id;
+    const strip=el('span',undefined,'palette-strip');
+    for(const color of (item.levels||[]).flatMap(row=>row.colors||[])){
+      const chip=el('i');chip.style.backgroundColor=color;chip.title=color;strip.append(chip);
+    }
+    choice.append(strip,el('span',item.note||'','small'));
+    choice.addEventListener('click',()=>{$('palette').value=item.id;$('palette').dispatchEvent(new Event('change'));});
+    grid.append(choice);
+  }
+  const highlight=()=>grid.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.id===$('palette').value)));
+  $('palette').addEventListener('change',highlight);highlight();
+}
 $('direction-form').addEventListener('submit',event=>{event.preventDefault();const style=$('style-special').value||document.querySelector('input[name=style]:checked')?.value;const values={style_id:style||'',style_note:$('style-note').value,palette_id:$('palette').value,palette_note:$('palette-note').value,theme:$('theme').value,localization:$('localization').value};if(!s.brief.market){error('请先提交产品简报并由 AI 导入，再选择方向。');return;}if(!values.style_id||!values.palette_id||!values.theme.trim()){error('请选择形式、配色和题材。');return;}if(values.style_id==='CUSTOM'&&!values.style_note.trim()||values.palette_id==='CUSTOM'&&!values.palette_note.trim()){error('自定义方向需要填写说明。');return;}stage('choose_direction',values);});
 if(!s.concepts.length)$('concepts').appendChild(el('p','尚未生成本项目概念图。选定方向后，AI 将调用 GPT 生图制作少量候选。','muted'));
 s.concepts.forEach(concept=>{const card=el('article',undefined,'concept');card.appendChild(el('h3',concept.id+' · 版本 '+concept.version+' · '+concept.status));card.appendChild(image(concept.preview,concept.id+'概念图'));if(concept.notes)card.appendChild(el('p',concept.notes,'small'));const select=el('button','选择此方案');select.type='button';select.disabled=concept.status==='rejected'||!concept.preview;select.addEventListener('click',()=>stage('approve_design',{concept_id:concept.id,sha256:concept.sha256}));const reject=el('button','退回修改');reject.type='button';reject.addEventListener('click',()=>{const value=$('concept-feedback').value.trim();if(!value){error('请先说明希望修改的具体内容。');return;}stage('reject_concept',{concept_id:concept.id,text:value});});const actions=el('div',undefined,'row');actions.append(select,reject);card.appendChild(actions);$('concepts').appendChild(card);});

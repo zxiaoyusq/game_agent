@@ -18,6 +18,23 @@ python <module>/scripts/render_workbench.py validate --state <project>/review/re
 
 HTML 是主要用户交互面，必须在问卷、概念/设计变更、计划、里程碑、待决定事项及交付时主动更新并提供入口。优先用环境支持的预览/浏览器展示；普通文件可直接打开。短聊天引导查看和回传，不要求用户在聊天重填相同问卷。每轮用户可见 UI 修改后还须在当前回复直接交付实际候选截图/短录屏与查看入口，并同步 HTML；遵循专项的状态、版本和自然/夹具证据要求。
 
+### AHA 完整包与验收证据检查
+
+AHA 新项目默认 `init --target aha`。非 AHA 的普通 H5 新项目显式用 `--target h5`。旧状态兼容读取，未声明目标时显示 AHA 基线供核对，实际适用范围以项目为准。基础验收与美术批准、功能选型分别保存。AHA 项目启动自动读[团队基线](../SKILL.md#aha-基础交付规范)，工作台载入检查项，不要求先选本地化或宿主适配功能。双市场从简报的“巴基斯坦＋尼日利亚”进入，展示三套 PKNG 色板，点击预览后仍需提交。
+
+**由执行 AI 完成**　有可玩候选后选中实际交付 ZIP，先测包体和归档可读性，再为该构建创建证据清单。在同一工作台核对项目、包的 SHA-256 与真实复测环境。示例中的相对路径以项目工作目录为准，模板文件名每版唯一，不能覆盖旧证据。
+
+```text
+python <module>/scripts/render_workbench.py audit --state review/reskin-state.json --zip final.zip --template qa-build.json
+python <module>/scripts/render_workbench.py audit --state review/reskin-state.json --zip final.zip --evidence qa-build.json --strict --save
+```
+
+- [检查脚本](../scripts/aha_delivery.py)按完整 ZIP 的实际字节判定体积。`PASS` 为小于 10 MB，`OPTIMIZE` 为 10 MB 至不足 20 MB，仅优化建议，`FAIL` 为达到或超过 20 MB。按十进制计量，不能靠页面显示的取整值判断。通过 CRC 只代表归档可读，仍需从最终包离线实玩。
+- 每一项 `status` 填 `PASS`、`FAIL` 或 `PENDING`，`evidence` 为非空本地文件路径数组，相对路径基于证据 JSON。报告需给构建、设备、复测路径和实际结果。只在本人核实后填通过。`languages` 逐一验 13 语，`ur/ar` 填 `rtl`，其余填 `ltr`。追加语言保留实际 QA，不能替换基线语言。
+- `checks` 核对 `full_offline`、`host_language`、`network`、`ad_capability`，验证平台语言读取、热切、失败回退、设备网络与服务资格，以及 SDK 能力和缺失时免费路径。`online_gift`、`online_time`、`rewarded` 分别验收。仅当对应功能未选且实际不存在时可填 `NA`，需附 `present: false`、`reason` 和现状证据。已集成但没测、SDK 未就绪或缺宿主不能填 NA。
+- `devices` 的 `1` 与 `2` 分别记录物理 RAM、型号、真实设备 `physical`、实际宿主 `aha_host` 与断网 `offline`。`cold_ms` 逐次填写入口点击至首个有效反馈的毫秒数，最慢值须 ≤7000。长局和回前台另记 `p95_frame_ms` 与 `peak_pss_mb`。超预算、阻塞或崩溃标失败，不得用浏览器替代。
+- 默认只读输出。`--save` 将摘要保存到 `aha_audit` 并更新 HTML，不更改计划或批准。工作台版本变化会隐藏旧结果，重打包需重新校验 SHA-256。最终整包必须带 `--strict`，失败或缺证据返回非零。项目仅交付中间成果可列未验项。脚本验证字段、文件存在性及数值边界，不能识别虚假截图或替代实际验收。验收不执行发布。
+
 ## 2. 已实现的选择回传
 
 1. 用户在 HTML 完成当轮选择，点击提交；页面生成含 `project_id`、`state_revision`、`action`、`values` 的选择单。

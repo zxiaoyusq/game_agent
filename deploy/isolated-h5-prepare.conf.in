@@ -1,0 +1,16 @@
+# 放在隔离站点的 server 内。仅本路径允许持有 MCP 令牌的脚本提交链接。
+location = /api/tasks/prepare {
+    if ($mcp_bad_origin) { return 403; }
+    if ($http_x_forwarded_proto = http) { return 403; }
+    if ($request_method !~ ^(POST|GET)$) { return 405; }
+    client_max_body_size 32k;
+    proxy_pass http://@API_ADDRESS@:@API_PORT@;
+    proxy_http_version 1.1;
+    proxy_set_header Host @DOMAIN@;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Proto $original_scheme;
+    proxy_set_header X-Forwarded-For $client_addr;
+    proxy_cache off;
+    proxy_read_timeout 50s;
+}

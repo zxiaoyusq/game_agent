@@ -94,7 +94,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
         from app.services import art_image
         from app.services.workflow.art_processing import IMAGE_FORMATS, FORMAT_SUFFIXES, MAX_IMAGE_BYTES, decode_art_image
 
-        if run.get("stage") != "art":
+        if run.get("stage") != "art" and not run.get("include_art"):
             raise ValueError("AI图片生产属于美术阶段；修改已确认美术须重跑对应阶段")
         # 制作计划中用户显式选择的型号优先，自动模式不冻结当前默认值。
         selected = run.get("image_model")
@@ -188,7 +188,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
         """美术阶段确定性处理工作区PNG/JPEG/WebP：crop=[x,y,宽,高]精确裁切；可选target_size=[宽,高]等比居中到透明画布。无损PNG/WebP写入public/assets，不覆盖、不拉伸、不自动抠底。"""
         from app.services.workflow.art_processing import IMAGE_FORMATS, MAX_IMAGE_BYTES, process_image_bytes
 
-        if run.get("stage") != "art":
+        if run.get("stage") != "art" and not run.get("include_art"):
             raise ValueError("图片裁切与尺寸装配只允许在美术阶段执行")
         source = _workspace_path(workspace, source_path)
         target = _workspace_path(workspace, destination)

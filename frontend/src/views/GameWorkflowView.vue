@@ -13,12 +13,13 @@ import WorkflowPrototype from '../components/WorkflowPrototype.vue'
 import WorkflowStageChat from '../components/WorkflowStageChat.vue'
 import WorkflowTemplatePicker from '../components/WorkflowTemplatePicker.vue'
 import WorkflowPlanEditor from '../components/WorkflowPlanEditor.vue'
+import WorkflowExecutionOptions from '../components/WorkflowExecutionOptions.vue'
 import WorkflowPipelinePanel from '../components/WorkflowPipelinePanel.vue'
 import WorkflowHumanInput from '../components/WorkflowHumanInput.vue'
 import { startWorkflowPipeline, resumeWorkflowPipeline, cancelWorkflowPipeline, answerWorkflowRun } from '../api/workflow.js'
 import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 import { renderMarkdown } from '../utils/markdown.js'
-import { ballSortBrief, ballSortReferences, createBrief, projectStageSuggestions, statusLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { ballSortBrief, ballSortReferences, createBrief, deliveryPlan, executionError, projectStageSuggestions, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
 import WorkflowProjectImport from '../components/WorkflowProjectImport.vue'
 import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchWorkflowProject, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
 import { fetchKbItems, kbRawUrl } from '../api/knowledge.js'
@@ -45,12 +46,24 @@ const workspace = ref('')
 const templates = computed(() => library.templates.state.data ?? [])
 const templateError = computed(() => library.templates.state.error)
 const productionPlan = ref(null)
+const confirmedPlan = computed(() => deliveryPlan(productionPlan.value, sourceOnly.value))
+const standaloneCode = computed(() => !!confirmedPlan.value?.standalone_code)
+const execution = computed(() => confirmedPlan.value?.execution)
+const planError = computed(() => executionError(execution.value, !!sourceImport.value))
 // 执行方式与制作计划共用一份状态；请求、导出和确认摘要始终保持一致。
 const autonomous = computed({
   get: () => productionPlan.value?.autonomous === true,
   set: (value) => {
     if (productionPlan.value) productionPlan.value = { ...productionPlan.value, autonomous: value }
   },
+})
+const launchSummary = computed(() => {
+  if (sourceOnly.value) return '保存工程后可通过 MCP 指定单项美术或分析任务。'
+  if (standaloneCode.value) {
+    const policy = verificationLabels[execution.value.verification]
+    return `独立编码 · ${policy}，副本不发布。${autonomous.value ? 'AI 自主决策并记录理由。' : '需要补充时再向我提问。'}`
+  }
+  return autonomous.value ? '四阶段自动衔接，AI 自主决策并记录理由，全程不因提问暂停。' : '四阶段自动衔接，需要补充时再向我提问。'
 })
 const planApproved = ref(false)
 const createRequestId = ref('')
@@ -65,7 +78,7 @@ const exportTemplate = computed(() => productionPlan.value ? {
   schema_version: 1, id: productionPlan.value.template_id, name: brief.name || '自定义游戏模板',
   description: '从工作台导出的统一制作需求', brief: { ...brief }, genre_id: genreId.value,
   framework_id: frameworkId.value, ...selectedModel(), references: referencePaths.value,
-  knowledge_paths: extraKnowledge.value, production_plan: productionPlan.value,
+  knowledge_paths: extraKnowledge.value, production_plan: confirmedPlan.value,
 } : null)
 const references = ref('')
 const referencePaths = computed(() => [...new Set(references.value.split('\n').map((item) => item.trim()).filter(Boolean))])
@@ -472,7 +485,7 @@ function applyTemplate(value, { imported = false } = {}) {
   const nextAutonomous = imported ? value.production_plan.autonomous === true : autonomous.value
   productionPlan.value = { ...JSON.parse(JSON.stringify(value.production_plan)), autonomous: nextAutonomous }
   workspace.value = ''; planApproved.value = false; createRequestId.value = crypto.randomUUID()
-  toast('模板已填入。检查玩法、美术与发布设置后即可开始全流程。')
+  toast('模板已填入，请检查玩法、美术与交付设置。')
 }
 // 首次选定原工程时切换阶段指导；用户填写的美术要求和发布选项继续保留。
 watch(sourceImport, (value, previous) => {
@@ -482,7 +495,8 @@ watch(sourceImport, (value, previous) => {
   extraKnowledge.value = []
   workspace.value = ''
   const template = templates.value.find(item => item.id === 'existing-game-project')
-  if (template && productionPlan.value) {
+  // 已有工程模板可能包含用户导入的编码提示词和 Skill，选定 ZIP 时保留这些显式设置。
+  if (template && productionPlan.value && productionPlan.value.template_id !== template.id) {
     productionPlan.value = { ...productionPlan.value, template_id: template.id,
       stages: JSON.parse(JSON.stringify(template.production_plan.stages)) }
   }
@@ -496,13 +510,14 @@ async function createProject() {
   if (!catalogReady.value) { error.value = '请先成功加载品类与技术方案目录。'; return }
   if (!brief.name.trim() || !brief.idea.trim()) { error.value = '请填写项目名称和核心想法。'; return }
   if (!productionPlan.value || !planApproved.value) { error.value = '请检查并确认统一需求和执行设置。'; return }
+  if (planError.value) { focusCreationSettings('delivery'); return }
   submitting.value = true; error.value = ''
   try {
     const normalized = Object.fromEntries(Object.entries(brief).map(([key, value]) => [key, value.trim()]))
-    const payload = { name: normalized.name, brief: normalized, references: referencePaths.value, genre_id: genreId.value, framework_id: frameworkId.value, knowledge_paths: extraKnowledge.value.filter((path) => !requiredKnowledge.value.includes(path)), ...selectedModel(), production_plan: productionPlan.value, request_id: createRequestId.value, start_immediately: !sourceOnly.value }
+    const payload = { name: normalized.name, brief: normalized, references: referencePaths.value, genre_id: genreId.value, framework_id: frameworkId.value, knowledge_paths: extraKnowledge.value.filter((path) => !requiredKnowledge.value.includes(path)), ...selectedModel(), production_plan: confirmedPlan.value, request_id: createRequestId.value, start_immediately: !sourceOnly.value }
     if (sourceImport.value) payload.source_import = sourceImport.value
     else if (workspace.value.trim()) payload.workspace = workspace.value.trim()
-    // 当前后端在创建请求内启动全流程，前端只接收该请求的执行结果。
+    // 一次创建请求即启动已选流程，避免独立编码再被重复派发。
     const created = await createWorkflowProject(payload)
     // 待补工程的回执尚无项目 ID，保留当前需求与请求标识，补齐后可以原样重试。
     if (['awaiting_source', 'needs_source_selection'].includes(created.status)) {
@@ -516,7 +531,9 @@ async function createProject() {
     ])
     if (disposed) return
     await openProject(created)
-    toast(created.source_import?.engine_profile?.requires_editor_build ? '源工程已保存，可通过 MCP 启动独立美术或原型任务。' : '已确认并开始全流程，四阶段将自动衔接。')
+    if (created.source_import?.engine_profile?.requires_editor_build) toast('源工程已保存，可通过 MCP 启动独立美术或原型任务。')
+    else if (created.task_type === 'standalone') toast('已启动独立编码，在副本中交付，不会发布。')
+    else toast('已确认并开始全流程，四阶段将自动衔接。')
   } catch (cause) { error.value = `创建失败：${cause.message}` } finally { submitting.value = false }
 }
 async function pipelineAction(action, model) {
@@ -1177,7 +1194,13 @@ onBeforeUnmount(() => {
                 aria-labelledby="creation-tab-delivery"
                 data-creation-tab="delivery"
               >
+                <WorkflowExecutionOptions
+                  v-if="productionPlan && !sourceOnly"
+                  v-model="productionPlan"
+                  :imported="!!sourceImport"
+                />
                 <WorkflowPlanEditor
+                  v-if="!sourceOnly && !standaloneCode"
                   v-model="productionPlan"
                   :skills="skills"
                   section="delivery"
@@ -1273,6 +1296,7 @@ onBeforeUnmount(() => {
                   </details>
                 </details>
                 <WorkflowPlanEditor
+                  v-if="!sourceOnly"
                   v-model="productionPlan"
                   :skills="skills"
                   section="advanced"
@@ -1282,7 +1306,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section class="creation-launch" aria-label="确认制作需求">
-            <div class="launch-flow">
+            <div v-if="!sourceOnly && !standaloneCode" class="launch-flow">
               <span v-for="(item, index) in workflowSteps" :key="item.id">
                 <i>{{ String(index + 1).padStart(2, '0') }}</i>
                 {{ item.name }}
@@ -1293,12 +1317,17 @@ onBeforeUnmount(() => {
                 />
               </span>
             </div>
+            <p v-if="planError" class="creation-inline-error" role="alert">{{ planError }}</p>
             <div class="launch-action">
               <label class="launch-consent">
                 <input v-model="planApproved" type="checkbox" />
                 <span>
                   我已确认玩法、美术、模型和交付设置。
-                  <small>{{ sourceOnly ? '保存工程后可通过 MCP 指定单项美术或分析任务。' : autonomous ? '四阶段自动衔接，AI 自主决策并记录理由，全程不因提问暂停。' : '四阶段自动衔接，需要补充时再向我提问。' }}</small>
+                  <small>{{ launchSummary }}</small>
+                  <small v-if="execution?.milestones?.length">
+                    共 {{ execution.milestones.length }} 个版本，按顺序开发。
+                    <template v-if="execution.milestones.length > 1">中间版本 · {{ verificationLabels[execution.intermediate_verification || 'basic'] }}</template>
+                  </small>
                 </span>
               </label>
               <button
@@ -1311,7 +1340,7 @@ onBeforeUnmount(() => {
                   runtimeUnavailable
                 "
               >
-                {{ submitting ? '正在提交…' : sourceOnly ? '确认并保存源工程' : '确认需求并开始全流程' }}
+                {{ submitting ? '正在提交…' : sourceOnly ? '确认并保存源工程' : standaloneCode ? '确认并开始独立编码' : '确认需求并开始全流程' }}
                 <StudioIcon name="arrow" :size="18" />
               </button>
             </div>

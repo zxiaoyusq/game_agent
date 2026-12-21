@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from app.models.workflow import ProjectRequest
 from app.services.workflow import engine, pipeline, project_imports
+from app.services.workflow.execution_plan import brief_text
 from app.services.workflow.project_list import with_task_types
 
 from .errors import invoke
@@ -96,7 +97,17 @@ async def create_project(body: ProjectRequest, request: Request):
     if project.get("status") in {"awaiting_source", "needs_source_selection"}:
         return JSONResponse(_web_view(project, request), status_code=202)
     # 同一请求内完成保存与启动，用户提交后关闭页面不会留下尚未启动的半步操作。
-    if body.start_immediately:
+    if body.start_immediately and body.production_plan.standalone_code:
+        plan = project["production_plan"]
+        code = plan["stages"]["code"]
+        # 只将用户确认的编码与美术要求带入副本，不启动生产流程或发布。
+        prompt = "\n".join(filter(None, (brief_text(project["brief"]), plan["art_requirements"], code["prompt"])))
+        run = invoke(engine.start_run, project["id"], "code", prompt, code["skill_paths"],
+                     skill_mode=code["skill_mode"], execution_mode="standalone", execution=plan.get("execution"),
+                     request_scope="web-standalone", request_id=project["id"])
+        project = {**project, "task_type": "standalone", "standalone_run": {
+            key: run[key] for key in ("id", "stage", "status", "updated_at")}}
+    elif body.start_immediately:
         project = invoke(pipeline.start_pipeline, project["id"])
     return _web_view(project, request)
 

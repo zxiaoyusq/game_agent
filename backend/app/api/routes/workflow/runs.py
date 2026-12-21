@@ -74,7 +74,8 @@ async def start_run(project_id: str, body: RunRequest):
     return invoke(engine.start_run, project_id, body.stage, body.prompt, body.skill_paths,
                   skill_mode=body.skill_mode, excluded_skill_paths=body.excluded_skill_paths,
                   request_id=body.request_id, model_provider=body.model_provider, model_id=body.model_id,
-                  execution_mode=body.execution_mode)
+                  execution_mode=body.execution_mode,
+                  execution=body.execution.model_dump(exclude_none=True) if body.execution else None)
 
 
 @router.post("/projects/{project_id}/publish")

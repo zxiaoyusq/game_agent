@@ -1,6 +1,18 @@
 # 游戏研发 MCP 通用接入与使用说明
 
+**3.2.0** 支持直接说「改游戏玩法并换皮，不用验证测试」或「按工程计划连续开发 R1.1 至 R6」。已有连接刷新工具目录后继续用原来的 `start_standalone_task`。逐项清单、基线与验收配置见[分版本开发](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)，也可以让客户端调用 `query_catalog({"kind":"guide"})`。
+
+批量换皮、配置分析和报告汇总已支持服务器按需选择只读解释器。无需在客户端另装依赖，原脚本和实际测试仍由工厂原生工具处理。详见[批量素材与配置分析](MCP_CLIENT_GUIDE.md#批量素材与配置分析)。
+
 ## 1 分钟接入速查
+
+**给新同事（2026-12-16 更新）**：只需要这份说明和管理员私下发给你本人的 `.env` 凭据文件。不需要服务器账号、网站密码或模型 API Key。请把文件放在运行客户端的机器上、项目仓库之外；不要把文件内容贴进会话、群聊或工单。
+
+| 客户端选项 | 填写内容 |
+| --- | --- |
+| 服务名称和协议 | `game_agent`，Streamable HTTP |
+| URL | `https://pagent.ahagamecenter.com/mcp/`，保留末尾的斜杠 |
+| 鉴权（二选一） | 专用 Bearer Token 字段只填 `GAME_AGENT_MCP_TOKEN` 等号右侧的值；自定义请求头则为 `Authorization: Bearer <令牌值>`。不要把变量名、整个文件或两次 `Bearer` 填进去。 |
 
 1. **从实际运行客户端的机器探测 HTTPS，不带凭据。** macOS / Linux 用下面的命令；Windows PowerShell 用 `curl.exe`，并把 `/dev/null` 换成 `NUL`。
 
@@ -15,22 +27,31 @@
    codex mcp add game_agent --url https://pagent.ahagamecenter.com/mcp/ --bearer-token-env-var GAME_AGENT_MCP_TOKEN
    ```
 
-   若终端已注入本人的 `GAME_AGENT_MCP_TOKEN`，从该终端启动 `codex`。若凭据在 `./env` 目录，且已装 `python-dotenv` 的 CLI，可用 `dotenv -f "./env/<本人获发的文件>" run -- codex` 启动；若 `./env` 本身是凭据文件，直接用它作 `-f` 参数。不必改名，不执行文件内容，也不要把令牌放进命令、日志或聊天。桌面端和其他客户端见[各客户端配置](#各客户端配置)。
-3. **刷新工具并读取当前说明。** 在客户端重连原 `game_agent` 并刷新工具列表，必要时从已加载令牌的环境新开会话。Codex CLI 会话内可用 `/mcp` 查看。可以直接告诉 Agent：「刷新游戏工厂 MCP 的工具，用 `query_catalog` 传 `{"kind":"guide"}` 阅读当前接入说明和接口迁移，再用 `get_capabilities` 核对我的权限。」两项均为只读。支持 Resources 的客户端也可以读取 `game://guide/client`。
+   上一步只登记变量名，不会自动读取文件。若已安装 `python-dotenv` 的 CLI，可按下例加载本人文件并启动 Codex，路径换成实际位置。已设置环境变量时直接从该终端启动 `codex`。桌面端和其他客户端见[各客户端配置](#各客户端配置)。
+
+   ```bash
+   dotenv -f "$HOME/.config/game-agent/client.env" run -- codex
+   ```
+
+3. **重连并只读验收。** 刷新 `game_agent` 工具列表，Codex CLI 可用 `/mcp` 查看。把下面这句话发给已配置的 Agent 即可，别附上令牌：
+
+   > 仅检查游戏工厂 game_agent 的接入。调用 get_capabilities，参数为 {}，再调用 query_catalog，参数为 {"kind":"guide"}。只返回 server_version、project_ids、can_create_projects 和指南 content 是否可读。不创建项目、不提交任务、不调用模型，不打印凭据。
+
+   **全项目及新建权限**的验收值是 `project_ids: ["*"]` 和 `can_create_projects: true`，两项都要核对。只看到工具列表不能证明权限。该身份可以对任意项目提交任务、消耗模型额度、控制流程和发布符合条件的产物；只在获授权的项目上操作。它不是网页管理员账号，不能读取模型密钥或代领他人的私有文件。
 
 接通后，按实际交付选择工具，不用下面的任务测试连接：
 
 | 同事要什么 | 用哪个工具 |
 | --- | --- |
 | [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份下载。 |
-| 给 H5 链接并说“给这个游戏换皮”或“加两个关卡” | 直接用 `create_project` 提交链接和原话。取得原工程后启动对应单项任务，用返回的 `standalone_run.id` 查询 `get_run`。 |
+| 给 H5 链接并说“给这个游戏换皮”或“加两个关卡” | 用 `create_project` 提交链接和原话。按回执选择下一步：`awaiting_source` 先补源，`standalone_run.id` 查单项运行，恢复工程走四阶段时用项目 ID 查 `get_project`。 |
 | 已有项目 ID，要求“这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。出现 `image_generated` 事件后，用 `query_artifacts` 领取预览。 |
 | [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
 | [基于上传工程改玩法、测试并发布](PROJECT_IMPORT.md#mcp-接入与完整调用顺序) | 用 `get_upload_info({"kind":"project"})` 取得工程上传地址，上传后用 `inspect_project_import` 检查。按需求创建项目、设置发布选项，调用 `start_pipeline`。 |
 
 ## 已接入客户端怎样更新
 
-工厂 **3.1.5** 提供 **21 个工具**。用现有地址和令牌重连，刷新 `tools/list`，再调用 `query_catalog({"kind":"guide"})` 获取随服务更新的说明。已有项目、运行和单图作业都用原 ID 查询。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。尚未接通的客户端按上面的速查完成首次接入。
+工厂 **3.2.0** 提供 **21 个工具**。在令牌仍有效时，用本人原凭据重连并刷新 `tools/list`。已撤销的令牌不会因刷新恢复；换发后更新实际客户端使用的凭据并重启该客户端。通过 `query_catalog({"kind":"guide"})` 返回的 `content` 或资源 `game://guide/client` 阅读当前说明。项目、运行仍用原 ID 查询；私有单图只限原提交身份。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
 
 | 2.x 调用 | 3.0 调用 |
 | --- | --- |
@@ -70,7 +91,7 @@ Cursor、VS Code 的相应 Agent 模式，以及使用 MCP SDK 开发的自建 A
 保留已有模型、项目与其他 MCP 配置，仅添加或更新 `game_agent`；不修改全局审批策略。
 不要为了验证连接自动创建项目、启动研发任务或调用付费模型。
 
-> **已有工程开发**可以把要修改的原游戏链接放在 `brief` 或 `source_url`。省略制作计划时，`create_project` 会查库、尝试从支持的游戏页采集原包。只换皮在工程副本上执行独立美术任务，只加关卡执行独立开发任务，同时要求换皮和改玩法则执行四阶段并关闭自动发布。收到 `acquiring_source` 后用完全相同的参数重查。单项任务用 `standalone_run.id` 查询 `get_run`，四阶段用项目 ID 查询 `get_project`。使用上传工程时，把明确的修改需求和 ZIP 回执一并传入。[工程导入与示例](PROJECT_IMPORT.md)
+> **已有工程开发**可以把要修改的原游戏链接放在 `brief` 或 `source_url`。省略制作计划时，`create_project` 会查库、尝试从支持的游戏页采集原包。普通可编辑工程只换皮或只加关卡时通常执行独立任务；需要恢复工程时，即使只换皮也可能先要求补源并走四阶段。收到 `acquiring_source` 后用完全相同的参数重查。单项任务用 `standalone_run.id` 查询 `get_run`，四阶段用项目 ID 查询 `get_project`。使用上传工程时，把明确的修改需求和 ZIP 回执一并传入。[工程导入与示例](PROJECT_IMPORT.md)
 
 统一连接参数如下，**配置文件格式按客户端选择，不能直接跨客户端复制**：
 
@@ -261,16 +282,15 @@ async def main():
     if url != "https://pagent.ahagamecenter.com/mcp" or not token:
         raise ValueError("请检查凭据文件中的 MCP 地址与令牌")
     transport = StreamableHttpTransport(url + "/", headers={"Authorization": "Bearer " + token},
-        httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(trust_env=False, **kwargs))
+        httpx_client_factory=lambda **kwargs: httpx2.AsyncClient(**{**kwargs, "trust_env": False, "follow_redirects": False}))
     # 120 秒是客户端等待单次工具响应的时间，后台任务的运行时限由服务端管理。
     async with Client(transport, timeout=120) as client:
         tools = await client.list_tools()
-        capabilities = await client.call_tool("get_capabilities", {
-            "model_provider": "api-key", "model_id": "gpt-6.2-sol"})
-        templates = await client.call_tool("query_catalog", {"kind": "templates", "limit": 1})
-        print(json.dumps({"工具数": len(tools),
-                          "服务器API已配置": capabilities.data["model_runtime"]["configured"],
-                          "可用模板数": templates.data["total"]}, ensure_ascii=False))
+        caps = (await client.call_tool("get_capabilities", {})).data
+        guide = (await client.call_tool("query_catalog", {"kind": "guide"})).data
+        print(json.dumps({"工具数": len(tools), "server_version": caps["server_version"],
+                          "project_ids": caps["project_ids"], "can_create_projects": caps["can_create_projects"],
+                          "指南可读": bool(guide["content"].strip())}, ensure_ascii=False))
 
 if __name__ == "__main__":
     asyncio.run(main())
@@ -308,7 +328,8 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | --- | --- |
 | `200 text/html`，返回网页或登录页 | 检查 `/mcp/` 转发及网页认证层；HTML 不是 MCP 工具响应 |
 | `404` | 检查是否启用 MCP、后端是否加载新版、转发路径是否正确 |
-| `401` | 核对 MCP Token、环境变量是否进入实际客户端，以及代理是否保留 Authorization |
+| 带令牌仍返回 `401` | 核对当前获发的令牌、客户端进程是否已加载新值、是否重复拼接 Bearer，以及代理是否保留 Authorization。匿名探测时的 `401` 是预期结果。 |
+| `403` | 核对项目范围、原提交身份及上传权限。若尚未进入工具调用，请管理员检查入口的来源和 HTTPS 策略。 |
 | 工具报告“无权访问该项目” | 使用当前身份允许的项目，或由管理员调整项目权限 |
 | 上传 `413` | 文件超过服务或代理上限；核对上传大小，不能靠重复提交解决 |
 | `502` / `503` | 检查入口到后端的连接 |
@@ -673,6 +694,9 @@ value.options         可选答案（可能为空）
 
 ## 产物交付到调用方
 
+普通运行产物和 Unity 回执按项目授权。单图查询和下载还要求原提交身份，关联项目时仍需该项目权限。恢复原包和可编辑基线下载需要原提交身份且仍有创建权限。全项目令牌不能代领这些私有文件。
+只给已确认的工厂 HTTPS 地址发送 Bearer，遇到跨域跳转停止并核对地址。不要将其带到游戏链接、外部下载站或第三方模型地址。
+
 已完成的独立任务，优先使用 `get_run({"run_id":"example-run"})` 返回的 `delivery`。从 `items` 按文件用途选取交付件，按 `method:"GET"` 请求它的 `download_url`，遵照 `authentication` 携带当前 MCP Bearer，并核对下载字节数 `size` 和 `sha256`。已有运行 ID 即可领取，工程 ZIP 可直接保存到本机。
 
 清单最多 8 项，按主工程 ZIP、其他交付 ZIP、阶段报告或美术清单、常规文件的优先级排列。若 `delivery.has_more=true`，用 `query_artifacts(run_id, offset=0)` 读取完整目录第一页，再按其 `next_offset` 翻页。需要从完整目录看文件详情时，给同一工具传 `artifact_id`。读取长文本时，按 `has_more_text` 和 `next_text_offset` 传下一页的 `text_offset`。二进制文件使用
@@ -683,43 +707,8 @@ value.options         可选答案（可能为空）
 路径直接当作任意本机写入路径。按返回的 `sha256` 核对下载内容，向用户说明本机文件位置。
 服务器绝对路径或服务器工作区不会自动同步到调用方；下载目标使用当前操作系统的本机路径。
 
-## 附录：服务器管理员需要先完成的准备
+## 换人或更换设备
 
-这部分在服务器执行；没有服务器管理权限的调用方 Agent 只需向管理员报告缺项。
-已有客户端凭据（包括旧 `mac-codex` 身份）时保留使用，以下用于服务维护或新客户端接入，不要重复签发覆盖。
-公网是否可达、是否已经加载全流程工具，以实际协议测试为准。
+一人一份凭据。新同事使用新身份，不沿用发件人的文件；本人更换设备时，由管理员确认原凭据是否仍有效。令牌丢失、暴露或人员离开时，通知管理员撤销旧授权；只删除本地文件不能使令牌失效。
 
-1. 在 `/root/dev/game-agent/game_agent/backend` 的 Conda base 环境为新增调用方生成独立身份（示例名 `team-agent`，请按实际身份修改）：
-
-   ```bash
-   conda activate base
-   cd /root/dev/game-agent/game_agent/backend
-   python -m app.mcp.configure --client-id team-agent \
-     --project-id '*' --allow-create \
-     --public-url https://pagent.ahagamecenter.com/mcp
-   ```
-
-   此例授权可信个人客户端访问全部项目并创建项目；仅授权指定已有项目时，改用其真实
-   `--project-id`，移除 `--allow-create`。不要给所有使用者复用同一身份。
-2. 生成 `data/mcp/server.json` 和 `data/mcp/team-agent.env`。若已存在同名客户端，
-   保留原凭据或显式管理其更新；命令不会覆盖。若已有配置的 `public_url` 不同，
-   先显式更新到实际域名，并同步已有客户端地址。
-3. 在现有后端启动环境设置 `GAME_MCP_CONFIG=data/mcp/server.json`，通过现有服务管理方式
-   重启加载配置。先检查活动任务并安排重启，保持一个执行进程，不另起第二个共享状态的后端。
-   现有入口脚本会读取 `backend/.env`，也可以在启动环境显式传入该变量。
-4. 在 `pagent.ahagamecenter.com` 的实际入口确认 `/mcp/` 转发到本游戏服务的 `24681` 端口，
-   保留路径和 Authorization，不要回源到其他应用的 `80` 端口。前端入口已将 `/mcp/`
-   转发至同机 FastAPI `8003`。外部入口应使用 HTTPS，保留 Authorization
-   并关闭响应缓冲。只有代理与后端位于同一台主机时，转发目标才用
-   `http://127.0.0.1:8003`；其他机器上的代理需使用其能访问的内网地址。
-   保留原站点路由，不用独立 MCP 域名的 `location / { return 404; }` 覆盖现有工作台。
-   同域名使用也仍需控制现有 `/api/` 的访问权限。
-5. 为 `/mcp/references/upload` 单独配置 `client_max_body_size 64m` 和上传超时，外层与内层代理都要检查；
-   普通 MCP 请求的 `256k` 限制不能用于游戏参考包。参考资料的上传大小以 `get_upload_info({"kind":"reference"})`
-   为准，上传与下载路由都需要保留 Authorization。
-6. 通过实际 HTTPS 域名完成 MCP 初始化、工具发现和 `get_capabilities` 验证。
-   在服务器本地测试成功，不等于从调用方环境已经可达。
-7. 将新签发的 `team-agent.env` 私下交给对应使用者，保存到调用方的建议位置（可命名为 `client.env`），同时提供本文。
-   不要发送 `server.json` 替代客户端凭据，也不要传送服务器 Codex 的登录文件。
-
-服务器通用部署细节见同目录 `MCP.md`；本文的通用接入步骤可独立阅读，无需访问服务器源码。
+排查时只提供客户端、发生时间和时区、HTTP 状态码、工具名及脱敏错误。管理员维护服务参见[服务端身份配置](MCP.md#身份配置)。接入者不需要登录服务器、运行签发命令或重启服务。

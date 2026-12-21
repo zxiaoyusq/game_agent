@@ -612,7 +612,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({item["path"] for item in completed["artifacts"]}, {"game.js", "workflow/prototype.md"})
         # 挂起工具继续用None输入，当前恢复轮次通过system提供，不插入Human破坏顺序。
         self.assertIsNone(seen["inputs"])
-        self.assertEqual(seen["config"]["recursion_limit"], 300)
+        self.assertEqual(seen["config"]["recursion_limit"], 1000)
         self.assertEqual(completed["attempt"], 2)
         system_prompt = graph_factory.call_args.kwargs["system_prompt"]
         self.assertIn("attempt=2", system_prompt)

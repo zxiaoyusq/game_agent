@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from app.config import DEFAULT_WORKFLOW_MODEL
+from app.services.workflow.execution_plan import ExecutionOptions
 from app.services.workflow.stages import STAGE_IDS, Stage
 
 
@@ -32,11 +33,19 @@ class ProductionPlan(BaseModel):
     autonomous: StrictBool = False
     auto_publish: bool = True
     publish_slug: str = Field(default="", pattern=r"^(?:[a-z0-9][a-z0-9-]{1,62}[a-z0-9])?$")
+    execution: ExecutionOptions | None = None
+    standalone_code: StrictBool | None = None
 
     @model_validator(mode="after")
     def complete_stages(self):
         if set(self.stages) != set(STAGE_IDS):
             raise ValueError("模板必须包含原型、美术、代码、测试四阶段配置")
+        if self.standalone_code and self.auto_publish:
+            raise ValueError("独立编码只交付副本，请关闭自动发布")
+        if self.standalone_code and self.execution and self.execution.baseline_mode in {"minimal", "full"}:
+            raise ValueError("独立编码没有原型复测阶段，请选择自动或复用基线清单")
+        if not self.standalone_code and self.execution and self.execution.verification in {"basic", "none"}:
+            raise ValueError("正式流程必须完整验收，减少最终验证请选独立编码副本")
         return self
 
 

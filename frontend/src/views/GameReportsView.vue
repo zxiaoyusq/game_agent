@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { fetchGameReports } from '../api/gameReports.js'
 import { request } from '../api/http.js'
+import GameReportTrend from '../components/GameReportTrend.vue'
 import StudioIcon from '../components/StudioIcon.vue'
 
 const emit = defineEmits(['navigate'])
@@ -11,23 +13,22 @@ const identityColumns = [
   { label: '游戏ID', field: 'gameId', pin: 'pin-id' },
   { label: '游戏名称', field: 'gameName', pin: 'pin-name' },
 ]
-const durationNote = '接口未说明时长是否包含加载时间，也未说明人均时长的分母。'
 const metricGroups = [
   { label: '曝光', columns: [
     { label: 'H5曝光_pv', shortLabel: '曝光 PV', field: 'h5ShowPv' },
     { label: 'H5曝光_uv', shortLabel: '曝光 UV', field: 'h5ShowUv' },
-    { label: 'H5有网曝光_pv' },
-    { label: 'H5有网曝光_uv' },
-    { label: 'H5无网曝光_pv' },
-    { label: 'H5无网曝光_uv' },
+    { label: 'H5有网曝光_pv', shortLabel: '有网曝光 PV', field: 'networkH5ShowPv' },
+    { label: 'H5有网曝光_uv', shortLabel: '有网曝光 UV', field: 'networkH5ShowUv' },
+    { label: 'H5无网曝光_pv', shortLabel: '无网曝光 PV', field: 'noNetworkH5ShowPv' },
+    { label: 'H5无网曝光_uv', shortLabel: '无网曝光 UV', field: 'noNetworkH5ShowUv' },
   ] },
   { label: '点击', columns: [
-    { label: 'H5点击_pv' },
-    { label: 'H5点击_uv' },
-    { label: 'H5有网点击_pv' },
-    { label: 'H5有网点击_uv' },
-    { label: 'H5无网点击_pv' },
-    { label: 'H5无网点击_uv' },
+    { label: 'H5点击_pv', shortLabel: '点击 PV', field: 'h5ClickPv', title: '有网点击 PV 与无网点击 PV 之和' },
+    { label: 'H5点击_uv', title: '上游未提供跨网络去重的点击 UV' },
+    { label: 'H5有网点击_pv', shortLabel: '有网点击 PV', field: 'networkH5ClickPv' },
+    { label: 'H5有网点击_uv', shortLabel: '有网点击 UV', field: 'networkH5ClickUv' },
+    { label: 'H5无网点击_pv', shortLabel: '无网点击 PV', field: 'noNetworkH5ClickPv' },
+    { label: 'H5无网点击_uv', shortLabel: '无网点击 UV', field: 'noNetworkH5ClickUv' },
   ] },
   { label: '点击率', columns: [
     { label: 'PCTR', field: 'pctr', percent: true },
@@ -35,32 +36,35 @@ const metricGroups = [
   ] },
   { label: 'dau\n加载性能', columns: [
     { label: 'H5play_uv', shortLabel: '总游玩 UV', field: 'h5PlayUv' },
-    { label: 'H5play_uv有时长' },
+    { label: 'H5play_uv有时长', shortLabel: '有时长游玩 UV', field: 'h5PlayDurtimeUv' },
     { label: '有网H5play_uv', shortLabel: '有网游玩 UV', field: 'networkPlayUv' },
     { label: '无网H5play_uv', shortLabel: '无网游玩 UV', field: 'noNetworkPlayUv' },
   ] },
   { label: '加载性能', columns: [
-    { label: '次均加载时长(s)' },
-    { label: '有网次均加载时长(s)' },
-    { label: '无网次均加载时长(s)' },
-    { label: '加载成功率(pv)' },
-    { label: '有网加载成功率(pv)' },
-    { label: '无网加载成功率(pv)' },
+    { label: '次均加载时长(s)', shortLabel: '次均加载（秒）', field: 'avgLoadDurationS' },
+    { label: '有网次均加载时长(s)', shortLabel: '有网次均加载（秒）', field: 'networkAvgLoadDurationS' },
+    { label: '无网次均加载时长(s)', shortLabel: '无网次均加载（秒）', field: 'noNetworkAvgLoadDurationS' },
+    { label: '加载成功率(pv)', shortLabel: '加载成功率（PV）', field: 'loadSuccessRatePv', percent: true },
+    { label: '有网加载成功率(pv)', shortLabel: '有网加载成功率（PV）', field: 'networkLoadSuccessRatePv', percent: true },
+    { label: '无网加载成功率(pv)', shortLabel: '无网加载成功率（PV）', field: 'noNetworkLoadSuccessRatePv', percent: true },
   ] },
-  { label: '总时长', columns: [{ label: 'H5play总时长_不含加载(hour)' }] },
+  { label: '总时长', columns: [
+    { label: 'H5play总时长_不含加载(hour)', shortLabel: '游玩总时长（小时）', field: 'h5PlayDurtimeExclLoadHour', title: '不含加载时间' },
+  ] },
+  // 两种人均时长的分母不同，分别保留接口值，不用舍入后的总时长反推。
   { label: '人均时长', columns: [
-    { label: '人均play时长_不含加载(min)', shortLabel: '人均游玩时长（分钟）', field: 'avgPlayDur', title: durationNote },
+    { label: '人均play时长_不含加载(min)', shortLabel: '有时长玩家\n人均时长（分钟）', field: 'avgPlayDur', title: '不含加载，按有时长游玩 UV 计算' },
   ] },
   { label: '时长有网无网颗粒度', columns: [
-    { label: '人均play时长playuv版本_不含加载(min)' },
-    { label: '有网人均play时长_不含加载(min)', shortLabel: '有网人均时长（分钟）', field: 'networkAvgPlayDur', title: durationNote },
-    { label: '无网人均play时长_不含加载(min)', shortLabel: '无网人均时长（分钟）', field: 'noNetworkAvgPlayDur', title: durationNote },
+    { label: '人均play时长playuv版本_不含加载(min)', shortLabel: '全部玩家\n人均时长（分钟）', field: 'avgPlayDurationPlayuvMin', title: '不含加载，按总游玩 UV 计算' },
+    { label: '有网人均play时长_不含加载(min)', shortLabel: '有网人均时长（分钟）', field: 'networkAvgPlayDur' },
+    { label: '无网人均play时长_不含加载(min)', shortLabel: '无网人均时长（分钟）', field: 'noNetworkAvgPlayDur' },
   ] },
   { label: '人均次数', columns: [{ label: '人均play次数', shortLabel: '人均游玩次数', field: 'avgPlayCnt' }] },
   { label: '次留', columns: [{ label: 'play次留率', shortLabel: '次留率', field: 'playRet1Rate', percent: true }] },
   { label: '新用户维度', columns: [
-    { label: '首次玩游戏人均play时长min' },
-    { label: '首次玩游戏次留' },
+    { label: '首次玩游戏人均play时长min', shortLabel: '首次玩家\n人均时长（分钟）', field: 'newuserAvgPlayDurationMin' },
+    { label: '首次玩游戏次留', shortLabel: '首次玩家次留率', field: 'newuserPlayRetentionRate', percent: true },
   ] },
   { label: '收入', columns: [
     { label: '万 ARPU（分成前）', field: 'arpu10k', title: '每万游玩 UV 分成前收入' },
@@ -84,6 +88,7 @@ const emptyFilters = () => ({ name: '', gameId: '', from: '', to: '' })
 const filters = ref(emptyFilters())
 const appliedFilters = ref(emptyFilters())
 const report = shallowRef(null)
+const refreshVersion = ref(0)
 const fullTable = ref(false)
 const registrationId = ref('')
 const pending = ref('')
@@ -140,20 +145,11 @@ function issueText(status) {
 }
 
 function formatCell(row, column) {
-  const value = column.field ? row[column.field] : null
+  if (!column.field) return ''
+  const value = row[column.field]
   if (column.pin) return value == null || value === '' ? '—' : value
   if (!Number.isFinite(value)) return '—'
   return (column.percent ? percentFormat : numberFormat).format(value)
-}
-
-function reportsPath(query, refresh) {
-  const params = new URLSearchParams()
-  if (query.name) params.set('name', query.name)
-  if (query.gameId) params.set('game_id', query.gameId)
-  if (query.from) params.set('date_from', query.from)
-  if (query.to) params.set('date_to', query.to)
-  const search = params.toString()
-  return `/game-reports${refresh ? '/refresh' : ''}${search ? `?${search}` : ''}`
 }
 
 function queryReports() {
@@ -217,11 +213,11 @@ async function runAction(action, query = appliedFilters.value, id = '') {
 
     // 只有读取成功才替换结果及其对应筛选。刷新或读取失败时保留原结果。
     const refresh = action === 'refresh'
-    const result = await request(reportsPath(query, refresh), { method: refresh ? 'POST' : 'GET', signal })
+    const result = await fetchGameReports(query, { refresh, signal })
     if (signal.aborted) return
-    if (!Array.isArray(result?.rows) || !Array.isArray(result?.games)) throw new Error('日报响应格式不正确。')
     report.value = result
     appliedFilters.value = query
+    if (refresh) refreshVersion.value++
   } catch (error) {
     if (signal.aborted) return
     if (error.status === 401) {
@@ -390,6 +386,9 @@ onBeforeUnmount(() => controller?.abort())
             <span>{{ pending ? pendingText : emptyText }}</span>
           </div>
         </section>
+
+        <GameReportTrend v-if="report" :report="report" :metrics="metricColumns" :from="appliedFilters.from"
+                         :to="appliedFilters.to || latestDay" :refresh-version="refreshVersion" :disabled="locked" />
       </template>
     </main>
   </div>
@@ -404,7 +403,8 @@ onBeforeUnmount(() => controller?.abort())
   align-items: center; gap: 12px;
 }
 .report-header h1 { font-size: 22px; line-height: 1.3; font-weight: 900; text-align: center; }
-.report-main { padding-block: 18px 24px; }
+/* 给正式站底部的固定提示留出空间，窄屏提示会换行。 */
+.report-main { padding-block: 18px 40px; }
 
 .report-button {
   display: inline-flex; gap: 6px; align-items: center; justify-content: center;
@@ -483,7 +483,7 @@ onBeforeUnmount(() => controller?.abort())
 .report-table col.pin-date { width: var(--date-width); }
 .report-table col.pin-id { width: var(--id-width); }
 .report-table col.pin-name { width: var(--name-width); }
-.compact-table { --game-width: 212px; --metric-width: 96px; width: max(100%, calc(var(--game-width) + var(--metric-width) * var(--metric-count))); }
+.compact-table { --game-width: 212px; --metric-width: 112px; width: max(100%, calc(var(--game-width) + var(--metric-width) * var(--metric-count))); }
 .compact-table col.pin-game { width: var(--game-width); }
 .report-table .metric-col { width: var(--metric-width); }
 .report-table thead { position: sticky; top: 0; z-index: 3; }
@@ -492,6 +492,7 @@ onBeforeUnmount(() => controller?.abort())
   text-align: left; overflow-wrap: anywhere;
 }
 .report-table th { background: var(--bg-hover); color: var(--text-primary); font-size: 12px; font-weight: 700; }
+.compact-table thead th:not(.pin-game) { padding-inline: 7px; text-wrap: balance; }
 .report-table thead tr:first-child th { background: #e8edf5; border-bottom-color: var(--border-color); white-space: pre-line; }
 .report-table th[scope='colgroup'] { text-align: center; }
 .report-table tbody :is(td, th) { background: var(--row-background, var(--bg-card)); }
@@ -518,7 +519,7 @@ onBeforeUnmount(() => controller?.abort())
   .report-header-inner { gap: 6px; }
   .report-header h1 { font-size: 20px; }
   .report-header .report-button { padding-inline: 8px; gap: 4px; font-size: 12px; }
-  .report-main { padding-top: 12px; }
+  .report-main { padding-block: 12px 64px; }
   .report-table { --date-width: 102px; --id-width: 92px; --name-width: 148px; }
   .compact-table { --game-width: 136px; --metric-width: 116px; }
   /* 窄屏的模板全列仅冻结游戏 ID，留出完整指标列的宽度。 */

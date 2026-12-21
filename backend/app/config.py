@@ -103,8 +103,7 @@ IMAGE_AVAILABLE_MODELS = tuple(
 # 新项目与未指定型号的模型查询共用此默认值。
 DEFAULT_WORKFLOW_MODEL = "gpt-6.2-sol"
 
-# 前端可选模型白名单。
-# 前端调用 LLM 时必须显式传入其中之一的 id；后端校验通过才会构造 chat model。
+# API Key 模型白名单，后端校验通过才会构造 chat model。
 # 字段含义：
 #   id        -> 路由层与前端协议中的稳定标识
 #   upstream_model -> 可选的网关实际模型名称；未指定时与 id 相同
@@ -113,6 +112,7 @@ DEFAULT_WORKFLOW_MODEL = "gpt-6.2-sol"
 #   provider_max_output_tokens -> 协议必填输出额度时，填写上游模型支持的最大值
 #   label     -> 前端下拉框展示用
 #   tags      -> 前端可基于 tag 给模型加图标 / 提示
+#   selectable -> 设为 False 时只保留已有项目和客户端的兼容调用
 LLM_AVAILABLE_MODELS: list[dict] = [
     {
         "id": "gpt-6.2-sol",
@@ -121,7 +121,15 @@ LLM_AVAILABLE_MODELS: list[dict] = [
         "tags": ["工具调用", "代码"],
     },
     {
+        "id": "gpt-6.3-astra",
+        "upstream_model": "gpt-6.3-astra-20260820",
+        "provider": "openai",
+        "label": "GPT 6.3 Astra · API Key 网关",
+        "tags": ["工具调用", "代码"],
+    },
+    {
         "id": "gpt-6.2-astra",
+        "selectable": False,
         "provider": "openai",
         "label": "GPT 6.2 Astra · API Key 网关",
         "tags": ["工具调用", "代码"],

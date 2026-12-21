@@ -38,12 +38,15 @@ class TaskQueryTests(unittest.TestCase):
         self.other_project = self.save_project("other-project")
         self.token = "local-task-reader-token"
         self.peer_token = "local-task-peer-token"
+        self.creator_token = "local-task-creator-token"
         settings = self.root / "mcp.json"
         clients = [
             {"client_id": client_id, "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
              "project_ids": [self.project["id"]]}
             for client_id, token in [("task-reader", self.token), ("task-peer", self.peer_token)]
         ]
+        clients.append({"client_id": "task-creator", "token_sha256": hashlib.sha256(self.creator_token.encode()).hexdigest(),
+                        "project_ids": ["*"], "can_create_projects": True})
         settings.write_text(json.dumps({"clients": clients}), encoding="utf-8")
         auth = offline_auth(self.root / "auth" / "test.sqlite3")
         auth.create_user("task-tester", "test-task-query-password")
@@ -92,6 +95,144 @@ class TaskQueryTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn("no-store", response.headers["cache-control"])
         return response.json()
+
+    @patch("app.services.workflow.h5_prepare.probe_page", return_value="canvas")
+    def test_prepare_h5_rechecks_new_url_and_ignores_brief_mentions(self, probe):
+        path = "/api/tasks/prepare"
+        url = "https://games.example.com/play/index.html"
+        bearer = {"Authorization": f"Bearer {self.creator_token}"}
+        # 需求文案可能引用其他游戏作参考，同一入口的不同游戏参数也不能混为一条来源。
+        self.project["brief"] = url
+        self.project["source_import"] = {"origin": {"source_url": url + "?game=other"}}
+        engine.save("projects", self.project)
+        old_run = self.save_run("finished-art", stage="art")
+        engine.set_status(old_run, "completed")
+        first = self.http.post(path, headers=bearer, json={"url": url})
+        self.assertEqual(first.status_code, 200, first.text)
+        task_id = first.json()["task_id"]
+        self.assertNotEqual(task_id, old_run)
+        retry = self.http.post(path, headers=bearer, json={"url": url})
+        self.assertEqual(retry.json()["task_id"], task_id)
+        self.assertEqual(probe.call_count, 2)
+        for result in (first.json(), self.query(task_id, headers=bearer)):
+            self.assertEqual((result["task_id"], result["kind"], result["source_url"]), (task_id, "h5", url))
+            self.assertEqual((result["status"], result["status_label"], result["progress"]),
+                             ("ready_to_generate", "准备生成", 0))
+        self.assertEqual(self.query(old_run, headers=bearer)["status"], "completed")
+
+        self.login()
+        self.assertEqual(self.http.get(f"/api/tasks/{task_id}").status_code, 404)
+        web = self.http.post(path, headers={"X-Requested-With": "GameAgent"}, json={"url": url})
+        self.assertEqual(web.status_code, 200, web.text)
+        web_id = web.json()["task_id"]
+        self.assertNotEqual(web_id, task_id)
+        self.assertEqual(self.query(web_id)["status_label"], "准备生成")
+        self.assertEqual(self.http.get(f"/api/tasks/{web_id}", headers=bearer).status_code, 404)
+
+    @patch("app.services.workflow.h5_prepare.probe_page", return_value="canvas")
+    def test_prepare_h5_reuses_completed_standalone_for_regional_url(self, probe):
+        # 已授权的项目可能由同事导入，并且来源登记的是站点归一化后的链接。
+        self.project["submission"] = describe_submission("other-request", "mcp:task-peer", {})
+        self.project["source_import"] = {"origin": {"source_url": "https://www.y8.com/games/hole_game"}}
+        engine.save("projects", self.project)
+        run_id = self.save_run("finished-art", stage="art")
+        engine.set_status(run_id, "completed")
+        # 更新的空项目还没有运行，查询应继续找到已有的交付。
+        self.other_project["source_import"] = self.project["source_import"]
+        self.other_project["created_at"] = engine.now()
+        engine.save("projects", self.other_project)
+        bearer = {"Authorization": f"Bearer {self.creator_token}"}
+        response = self.http.post("/api/tasks/prepare", headers=bearer,
+                                  json={"url": "https://zh.y8.com/games/hole_game"})
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual((result["task_id"], result["kind"], result["status"], result["progress"]),
+                         (run_id, "run", "completed", 100))
+        self.assertEqual(result["status_url"], f"/api/tasks/{run_id}")
+        self.assertEqual(self.query(run_id, headers=bearer)["status"], "completed")
+        self.assertFalse(list(self.store.glob("submission_status/h5/*.json")))
+        probe.assert_not_called()
+
+    @patch("app.services.workflow.h5_prepare.probe_page", return_value="canvas")
+    def test_prepare_h5_returns_pipeline_id_instead_of_last_stage(self, probe):
+        self.login()
+        url = "https://games.example.com/game"
+        plan_id = "finished-plan"
+        run_id = self.save_run("test-run", stage="test", mode="workflow", pipeline_id=plan_id)
+        engine.set_status(run_id, "completed")
+        self.project["source_import"] = {"origin": {"source_url": url}}
+        self.project["pipeline"] = {"id": plan_id, "status": "completed", "run_id": run_id, "current_stage": "test"}
+        self.project["stages"][-1].update(status="completed", run_id=run_id)
+        engine.save("projects", self.project)
+        response = self.http.post("/api/tasks/prepare", headers={"X-Requested-With": "GameAgent"}, json={"url": url})
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual((result["task_id"], result["kind"], result["status"], result["progress"]),
+                         (plan_id, "pipeline", "completed", 100))
+        self.assertEqual(result["status_url"], f"/api/tasks/{plan_id}")
+        self.assertEqual(self.query(plan_id)["run_id"], run_id)
+        self.assertFalse(list(self.store.glob("submission_status/h5/*.json")))
+        probe.assert_not_called()
+
+    @patch("app.services.workflow.h5_prepare.probe_page", return_value="canvas")
+    def test_prepared_h5_id_follows_real_task_without_crossing_scope(self, probe):
+        url = "https://games.example.com/new"
+        bearer = {"Authorization": f"Bearer {self.creator_token}"}
+        first = self.http.post("/api/tasks/prepare", headers=bearer, json={"url": url})
+        self.assertEqual(first.status_code, 200, first.text)
+        task_id = first.json()["task_id"]
+        self.assertEqual(self.query(task_id, headers=bearer)["status"], "ready_to_generate")
+
+        # 实际任务出现后，不用重新提交链接即可用旧 ID 追踪，也不能凭旧 ID 跨客户端查询。
+        self.project["source_import"] = {"origin": {"source_url": url}}
+        engine.save("projects", self.project)
+        run_id = self.save_run("new-art", stage="art")
+        engine.set_status(run_id, "running")
+        snapshot = self.query(task_id, headers=bearer)
+        self.assertEqual((snapshot["task_id"], snapshot["resolved_task_id"], snapshot["status"]),
+                         (task_id, run_id, "running"))
+        reader = {"Authorization": f"Bearer {self.token}"}
+        self.assertEqual(self.query(run_id, headers=reader)["status"], "running")
+        self.assertEqual(self.http.get(f"/api/tasks/{task_id}", headers=reader).status_code, 404)
+
+        # 再次提交后，原回执只保留关联，不能让持久化的旧状态盖住正式任务后续的变化。
+        retry = self.http.post("/api/tasks/prepare", headers=bearer, json={"url": url})
+        self.assertEqual(retry.status_code, 200, retry.text)
+        self.assertEqual((retry.json()["task_id"], retry.json()["status"]), (run_id, "running"))
+        receipt, = self.store.glob("submission_status/h5/*.json")
+        saved = json.loads(receipt.read_text(encoding="utf-8"))
+        self.assertEqual((saved["task_id"], saved["resolved_task_id"]), (task_id, run_id))
+        self.assertNotIn("status", saved)
+        self.assertNotIn("status_label", saved)
+
+        artifact = self.publish_artifact(run_id)
+        engine.set_status(run_id, "failed")
+        final = self.query(task_id, headers=bearer, kind="h5")
+        self.assertEqual((final["status"], final["status_label"]), ("failed", "执行失败"))
+        listed, = final["output"]["artifacts"]
+        self.assertTrue(listed["download_url"].endswith(f"/mcp/artifacts/{run_id}/{artifact['id']}"))
+        self.assertEqual(self.http.get(listed["download_url"], headers=bearer).text, "已归档的游戏产物")
+        self.assertEqual(self.http.get(f"/api/tasks/{task_id}", headers=reader).status_code, 404)
+        probe.assert_called_once_with(url)
+
+    @patch("app.services.workflow.h5_prepare.probe_page", side_effect=ValueError("未发现游戏画面"))
+    def test_prepare_h5_refuses_unauthorized_and_unreachable_pages(self, probe):
+        path = "/api/tasks/prepare"
+        payload = {"url": "https://games.example.com/missing"}
+        reader = {"Authorization": f"Bearer {self.token}"}
+        self.assertEqual(self.http.post(path, json=payload).status_code, 401)
+        self.assertEqual(self.http.post(path, headers=reader, json=payload).status_code, 403)
+        self.login()
+        self.assertEqual(self.http.post(path, json=payload).status_code, 403)
+        headers = {"X-Requested-With": "GameAgent"}
+        invalid = self.http.post(path, headers=headers, json={"url": "file:///tmp/game.html"})
+        self.assertEqual(invalid.status_code, 422)
+        self.assertNotIn("task_id", invalid.json())
+        probe.assert_not_called()
+        failed = self.http.post(path, headers=headers, json=payload)
+        self.assertEqual(failed.status_code, 422)
+        self.assertNotIn("task_id", failed.json())
+        probe.assert_called_once()
 
     def test_run_query_reports_latest_output_and_update_without_writing(self):
         self.login()

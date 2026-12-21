@@ -26,6 +26,9 @@ def _calls(calls) -> list[dict]:
     for call in calls or ():
         if not isinstance(call, dict) or not isinstance(call.get("name"), str):
             continue
+        if call["name"] == "eval":
+            result.append({"id": call.get("id"), "name": "eval", "args": {}})
+            continue
         args = call.get("args")
         args = args if isinstance(args, dict) else {}
         fields = {}
@@ -54,6 +57,10 @@ def compact_event(kind: str, data: dict) -> dict:
     if kind != "graph_update" or not isinstance(message, dict):
         return data
     summary = {key: message[key] for key in ("type", "id", "name", "tool_call_id", "status") if key in message}
+    if message.get("type") == "tool" and message.get("name") == "eval":
+        # 分析结果可能包含附件正文。只向活动记录提供状态，实际摘要留在本轮图中。
+        summary["content"] = "批量分析已完成" if message.get("status") == "success" else "批量分析未完成"
+        return {**data, "message": summary}
     summary["content"] = _text(message.get("content"), 16000 if message.get("type") == "ai" else 4000)
     if message.get("tool_calls"):
         summary["tool_calls"] = _calls(message["tool_calls"])

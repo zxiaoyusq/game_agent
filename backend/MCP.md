@@ -1,5 +1,7 @@
 # 游戏研发 MCP 接入
 
+**3.2.0** 继续提供 21 个工具。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
+
 > **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
 使用 FastMCP 4.1.4，通过 Streamable HTTP 将四阶段工作流开放给可信内部客户端。
@@ -11,9 +13,15 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、PostgreSQL 中的运�
 只需要一张图时用 `start_image_job`。已有项目 ID，单做策划、换皮、编码或测试时，用 `start_standalone_task` 把用户原话交给工厂，或在同一工具指定 `stage`。这些任务在工程副本上执行。手动推进正式工程用 `start_stage`，完整制作用 `start_pipeline`。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。
 
 同事接入请从可直接转发的 [MCP 1 分钟接入速查](MCP_MAC_CODEX.md#1-分钟接入速查) 开始，无需执行下文的服务器启动步骤。
+
+**正式站与本地开发分开管理。** 本仓库下的 `data/mcp` 不会自动同步到隔离站点。为正式站增发身份，先核对[正式站的只读挂载和恢复步骤](../docs/正式站安全运行.md#隔离站点的-mcp-与模型网关)。不要在开发目录签发后直接交付，或启动第二个 API。
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
 本工程对外目标地址为 `https://pagent.ahagamecenter.com/mcp/`；下文的回环地址
 仅用于服务器本机检查或同机代理转发。
+
+## 批量分析
+
+工厂内部按任务选择只读解释器。客户端继续使用原来的 21 个 MCP 工具，直接在需求里描述素材清点、哈希去重、配置批改或报告汇总。查看[使用示例和事件含义](MCP_CLIENT_GUIDE.md#批量素材与配置分析)及[依赖、开关和写入范围](README.md#批量分析与原生工具)。
 
 ## 本机启动与连接验证
 
@@ -58,7 +66,8 @@ MCP 能连通不代表模型已就绪。实际执行依赖所选来源下的服�
 
 MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模型参数等同于
 `model_provider="api-key"`、`model_id="gpt-6.2-sol"`；选择其他模型时再显式传入参数。
-`get_capabilities` 的 `model_runtime.models` 列出 API Key 来源的可选模型，包括 `gpt-6.2-sol` 和 `gpt-6.2-astra`。
+`get_capabilities` 的 `model_runtime.models` 列出 API Key 来源的可选模型，包括 `gpt-6.2-sol` 和 `gpt-6.3-astra`。
+选择 GPT 6.3 Astra 时仍传 `model_id="gpt-6.3-astra"`，由服务器映射到网关型号 `gpt-6.3-astra-20260820`。用该标识查询 `get_capabilities`，可在 `model_runtime.upstream_model` 核对实际映射。
 `start_stage` 省略模型参数会继承项目设置，也可显式指定本次运行。
 新项目只有显式选择 `model_provider="codex-login"` 才使用服务器 Codex 登录。
 恢复旧运行默认沿用上次来源与模型，也可在 `resume_task` 中显式指定新的 `model_provider`、`model_id`。跨版本重试创建项目时，复用原 `request_id` 和已保存的模型选择。
@@ -114,7 +123,7 @@ python -m app.mcp.configure --client-id team-planner \
 后端继续绑定 `127.0.0.1`，在已有 TLS 反向代理的专用虚拟主机内仅转发 `/mcp`：
 
 下面的独立入口示例包含根路径拒绝规则。若使用现有工作台的同一个域名，
-只合并 `/mcp` 两条规则，保留原站点路由，并单独检查原 `/api/` 的访问控制。
+只合并 MCP 及其两个上传入口的规则，保留原站点路由，并单独检查原 `/api/` 的访问控制。
 代理不在后端所在主机时，将转发目标改为代理能够访问的后端内网地址。
 
 ```nginx
@@ -124,6 +133,20 @@ location = /mcp {
 }
 
 # 文件原始字节上传单独放宽限制；其余 MCP 消息保持小正文上限。
+location = /mcp/projects/upload {
+    proxy_pass http://127.0.0.1:8003;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization $http_authorization;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_cache off;
+    client_max_body_size 500m;
+    client_body_timeout 180s;
+    proxy_read_timeout 180s;
+    proxy_send_timeout 180s;
+}
+
 location = /mcp/references/upload {
     proxy_pass http://127.0.0.1:8003;
     proxy_http_version 1.1;
@@ -155,8 +178,8 @@ location / {
 }
 ```
 
-**MCP 鉴权只保护 `/mcp/`、参考文件上传及产物下载路由，不会给旧 `/api/` 增加登录功能。**
-不要通过同一公网入口放开后端整个端口或 `/api/`，否则可以绕过 MCP 的项目限制。
+**MCP Bearer 不等于网站登录。** 正式站还支持经授权的 `GET /api/tasks/{task_id}` 查询。持有创建权限时可以调用 [H5 入口预检](README.md#用脚本检查-h5-入口) `POST /api/tasks/prepare`，已有游戏返回原任务 ID 和实际状态，只有新游戏通过检查后才会登记为准备生成。不要将 Bearer 转发给其他网页接口，或放开后端整个端口。
+两个上传入口的大小和超时须在内外层代理分别核对；业务上限以 `get_upload_info` 为准。
 现有工作台应放在可信网络或已有访问控制之后。项目白名单限制的是 MCP 调用权限，
 实际执行仍是现有可信服务账户，不能当作不可信多租户进程沙箱使用。
 
@@ -181,22 +204,24 @@ location / {
 }
 ```
 
-每次工具调用、事件读取和文件下载都会核对运行所属项目。受限客户端不能创建新项目；
-创建权限要求 `project_ids: ["*"]` 且 `can_create_projects: true`。
+完整 MCP 项目权限要求 `project_ids: ["*"]` 且 `can_create_projects: true`，后者同时允许上传资料和工程。去掉创建权限不等于只读。普通运行产物和 Unity 回执按项目授权；单图还要求原提交身份，下载原包和恢复基线还要求原提交身份及创建权限。
+
+每人使用独立的 `client_id`。增发时保留其他客户端，仅部署令牌的 SHA-256 摘要和权限。明文凭据通过受限临时文件单独交付，不入库、不随文档发送。服务端加载新配置前先核对活动作业，加载后用新身份经实际 HTTPS 入口运行 `tools/list`、`get_capabilities({})` 和 `query_catalog({"kind":"guide"})`。确认版本、权限及 `content`，不要为验收发起模型调用。撤销时从有效配置移除对应身份并重新加载，复查旧令牌已被拒绝。
+
 所有已认证客户端可查看共同的模板、参考游戏、品类、框架与 Skill 索引；这些索引不是按项目隔离的知识库。
 客户端上传资料按客户端身份存储，创建项目时会校验引用权限。阶段确认、补充回答、
 全流程启停和发布同样受项目白名单约束；没有通过 MCP 修改服务器密钥或发布 Skill 的接口。
 
 ## 工具与调用流程
 
-服务版本 3.1.5 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.2.0 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 
 | 工具 | 用途与关键参数 |
 | --- | --- |
 | `get_capabilities` | 查询阶段、品类、框架、模型来源及当前令牌权限；可传 `model_provider`、`model_id` 检查选定来源 |
-| `query_catalog` | `kind="guide"` 直接返回接入指南的 Markdown。`templates`、`skills` 或 `references` 可搜索和分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。指南和模板详情忽略合法分页参数。 |
+| `query_catalog` | `kind="guide"` 返回对象，`content` 为指南 Markdown。`templates`、`skills` 或 `references` 可搜索和分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。指南和模板详情忽略合法分页参数。 |
 | `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制。独立任务传 `execution_mode="standalone"`，默认预览正式阶段。 |

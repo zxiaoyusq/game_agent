@@ -58,7 +58,9 @@ def prepare_deletion(store: Path, project_ids: set[str], run_ids: set[str], lega
 
 def delete_postgres_checkpoints(run_ids: Iterable[str], dsn: str | None = None) -> None:
     """只清理明确归属的线程，所有状态、通道值和待处理写入同一事务删除。"""
-    ids = sorted(set(run_ids))
+    from app.services.workflow.execution_plan import MAX_MILESTONES, version_thread
+
+    ids = sorted({version_thread(run_id, index) for run_id in run_ids for index in range(MAX_MILESTONES)})
     if not ids:
         return
     # 仅离线迁移校验会显式指定独立连接。正式清理与运行写入共用连接池和执行权检查。

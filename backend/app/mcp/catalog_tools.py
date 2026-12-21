@@ -14,8 +14,9 @@ from app.services.workflow import (
     model_runtime, reference_inputs, remote, task_routing, unity_assets, upload_quota, writeback_checks, writeback_store,
 )
 from app.services.workflow.stages import STAGES
+from app.services.workflow.execution_plan import MAX_MILESTONES
 
-SERVER_VERSION = "3.1.5"
+SERVER_VERSION = "3.2.0"
 GUIDE_DISCOVERY = (
     '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
     f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
@@ -42,8 +43,8 @@ ENTRY_GUIDANCE = (
     "原游戏链接只要求换皮或只要求加关卡也用 create_project，普通工程只跑对应独立阶段。返回 standalone_run.id 后用 get_run 跟踪。"
     "若检测到宿主依赖会返回 runtime_package。用户已提供相同 ZIP 时按 get_upload_info 的上传地址提交原字节，保留原请求重试。支持的 Defold v5 自动恢复，改版走四阶段且不自动发布。缺件或恢复失败时等待同版可编辑工程。"
     "原提交方用同一 MCP Bearer 下载 runtime_package 和 editable_package 的 download_url。可编辑基线与最终交付的改版 ZIP 分开。"
-    "一句话同时要求换皮和实现或丰富关卡玩法时（测试可省略），直接调用 create_project，保留原话并省略 production_plan；"
-    "工厂将自动补源、运行四阶段并交付 ZIP，关闭自动发布。acquiring_source 时按 poll_after_seconds 用原参数重查，拿到项目 ID 后查询 get_project。"
+    "链接同时要求换皮和改玩法时，直接调用 create_project，保留原话并省略 production_plan。普通工程明确免测时只做独立编码，"
+    "未要求免测时运行四阶段并交付 ZIP，关闭自动发布。acquiring_source 时按 poll_after_seconds 用原参数重查，拿到项目 ID 后查询 get_project。"
     "作为创作参考的链接只放 brief。单个明确的原游戏修改或取包需求也支持直接传原话。"
     "needs_source_selection 时指明原游戏或澄清用途。awaiting_source 时登记工程后用原 request_id 和参数重试。"
     "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
@@ -80,6 +81,7 @@ SERVER_INSTRUCTIONS = (
     "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
     "needs_clarification 时询问并用新标识提交补全的需求，requires_pipeline 时核对完整流程或发布意图。"
     "已启动运行用 get_run 查询，全流程用 get_project 取得 pipeline.run_id。"
+    "按版本推进用 start_standalone_task 的 execution.milestones，同一运行自动接力。仅用户明确免测或只构建时降低验证范围，副本不发布。"
     + FOLLOW_UP_GUIDANCE + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE
 )
 
@@ -93,6 +95,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
     ) -> dict:
         """查看阶段、框架、权限与指定模型来源的配置状态；默认只检查API配置，不发起计费推理或更改任务默认值。"""
         from app.services.workflow.publishing import STATIC_SUFFIXES
+        from app.services.workflow import interpreter
         client = current_client()
         with business_errors():
             runtime = await remote.runtime_view(model_provider, model_id)
@@ -117,10 +120,15 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
             "stage_confirmation": {"manual_workflow": "confirm_stage", "pipeline": "automatic", "standalone": "none"},
             "workflow_features": {"project_import": True, "registered_source_url": True, "link_remake_pipeline": True, "templates": True, "production_plans": True, "reference_inputs": True,
                                   "human_input": True, "autonomous_mode": True, "pipeline_control": True, "resume_model_selection": True,
-                                  "visual_context_compaction": True,
+                                  "visual_context_compaction": True, "automatic_continuation": True,
+                                  "readonly_code_interpreter": interpreter.available(),
+                                  "milestones": True, "baseline_reuse": True, "verification_scope": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},
             "standalone_tasks": {"tool": "start_standalone_task", "stages": task_routing.stage_catalog(),
+                                 "execution": {"max_milestones": MAX_MILESTONES, "milestone_stage": "code",
+                                               "verification": ["full", "basic", "none"],
+                                               "baseline_mode": ["auto", "reuse"], "auto_publish": False},
                                  "delivery": {"tool": "get_run", "field": "delivery"}},
             "task_control": {"target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task"},
             "single_image": {"submit": "start_image_job", "status": "get_image_job",

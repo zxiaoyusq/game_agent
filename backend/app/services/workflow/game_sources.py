@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlsplit, urlunsplit
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.workflow import project_imports
+from app.services.workflow.execution_plan import requested_verification
 
 
 # 只将 Y8 实际使用的地区游戏页合并；其他域名和资源子域保持各自身份。
@@ -27,7 +28,7 @@ REFERENCE_USE = re.compile(r"参考|借鉴|灵感|仿做|类似|use as (?:a )?re
 NEGATED_USE = re.compile(r"(?:不(?:要|用|必|允许|需要|想)?|无需|请勿|禁止|别).{0,6}(?:换皮|换肤|改|二开|获取|下载|导入|提取|迭代)")
 
 
-SKIP_TEST = r"(?:不要|不用|无需|跳过|不必|不做|不)(?:再|额外)?(?:测试|验证|试玩)"
+SKIP_TEST = r"(?:不要|不用|无需|跳过|不必|不做|不)(?:再|额外)?(?:测试|验证|试玩)(?:(?:和|与|及|、|/)?(?:验证|测试|试玩))?"
 
 
 def excludes_recovery(brief: str | dict) -> bool:
@@ -75,7 +76,9 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
         art = art or re.search(r"\breskin\b", english, re.I)
         feature = feature or re.search(r"\b(?:add|implement)\s+[^.!?\n]{0,50}\b(?:levels?|maps?|gameplay)\b", english, re.I)
     if art and (feature or ("重构" in words and not excludes_recovery(brief))):
-        return None if test_excluded else "pipeline"
+        if test_excluded:
+            return "code" if requested_verification(text) == "none" and not re.search(r"发布|测试|验证|试玩", words) else None
+        return "pipeline"
     # 不能把明确要求的额外阶段吞掉，单项入口只接收目标唯一的请求。
     if re.search(r"测试|验证|试玩|\b(?:test|verify|playtest)\b", words, re.I):
         return None

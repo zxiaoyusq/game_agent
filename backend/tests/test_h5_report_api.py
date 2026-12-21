@@ -61,6 +61,59 @@ class H5ReportApiTests(unittest.TestCase):
         row, = self.call(lambda _: page(1, [report("20261202", **metrics)]))
         self.assertEqual({field: row[field] for field in metrics}, metrics)
 
+    def test_new_template_metrics_survive_direct_and_socket_normalization(self):
+        metrics = {
+            "networkH5ShowPv": 1200, "networkH5ShowUv": 800,
+            "noNetworkH5ShowPv": 300, "noNetworkH5ShowUv": 210,
+            "networkH5ClickPv": 45, "networkH5ClickUv": 32,
+            "noNetworkH5ClickPv": 12, "noNetworkH5ClickUv": 9,
+            "h5PlayDurtimeUv": 38,
+            "avgLoadDurationS": 1.25,
+            "networkAvgLoadDurationS": 1.5,
+            "noNetworkAvgLoadDurationS": 0.0,
+            "loadSuccessRatePv": 0.9725,
+            "networkLoadSuccessRatePv": 0.985,
+            "noNetworkLoadSuccessRatePv": 0.0,
+            "h5PlayDurtimeExclLoadHour": 3.75,
+            "avgPlayDurationPlayuvMin": 5.92,
+            "newuserAvgPlayDurationMin": 4.35,
+            "newuserPlayRetentionRate": 0.125,
+        }
+        # 上游总点击量不可信，分组 UV 也不能直接相加去重。
+        raw = report("20261202", **metrics, h5ClickPv=999, h5ClickUv=888)
+        raw.update(networkH5ClickPv="45", loadSuccessRatePv="97.25%", networkLoadSuccessRatePv="98.5%",
+                   noNetworkLoadSuccessRatePv="0%", newuserPlayRetentionRate="12.5%")
+        start, end = date(2026, 12, 1), date(2026, 12, 2)
+        rows = self.call(lambda _: page(2, [raw, report("20261201")]), start, end)
+        row, missing = rows
+        self.assertEqual({field: row[field] for field in metrics}, metrics)
+        self.assertEqual(row["h5ClickPv"], 57)
+        self.assertNotIn("h5ClickUv", row)
+        for field in (*metrics, "h5ClickPv"):
+            self.assertIsNone(missing[field], field)
+
+        # 套接字返回的是直连已归一化的结果，比例、合计和空值都应保持不变。
+        transport = httpx.MockTransport(lambda _: httpx.Response(200, json=rows))
+        with patch.object(httpx, "HTTPTransport", return_value=transport):
+            client = H5ReportClient("", "", socket_path="/run/test.sock")
+            self.assertEqual(client.fetch("96777", start, end), rows)
+
+    def test_click_pv_requires_two_valid_counts_including_zero(self):
+        # 任一分项缺失或无效时，不用上游总数或单侧计数补齐。
+        for fields, expected in (
+            ({"networkH5ClickPv": 0, "noNetworkH5ClickPv": 3}, 3),
+            ({"networkH5ClickPv": 4, "noNetworkH5ClickPv": 0}, 4),
+            ({"networkH5ClickPv": 0, "noNetworkH5ClickPv": 0}, 0),
+            ({"networkH5ClickPv": 4}, None),
+            ({"noNetworkH5ClickPv": 3}, None),
+            ({"networkH5ClickPv": "无效", "noNetworkH5ClickPv": 3}, None),
+            ({"networkH5ClickPv": 4, "noNetworkH5ClickPv": 1.5}, None),
+        ):
+            with self.subTest(fields=fields):
+                raw = report("20261202", h5ClickPv=999, **fields)
+                row, = self.call(lambda _: page(1, [raw]))
+                self.assertEqual(row["h5ClickPv"], expected)
+
     def test_arpu10k_keeps_the_upstream_metric_without_recalculating(self):
         # 使用上游口径；即使有收入与游玩人数，也不能推算缺失值。
         for value in (0.03, 0.0, None):
@@ -94,6 +147,12 @@ class H5ReportApiTests(unittest.TestCase):
     def test_rejects_incomplete_report_pages(self):
         with self.assertRaisesRegex(ReportUpstreamError, "不一致"):
             self.call(lambda _: page(1, []), date(2026, 11, 28), date(2026, 11, 28))
+
+    def test_null_list_only_means_no_reports_when_total_is_zero(self):
+        day = date(2026, 12, 9)
+        self.assertEqual(self.call(lambda _: page(0, None), day, day), [])
+        with self.assertRaisesRegex(ReportUpstreamError, "数据列表"):
+            self.call(lambda _: page(1, None), day, day)
 
     def test_business_errors_do_not_leak_upstream_messages(self):
         def fail(_):

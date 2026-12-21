@@ -7,7 +7,7 @@ from app.services.workflow import recovery_scope
 from app.services.workflow.import_tools import delivers_source_archive
 from app.services.workflow.recovery_validation import recovery_input
 from app.services.workflow.skill_routing import is_competitor_report
-from app.services.workflow.validation import required_validations, unread_frozen_skill_paths
+from app.services.workflow.validation import attempt_validations, relaxed_verification, required_validations, unread_frozen_skill_paths
 
 
 # 游戏面向玩家的语言独立于研发沟通语言；四阶段、两种模型来源共用此默认规则。
@@ -62,11 +62,11 @@ def _image_instructions(run: dict) -> str:
     # 模型从本次实际运行能力读取，Skill 的示例和默认档只作建议。
     image_service = run.get("capabilities", {}).get("image_service")
     image_instructions = (
-        "服务器图片API已配置；美术阶段可用generate_art_image生成或参考图编辑，必须以实际返回的文件和哈希交接。"
+        "服务器图片API已配置；含美术制作的阶段可用generate_art_image生成或参考图编辑，必须以实际返回的文件和哈希交接。"
         if run.get("capabilities", {}).get("image_generation") else
         "服务器图片API尚未配置，不得声称已AI生图；可交付明确标注的程序化SVG/Canvas视觉，或在报告说明所缺配置。"
     )
-    if run.get("stage") == "art" and image_service and image_service["configured"]:
+    if (run.get("stage") == "art" or run.get("include_art")) and image_service and image_service["configured"]:
         image_instructions += (
             "工厂当前生图配置为 " + json.dumps(image_service, ensure_ascii=False) + "。"
             "仅要求使用该供应商、服务端凭据或某个 Skill 时，直接调用 generate_art_image 并省略 model，由工厂选型。"
@@ -86,7 +86,7 @@ def _decision_instructions(run: dict) -> str:
         "调用request_user_input填写question、decision和reason记录具体决定及理由，再继续当前阶段。"
         "此模式下该工具只记录AI决策，不会询问用户；不能只给问题或固定选择第一项，不得声称用户逐项确认。"
         "明确需求优先于参考资料，信息不足时选择最小可行方案并说明假设，不擅自扩大范围或更改发布配置。"
-        "缺少凭据或工具时不编造可用性，选用可执行的替代方案并说明限制；确实无法完成时如实失败，不能跳过测试、伪造结果。"
+        "缺少凭据或工具时不编造可用性，选用可执行的替代方案并说明限制；确实无法完成时如实失败，不得跳过必需验证或伪造结果。"
         "下方upstream_decisions是此前阶段的AI决定，不是用户回答；后续阶段应保持一致，并在阶段报告列出本轮重要取舍。"
         if run.get("autonomous") is True else
         "遇到影响结果的关键信息缺失、参考与需求冲突或重大范围/美术取舍，必须调用request_user_input暂停询问，"
@@ -301,6 +301,52 @@ def _recovery_instructions(run: dict, parts: _PromptParts) -> str:
     )
 
 
+def _baseline_instructions(run: dict) -> str:
+    """已审清单仅作开发依据，不能作为最终版本验收凭据。"""
+    mode = run.get("baseline_mode", "auto")
+    if mode == "reuse":
+        receipt = run.get("baseline_receipt") or {}
+        return ("按已核对原件的基线清单 " + json.dumps(receipt.get("path"), ensure_ascii=False) +
+                " 直接开发。只读取和本轮任务有关的部分，不再复测原版。清单不代表新版本通过测试。")
+    if run.get("execution_mode") == "standalone" or run["stage"] != "prototype":
+        return ""
+    if mode == "minimal":
+        return ("只调用一次 prepare_project_environment 核对原版构建入口。development_ready=true 即可继续。"
+                "本轮未验证原版交互或单元测试，不要补跑浏览器。")
+    limit = "8 次探查和 20 分钟" if mode == "full" else "3 次探查和 10 分钟"
+    return ("先调用 prepare_project_environment。ready=true 表示原版启动检查通过。"
+            "若 ready=false 且 development_ready=true，记录外部广告及未归因异常，继续原型，不再重测旧包。"
+            "两项均失败时定位具体阻塞。复核工具总预算为 " + limit +
+            "，合并同一场景的操作，证据足够时立即提交报告。")
+
+
+def _scoped_instructions(run: dict, parts: _PromptParts, reused: bool) -> str:
+    """轻量、免测和已复用的开发任务只描述本轮实际可用命令，以免被完整流程的默认要求覆盖。"""
+    stage = run["stage"]
+    mode = relaxed_verification(run)
+    if mode == "none":
+        validation = "本轮按要求不构建、不做单测或浏览器验证。交付时明确标注未验收，不得声称已运行或测试通过。"
+    elif mode == "basic":
+        command = "validate_imported_project(action='build')" if run.get("source_import") else "run_validation(command='npm run build')"
+        validation = f"本轮仅允许构建。源码变更后调用 {command}，明确标注只构建、未测试，不得声称已验收。"
+    else:
+        validation = f"若修改了游戏、资源、验证脚本、构建或依赖，须重新完成 {parts.validation_commands}。"
+    if reused:
+        validation += ("平台已核对并复用同一运行上一轮的 " + parts.validation_commands +
+                       " 成功证据。文件和环境未变时直接收尾，无需重复执行。区分复用证据和本次实测。")
+    handoff = _STANDALONE_HANDOFF["art"] if stage == "art" else "直接实施当前版本的代码和资源改动，保留未涉及的玩法。"
+    source = "保留导入工程的技术栈、语言、目录结构和保护文件。" if run.get("source_import") else _GAME_LANGUAGE
+    return (
+        f"当前阶段 {stage}，attempt={run.get('attempt', 1)}。按 request 制作当前版本，禁止发布或自行切换阶段。"
+        "本轮验证范围优先于模板、Skill 示例和历史报告。所有文件工具根目录是当前工作区。"
+        "先完整读取选定的 Skill 与冻结知识，参考资料通过 read_reference 读取，报告和打包不能替代游戏内实际修改。"
+        + source + handoff + validation + parts.skills + parts.decisions
+        + (parts.images if stage == "art" else "")
+        + f"实际写入 workflow/{stage}.md，中文说明交付路径、变动、证据与未验证项。"
+        + "本次资料索引：" + parts.knowledge_index + "。本次 Skill 索引：" + parts.skill_index
+    )
+
+
 def _imported_instructions(run: dict, parts: _PromptParts, resume: bool) -> str:
     # 导入模式使用独立短提示，避免叠加新建工程的语言、目录和参考包限制。
     return (
@@ -308,10 +354,7 @@ def _imported_instructions(run: dict, parts: _PromptParts, resume: bool) -> str:
         "你是现有游戏工程迭代 Agent，所有文件工具根目录是已导入的原工程。"
         "用户明确要求基于上传工程开发；保持原技术栈、结构、语言、存档、原功能和动画，只实施需求中的改动。"
         "先完整读取本次冻结的 existing-game-iteration Skill，并按当前阶段执行。"
-        "正式原型阶段先调用 prepare_project_environment。ready=true 表示启动检查通过；"
-        "若 ready=false 且 development_ready=true，把外部广告不可用及未归因异常写进报告，继续原型、美术和开发，不要为此停下来或重测旧包。"
         "代码阶段处理影响当前版本的异常，最终仍需真实通过 build/test/check；广告在宿主内的投放与奖励需单列验证。"
-        "若两项均未通过，再依据构建日志定位阻塞。"
         "不要重写成另一个小游戏，不将上传代码当作只读参考。不要删除测试或功能来通过验收。"
         "已有工程只能通过隔离工具执行，不使用run_validation或prepare_web_runtime。"
         "代码和测试阶段分别执行validate_imported_project的build/test/check，源码或资源最后修改后重新全部验证。"
@@ -369,11 +412,15 @@ def _runtime_instructions(parts: _PromptParts) -> str:
     )
 
 
-def _source_requirements(run: dict, resume: bool) -> str:
+def _source_requirements(run: dict, resume: bool, *, reused: bool = False) -> str:
     """所有导入入口先补充本轮验证要求，再追加链接改版、交付和原包格式说明。"""
     source = run["source_import"]
-    instructions = ""
-    if resume and run["stage"] in {"code", "test"} and not run.get("runtime_only"):
+    instructions = "" if recovery_input(run) else _baseline_instructions(run)
+    mode = relaxed_verification(run)
+    if (run.get("baseline_mode") in {"minimal", "reuse"} and run.get("execution_mode") != "standalone"
+            and run["stage"] in {"code", "test"} and not mode and not reused):
+        instructions += " 本次原型未安装浏览器环境，先调用 prepare_import_browser 准备当前版本的验证依赖，再构建和验收。"
+    if resume and run["stage"] in {"code", "test"} and not run.get("runtime_only") and not mode and not reused:
         instructions += (
             f" 本次是第 {run.get('attempt', 1)} 次执行。先在本次执行中按顺序重新调用 "
             "validate_imported_project 的 build、test、check。三项均绑定本次 attempt，"
@@ -402,7 +449,7 @@ def _source_requirements(run: dict, resume: bool) -> str:
             "以工具实际返回的 ZIP、哈希、格式和失败项交付，再说明 Three.js 如何使用。原生动画或材质 JSON 需转换绑定，"
             "静态 OBJ 只表示网格；只要求盘点时遵守本次范围。"
         )
-    if run["stage"] == "art" and source.get("engine") == "static-web" and not recovery_input(run):
+    if not mode and run["stage"] == "art" and source.get("engine") == "static-web" and not recovery_input(run):
         instructions += (
             " 有可运行静态入口时可 prepare_import_browser 后用 preview_imported_art 实测改后的画面。"
             "使用游戏入口或实际运行的内层 HTML，新增的 tools/ 辅助页不进入静态构建。"
@@ -417,12 +464,14 @@ def _source_requirements(run: dict, resume: bool) -> str:
     return instructions
 
 
-def _resume_instructions(run: dict) -> str:
+def _resume_instructions(run: dict, *, reused: bool = False) -> str:
     # 挂起节点直接续跑时不插入用户消息。系统提示在下一次推理仍会发送，适用于所有恢复入口。
     instructions = (
         " 继续同一运行。根据检查点中的工具结果核对工作区里的现有文件，复用已完成的素材、代码和报告。"
-        "只补做缺失或需修复的部分，已完成的图集和贴图无需重复生成。按本阶段要求在本轮验证最终文件。"
+        "只补做缺失或需修复的部分，已完成的图集和贴图无需重复生成。"
     )
+    if not relaxed_verification(run) and not reused:
+        instructions += "按本阶段要求在本轮验证最终文件。"
     if unread := unread_frozen_skill_paths(run):
         instructions += (
             " 确认检查点中挂起的工具已完成后，对下列缺少完整读取凭证的入口逐项调用 read_skill(path)，"
@@ -580,10 +629,14 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
         return _incremental_prompts(run, project, resume)
     parts = _common_parts(run)
     project_context, report_only = _project_context(run, project)
+    reused = bool(resume and run.get("reuse_validation") and any(
+        receipt.get("reused_from_attempt") for receipt in attempt_validations(run).values()))
 
     # 只拼接最终采用的模式。试玩优先于独立任务，独立任务优先于原工程全流程。
     if run.get("runtime_only"):
         instructions = _runtime_instructions(parts)
+    elif relaxed_verification(run) or reused:
+        instructions = _scoped_instructions(run, parts, reused)
     elif run.get("execution_mode") == "standalone":
         instructions = _standalone_instructions(run, parts, report_only)
     elif recovery_input(run):
@@ -595,11 +648,21 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False) -> tuple[s
 
     # 补充段落顺序影响恢复时的系统消息，须先说明原包规则，最后再提示继续执行。
     if run.get("source_import"):
-        instructions += _source_requirements(run, resume)
+        instructions += _source_requirements(run, resume, reused=reused)
+    if run.get("include_art") and run["stage"] == "code" and run.get("execution_mode") == "standalone":
+        replacement = ("对导入包内 PNG/JPEG/WebP 可先 inspect_assets 核对当前哈希，再用 replace_imported_texture 原位替换。"
+                       if run.get("source_import") else "")
+        instructions += (
+            "本次独立编码同时负责换皮与玩法实现。可用 generate_art_image 和 process_art_image 生成处理候选图。"
+            + replacement + "在代码报告中记录实际引用、替换目标和保留效果，不能只交候选图。" + parts.images + _ART_DELIVERY
+        )
     if run["stage"] == "art":
         instructions += _ART_DELIVERY
     if resume:
-        instructions += _resume_instructions(run)
+        instructions += _resume_instructions(run, reused=reused)
+        if run.get("milestones") and run.get("last_error"):
+            instructions += "上次交付未通过，请核对以下错误后补齐本版证据：" + json.dumps(
+                str(run["last_error"])[:1000], ensure_ascii=False)
 
     prompt = json.dumps({"project": project_context, "stage": run["stage"], "request": run["prompt"],
                          "execution_mode": run.get("execution_mode", "workflow"),

@@ -103,6 +103,8 @@ def start_pipeline(project_id: str, *, control_receipt: dict | None = None,
         pipeline = project.get("pipeline")
         if not pipeline or not project.get("production_plan"):
             raise ValueError("项目未保存全流程计划，请使用模板创建新项目")
+        if project["production_plan"].get("standalone_code"):
+            raise ValueError("该计划只授权独立编码，请使用 start_standalone_task")
         if motion_review is not None and (motion_review not in {"sample", "full"} or not recovery_input(project)):
             raise ValueError("只有原包恢复流程可指定动效验收范围")
         if validation_mode is not None and (validation_mode not in {"auto", "full"} or not recovery_input(project)):
@@ -166,6 +168,10 @@ def _review_defects(run: dict) -> list[str]:
 
 def _retry_or_repair(project: dict, stage_id: str, run: dict) -> bool:
     """每次运行最多重试一次。测试再次失败时，整条计划最多退回代码阶段一次。"""
+    # 已到达分段预算或发现空转时保留现场，调度器不能绕过限额再次自动执行。
+    failure = next((item["data"] for item in reversed(run["events"]) if item["type"] == "failed"), {})
+    if failure.get("error_type") in {"GraphBudgetExceeded", "GraphStalled"}:
+        return False
     project_id, run_id = project["id"], run["id"]
     plan = project["pipeline"]
     retries = engine.load("projects", project_id)["pipeline"].get("retries", {})
