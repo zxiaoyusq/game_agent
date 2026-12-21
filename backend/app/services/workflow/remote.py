@@ -36,6 +36,20 @@ def require_run(run_id: str, allowed_projects: Collection[str]) -> dict:
     return run
 
 
+def artifact_index(run_id: str, allowed_projects: Collection[str]) -> dict:
+    """清单与下载只取归属和产物记录，避免每下载一张图都回放整份多模态历史。"""
+    run = run_store.fields(engine.run_key(run_id), ("id", "project_id", "artifacts"))
+    require_project(run["project_id"], allowed_projects)
+    if run["id"] != run_id:
+        raise ValueError("产物所属运行与请求不一致")
+    return run
+
+
+def is_generated_image(artifact: dict) -> bool:
+    """按归档来源区分生成图与参考图，保留尚未通过阶段验收的预览版本。"""
+    return artifact.get("kind") == "image" and artifact.get("provenance") == "generated_asset"
+
+
 def require_run_page(run_id: str, allowed_projects: Collection[str], after: int | None, limit: int):
     """先按索引检查读取权限，再在一个事务中取封面和事件页。旧格式保留完整诊断历史。"""
     key = engine.run_key(run_id)
@@ -243,6 +257,13 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         result["routing_reason"] = _text(run["task_route"].get("reason"), 1000)
     if public_url and run["status"] == "completed" and result["execution_mode"] == "standalone":
         result["delivery"] = _standalone_delivery(run, public_url)
+    if public_url and run["status"] in {"failed", "cancelled", "interrupted"} and run["artifacts"]:
+        # 失败与交付是两件事。不给未验收的文件打交付标记，也不要求调用方为了取件恢复运行。
+        result["artifact_access"] = {
+            "generated_image_count": sum(is_generated_image(item) for item in run["artifacts"]),
+            "tool": "query_artifacts", "arguments": {"run_id": run["id"]},
+            "guidance": "可直接领取已保存的文件，无需恢复或重新生图。只取生成图加 generated_images_only=true；终端没有 MCP 令牌时加 temporary_download=true。",
+        }
     if not include_details:
         return result
     if run.get("baseline_receipt"):
@@ -353,7 +374,7 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
 
 def artifact_file(run_id: str, artifact_id: str, allowed_projects: Collection[str]) -> tuple[dict, Path]:
     """授权后复用引擎的路径与快照哈希检查，读取和下载共用同一入口。"""
-    run = require_run(run_id, allowed_projects)
+    run = artifact_index(run_id, allowed_projects)
     return engine.verified_artifact(run, artifact_id)
 
 

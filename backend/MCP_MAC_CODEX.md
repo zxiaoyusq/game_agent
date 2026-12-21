@@ -694,13 +694,17 @@ value.options         可选答案（可能为空）
 
 ## 产物交付到调用方
 
+**MCP 已经连接，终端没有令牌时**，让客户端调用 `query_artifacts({"run_id":"example-run","generated_images_only":true,"temporary_download":true})` 取已生成的图片。失败任务也可取件，`get_run.artifact_access.generated_image_count` 给出已保存的生成图数量。查询其他产物时去掉 `generated_images_only`，也可指定 `artifact_id`。单图作业完成后用 `get_image_job({"job_id":"example-job","temporary_download":true})`。
+
+逐项将 `download_headers` 原样用于本工厂同源 `download_url` 的 GET 请求。此时不再附带 Bearer，不跟随重定向。不要将临时头写到 URL、命令行、聊天或日志里。核对大小和 SHA-256，按 `next_offset` 翻页时保留原筛选。临时头只用于本文件，5 分钟后或服务重启后可重新查询。无需读取他人的令牌或重新生成图片。
+
 普通运行产物和 Unity 回执按项目授权。单图查询和下载还要求原提交身份，关联项目时仍需该项目权限。恢复原包和可编辑基线下载需要原提交身份且仍有创建权限。全项目令牌不能代领这些私有文件。
 只给已确认的工厂 HTTPS 地址发送 Bearer，遇到跨域跳转停止并核对地址。不要将其带到游戏链接、外部下载站或第三方模型地址。
 
 已完成的独立任务，优先使用 `get_run({"run_id":"example-run"})` 返回的 `delivery`。从 `items` 按文件用途选取交付件，按 `method:"GET"` 请求它的 `download_url`，遵照 `authentication` 携带当前 MCP Bearer，并核对下载字节数 `size` 和 `sha256`。已有运行 ID 即可领取，工程 ZIP 可直接保存到本机。
 
 清单最多 8 项，按主工程 ZIP、其他交付 ZIP、阶段报告或美术清单、常规文件的优先级排列。若 `delivery.has_more=true`，用 `query_artifacts(run_id, offset=0)` 读取完整目录第一页，再按其 `next_offset` 翻页。需要从完整目录看文件详情时，给同一工具传 `artifact_id`。读取长文本时，按 `has_more_text` 和 `next_text_offset` 传下一页的 `text_offset`。二进制文件使用
-返回的 `download_url` 下载，下载时附带同一 Bearer 令牌。下载程序直接从本机凭据文件
+返回的 `download_url` 下载。未请求临时头时附带同一 Bearer 令牌。下载程序直接从本机凭据文件
 读取令牌，不把令牌放入 URL、命令参数或聊天内容。
 
 将下载文件存入用户指定的项目目录，使用产物 ID 或经过校验的文件名，避免把服务器返回的

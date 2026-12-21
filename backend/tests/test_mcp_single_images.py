@@ -87,10 +87,16 @@ class SingleImageMCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.headers["content-type"], "image/png")
             self.assertEqual(response.headers["cache-control"], "no-store")
             self.assertEqual(hashlib.sha256(response.content).hexdigest(), completed["sha256"])
+            self.assertNotIn("download_headers", completed)
+            ticket = (await client.call_tool("get_image_job", {"job_id": job_id, "temporary_download": True})).data
+            self.assertEqual((await self.web.get(path, headers=ticket["download_headers"])).content, self.png)
+            self.assertTrue((await other.call_tool("get_image_job", {"job_id": job_id, "temporary_download": True},
+                                                   raise_on_error=False)).is_error)
             with Image.open(io.BytesIO(response.content)) as image:
                 image.load()
                 self.assertEqual((image.format, image.size), ("PNG", (1024, 1024)))
             with patch("app.services.workflow.remote.require_project", side_effect=PermissionError("授权已撤销")):
+                self.assertEqual((await self.web.get(path, headers=ticket["download_headers"])).status_code, 403)
                 self.assertTrue((await client.call_tool("get_image_job", {"job_id": job_id}, raise_on_error=False)).is_error)
                 self.assertEqual((await self.web.get(path, headers=self.headers)).status_code, 403)
         upstream.assert_awaited_once()

@@ -8,6 +8,7 @@ from fastmcp.server.dependencies import get_access_token
 
 from app.mcp.auth import ClientTokenVerifier, MCPClient, MCPPermissionDenied, MCPSettings
 from app.mcp.catalog_tools import SERVER_INSTRUCTIONS, SERVER_VERSION, register_catalog
+from app.mcp.downloads import DownloadTickets
 from app.mcp.link_pipeline import LinkPipelineRequests
 from app.mcp.project_tools import register_project_actions, register_project_tools
 from app.mcp.task_tools import register_task_tools
@@ -19,6 +20,7 @@ from app.services.workflow import engine, remote, task_routing
 def create_mcp_app(settings: MCPSettings, *, image_jobs: ImageJobs | None = None):
     """挂载工作流与独立单图入口；MCP 会话的断线不会取消后台作业。"""
     verifier = ClientTokenVerifier(settings.clients)
+    tickets = DownloadTickets()
     action_lock = asyncio.Lock()
     standalone_tasks = task_routing.StandaloneTasks(public_url=settings.public_url)
     run_view = partial(remote.run_view, public_url=settings.public_url)
@@ -44,9 +46,9 @@ def create_mcp_app(settings: MCPSettings, *, image_jobs: ImageJobs | None = None
     )
     register_task_tools(
         server, current_client, public_url=settings.public_url, run_view=run_view,
-        standalone_tasks=standalone_tasks, image_jobs=image_jobs,
+        standalone_tasks=standalone_tasks, image_jobs=image_jobs, tickets=tickets,
     )
-    register_transport(server, verifier, image_jobs)
+    register_transport(server, verifier, image_jobs, tickets)
 
     # 运行状态已经按 run_id 持久化，无需让 MCP 会话承担业务状态或客户端重连语义。
     app = server.http_app(path="/", stateless_http=True)

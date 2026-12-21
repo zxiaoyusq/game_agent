@@ -92,6 +92,16 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 **改游戏美术**可用独立任务或完整流程。在 `get_run` 的增量事件中看到 `image_generated` 后，可用 `query_artifacts` 取得带认证下载链接的图片预览。预览保存当时生成的图片，最终 ZIP 和阶段报告在相应阶段完成后交付。
 
+### 终端没有长期令牌时取件
+
+已登录的 MCP 会话可调用 `query_artifacts({"run_id":"example-run","generated_images_only":true,"temporary_download":true})`。过滤按归档来源进行，包含生成图的各版预览，排除参考图。每页保留筛选参数并按 `next_offset` 续查。下载指定工件时传 `artifact_id` 和 `temporary_download:true`。单图作业由原提交方在 `get_image_job` 中传 `temporary_download:true`。默认查询和重放均不签发下载头。
+
+原样使用每项 `download_headers` 对本工厂的 `download_url` 发 GET，不附加 Authorization，不重定向，不记录下载头。仅限对应文件和 SHA-256，仍会校验项目权限、单图归属和实际文件。下载头不用于 MCP 登录、上传、原包、Unity 回执或其他文件。
+
+每个 API 实例独立保存最多 4096 个临时凭据摘要，5 分钟内允许对同一文件续传。超时、容量淘汰或实例重启后重新查询即可。代理须透传 `X-MCP-Download` 请求头并避免记录其内容。若服务有多个实例，查询和下载须路由至同一实例。
+
+失败任务的 `artifact_access` 提示可取件数和查询方式，不计为正式交付。若 `activity.phase=model_inference` 且 `http_status=503`，查模型网关。取件时根据文件 GET 的 HTTP 状态和摘要定位，避免为取回已有产物而要求重新生图。
+
 ## 网页监控
 
 管理员登录后，从首页「系统级模块 → MCP 监控」进入。可查看近 1 小时、24 小时或 7 天的调用量、成功率和处理耗时。在接口目录展开工具可查看参数，也可直接查看该接口的调用记录。

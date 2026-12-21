@@ -7,6 +7,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from app.mcp.auth import Identifier, MCPClient
+from app.mcp.downloads import DownloadTickets
 from app.mcp.tool_contracts import (
     READ_ONLY, WRITE, CurrentClient, Limit, ModelId, ModelProvider, Offset, RequestId, RunView, StagePrompt, business_errors,
 )
@@ -34,7 +35,7 @@ def image_job_record(image_jobs: ImageJobs, client: MCPClient, job_id: str) -> d
 
 def register_task_tools(
     server: FastMCP, current_client: CurrentClient, *, public_url: str, run_view: RunView,
-    standalone_tasks: task_routing.StandaloneTasks, image_jobs: ImageJobs,
+    standalone_tasks: task_routing.StandaloneTasks, image_jobs: ImageJobs, tickets: DownloadTickets,
 ) -> None:
     """绑定当前应用的后台任务表，客户端断开连接时仍由应用托管。"""
 
@@ -113,18 +114,21 @@ def register_task_tools(
             return image_job_view(record)
 
     @server.tool(annotations=READ_ONLY)
-    async def get_image_job(job_id: Identifier) -> dict:
-        """查看已提交单图的状态；completed 后直接用相同 Bearer 下载 PNG，不再次生图。"""
+    async def get_image_job(job_id: Identifier, temporary_download: bool = False) -> dict:
+        """查单图作业。completed 后用原 Bearer 下载 PNG。终端无令牌可传 temporary_download=true，原样使用 download_headers 对该 download_url 发 GET，勿展示临时凭据或重生图。"""
         client = current_client()
         with business_errors():
-            return image_job_view(await asyncio.to_thread(image_job_record, image_jobs, client, job_id))
+            item = image_job_view(await asyncio.to_thread(image_job_record, image_jobs, client, job_id))
+            if temporary_download and item["status"] == "completed":
+                return tickets.attach(item, client, ("image", job_id))
+            return item
 
     @server.tool(annotations=READ_ONLY)
     def get_run(
         run_id: Identifier, after_event: Offset | None = None, event_limit: Limit = 20,
         question_offset: Offset = 0, question_limit: Limit = 20, include_details: bool = False,
     ) -> dict:
-        """查询状态、实际操作 activity 和待答问题。用 phase、elapsed_seconds、last_activity_at 追踪运行，失败时看 error_kind。独立任务 completed 后，delivery.items 给出主产物下载地址和鉴权，使用原 MCP Bearer 发起 GET。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
+        """查询状态、实际操作 activity 和待答问题。用 phase、elapsed_seconds、last_activity_at 追踪运行，失败时看 error_kind，有 artifact_access 仍可取件。独立任务完成后用 delivery.items 下载。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
         # 只有明确请求读取证据时才回放全部事件。普通查询直接使用事务封面及游标页。
         with business_errors():
             allowed = current_client().project_ids
@@ -151,20 +155,34 @@ def register_task_tools(
         run_id: Identifier, artifact_id: Identifier | None = None, offset: Offset = 0, limit: Limit = 20,
         text_offset: Annotated[int, Field(ge=0, le=10000000)] = 0,
         text_limit: Annotated[int, Field(ge=1, le=16000)] = 8000,
+        generated_images_only: bool = False, temporary_download: bool = False,
     ) -> dict:
-        """按 offset、limit 列产物及美术预览。传 artifact_id 校验文件，文本可用 text_offset、text_limit 按字符读取；二进制返回认证下载地址。"""
+        """按 offset、limit 列产物。失败或运行中仍可下载，generated_images_only=true 排除参考图。传 artifact_id 校验文件，文本用 text_offset、text_limit 续读。终端无令牌时传 temporary_download=true，逐项用本项 download_headers 对 download_url 发 GET 并核验 sha256。不要回显凭据或重新生图。"""
+        client = current_client()
+
+        def view(artifact: dict) -> dict:
+            item = remote.artifact_view(run_id, artifact, public_url)
+            if temporary_download:
+                return tickets.attach(item, client, ("artifact", run_id, item["id"]))
+            return item
+
         with business_errors():
-            allowed = current_client().project_ids
+            allowed = client.project_ids
             if artifact_id is None:
-                artifacts = remote.require_run(run_id, allowed)["artifacts"]
+                artifacts = remote.artifact_index(run_id, allowed)["artifacts"]
+                # 先过滤再分页，next_offset 始终指向同一筛选下的下一页。
+                if generated_images_only:
+                    artifacts = [item for item in artifacts if remote.is_generated_image(item)]
                 start = min(offset, len(artifacts))
-                items = [remote.artifact_view(run_id, item, public_url) for item in artifacts[start:start + limit]]
+                items = [view(item) for item in artifacts[start:start + limit]]
                 end = start + len(items)
                 return {"items": items, "total": len(artifacts), "offset": start, "next_offset": end,
                         "has_more": end < len(artifacts)}
             # 正文读取和认证下载共用同一个项目权限和快照哈希检查。
             artifact, path = remote.artifact_file(run_id, artifact_id, allowed)
-            result = remote.artifact_view(run_id, artifact, public_url)
+            if generated_images_only and not remote.is_generated_image(artifact):
+                raise ValueError("指定产物不是生成图")
+            result = view(artifact)
             if artifact["kind"] == "text":
                 result.update(remote.text_page(path, text_offset, text_limit))
             return result

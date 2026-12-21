@@ -6,13 +6,14 @@ from fastmcp import FastMCP
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse
 
-from app.mcp.auth import ClientTokenVerifier
+from app.mcp.auth import ClientTokenVerifier, MCPClient
+from app.mcp.downloads import HEADER, DownloadTickets
 from app.mcp.task_tools import image_job_record
 from app.services.image_jobs import ImageJobs
 from app.services.workflow import engine, model_runtime, project_imports, reference_inputs, remote, writeback_store
 
 
-def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_jobs: ImageJobs) -> None:
+def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_jobs: ImageJobs, tickets: DownloadTickets) -> None:
     """文件接口独立于工具请求，复用服务的令牌校验器和单图作业表。"""
 
     async def http_token(request: Request):
@@ -22,6 +23,24 @@ def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_job
         if token:
             request.state.mcp_client = token.client_id
         return token
+
+    async def download_identity(request: Request, resource: tuple[str, ...]) -> tuple[MCPClient | None, str | None]:
+        """单文件凭据仅用于指定下载。每次用最新授权重新检查，拒绝混用两种身份。"""
+        values = request.headers.getlist(HEADER)
+        if not values:
+            token = await http_token(request)
+            return (verifier.clients[token.client_id] if token else None), None
+        if len(values) != 1 or "authorization" in request.headers:
+            return None, None
+        grant = tickets.lookup(values[0], resource)
+        if not grant or grant.client_id not in verifier.clients:
+            return None, None
+        request.state.mcp_client = grant.client_id
+        return verifier.clients[grant.client_id], grant.sha256
+
+    def download_denied() -> JSONResponse:
+        return JSONResponse({"error": "需要有效的 MCP Bearer 或该文件的临时下载头。临时凭据过期后请重新查询。"},
+                            status_code=401, headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
 
     @server.custom_route("/projects/upload", methods=["POST"])
     async def upload_project(request: Request):
@@ -90,15 +109,15 @@ def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_job
     async def download_job_image(request: Request):
         """只交付同一调用方已完成的 PNG，重新检查项目授权，不公开任何工作区路径。"""
         headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
-        token = await http_token(request)
-        if token is None:
-            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
-                                headers={**headers, "WWW-Authenticate": "Bearer"})
-        client = verifier.clients[token.client_id]
         job_id = request.path_params["job_id"]
+        client, expected = await download_identity(request, ("image", job_id))
+        if client is None:
+            return download_denied()
         try:
             await asyncio.to_thread(image_job_record, image_jobs, client, job_id)
-            _, path = await asyncio.to_thread(image_jobs.file, job_id, client.client_id)
+            record, path = await asyncio.to_thread(image_jobs.file, job_id, client.client_id)
+            if expected is not None and record["sha256"] != expected:
+                raise ValueError("图片已变化，请重新查询")
             return FileResponse(path, filename=f"{job_id}.png", media_type="image/png", headers=headers)
         except PermissionError:
             return JSONResponse({"error": "无权访问该图片"}, status_code=403, headers=headers)
@@ -135,16 +154,15 @@ def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_job
     @server.custom_route("/artifacts/{run_id}/{artifact_id}", methods=["GET"])
     async def download_artifact(request: Request):
         """按运行和产物标识下载当前客户端有权读取的文件。"""
-        token = await http_token(request)
-        if token is None:
-            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
-                                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
+        run_id, artifact_id = request.path_params["run_id"], request.path_params["artifact_id"]
+        client, expected = await download_identity(request, ("artifact", run_id, artifact_id))
+        if client is None:
+            return download_denied()
         try:
-            client = verifier.clients[token.client_id]
             # 大型 ZIP 下载前的完整性校验放在线程中，其他客户端仍可查看任务进度。
-            artifact, path = await asyncio.to_thread(
-                remote.artifact_file, request.path_params["run_id"], request.path_params["artifact_id"], client.project_ids,
-            )
+            artifact, path = await asyncio.to_thread(remote.artifact_file, run_id, artifact_id, client.project_ids)
+            if expected is not None and artifact["sha256"] != expected:
+                raise ValueError("产物已变化，请重新查询")
             # 下载始终作为附件；HTML、SVG 等产物不在服务自身源下执行。
             return FileResponse(path, filename=artifact["name"], media_type="application/octet-stream",
                                 headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
