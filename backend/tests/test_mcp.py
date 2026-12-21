@@ -569,7 +569,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
-                self.assertEqual(client.initialize_result.server_info.version, "3.2.0")
+                self.assertEqual(client.initialize_result.server_info.version, "3.2.1")
+                self.assertTrue(capabilities["workflow_features"]["inline_image"])
                 self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",

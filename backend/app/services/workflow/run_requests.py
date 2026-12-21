@@ -32,6 +32,7 @@ class RunRequest:
     task_route: dict | None
     runtime_only: bool
     execution: dict | None = None
+    standalone_source: dict | None = None
 
     @property
     def standalone(self) -> bool:
@@ -48,6 +49,13 @@ class RunRequest:
             raise ValueError("执行方式须为 workflow 或 standalone")
         if self.execution:
             payload["execution"] = self.execution
+        if self.standalone_source:
+            if (not self.standalone or self.stage_id != "code" or not self.request_scope.startswith("mcp:")
+                    or not self.standalone_source.get("standalone_export") or not self.request_id):
+                raise ValueError("静态导出包只允许在独立 MCP 编码任务中使用")
+            # 提交身份只绑定不可变输入，重新识别引擎不应改变旧请求的幂等性。
+            payload["h5_export"] = {key: self.standalone_source[key] for key in
+                                    ("upload_id", "sha256", "project_root", "html_encoding")}
         if self.runtime_only:
             if not self.standalone or self.stage_id != "test":
                 raise ValueError("原包只读试玩仅适用于独立测试阶段")
@@ -69,6 +77,11 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
                 inherited_art: dict[str, str], load_run: Callable[[str], dict]) -> dict:
     """使用当前技能库和已确认的上游生成独立运行记录，保留本次实际生效的选择。"""
     stage_id, task_route = request.stage_id, request.task_route
+    if request.standalone_source:
+        if project.get("source_import") or (request.execution or {}).get("baseline_path"):
+            raise ValueError("独立 H5 导出包不能覆盖已导入的工程或复用其他工程的基线")
+        # 只给本轮选型、提示词和工具使用，不写回正式项目。
+        project = {**project, "source_import": request.standalone_source}
     # 版本范围也可能包含换皮要求，使用同一段文本规划技能与授权工具。
     scope = request.execution or {}
     if request.pipeline_id:

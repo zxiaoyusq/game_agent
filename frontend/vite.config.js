@@ -35,6 +35,10 @@ function configureLoginDiagnostics(proxy) {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // 取件页独立加载，运行失败或工作台未打开时也能从浏览器直接访问。
+  build: {
+    rolldownOptions: { input: ['index.html', 'tools/game-download/index.html'] },
+  },
   plugins: [
     vue(),
     {

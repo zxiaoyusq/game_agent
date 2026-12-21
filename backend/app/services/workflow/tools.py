@@ -314,6 +314,10 @@ def _validation_tool(workspace: Path, run: dict, emit: Callable, load_run: Calla
         allowed = allowed or (len(args) >= 2 and args[0] == "node" and (args[1] == "--test" or args[1].startswith("scripts/")))
         if not allowed or any(any(char in arg for char in [";", "|", "&", "`", "\n", "$", ">", "<"]) or ".." in Path(arg).parts for arg in args):
             raise ValueError("验证命令不在当前项目允许列表内")
+        if args[0] == "npm" and run.get("execution_mode") == "standalone" and not (workspace / "package.json").is_file():
+            raise ValueError("工作副本缺少 package.json，未执行 npm。新建工程请先完成项目配置；"
+                             "若只有静态 H5 导出包，请告知调用方用 stage=code 和 h5_export 显式指定 ZIP，"
+                             "走静态工程验证，不要反复尝试 npm 或伪造构建脚本。")
         emit("validation_started", "开始执行真实项目验证", {"command": command, "attempt": run.get("attempt", 1)})
         before_validation = snapshot(workspace)
         source_before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)

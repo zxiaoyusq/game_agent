@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 from pathlib import Path
@@ -97,3 +98,59 @@ def input_hashes(workspace: Path, entries: dict | None = None) -> dict[str, str]
             with (workspace / relative).open("rb") as stream:
                 result[relative.as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
     return RetiredArtifacts.load_current().game_inputs(result)
+
+
+def _normalize_html(workspace: Path, files: dict[str, str], encoding: str) -> list[str]:
+    """只转换明确指定编码且不能按 UTF-8 读取的网页。原 ZIP、脚本和二进制资产保持原样。"""
+    converted = []
+    for name in files:
+        path = workspace / name
+        if path.suffix.lower() not in {".html", ".htm"} or path.stat().st_size > 4 * 1024 * 1024:
+            continue
+        data = path.read_bytes()
+        try:
+            data.decode("utf-8")
+            continue
+        except UnicodeDecodeError:
+            if encoding != "gb18030" or b"\x00" in data:
+                raise ValueError(f"{name} 不是 UTF-8，请确认网页原编码；GBK 网页可指定 html_encoding=gb18030") from None
+        try:
+            html = data.decode("gb18030")
+        except UnicodeDecodeError:
+            raise ValueError(f"{name} 无法按 GB18030 读取，请先核对原文件编码") from None
+        # 只更新 HTML 的编码声明，不改 JS 字符串或原包。基线按可编辑副本冻结。
+        html = re.sub(r"""(?i)(<meta\b[^>]*?\bcharset\s*=\s*["']?)(?:gbk|gb2312|gb18030)\b""",
+                      r"\1utf-8", html)
+        path.write_bytes(html.encode("utf-8"))
+        converted.append(name)
+    return converted
+
+
+def prepare_h5_copy(root: Path, source: Path, directory: Path, run: dict) -> Path:
+    """原项目无源码、用户另选导出包时，原子创建本次独立副本，恢复时不重复解压。"""
+    workspace = directory / "workspace"
+    settings = run["source_import"]
+    if workspace.is_dir():
+        receipt = json.loads((directory / "import.json").read_bytes())
+        if receipt["source_import"] != settings:
+            raise ValueError("独立副本与本次 H5 导出包基线不一致")
+        return workspace
+    if any(stamp is not None for stamp in _scan(source).values()):
+        raise ValueError("项目已有工程文件，不能将另一份 H5 包作为空项目基线；请使用现有副本或单独导入")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory.parent) as temporary:
+        staging = Path(temporary) / "standalone"
+        target = staging / "workspace"
+        target.mkdir(parents=True)
+        prepared = project_imports.extract_h5_export(root, run["submission"]["scope"], settings, target)
+        # 与普通副本保持相同的退役产物过滤，不能将旧运行记录混入游戏交付。
+        retired = RetiredArtifacts.load_current()
+        for name in list(prepared.files):
+            if retired.matches_file(name, target / name):
+                (target / name).unlink()
+                del prepared.files[name]
+        converted = _normalize_html(target, prepared.files, settings["html_encoding"])
+        baseline = {"files": input_hashes(target), "source_import": settings, "converted_html": converted}
+        (staging / "import.json").write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
+        staging.rename(directory)
+    return workspace

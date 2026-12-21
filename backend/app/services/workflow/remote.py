@@ -1,5 +1,6 @@
 """面向远程调用的授权检查和有限结果视图，不依赖 MCP 协议或 HTTP 路由。"""
 
+import re
 from bisect import bisect_right
 from operator import itemgetter
 from pathlib import Path
@@ -8,7 +9,10 @@ from typing import Collection
 from app.services.workflow import engine, model_runtime, pipeline, run_store, task_controls, writeback_store
 from app.services.workflow.project_list import run_project_id
 from app.services.workflow.stages import STAGE_IDS
-from app.services.workflow.run_activity import activity_fields, diagnostic_fields
+from app.services.workflow.run_activity import (
+    FILE_WORK, READ_WORK, activity_fields, activity_state, diagnostic_fields, graph_stalled, tool_problem,
+    validation_command, work_path, work_progress,
+)
 from app.services.workflow.activity import EXECUTION_FIELDS
 from app.services.workflow.milestones import public_progress
 
@@ -20,6 +24,17 @@ def _text(value, limit: int) -> str:
 
 def _text_list(value, count: int = 100, limit: int = 1024) -> list[str]:
     return [_text(item, limit) for item in value[:count] if isinstance(item, str)] if isinstance(value, list) else []
+
+
+def _notice(value, limit: int, fallback: str) -> str:
+    """旧版标题、异常可能混入请求、响应或本机路径；可疑正文整体替换，不截取片段。"""
+    if not isinstance(value, str):
+        return fallback
+    text = model_runtime.safe_error(ValueError(value))
+    if re.search(r"(?i)prompt|authorization|bearer\s|api[_ -]?key[:=]|token[:=_-]|sk-[a-z0-9]+|"
+                 r"response[:=_ ]|提示词|原始响应|[{}\r\n\\]|(?:^|[^\w.])/(?!\s)|\.\./|mcp-inputs/", text):
+        return fallback
+    return text[:limit]
 
 
 def require_project(project_id: str, allowed_projects: Collection[str]) -> dict:
@@ -218,7 +233,13 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
     result = {key: run.get(key) for key in (
         "id", "project_id", "stage", "status", "created_at", "updated_at",
     )}
+    # 进展取整次运行的当前封面，不受请求的是首屏、旧页还是追平后的空页影响。
+    run = {**run, "_activity_state": activity_state(run)}
     result.update(activity_fields(run, live=live_activity))
+    result["activity"] = _public_diagnostics(result["activity"])
+    result["work_progress"] = work_progress(run, result["activity"], reviewer)
+    if result["work_progress"]["stalled"]:
+        result["activity"]["error_kind"] = "graph_stalled"
     result.update(public_progress(run))
     if run.get("interpreter_reason"):
         result["interpreter_reason"] = run["interpreter_reason"]
@@ -227,7 +248,7 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         execution_mode=run.get("execution_mode", "workflow"),
         runtime_only=run.get("runtime_only", False),
         summary=_text(run.get("summary"), 4000),
-        error=model_runtime.safe_error(ValueError(run["error"]))[:2000] if run.get("error") else None,
+        error=_notice(run["error"], 2000, result["work_progress"]["blocked_reason"] or "执行异常") if run.get("error") else None,
         event_cursor=run.get("_event_cursor", run["events"][-1]["seq"] if run["events"] else 0),
         artifact_count=len(run["artifacts"]),
         requires_confirmation=reviewer == "user",
@@ -277,7 +298,7 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
     reads = {(event["data"].get("path"), event["data"].get("sha256")): event["data"]
              for event in run["events"] if event["type"] == "skill_read"}
     result["skill_reads"] = [{key: value.get(key) for key in ("path", "sha256", "version", "frozen")}
-                            for value in reads.values()]
+                             for value in reads.values() if work_path(value.get("path"))]
     baseline = next((event["data"] for event in reversed(run["events"])
                      if event["type"] == "import_baseline_checked"), None)
     if baseline is not None:
@@ -290,6 +311,21 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
     return result
 
 
+def _public_diagnostics(fields: dict) -> dict:
+    """诊断中的名称和调用标识不能夹带参数；网页沿用原有活动投影。"""
+    result = dict(fields)
+    for key in ("tool", "call_id", "provider", "model", "gateway", "phase", "error_type", "upstream_request_id"):
+        if key in result and not re.fullmatch(r"[a-zA-Z0-9_.:-]{1,160}", _text(result[key], 161)):
+            del result[key]
+    if "command" in result and not validation_command(result["command"]):
+        del result["command"]
+    if "path" in result and not work_path(result["path"]):
+        del result["path"]
+    if "sha256" in result and not re.fullmatch(r"[a-fA-F0-9]{64}", _text(result["sha256"], 65)):
+        del result["sha256"]
+    return result
+
+
 def event_page(run: dict, after: int, limit: int) -> dict:
     """从首个大于游标的持久序号开始，仅读取当前页，不复制整份剩余历史。"""
     history = run["events"]
@@ -297,38 +333,59 @@ def event_page(run: dict, after: int, limit: int) -> dict:
     events = []
     for index in range(start, min(start + limit, len(history))):
         item = history[index]
-        record = {"seq": item["seq"], "time": item["time"], "type": item["type"],
-                  "message": _text(item["message"], 1000)}
-        if item["type"] in {"image_generation_started", "image_model_unavailable", "image_generated"}:
-            # 客户端可核对实际路由和成品哈希，避免把原图、提示词或完整上游响应带进事件分页。
-            data = item.get("data") or {}
-            record["data"] = {key: data[key] for key in ("gateway", "model", "path", "sha256") if key in data}
-        elif item["type"] in {"interpreter_read", "interpreter_completed", "interpreter_unavailable"}:
-            data = item.get("data") or {}
-            record["data"] = {key: data[key] for key in ("tool", "call_id", "success", "elapsed_ms", "bytes", "reads")
-                              if key in data}
-        elif item["type"] in {"milestone_started", "milestone_completed", "milestone_submitted"}:
-            data = item.get("data") or {}
+        kind, data = item["type"], item.get("data") or {}
+        record = {"seq": item["seq"], "time": item.get("time"), "type": kind,
+                  "message": _notice(item.get("message"), 1000, "运行事件")}
+        if kind in FILE_WORK or kind in {"image_generation_started", "image_model_unavailable"}:
+            # 取材只显示工作区目标，不返回来源 ZIP、包内路径、工具参数或图片响应。
+            keys = ("path", "sha256", "tool", "call_id")
+            if kind.startswith("image_"):
+                keys += ("gateway", "model")
+            fields = _public_diagnostics({key: data[key] for key in keys if key in data})
+            if type(data.get("reused")) is bool:
+                fields["reused"] = data["reused"]
+            record["data"] = fields
+        elif kind in {"interpreter_read", "interpreter_completed", "interpreter_unavailable"}:
+            keys = ("tool", "call_id", "success", "elapsed_ms", "bytes", "reads")
+            record["data"] = _public_diagnostics({key: data[key] for key in keys if key in data})
+        elif kind in {"milestone_started", "milestone_completed", "milestone_submitted"}:
             record["data"] = {key: data[key] for key in EXECUTION_FIELDS if key in data}
-        elif item["type"] in {"original_motion_inspected", "original_motion_planned", "original_motion_probed"}:
+        elif kind in {"original_motion_inspected", "original_motion_planned", "original_motion_probed"}:
             # 远程只返回范围、版本和数量，完整截图与报告按项目授权领取。
-            data = item["data"]
             plan = data.get("plan", data)
-            record["data"] = {k: data[k] for k in ("counts", "attempt", "exit_code", "build_sha256", "directory") if k in data}
-            record["data"]["total"] = plan["total"]
+            record["data"] = {k: data[k] for k in ("counts", "attempt", "exit_code", "build_sha256") if k in data}
+            if work_path(data.get("directory")):
+                record["data"]["directory"] = data["directory"]
+            if "total" in plan:
+                record["data"]["total"] = plan["total"]
             if "keys" in plan:
                 record["data"].update(scenes=len(plan["keys"]), excluded=len(plan["outside"]),
                                       unsampled=len(plan.get("unsampled", ())))
             if "files" in data:
                 record["data"]["frames"] = len(data["files"]) - 1
-        elif item["type"] == "resumed" and item.get("data"):
+        elif kind in READ_WORK:
+            # 只公开实际读取范围和数量，隐藏来源、查询条件和返回内容。
+            fields = {k: data[k] for k in ("offset", "end", "matched_entries", "returned")
+                      if type(data.get(k)) is int and data[k] >= 0}
+            if type(data.get("reused")) is bool:
+                fields["reused"] = data["reused"]
+            if fields:
+                record["data"] = fields
+        elif kind == "resumed" and data:
             # 模型与来源可按轮次核对，只公开恢复信息，保留旧事件的原有形状。
             keys = ("attempt", "previous_model_provider", "previous_model_id", "model_provider", "model_id", "model_changed")
             record["data"] = {key: item["data"][key] for key in keys if key in item["data"]}
-        elif item["type"] in {"phase_started", "visual_context_compacted", "model_started", "model_completed", "model_error", "failed",
-                              "tool_error", "validation_started", "validation_completed", "graph_segment_started",
-                              "graph_budget_warning", "graph_budget_stopped"}:
-            fields = diagnostic_fields(history, index)
+        elif kind in {"phase_started", "visual_context_compacted", "model_started", "model_completed", "model_error",
+                      "failed", "interrupted", "tool_started", "tool_error", "validation_started", "validation_completed",
+                      "validation_reused", "graph_segment_started", "graph_budget_warning", "graph_budget_stopped"}:
+            fields = _public_diagnostics(diagnostic_fields(history, index))
+            if kind in {"failed", "interrupted", "graph_budget_stopped"} and graph_stalled(data, record["message"]):
+                fields["error_kind"] = "graph_stalled"
+            elif kind == "tool_error":
+                fields["reason"] = tool_problem(data)
+            elif kind in {"validation_completed", "validation_reused"}:
+                if kind == "validation_reused" or data.get("reused") or data.get("reused_from_attempt") is not None:
+                    fields["reused"] = True
             if fields:
                 record["data"] = fields
         events.append(record)

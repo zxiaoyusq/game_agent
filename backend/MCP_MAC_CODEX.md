@@ -1,6 +1,6 @@
 # 游戏研发 MCP 通用接入与使用说明
 
-**3.2.0** 支持直接说「改游戏玩法并换皮，不用验证测试」或「按工程计划连续开发 R1.1 至 R6」。已有连接刷新工具目录后继续用原来的 `start_standalone_task`。逐项清单、基线与验收配置见[分版本开发](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)，也可以让客户端调用 `query_catalog({"kind":"guide"})`。
+**3.2.1** 支持直接说「改游戏玩法并换皮，不用验证测试」或「按工程计划连续开发 R1.1 至 R6」。已有连接刷新工具目录后继续用原来的 `start_standalone_task`。逐项清单、基线与验收配置见[分版本开发](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)，也可以让客户端调用 `query_catalog({"kind":"guide"})`。
 
 批量换皮、配置分析和报告汇总已支持服务器按需选择只读解释器。无需在客户端另装依赖，原脚本和实际测试仍由工厂原生工具处理。详见[批量素材与配置分析](MCP_CLIENT_GUIDE.md#批量素材与配置分析)。
 
@@ -43,7 +43,7 @@
 
 | 同事要什么 | 用哪个工具 |
 | --- | --- |
-| [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份下载。 |
+| [生成或编辑一张 PNG](MCP.md#单图与美术预览)，不改工程 | `start_image_job` 提交，拿返回的 `id` 作 `job_id` 查询 `get_image_job`；完成后用同一身份加 `inline_image:true` 直接取图。 |
 | 给 H5 链接并说“给这个游戏换皮”或“加两个关卡” | 用 `create_project` 提交链接和原话。按回执选择下一步：`awaiting_source` 先补源，`standalone_run.id` 查单项运行，恢复工程走四阶段时用项目 ID 查 `get_project`。 |
 | 已有项目 ID，要求“这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。出现 `image_generated` 事件后，用 `query_artifacts` 领取预览。 |
 | [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
@@ -51,7 +51,7 @@
 
 ## 已接入客户端怎样更新
 
-工厂 **3.2.0** 提供 **21 个工具**。在令牌仍有效时，用本人原凭据重连并刷新 `tools/list`。已撤销的令牌不会因刷新恢复；换发后更新实际客户端使用的凭据并重启该客户端。通过 `query_catalog({"kind":"guide"})` 返回的 `content` 或资源 `game://guide/client` 阅读当前说明。项目、运行仍用原 ID 查询；私有单图只限原提交身份。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
+工厂 **3.2.1** 提供 **21 个工具**。在令牌仍有效时，用本人原凭据重连并刷新 `tools/list`。已撤销的令牌不会因刷新恢复；换发后更新实际客户端使用的凭据并重启该客户端。通过 `query_catalog({"kind":"guide"})` 返回的 `content` 或资源 `game://guide/client` 阅读当前说明。项目、运行仍用原 ID 查询；私有单图只限原提交身份。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
 
 | 2.x 调用 | 3.0 调用 |
 | --- | --- |
@@ -453,7 +453,7 @@ model_provider, model_id, production_plan
 
 MCP 工具和本机上传脚本可能使用不同的网络出口。遇到 HTTPS 握手重置时，在同一台电脑打开[浏览器上传页](https://pagent.ahagamecenter.com/tools/game-upload/index.html)，选择文件用途并点击「只检查连接」。显示 Bearer 认证响应后，在页面输入已配置的 MCP Token、选择文件并上传。工程 ZIP 的回执含 `upload_id`，参考资料的回执含 `reference_path`。依据已有任务决定后续操作。使用相同文件重试时沿用原 `request_id`。
 
-可用浏览器访问[健康检查](https://pagent.ahagamecenter.com/api/health)。外部浏览器和桌面客户端需要在本机将工厂域名设为直连；服务器不能替它们更改网络设置。记录客户端时间、时区和具体错误，以便与 HTTPS 入口日志核对。HTTP 401 或 403 表示 TLS 握手已经成功。
+可用浏览器访问[健康检查](https://pagent.ahagamecenter.com/api/health)。浏览器、桌面客户端与终端可能采用不同的代理或网络权限，请在各自环境中核对连接。记录客户端时间、时区和具体错误，以便与服务端核对。收到工厂的 HTTP 401 或 403 表示该请求的 TLS 握手已经成功。
 
 **检查使用 curl 的自动任务**：下载最新的[工厂 curl 工具](https://pagent.ahagamecenter.com/tools/game-upload/factory_curl.py)，在报错的终端运行 `python factory_curl.py`（也可用 `py -3` 或 `python3`）。默认发送空 POST 核对 401 认证响应。所有平台均只直连，不读取 curlrc，不回退到系统代理，保留证书验证。提交工程可追加 `--zip "<原 ZIP 路径>" --request-id "<原上传标识>"`；凭据从 `GAME_AGENT_MCP_TOKEN` 读取，成功后核对文件回执。
 
@@ -694,9 +694,22 @@ value.options         可选答案（可能为空）
 
 ## 产物交付到调用方
 
-**MCP 已经连接，终端没有令牌时**，让客户端调用 `query_artifacts({"run_id":"example-run","generated_images_only":true,"temporary_download":true})` 取已生成的图片。失败任务也可取件，`get_run.artifact_access.generated_image_count` 给出已保存的生成图数量。查询其他产物时去掉 `generated_images_only`，也可指定 `artifact_id`。单图作业完成后用 `get_image_job({"job_id":"example-job","temporary_download":true})`。
+**下载图片、审图或终端遇到 TLS 重置和 curl 000 时，优先直接通过 MCP 取原图。** 普通轮询不带图片。3.2.1 起，`get_capabilities().workflow_features.inline_image` 为真时，请使用以下调用，每次取一张，无需另发 HTTP GET，无需终端令牌。
+
+- 单图作业使用原提交身份调用 `get_image_job({"job_id":"完整作业ID","inline_image":true})`。
+- 工单先用 `query_artifacts({"run_id":"运行ID","generated_images_only":true})` 取得清单，再逐张调用 `query_artifacts({"run_id":"运行ID","artifact_id":"产物ID","inline_image":true})`。已保存的失败工单图片也能领取。
+
+工具返回原图的 MCP 图片块。需要存盘时，让客户端程序直接解码 `content` 中 `type=image` 的 `data`，用结构化回执核对 `sha256` 和字节数（单图 `bytes`，工单 `size`）。支持代码模式的客户端可在同一段代码中把原始结果交给本地文件工具。不要让模型转抄编码，不要把聊天预览或缩略图当成已保存的原图。只有本机文件写入并校验通过才能报告下载成功。
+
+已配置工厂 MCP 的 Codex CLI 也可用[原图保存脚本](https://pagent.ahagamecenter.com/tools/game-download/mcp_save_images.py)，例如 `py -3 mcp_save_images.py --out "D:\GameArt" --jobs 完整作业ID1 完整作业ID2`。下载整批工单生成图时把 `--jobs ...` 换成 `--run 运行ID`。服务别名不同可加 `--server 别名`。脚本使用本地 Codex 的 MCP 配置，无需自行查找密钥。不会发起模型对话。
+
+单图与工单编号不可互换。直接取图限每张 8 MiB，支持 PNG、JPEG、WebP 和 GIF，与 `temporary_download` 互斥。普通下载链接仍可用。
+
+**如需另走 HTTP 且终端没有令牌**，让客户端调用 `query_artifacts({"run_id":"example-run","generated_images_only":true,"temporary_download":true})` 取已生成的图片。失败任务也可取件，`get_run.artifact_access.generated_image_count` 给出已保存的生成图数量。查询其他产物时去掉 `generated_images_only`，也可指定 `artifact_id`。单图作业完成后用 `get_image_job({"job_id":"example-job","temporary_download":true})`。
 
 逐项将 `download_headers` 原样用于本工厂同源 `download_url` 的 GET 请求。此时不再附带 Bearer，不跟随重定向。不要将临时头写到 URL、命令行、聊天或日志里。核对大小和 SHA-256，按 `next_offset` 翻页时保留原筛选。临时头只用于本文件，5 分钟后或服务重启后可重新查询。无需读取他人的令牌或重新生成图片。
+
+在普通浏览器打开[生成图取件页](https://pagent.ahagamecenter.com/tools/game-download/index.html)。工单生成图可登录工作台后输入运行 ID。单图作业请选择“MCP 单图作业”，输入完整作业 ID 和原提交方本人的 MCP 令牌。也可先点“只检查连接”进行无凭据检查，健康检查应返回 200，MCP 和单图入口应返回 401。浏览器也无法访问时，可由有权限的同事转交实际 ZIP 文件。按包内的 `SHA256SUMS.txt` 核验后继续处理本地原图，不用重跑任务或在聊天中传递令牌。
 
 普通运行产物和 Unity 回执按项目授权。单图查询和下载还要求原提交身份，关联项目时仍需该项目权限。恢复原包和可编辑基线下载需要原提交身份且仍有创建权限。全项目令牌不能代领这些私有文件。
 只给已确认的工厂 HTTPS 地址发送 Bearer，遇到跨域跳转停止并核对地址。不要将其带到游戏链接、外部下载站或第三方模型地址。

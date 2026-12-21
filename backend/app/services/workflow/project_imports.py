@@ -54,6 +54,16 @@ class ProjectImport(BaseModel):
     preserve_paths: list[str] = Field(default_factory=list, max_length=100)
 
 
+class H5Export(BaseModel):
+    """明确选择独立工作副本的静态基线，不从提示词或附件名猜测开发授权。"""
+
+    model_config = ConfigDict(extra="forbid")
+    upload_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$", description="本人上传的工程 ZIP 标识")
+    reference_path: str | None = Field(default=None, min_length=1, max_length=1024, description="本人上传的参考 ZIP 回执路径，与 upload_id 二选一")
+    project_root: str = Field(max_length=600, description="包内含入口 index.html 的目录，根目录填空字符串")
+    html_encoding: Literal["utf-8", "gb18030"] = Field(default="utf-8", description="仅对副本中无法按 UTF-8 读取的 HTML 指定原编码")
+
+
 def explicit_import_intent(brief: str | dict) -> bool:
     """只认可用户需求中明确的原工程开发意图；附件名、模板和 Skill 不参与触发。"""
     if not isinstance(brief, (str, dict)):
@@ -358,6 +368,43 @@ def _build_metadata(options: ProjectImport, inspection: dict, files: dict[str, s
         # 来源清单与原包逐文件基线一起冻结，后续登记的版本变化不影响现有项目。
         metadata["origin"] = origin
     return metadata
+
+
+def standalone_h5_source(root: Path, client_id: str, export: H5Export) -> dict:
+    """由提交身份显式绑定一份原包，复用工程导入的归属、配额、摘要及目录检查。"""
+    from app.services.workflow import reference_inputs
+
+    if bool(export.upload_id) == bool(export.reference_path):
+        raise ValueError("H5 导出包请只提供 upload_id 或 reference_path 之一")
+    owner = "mcp:" + client_id
+    selected = relative_path(export.project_root, empty=True)
+    upload_id = export.upload_id
+    if export.reference_path:
+        name, = reference_inputs.validate_references(root, client_id, [export.reference_path])
+        path = Path(name)
+        # 公共资料或目录不是原工程。只接收当前客户端按内容寻址的私有 ZIP。
+        if (len(path.parts) != 4 or path.parts[:2] != (reference_inputs.UPLOAD_DIRECTORY, client_id)
+                or not re.fullmatch(r"[0-9a-f]{64}", path.parent.name) or path.suffix.lower() != ".zip"):
+            raise ValueError("请使用本客户端上传的 H5 ZIP 的 reference_path")
+        receipt = import_registered_zip(root, owner, path.name, root / "ref" / path, path.parent.name)
+        upload_id = receipt["upload_id"]
+    options = ProjectImport(upload_id=upload_id, project_root=selected)
+    record = _read_record(root, options.upload_id, owner)
+    inspection = _inspect_record(root, record, selected)
+    if inspection["engine"] != "static-web":
+        raise ValueError("所选目录不是静态 H5 导出包，请指定包含 index.html 的导出目录，构建型工程请走工程导入")
+    files = import_baseline.selected_files(record["files"], selected)
+    metadata = _build_metadata(options, inspection, files, None)
+    return {**metadata, "standalone_export": True, "html_encoding": export.html_encoding}
+
+
+def extract_h5_export(root: Path, owner: str, settings: dict, workspace: Path) -> PreparedImport:
+    """独立任务准备时复核冻结的原包签收身份，不创建或更新正式项目文档。"""
+    selection = {key: settings[key] for key in ("upload_id", "project_root")}
+    prepared = _extract(root, owner, selection, workspace, None)
+    if prepared.metadata["sha256"] != settings["sha256"] or prepared.metadata["engine"] != "static-web":
+        raise ValueError("上传的静态工程与签收时不一致")
+    return prepared
 
 
 def _extract(root: Path, owner: str, selection: dict, workspace: Path, origin: dict | None) -> PreparedImport:

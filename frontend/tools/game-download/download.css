@@ -1,0 +1,57 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+  background: #101818;
+  color: #e6efee;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at top, #16332f 0, transparent 70%);
+}
+main {
+  width: min(100%, 530px);
+  min-width: 0;
+  padding: clamp(20px, 5vw, 40px);
+  background: #1a2323;
+  border: 1px solid #344543;
+  border-radius: 22px;
+  box-shadow: 0 16px 60px #06110f66;
+}
+header { display: flex; align-items: center; gap: 10px; color: #8de1c7; font-weight: 650; }
+header a { margin-left: auto; font-size: 14px; font-weight: 450; text-decoration: none; }
+h1 { font-size: clamp(26px, 5vw, 32px); margin: 22px 0 4px; }
+p { color: #afc4be; margin: 0; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+label { display: block; margin: 22px 0 6px; font-weight: 550; }
+input, textarea, select, button {
+  width: 100%;
+  font: inherit;
+  border-radius: 10px;
+  padding: 11px;
+  border: 1px solid #415554;
+  background: #121b1c;
+  color: inherit;
+}
+input, textarea { font: 15px/1.7 ui-monospace, monospace; }
+textarea { display: block; resize: vertical; }
+small, footer { display: block; margin-top: 9px; font-size: 14px; color: #a3bab5; }
+footer { margin-top: 24px; border-top: 1px solid #334340; padding-top: 18px; }
+a, #status { color: #85ddc3; }
+a:hover { text-decoration: underline; }
+button { font-weight: 700; background: #81dbc1; border-color: transparent; color: #0d3028; cursor: pointer; margin-top: 23px; }
+button:hover { background: #98e7ce; }
+button:disabled { cursor: wait; opacity: .52; }
+progress { width: 100%; accent-color: #81dbc1; height: 8px; margin-top: 18px; }
+#status:not(:empty) { margin: 12px 0 4px; font-size: 15px; overflow-wrap: anywhere; }
+#status.error { color: #ffc4a5; }
+details { margin-top: 14px; font-size: 14px; }
+summary { color: #85ddc3; cursor: pointer; }
+details p { margin-top: 8px; }
+#check { margin-top: 10px; padding: 7px; background: transparent; border-color: #50706b; color: #85ddc3; }
+#check:hover { background: #233433; }
+:focus-visible { outline: 3px solid #8ee3c9; outline-offset: 2px; }

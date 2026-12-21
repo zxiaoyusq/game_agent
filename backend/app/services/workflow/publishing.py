@@ -50,6 +50,21 @@ def is_build_companion(path: Path) -> bool:
     return path.name.lower() in {".htaccess", "_headers", "readme.md"} or path.suffix.lower() == ".js-bak"
 
 
+def is_frozen_h5_asset(record: dict | None, base: Path, path: Path) -> bool:
+    """只供隔离 H5 副本本地验收。校验原始游戏分包和图集，不扩大公开站的资源类型。"""
+    if not record or not (record.get("source_import") or {}).get("standalone_export"):
+        return False
+    if path.suffix.lower() != ".plist" and not re.fullmatch(r"game-assets\.[a-f0-9]{6,64}\.zip", path.name):
+        return False
+    expected = record["files"].get(path.relative_to(base).as_posix())
+    if not expected:
+        return False
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+            raise ValueError("独立验收只接受原包内未改动的游戏分包和图集：" + path.name)
+    return True
+
+
 def _digest(value: object) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":")).encode()).hexdigest()
@@ -60,7 +75,8 @@ def build_manifest(workspace: Path, *, validate_links: bool = True, include_comp
     """读取完整 dist 清单；校验与发布共用同一字节指纹，不只比较源码。"""
     from app.services.workflow.import_runtime import build_directory, import_record
     dist = build_directory(workspace)
-    imported = import_record(workspace) is not None
+    record = import_record(workspace)
+    imported = record is not None
     max_bytes = 500_000_000 if imported else MAX_BUILD_BYTES
     if dist.is_symlink() or not (dist / "index.html").is_file():
         raise ValueError("发布需要实际的 index.html 构建入口")
@@ -78,7 +94,8 @@ def build_manifest(workspace: Path, *, validate_links: bool = True, include_comp
             companion = imported and is_build_companion(item)
             if companion and not include_companions:
                 continue
-            if not item.is_file() or not (companion or item.suffix.lower() in STATIC_SUFFIXES) or name.lower() in PRIVATE_FILENAMES:
+            if (not item.is_file() or name.lower() in PRIVATE_FILENAMES
+                    or not (companion or item.suffix.lower() in STATIC_SUFFIXES or is_frozen_h5_asset(record, dist, item))):
                 raise ValueError(f"构建包含不可公开的文件类型：{item.relative_to(dist)}")
             size = item.stat().st_size
             total += size
@@ -136,7 +153,7 @@ def _verify_ready(project: dict, test_run: dict, workspace: Path,
     if any(stages.get(name, {}).get("status") != "completed" or not stages.get(name, {}).get("confirmed_at")
            for name in STAGE_IDS):
         raise ValueError("必须先确认全部四个阶段，才能发布游戏")
-    if (test_run.get("stage") != "test" or test_run.get("status") != "completed"
+    if (test_run.get("execution_mode") == "standalone" or test_run.get("stage") != "test" or test_run.get("status") != "completed"
             or test_run.get("project_id") != project.get("id")
             or stages["test"].get("run_id") != test_run.get("id")):
         raise ValueError("只能发布本项目当前已确认的测试运行")

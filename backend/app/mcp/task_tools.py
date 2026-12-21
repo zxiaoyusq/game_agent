@@ -4,17 +4,19 @@ import asyncio
 from typing import Annotated, Literal
 
 from fastmcp import FastMCP
+from fastmcp.tools import ToolResult
 from pydantic import Field
 
 from app.mcp.auth import Identifier, MCPClient
-from app.mcp.downloads import DownloadTickets
+from app.mcp.downloads import DownloadTickets, inline_image_result
 from app.mcp.tool_contracts import (
     READ_ONLY, WRITE, CurrentClient, Limit, ModelId, ModelProvider, Offset, RequestId, RunView, StagePrompt, business_errors,
 )
 from app.services import art_image
 from app.services.image_jobs import ImageJobs
-from app.services.workflow import engine, pipeline, remote, task_routing
+from app.services.workflow import engine, pipeline, project_imports, remote, task_routing
 from app.services.workflow.execution_plan import ExecutionOptions
+from app.services.workflow.project_imports import H5Export
 from app.services.workflow.stages import Stage
 
 
@@ -42,7 +44,8 @@ def register_task_tools(
     def image_job_view(record: dict) -> dict:
         if record["status"] == "completed":
             return {**record, "download_url": f"{public_url.rstrip('/')}/image-jobs/{record['id']}/image",
-                    "authentication": "下载时携带提交作业的 MCP Bearer 令牌"}
+                    "authentication": "HTTP 下载使用提交作业的 MCP Bearer。直接取图或遇到 TLS 重置时，用 get_image_job 传 inline_image=true，无需另发 GET。",
+                    "mcp_image": {"tool": "get_image_job", "arguments": {"job_id": record["id"], "inline_image": True}}}
         if record["status"] in {"queued", "running"}:
             return {**record, "poll_after_seconds": 3}
         return record
@@ -76,25 +79,30 @@ def register_task_tools(
         skill_mode: Literal["auto", "manual"] = "auto",
         excluded_skill_paths: Annotated[list[str], Field(max_length=50)] | None = None,
         runtime_only: bool = False, model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
-        execution: ExecutionOptions | None = None,
+        execution: ExecutionOptions | None = None, h5_export: H5Export | None = None,
     ) -> dict:
-        """在工程副本做策划、换皮、编码或测试。省略 stage 时用原话选阶段与 Skill，routing 时用原参数重查。改玩法并换皮可一次交付。分版开发可传 execution.milestones，服务器逐版接力。仅用户明确要求时用 verification=basic（只构建）或 none（免测），不发布。已导入静态原包只读试玩用 stage=test、runtime_only=true。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。"""
+        """在工程副本做策划、换皮、编码或测试。省略 stage 时用原话选阶段与 Skill，routing 时用原参数重查。改玩法并换皮可一次交付。分版开发可传 execution.milestones，服务器逐版接力。仅用户明确要求时用 verification=basic（只构建）或 none（免测），不发布。已导入静态原包只读试玩用 stage=test、runtime_only=true。空项目明确基于本人 H5 导出 ZIP 开发时用 stage=code 和 h5_export 指定上传回执及根目录。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。"""
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
             project = remote.require_project(project_id, client.project_ids)
             options = execution.model_dump(exclude_none=True) if execution else None
+            if h5_export and (stage != "code" or runtime_only or project.get("source_import")):
+                raise ValueError("h5_export 仅用于尚未导入工程的独立编码任务，请显式指定 stage=code")
             if stage is None:
                 if skill_paths or excluded_skill_paths or skill_mode != "auto" or runtime_only:
                     raise ValueError("指定 Skill 选项或 runtime_only 时请同时提供独立阶段 stage")
                 return await standalone_tasks.start(project, prompt, request_id, scope,
                                                     model_provider=model_provider, model_id=model_id, execution=options)
             standalone_tasks.require_explicit_request(scope, request_id)
+            # ZIP 检查和登记可能涉及较大文件，不能阻塞其他客户端的进度查询。
+            source = (await asyncio.to_thread(project_imports.standalone_h5_source, engine.ROOT, client.client_id, h5_export)
+                      if h5_export else None)
             # 复用原显式副本请求的参数和提交摘要，迁移后的重试仍能找回历史运行。
             run = engine.start_run(project_id, stage, prompt, skill_paths, skill_mode=skill_mode,
                                    excluded_skill_paths=excluded_skill_paths, execution_mode="standalone",
                                    runtime_only=runtime_only, model_provider=model_provider, model_id=model_id, execution=options,
-                                   request_id=request_id, request_scope=scope)
+                                   request_id=request_id, request_scope=scope, standalone_source=source)
             return {"started": True, "request_id": request_id, **run_view(run)}
 
     @server.tool(annotations=WRITE)
@@ -113,12 +121,20 @@ def register_task_tools(
                 reference_paths=reference_paths or [])
             return image_job_view(record)
 
-    @server.tool(annotations=READ_ONLY)
-    async def get_image_job(job_id: Identifier, temporary_download: bool = False) -> dict:
-        """查单图作业。completed 后用原 Bearer 下载 PNG。终端无令牌可传 temporary_download=true，原样使用 download_headers 对该 download_url 发 GET，勿展示临时凭据或重生图。"""
+    @server.tool(annotations=READ_ONLY, output_schema={"type": "object", "additionalProperties": True})
+    async def get_image_job(job_id: Identifier, temporary_download: bool = False,
+                            inline_image: bool = False) -> dict | ToolResult:
+        """查单图作业。下载或审图时传 inline_image=true，完成后直接在 MCP 响应中取回 PNG 原图，无需终端令牌或 GET。普通轮询不带图。单独走 HTTP 时可传 temporary_download=true 领取临时头，两个选项互斥。"""
         client = current_client()
         with business_errors():
-            item = image_job_view(await asyncio.to_thread(image_job_record, image_jobs, client, job_id))
+            if inline_image and temporary_download:
+                raise ValueError("请在 MCP 直接取图和临时 HTTP 下载中选一种")
+            record = await asyncio.to_thread(image_job_record, image_jobs, client, job_id)
+            if inline_image and record["status"] == "completed":
+                # 复用原下载校验。调用方身份来自本次 MCP 会话，不能从参数指定。
+                verified, path = await asyncio.to_thread(image_jobs.file, job_id, client.client_id)
+                return await asyncio.to_thread(inline_image_result, verified, path)
+            item = image_job_view(record)
             if temporary_download and item["status"] == "completed":
                 return tickets.attach(item, client, ("image", job_id))
             return item
@@ -128,7 +144,7 @@ def register_task_tools(
         run_id: Identifier, after_event: Offset | None = None, event_limit: Limit = 20,
         question_offset: Offset = 0, question_limit: Limit = 20, include_details: bool = False,
     ) -> dict:
-        """查询状态、实际操作 activity 和待答问题。用 phase、elapsed_seconds、last_activity_at 追踪运行，失败时看 error_kind，有 artifact_access 仍可取件。独立任务完成后用 delivery.items 下载。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
+        """查询状态和待答问题。work_progress 返回本轮最近可核实的工作 last_work、时间 last_work_at、当前操作 current_action、阻塞原因 blocked_reason 和停滞标记 stalled。事件追平仍返回当前进展，执行中不估算百分比。activity 保留 phase、elapsed_seconds、last_activity_at 和失败时的 error_kind。有 artifact_access 仍可取件，独立任务完成后用 delivery.items 下载。after_event=0 开始读事件，后续传 next_event_cursor。问题按 next_question_offset 翻页，答全后提交 answer_questions。include_details=true 读取 Skill、已读版本和导入证据。"""
         # 只有明确请求读取证据时才回放全部事件。普通查询直接使用事务封面及游标页。
         with business_errors():
             allowed = current_client().project_ids
@@ -150,14 +166,14 @@ def register_task_tools(
             result = pipeline.answer_run(run_id, answers, request_id=request_id, request_scope=f"mcp:{client.client_id}")
             return run_view(result)
 
-    @server.tool(annotations=READ_ONLY)
+    @server.tool(annotations=READ_ONLY, output_schema={"type": "object", "additionalProperties": True})
     def query_artifacts(
         run_id: Identifier, artifact_id: Identifier | None = None, offset: Offset = 0, limit: Limit = 20,
         text_offset: Annotated[int, Field(ge=0, le=10000000)] = 0,
         text_limit: Annotated[int, Field(ge=1, le=16000)] = 8000,
-        generated_images_only: bool = False, temporary_download: bool = False,
-    ) -> dict:
-        """按 offset、limit 列产物。失败或运行中仍可下载，generated_images_only=true 排除参考图。传 artifact_id 校验文件，文本用 text_offset、text_limit 续读。终端无令牌时传 temporary_download=true，逐项用本项 download_headers 对 download_url 发 GET 并核验 sha256。不要回显凭据或重新生图。"""
+        generated_images_only: bool = False, temporary_download: bool = False, inline_image: bool = False,
+    ) -> dict | ToolResult:
+        """按 offset、limit 列产物，失败任务仍可取件。generated_images_only=true 排除参考图。指定 artifact_id 和 inline_image=true 直接通过 MCP 取回一张原图，无需 GET。单独走 HTTP 时可传 temporary_download=true。文本用 text_offset、text_limit 续读。"""
         client = current_client()
 
         def view(artifact: dict) -> dict:
@@ -167,6 +183,8 @@ def register_task_tools(
             return item
 
         with business_errors():
+            if inline_image and (temporary_download or artifact_id is None):
+                raise ValueError("直接取图须指定一个 artifact_id，且不能同时请求临时下载头")
             allowed = client.project_ids
             if artifact_id is None:
                 artifacts = remote.artifact_index(run_id, allowed)["artifacts"]
@@ -183,6 +201,10 @@ def register_task_tools(
             if generated_images_only and not remote.is_generated_image(artifact):
                 raise ValueError("指定产物不是生成图")
             result = view(artifact)
+            if inline_image:
+                if artifact["kind"] != "image":
+                    raise ValueError("指定产物不是图片")
+                return inline_image_result(result, path)
             if artifact["kind"] == "text":
                 result.update(remote.text_page(path, text_offset, text_limit))
             return result

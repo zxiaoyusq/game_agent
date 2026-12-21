@@ -31,6 +31,7 @@ from app.services.workflow.event_payloads import compact_event
 from app.services.workflow.ownership import ACTIVE, OWNED, require_owner
 from app.services.workflow.project_list import read_run_summary
 from app.services.workflow.prompts import build_run_prompts
+from app.services.workflow.execution_budget import GraphStalled
 from app.services.workflow.run_requests import RunRequest, prepare_run
 from app.services.workflow.runs import ACTIVE_ATTEMPTS as _ACTIVE_ATTEMPTS, LOCK, WORKERS, now
 from app.services.workflow.skill_routing import plan_skill_selection
@@ -285,13 +286,13 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
               request_id: str | None = None, request_scope: str = "rest",
               model_provider: str | None = None, model_id: str | None = None,
               pipeline_id: str | None = None, execution_mode: str = "workflow", task_route: dict | None = None,
-              runtime_only: bool = False, execution: dict | None = None) -> dict:
+              runtime_only: bool = False, execution: dict | None = None, standalone_source: dict | None = None) -> dict:
     """提交阶段并立即返回；请求标识随运行落盘，客户端重试只取回原运行。"""
     request = RunRequest(
         project_id=project_id, stage_id=stage_id, prompt=prompt, skill_paths=skill_paths, skill_mode=skill_mode,
         excluded_skill_paths=excluded_skill_paths, request_id=request_id, request_scope=request_scope,
         model_provider=model_provider, model_id=model_id, pipeline_id=pipeline_id, execution_mode=execution_mode,
-        task_route=task_route, runtime_only=runtime_only, execution=execution,
+        task_route=task_route, runtime_only=runtime_only, execution=execution, standalone_source=standalone_source,
     )
     submission = request.submission()
     standalone = request.standalone
@@ -784,7 +785,11 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
             directory = STORE / "inputs" / run_id / "standalone"
             if before is not None and not (directory / "workspace").is_dir():
                 raise ValueError("独立工作副本已丢失，请新建一次独立任务")
-            workspace = await run_workspace_io(prepare_copy, workspace, directory, project)
+            if (run.get("source_import") or {}).get("standalone_export"):
+                from app.services.workflow.standalone import prepare_h5_copy
+                workspace = await run_workspace_io(prepare_h5_copy, ROOT, workspace, directory, run)
+            else:
+                workspace = await run_workspace_io(prepare_copy, workspace, directory, project)
         # 空工程的合法快照就是 {}；恢复沿用最初输入，不能把生成物重新当作原始文件。
         if before is None:
             before = await run_workspace_io(snapshot, workspace)
@@ -831,7 +836,11 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         if WORKERS.get(run_id) is not worker or (worker is not None and worker.cancelling()):
             return
         message = model_runtime.safe_error(error) or type(error).__name__
-        failure = event_entry("failed", "阶段执行失败", {"error": message, "error_type": type(error).__name__})
+        # 空转保护不是上游故障。保留副本和图检查点，让流水线也停在原阶段，等待明确恢复。
+        stalled = isinstance(error, GraphStalled)
+        status = "interrupted" if stalled else "failed"
+        failure = event_entry(status, "长时间无有效进展，已暂停：" + message if stalled else "阶段执行失败",
+                              {"error": message, "error_type": type(error).__name__})
         # 副本初始化失败时尚无运行产物，不能归档原工程中的文件。
         if artifacts is None and workspace is not None and before is not None and (
                 not standalone or workspace == STORE / "inputs" / run_id / "standalone/workspace"):
@@ -845,7 +854,7 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         with LOCK:
             if WORKERS.get(run_id) is worker and (worker is None or not worker.cancelling()):
                 updates = {"artifacts": artifacts} if artifacts is not None else {}
-                set_status(run_id, "failed", error=message, event_entry=failure, **updates)
+                set_status(run_id, status, error=message, event_entry=failure, **updates)
 
 
 def recover_interrupted_runs() -> None:

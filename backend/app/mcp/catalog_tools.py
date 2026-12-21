@@ -16,7 +16,7 @@ from app.services.workflow import (
 from app.services.workflow.stages import STAGES
 from app.services.workflow.execution_plan import MAX_MILESTONES
 
-SERVER_VERSION = "3.2.0"
+SERVER_VERSION = "3.2.1"
 GUIDE_DISCOVERY = (
     '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
     f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
@@ -68,7 +68,10 @@ FOLLOW_UP_GUIDANCE = (
     "get_run 默认返回状态、activity 和待答问题。用 activity.phase、elapsed_seconds 和 last_activity_at 说明正在做什么，执行中 progress=null。带 after_event=0 可从头取日志，续读用 next_event_cursor。"
     "已完成的独立任务优先用 delivery.items 的链接，以同一 MCP Bearer 发起 HTTP GET。"
     "需要完整清单、预览或文本分页时用 query_artifacts。工单失败仍可取已保存文件，只取生成图加 generated_images_only=true。"
-    "若终端没有 MCP 令牌，query_artifacts 或 get_image_job 加 temporary_download=true，"
+    "下载或审图优先用 get_image_job(job_id, inline_image=true)，工单用 query_artifacts(run_id, artifact_id, inline_image=true)。"
+    "每次从 MCP 工具响应直接取一张原图，不另发 GET。终端遇到 TLS 重置或 000 时也用此方式。"
+    "保存时由客户端解码图片块并核对字节数和 sha256，不要让模型转抄编码。"
+    "另走 HTTP 时，若终端没有 MCP 令牌，query_artifacts 或 get_image_job 加 temporary_download=true，"
     "仅对每项 download_url 用本项 download_headers 发 GET，禁止重定向或回显凭据。核验大小和 sha256，不要为下载重跑。"
     "取消或恢复时，将查询结果的 control_target 原样传给 cancel_task 或 resume_task，并提供 request_id。"
     "kind=run 影响该运行，kind=pipeline 影响整条已授权计划。resume_task 可按用户要求传 model_id 或 model_provider 给当前阶段换模，省略项沿用该运行的选择。"
@@ -124,6 +127,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                                   "human_input": True, "autonomous_mode": True, "pipeline_control": True, "resume_model_selection": True,
                                   "visual_context_compaction": True, "automatic_continuation": True,
                                   "readonly_code_interpreter": interpreter.available(), "temporary_download": True,
+                                  "inline_image": True,
                                   "milestones": True, "baseline_reuse": True, "verification_scope": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},

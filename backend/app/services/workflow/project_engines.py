@@ -9,6 +9,7 @@ LABELS = {"defold": "Defold", "unity": "Unity", "cocos": "Cocos Creator", "nativ
 FORMS = {"editor-source": "编辑器源码", "source-and-export": "编辑器源码与 Web 导出包",
          "web-export": "Web 导出包", "web-project": "Web 工程", "unidentified": "工程形态待确认"}
 COCOS_MODULE = re.compile(r"(?:cocos2d-js(?:-min)?|cc)(?:\.[\w-]+)?\.js")
+COCOS_BOOT = re.compile(r"(?:main|application)(?:\.[\w-]+)?\.js")
 UNITY_DATA_URL = re.compile(r"""\bdataUrl\s*:\s*["'](?:\./)?(Build/[^/"'?#\\]+\.bin)(?:[?#][^"']*)?["']""", re.I)
 EDITOR_LIMIT = "当前没有对应的编辑器构建执行器。可独立分析源码或替换源贴图；验证修改后的游戏需用相应版本重新构建。"
 
@@ -121,7 +122,8 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
                     if data:
                         markers.append((script, "Unity 初始化代码声明了实际存在的 dataUrl"))
                         break
-        cocos_js = next((p for p in sorted(by_dir.get(parent, []) + by_dir.get(prefix + "cocos-js", []))
+        scripts = by_dir.get(parent, [])
+        cocos_js = next((p for p in sorted(scripts + by_dir.get(prefix + "cocos-js", []))
                          if COCOS_MODULE.fullmatch(p.rsplit("/", 1)[-1])), None)
         if defold_archive(names, prefix):
             kind = "defold"
@@ -131,8 +133,9 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
             kind = "unity"
             markers.extend([(loader, "Unity Web 加载器"), (data[0], "同目录的游戏数据")])
             unity_data.extend(data)
-        elif cocos_js and (prefix + "main.js" in names or prefix + "application.js" in names
-                           or cocos_js.startswith(prefix + "cocos-js/")):
+        # Creator 导出时引擎与启动脚本都可能带版本哈希，仍须与同目录入口配套。
+        elif cocos_js and (cocos_js.startswith(prefix + "cocos-js/")
+                           or any(COCOS_BOOT.fullmatch(p.rsplit("/", 1)[-1]) for p in scripts)):
             kind = "cocos"
             markers = [(cocos_js, "Cocos Web 引擎模块"), (page, "配套网页入口")]
         else:

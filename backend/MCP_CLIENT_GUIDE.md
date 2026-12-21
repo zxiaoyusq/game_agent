@@ -1,5 +1,18 @@
 # 游戏研发 MCP 客户端操作指南
 
+**下载图片、审图或终端遇到 TLS 重置和 curl 000 时，优先直接通过 MCP 取原图。** 普通轮询不带图片。3.2.1 起，`get_capabilities().workflow_features.inline_image` 为真时，请使用以下调用，每次取一张，无需另发 HTTP GET，无需终端令牌。
+
+- 单图作业使用原提交身份调用 `get_image_job({"job_id":"完整作业ID","inline_image":true})`。
+- 工单先用 `query_artifacts({"run_id":"运行ID","generated_images_only":true})` 取得清单，再逐张调用 `query_artifacts({"run_id":"运行ID","artifact_id":"产物ID","inline_image":true})`。已保存的失败工单图片也能领取。
+
+工具返回原图的 MCP 图片块。需要存盘时，让客户端程序直接解码 `content` 中 `type=image` 的 `data`，用结构化回执核对 `sha256` 和字节数（单图 `bytes`，工单 `size`）。支持代码模式的客户端可在同一段代码中把原始结果交给本地文件工具。不要让模型转抄编码，不要把聊天预览或缩略图当成已保存的原图。只有本机文件写入并校验通过才能报告下载成功。
+
+已配置工厂 MCP 的 Codex CLI 也可用[原图保存脚本](https://pagent.ahagamecenter.com/tools/game-download/mcp_save_images.py)，例如 `py -3 mcp_save_images.py --out "D:\GameArt" --jobs 完整作业ID1 完整作业ID2`。下载整批工单生成图时把 `--jobs ...` 换成 `--run 运行ID`。服务别名不同可加 `--server 别名`。脚本使用本地 Codex 的 MCP 配置，无需自行查找密钥。不会发起模型对话。
+
+单图与工单编号不可互换。直接取图限每张 8 MiB，支持 PNG、JPEG、WebP 和 GIF，与 `temporary_download` 互斥。普通下载链接仍可用。
+
+**终端显示 TLS 重置时**，先在当前客户端直接调用 `get_capabilities({})`，再用上面的 `inline_image` 调用检查原图。拿到 `transfer=mcp_image` 和图片块后无需再访问下载链接。桌面 MCP、终端脚本启动的 Codex CLI 和浏览器可能使用不同的网络设置。终端没有收到 HTTP 响应时，不要反复换令牌或重跑作业。需要手动存盘时可在普通浏览器打开[生成图取件页](https://pagent.ahagamecenter.com/tools/game-download/index.html)，选择“工单生成图”或“MCP 单图作业”。
+
 ## 已接入的客户端怎样更新
 
 使用本人当前有效的 Bearer 令牌连接 Streamable HTTP 服务。换发后更新实际客户端中的凭据，重连并刷新 `tools/list`。脚本、定时任务及提示词中的旧接口见下表。已有项目和运行用原 ID 查询。
@@ -28,7 +41,7 @@
 
 示例 ID 均替换为实际回执值。每次新操作生成并保存 `request_id`（1–128 位，字母、数字或 `_.:-`）。超时重试复用原标识与完整参数，跨版本沿用原模型选择。
 
-**单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后用回执里的 `download_url` 取 PNG。图片工具参数 `model` 指图片型号。
+**单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后加 `inline_image:true` 从工具响应取 PNG。图片工具参数 `model` 指图片型号。
 
 **单做一项工作。** 在已有项目的副本做策划、换皮、开发或测试，用 `start_standalone_task` 传用户原话：
 
@@ -39,6 +52,14 @@
 省略 `stage` 时由工厂从原话选择阶段和 Skill。回执为 `routing` 时按 `poll_after_seconds` 用原参数重查同一工具；`started:true` 后以返回的 `id` 查询 `get_run`。若为 `needs_clarification`，向用户转达实际问题，得到补充后用新标识提交完整需求。`requires_pipeline` 表示应核对用户对全流程或发布的要求，再转相应入口。`routing_failed` 时先看具体错误，排除原因后用新标识重新分派。
 
 已经知道阶段时，显式传 `stage` 就会直接启动。四个值为 `prototype`（策划）、`art`（美术）、`code`（开发）、`test`（测试）。调整 Skill 时须指定阶段；`skill_mode:"auto"` 可用 `skill_paths` 补充、`excluded_skill_paths` 排除，`manual` 采用显式列表。用 `query_catalog({"kind":"skills"})` 获取路径。预览独立任务时，给 `preview_skill_selection` 传入相同的 `project_id`、`stage`、`prompt` 和 `execution_mode:"standalone"`。例如“比较三款 H5，只交付竞品分析报告”会按竞品分析选择 Skill，手选的额外 Skill 仍会冻结并核验读取记录。
+
+**空项目补充静态 H5 工程。** 只有用户明确授权基于导出包开发时，才给 `start_standalone_task` 传 `stage:"code"` 和 `h5_export`。填本人项目上传的 `upload_id` 或参考 ZIP 上传回执的 `reference_path`（二选一），`project_root` 是包内含外层 `index.html` 的目录，顶层填空字符串。确认 HTML 使用 GBK/GB18030 时可加 `html_encoding:"gb18030"`，只转码副本中无法按 UTF-8 读取的网页。原工程、上传原件不变，普通参考附件不会自动当作工程。已导入的工程直接用原副本，不传此参数。
+
+```json
+{"project_id":"example-project","request_id":"export-code-01","stage":"code","prompt":"在导出包副本里修改玩法，验证入口和首关。","h5_export":{"upload_id":"0123456789abcdef0123456789abcdef","project_root":"site"}}
+```
+
+静态副本以网页暂存、回归用例和隔离浏览器实测验收，不要求导出包自带 npm 构建。旧任务若只收到参考附件，`answer_questions` 和 `resume_task` 都不会替换已冻结的工作区。先确认原任务已停止，再在同一项目用新请求标识提交；不要同时运行两份。
 
 **只读试玩已导入的静态原包。** 导入记录为 `static-web` 且只要浏览器运行报告时，用独立任务 `stage:"test"` 配 `runtime_only:true`。也可只描述试玩需求让工厂判断。编写回归用例走普通测试。
 
@@ -105,9 +126,13 @@ Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.un
 
 ## 接收进度、回答问题和取结果
 
+独立任务不主动推送。按 `poll_after_seconds` 调用 `get_run`，即使事件页为空，也要读取顶层状态和 `work_progress`。汇报 `last_work`、`last_work_at`（最近可核实的工作与时间）、`current_action`（当前操作）和 `blocked_reason`（阻塞或近期失败原因）。时间为空表示尚无可核实记录，不能以推理次数估算完成百分比。
+
+重复操作且持续 15 分钟无新增产出或有效验证，或连续 30 分钟没有新产出、有效验证或新证据，会在安全的调用边界触发保护。看到 `status:"interrupted"` 且 `work_progress.stalled:true` 时告知用户具体原因，先处理阻塞，经确认再用最新 `control_target` 调用 `resume_task`，不得定时自动重试。`awaiting_input` 则按 `interrupts` 提问并使用 `answer_questions`。
+
 **只取已有文件时，直接查原任务。** 如果 `activity.phase=model_inference` 且 `http_status=503`，失败发生在模型调用。看 `artifact_count` 和 `artifact_access.generated_image_count`，有预览即可下载，仍要区分预览与最终验收。无需恢复任务、重新生图或换令牌。
 
-MCP 已连接、下载终端却拿不到长期令牌时，可按需请求 5 分钟的单文件下载头。只取本次任务的生成图（排除参考图）可调用
+需要另走 HTTP 且终端没有长期令牌时，可按需请求 5 分钟的单文件下载头。只取本次任务的生成图（排除参考图）可调用
 
 ```json
 {"run_id":"example-run","generated_images_only":true,"temporary_download":true,"limit":20}
@@ -116,6 +141,15 @@ MCP 已连接、下载终端却拿不到长期令牌时，可按需请求 5 分�
 以上为 `query_artifacts` 参数。按 `next_offset` 续查时保留两个选项。单件下载用 `query_artifacts({"run_id":"example-run","artifact_id":"example-id","temporary_download":true})`。独立单图完成后用 `get_image_job({"job_id":"example-job","temporary_download":true})`。
 
 每份文件仅向已配置工厂同源的 `download_url` 发 GET，原样使用本项 `download_headers`，不要附加 Bearer 或跟随重定向。核对 `sha256` 和 `size`（单图用 `bytes`）。临时头不要写进 URL、命令行、日志或回复。过期或服务重启后重新查原文件，403 时核对项目权限或单图提交身份。客户端仍须正常连接 MCP。
+
+在[浏览器取件页](https://pagent.ahagamecenter.com/tools/game-download/index.html)选择图片来源。浏览器逐张核对大小和 SHA-256 后在本机生成 ZIP，原图合计上限为 200 MiB。链接只可预填编号，不能包含凭据。
+
+- 工单生成图使用运行 ID，可在页址结尾加 `#运行ID`。优先使用工作台登录，自动排除参考图。MCP 令牌方式最多读取 50 件产物。
+- 独立单图选择“MCP 单图作业”，每行填一个完整作业 ID，最多 20 个。可在页址结尾加 `#jobs=作业ID1,作业ID2`。仅原提交方可在正式站输入本人的 MCP 令牌领取。不要在聊天中发送令牌，只有客户端持有令牌时用上面的 MCP 直接取图。
+
+在取件页展开“终端提示 TLS 重置？”并点击“只检查连接”，无需令牌。Windows 上也可下载[连接检测脚本](https://pagent.ahagamecenter.com/tools/game-download/check_connection.ps1)，在系统 PowerShell 和出错的 Codex 或 DSH 终端各运行一次 `powershell.exe -NoProfile -File .\check_connection.ps1`。无凭据时健康检查、MCP 入口和单图接口应分别返回 200、401、401。只有内置终端失败时检查该进程的代理与联网权限。两边都失败但浏览器成功时，核对终端与浏览器所用的代理和证书信任设置。保留证书校验和网络访问策略。
+
+浏览器也无法访问时，由有权限的同事在能连接工厂的设备上下载并通过团队认可的渠道转交 ZIP 文件。收到后按包内 `SHA256SUMS.txt` 核对原图，再继续用本地文件工作。
 
 - 汇报当前操作时读取 `get_run.activity.phase`、`started_at`、`elapsed_seconds`、`last_activity_at`。例如可显示正在执行 `import:check` 及耗时。运行中 `progress` 可为 `null`，失败时查看 `error_kind` 和相关命令。
 - 净化过的历史工程包使用新产物 ID 和 SHA-256。旧链接返回 404 时，在同一运行调用 `query_artifacts`，根据 `replaces_artifact_id` 对上原回执，下载新版并校验。使用该工程再次导入时选新版 ZIP。

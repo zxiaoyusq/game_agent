@@ -117,8 +117,10 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         from app.services.workflow import recovery_scope
         from app.services.workflow.recovery_validation import recovery_input
 
+        # 独立任务也可能反复核对同一批效果图；复用去重提醒，不套用恢复工程的验收规则。
+        review = recovery_input(run) or run.get("execution_mode") == "standalone"
         layers.append(create_visual_context_adapter(workspace, emit, retry_graph_step=retry_step,
-                                                    recovery_stage=run.get("stage") if recovery_input(run) else None,
+                                                    recovery_stage=run.get("stage") if review else None,
                                                     incremental=recovery_scope.enabled(run),
                                                     sample_review=bool(run.get("motion_samples")),
                                                     reduced_batch_uploads=reduced,

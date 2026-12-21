@@ -137,6 +137,8 @@ class FlexibleVerificationTests(IsolatedAsyncioTestCase):
         validator = self.current_tools()["run_validation"]
         with self.assertRaisesRegex(ValueError, "仅构建"):
             await validator.ainvoke({"command": "npm test"})
+        # 此处模拟的是普通 npm 构建，不能复用静态导出包缺少清单的输入。
+        (self.workspace / "package.json").write_text('{"scripts":{"build":"node scripts/build.js"}}')
         (self.workspace / "dist").mkdir()
         (self.workspace / "dist/index.html").write_text("构建产物")
         with patch.object(tools, "execute_web_command", return_value={"exit_code": 0, "output": ""}):

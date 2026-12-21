@@ -351,7 +351,7 @@ def create_visual_context_adapter(
             last = images[-1].message
             step = {
                 "art": "检查还缺哪些局内素材或映射，使用 inspect_assets 核实清单，补齐美术交接。",
-                "code": "将已观察到的效果、差异和证据路径写入 workflow/code.md。验证满足要求后交给独立测试。",
+                "code": "复用观察结果并推进实际代码修改。将效果、差异和证据路径写入 workflow/code.md，按本轮授权范围验收。",
                 "test": "将已观察到的结果与未覆盖项写入 workflow/test.md，仅补验缺少的证据。发现问题应如实报告。",
             }[recovery_stage]
             if incremental and recovery_stage in {"code", "test"}:

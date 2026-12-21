@@ -5,7 +5,7 @@ from contextlib import contextmanager, nullcontext
 
 from app import database
 from app.services.workflow import run_analytics, run_codec
-from app.services.workflow.run_activity import apply_activity, diagnostic_fields, initial_activity
+from app.services.workflow.run_activity import WORK_EVENTS, activity_state, apply_activity, diagnostic_fields, initial_activity
 from app.services.workflow.run_analytics import ABSENT, metric_fields
 from app.services.workflow.run_codec import encode, validate_run_id
 from app.services.workflow.task_metrics import _USAGE_EVENTS, _timestamp
@@ -217,7 +217,32 @@ def page(run_id: str, after: int | None, limit: int):
     """同一一致快照下读取状态和事件，最新输出独立于分页方向。"""
     with _locked_run(run_id, read_only=True) as (db, row):
         entries, latest = _event_window(db, run_id, row[3], after, limit)
-        return _header(db, row), entries, row[3], latest
+        header = _header(db, row)
+        state = header.get("_activity_state")
+        if row[3] and (not state or "work" not in state):
+            recent = _legacy_activity(db, run_id, header.get("created_at"))
+            header["_activity_state"] = {**(state or recent), "work": recent["work"]}
+        return header, entries, row[3], latest
+
+
+def _legacy_activity(db, run_id, created_at):
+    """旧封面只读兜底：先按主键限窗，再从事件头筛回执，不对含转义空字符的正文做 SQL JSON 转换。"""
+    rows = db.execute(r"""
+        SELECT entry FROM (
+            SELECT seq,entry FROM run_events WHERE run_id=%s ORDER BY seq DESC LIMIT 512
+        ) AS recent
+        WHERE substring(left(entry,256) FROM '"type"\s*:\s*"([a-z_]+)"') = ANY(%s::text[])
+        ORDER BY seq DESC
+    """, (run_id, list(WORK_EVENTS)))
+    events = []
+    for (entry,) in rows:
+        event = json.loads(entry)
+        if event["type"] in WORK_EVENTS:
+            events.append(event)
+            if event["type"] == "resumed":
+                break
+    events.reverse()
+    return activity_state({"created_at": created_at, "events": events})
 
 
 def _event_window(db, run_id, last, after, limit):

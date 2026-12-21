@@ -1,6 +1,6 @@
 # 游戏研发 MCP 接入
 
-**3.2.0** 继续提供 21 个工具。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
+**3.2.1** 继续提供 21 个工具。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
 
 > **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
@@ -92,7 +92,13 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 **改游戏美术**可用独立任务或完整流程。在 `get_run` 的增量事件中看到 `image_generated` 后，可用 `query_artifacts` 取得带认证下载链接的图片预览。预览保存当时生成的图片，最终 ZIP 和阶段报告在相应阶段完成后交付。
 
-### 终端没有长期令牌时取件
+### 通过 MCP 直接接收原图
+
+传 `get_image_job({"job_id":"example-job","inline_image":true})` 或 `query_artifacts({"run_id":"example-run","artifact_id":"example-id","inline_image":true})`。原图在工具响应的 `ImageContent` 中传输。客户端解码后核对结构化回执中的大小和 SHA-256，无需访问文件下载链接。图片会进入客户端的图片处理路径，普通轮询默认不返回图片。每次只允许一张，最大 8 MiB，不与临时下载头混用。
+
+见[本地保存脚本](../frontend/public/tools/game-download/mcp_save_images.py)和[客户端指南](MCP_CLIENT_GUIDE.md)。服务只负责传输，客户端负责写入本地目录。
+
+### 另走 HTTP 且终端没有长期令牌时取件
 
 已登录的 MCP 会话可调用 `query_artifacts({"run_id":"example-run","generated_images_only":true,"temporary_download":true})`。过滤按归档来源进行，包含生成图的各版预览，排除参考图。每页保留筛选参数并按 `next_offset` 续查。下载指定工件时传 `artifact_id` 和 `temporary_download:true`。单图作业由原提交方在 `get_image_job` 中传 `temporary_download:true`。默认查询和重放均不签发下载头。
 
@@ -101,6 +107,16 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 每个 API 实例独立保存最多 4096 个临时凭据摘要，5 分钟内允许对同一文件续传。超时、容量淘汰或实例重启后重新查询即可。代理须透传 `X-MCP-Download` 请求头并避免记录其内容。若服务有多个实例，查询和下载须路由至同一实例。
 
 失败任务的 `artifact_access` 提示可取件数和查询方式，不计为正式交付。若 `activity.phase=model_inference` 且 `http_status=503`，查模型网关。取件时根据文件 GET 的 HTTP 状态和摘要定位，避免为取回已有产物而要求重新生图。
+
+### 终端连接重置时取回原图
+
+MCP 工具与终端下载可能使用不同的网络路径。终端在 TLS 握手时断开，且未收到 HTTP 响应时，刷新下载头不能修复连接。优先直接用 MCP 取图片块。需要批量领取工单图片时，可以将运行 ID 填入[浏览器取件页](https://pagent.ahagamecenter.com/tools/game-download/index.html)，或给链接附加 `#运行ID` 预填编号。链接本身没有访问权限。
+
+工单使用工作台登录态或本人主动填写的 MCP 令牌。令牌方式只接受任务接口已完整返回的清单，产物超过 50 件请用工作台登录。独立单图可用 `#jobs=作业ID1,作业ID2` 预填最多 20 个编号，由原提交方在正式页面输入本人的 MCP 令牌。页面依次查 `GET /api/tasks/{job_id}?kind=image` 和 `GET /mcp/image-jobs/{job_id}/image`，工作台登录不能代替原提交身份。
+
+取件页只向本站发送请求，按大小和 SHA-256 逐一核验原图，在浏览器中生成 ZIP 和校验清单。单次打包上限为 200 MiB。前端正常执行 `npm run build` 后一并部署 `dist/tools/game-download/` 及其引用的静态资源。
+
+“只检查连接”和 Windows 脚本 `check_connection.ps1` 均不带工作台或 MCP 凭据。预期健康检查返回 200，MCP POST 与单图 GET 均返回 401。排查时在普通终端和发生错误的客户端终端分别执行，比较代理 CONNECT、TCP 和 TLS 耗时。HTTP 000 仅说明没有收到 HTTP 响应。已通过握手并提交有效令牌后，单图查询返回 403 或 404 时再核对作业编号与提交身份。
 
 ## 网页监控
 
@@ -224,7 +240,7 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 3.2.0 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.2.1 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 

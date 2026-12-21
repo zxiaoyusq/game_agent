@@ -16,6 +16,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 
 from app.services.workflow import agent_runner, execution_budget
+from app.services.workflow.event_payloads import compact_event
 from app.services.workflow.execution_budget import ExecutionBudget, GraphBudgetExceeded, GraphStalled
 from app.services.workflow.run_activity import diagnostic_fields, run_activity
 from app.services.workflow.runtime_storage import VIRTUAL_ROOT, create_runtime_backend
@@ -28,6 +29,14 @@ class ProbeModel(FakeMessagesListChatModel):
 
 def snapshot(step):
     return SimpleNamespace(metadata={"step": step}, next=("model",), interrupts=())
+
+
+def read_batch(index, *paths, **options):
+    """一条模型消息算一轮；每次生成新的调用编号，允许并发读多个文件。"""
+    return AIMessage(content="", tool_calls=[
+        {"name": "read_file", "id": f"read-{index}-{i}", "args": {"file_path": path, **options}}
+        for i, path in enumerate(paths)
+    ])
 
 
 class ExecutionBudgetTests(unittest.IsolatedAsyncioTestCase):
@@ -111,6 +120,33 @@ class ExecutionBudgetTests(unittest.IsolatedAsyncioTestCase):
         self.run.update(attempt=2)
         self.assertEqual(ExecutionBudget(self.run, self.emit).tokens, 0)
 
+    def test_answer_restores_read_history_but_excludes_wait_and_other_threads(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        request = read_batch(0, "/plan", offset=50, limit=1).model_dump(mode="json")
+        result = ToolMessage(name="read_file", tool_call_id="read-0-0",
+                             content="@@ lines 51-51 of 51 @@\n计划").model_dump(mode="json")
+        segment = {"thread_id": "probe", "attempt": 1, "segment": 1, "segment_start_step": 0}
+        # 归档会省略请求的分页参数，重建时仍应认出同一页。等待一天不占用总预算。
+        self.run.update(pending_answers={"q": "继续"}, events=[
+            {"type": "graph_segment_started", "data": segment, "time": "2026-01-01T00:00:00Z"},
+            {"type": "graph_update", "data": compact_event("graph_update", {"node": "model", "message": request})},
+            {"type": "graph_update", "data": compact_event("graph_update", {"node": "tools", "message": result})},
+            {"type": "human_input_requested", "time": "2026-01-01T00:20:00Z"},
+            {"type": "human_input_answered", "time": "2026-01-02T00:20:00Z"},
+            {"type": "graph_segment_started", "data": dict(segment, thread_id="other")},
+            {"type": "model_completed", "data": {"usage": {"total_tokens": 55}}},
+        ])
+        budget = ExecutionBudget(self.run, self.emit)
+        self.assertEqual(budget.start_segment(snapshot(10)), 990)
+        self.assertEqual((clock.return_value - budget.started, budget.tokens), (1200, 0))
+        clock.return_value = 1799
+        budget._check_budget()
+        budget("graph_update", "", {"message": read_batch(1, "/plan", offset=50, limit=10).model_dump(mode="json")})
+        budget("graph_update", "", {"message": dict(result, tool_call_id="read-1-0")})
+        clock.return_value = 1800
+        with self.assertRaisesRegex(GraphStalled, "30 分钟"):
+            budget._check_budget()
+
     def test_stall_requires_both_repetition_and_absence_of_progress(self):
         budget = ExecutionBudget(self.run, self.emit)
         budget.start_segment(None)
@@ -128,6 +164,193 @@ class ExecutionBudgetTests(unittest.IsolatedAsyncioTestCase):
         budget("model_completed", "", {"usage": {"total_tokens": execution_budget.MAX_KNOWN_TOKENS}})
         with self.assertRaisesRegex(GraphBudgetExceeded, "Token"):
             budget._check_budget()
+
+    async def test_real_graph_stops_after_six_batches_not_six_tool_results(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        for path in "abcd":
+            (self.root / path).write_text("本地证据", encoding="utf-8")
+        # 每批两次成功读取。第二遍交换批内顺序，首轮发现的文件不能掩盖完整的三轮循环。
+        batches = [read_batch(i, *sorted(("/d", "/" + path), reverse=i >= 3))
+                   for i, path in enumerate("abcabc")]
+        model = ProbeModel(responses=[*batches, AIMessage(content="不应调用")])
+        budget = ExecutionBudget(self.run, self.emit)
+        graph = self.graph(budget, model)
+
+        def advance(kind, message, data):
+            if kind == "graph_update" and data["node"] == "model":
+                clock.return_value += 150
+
+        self.emit.side_effect = advance
+        with self.assertRaisesRegex(GraphStalled, "15 分钟.*3 轮"):
+            await agent_runner._invoke(graph, self.run, "核对", resume=False, emit=budget, pause=Mock())
+        events = [c.args for c in self.emit.call_args_list]
+        updates = [data for kind, _, data in events if kind == "graph_update"]
+        self.assertEqual([len(d["message"]["tool_calls"]) for d in updates if d["node"] == "model"], [2] * 6)
+        self.assertEqual([d["message"]["status"] for d in updates if d["node"] == "tools"], ["success"] * 12)
+        self.assertEqual(model.i, 6)
+        self.assertFalse(budget.receipts)
+        self.assertEqual(events[-1][0], "graph_budget_stopped")
+        self.assertEqual(events[-1][2]["idle_seconds"], 900)
+
+    def test_only_complete_repeated_suffixes_stop_scans(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        budget = ExecutionBudget(self.run, self.emit)
+        budget.start_segment(None)
+        clock.return_value = 900
+        # 少数目标不等于循环。新文件、同文件新页和长路径末端的差异都必须保留。
+        prefix = "/" + "a" * 170
+        pages = [("a", 0)] * 5 + [("b", 0)] + [("b", i) for i in range(1, 8)]
+        for i, (path, offset) in enumerate(pages):
+            msg = read_batch(i, prefix + path, offset=offset).model_dump(mode="json")
+            budget("graph_update", "", {"node": "model", "message": msg})
+            budget._check_budget()
+        cycle = "abcdefghijkl"
+        for i, path in enumerate((cycle * 2)[:-1]):
+            msg = read_batch(i, prefix + path).model_dump(mode="json")
+            budget("graph_update", "", {"message": msg})
+            budget._check_budget()
+        budget("graph_update", "", {"message": read_batch(23, prefix + "l").model_dump(mode="json")})
+        with self.assertRaisesRegex(GraphStalled, "12 轮"):
+            budget._check_budget()
+
+    def test_small_cycles_need_six_rounds_and_fifteen_minutes(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        for sequence in ("aaaaaa", "ababab", "abcabc"):
+            with self.subTest(sequence=sequence):
+                clock.return_value = 0
+                budget = ExecutionBudget(self.run, self.emit)
+                budget.start_segment(None)
+                for i, path in enumerate(sequence):
+                    options = {"offset": 0} if i >= 3 else {}
+                    batch = read_batch(i, "/" + path, **options)
+                    budget("graph_update", "", {"message": batch.model_dump(mode="json")})
+                    if i < 5:
+                        self.assertIsNone(budget._loop_period())
+                clock.return_value = 899
+                budget._check_budget()
+                clock.return_value = 900
+                with self.assertRaisesRegex(GraphStalled, "15 分钟"):
+                    budget._check_budget()
+
+    async def test_first_successful_reads_protect_long_scan_but_not_retries_or_errors(self):
+        self.run.update(stage="prototype")
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        (self.root / "plan").write_text("第一部分\n第二部分\n第三部分", encoding="utf-8")
+        batches = [read_batch(i, "/plan", offset=i, limit=1) for i in range(3)]
+        # 放大最后一页的范围实际仍只读到第三行。空读、搜索无匹配也可能返回成功状态。
+        empty = AIMessage(content="", tool_calls=[
+            {"name": "read_file", "id": "missing", "args": {"file_path": "/missing"}},
+            {"name": "read_file", "id": "empty", "args": {"file_path": "/plan", "limit": 0}},
+            {"name": "grep", "id": "none", "args": {"path": "/", "pattern": "不存在"}},
+        ])
+        batches.extend([read_batch(3, "/plan", offset=2, limit=10), empty])
+        model = ProbeModel(responses=[*batches, AIMessage(content="不应调用")])
+        budget = ExecutionBudget(self.run, self.emit)
+        graph = self.graph(budget, model)
+
+        def advance(kind, message, data):
+            if kind == "graph_update" and data["node"] == "model":
+                clock.return_value += 15 * 60
+
+        self.emit.side_effect = advance
+        with self.assertRaisesRegex(GraphStalled, "30 分钟.*恢复"):
+            await agent_runner._invoke(graph, self.run, "扫描", resume=False, emit=budget, pause=Mock())
+        self.assertEqual(model.i, 5)
+        self.assertFalse(budget.receipts)
+        self.assertEqual(self.emit.call_args.args[0], "graph_budget_stopped")
+        self.assertEqual(self.emit.call_args.args[2]["idle_seconds"], 1800)
+
+    def test_timeout_does_not_need_a_loop_or_count_activity_as_progress(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        budget = ExecutionBudget(self.run, self.emit)
+        budget.start_segment(None)
+        clock.return_value = 1799
+        budget("graph_update", "", {"message": read_batch(1, "/missing").model_dump(mode="json")})
+        budget("graph_update", "", {"message": {"type": "tool", "tool_call_id": "other", "name": "read_file",
+                                                  "status": "success", "content": "未配对"}})
+        budget("model_completed", "", {"usage": {"total_tokens": 42}})
+        budget("graph_update", "", {"message": {"tool_calls": [{"name": "write_todos", "args": {}}]}})
+        budget("validation_completed", "", {"command": "test", "exit_code": 1, "source_after": "v1"})
+        budget._check_budget()
+        clock.return_value = 1800
+        budget("image_usage_reported", "", {"usage": {"total_tokens": 5}})
+        with self.assertRaisesRegex(GraphStalled, "30 分钟"):
+            budget.require_progress(snapshot(1000))
+        self.assertEqual(self.emit.call_args.args[2]["known_tokens"], 47)
+
+    def test_new_evidence_is_not_a_segment_receipt_and_duplicates_do_not_renew_it(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        budget = ExecutionBudget(self.run, self.emit)
+        budget.start_segment(None)
+        page = {"path": "design", "sha256": "v1", "offset": 0, "end": 10}
+        clock.return_value = 1200
+        budget("knowledge_read", "", page)
+        clock.return_value = 2400
+        budget._check_budget()
+        budget("knowledge_read", "", dict(page, offset=10, end=20))
+        clock.return_value = 3600
+        budget._check_budget()
+        with self.assertRaisesRegex(GraphBudgetExceeded, "没有近期新增"):
+            budget.require_progress(snapshot(1000))
+        budget("knowledge_read", "", page)
+        budget("knowledge_read", "", dict(page, offset=20, end=20))
+        budget("knowledge_read", "", dict(page, reused=True, sha256="v2"))
+        clock.return_value = 4200
+        with self.assertRaisesRegex(GraphStalled, "30 分钟"):
+            budget._check_budget()
+
+    def test_non_code_evidence_counts_once_per_target_not_per_invocation(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        assets = [{"path": "a", "sha256": "1"}, {"path": "b", "sha256": "2"}]
+        probe = {"entry": "index.html", "viewport": "mobile", "exit_code": 0, "directory": "first"}
+        for kind, first, repeat in (
+            ("assets_inspected", {"assets": assets}, {"assets": list(reversed(assets))}),
+            ("import_gameplay_probed", probe, dict(probe, directory="next")),
+            ("import_baseline_checked", {"ready": True, "build_sha256": "a"},
+             {"development_ready": True, "build_sha256": "a"}),
+        ):
+            with self.subTest(kind=kind):
+                clock.return_value = 0
+                budget = ExecutionBudget(dict(self.run, stage="prototype"), self.emit)
+                budget.start_segment(None)
+                clock.return_value = 1500
+                budget(kind, "", first)
+                clock.return_value = 3000
+                budget._check_budget()
+                budget(kind, "", repeat)
+                clock.return_value = 3300
+                with self.assertRaisesRegex(GraphStalled, "30 分钟"):
+                    budget._check_budget()
+                self.assertFalse(budget.receipts)
+
+    def test_long_image_and_milestone_finish_before_next_boundary(self):
+        clock = self.enterContext(patch.object(execution_budget, "monotonic", return_value=0))
+        budget = ExecutionBudget(dict(self.run, stage="art"), self.emit)
+        budget.start_segment(None)
+        image = {"path": "art.png", "sha256": "a"}
+        budget("image_generation_started", "", {"destination": image["path"]})
+        clock.return_value = 2100
+        budget("image_usage_reported", "", {"usage": {"total_tokens": 10}})
+        budget("image_generated", "", image)
+        budget._check_budget()
+        budget.require_progress(snapshot(1000))
+        clock.return_value += 600
+        budget.start_segment(snapshot(1000), continuation=True)
+        clock.return_value += 1200
+        budget("image_generated", "", image)
+        with self.assertRaisesRegex(GraphStalled, "30 分钟"):
+            budget._check_budget()
+
+        version = ExecutionBudget(dict(self.run, checkpoint_thread_id="probe:version:2"), self.emit)
+        version.start_segment(None)
+        clock.return_value += 2100
+        receipt = {"index": 1, "source_sha256": "v2", "report_sha256": "report"}
+        version("milestone_submitted", "", receipt)
+        version._check_budget()
+        clock.return_value += 1800
+        version("milestone_submitted", "", receipt)
+        with self.assertRaises(GraphStalled):
+            version._check_budget()
 
     def test_projected_activity_ignores_old_subgraph_regression_and_hides_thread(self):
         segment = {"segment": 1, "max_segments": 3, "segment_start_step": 0, "step_limit": 1000,

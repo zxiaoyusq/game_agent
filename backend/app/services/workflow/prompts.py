@@ -417,6 +417,17 @@ def _source_requirements(run: dict, resume: bool, *, reused: bool = False) -> st
     source = run["source_import"]
     instructions = "" if recovery_input(run) else _baseline_instructions(run)
     mode = relaxed_verification(run)
+    if (source.get("engine") == "static-web" and not recovery_input(run)
+            and run["stage"] in {"code", "test"} and not run.get("runtime_only")):
+        instructions += (
+            " 当前工作区是已解开的静态 H5，不按新建 npm 工程处理。先核对外层 index.html 和实际游戏入口，"
+            "直接使用副本里的 JS、CSS、HTML 和资源，不要从原 ZIP 逐项取材、重建编辑器工程或杜撰 package.json。"
+        )
+        if not mode and not reused:
+            instructions += (
+                " build 仅暂存静态网页；没有原测试脚本时在 tests/ 补充真实 node --test 用例。"
+                "为 check 编写 scripts/import-check.mjs，验证实际交互和入口加载，不能只看外壳截图。"
+            )
     if (run.get("baseline_mode") in {"minimal", "reuse"} and run.get("execution_mode") != "standalone"
             and run["stage"] in {"code", "test"} and not mode and not reused):
         instructions += " 本次原型未安装浏览器环境，先调用 prepare_import_browser 准备当前版本的验证依赖，再构建和验收。"
@@ -472,6 +483,8 @@ def _resume_instructions(run: dict, *, reused: bool = False) -> str:
     )
     if not relaxed_verification(run) and not reused:
         instructions += "按本阶段要求在本轮验证最终文件。"
+    if run.get("last_error") and any(e["type"] == "graph_budget_stopped" for e in run.get("events", [])):
+        instructions += " 上轮触发运行保护，先处理阻塞原因，勿重复轮读旧图片；缺少必要输入时请明确提问。"
     if unread := unread_frozen_skill_paths(run):
         instructions += (
             " 确认检查点中挂起的工具已完成后，对下列缺少完整读取凭证的入口逐项调用 read_skill(path)，"
