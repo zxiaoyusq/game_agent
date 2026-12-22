@@ -188,8 +188,8 @@ def _transaction(path, *, write=False):
         raise OSError("运行日志当前不可读，请检查运行目录或稍后重试") from error
 
 
-def _header(db):
-    result = legacy_run_snapshot.read_fields(db, HEADER_FIELDS)
+def _header(db, *, details=False):
+    result = legacy_run_snapshot.read_fields(db, None if details else HEADER_FIELDS)
     result["_latest_text"] = db.execute("SELECT latest_text FROM cursor").fetchone()[0]
     result["usage_summary"] = event_metrics.usage_summary(db)
     result["legacy_timing"] = event_metrics.timing_summary(db)
@@ -217,14 +217,18 @@ def load(path: Path) -> dict:
         return {**legacy_run_snapshot.read_fields(db), "events": [json.loads(row[0]) for row in db.execute("SELECT entry FROM events ORDER BY seq")]}
 
 
-def page(path: Path, after: int | None, limit: int):
+def page(path: Path, after: int | None, limit: int, *, details=False, before=None):
     """同一读事务中的封面、游标页和最后事件。按主键查询，不用 OFFSET。"""
     with _transaction(path) as (db, old):
         if db is None:
             history = old.get("events", [])
             entries = history[-limit:] if after is None else [item for item in history if item["seq"] > after][:limit]
+            if before is not None:
+                entries = [item for item in history if item["seq"] < before][-limit:]
             return old, entries, history[-1]["seq"] if history else 0, history[-1] if history else None
-        if after is None:
+        if before is not None:
+            rows = list(db.execute("SELECT entry,derived FROM events WHERE seq<? ORDER BY seq DESC LIMIT ?", (before, limit)))[::-1]
+        elif after is None:
             rows = list(db.execute("SELECT entry,derived FROM events ORDER BY seq DESC LIMIT ?", (limit,)))[::-1]
         else:
             cursor = max(-(2**63), min(after, 2**63 - 1))
@@ -233,7 +237,7 @@ def page(path: Path, after: int | None, limit: int):
         last = db.execute("SELECT last_seq FROM cursor").fetchone()[0]
         latest = entries[-1] if entries and entries[-1]["seq"] == last else (
             run_codec.page_entry(db.execute("SELECT entry,derived FROM events WHERE seq=?", (last,)).fetchone()) if last else None)
-        return _header(db), entries, last, latest
+        return _header(db, details=details), entries, last, latest
 
 
 def _check_identity(db, value, *, complete=False):

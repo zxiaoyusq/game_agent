@@ -31,6 +31,8 @@ def setup() -> None:
                 run_id TEXT NOT NULL REFERENCES run_records(id) ON DELETE CASCADE,
                 name TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(run_id,name)
             );
+            CREATE INDEX IF NOT EXISTS run_answers ON run_fields(run_id)
+                WHERE name='answer_submissions' AND value <> '[]';
             CREATE TABLE IF NOT EXISTS run_events (
                 run_id TEXT NOT NULL REFERENCES run_records(id) ON DELETE CASCADE,
                 seq BIGINT NOT NULL, entry TEXT NOT NULL, derived TEXT, PRIMARY KEY(run_id,seq)
@@ -99,7 +101,7 @@ def answer_candidates(request_id: str) -> list[tuple[str, list]]:
     with database.connection(SCHEMA) as db:
         rows = db.execute("""
             SELECT run_id,value FROM run_fields
-            WHERE name='answer_submissions' AND strpos(value,%s)>0 ORDER BY run_id
+            WHERE name='answer_submissions' AND value <> '[]' AND strpos(value,%s)>0 ORDER BY run_id
         """, (encode(request_id),))
         return [(run_id, json.loads(value)) for run_id, value in rows]
 
@@ -188,9 +190,9 @@ def project_fields(project_ids: set[str], keys: tuple[str, ...]) -> list[dict]:
                 for run_id, project_id, values in rows]
 
 
-def _header(db, row) -> dict:
+def _header(db, row, *, details=False) -> dict:
     run_id, _, _, _, _, latest, raw_analytics = row
-    result = _read_fields(db, run_id, run_codec.HEADER_FIELDS)
+    result = _read_fields(db, run_id, None if details else run_codec.HEADER_FIELDS)
     result["_latest_text"] = json.loads(latest) if latest is not None else None
     analytics = json.loads(raw_analytics)
     result.update(metric_fields(analytics))
@@ -213,11 +215,11 @@ def load(run_id: str) -> dict:
         return result
 
 
-def page(run_id: str, after: int | None, limit: int):
+def page(run_id: str, after: int | None, limit: int, *, details=False, before=None):
     """同一一致快照下读取状态和事件，最新输出独立于分页方向。"""
     with _locked_run(run_id, read_only=True) as (db, row):
-        entries, latest = _event_window(db, run_id, row[3], after, limit)
-        header = _header(db, row)
+        entries, latest = _event_window(db, run_id, row[3], after, limit, before)
+        header = _header(db, row, details=details)
         state = header.get("_activity_state")
         if row[3] and (not state or "work" not in state):
             recent = _legacy_activity(db, run_id, header.get("created_at"))
@@ -245,8 +247,11 @@ def _legacy_activity(db, run_id, created_at):
     return activity_state({"created_at": created_at, "events": events})
 
 
-def _event_window(db, run_id, last, after, limit):
-    if after is None:
+def _event_window(db, run_id, last, after, limit, before=None):
+    if before is not None:
+        rows = db.execute("SELECT entry,derived FROM run_events WHERE run_id=%s AND seq<%s ORDER BY seq DESC LIMIT %s",
+                          (run_id, before, limit)).fetchall()[::-1]
+    elif after is None:
         rows = db.execute("SELECT entry,derived FROM run_events WHERE run_id=%s ORDER BY seq DESC LIMIT %s",
                           (run_id, limit)).fetchall()[::-1]
     else:

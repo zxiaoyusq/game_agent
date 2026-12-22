@@ -18,8 +18,11 @@ function restrictedWindow(errorName = "SecurityError") {
 
 test("被沙箱禁用的存储支持字符串读写、属性语法、枚举、删除与清空", () => {
   const storage = restrictedWindow().sessionStorage;
+  assert.equal("setItem" in storage, true);
+  assert.equal("round" in storage, false);
   assert.equal(storage.getItem("round"), null);
   storage.setItem("round", 2);
+  assert.equal("round" in storage, true);
   storage.score = 300;
   assert.equal(storage.round, "2");
   assert.equal(storage.getItem("score"), "300");

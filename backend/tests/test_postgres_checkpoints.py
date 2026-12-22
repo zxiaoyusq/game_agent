@@ -15,7 +15,8 @@ from langgraph.graph import START, StateGraph, add_messages
 from langgraph.types import Command, interrupt
 
 from tests.postgres import isolated_schema, postgres_dsn
-from app.services.workflow import checkpoint_store
+from app import database
+from app.services.workflow import checkpoint_store, run_postgres
 from app.services.workflow.checkpoint_migration import migrate_checkpoints
 
 
@@ -43,6 +44,31 @@ class PostgresCheckpointTests(unittest.IsolatedAsyncioTestCase):
         config = {"configurable": {"thread_id": thread}}
         return {(row.config["configurable"]["checkpoint_ns"], row.config["configurable"]["checkpoint_id"]): row
                 async for row in saver.alist(config)}
+
+    async def test_pool_fences_old_saver_including_pending_writes(self):
+        """模拟业务连接尚存但执行权已被接管，旧检查点不能继续写回。"""
+        self.enterContext(patch.dict(os.environ, {"GAME_DATABASE_URL": self.dsn}))
+        schema = self.enterContext(isolated_schema(run_postgres))
+        owner = self.enterContext(database.own_postgres_store(schema=schema))
+        checkpoint_store.setup_postgres_checkpoints()
+        config = {"configurable": {"thread_id": "fenced", "checkpoint_ns": ""}}
+        async with checkpoint_store.checkpoint_pool(owner), \
+                checkpoint_store.open_checkpointer(self.store, {}) as saver, \
+                checkpoint_store.open_checkpointer(self.store, {}) as second:
+            self.assertIs(saver.conn, second.conn)
+            await _graph(saver).ainvoke({"messages": [HumanMessage(content="等待回答")]}, config)
+            before = await self._checkpoint_tuples(second, thread="fenced")
+            last = await saver.aget_tuple(config)
+            self.assertTrue(before)
+            with database.connection(schema) as db:
+                db.execute("UPDATE workflow_owner SET token=gen_random_uuid()")
+            with self.assertRaises(database.OwnershipLost):
+                await saver.aput_writes(last.config, [("messages", "旧回复")], "stale")
+            self.assertTrue(owner.lost)
+            with self.assertRaises(database.OwnershipLost):
+                await second.aput(last.config, last.checkpoint, last.metadata, {})
+        async with AsyncPostgresSaver.from_conn_string(checkpoint_store.checkpoint_dsn(self.dsn)) as observer:
+            self.assertEqual(await self._checkpoint_tuples(observer, thread="fenced"), before)
 
     async def test_history_pending_interrupt_child_namespace_and_resume(self):
         config = {"configurable": {"thread_id": "project-new", "checkpoint_ns": ""}}

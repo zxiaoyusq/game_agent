@@ -23,13 +23,13 @@ class LinkPipelineRequests:
                 break
             await asyncio.sleep(3)
         if project.get("link_pipeline") and project["pipeline"]["status"] == "draft":
-            # start_pipeline 需运行在服务事件循环中；内部在同一锁下比较状态并持久化启动结果。
-            project = pipeline.start_pipeline(project["id"])
+            # 线程内持锁提交，回到服务事件循环时派发。
+            project = await engine.run_control(pipeline.start_pipeline, project["id"])
         if stage := project.get("link_stage"):
             # 只执行首次创建时冻结的单项阶段。运行收据绑定项目，轮询或服务重启后重试都复用原运行。
             brief = project["brief"]
             prompt = brief if isinstance(brief, str) else "\n".join(str(value) for value in brief.values())
-            run = engine.start_run(project["id"], stage, prompt, execution_mode="standalone",
+            run = await engine.run_control(engine.start_run, project["id"], stage, prompt, execution_mode="standalone",
                                    request_id=project["id"], request_scope="link-standalone")
             project["standalone_run"] = {key: run[key] for key in ("id", "stage", "status", "execution_mode")}
         return project

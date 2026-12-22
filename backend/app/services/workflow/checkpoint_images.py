@@ -7,7 +7,9 @@ import os
 import re
 import stat
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 from langchain.agents.middleware import AgentMiddleware
@@ -20,6 +22,58 @@ from app.services.workflow.model_messages import inline_image_data
 _REF = "_workflow_checkpoint_image_v1"
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 _MIME = re.compile(r"image/[a-z0-9.+-]{1,64}", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class ImageReference:
+    """只解析工具回执里的平台引用，分配图片预算时不需要打开快照。"""
+
+    digest: str
+    size: int
+    mime: str
+
+    @classmethod
+    def from_block(cls, block):
+        if not isinstance(block, dict) or _REF not in block:
+            return None
+        ref = block[_REF]
+        if isinstance(ref, dict):
+            digest, size, mime = ref.get("sha256"), ref.get("bytes"), ref.get("mime")
+            if (isinstance(digest, str) and _DIGEST.fullmatch(digest)
+                    and type(size) is int and size >= 0 and isinstance(mime, str) and _MIME.fullmatch(mime)):
+                return cls(digest, size, mime)
+        raise ValueError("运行图片引用格式无效")
+
+
+class ImageChecks:
+    """仅缓存本次运行已核对的文件版本，不保留像素。每次都重新安全打开，替换或原地更新后重算摘要。"""
+
+    def __init__(self):
+        self.verified = {}
+        self.lock = Lock()
+
+    @staticmethod
+    def _version(file, size):
+        info = os.fstat(file.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size != size:
+            raise ValueError("运行图片快照类型或大小异常")
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    def check(self, file, size, digest, *, pixels=False):
+        key = self._version(file, size)
+        with self.lock:
+            if not pixels and self.verified.get(key) == digest:
+                return None
+        # 即使缓存命中，真正交给模型或图片处理器的字节也必须重新核对。
+        raw = file.read() if pixels else None
+        actual = hashlib.sha256(raw) if pixels else hashlib.file_digest(file, "sha256")
+        if actual.hexdigest() != digest or self._version(file, size) != key:
+            raise ValueError("运行图片快照摘要不一致，无法恢复原图")
+        with self.lock:
+            if len(self.verified) >= 512 and key not in self.verified:
+                self.verified.pop(next(iter(self.verified)))
+            self.verified[key] = digest
+        return raw
 
 
 def _mime(block, encoded, offset):
@@ -40,6 +94,7 @@ class CheckpointImageMiddleware(AgentMiddleware):
     def __init__(self, directory: Path):
         # 平台传入固定的 STORE/inputs/<run_id>/checkpoint-images，不接受工具指定目录。
         self.directory = directory
+        self.checks = ImageChecks()
 
     @contextmanager
     def _directory_fd(self, *, create):
@@ -112,39 +167,34 @@ class CheckpointImageMiddleware(AgentMiddleware):
                                 _REF: {"sha256": digest, "bytes": len(raw), "mime": mime}})
         return message.model_copy(update={"content": content})
 
+    def read(self, ref: ImageReference, *, pixels=True):
+        """只按已校验的摘要打开运行私有快照。省略图片或命中预览缓存时仍检查原件。"""
+        try:
+            with self._directory_fd(create=False) as directory:
+                fd = os.open(ref.digest, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+                with os.fdopen(fd, "rb") as file:
+                    return self.checks.check(file, ref.size, ref.digest, pixels=pixels)
+        except OSError as exc:
+            raise ValueError("无法读取本次运行的图片快照，请检查私有存储并恢复原件后继续") from exc
+
     def _restore(self, messages):
         # 缓存只活到本次请求，相同图片的多条回执可引用同一个 Base64 字符串。
         cache, result = {}, []
-        with self._directory_fd(create=False) as directory:
-            for message in messages:
-                if not _has_reference(message):
-                    result.append(message)
+        for message in messages:
+            if not _has_reference(message):
+                result.append(message)
+                continue
+            blocks = []
+            for block in message.content:
+                ref = ImageReference.from_block(block)
+                if not ref:
+                    blocks.append(block)
                     continue
-                blocks = []
-                for block in message.content:
-                    if not isinstance(block, dict) or _REF not in block:
-                        blocks.append(block)
-                        continue
-                    ref = block[_REF]
-                    if not isinstance(ref, dict):
-                        raise ValueError("运行图片引用格式无效")
-                    digest, size, mime = ref.get("sha256"), ref.get("bytes"), ref.get("mime")
-                    if (not isinstance(digest, str) or not _DIGEST.fullmatch(digest)
-                            or type(size) is not int or size < 0 or not isinstance(mime, str) or not _MIME.fullmatch(mime)):
-                        raise ValueError("运行图片引用格式无效")
-                    key = (digest, size)
-                    if key not in cache:
-                        fd = os.open(digest, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
-                        with os.fdopen(fd, "rb") as file:
-                            info = os.fstat(file.fileno())
-                            if not stat.S_ISREG(info.st_mode) or info.st_size != size:
-                                raise ValueError("运行图片快照类型或大小异常")
-                            raw = file.read()
-                        if hashlib.sha256(raw).hexdigest() != digest:
-                            raise ValueError("运行图片快照摘要不一致，无法恢复原图")
-                        cache[key] = base64.b64encode(raw).decode("ascii")
-                    blocks.append({"type": "image", "base64": cache[key], "mime_type": mime})
-                result.append(message.model_copy(update={"content": blocks}))
+                key = (ref.digest, ref.size)
+                if key not in cache:
+                    cache[key] = base64.b64encode(self.read(ref)).decode("ascii")
+                blocks.append({"type": "image", "base64": cache[key], "mime_type": ref.mime})
+            result.append(message.model_copy(update={"content": blocks}))
         return result
 
     async def awrap_tool_call(self, request, handler):
@@ -157,11 +207,7 @@ class CheckpointImageMiddleware(AgentMiddleware):
     async def awrap_model_call(self, request, handler):
         if not any(_has_reference(message) for message in request.messages):
             return await handler(request)
-        try:
-            messages = await asyncio.to_thread(self._restore, request.messages)
-        except OSError as exc:
-            # 丢失的快照不能默认为空图；允许从备份还原后继续同一图步。
-            raise ValueError("无法读取本次运行的图片快照，请检查私有存储并恢复原件后继续") from exc
+        messages = await asyncio.to_thread(self._restore, request.messages)
         return await handler(request.override(messages=messages))
 
 

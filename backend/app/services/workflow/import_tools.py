@@ -31,7 +31,7 @@ from app.services.workflow.validation import (
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.verification_reuse import attest_environment, reused_evidence_intact
 from app.services.workflow.web_resources import original_ad_scripts
-from app.services.workflow.workspace import source_fingerprint, source_snapshot
+from app.services.workflow.workspace import run_workspace_io, source_fingerprint, source_snapshot
 
 
 class GameplayAction(BaseModel):
@@ -76,7 +76,7 @@ async def _baseline_budget(run: dict, emit, operation: str):
     except TimeoutError as error:
         raise ValueError("原版复核已超时，请依据现有证据记录阻塞，不再重复探查") from error
     finally:
-        emit("baseline_operation", "已记录原版复核耗时", {
+        await run_workspace_io(emit, "baseline_operation", "已记录原版复核耗时", {
             "operation": operation, "elapsed_seconds": round(time.monotonic() - started, 3),
         })
 
@@ -151,7 +151,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     async def export_unity_web_assets(source: str = "") -> str:
         """从导入的 Unity WebGL 数据导出 PNG、静态 OBJ、材质和动画等原生 JSON、逐项清单及 Three.js 加载示例。单入口可省略 source，多入口分别调用。"""
         result = await unity_assets.export(workspace, settings["engine_profile"], source)
-        emit("unity_assets_exported", "Unity 美术资源已实际解析并归档", result)
+        await run_workspace_io(emit, "unity_assets_exported", "Unity 美术资源已实际解析并归档", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -159,7 +159,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         """正式原型阶段采集原版基线。ready 表示启动检查通过；development_ready 表示可带已记录的问题继续开发，仍需验证最终版本。"""
         if standalone or run["stage"] != "prototype":
             raise ValueError("原工程基线只在原型定义阶段建立")
-        current = current_run()
+        current = await run_workspace_io(current_run)
         # 同一运行的成功结果可直接引用，强制复核也只在首次调用时刷新旧缓存。
         previous = next((e["data"] for e in reversed(current.get("events", [])) if e["type"] == "import_baseline_checked"), {})
         if previous.get("ready") or previous.get("development_ready"):
@@ -174,16 +174,16 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
             message = "原工程可继续开发，外部广告不可用，页面运行异常待重验"
         else:
             message = "原工程运行基线未通过，请查看构建及浏览器报告"
-        emit("import_baseline_checked", message, result)
+        await run_workspace_io(emit, "import_baseline_checked", message, result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
     async def inspect_import_runtime(entries: Annotated[list[str], Field(max_length=4)] | None = None) -> str:
         """只读试玩静态原包。先 prepare_import_browser，再调用本工具。默认检查工程入口，可额外指定内层 HTML。对每个入口进行桌面和手机真实加载并返回响应头、Unity 初始化观察和报告。"""
-        emit("validation_started", "开始执行原包浏览器试玩", {"command": "import:runtime", "attempt": run.get("attempt", 1)})
+        await run_workspace_io(emit, "validation_started", "开始执行原包浏览器试玩", {"command": "import:runtime", "attempt": run.get("attempt", 1)})
         result = await import_runtime.inspect_static_runtime(workspace, settings, entries or [])
         result["attempt"] = run.get("attempt", 1)
-        emit("validation_completed", "原包浏览器试玩完成" if result["exit_code"] == 0 else "原包浏览器试玩未通过", result)
+        await run_workspace_io(emit, "validation_completed", "原包浏览器试玩完成" if result["exit_code"] == 0 else "原包浏览器试玩未通过", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -205,8 +205,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                 "actions": [step.model_dump() for step in actions]}
         if recovery:
             plan["recovery"] = True
-            manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
-        async with _baseline_budget(current_run(), emit, "probe"):
+            manifest = await run_workspace_io(build_manifest, workspace, validate_links=False)
+        current = await run_workspace_io(current_run)
+        async with _baseline_budget(current, emit, "probe"):
             result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs",
                                                              json.dumps(plan)], timeout=360)
         result.update(directory=directory, entry=relative, viewport=viewport)
@@ -215,12 +216,12 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                           attempt=run.get("attempt", 1))
         if recovery and result["exit_code"] == 0:
             # 探查与正式浏览器检查绑定同一份网页构建，入口和截图不能事后替换。
-            current = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+            current = await run_workspace_io(build_manifest, workspace, validate_links=False)
             if current["sha256"] != manifest["sha256"]:
                 raise ValueError("操作期间网页构建发生变化，请重新探查")
             record = import_runtime.import_record(workspace)
-            result["recovery_evidence"] = await asyncio.to_thread(probe_evidence, workspace, run, directory, record, current)
-        emit("import_gameplay_probed", "已执行原工程浏览器操作探查", result)
+            result["recovery_evidence"] = await run_workspace_io(probe_evidence, workspace, run, directory, record, current)
+        await run_workspace_io(emit, "import_gameplay_probed", "已执行原工程浏览器操作探查", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -273,20 +274,20 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     @tool
     async def probe_original_motion() -> str:
         """用暂存构建执行 scripts/motion-check.mjs。平台只对 check_motion_plan 返回的 keys 抓取不同阶段的画面并记录摘要。"""
-        current = current_run()
-        _, plan = await asyncio.to_thread(recovery_checks.motion_plan, workspace, current)
+        current = await run_workspace_io(current_run)
+        _, plan = await run_workspace_io(recovery_checks.motion_plan, workspace, current)
         if not plan["keys"]:
             return json.dumps({"keys": [], "skipped": "本次无表现复验项"}, ensure_ascii=False)
         directory = "evidence/motion/" + uuid4().hex
         request = json.dumps({"directory": directory, "keys": plan["keys"], "unsampled": plan.get("unsampled", [])})
-        manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
-        source = await asyncio.to_thread(source_fingerprint, workspace)
+        manifest = await run_workspace_io(build_manifest, workspace, validate_links=False)
+        source = await run_workspace_io(source_fingerprint, workspace)
         if incremental:
             previous = recovery_scope.last_event(current, "original_motion_probed")
             if (previous.get("exit_code") == 0 and previous["source"] == source
                     and previous["build_sha256"] == manifest["sha256"] and previous["plan"] == plan):
                 try:
-                    files = await asyncio.to_thread(recovery_motion.frame_receipt, workspace, previous["directory"], plan["keys"])
+                    files = await run_workspace_io(recovery_motion.frame_receipt, workspace, previous["directory"], plan["keys"])
                     if files == previous["files"]:
                         return json.dumps({"reused": True, "directory": previous["directory"], "keys": plan["keys"]})
                 except (ValueError, OSError):
@@ -296,19 +297,19 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         started = time.monotonic()
         result = {"directory": directory, "attempt": run.get("attempt", 1), "plan": plan,
                   "source": source, "build_sha256": manifest["sha256"], "exit_code": 1}
-        emit("original_motion_started", "开始分场景记录动画、特效和教学画面", {"directory": directory})
+        await run_workspace_io(emit, "original_motion_started", "开始分场景记录动画、特效和教学画面", {"directory": directory})
         try:
             result.update(await import_runtime.execute(workspace, ["node", "/opt/game-agent/motion-check.mjs",
                                                                   request], timeout=600))
             if result["exit_code"] == 0:
-                current = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
-                if current["sha256"] != manifest["sha256"] or await asyncio.to_thread(source_fingerprint, workspace) != source:
+                current = await run_workspace_io(build_manifest, workspace, validate_links=False)
+                if current["sha256"] != manifest["sha256"] or await run_workspace_io(source_fingerprint, workspace) != source:
                     raise ValueError("动效取证期间工程或构建发生变化，请重验")
-                result["files"] = await asyncio.to_thread(recovery_motion.frame_receipt, workspace, directory, plan["keys"])
+                result["files"] = await run_workspace_io(recovery_motion.frame_receipt, workspace, directory, plan["keys"])
         except (OSError, ValueError, TimeoutError) as exc:
             result.update(exit_code=1, output=f"动效取证未完成 {exc or '超时'}")
         result["duration_ms"] = round((time.monotonic() - started) * 1000)
-        emit("original_motion_probed", "动效分场景取证结束", result)
+        await run_workspace_io(emit, "original_motion_probed", "动效分场景取证结束", result)
         # 完整截图哈希保存在可信事件中，模型读取本轮报告和原图做视觉判断。
         return json.dumps({k: v for k, v in result.items() if k != "files"}, ensure_ascii=False)
 
@@ -362,7 +363,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                       received_on=sorted(received), visible_on=sorted(visible), views=views)
         if portrait_asset is not None:
             result["portrait"] = portrait
-        emit("art_preview_checked", "已实测当前网页贴图，按视口记录加载和显示结果", result)
+        await run_workspace_io(emit, "art_preview_checked", "已实测当前网页贴图，按视口记录加载和显示结果", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -371,9 +372,11 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         """作为最后一步单独调用，成功后结束本阶段。summary 写观察和限制，comparisons 只填抽查 key 对照，退回用 REPAIR 和 defects。"""
         if run["stage"] == "code" and verdict == "PASS" and run.get("h5_base", {}).get("sha256"):
             # 在冻结交接文件前发现操作清单格式错误，避免测试阶段只能退回重修。
-            recovery_checks.smoke_actions(workspace, None, GameplayAction)
-        result = await asyncio.to_thread(recovery_reports.save_review, workspace, current_run(), emit,
-                                         summary, verdict, comparisons, defects)
+            await run_workspace_io(recovery_checks.smoke_actions, workspace, None, GameplayAction)
+        current = await run_workspace_io(current_run)
+        result = await run_workspace_io(
+            recovery_reports.save_review, workspace, current, emit, summary, verdict, comparisons, defects,
+        )
         return json.dumps(result, ensure_ascii=False)
 
     @tool("validate_imported_project")
@@ -398,9 +401,9 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if (run["stage"] not in {"code", "test"} and mode != "basic") or action not in {"build", "test", "check"}:
             raise ValueError("原工程验证只在代码与测试阶段使用 build/test/check")
         command = "import:" + action
-        emit("validation_started", "开始执行原工程验证", {"command": command, "attempt": run.get("attempt", 1)})
+        await run_workspace_io(emit, "validation_started", "开始执行原工程验证", {"command": command, "attempt": run.get("attempt", 1)})
         timeout_seconds = min(max(timeout_seconds, 1), 600)
-        before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
+        before = await run_workspace_io(record_source_fingerprint, workspace, manifest_dir)
         if action == "build":
             # 轻量构建没有浏览器安装工具，按导入声明单独准备构建依赖。
             install = None
@@ -435,7 +438,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                 result["project_browser_report"] = archived
             if result["exit_code"] == 0:
                 try:
-                    manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+                    manifest = await run_workspace_io(build_manifest, workspace, validate_links=False)
                     browser_input = manifest["sha256"]
                 except (ValueError, OSError) as error:
                     result.update(exit_code=1, output=result["output"] + "\n浏览器启动前无法核对暂存文件：" + str(error))
@@ -447,7 +450,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if action in {"build", "check"} and result["exit_code"] == 0:
             original_scripts = partial(original_ad_scripts, root, settings) if standalone else None
             try:
-                manifest = await asyncio.to_thread(build_manifest, workspace, original_scripts=original_scripts)
+                manifest = await run_workspace_io(build_manifest, workspace, original_scripts=original_scripts)
                 if action == "check" and manifest["sha256"] != browser_input:
                     raise ValueError("浏览器验收期间构建字节发生变化，需对最终构建重新执行 import:check")
                 result["build_sha256"] = manifest["sha256"]
@@ -459,10 +462,10 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
             report = workspace / "evidence/import-browser.json"
             if not report.is_file():
                 result.update(exit_code=1, output="浏览器验收缺少 evidence/import-browser.json")
-        after = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
+        after = await run_workspace_io(record_source_fingerprint, workspace, manifest_dir)
         result.update(command=command, attempt=run.get("attempt", 1), source_before=before, source_after=after)
-        await asyncio.to_thread(attest_environment, run, workspace, result)
-        emit("validation_completed", "原工程验证完成" if result["exit_code"] == 0 else "原工程验证未通过", result)
+        await run_workspace_io(attest_environment, run, workspace, result)
+        await run_workspace_io(emit, "validation_completed", "原工程验证完成" if result["exit_code"] == 0 else "原工程验证未通过", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -471,10 +474,10 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if prepare_dependencies and run["stage"] in {"code", "test"} and not run.get("runtime_only"):
             dependencies = await import_runtime.install_project_dependencies(workspace)
             if dependencies and dependencies["exit_code"]:
-                emit("runtime_prepared", "原工程依赖安装失败", dependencies)
+                await run_workspace_io(emit, "runtime_prepared", "原工程依赖安装失败", dependencies)
                 return json.dumps(dependencies, ensure_ascii=False)
         result = await import_runtime.prepare_browser(workspace)
-        emit("runtime_prepared", "已有工程浏览器验收环境准备完成", result)
+        await run_workspace_io(emit, "runtime_prepared", "已有工程浏览器验收环境准备完成", result)
         return json.dumps(result, ensure_ascii=False)
 
     # 只展示本阶段可执行的命令工具，减少模型误在策划/美术阶段运行修改验收。
@@ -533,12 +536,12 @@ async def complete_import_validations(tools: list, run: dict, workspace: Path, *
     commands = [command for command in ("import:build", "import:test", "import:check") if command in required]
     if not commands:
         return
-    current = await asyncio.to_thread(source_fingerprint, workspace)
+    current = await run_workspace_io(source_fingerprint, workspace)
     receipts = attempt_validations(run)
     stable = {command: receipt for command, receipt in receipts.items()
               if receipt.get("source_before") == receipt.get("source_after") == current}
     reused = {name: item for name, item in stable.items() if item.get("reused_from_attempt")}
-    if reused and not await asyncio.to_thread(reused_evidence_intact, workspace, reused):
+    if reused and not await run_workspace_io(reused_evidence_intact, workspace, reused):
         # 复用后又安装了依赖或重写了报告，只补验失效证据；真正的失败仍要返回。
         for command in reused:
             del stable[command]
@@ -554,7 +557,7 @@ async def complete_import_validations(tools: list, run: dict, workspace: Path, *
                 continue
             if build_sha256 is None:
                 try:
-                    manifest = await asyncio.to_thread(build_manifest, workspace, validate_links=False)
+                    manifest = await run_workspace_io(build_manifest, workspace, validate_links=False)
                     build_sha256 = manifest["sha256"]
                 except (OSError, ValueError):
                     # 暂存目录丢失或不完整时让真实构建/检查工具留下具体诊断。
@@ -568,7 +571,7 @@ async def complete_import_validations(tools: list, run: dict, workspace: Path, *
             raise validation_failure(run, command, result)
         if result["source_before"] != current or result["source_after"] != current:
             # 工具运行中自己改了源码，或发生了并发修改；不能混合多版文件的回执继续过关。
-            entries = await asyncio.to_thread(source_snapshot, workspace)
+            entries = await run_workspace_io(source_snapshot, workspace)
             raise changed_validation_error(command, current, entries, manifest_dir)
         # 单测也可能写构建目录，下一项应重新核对浏览器将加载的实际字节。
         build_sha256 = result.get("build_sha256")

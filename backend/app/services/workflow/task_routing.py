@@ -103,13 +103,24 @@ async def _select_route(project: dict, prompt: str, selection: dict, execution: 
     return await classify_task(project, prompt, selection)
 
 
+def _persist_route(project_id: str, submission: dict, route: dict, selection: dict) -> dict:
+    with engine.LOCK:
+        # 推理期间可能有别的项目操作；重新读取以保留最新状态，并检查标识是否已被占用。
+        receipt = remote_actions.find_operation(submission)
+        if receipt is None:
+            current = engine.load("projects", project_id)
+            receipt = {**submission, "operation": "start_standalone_task", "route": route, **selection}
+            current.setdefault("remote_operations", []).append(receipt)
+            engine.save("projects", current)
+        return receipt
+
+
 async def _submit(project: dict, prompt: str, submission: dict, model_provider: str | None,
                   model_id: str | None, public_url: str, execution: dict | None) -> dict:
     """持久化最终分派决定，再使用运行自身的去重机制启动或找回同一个任务。"""
     project_id = project["id"]
     request_id = submission["request_id"]
-    with engine.LOCK:
-        receipt = remote_actions.find_operation(submission)
+    receipt = await asyncio.to_thread(remote_actions.find_operation, submission)
     if receipt is None:
         # 旧的显式启动只在运行上保存提交身份。此处先查原运行，避免把重用的标识送去付费分类。
         previous = await asyncio.to_thread(find_request_record, engine.STORE / "runs", submission["scope"], request_id)
@@ -122,19 +133,13 @@ async def _submit(project: dict, prompt: str, submission: dict, model_provider: 
         except ValueError as error:
             # 慢模型的失败也要可查；客户端轮询不会反复触发同一笔付费推理。
             route = {"target": "routing_failed", "reason": model_runtime.safe_error(error), "skill_paths": []}
-        with engine.LOCK:
-            # 推理期间可能有别的项目操作；重新读取以保留最新状态，并检查标识是否已被占用。
-            receipt = remote_actions.find_operation(submission)
-            if receipt is None:
-                current = engine.load("projects", project_id)
-                receipt = {**submission, "operation": "start_standalone_task", "route": route, **selection}
-                current.setdefault("remote_operations", []).append(receipt)
-                engine.save("projects", current)
+        receipt = await engine.run_control(_persist_route, project_id, submission, route, selection)
     route = receipt["route"]
     if route["target"] not in STAGE_IDS:
         return {"started": False, "status": route["target"], "project_id": project_id,
                 "request_id": request_id, "message": route["reason"]}
-    run = engine.start_run(project_id, route["target"], prompt, execution_mode="standalone", task_route=route,
+    run = await engine.run_control(engine.start_run, project_id, route["target"], prompt,
+                           execution_mode="standalone", task_route=route,
                            runtime_only=route.get("runtime_only", False), execution=execution,
                            model_provider=receipt["model_provider"], model_id=receipt["model_id"],
                            request_id=request_id, request_scope=submission["scope"])

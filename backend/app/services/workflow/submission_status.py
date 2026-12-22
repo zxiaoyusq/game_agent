@@ -115,8 +115,8 @@ def _legacy_source(scope: str, request_id: str) -> dict | None:
 
 
 def _legacy_routing(scope: str, request_id: str) -> dict | None:
-    # 旧任务没有独立回执，批量投影分派记录，避免逐个读取完整项目。
-    for project in documents.read_projects(engine.STORE, fields=("id", "remote_operations")).values():
+    # 旧任务没有独立回执，复用项目请求索引定位候选。
+    for _, project in documents.request_candidates(engine.STORE / "projects", request_id):
         for operation in project.get("remote_operations", []):
             if (operation.get("scope"), operation.get("request_id"), operation.get("operation")) != (
                     scope, request_id, "start_standalone_task"):
@@ -147,12 +147,16 @@ def lookup_submission(request_id: str, kind: str, scope: str) -> dict:
             # 网页补充链接后通过正常创建入口落盘，不依赖原回执再次写入。
             if resolved := _legacy_source(scope, request_id):
                 return resolved
-        if status == _ACTIVE_STATUS[kind] and record["worker"] != _WORKER:
-            # 若进程在任务落盘与更新提交回执之间退出，以实际任务为准。
+        if status == _ACTIVE_STATUS[kind]:
+            # 提交已落盘、协程完成回调尚未执行时，连当前实例也应能返回正式任务。
             recovered = _legacy_source(scope, request_id) if kind == "source" else _legacy_routing(scope, request_id)
-            if recovered and recovered["status"] != "awaiting_source":
+            if recovered and recovered["status"] in _RESOLVED_STATUS:
                 return recovered
-            record.update(status="interrupted", message="服务重启，提交处理已中断")
+            # 同一进程还可能正在取得工程或等待派发，不能把中间状态提前判为中断。
+            if record["worker"] != _WORKER:
+                if recovered and recovered["status"] == "interrupted":
+                    return recovered
+                record.update(status="interrupted", message="服务重启，提交处理已中断")
         return {key: record[key] for key in _PUBLIC_FIELDS if key in record}
     legacy = _legacy_source(scope, request_id) if kind == "source" else _legacy_routing(scope, request_id)
     if legacy is None:

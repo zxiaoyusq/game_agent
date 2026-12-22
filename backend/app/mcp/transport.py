@@ -9,11 +9,13 @@ from starlette.responses import FileResponse, JSONResponse
 from app.mcp.auth import ClientTokenVerifier, MCPClient
 from app.mcp.downloads import HEADER, DownloadTickets
 from app.mcp.task_tools import image_job_record
+from app.mcp.uploads import HEADER as UPLOAD_HEADER, InvalidUploadTicket, UploadKind, UploadTickets
 from app.services.image_jobs import ImageJobs
 from app.services.workflow import engine, model_runtime, project_imports, reference_inputs, remote, writeback_store
 
 
-def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_jobs: ImageJobs, tickets: DownloadTickets) -> None:
+def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_jobs: ImageJobs, tickets: DownloadTickets,
+                       uploads: UploadTickets) -> None:
     """文件接口独立于工具请求，复用服务的令牌校验器和单图作业表。"""
 
     async def http_token(request: Request):
@@ -42,23 +44,65 @@ def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_job
         return JSONResponse({"error": "需要有效的 MCP Bearer 或该文件的临时下载头。临时凭据过期后请重新查询。"},
                             status_code=401, headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
 
+    async def upload(request: Request, kind: UploadKind) -> JSONResponse:
+        """长期 Bearer 和单文件临时授权互斥。校验身份后始终沿用原有流式校验、配额及归档。"""
+        headers = {"Cache-Control": "no-store"}
+        params = request.query_params
+        filename, request_id = params.get("filename", ""), params.get("request_id", "")
+        project = kind == "project"
+        limit = project_imports.MAX_UPLOAD_BYTES if project else reference_inputs.MAX_UPLOAD_BYTES
+        credentials = request.headers.getlist(UPLOAD_HEADER)
+        denied = JSONResponse({"error": "需要有效的 MCP Bearer 或临时上传授权。过期请用原参数重新调用 get_upload_info。"},
+                              status_code=401, headers={**headers, "WWW-Authenticate": "Bearer"})
+        if HEADER in request.headers or len(credentials) > 1 or len(request.headers.getlist("authorization")) > 1:
+            return denied
+        if credentials and "authorization" in request.headers:
+            return denied
+
+        async def save(client_id, expected=None):
+            if project:
+                return await project_imports.upload_project(
+                    engine.ROOT, "mcp:" + client_id, filename, request_id, request.stream(), expected=expected)
+            return await reference_inputs.upload_reference(
+                engine.ROOT, client_id, filename, request_id, request.stream(), expected=expected)
+
+        try:
+            content_length = request.headers.get("content-length")
+            length = int(content_length) if content_length is not None else None
+            if length is not None and length > limit:
+                message = "工程ZIP超过500MB限制" if project else "参考文件超过64MB限制"
+                return JSONResponse({"error": message}, status_code=413, headers=headers)
+            if credentials:
+                check = params.get("check") == "1"
+                with uploads.authorize(credentials[0], kind, verifier, check=check) as grant:
+                    request.state.mcp_client = grant.client.client_id
+                    if check:
+                        if length or set(params) != {"check"}:
+                            raise ValueError("核对临时授权时仅发送空请求")
+                        return JSONResponse(grant.metadata(), headers=headers)
+                    if (params.getlist("filename") != [grant.filename] or params.getlist("request_id") != [grant.request_id]
+                            or (length is not None and length != grant.expected.size_bytes)):
+                        raise ValueError("文件名、请求标识或字节数与临时授权不符，请使用原文件和返回的参数")
+                    result = await save(grant.client.client_id, grant.expected)
+            else:
+                token = await http_token(request)
+                if token is None:
+                    return denied
+                if not verifier.clients[token.client_id].can_create_projects:
+                    return JSONResponse({"error": "当前客户端无权上传"}, status_code=403, headers=headers)
+                result = await save(token.client_id)
+            return JSONResponse(result, headers=headers)
+        except InvalidUploadTicket:
+            return denied
+        except PermissionError:
+            return JSONResponse({"error": "工厂存储拒绝访问，请联系维护人员检查上传目录权限"}, status_code=403, headers=headers)
+        except (ValueError, FileNotFoundError) as error:
+            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409, headers=headers)
+
     @server.custom_route("/projects/upload", methods=["POST"])
     async def upload_project(request: Request):
         """上传已有游戏工程 ZIP，供后续检查和导入。"""
-        token = await http_token(request)
-        if token is None:
-            return JSONResponse({"error": "需要有效的Bearer令牌"}, status_code=401)
-        client = verifier.clients[token.client_id]
-        if not client.can_create_projects:
-            return JSONResponse({"error": "当前客户端无权上传工程"}, status_code=403)
-        try:
-            if int(request.headers.get("content-length", "0")) > project_imports.MAX_UPLOAD_BYTES:
-                return JSONResponse({"error": "工程ZIP超过500MB限制"}, status_code=413)
-            result = await project_imports.upload_project(engine.ROOT, "mcp:" + client.client_id,
-                request.query_params.get("filename", ""), request.query_params.get("request_id", ""), request.stream())
-            return JSONResponse(result, headers={"Cache-Control": "no-store"})
-        except (ValueError, FileNotFoundError) as error:
-            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409)
+        return await upload(request, "project")
 
     @server.custom_route("/projects/{upload_id}/source.zip", methods=["GET"])
     async def download_original(request: Request):
@@ -84,26 +128,8 @@ def register_transport(server: FastMCP, verifier: ClientTokenVerifier, image_job
 
     @server.custom_route("/references/upload", methods=["POST"])
     async def upload_reference(request: Request):
-        """上传项目参考资料，取得可在 MCP 工具中使用的引用路径。"""
-        token = await http_token(request)
-        if token is None:
-            return JSONResponse({"error": "需要有效的 Bearer 令牌"}, status_code=401,
-                                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"})
-        client = verifier.clients[token.client_id]
-        if not client.can_create_projects:
-            return JSONResponse({"error": "当前客户端没有上传项目参考资料的权限"}, status_code=403)
-        try:
-            content_length = request.headers.get("content-length")
-            if content_length is not None and int(content_length) > reference_inputs.MAX_UPLOAD_BYTES:
-                return JSONResponse({"error": "参考文件超过64MB限制"}, status_code=413)
-            result = await reference_inputs.upload_reference(
-                engine.ROOT, client.client_id, request.query_params.get("filename", ""),
-                request.query_params.get("request_id", ""), request.stream())
-            return JSONResponse(result, headers={"Cache-Control": "no-store"})
-        except PermissionError as error:
-            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=403)
-        except (ValueError, FileNotFoundError) as error:
-            return JSONResponse({"error": model_runtime.safe_error(error)}, status_code=409)
+        """上传参考资料并取得当前客户端专属的引用路径。"""
+        return await upload(request, "reference")
 
     @server.custom_route("/image-jobs/{job_id}/image", methods=["GET"])
     async def download_job_image(request: Request):

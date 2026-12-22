@@ -68,7 +68,8 @@ async function loadPreview(force = false) {
     await response.body?.cancel()
     if (version !== requestVersion) return
     loadedRevision.value = nextRevision
-    frameSrc.value = url.href
+    // 项目预检会换取仅允许读取该构建的地址，沙箱无需再凭站点 Cookie 访问旧入口。
+    frameSrc.value = response.url || url.href
     timeout = setTimeout(() => {
       loading.value = false
       error.value = '加载耗时较长，可重新加载或在独立窗口检查。'
@@ -200,7 +201,7 @@ onBeforeUnmount(() => {
         v-if="frameSrc"
         :src="frameSrc"
         :title="`${name} · 实时游戏预览`"
-        :sandbox="standaloneRun ? 'allow-scripts allow-pointer-lock' : 'allow-scripts allow-same-origin allow-pointer-lock'"
+        sandbox="allow-scripts allow-pointer-lock"
         referrerpolicy="no-referrer"
         allow="fullscreen; autoplay; gamepad"
         allowfullscreen

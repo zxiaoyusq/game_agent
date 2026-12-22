@@ -64,9 +64,9 @@ def register_task_tools(
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
-            remote.require_project(project_id, client.project_ids)
-            standalone_tasks.require_explicit_request(scope, request_id)
-            return run_view(engine.start_run(
+            await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
+            await asyncio.to_thread(standalone_tasks.require_explicit_request, scope, request_id)
+            return run_view(await engine.run_control(engine.start_run,
                 project_id, stage, prompt, skill_paths,
                 skill_mode=skill_mode, excluded_skill_paths=excluded_skill_paths,
                 request_id=request_id, request_scope=scope, model_provider=model_provider, model_id=model_id,
@@ -85,7 +85,7 @@ def register_task_tools(
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
-            project = remote.require_project(project_id, client.project_ids)
+            project = await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
             options = execution.model_dump(exclude_none=True) if execution else None
             if h5_export and (stage != "code" or runtime_only or project.get("source_import")):
                 raise ValueError("h5_export 仅用于尚未导入工程的独立编码任务，请显式指定 stage=code")
@@ -94,12 +94,12 @@ def register_task_tools(
                     raise ValueError("指定 Skill 选项或 runtime_only 时请同时提供独立阶段 stage")
                 return await standalone_tasks.start(project, prompt, request_id, scope,
                                                     model_provider=model_provider, model_id=model_id, execution=options)
-            standalone_tasks.require_explicit_request(scope, request_id)
+            await asyncio.to_thread(standalone_tasks.require_explicit_request, scope, request_id)
             # ZIP 检查和登记可能涉及较大文件，不能阻塞其他客户端的进度查询。
             source = (await asyncio.to_thread(project_imports.standalone_h5_source, engine.ROOT, client.client_id, h5_export)
                       if h5_export else None)
             # 复用原显式副本请求的参数和提交摘要，迁移后的重试仍能找回历史运行。
-            run = engine.start_run(project_id, stage, prompt, skill_paths, skill_mode=skill_mode,
+            run = await engine.run_control(engine.start_run, project_id, stage, prompt, skill_paths, skill_mode=skill_mode,
                                    excluded_skill_paths=excluded_skill_paths, execution_mode="standalone",
                                    runtime_only=runtime_only, model_provider=model_provider, model_id=model_id, execution=options,
                                    request_id=request_id, request_scope=scope, standalone_source=source)
@@ -115,7 +115,7 @@ def register_task_tools(
         """只生成一张图，直接用服务器图片 API，不调用文本模型、不改游戏。编辑参考图先上传，再传本客户端的 reference_path。返回作业 id；同参重试复用 request_id，之后轮询 get_image_job。"""
         client = current_client()
         with business_errors():
-            authorize_image_project(client, project_id)
+            await asyncio.to_thread(authorize_image_project, client, project_id)
             record = await image_jobs.start(client_id=client.client_id, project_id=project_id,
                 request_id=request_id, prompt=prompt, size=size, quality=quality, model=model,
                 reference_paths=reference_paths or [])
@@ -162,8 +162,9 @@ def register_task_tools(
         """将用户对全部待补充问题的回答按ID提交，继续原检查点；答案不能伪称用户确认，断线重试复用request_id与原答案。"""
         client = current_client()
         with business_errors():
-            remote.require_run(run_id, client.project_ids)
-            result = pipeline.answer_run(run_id, answers, request_id=request_id, request_scope=f"mcp:{client.client_id}")
+            await asyncio.to_thread(remote.authorize_run, run_id, client.project_ids)
+            result = await engine.run_control(pipeline.answer_run, run_id, answers, request_id=request_id,
+                                              request_scope=f"mcp:{client.client_id}")
             return run_view(result)
 
     @server.tool(annotations=READ_ONLY, output_schema={"type": "object", "additionalProperties": True})

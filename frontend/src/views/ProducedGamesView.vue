@@ -6,7 +6,8 @@ import { deleteProducedGame, loadProducedGames, producedGames } from '../data/pr
 const emit = defineEmits(['navigate'])
 const query = ref('')
 const selectedId = ref('')
-const playing = ref(false)
+const frameSrc = ref('')
+const playing = computed(() => Boolean(frameSrc.value))
 const launching = ref(false)
 const frameLoading = ref(false)
 const playError = ref('')
@@ -44,7 +45,7 @@ function stopGame() {
   launchVersion++
   controller?.abort()
   clearTimeout(timeout)
-  playing.value = false
+  frameSrc.value = ''
   launching.value = false
   frameLoading.value = false
   playError.value = ''
@@ -91,7 +92,8 @@ async function startGame() {
     clearTimeout(timeout)
     frameVersion.value++
     frameLoading.value = true
-    playing.value = true
+    // 私有构建的预检返回带票据的最终地址，公开作品仍然从 /games/ 加载。
+    frameSrc.value = response.url
     timeout = setTimeout(() => {
       frameLoading.value = false
       playError.value = '加载时间较长，可以重新运行，或在新窗口中打开。'
@@ -176,8 +178,8 @@ onBeforeUnmount(() => { stopGame(); resizeObserver?.disconnect() })
 
         <section v-if="selected" ref="playPanel" class="play-panel" aria-label="游戏试玩">
           <div class="game-screen" :style="{ width: `${previewWidth}px`, height: `${previewHeight}px`, transform: `translate(-50%, -50%) scale(${previewScale})` }" :aria-busy="launching || frameLoading">
-            <iframe v-if="playing" :key="`${selected.id}:${frameVersion}`" :src="selected.public_play_url || selected.play_url" :title="`${selected.name} 游戏窗口`" :width="previewWidth" :height="previewHeight"
-              :sandbox="selected.public_play_url ? 'allow-scripts allow-pointer-lock' : 'allow-scripts allow-same-origin allow-pointer-lock'" allow="autoplay; fullscreen" allowfullscreen @load="frameLoaded" @error="frameFailed"></iframe>
+            <iframe v-if="playing" :key="`${selected.id}:${frameVersion}`" :src="frameSrc" :title="`${selected.name} 游戏窗口`" :width="previewWidth" :height="previewHeight"
+              sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" allow="autoplay; fullscreen" allowfullscreen @load="frameLoaded" @error="frameFailed"></iframe>
             <div v-else-if="selected.available === false" class="unavailable-game">
               <span aria-hidden="true">▧</span><h3>{{ selected.deletion_pending ? '删除尚未完成' : '还缺少游戏内容' }}</h3><p>{{ selected.unavailable_reason }}</p><small>{{ selected.deletion_pending ? '点击列表中的删除按钮，继续清理。' : '补齐运行包后，即可在这里开始游玩。' }}</small>
             </div>

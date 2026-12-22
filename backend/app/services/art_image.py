@@ -154,132 +154,46 @@ def _connection(operation: str) -> tuple[str, dict]:
             f"?api-version={AZURE_IMAGE_API_VERSION}", {"api-key": AZURE_IMAGE_API_KEY})
 
 
-def _validate_size(size: str) -> None:
-    if size not in ALLOWED_SIZES:
-        raise ValueError(
-            f"非法尺寸：{size}（合法值见 ALLOWED_SIZES）"
-        )
-
-
-def _validate_quality(quality: str) -> None:
-    if quality not in ALLOWED_QUALITIES:
-        raise ValueError(
-            f"非法质量：{quality}（应为 low / medium / high / auto）"
-        )
-
-
-# ---- 出口：文生图 ---------------------------------------------------------
-
-async def generate(
-    *,
-    prompt: str,
-    size: str,
-    quality: str,
-    model: str | None = None,
-    timeout: float = DEFAULT_TIMEOUT,
-    on_usage: Callable[[dict], None] | None = None,
-) -> bytes:
-    """无参考图的纯文生图。返回 PNG 字节。"""
+def _image_payload(prompt: str, size: str, quality: str, model: str | None) -> dict:
+    """两种请求共用输入检查与网关约定，Azure 的型号已经在 URL 中。"""
     _ensure_config()
-    _validate_size(size)
-    _validate_quality(quality)
+    if size not in ALLOWED_SIZES:
+        raise ValueError(f"非法尺寸：{size}（合法值见 ALLOWED_SIZES）")
+    if quality not in ALLOWED_QUALITIES:
+        raise ValueError(f"非法质量：{quality}（应为 low / medium / high / auto）")
     selected = model_candidates(model)[0]
     if not prompt or not prompt.strip():
         raise ValueError("prompt 不能为空")
-
-    url, headers = _connection("generations")
-    payload = {
-        "prompt": prompt,
-        "size": size,
-        "quality": quality,
-        "output_format": "png",
-        "n": 1,
-    }
+    payload = {"prompt": prompt, "size": size, "quality": quality, "output_format": "png"}
     if IMAGE_PROVIDER == "openai":
         payload["model"] = selected
-    headers["Content-Type"] = "application/json"
+    return payload
 
-    resp = await _post_with_retry(
-        url,
-        timeout=timeout,
-        json=payload,
-        headers=headers,
-        op="generate",
-    )
+
+async def generate(*, prompt: str, size: str, quality: str, model: str | None = None,
+                   timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None) -> bytes:
+    """文生图通过 JSON 请求，数量为数字。"""
+    payload = _image_payload(prompt, size, quality, model)
+    url, headers = _connection("generations")
+    headers["Content-Type"] = "application/json"
+    resp = await _post_with_retry(url, timeout=timeout, json={**payload, "n": 1}, headers=headers, op="generate")
     return _parse_image_response(resp, on_usage=on_usage)
 
 
-# ---- 出口：参考图编辑 -----------------------------------------------------
-
-async def edit(
-    *,
-    prompt: str,
-    size: str,
-    quality: str,
-    references: List[ReferenceImage],
-    model: str | None = None,
-    timeout: float = DEFAULT_TIMEOUT,
-    on_usage: Callable[[dict], None] | None = None,
-) -> bytes:
-    """带参考图的图片生成（multipart/form-data）。
-
-    references 列表内的顺序就是 Azure 接口里"图1、图2、…"的编号顺序。
-    上层应保证 references 非空；空时请走 generate()。
-    """
-    _ensure_config()
-    _validate_size(size)
-    _validate_quality(quality)
-    selected = model_candidates(model)[0]
-    if not prompt or not prompt.strip():
-        raise ValueError("prompt 不能为空")
+async def edit(*, prompt: str, size: str, quality: str, references: list[ReferenceImage], model: str | None = None,
+               timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None) -> bytes:
+    """参考图按上传顺序编号。表单用字典传文本字段，文件保留原始字节以供重试。"""
+    data = _image_payload(prompt, size, quality, model)
     if not references:
         raise ValueError("references 为空时请走 generate()")
-
     url, headers = _connection("edits")
-
-    # multipart：与 ai_image_tool.html 的 callEditApi 完全等价
-    # prompt 加上"按上传顺序编号为图1、图2..."的前缀，方便用户在描述里指代
-    decorated_prompt = (
-        "参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。"
-        f"用户需求：{prompt}"
-    )
-
-    # 注意：httpx 0.28+ 在 AsyncClient 上同时使用 data=list[tuple] + files= 时，
-    # 内部 multipart 编码会落到同步流路径，触发
-    # "Attempted to send an sync request with an AsyncClient instance."
-    # 这里所有字段名都是唯一的，用 dict 即可绕开该路径。
-    data: dict = {
-        "prompt": decorated_prompt,
-        "size": size,
-        "n": "1",
-        "quality": quality,
-        "output_format": "png",
-    }
-    if IMAGE_PROVIDER == "openai":
-        data["model"] = selected
-    files: List[Tuple[str, Tuple[str, bytes, str]]] = []
-    for ref in references:
-        files.append(
-            (
-                "image[]",
-                (ref.filename, ref.data, ref.content_type or "image/png"),
-            )
-        )
-
-    # 注意：files 是包含 bytes 的内存对象，可以重复使用——httpx 不会在第一次请求里
-    # 消费掉 bytes（与文件句柄不同），这让我们能安全地把整个 (data, files) 一起重试。
-    resp = await _post_with_retry(
-        url,
-        timeout=timeout,
-        headers=headers,
-        data=data,
-        files=files,
-        op="edit",
-    )
+    data["n"] = "1"
+    data["prompt"] = ("参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。"
+                      f"用户需求：{prompt}")
+    files = [("image[]", (ref.filename, ref.data, ref.content_type or "image/png")) for ref in references]
+    resp = await _post_with_retry(url, timeout=timeout, headers=headers, data=data, files=files, op="edit")
     return _parse_image_response(resp, on_usage=on_usage)
 
-
-# ---- 公共：带退避重试的 POST ----------------------------------------------
 
 async def _post_with_retry(
     url: str,

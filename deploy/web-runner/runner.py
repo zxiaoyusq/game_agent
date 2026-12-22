@@ -36,6 +36,17 @@ def open_workspace(path):
     raise ValueError("未登记的工作区")
 
 
+def allowed_node_entry(args: list[str]) -> bool:
+    """测试入口只接收相对脚本路径或通配符，不接受 Node 选项。普通脚本仅限 scripts 目录。"""
+    entry = args[1]
+    paths = args[2:] if entry == "--test" else [entry]
+    if entry != "--test" and not entry.startswith("scripts/"):
+        return False
+    return all(not path.startswith(("-", "/")) and path.endswith((".js", ".cjs", ".mjs"))
+               and not any(part in {"", ".", ".."} for part in path.split("/"))
+               and not any(c in path for c in "\\:\r\n\x00") for path in paths)
+
+
 def allowed(args):
     """只接收工程工具已定义的 Node 和 npm 入口，不接收环境变量、网络和挂载参数。"""
     if not isinstance(args, list) or not 2 <= len(args) <= 512:
@@ -43,8 +54,7 @@ def allowed(args):
     if not all(isinstance(s, str) and len(s.encode()) < 131072 and "\x00" not in s for s in args):
         return False
     if args[0] == "node":
-        return (args[1] in ("--test", "/opt/game-agent/browser-check.mjs", "/opt/game-agent/motion-check.mjs")
-                or args[1].startswith("scripts/") and ".." not in args[1].split("/"))
+        return args[1] in ("/opt/game-agent/browser-check.mjs", "/opt/game-agent/motion-check.mjs") or allowed_node_entry(args)
     if args[0] != "npm":
         return False
     if args[1] == "run":

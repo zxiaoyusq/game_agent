@@ -149,7 +149,7 @@ try {
   assert.equal(await statistics.getByText('8,000', { exact: true }).count(), 0)
   const frame = page.frameLocator('.live-preview iframe')
   await frame.getByRole('button', { name: '开始游戏' }).click()
-  assert.match(await page.locator('.live-preview iframe').getAttribute('sandbox'), /allow-same-origin/)
+  assert.equal(await page.locator('.live-preview iframe').getAttribute('sandbox'), 'allow-scripts allow-pointer-lock')
   const initialFrameLoads = frameLoads
   await artifactsTab().click()
   assert(await previewTab().isVisible())

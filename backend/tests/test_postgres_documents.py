@@ -59,6 +59,24 @@ class PostgresDocumentTests(unittest.TestCase):
             documents.migrate(self.data)
         self.assertEqual(documents.read(key), {"id": "live"})
 
+    def test_upgrade_indexes_preexisting_projects_and_tracks_later_edits(self):
+        store = self.data / "workflow"
+        key = documents.project_key(store, "sample")
+        raw = json.dumps({"brief": "旧资料\x00正文", "remote_operations": [{"request_id": "old"}]})
+        with database.connection(self.schema) as db:
+            # 模拟升级前已在数据库内的项目，不走文件迁移。
+            database.create_schema(db, self.schema)
+            db.execute("CREATE TABLE records (path TEXT PRIMARY KEY, body JSON NOT NULL)")
+            db.execute("INSERT INTO records VALUES (%s,%s::json)", (key, raw))
+            documents.setup(db)
+            documents.setup(db)
+        self.assertEqual(documents.read_bytes(key), raw.encode())
+        self.assertEqual(len(list(documents.request_candidates(store / "projects", "old"))), 1)
+        with database.connection(self.schema) as db, documents.edit(key, db) as project:
+            project["remote_operations"] = [{"request_id": "new"}]
+        self.assertFalse(list(documents.request_candidates(store / "projects", "old")))
+        self.assertEqual(len(list(documents.request_candidates(store / "projects", "new"))), 1)
+
     def test_existing_keys_signatures_escaped_ids_and_receipt_scopes(self):
         store = self.data / "workflow"
         scope, request_id = "mcp-alpha", "send:1"

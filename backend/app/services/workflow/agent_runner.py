@@ -20,6 +20,7 @@ from app.services.workflow.human_input import pending_interrupts
 from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.runtime_storage import VIRTUAL_ROOT, create_runtime_backend
 from app.services.workflow.tools import create_tool_guard
+from app.services.workflow.workspace import run_workspace_io
 
 
 def _review_summary(messages: list) -> str | None:
@@ -94,7 +95,6 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         create_tool_guard(backend.default, emit, link_stage=run["stage"] if run.get("link_pipeline") else None,
                           incremental=run.get("validation_policy") == "incremental-v1",
                           motion_events=events if run.get("motion_required") else None),
-        CheckpointImageMiddleware(inputs / "checkpoint-images"),
     ]
     # 放在原工具守卫内侧。整次 eval 都在工作区锁中，桥接读取无需重复上锁。
     layers.extend(interpreter.create_layers(run, workspace, tools, emit))
@@ -102,6 +102,7 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         layers.append(emit.middleware())
     if _ends_with_receipt(run):
         layers.append(finish_recovery_review)
+    snapshots = CheckpointImageMiddleware(inputs / "checkpoint-images")
     if transport in {"anthropic", "openai"}:
         from app.services.workflow.visual_context import create_visual_context_adapter
         from app.services.workflow.visual_retry import has_repeated_visual_recovery, visual_retry_step
@@ -117,14 +118,16 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         from app.services.workflow import recovery_scope
         from app.services.workflow.recovery_validation import recovery_input
 
-        # 独立任务也可能反复核对同一批效果图；复用去重提醒，不套用恢复工程的验收规则。
-        review = recovery_input(run) or run.get("execution_mode") == "standalone"
-        layers.append(create_visual_context_adapter(workspace, emit, retry_graph_step=retry_step,
+        # 工作台和 MCP 的美术阶段共用图片去重。恢复工程的验收范围仍由 recovery_scope 单独判定。
+        review = run["stage"] == "art" or recovery_input(run) or run.get("execution_mode") == "standalone"
+        layers.append(create_visual_context_adapter(workspace, emit, snapshots=snapshots, retry_graph_step=retry_step,
                                                     recovery_stage=run.get("stage") if review else None,
                                                     incremental=recovery_scope.enabled(run),
                                                     sample_review=bool(run.get("motion_samples")),
                                                     reduced_batch_uploads=reduced,
                                                     on_retry_success=check_recovered_uploads))
+    # 外层先按快照元数据精简历史，内层只展开要发送的原图，再交给跨模型和供应商协议适配。
+    layers.append(snapshots)
     if any(item["type"] == "resumed" and item.get("data", {}).get("model_changed") for item in events):
         from app.services.workflow.model_messages import create_model_handoff_adapter
 
@@ -147,7 +150,7 @@ async def _stream(agent, config: dict, inputs, emit: Callable) -> None:
                 continue
             for message in values.get("messages", []):
                 data = message.model_dump(mode="json") if hasattr(message, "model_dump") else message
-                emit("graph_update", "DeepAgents 节点执行完成", {"node": node, "message": data})
+                await run_workspace_io(emit, "graph_update", "DeepAgents 节点执行完成", {"node": node, "message": data})
 
 
 async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable, pause: Callable) -> str | None:
@@ -159,7 +162,7 @@ async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable
     if pending:
         answers = run.get("pending_answers", {})
         if set(answers) != {item["id"] for item in pending}:
-            pause(pending, new=False)
+            await run_workspace_io(pause, pending, new=False)
             return None
         inputs = Command(resume=answers)
     elif state and state.next:
@@ -175,7 +178,7 @@ async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable
         except GraphRecursionError:
             state = await agent.aget_state(config)
             if pending := pending_interrupts(state):
-                pause(pending, new=True)
+                await run_workspace_io(pause, pending, new=True)
                 return None
             budget.require_progress(state)
             config["recursion_limit"] = budget.start_segment(state, continuation=True)
@@ -184,7 +187,7 @@ async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable
             state = await agent.aget_state(config)
             break
     if pending := pending_interrupts(state):
-        pause(pending, new=True)
+        await run_workspace_io(pause, pending, new=True)
         return None
     messages = state.values.get("messages", [])
     if _ends_with_receipt(run) and (summary := _review_summary(messages)):

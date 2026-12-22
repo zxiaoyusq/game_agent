@@ -58,15 +58,20 @@ def token_digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _run_signature(session_hash: str, run_id: str) -> str:
-    """签名只对本次运行的静态预览有效，不能用于网站登录或其他接口。"""
-    return hmac.digest(bytes.fromhex(session_hash), f"run-preview:v1:{run_id}".encode(), "sha256").hex()
+def _preview_signature(session_hash: str, scope: str, identifier: str) -> str:
+    """签名绑定资源类型和标识，同名项目、作品、运行之间不能互用票据。"""
+    return hmac.digest(bytes.fromhex(session_hash), f"{scope}-preview:v1:{identifier}".encode(), "sha256").hex()
+
+
+def preview_ticket(session_token: str, scope: str, identifier: str) -> str:
+    """仅在网页已验证登录后派生票据，沙箱无需登录 Cookie 即可读取同一构建的资源。"""
+    session_hash = token_digest(session_token)
+    return f"{session_hash[:16]}.{_preview_signature(session_hash, scope, identifier)}"
 
 
 def run_preview_ticket(session_token: str, run_id: str) -> str:
-    """活动页已验证登录状态。给沙箱 iframe 派生独立票据，不传递登录 Cookie。"""
-    session_hash = token_digest(session_token)
-    return f"{session_hash[:16]}.{_run_signature(session_hash, run_id)}"
+    """保留已打开的独立任务地址和原签名格式。"""
+    return preview_ticket(session_token, "run", run_id)
 
 
 class AuthStore:
@@ -128,7 +133,10 @@ class AuthStore:
         return dict(user) if user else None
 
     def permits_run_preview(self, run_id: str, ticket: str) -> bool:
-        """按公开前缀定位仍有效的会话，再验运行签名；退出或会话过期即失效。"""
+        return self.permits_preview("run", run_id, ticket)
+
+    def permits_preview(self, scope: str, identifier: str, ticket: str) -> bool:
+        """按公开前缀定位仍有效的会话，再验预览签名。退出或会话过期即失效。"""
         match = _PREVIEW_TICKET.fullmatch(ticket)
         if not match:
             return False
@@ -136,7 +144,8 @@ class AuthStore:
         with self.database.connect() as connection:
             rows = connection.execute("SELECT token_hash FROM sessions WHERE token_hash LIKE %s AND expires_at > %s",
                                       (prefix + "%", int(time.time())))
-            return any(hmac.compare_digest(signature, _run_signature(row["token_hash"], run_id)) for row in rows)
+            return any(hmac.compare_digest(signature, _preview_signature(row["token_hash"], scope, identifier))
+                       for row in rows)
 
     def logout(self, token: str) -> None:
         with self.database.connect() as connection:

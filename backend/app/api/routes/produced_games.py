@@ -2,10 +2,11 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from app.services import produced_game_deletion, produced_games, unity_web
+from app.api.game_files import game_file_response, require_preview_ticket
+from app.services import produced_game_deletion, produced_games
 
 router = APIRouter(prefix="/produced-games", tags=["产出游戏"])
 logger = logging.getLogger(__name__)
@@ -45,9 +46,17 @@ def cover(identifier: str):
     return FileResponse(_read(produced_games.cover_file, identifier), headers={"X-Content-Type-Options": "nosniff"})
 
 
-@router.api_route("/{identifier}/play/{file_path:path}", methods=["GET", "HEAD"])
-def play(identifier: str, file_path: str):
-    # HEAD 让播放器先确认入口存在，避免把 404 错误页当成已运行的游戏。
+@router.head("/{identifier}/play/{file_path:path}", include_in_schema=False)
+@router.get("/{identifier}/play/{file_path:path}")
+@router.head("/{identifier}/sandbox/{ticket}/{file_path:path}", include_in_schema=False)
+@router.get("/{identifier}/sandbox/{ticket}/{file_path:path}", include_in_schema=False)
+def play(identifier: str, file_path: str, request: Request):
+    # 只从沙箱路径接收票据，游戏自己的查询参数原样传递。
+    ticket = request.path_params.get("ticket")
+    if ticket is not None:
+        require_preview_ticket(request, "game", identifier, ticket)
+    elif file_path == "index.html":
+        file_path = _read(produced_games.play_entry, identifier)
     path = _read(produced_games.game_file, identifier, file_path)
-    return FileResponse(path, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache",
-                                       **unity_web.response_headers(path)})
+    return game_file_response(request, produced_games.ROOT, path, scope="game", identifier=identifier,
+                              relative=file_path, ticketed=ticket is not None)

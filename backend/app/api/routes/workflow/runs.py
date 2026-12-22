@@ -1,11 +1,14 @@
 """运行、全流程调度、确认与发布。创建后台任务的操作必须留在事件循环。"""
 
-from fastapi import APIRouter, Query, Request, Response
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app import database
 from app.models.workflow import ConfirmRequest, HumanAnswersRequest, PublishRequest, RunModelSelection, RunRequest
-from app.services.workflow import engine, pipeline, run_store
+from app.services.workflow import engine, pipeline, run_codec, run_store
+from app.services.workflow.activity import RUN_FIELDS
 from app.services.workflow.activity_snapshot import parse_cursors
 from app.services.workflow.run_activity import activity_fields
 
@@ -13,11 +16,20 @@ from .errors import invoke, workflow_errors
 from .preview import web_preview
 
 router = APIRouter()
+PageLimit = Annotated[int, Query(ge=1, le=1000)]
+EventCursor = Annotated[int | None, Query(ge=0, lt=2**63)]
 
 
 @router.get("/projects/{project_id}/runs")
-def project_runs(project_id: str):
-    return invoke(engine.project_runs, project_id)
+def project_runs(project_id: str, summary: bool = False):
+    """工作台只读取阶段列表和对话提示词，不会为未选中的运行加载日志与输入。"""
+    if not summary:
+        return invoke(engine.project_runs, project_id)
+    invoke(engine.load, "projects", project_id)
+    with workflow_errors():
+        rows = run_store.project_fields(engine.STORE / "runs", {project_id}, (*RUN_FIELDS, "prompt"))
+        return JSONResponse(sorted(rows, key=lambda item: item["created_at"], reverse=True),
+                            headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/projects/{project_id}/activity")
@@ -55,12 +67,12 @@ def project_activity(project_id: str, request: Request):
 
 @router.post("/projects/{project_id}/pipeline/start", status_code=202)
 async def start_pipeline(project_id: str):
-    return invoke(pipeline.start_pipeline, project_id)
+    return await engine.run_control(invoke, pipeline.start_pipeline, project_id)
 
 
 @router.post("/projects/{project_id}/pipeline/resume", status_code=202)
 async def resume_pipeline(project_id: str, body: RunModelSelection | None = None):
-    return invoke(pipeline.resume_pipeline, project_id, **(body.model_dump(exclude_none=True) if body else {}))
+    return await engine.run_control(invoke, pipeline.resume_pipeline, project_id, **(body.model_dump(exclude_none=True) if body else {}))
 
 
 @router.post("/projects/{project_id}/pipeline/cancel")
@@ -71,7 +83,7 @@ async def cancel_pipeline(project_id: str):
 
 @router.post("/projects/{project_id}/runs", status_code=202)
 async def start_run(project_id: str, body: RunRequest):
-    return invoke(engine.start_run, project_id, body.stage, body.prompt, body.skill_paths,
+    return await engine.run_control(invoke, engine.start_run, project_id, body.stage, body.prompt, body.skill_paths,
                   skill_mode=body.skill_mode, excluded_skill_paths=body.excluded_skill_paths,
                   request_id=body.request_id, model_provider=body.model_provider, model_id=body.model_id,
                   execution_mode=body.execution_mode,
@@ -93,18 +105,27 @@ def preview_skill_selection(project_id: str, body: RunRequest):
 
 
 @router.get("/runs/{run_id}")
-def run(run_id: str, request: Request, response: Response):
-    record = invoke(engine.load, "runs", run_id)
-    response.headers["Cache-Control"] = "private, no-store"
-    return {**record, **activity_fields(record), **web_preview(record, request)}
+def run(run_id: str, request: Request, after: EventCursor = None, limit: PageLimit = 100):
+    """首次读取最新一页与详情，轮询仅取变更的运行状态和游标后的原始事件。"""
+    key = invoke(engine.run_key, run_id)
+    record, items, last, _ = invoke(run_store.page, key, after, limit + 1, details=after is None)
+    window = items[-limit:] if after is None else items[:limit]
+    record["events"] = window
+    result = {k: v for k, v in record.items() if k not in run_codec.INTERNAL_FIELDS}
+    result.update(activity_fields(record), **web_preview(record, request), event_cursor=last,
+                  next_event_cursor=window[-1]["seq"] if window else after or 0,
+                  has_more_events=len(items) > limit)
+    return JSONResponse(result, headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/runs/{run_id}/events")
-def events(run_id: str, after: int = 0, limit: int | None = Query(None, ge=1, le=1000)):
-    """直接从游标定位。未传条数时仍返回全部后续事件，兼容原有导出客户端。"""
+def events(run_id: str, after: EventCursor = None, before: EventCursor = None, limit: PageLimit = 100):
+    """从头或 after 之后正向取页。before 向前查更早记录，两种方向均按发生顺序返回。"""
+    if before is not None and after is not None:
+        raise HTTPException(422, "before 与 after 只能指定一个")
     key = invoke(engine.run_key, run_id)
-    _, items, _, _ = invoke(run_store.page, key, after, limit or (2**63 - 1))
-    return items
+    _, items, _, _ = invoke(run_store.page, key, after or 0, limit, before=before)
+    return JSONResponse(items, headers={"Cache-Control": "private, no-store"})
 
 
 @router.post("/runs/{run_id}/cancel")
@@ -115,12 +136,12 @@ async def cancel(run_id: str, expected_attempt: int = Query(1, ge=1)):
 
 @router.post("/runs/{run_id}/resume", status_code=202)
 async def resume(run_id: str, body: RunModelSelection | None = None):
-    return invoke(engine.resume_run, run_id, **(body.model_dump(exclude_none=True) if body else {}))
+    return await engine.run_control(invoke, engine.resume_run, run_id, **(body.model_dump(exclude_none=True) if body else {}))
 
 
 @router.post("/runs/{run_id}/answers", status_code=202)
 async def answer_run(run_id: str, body: HumanAnswersRequest):
-    return invoke(pipeline.answer_run, run_id, body.answers)
+    return await engine.run_control(invoke, pipeline.answer_run, run_id, body.answers)
 
 
 @router.post("/projects/{project_id}/stages/{stage_id}/confirm")

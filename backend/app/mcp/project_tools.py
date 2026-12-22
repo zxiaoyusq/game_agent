@@ -10,6 +10,7 @@ from pydantic import Field
 from app.mcp.auth import Identifier, MCPClient, MCPPermissionDenied
 from app.mcp.control_targets import ControlTarget, RunTarget
 from app.mcp.link_pipeline import LinkPipelineRequests
+from app.mcp.uploads import UploadKind, UploadTickets, temporary_upload_info
 from app.mcp.tool_contracts import (
     READ_ONLY, WRITE, CurrentClient, Limit, ModelId, ModelProvider, Offset, RequestId, RunView, StagePrompt, business_errors,
 )
@@ -34,6 +35,7 @@ def _project_view(project: dict, client: MCPClient, public_url: str) -> dict:
 
 def register_project_tools(
     server: FastMCP, current_client: CurrentClient, *, public_url: str, link_requests: LinkPipelineRequests,
+    uploads: UploadTickets,
 ) -> None:
     """注册项目列表、上传说明、导入检查和新建入口，链接取包任务由应用统一管理。"""
 
@@ -43,11 +45,11 @@ def register_project_tools(
             return {}
         return {
             "browser_upload_url": f"https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind={kind}&check=1",
-            "browser_instructions": "若脚本 TLS 握手重置，请在能打开工厂的系统浏览器打开此链接。页面会用空请求检查上传接口。显示连接成功后，选择文件，使用同一 MCP Token 上传，重试沿用原 request_id。",
+            "browser_instructions": "免填令牌请先带 temporary_upload=true、filename、size_bytes 和 sha256 重新调用本工具，用新返回的临时链接。此处的普通链接只用于旧客户端手动上传。",
         }
 
     @server.tool(annotations=READ_ONLY)
-    async def list_projects(offset: Offset = 0, limit: Limit = 20) -> dict:
+    def list_projects(offset: Offset = 0, limit: Limit = 20) -> dict:
         """分页列出当前令牌允许访问的项目。"""
         client = current_client()
         projects = [item for item in engine.list_projects(include_preview=False)
@@ -58,36 +60,47 @@ def register_project_tools(
 
     @server.tool(annotations=READ_ONLY)
     async def get_upload_info(
-        kind: Literal["project", "reference"],
-        sha256: Annotated[str, Field(pattern=r"^[0-9a-fA-F]{64}$", description="仅工程 ZIP 可按 SHA-256 找回已有回执")] | None = None,
+        kind: UploadKind,
+        sha256: Annotated[str, Field(pattern=r"^[0-9a-fA-F]{64}$", description="本地原文件 SHA-256，工程 ZIP 也可仅按摘要查回执")] | None = None,
+        temporary_upload: bool = False,
+        filename: Annotated[str, Field(min_length=1, max_length=1024, description="仅文件名，不带本机路径")] | None = None,
+        size_bytes: Annotated[int, Field(strict=True, gt=0, description="本地原文件的字节数")] | None = None,
+        request_id: RequestId | None = None,
     ) -> dict:
-        """查认证 HTTP 上传方法。工程 ZIP 选 project 得 upload_id；图片、文档或交接包选 reference 得 reference_path。"""
+        """上传本机文件优先传 temporary_upload=true 和 filename、sha256、size_bytes，无需用户填写令牌。工程 ZIP 选 project，资料选 reference。命中 matched_upload 直接复用，否则按返回的临时头 POST。失败或浏览器上传后同参重查。"""
         client = current_client()
         if not client.can_create_projects:
             raise MCPPermissionDenied("当前客户端没有上传权限")
         route = "projects" if kind == "project" else "references"
         info = {
-            **browser_upload_info(route), "kind": kind, "url": f"{public_url.rstrip('/')}/{route}/upload",
+            "kind": kind, "url": f"{public_url.rstrip('/')}/{route}/upload",
             "method": "POST", "query_parameters": ["filename", "request_id"],
             "body": "本机文件的原始字节，Content-Type: application/octet-stream",
-            "authentication": "携带与 MCP 相同的 Authorization: Bearer 令牌",
             "max_client_bytes": upload_quota.MAX_CLIENT_BYTES,
         }
         if kind == "reference":
-            if sha256 is not None:
-                raise ToolError("sha256 仅支持 kind=project 的工程 ZIP")
-            return {
-                **info, "receipt_field": "reference_path", "allowed_suffixes": sorted(reference_inputs.ALLOWED_UPLOAD_SUFFIXES),
-                "max_bytes": reference_inputs.MAX_UPLOAD_BYTES, "max_text_bytes": reference_inputs.MAX_TEXT_BYTES,
-                "max_image_bytes": reference_inputs.MAX_IMAGE_BYTES,
-                "result_usage": "reference_path 用于 create_project.references、start_image_job.reference_paths，或最终回写清单。重试复用同一 request_id 和文件。",
-            }
+            info.update(receipt_field="reference_path", allowed_suffixes=sorted(reference_inputs.ALLOWED_UPLOAD_SUFFIXES),
+                        max_bytes=reference_inputs.MAX_UPLOAD_BYTES, max_text_bytes=reference_inputs.MAX_TEXT_BYTES,
+                        max_image_bytes=reference_inputs.MAX_IMAGE_BYTES,
+                        result_usage="reference_path 用于 create_project.references、start_image_job.reference_paths，或最终回写清单。")
+        else:
+            info.update(receipt_field="upload_id", allowed_suffixes=[".zip"], max_bytes=project_imports.MAX_UPLOAD_BYTES,
+                        max_expanded_bytes=project_imports.MAX_EXPANDED_BYTES,
+                        instructions="上传后用 inspect_project_import 选择工程根目录。明确基于上传工程开发时将 upload_id 填入 create_project.source_import。")
+        if temporary_upload:
+            with business_errors():
+                authorization = await temporary_upload_info(
+                    engine.ROOT, uploads, client, kind, filename, sha256, size_bytes, request_id, public_url)
+            return {**info, **authorization}
 
-        # 只有工程上传产生可按内容指纹找回的 upload_id，查找时沿用上传身份。
-        info.update(receipt_field="upload_id", allowed_suffixes=[".zip"], max_bytes=project_imports.MAX_UPLOAD_BYTES,
-                    max_expanded_bytes=project_imports.MAX_EXPANDED_BYTES,
-                    instructions="上传后用 inspect_project_import 选择工程根目录。明确基于上传工程开发时将 upload_id 填入 create_project.source_import。")
+        # 保留原来的 Bearer 调用及仅凭工程摘要找回回执。绑定参数遗漏开关时不能退回手填凭据。
+        if filename is not None or size_bytes is not None or request_id is not None:
+            raise ToolError("请同时传 temporary_upload=true、filename、sha256 和 size_bytes")
+        info.update(browser_upload_info(route),
+                    authentication="推荐加 temporary_upload=true、filename、sha256、size_bytes 获取临时授权。旧客户端仍可携带同一 MCP Bearer。")
         if sha256 is not None:
+            if kind != "project":
+                raise ToolError("参考资料查回执请传 temporary_upload=true、filename、sha256 和 size_bytes")
             with business_errors():
                 info["matched_upload"] = await asyncio.to_thread(
                     project_imports.find_upload_by_digest, engine.ROOT, "mcp:" + client.client_id, sha256
@@ -151,9 +164,9 @@ def register_project_actions(
         """鉴权与串行边界共用，防止同一 MCP 请求并发重试重复启动、验收或发布。"""
         client = current_client()
         with business_errors():
-            remote.require_project(project_id, client.project_ids)
+            await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
             async with action_lock:
-                project = remote_actions.perform_project_action(
+                project = await engine.run_control(remote_actions.perform_project_action,
                     project_id, operation, request_id, f"mcp:{client.client_id}", **parameters)
             return _project_view(project, client, public_url)
 
@@ -164,9 +177,9 @@ def register_project_actions(
         frozen = target.model_dump(exclude_none=True)
         with business_errors():
             if isinstance(target, RunTarget):
-                remote.require_run(target.run_id, client.project_ids)
+                await asyncio.to_thread(remote.authorize_run, target.run_id, client.project_ids)
             else:
-                remote.require_project(target.project_id, client.project_ids)
+                await asyncio.to_thread(remote.require_project, target.project_id, client.project_ids)
             async with action_lock:
                 record, replayed = await task_controls.perform(action, frozen, request_id, f"mcp:{client.client_id}",
                                                                model_provider=model_provider, model_id=model_id,
@@ -221,7 +234,7 @@ def register_project_actions(
         from app.services.workflow import unity_writeback
         with business_errors():
             client = current_client()
-            project = remote.require_project(project_id, client.project_ids)
+            project = await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
             receipt = await asyncio.to_thread(unity_writeback.latest, project_id)
             return {**_project_view(project, client, public_url),
                     "unity_writeback": remote.writeback_view(project_id, receipt, public_url) if receipt else None}
@@ -236,13 +249,13 @@ def register_project_actions(
         from app.services.workflow import unity_writeback
         client = current_client()
         with business_errors():
-            project = remote.require_project(project_id, client.project_ids)
+            project = await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
             receipt = await unity_writeback.apply(project=project, client_id=client.client_id, request_id=request_id,
                                                   plan_reference=plan_reference, data_path=data_path)
             return remote.writeback_view(project_id, receipt, public_url)
 
     @server.tool(annotations=READ_ONLY)
-    async def preview_skill_selection(
+    def preview_skill_selection(
         project_id: Identifier, stage: Stage,
         prompt: StagePrompt = "",
         skill_paths: Annotated[list[str], Field(max_length=50)] | None = None,

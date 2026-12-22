@@ -160,9 +160,10 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
                     backend = agent_runner.create_runtime_backend(workspace / "state", {"id": "test"}, workspace)
                     layers = agent_runner._middleware(run, model, transport, workspace, workspace, Mock(), Mock(), True,
                                                       backend=backend)
-                    expected = ["FilesystemMiddleware", "TodoListMiddleware", "recover_tool_errors", "CheckpointImageMiddleware"]
+                    expected = ["FilesystemMiddleware", "TodoListMiddleware", "recover_tool_errors"]
                     if transport in {"openai", "anthropic"}:
                         expected.append("compact_visual_context")
+                    expected.append("CheckpointImageMiddleware")
                     if changed:
                         expected.append("adapt_model_handoff")
                     if transport == "openai":

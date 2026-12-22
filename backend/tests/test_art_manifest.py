@@ -101,6 +101,20 @@ class ArtManifestTests(unittest.TestCase):
                 self.assertIn("需要辨认新的像素细节时，可单独用 read_file", instructions)
                 self.assertIn("同批读取相关图片", instructions)
 
+    def test_only_configured_art_work_batches_independent_images(self):
+        """生图可用才指导并行，依赖结果或尚待确认的图仍分开执行。"""
+        run = {"stage": "art", "skill_paths": [], "prompt": "生成两件道具"}
+        batch = "同一轮提交两个 generate_art_image"
+        self.assertNotIn(batch, build_run_prompts(run, {})[0])
+        run["capabilities"] = {"image_generation": True, "image_service": {"configured": True}}
+        for mode in ("workflow", "standalone"):
+            with self.subTest(mode=mode):
+                instructions, _ = build_run_prompts({**run, "execution_mode": mode}, {})
+                self.assertEqual(instructions.count(batch), 1)
+                self.assertIn("用户确认", instructions)
+                self.assertIn("不同的新路径", instructions)
+        self.assertNotIn(batch, build_run_prompts({**run, "stage": "prototype"}, {})[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,6 +44,13 @@ def require_project(project_id: str, allowed_projects: Collection[str]) -> dict:
     return engine.load("projects", project_id)
 
 
+def authorize_run(run_id: str, allowed_projects: Collection[str]) -> str:
+    """授权预检只需要索引中的项目归属，不读取多模态历史。"""
+    project_id = run_project_id(engine.run_key(run_id))
+    require_project(project_id, allowed_projects)
+    return project_id
+
+
 def require_run(run_id: str, allowed_projects: Collection[str]) -> dict:
     """从持久运行记录解析所属项目，调用方不能自行声明归属。"""
     run = engine.load("runs", run_id)
@@ -68,8 +75,7 @@ def is_generated_image(artifact: dict) -> bool:
 def require_run_page(run_id: str, allowed_projects: Collection[str], after: int | None, limit: int):
     """先按索引检查读取权限，再在一个事务中取封面和事件页。旧格式保留完整诊断历史。"""
     key = engine.run_key(run_id)
-    project_id = run_project_id(key)
-    require_project(project_id, allowed_projects)
+    project_id = authorize_run(run_id, allowed_projects)
     header, records, last, latest = run_store.page(key, after, limit)
     if header["project_id"] != project_id:
         raise ValueError("运行归属与索引不一致")

@@ -85,6 +85,20 @@ async def perform(action: ControlAction, target: dict, request_id: str, scope: s
     if selection and action != "resume":
         raise ValueError("取消任务不接受模型参数")
     submission = describe_submission(request_id, scope, {"operation": operation, "target": target, **selection})
+    record, replayed = await engine.run_control(_submit_control, action, target, submission, selection)
+    if replayed or action == "resume":
+        return record, replayed
+    if target["kind"] == "pipeline":
+        if record["pipeline"]["status"] == "cancelled":
+            return record, False
+        result = await pipeline.cancel_pipeline(target["project_id"], expected_target=target, control_receipt=submission)
+    else:
+        result = await engine.stop_run_attempt(record)
+    return result, False
+
+
+def _submit_control(action: ControlAction, target: dict, submission: dict, selection: dict) -> tuple[dict, bool]:
+    """核对身份、去重、校验轮次和提交在同一个锁内，异步停止留给事件循环。"""
     with engine.LOCK:
         is_pipeline = target["kind"] == "pipeline"
         if is_pipeline:
@@ -110,13 +124,5 @@ async def perform(action: ControlAction, target: dict, request_id: str, scope: s
             return engine.resume_run(run["id"], control_receipt=submission, **selection), False
         if not is_pipeline or status == "cancelled":
             # 单运行的异步 worker 清理可长于连接寿命；先持久化已受理意图，重连不会再次发信号。
-            remote_actions.record_operation(project_id, submission, operation)
-            if is_pipeline:
-                return project, False
-
-    if is_pipeline:
-        result = await pipeline.cancel_pipeline(project_id, expected_target=target, control_receipt=submission)
-    else:
-        # 已限定为单运行，直接取消这个 worker，杜绝归属变更后意外扩大为整条计划。
-        result = await engine.stop_run_attempt(run)
-    return result, False
+            remote_actions.record_operation(project_id, submission, "cancel_task")
+        return (project if is_pipeline else run), False

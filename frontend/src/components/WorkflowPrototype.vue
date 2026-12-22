@@ -18,7 +18,8 @@ function reload() { loading.value = true; failed.value = false; frameVersion.val
     <template v-if="previewUrl">
       <p v-if="loading" role="status">正在加载游戏构建…</p>
       <p v-if="failed" role="alert">游戏构建加载失败，请检查运行记录或在独立窗口查看。</p>
-      <iframe :key="`${previewUrl}-${frameVersion}`" :src="previewUrl" :title="`${name} · 游戏预览`" allow="fullscreen; autoplay" allowfullscreen @load="loading = false" @error="failed = true; loading = false"></iframe>
+      <iframe :key="`${previewUrl}-${frameVersion}`" :src="previewUrl" :title="`${name} · 游戏预览`"
+        sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" allow="fullscreen; autoplay" allowfullscreen @load="loading = false" @error="failed = true; loading = false"></iframe>
     </template>
     <div v-else class="preview-empty"><strong>尚无可运行构建</strong><p>完成代码与集成阶段后，这里会加载后端提供的真实游戏。构建失败会保留在运行记录中。</p></div>
   </section>

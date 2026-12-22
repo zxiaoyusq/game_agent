@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.api.routes.knowledge import router
 from app.services import knowledge
+from app.services.skill_library import review_skill_draft, save_skill_draft
 from app.services.skill_library import (import_skill_library, is_ignored_skill_path, sync_skill_revision,
     plan_company_skill_sync, apply_company_skill_sync, LEGACY_REVERSE_SUMMARY,
     LEGACY_SKILL_DESCRIPTIONS, SKILL_DESCRIPTIONS)
@@ -53,6 +54,49 @@ class SkillLibraryTests(unittest.TestCase):
         company.mkdir(parents=True)
         (company / "README.md").write_text("# 公司说明", encoding="utf-8")
         return source_root
+
+    def test_draft_is_private_until_exact_version_is_approved(self):
+        from app.services.workflow.tools import create_workflow_tools
+
+        store = self.root / "workflow"
+        source = self._fixture_source()
+        import_skill_library(source)
+        path = "apk-engineering-analysis/SKILL.md"
+        active = self.knowledge_root / "skill/docs" / path
+        original = (source / "skills" / path).read_bytes()
+        run = {"id": "trial", "stage": "code"}
+        events = []
+        tools = create_workflow_tools(root=source, knowledge_dir=self.knowledge_root, workspace=self.root,
+                                      run=run, emit=lambda *args: events.append(args), load_run=lambda: run,
+                                      skill_input_dir=store / "inputs/trial/skills")
+        writer = next(item for item in tools if item.name == "save_skill")
+        content = "---\nname: demo\ndescription: 测试\n---\n" + "核对版本并执行真实检查。" * 5
+        writer.invoke({"path": path, "content": content, "reason": "补充验收"})
+        event, _, receipt = events[0]
+        self.assertEqual(event, "skill_draft_saved")
+        self.assertNotIn("content", receipt)
+        digest = receipt["draft_id"]
+        self.assertIn("真实检查", review_skill_draft(store, run["id"], digest)["diff"])
+        self.assertEqual(active.read_bytes(), original)
+        review_skill_draft(store, run["id"], digest, approve=True)
+        self.assertEqual(active.read_text(), content)
+        self.assertEqual((source / "skills" / path).read_bytes(), original)
+        with self.assertRaisesRegex(ValueError, "版本已变化"):
+            review_skill_draft(store, run["id"], digest, approve=True)
+
+    def test_draft_rejects_replacement_links_and_traversal(self):
+        folder = self.root / "inputs/abc"
+        content = "---\nname: demo\ndescription: 测试\n---\n" + "校验审批内容。" * 10
+        self.knowledge_root.mkdir()
+        (self.knowledge_root / "skill").symlink_to(self.root)
+        for path in ["../SKILL.md", "/tmp/SKILL.md", "demo/SKILL.md", "test/.hidden/SKILL.md"]:
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                save_skill_draft(folder, self.knowledge_root, "abc", path, content, "原因")
+        (self.knowledge_root / "skill").unlink()
+        draft = save_skill_draft(folder, self.knowledge_root, "abc", "demo/SKILL.md", content, "原因")
+        next((folder / "skill-drafts").glob("*.json")).write_text("{}")
+        with self.assertRaisesRegex(ValueError, "草稿已变更"):
+            review_skill_draft(self.root, "abc", draft["draft_id"], approve=True)
 
     def test_all_current_packages_and_source_files_are_imported(self) -> None:
         """动态核对当前全部包、入口和配套文件，新增 Skill 无需修改固定数字。"""

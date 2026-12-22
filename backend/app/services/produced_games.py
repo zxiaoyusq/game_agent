@@ -230,3 +230,12 @@ def game_file(identifier: str, relative: str) -> Path:
     if path.suffix.lower() not in WEB_SUFFIXES or path.name.lower() in PRIVATE_NAMES or not path.is_file():
         raise FileNotFoundError("游戏运行资源不存在")
     return path
+
+
+def play_entry(identifier: str) -> str:
+    """旧归档导入器的外壳只负责嵌套游戏。沙箱不能信任另一层不透明父页，直接打开包内入口。"""
+    workspace, base = _locations(identifier)
+    if (base == workspace / "dist" and _child(workspace, "import-manifest.json").is_file()
+            and _child(base, "browser-host.js").is_file() and _child(base, "game/index.html").is_file()):
+        return "game/index.html"
+    return "index.html"

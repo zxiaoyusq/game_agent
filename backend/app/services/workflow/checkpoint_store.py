@@ -1,13 +1,51 @@
 """使用 LangGraph 官方检查点存储，统一保留运行 ID 和恢复链。"""
 
 from collections.abc import Callable, Iterable
+from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 from time import monotonic, sleep
 
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
+
 from app import database
 
 CHECKPOINT_SCHEMA = "game_checkpoints"
+
+
+class _CheckpointPool(AsyncConnectionPool):
+    """每次官方 saver 借连接时校验代次，不在模型推理期间占用连接或持锁。"""
+
+    def __init__(self, dsn: str, owner: database.WorkflowOwner):
+        self.owner = owner
+        super().__init__(checkpoint_dsn(dsn), min_size=0, max_size=8, timeout=10, open=False,
+                         kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": 0,
+                                 "connect_timeout": 5, "application_name": "game-agent-checkpoints"})
+
+    @asynccontextmanager
+    async def connection(self, timeout=None):
+        # 包住完整操作，避免在查完代次到写入主表、通道及待处理结果之间被接管。
+        async with super().connection(timeout=timeout) as db, db.transaction():
+            await db.execute("SET LOCAL lock_timeout = '5s'")
+            cursor = await db.execute(self.owner.guard_sql(), (self.owner.token,))
+            self.owner.verify(await cursor.fetchone() is not None)
+            yield db
+
+
+_pool: _CheckpointPool | None = None
+
+
+@asynccontextmanager
+async def checkpoint_pool(owner: database.WorkflowOwner):
+    """只在正式服务完成建表后创建，等待所有运行停稳后再关闭。"""
+    global _pool
+    async with _CheckpointPool(database.require_postgres_dsn(), owner) as pool:
+        _pool = pool
+        try:
+            yield
+        finally:
+            _pool = None
 
 # 仅在测试入口显式挂载旧格式夹具，生产进程没有本地后备存储。
 _offline = None
@@ -39,13 +77,29 @@ def setup_postgres_checkpoints(dsn: str | None = None) -> None:
         saver.setup()
 
 
+@asynccontextmanager
+async def _owned_saver(dsn: str, owner: database.WorkflowOwner):
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+    if _pool is not None and _pool.owner is owner:
+        yield AsyncPostgresSaver(_pool)
+    else:
+        # 脱离 Web 生命周期运行的独立维护命令也必须校验其持有的代次。
+        async with _CheckpointPool(dsn, owner) as pool:
+            yield AsyncPostgresSaver(pool)
+
+
 def open_checkpointer(store: Path, run: dict):
     """已迁移任务沿用原线程 ID，历史布局字段不再参与线上存储选择。"""
     if _offline is not None and database.offline_test_mode():
         return _offline.open_checkpointer(store, run)
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-    return AsyncPostgresSaver.from_conn_string(checkpoint_dsn(database.require_postgres_dsn()))
+    dsn = database.require_postgres_dsn()
+    if owner := database.current_owner():
+        return _owned_saver(dsn, owner)
+    # 离线迁移验证没有运行实例，仍可直接读取指定的测试库。
+    return AsyncPostgresSaver.from_conn_string(checkpoint_dsn(dsn))
 
 
 def prepare_deletion(store: Path, project_ids: set[str], run_ids: set[str], legacy_ids: set[str]) -> Callable[[], None]:

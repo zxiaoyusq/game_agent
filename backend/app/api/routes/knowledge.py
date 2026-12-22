@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from app.api.game_files import attachment_response
 from app.config import KB_MAX_UPLOAD_BYTES, KB_MODULE_CATEGORIES
 from app.models.common import ApiResponse
 from app.models.knowledge import (
@@ -177,12 +178,9 @@ def download_item_raw(
     module: str,
     category: str,
     item_id: str,
-    download: int = Query(0, description="1=强制下载（attachment）；默认 0=内联（inline）"),
+    download: int = Query(0, description="1 强制下载，默认仅允许安全类型内联查看"),
 ) -> FileResponse:
-    """获取原始物料文件。
-    - 默认 inline 返回，便于 <img>/<video>/<iframe> 直接渲染；
-    - download=1 时附 attachment 头，触发浏览器下载到本地。
-    """
+    """原始物料按文件类型安全投递，HTML 报告仍由前端读取文本后在独立沙箱中展示。"""
     try:
         result = kb_service.get_item_with_path(module, category, item_id)
     except ValueError as e:
@@ -190,12 +188,7 @@ def download_item_raw(
     if result is None:
         raise _not_found(f"文件不存在：{item_id}")
     item, path = result
-    return FileResponse(
-        path=str(path),
-        filename=item.filename,
-        media_type=item.content_type or "application/octet-stream",
-        content_disposition_type="attachment" if download else "inline",
-    )
+    return attachment_response(path, filename=item.filename, download=bool(download))
 
 
 @router.delete(

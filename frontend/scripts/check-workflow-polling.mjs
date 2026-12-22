@@ -2,9 +2,34 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchWorkflowActivity } from '../src/api/workflow.js'
+import { fetchEarlierEvents, fetchWorkflowActivity, fetchWorkflowRun } from '../src/api/workflow.js'
 
 globalThis.window = { location: { origin: 'http://localhost' } }
+
+test('详情页保留原始证据并向前、向后分别续页，切换运行时清空游标', async () => {
+  const older = Array.from({ length: 101 }, (_, index) => ({ seq: index + 1 }))
+  const receipt = { seq: 102, data: { proof: '原始回执' } }
+  const queue = [
+    ['a', { id: 'a', prompt: '提示', events: [receipt], next_event_cursor: 102, event_cursor: 102, has_more_events: true }],
+    ['a?after=102', { id: 'a', events: [{ seq: 103 }], next_event_cursor: 103, event_cursor: 103, has_more_events: false }],
+    ['a/events?before=102&limit=101', older],
+    ['a/events?before=2&limit=101', older.slice(0, 1)],
+    ['b', { id: 'b', events: [] }],
+  ]
+  globalThis.fetch = async url => {
+    const [path, body] = queue.shift()
+    assert.equal(url, '/api/workflow/runs/' + path)
+    return Response.json(body)
+  }
+  const changed = await fetchWorkflowRun('a', await fetchWorkflowRun('a'))
+  assert.equal(changed.prompt, '提示')
+  assert.equal(changed.has_more_events, true)
+  const complete = await fetchEarlierEvents(await fetchEarlierEvents(changed))
+  assert.deepEqual(complete.events, [...older, receipt, { seq: 103 }])
+  assert.equal(complete.has_more_events, false)
+  assert.deepEqual((await fetchWorkflowRun('b', complete)).events, [])
+  assert.equal(queue.length, 0)
+})
 
 function respond(projectId, ...pairs) {
   globalThis.fetch = async (url, { headers }) => {

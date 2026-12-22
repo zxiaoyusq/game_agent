@@ -87,6 +87,21 @@ def _database_key(ref: DocumentKey) -> str | None:
     return _relative(ref, DATA_DIR).as_posix() if manages(ref) else None
 
 
+def _request_ids(project: dict) -> list[str]:
+    """只索引提交和操作回执，不对含转义空字符的旧工程正文执行数据库 JSON 转换。"""
+    records = [project.get("submission"), *(project.get("remote_operations") or [])]
+    return sorted({entry["request_id"] for entry in records if isinstance(entry, dict)
+                   and isinstance(entry.get("request_id"), str) and "\0" not in entry["request_id"]})
+
+
+def _index_projects(db) -> None:
+    """首次升级和历史导入只补缺失的投影，保留原始 JSON 字节和原有幂等摘要。"""
+    rows = db.execute("SELECT path,body FROM records WHERE path LIKE 'workflow/projects/%.json' AND request_ids IS NULL")
+    with db.cursor() as cursor:
+        cursor.executemany("UPDATE records SET request_ids=%s WHERE path=%s",
+                           ((_request_ids(project), key) for key, project in rows))
+
+
 def setup(db) -> None:
     database.create_schema(db, SCHEMA)
     db.execute("""CREATE TABLE IF NOT EXISTS records (
@@ -94,6 +109,9 @@ def setup(db) -> None:
         body JSON NOT NULL
     )""")
     db.execute("CREATE INDEX IF NOT EXISTS records_path_prefix ON records(path text_pattern_ops)")
+    db.execute("ALTER TABLE records ADD COLUMN IF NOT EXISTS request_ids text[]")
+    _index_projects(db)
+    db.execute("CREATE INDEX IF NOT EXISTS project_requests ON records USING gin(request_ids) WHERE request_ids IS NOT NULL")
     db.execute("CREATE TABLE IF NOT EXISTS database_use (name TEXT PRIMARY KEY)")
 
 
@@ -145,10 +163,11 @@ def exists(path: DocumentKey) -> bool:
 
 def write_bytes(path: DocumentKey, data: bytes) -> None:
     if (key := _database_key(path)) is not None:
+        requests = _request_ids(json.loads(data)) if key.startswith("workflow/projects/") else None
         with _connection(writing=True) as db:
-            db.execute("""INSERT INTO records(path,body) VALUES (%s,%s::json)
-                ON CONFLICT(path) DO UPDATE SET body=excluded.body""",
-                (key, data.decode("utf-8")))
+            db.execute("""INSERT INTO records(path,body,request_ids) VALUES (%s,%s::json,%s)
+                ON CONFLICT(path) DO UPDATE SET body=excluded.body, request_ids=excluded.request_ids""",
+                (key, data.decode("utf-8"), requests))
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False) as stream:
@@ -174,9 +193,9 @@ def create_imported_project(project: DocumentKey, record: dict, baseline: Path, 
     project_id = _database_key(project)
     baseline_id = _database_key(baseline)
     if project_id is not None and baseline_id is not None:
-        payload = (baseline_id, _encode(source), project_id, _encode(record))
+        payload = (baseline_id, _encode(source), project_id, _encode(record), _request_ids(record))
         with _connection(writing=True) as db:
-            db.execute("INSERT INTO records(path,body) VALUES (%s,%s::json),(%s,%s::json)", payload)
+            db.execute("INSERT INTO records(path,body,request_ids) VALUES (%s,%s::json,NULL),(%s,%s::json,%s)", payload)
         return
 
     # 离线工程和位于数据目录外的原包沿用文件布局。仅撤销本次新建且确定未提交的基线。
@@ -216,7 +235,8 @@ def edit(path: DocumentKey, db):
         else:
             key = _database_key(path)
             table = sql.Identifier(SCHEMA, "records")
-            db.execute(sql.SQL("UPDATE {} SET body=%s::json WHERE path=%s").format(table), (updated, key))
+            db.execute(sql.SQL("UPDATE {} SET body=%s::json,request_ids=%s WHERE path=%s").format(table),
+                       (updated, _request_ids(value), key))
 
 
 def delete(path: DocumentKey, *, missing_ok: bool = False) -> None:
@@ -269,12 +289,11 @@ def request_candidates(directory: Path, request_id: str):
             if literal.encode("ascii") in raw or b"\\u00" in raw:
                 yield path, json.loads(raw)
         return
-    # 请求标识仅允许 ASCII。转义过 ASCII 的旧文档交给 Python 核实，避免漏掉历史请求。
+    # 持久项目按请求标识定位候选，调用方仍按真实收据核验身份和参数。
     with _connection() as db:
         rows = db.execute("""
-            SELECT path,body FROM records WHERE path LIKE %s
-            AND (strpos(body::text,%s)>0 OR strpos(body::text,%s)>0) ORDER BY path
-        """, (_like_prefix(prefix), literal, r"\u00")).fetchall()
+            SELECT path,body FROM records WHERE path LIKE %s AND request_ids @> %s::text[] ORDER BY path
+        """, (_like_prefix(prefix), [request_id])).fetchall()
     for key, body in rows:
         if path := _at(directory, prefix, key, "*.json"):
             yield path, body
@@ -379,6 +398,7 @@ def migrate(root: Path) -> dict:
         db.execute("TRUNCATE records")
         with db.cursor() as cursor:
             cursor.executemany("INSERT INTO records(path,body) VALUES(%s,%s::json)", sorted(source.items()))
+        _index_projects(db)
         actual = dict(db.execute("SELECT path,body::text FROM records"))
         if actual != source:
             raise RuntimeError("迁移后业务文档内容与原件不一致")

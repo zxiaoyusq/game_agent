@@ -13,7 +13,7 @@ from app.services.knowledge import KnowledgeIndexError
 from app.services.production_library import import_production_library
 from app.services.skill_library import import_skill_library
 from app.services.workflow import engine, run_postgres, run_store
-from app.services.workflow.checkpoint_store import setup_postgres_checkpoints
+from app.services.workflow.checkpoint_store import checkpoint_pool, setup_postgres_checkpoints
 
 
 @contextmanager
@@ -85,6 +85,7 @@ async def backend_lifespan(app, *, mcp_app=None, monitor=None):
             owner = stack.enter_context(database.own_postgres_store(schema=run_postgres.SCHEMA))
             stack.push_async_callback(engine.run_workspace_io, database.close_pools)
             await engine.run_workspace_io(_prepare_postgres, app)
+            await stack.enter_async_context(checkpoint_pool(owner))
             logging.getLogger("uvicorn.error").info("后端使用 PostgreSQL 保存业务数据和工作流检查点")
             prepare_knowledge_directories()
         await _recover_store()

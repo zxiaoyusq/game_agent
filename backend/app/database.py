@@ -39,17 +39,29 @@ class WorkflowOwner:
                 self.lost = True
         return not self.lost
 
-    def guard(self, db: Connection) -> None:
-        # 共享行锁持续至业务事务结束。接管方要改写同一行，必然等旧事务提交或回滚。
-        if self.session.closed or self.lost or not db.execute(sql.SQL(
+    def guard_sql(self) -> sql.Composed:
+        """业务与检查点共用同一个代次。共享行锁持续至事务结束，接管方必须等旧事务结束。"""
+        self.verify()
+        return sql.SQL(
             "SELECT 1 FROM {}.workflow_owner WHERE token = %s FOR SHARE"
-        ).format(sql.Identifier(self.schema)), (self.token,)).fetchone():
+        ).format(sql.Identifier(self.schema))
+
+    def verify(self, matched: bool = True) -> None:
+        if self.lost or self.session.closed or not matched:
             self.lost = True
             raise OwnershipLost("数据库工作流执行权已失效，请等待服务恢复")
+
+    def guard(self, db: Connection) -> None:
+        self.verify(db.execute(self.guard_sql(), (self.token,)).fetchone() is not None)
 
 
 # 与启动阶段取得的独占目录锁同寿命，线程池写入也必须核对同一实例。
 _owner: WorkflowOwner | None = None
+
+
+def current_owner() -> WorkflowOwner | None:
+    """检查点连接池在创建时固定这一代，不能跟随全局变量切换到下一代。"""
+    return _owner
 
 
 def ownership_lost() -> bool:

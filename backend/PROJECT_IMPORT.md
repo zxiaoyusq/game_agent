@@ -31,7 +31,7 @@
 
 ## MCP 接入与完整调用顺序
 
-游戏工厂 MCP 3.1.5 提供 21 个工具，已接入的客户端用原地址和令牌重新连接并刷新 `tools/list`。地址为 `https://pagent.ahagamecenter.com/mcp/`，传输方式为 Streamable HTTP。上传、查询和产物下载使用同一个 MCP Bearer。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key，客户端只需 MCP 令牌。详见[通用接入说明](MCP_MAC_CODEX.md)。
+游戏工厂 MCP 3.3.0 提供 21 个工具。已接入的客户端使用原地址 `https://pagent.ahagamecenter.com/mcp/` 和本人令牌，通过 Streamable HTTP 重新连接并刷新 `tools/list`。确认 `get_upload_info` 参数中有 `temporary_upload` 后，即可用当前 MCP 身份[上传本机 ZIP](#直接上传-zip)，无需再填长期令牌。选择 `model_provider="api-key"` 时，工厂使用服务器配置的模型 API Key。详见[通用接入说明](MCP_MAC_CODEX.md)。
 
 如果用户给出的链接指向要修改的原游戏，可以直接用已有 `create_project` 工具。明确的原话也可以单放在 `brief` 中，例如“对这个游戏换皮、改关卡并测试 https://zh.y8.com/games/pothole_party_io”。支持单个 Y8、CrazyGames、Poki 游戏详情页或已登记的其他地址，也能识别 Markdown 链接。多个候选或意图不明确时返回 `needs_source_selection` 和具体提示。明确说“参考这款游戏另做一款”沿用新项目流程。协调方已确定目标时也可以显式传入 `source_url`。
 
@@ -114,27 +114,46 @@ python scripts/game-import/game-source.py register "$GAME_PAGE" "$VERIFIED_ZIP" 
 
 ### 直接上传 ZIP
 
-1. `get_capabilities` 确认 `workflow_features.project_import=true`。
-2. 调用 `get_upload_info({"kind":"project"})` 获取工程 ZIP 的上传地址、大小和认证要求。已有冻结 ZIP 时，可直接传 `{"kind":"project","sha256":"<该 ZIP 的 64 位 SHA-256>"}`。命中后用 `matched_upload.upload_id` 进入第 4 步。若返回 `null`，按第 3 步上传。本机脚本遇到 TLS 重置时，可在能打开工厂的系统浏览器访问返回的 `browser_upload_url`，用同一 MCP Token 上传，重试时填回原上传标识。上传后也可按 SHA-256 找回回执。[浏览器工程上传入口](https://pagent.ahagamecenter.com/tools/game-upload/index.html?kind=projects&check=1)
-3. 客户端通过 HTTP 将 ZIP **原始字节**上传：
+配置好 MCP 后，可以直接说「把本机下载目录下的 game.zip 作为工程上传，告诉我能否改，先不开发」。若用户只要求上传或检查，到第 4 步即可。
 
-   ```text
-   POST https://pagent.ahagamecenter.com/mcp/projects/upload?filename=my-game.zip&request_id=upload-original-001
-   Authorization: Bearer <MCP Token>
-   Content-Type: application/octet-stream
+1. 用 `get_capabilities` 确认 `workflow_features.project_import=true` 且 `can_create_projects:true`。从能读取原文件的客户端计算字节数和 SHA-256，服务端无法读取另一台电脑的路径。
+2. 向 `get_upload_info` 提交以下参数，文件名、大小和摘要换成实际值。`request_id` 可省略，默认由服务器按文件信息稳定生成。已有 `matched_upload` 对象时直接用该回执进入第 4 步。
 
-   <ZIP 的原始二进制字节>
+   ```json
+   {
+     "kind": "project",
+     "temporary_upload": true,
+     "filename": "my-game.zip",
+     "size_bytes": 140288,
+     "sha256": "<本机 ZIP 的 64 位十六进制摘要>"
+   }
    ```
 
-   不是 JSON 或 multipart。上传必须由能读取本机 ZIP 的客户端工具执行；只有 MCP 工具调用能力、没有文件/HTTP 上传能力的 Agent，需由用户或辅助上传脚本先完成这一步。网络重试复用同一个 `request_id` 和同一个文件，避免重复保存。
+3. 只向配置的工厂同源 `url` 发送 HTTP POST。用返回的 `filename` 和 `request_id` 作 URL 编码后的查询参数，使用 `upload_headers` 中的 `X-MCP-Upload`，正文为 `application/octet-stream` 原始 ZIP 字节。禁止跟随重定向或混用 Bearer。
 
-4. 从回执取 `upload_id`、SHA-256、文件数量及跳过清单。以下示例中的 ID 需替换为实际返回值。
+   在 15 分钟内开始上传。授权绑定当前身份、文件用途、文件名、请求标识、字节数与摘要，成功即失效。终端无法连接时，客户端在本机浏览器直接打开本次返回的 `browser_upload_url`，选择同一文件上传，无需手填令牌。临时链接和请求头不能写入聊天、命令行或日志。浏览器传完、网络中断、授权过期或服务重启时，用原参数重查 `get_upload_info`。未查到回执时才使用新授权重试。可用[跨平台上传脚本](MCP_MAC_CODEX.md#上传本机参考文件)完成计算和传输。
+
+   旧客户端仍可只传 `kind:"project"` 获取上传地址后用原 Bearer 发送文件，或只加 `sha256` 按同一身份找回旧工程回执。图片、说明、交接包等普通资料按 `kind:"reference"` 申请临时授权，使用 `reference_path`。
+
+4. 核对回执中的 `bytes`、`sha256` 与原包一致，保存 `upload_id`、文件数量和跳过清单。调用 `inspect_project_import`，把下面的 ID 换成实际值。
 
    ```json
    {"upload_id":"0123456789abcdef0123456789abcdef"}
    ```
 
-   工具为 `inspect_project_import`。如果 `needs_root=true`，从 `candidates` 中选根目录，并再次调用 `inspect_project_import`，增加 `project_root`。检查返回的 `engine_profile` 和 `importable`。
+   若 `needs_root=true`，从 `candidates` 中选根目录，增加 `project_root` 再检查。核对 `engine_profile` 和 `importable`。
+
+   **接续原空项目。** 如用户明确要求基于上传的静态 H5 导出包修改原项目，先查 `get_project` 确认未导入工程，且项目里没有已有工程文件。仅在选定根目录确认为 `static-web` 时，使用原 `project_id` 调 `start_standalone_task`，传 `stage:"code"` 和 `h5_export`。新运行操作独立副本，保留原项目和此前运行。以下示例中的根目录位于 ZIP 顶层。使用此路径后，无需执行第 5 步的新项目流程。
+
+   ```json
+   {
+     "project_id":"example-project",
+     "request_id":"continue-h5-001",
+     "stage":"code",
+     "prompt":"基于上传的 H5 工程修改关卡玩法，保留已有动画，完成后交付副本，不发布。",
+     "h5_export":{"upload_id":"0123456789abcdef0123456789abcdef","project_root":""}
+   }
+   ```
 
 5. 调用 `query_catalog({"kind":"templates","id":"existing-game-project"})`，取返回的完整 `production_plan`。按用户需求调整统一美术要求、`auto_publish`、`publish_slug`。以下 `create_project` 示例假设工程位于 ZIP 根目录，构建输出在 `dist`，且原包已有 `assets/logo.png`。实际提交前应核对这些路径并保留所选模板的阶段要求。
 
@@ -234,7 +253,7 @@ location ~ ^/(mcp/projects/upload|api/workflow/project-imports/upload)$ {
 }
 ```
 
-Nginx 的 `500m` 为二进制单位，略大于应用严格执行的 500,000,000 字节。若已有 `/mcp/` 的 `^~` 或精确规则，按实际优先级配置专用 location，避免被通用 256 KB 限制覆盖。参考资料入口仍采用原限制，不因为工程导入而全部放宽。
+Nginx 的 `500m` 为二进制单位，略大于应用严格执行的 500,000,000 字节。若已有 `/mcp/` 的 `^~` 或精确规则，按实际优先级配置专用 location，避免被通用 256 KB 限制覆盖。参考资料入口仍采用原限制。MCP 工程和参考资料两条上传路径均需转发 `X-MCP-Upload`，代理不得记录临时凭据。
 
 ## 本次真实验收（2026-11-17）
 

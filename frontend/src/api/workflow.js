@@ -58,10 +58,27 @@ export async function fetchWorkflowActivity(id, previous) {
   }
   return result
 }
-export const fetchWorkflowRuns = (id) => request(`${base}/projects/${segment(id)}/runs`)
+export const fetchWorkflowRuns = (id) => request(`${base}/projects/${segment(id)}/runs?summary=true`)
 // 只读计算下一次运行的 Skill 选择；最终启动仍由后端重新计算并冻结。
 export const fetchWorkflowSkillSelection = (id, body) => request(`${base}/projects/${segment(id)}/skill-selection`, { method: 'POST', body })
-export const fetchWorkflowRun = (id) => request(`${base}/runs/${segment(id)}`)
+// 初次只取最近一页，切换阶段或服务端重置游标时重新同步。历史详情不混入活动摘要。
+export async function fetchWorkflowRun(id, previous) {
+  const path = `${base}/runs/${segment(id)}`
+  const after = previous?.id === id ? previous.next_event_cursor : null
+  if (!Number.isSafeInteger(after)) return request(path)
+  const delta = await request(`${path}?after=${after}`)
+  if (delta.id !== id || !Number.isSafeInteger(delta.event_cursor) || delta.event_cursor < after) return request(path)
+  return {
+    ...previous, ...delta, has_more_events: previous.has_more_events,
+    events: delta.events.length ? previous.events.concat(delta.events) : previous.events,
+  }
+}
+
+export async function fetchEarlierEvents(run) {
+  const before = run.events[0].seq
+  const page = await request(`${base}/runs/${segment(run.id)}/events?before=${before}&limit=101`)
+  return { ...run, events: page.slice(-100).concat(run.events), has_more_events: page.length > 100 }
+}
 export const startWorkflowRun = (id, body) => request(`${base}/projects/${segment(id)}/runs`, { method: 'POST', body })
 // 用点击停止时看到的轮次约束请求，兼容没有 attempt 字段的首次运行。
 export const cancelWorkflowRun = (id, attempt = 1) => request(

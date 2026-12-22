@@ -16,6 +16,7 @@ from PIL import Image
 
 from app.services import documents, reference_games
 from app.services.workflow import upload_quota
+from app.services.workflow.workspace import run_workspace_io
 from app.services.workflow.reference_tools import _open_archive, _read_member
 from app.services.workflow.submissions import describe_submission
 
@@ -200,13 +201,23 @@ def list_references(root: Path, client_id: str, query: str = "", offset: int = 0
             "next_offset": next_offset, "has_more": next_offset < len(matches)}
 
 
-def _filename(value: str) -> str:
+def check_upload_fields(value: str, request_id: str) -> None:
+    """签发临时授权和实际上传使用同一份文件名及请求标识规则。"""
     if not isinstance(value, str) or len(value) > 180 or len(value.encode("utf-8")) > 240:
         raise ValueError("上传文件名最多 180 字符，UTF-8 编码后最多 240 字节")
     path = _relative(value)
     if path.name != value or len(path.parts) != 1 or path.suffix.lower() not in ALLOWED_UPLOAD_SUFFIXES:
         raise ValueError("上传须提供普通文件名，类型仅限 ZIP、UTF-8 文本或常见图片")
-    return value
+    if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", request_id):
+        raise ValueError("上传必须提供有效的 request_id")
+
+
+def upload_limit(filename: str) -> int:
+    """按实际类型给出上传上限，不让超限图片和文本占用整个 ZIP 暂存额度。"""
+    suffix = Path(filename).suffix.lower()
+    if suffix in TEXT_SUFFIXES:
+        return MAX_TEXT_BYTES
+    return MAX_IMAGE_BYTES if suffix in IMAGE_SUFFIXES else MAX_UPLOAD_BYTES
 
 
 def _validate_content(temporary_root: Path, filename: str, size: int) -> dict:
@@ -250,31 +261,56 @@ def _validate_content(temporary_root: Path, filename: str, size: int) -> dict:
         raise ValueError("参考图片损坏或像素总量超过允许上限") from None
 
 
+def _receipt_path(root: Path, client_id: str, request_id: str) -> Path:
+    receipt_name = hashlib.sha256(request_id.encode()).hexdigest() + ".json"
+    return _plain_child(_private_root(root), Path("receipts") / client_id / receipt_name)
+
+
+def _submission(client_id: str, request_id: str, filename: str, digest: str, size: int):
+    return describe_submission(request_id, f"mcp:{client_id}:reference-upload",
+                               {"filename": filename, "sha256": digest, "bytes": size})
+
+
+def find_uploaded_reference(root: Path, client_id: str, filename: str, request_id: str,
+                            expected: upload_quota.ExpectedFile) -> dict | None:
+    """断线重查和重复提交共用同一校验。只定位本次请求的记录，不扫描其他客户端的资料。"""
+    receipt = _receipt_path(root, client_id, request_id)
+    try:
+        record = documents.read(receipt)
+    except FileNotFoundError:
+        return None
+    previous = record["reference"]
+    relative = Path(UPLOAD_DIRECTORY) / client_id / expected.sha256 / filename
+    submission = _submission(client_id, request_id, filename, expected.sha256, expected.size_bytes)
+    if (record["client_id"] != client_id or record["submission"] != submission
+            or previous["reference_path"] != relative.as_posix() or previous["bytes"] != expected.size_bytes
+            or previous["name"] != filename or previous["sha256"] != expected.sha256):
+        raise ValueError("request_id 已用于不同文件内容或文件名，请为新上传使用新标识")
+    target = _plain_child(root / "ref", relative)
+    if not target.is_file() or target.stat().st_size != expected.size_bytes:
+        raise ValueError("此前上传资料已丢失或内容变化，不能沿用旧收据")
+    with target.open("rb") as content:
+        if hashlib.file_digest(content, "sha256").hexdigest() != expected.sha256:
+            raise ValueError("此前上传资料已丢失或内容变化，不能沿用旧收据")
+    return previous
+
+
 def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, source: Path,
                    digest: str, size: int, validation: dict) -> dict:
     """在进程内串行提交内容和收据；同请求异内容拒绝，文件不可覆盖。"""
-    submission = describe_submission(request_id, f"mcp:{client_id}:reference-upload",
-                                     {"filename": filename, "sha256": digest, "bytes": size})
-    receipt_name = hashlib.sha256(request_id.encode()).hexdigest() + ".json"
-    receipt = _plain_child(_private_root(root), Path("receipts") / client_id / receipt_name)
+    submission = _submission(client_id, request_id, filename, digest, size)
+    receipt = _receipt_path(root, client_id, request_id)
     relative = Path(UPLOAD_DIRECTORY) / client_id / digest / filename
     with _UPLOAD_LOCK:
         # 取得提交锁之后再次检查路径，排队中的请求不能沿用旧的路径检查结果。
         target = _plain_child(root / "ref", relative)
-        records = _upload_records(root, client_id)
-        previous = next((item for item in records if item.get("submission", {}).get("request_id") == request_id), None)
+        previous = find_uploaded_reference(root, client_id, filename, request_id, upload_quota.ExpectedFile(size, digest))
         if previous:
-            if previous.get("submission") != submission:
-                raise ValueError("request_id 已用于不同文件内容或文件名，请为新上传使用新标识")
-            if not target.is_file():
-                raise ValueError("此前上传资料已丢失或内容变化，不能沿用旧收据")
-            with target.open("rb") as content:
-                if hashlib.file_digest(content, "sha256").hexdigest() != digest:
-                    raise ValueError("此前上传资料已丢失或内容变化，不能沿用旧收据")
-            return previous["reference"]
+            return previous
 
         # 只统计已提交文件的唯一引用，同内容的网络重试不重复占用额度。
-        existing = {item["reference"]["reference_path"]: item["reference"]["bytes"] for item in records}
+        existing = {item["reference"]["reference_path"]: item["reference"]["bytes"]
+                    for item in _upload_records(root, client_id)}
         if relative.as_posix() not in existing:
             upload_quota.check_quota("参考资料", sum(existing.values()), size)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -302,7 +338,7 @@ def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, s
         record = {"client_id": client_id, "submission": submission, "reference": result}
         try:
             receipt.parent.mkdir(parents=True, exist_ok=True)
-            receipt = _plain_child(_private_root(root), Path("receipts") / client_id / receipt_name)
+            receipt = _receipt_path(root, client_id, request_id)
             documents.write(receipt, record)
         except BaseException:
             # 新文件和收据作为一次提交；失败时只移除本次创建的文件，保留复用的旧内容。
@@ -313,13 +349,10 @@ def _commit_upload(root: Path, client_id: str, filename: str, request_id: str, s
 
 
 async def upload_reference(root: Path, client_id: str, filename: str, request_id: str,
-                           chunks: AsyncIterable[bytes]) -> dict:
+                           chunks: AsyncIterable[bytes], *, expected: upload_quota.ExpectedFile | None = None) -> dict:
     """接收认证 HTTP 请求的原始字节流；限制在读取过程中执行，不能信任 Content-Length。"""
     client_id = _client_id(client_id)
-    filename = _filename(filename)
-    if not isinstance(request_id, str):
-        raise ValueError("上传必须提供 request_id")
-    describe_submission(request_id, f"mcp:{client_id}:reference-upload", {})
+    check_upload_fields(filename, request_id)
     staging = _plain_child(_private_root(root), Path("staging"))
     staging.mkdir(parents=True, exist_ok=True)
     _plain_child(_private_root(root), Path("staging"))
@@ -327,18 +360,7 @@ async def upload_reference(root: Path, client_id: str, filename: str, request_id
         temporary_root = Path(directory)
         (temporary_root / "ref").mkdir()
         source = temporary_root / "ref" / filename
-        size = 0
-        digest = hashlib.sha256()
-        with source.open("xb") as output:
-            async for chunk in chunks:
-                if not isinstance(chunk, bytes):
-                    raise ValueError("上传请求体必须是文件字节流")
-                size += len(chunk)
-                if size > MAX_UPLOAD_BYTES:
-                    raise ValueError("上传文件超过 64MB 上限")
-                output.write(chunk)
-                digest.update(chunk)
-        if not size:
-            raise ValueError("参考文件不能为空")
-        validation = _validate_content(temporary_root, filename, size)
-        return _commit_upload(root, client_id, filename, request_id, source, digest.hexdigest(), size, validation)
+        digest, size = await upload_quota.receive_file(source, chunks, MAX_UPLOAD_BYTES, expected=expected,
+                                                       too_large="上传文件超过 64MB 上限", empty="参考文件不能为空")
+        validation = await run_workspace_io(_validate_content, temporary_root, filename, size)
+        return await run_workspace_io(_commit_upload, root, client_id, filename, request_id, source, digest, size, validation)

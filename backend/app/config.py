@@ -113,67 +113,23 @@ DEFAULT_WORKFLOW_MODEL = "gpt-6.2-sol"
 #   label     -> 前端下拉框展示用
 #   tags      -> 前端可基于 tag 给模型加图标 / 提示
 #   selectable -> 设为 False 时只保留已有项目和客户端的兼容调用
+def _model(model_id: str, provider: str, label: str, *, tags=("工具调用", "代码"), **options) -> dict:
+    """统一模型目录的必填字段，每项独立保留自定义协议、上游名称和额度。"""
+    return {"id": model_id, "provider": provider, "label": label, "tags": list(tags), **options}
+
+
 LLM_AVAILABLE_MODELS: list[dict] = [
-    {
-        "id": "gpt-6.2-sol",
-        "provider": "openai",
-        "label": "GPT 6.2 Sol · API Key 网关",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "gpt-6.3-astra",
-        "upstream_model": "gpt-6.3-astra-20260820",
-        "provider": "openai",
-        "label": "GPT 6.3 Astra · API Key 网关",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "gpt-6.2-astra",
-        "selectable": False,
-        "provider": "openai",
-        "label": "GPT 6.2 Astra · API Key 网关",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "gpt-6.1-sol",
-        "provider": "openai",
-        "label": "GPT 6.1 Sol · API Key 网关",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "claude-opus-5-5",
-        "upstream_model": "claude-opus-5-5-20260820",
-        "provider": "anthropic",
-        "provider_max_output_tokens": 128_000,
-        "label": "Claude Opus 5.5",
-        "tags": ["推理", "代码"],
-    },
-    {
-        "id": "claude-sonnet-5-5-kiro",
-        "provider": "anthropic",
-        "provider_max_output_tokens": 32_000,
-        "label": "Claude Sonnet 5.5 · Kiro",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "deepseek-v4-pro",
-        "provider": "deepseek",
-        "label": "DeepSeek v4 Pro",
-        "tags": ["低成本", "中文"],
-    },
-    {
-        "id": "deepseek-v4.1-flash",
-        "provider": "deepseek",
-        "label": "DeepSeek v4.1 Flash",
-        "tags": ["工具调用", "代码"],
-    },
-    {
-        "id": "gemini-3.8-flash",
-        "provider": "openai",
-        "openai_api": "chat-completions",
-        "label": "Gemini 3.8 Flash",
-        "tags": ["工具调用", "多模态"],
-    },
+    _model("gpt-6.2-sol", "openai", "GPT 6.2 Sol · API Key 网关"),
+    _model("gpt-6.3-astra", "openai", "GPT 6.3 Astra · API Key 网关", upstream_model="gpt-6.3-astra-20260820"),
+    _model("gpt-6.2-astra", "openai", "GPT 6.2 Astra · API Key 网关", selectable=False),
+    _model("gpt-6.1-sol", "openai", "GPT 6.1 Sol · API Key 网关"),
+    _model("claude-opus-5-5", "anthropic", "Claude Opus 5.5", tags=("推理", "代码"),
+           upstream_model="claude-opus-5-5-20260820", provider_max_output_tokens=128_000),
+    _model("claude-sonnet-5-5-kiro", "anthropic", "Claude Sonnet 5.5 · Kiro", provider_max_output_tokens=32_000),
+    _model("deepseek-v4-pro", "deepseek", "DeepSeek v4 Pro", tags=("低成本", "中文")),
+    _model("deepseek-v4.1-flash", "deepseek", "DeepSeek v4.1 Flash"),
+    _model("gemini-3.8-flash", "openai", "Gemini 3.8 Flash", tags=("工具调用", "多模态"),
+           openai_api="chat-completions"),
 ]
 
 # id -> 完整 spec，便于路由层 O(1) 查找

@@ -16,7 +16,7 @@ from app.services.workflow import (
 from app.services.workflow.stages import STAGES
 from app.services.workflow.execution_plan import MAX_MILESTONES
 
-SERVER_VERSION = "3.2.1"
+SERVER_VERSION = "3.3.0"
 GUIDE_DISCOVERY = (
     '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
     f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
@@ -78,10 +78,18 @@ FOLLOW_UP_GUIDANCE = (
     "同一次请求重试保留原 target、模型参数和 request_id。"
 )
 
+UPLOAD_GUIDANCE = (
+    "用户要求上传本机文件时，工程 ZIP 选 project，附件选 reference。在文件所在设备读取文件名、字节数和 SHA-256，"
+    "调用 get_upload_info(kind,temporary_upload=true,filename,size_bytes,sha256)。命中 matched_upload 直接复用。"
+    "否则按返回的 filename、request_id 查询参数和 upload_headers 向 url POST 文件原始字节，核对回执。"
+    "禁跟随重定向，不要求用户提供令牌。直连失败就用本机浏览器打开本次 browser_upload_url 选文件，不得向第三方转发。"
+    "断线、过期或浏览器提交后用原参数重查，勿泄露临时凭据。"
+)
+
 # 握手比能力查询多一段项目操作指引，保留两处各自的返回内容。
 SERVER_INSTRUCTIONS = (
     GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
-    + "从对话取项目 ID，必要时用 list_projects 匹配。上传用 get_upload_info：project 走工程 ZIP，reference 走附件。"
+    + UPLOAD_GUIDANCE + "从对话取项目 ID，必要时用 list_projects 匹配。"
     "明确要求基于上传工程开发时，用 inspect_project_import 检查 upload_id，再给 create_project 传 source_import；附件使用 reference_path。"
     "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
     "needs_clarification 时询问并用新标识提交补全的需求，requires_pipeline 时核对完整流程或发布意图。"
@@ -127,7 +135,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                                   "human_input": True, "autonomous_mode": True, "pipeline_control": True, "resume_model_selection": True,
                                   "visual_context_compaction": True, "automatic_continuation": True,
                                   "readonly_code_interpreter": interpreter.available(), "temporary_download": True,
-                                  "inline_image": True,
+                                  "inline_image": True, "temporary_upload": True,
                                   "milestones": True, "baseline_reuse": True, "verification_scope": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},
@@ -170,7 +178,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
             "reference_upload": {"allowed": client.can_create_projects, "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
                                  "max_client_bytes": upload_quota.MAX_CLIENT_BYTES},
             "catalog": {"tool": "query_catalog", "template_index": "game://catalog/templates", "skill_index": "game://catalog/skills"},
-            "instructions": (GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + FOLLOW_UP_GUIDANCE
+            "instructions": (GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + UPLOAD_GUIDANCE + FOLLOW_UP_GUIDANCE
                              + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE),
         }
 

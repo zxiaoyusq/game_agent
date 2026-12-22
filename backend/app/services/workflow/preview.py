@@ -101,11 +101,17 @@ def standalone_build_directory(store: Path, run_id: str) -> Path:
 
 
 def open_standalone_asset(store: Path, run_id: str, relative: str) -> BinaryIO:
-    """从可信存储逐级打开普通文件。后台构建即使同时更换目录或链接，响应仍读取原描述符。"""
     base = standalone_build_directory(store, run_id)
-    path = base.relative_to(store) / _static_path(relative)
+    return open_preview_asset(store, base / _static_path(relative))
+
+
+def open_preview_asset(root: Path, asset: Path) -> BinaryIO:
+    """从可信根目录逐级打开已获准的静态文件。目录同时换版时仍只读取原描述符。"""
+    path = asset.relative_to(root)
+    if not path.name or ".." in path.parts:
+        raise ValueError("游戏资源路径无效")
     directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    directory = os.open(store, directory_flags)
+    directory = os.open(root, directory_flags)
     try:
         for part in path.parts[:-1]:
             child = os.open(part, directory_flags, dir_fd=directory)

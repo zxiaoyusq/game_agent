@@ -23,7 +23,8 @@ try {
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
     page.on('response', response => {
-      if (response.url().includes('/produced-games/') && response.status() >= 400) missing.push(response.url())
+      if (response.url().includes('/produced-games/') && response.status() >= 400)
+        missing.push(new URL(response.url()).pathname.replace(/\/sandbox\/[^/]+\//, '/sandbox/***/'))
     })
     const catalog = await (await context.request.get(`${base}/api/produced-games`)).json()
     const item = catalog.items.find(game => game.id === id)
@@ -32,9 +33,14 @@ try {
     await page.getByRole('button', { name: '产出游戏，选择并运行游戏' }).click()
     await page.getByRole('button', { name: `选择 ${item.name}`, exact: true }).click()
     await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('.game-screen > iframe')?.contentDocument?.querySelector('#iframe')?.contentDocument?.querySelector('canvas'))
-    const frame = page.frames().find(value => value.url().includes(`/${id}/play/game/index.html`))
-    assert.ok(frame)
+    // 工作台无法读取不透明沙箱的 DOM，由浏览器测试驱动直接检查真实游戏入口。
+    const player = page.locator('.game-screen > iframe')
+    await player.waitFor()
+    assert.equal(await player.getAttribute('sandbox'), 'allow-scripts allow-pointer-lock')
+    const frame = await (await player.elementHandle()).contentFrame()
+    await frame.waitForURL(url => url.pathname.startsWith(`/api/produced-games/${id}/sandbox/`) &&
+      url.pathname.endsWith('/game/index.html'))
+    await frame.locator('canvas').first().waitFor({ state: 'attached' })
     // 手机页面的播放器位于列表下方，先滚动外层页面，再操作嵌套游戏中的控件。
     await page.locator('.game-screen > iframe').scrollIntoViewIfNeeded()
     const checks = []

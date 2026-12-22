@@ -4,43 +4,22 @@ import asyncio
 import hashlib
 import io
 import json
-import os
 from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 from langchain_core.tools import tool
 from pydantic import StrictInt
 
-from app.direct_network import DIRECT_ENV
 from app.services.art_image import ImageQuality, ImageSize
-from app.services.workflow import web_runner
-from app.services.workflow.codex_model import stop_process
+from app.services.workflow import import_runtime
 from app.services.workflow.model_runtime import safe_error
-from app.services.workflow.workspace import checked_child
-
-
-def validation_environment() -> dict:
-    """只传递操作系统和区域环境，避免遗漏非标准命名的服务凭据。"""
-    allowed = {"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LANGUAGE", "TZ",
-               "TERM", "COLORTERM", "TMPDIR", "TMP", "TEMP", "SYSTEMROOT", "COMSPEC", "PATHEXT",
-               "LC_ALL", "LC_CTYPE", "LC_NUMERIC", "LC_TIME", "LC_COLLATE", "LC_MONETARY", "LC_MESSAGES"}
-    return {**{key: value for key, value in os.environ.items() if key.upper() in allowed}, **DIRECT_ENV}
+from app.services.workflow.workspace import checked_child, run_workspace_io
 
 
 async def execute_web_command(workspace: Path, run: dict, args: list[str], timeout: int, *, network: bool = False) -> dict:
-    """启用独立构建服务后，正式项目与独立副本均在离线沙箱执行，失败时禁止本地重试。"""
-    if path := web_runner.socket_path():
-        return await web_runner.execute(path, workspace, args, timeout)
-    if run.get("execution_mode") == "standalone":
-        from app.services.workflow.import_runtime import execute
-        return await execute(workspace, args, timeout=timeout, network=network)
-    process = await asyncio.create_subprocess_exec(*args, cwd=workspace, env=validation_environment(),
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, start_new_session=True)
-    try:
-        output, _ = await asyncio.wait_for(process.communicate(), timeout)
-    finally:
-        await stop_process(process)
-    return {"exit_code": process.returncode, "output": output.decode(errors="replace")[-40000:]}
+    """所有工程共用独立构建服务或本地 Bubblewrap，任何失败都不直接执行宿主命令。"""
+    return await import_runtime.execute(workspace, args, network=network, timeout=timeout)
 
 
 def _workspace_path(workspace: Path, relative: str) -> Path:
@@ -62,7 +41,67 @@ def _workspace_path(workspace: Path, relative: str) -> Path:
     return checked_child(workspace, relative)
 
 
+def _read_references(workspace: Path, names: list[str]) -> tuple[list, list]:
+    """图片读取和真实格式检查放在工作线程，保留原始像素与引用顺序。"""
+    from app.services import art_image
+    from app.services.workflow.art_processing import IMAGE_FORMATS, FORMAT_SUFFIXES, MAX_IMAGE_BYTES, decode_art_image
+
+    references = []
+    reference_details = []
+    for name in names:
+        source = _workspace_path(workspace, name)
+        suffix = source.suffix.lower()
+        if not source.is_file() or suffix not in IMAGE_FORMATS or source.stat().st_size > MAX_IMAGE_BYTES:
+            raise ValueError("参考图须为不超过10MB的PNG/JPEG/WebP文件")
+        data = source.read_bytes()
+        # 原包可能使用.png名保存WebP；按真实编码上传，不改原始文件或像素。
+        decoded, actual_format = decode_art_image(data)
+        content_type = f"image/{actual_format.lower()}"
+        upload_name = source.stem + FORMAT_SUFFIXES[actual_format]
+        references.append(art_image.ReferenceImage(upload_name, data, content_type))
+        reference_details.append({"path": name, "sha256": hashlib.sha256(data).hexdigest(),
+                                  "size": len(data), "width": decoded.width, "height": decoded.height,
+                                  "format": actual_format, "content_type": content_type, "upload_filename": upload_name})
+        decoded.close()
+    return references, reference_details
+
+
+def _write_asset(workspace: Path, destination: str, content: bytes) -> dict:
+    """编码完成后再次核对目录，防止覆盖等待图片服务时已产生的候选。"""
+    target = _workspace_path(workspace, destination)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _workspace_path(workspace, destination)
+    with target.open("xb") as output:
+        output.write(content)
+    return {"path": target.relative_to(workspace).as_posix(), "size": len(content),
+            "sha256": hashlib.sha256(content).hexdigest()}
+
+
+def _save_generated(workspace: Path, destination: str, raw_image: bytes, run_id: str | None) -> dict:
+    """保存和预览共享已验证字节，不重新打开可能被替换的工作区文件。"""
+    from PIL import Image
+
+    # 先完成解码和编码再创建文件；API错误或损坏图片不留下伪成功产物。
+    with Image.open(io.BytesIO(raw_image)) as image:
+        image.load()
+        output = io.BytesIO()
+        if Path(destination).suffix.lower() == ".webp":
+            image.save(output, "WEBP", quality=88, method=6)
+        else:
+            image.save(output, "PNG")
+        width, height = image.size
+    content = output.getvalue()
+    result = _write_asset(workspace, destination, content)
+    if run_id:
+        from app.services.workflow.engine import publish_generated_preview
+        publish_generated_preview(run_id, result["path"], content)
+    return {**result, "width": width, "height": height, "source": "工程图片API真实生成"}
+
+
 def create_production_tools(workspace: Path, run: dict, emit):
+    # 同一运行允许同时等待图片服务，文件写入、预览归档和成功回执仍按张串行。
+    image_write_lock = asyncio.Lock()
+
     @tool
     async def prepare_web_runtime() -> str:
         """仅代码或测试阶段可用：为本项目安装锁定的Playwright1.63.0浏览器测试依赖；保留package.json脚本，禁用安装生命周期。之后自行编写真实浏览器测试并运行npm run check。"""
@@ -82,7 +121,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
         result = await execute_web_command(workspace, run, args, 180, network=True)
         result.update(output=result["output"][-10000:], dependency="playwright@1.63.0",
                       browser="使用本机已安装的Chromium；npm run check仍须实际启动验证")
-        emit("runtime_prepared", "网页测试依赖准备完成" if result["exit_code"] == 0 else "网页测试依赖安装失败", result)
+        await run_workspace_io(emit, "runtime_prepared", "网页测试依赖准备完成" if result["exit_code"] == 0 else "网页测试依赖安装失败", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -90,9 +129,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
                                  quality: ImageQuality = "high", reference_paths: list[str] | None = None,
                                  model: str | None = None, preferred_model: str | None = None) -> str:
         """用服务器图片 API 生成或编辑参考图并返回哈希与实际型号。destination 必须是相对工程根、位于 public/assets/ 或 assets/ 下的全新 .png 或 .webp 路径。通常省略型号自动选择。用户要求特定型号传 model，仅表达偏好传 preferred_model，Skill 默认档无需填写。"""
-        from PIL import Image
         from app.services import art_image
-        from app.services.workflow.art_processing import IMAGE_FORMATS, FORMAT_SUFFIXES, MAX_IMAGE_BYTES, decode_art_image
 
         if run.get("stage") != "art" and not run.get("include_art"):
             raise ValueError("AI图片生产属于美术阶段；修改已确认美术须重跑对应阶段")
@@ -112,27 +149,11 @@ def create_production_tools(workspace: Path, run: dict, emit):
         reference_names = reference_paths or []
         if len(reference_names) > 4:
             raise ValueError("一次最多使用4张参考图")
-        references = []
-        reference_details = []
-        for name in reference_names:
-            source = _workspace_path(workspace, name)
-            suffix = source.suffix.lower()
-            if not source.is_file() or suffix not in IMAGE_FORMATS or source.stat().st_size > MAX_IMAGE_BYTES:
-                raise ValueError("参考图须为不超过10MB的PNG/JPEG/WebP文件")
-            data = source.read_bytes()
-            # 原包可能使用.png名保存WebP；按真实编码上传，不改原始文件或像素。
-            decoded, actual_format = decode_art_image(data)
-            content_type = f"image/{actual_format.lower()}"
-            upload_name = source.stem + FORMAT_SUFFIXES[actual_format]
-            references.append(art_image.ReferenceImage(upload_name, data, content_type))
-            reference_details.append({"path": name, "sha256": hashlib.sha256(data).hexdigest(),
-                                      "size": len(data), "width": decoded.width, "height": decoded.height,
-                                      "format": actual_format, "content_type": content_type, "upload_filename": upload_name})
-            decoded.close()
+        references, reference_details = await run_workspace_io(_read_references, workspace, reference_names)
         for candidate in candidates:
             route = art_image.provider_info(candidate)
             call_id = uuid4().hex
-            emit("image_generation_started", "开始通过工程图片API生产美术", {
+            await run_workspace_io(emit, "image_generation_started", "开始通过工程图片API生产美术", {
                 "destination": destination, "size": size, "quality": quality, "prompt": prompt,
                 "references": reference_paths or [], "reference_images": reference_details, "call_id": call_id, **route,
             })
@@ -140,6 +161,8 @@ def create_production_tools(workspace: Path, run: dict, emit):
             def record_usage(usage: dict) -> None:
                 emit("image_usage_reported", "图片服务已返回用量", {"usage": usage, "call_id": call_id})
 
+            # 并行图片可能按不同于提交的顺序返回。按请求编号记录网关耗时，不计其他图片写盘的等待时间。
+            started = monotonic()
             try:
                 options = {"prompt": prompt, "size": size, "quality": quality, "model": candidate,
                            "on_usage": record_usage}
@@ -147,39 +170,19 @@ def create_production_tools(workspace: Path, run: dict, emit):
                     raw_image = await art_image.edit(references=references, **options)
                 else:
                     raw_image = await art_image.generate(**options)
+                elapsed = round(monotonic() - started, 2)
                 break
             except art_image.ImageModelUnavailable as error:
                 if candidate == candidates[-1]:
                     raise RuntimeError(safe_error(error)) from None
-                emit("image_model_unavailable", "图片网关拒绝此型号，继续尝试已配置的备选型号",
+                await run_workspace_io(emit, "image_model_unavailable", "图片网关拒绝此型号，继续尝试已配置的备选型号",
                      {**route, "call_id": call_id})
             except Exception as error:
                 raise RuntimeError(safe_error(error)) from None
-        # 先完成解码和编码再创建文件；API错误或损坏图片不留下伪成功产物。
-        with Image.open(io.BytesIO(raw_image)) as image:
-            image.load()
-            output = io.BytesIO()
-            if target.suffix.lower() == ".webp":
-                image.save(output, "WEBP", quality=88, method=6)
-            else:
-                image.save(output, "PNG")
-            width, height = image.size
-        content = output.getvalue()
-        # 远程生成期间目标可能已被其他工具创建；独占写入不能覆盖这些结果。
-        target = _workspace_path(workspace, destination)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        _workspace_path(workspace, destination)
-        with target.open("xb") as destination_file:
-            destination_file.write(content)
-        result = {"path": target.relative_to(workspace).as_posix(), "size": len(content),
-                  "width": width, "height": height,
-                  "sha256": hashlib.sha256(content).hexdigest(), "source": "工程图片API真实生成",
-                  "reference_images": reference_details, **route}
-        if run_id := run.get("id"):
-            from app.services.workflow.engine import publish_generated_preview
-            # 先归档刚编码的字节，再通知订阅者；不重新打开可能已被替换的工作区文件。
-            publish_generated_preview(run_id, result["path"], content)
-        emit("image_generated", "图片API已生成并保存真实资源", result)
+        async with image_write_lock:
+            result = await run_workspace_io(_save_generated, workspace, destination, raw_image, run.get("id"))
+            result.update(reference_images=reference_details, call_id=call_id, elapsed_seconds=elapsed, **route)
+            await run_workspace_io(emit, "image_generated", "图片API已生成并保存真实资源", result)
         return json.dumps(result, ensure_ascii=False)
 
     @tool
@@ -201,16 +204,10 @@ def create_production_tools(workspace: Path, run: dict, emit):
         content = source.read_bytes()
         processed, details = process_image_bytes(content, output_format=IMAGE_FORMATS[target.suffix.lower()],
                                                   crop=crop, target_size=target_size)
-        # 解码、参数校验和编码全部成功后才写文件；独占创建并重查路径防止覆盖其他候选。
-        target = _workspace_path(workspace, destination)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        _workspace_path(workspace, destination)
-        with target.open("xb") as output:
-            output.write(processed)
-        result = {"path": target.relative_to(workspace).as_posix(), "size": len(processed),
-                  "sha256": hashlib.sha256(processed).hexdigest(), "source_path": source_path,
-                  "source_sha256": hashlib.sha256(content).hexdigest(), "source_bytes": len(content),
-                  "source": "工作区图片确定性裁切与等比装配", "provenance": "deterministic_image_processing", **details}
+        result = _write_asset(workspace, destination, processed)
+        result.update(source_path=source_path, source_sha256=hashlib.sha256(content).hexdigest(),
+                      source_bytes=len(content), source="工作区图片确定性裁切与等比装配",
+                      provenance="deterministic_image_processing", **details)
         emit("image_processed", "图片已按明确矩形和尺寸处理并保存", result)
         return json.dumps(result, ensure_ascii=False)
 

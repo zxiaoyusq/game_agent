@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import errno
 import hashlib
 import re
@@ -24,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.services import documents
 from app.services.workflow import import_archive, import_baseline, upload_quota
+from app.services.workflow.workspace import run_workspace_io
 
 # Web、MCP 与离线取包脚本共用这些入口和限制。
 from app.services.workflow.import_archive import (
@@ -95,7 +95,7 @@ def _read_record(root: Path, upload_id: str, owner: str) -> dict:
     return record
 
 
-def _check_upload_fields(filename: str, request_id: str) -> None:
+def check_upload_fields(filename: str, request_id: str) -> None:
     if relative_path(filename) != filename or "/" in filename or not filename.lower().endswith(".zip"):
         raise ValueError("已有工程入口只接受 ZIP 文件")
     if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", request_id):
@@ -146,25 +146,18 @@ def _commit_upload(root: Path, temporary: Path, owner: str, filename: str, reque
         return public_record(record)
 
 
-async def upload_project(root: Path, owner: str, filename: str, request_id: str, chunks) -> dict:
+async def upload_project(root: Path, owner: str, filename: str, request_id: str, chunks, *,
+                         expected: upload_quota.ExpectedFile | None = None) -> dict:
     """认证后的原始字节流上传；原文件不进模型上下文，重试按内容去重。"""
-    _check_upload_fields(filename, request_id)
+    check_upload_fields(filename, request_id)
     base = storage(root)
     base.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".upload-", dir=base) as temporary:
         source = Path(temporary) / "source.zip"
-        digest, size = hashlib.sha256(), 0
-        with source.open("wb") as target:
-            async for chunk in chunks:
-                size += len(chunk)
-                if size > MAX_UPLOAD_BYTES:
-                    raise ValueError("工程 ZIP 超过 500 MB 限制")
-                digest.update(chunk)
-                target.write(chunk)
-        if not size:
-            raise ValueError("不能上传空文件")
-        return await asyncio.to_thread(_commit_upload, root, Path(temporary), owner, filename,
-                                       request_id, digest.hexdigest(), size, supplied=True)
+        digest, size = await upload_quota.receive_file(source, chunks, MAX_UPLOAD_BYTES, expected=expected,
+                                                       too_large="工程 ZIP 超过 500 MB 限制", empty="不能上传空文件")
+        return await run_workspace_io(_commit_upload, root, Path(temporary), owner, filename,
+                                      request_id, digest, size, supplied=True)
 
 
 def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
@@ -179,7 +172,7 @@ def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
 def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str) -> dict:
     """为当前调用方签收登记包，先验团队原包，再复用该身份已有的内容回执。"""
     request_id = f"game-source:{expected_digest}"
-    _check_upload_fields(filename, request_id)
+    check_upload_fields(filename, request_id)
     base = storage(root)
     base.mkdir(parents=True, exist_ok=True)
     # 暂存实际读入的字节，在同一份数据上验哈希和归档，避免按路径二次打开后读到其他版本。
@@ -263,14 +256,19 @@ def with_recovery_downloads(view: dict, *, authorized: bool, download_base: str 
     return {**view, "source_import": {**visible, "origin": {**origin, "recovery": summary}}}
 
 
-def find_upload_by_digest(root: Path, owner: str, sha256: str, *, upload_id: str | None = None) -> dict | None:
+def find_upload_by_digest(root: Path, owner: str, sha256: str, *, upload_id: str | None = None,
+                          request_id: str | None = None) -> dict | None:
     """凭本地 ZIP 哈希找回同一身份已提交的回执。命中后复核磁盘字节，便于中断后续接。"""
     base = storage(root)
     for path, record in _receipts(base):
         # 采集和用户补件可能各有一份同摘要的回执。已绑定某次上传时只验证该次原件。
         if upload_id is not None and record["upload_id"] != upload_id:
             continue
-        if record["owner"] != owner or record["sha256"] != sha256.lower():
+        if record["owner"] != owner or (request_id is not None and record["request_id"] != request_id):
+            continue
+        if record["sha256"] != sha256.lower():
+            if request_id is not None:
+                raise ValueError("request_id 已用于不同的工程文件")
             continue
         _verified_zip(path.with_name("source.zip"), record["sha256"])
         return public_record(record)

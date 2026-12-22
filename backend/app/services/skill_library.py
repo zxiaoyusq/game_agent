@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import logging
 import re
@@ -541,11 +542,26 @@ def _sync_skill_revision(relative_path: str, reason: str, run_id: str, project_r
         raise ValueError("技能修订必须关联运行并记录原因")
     content = source.read_text(encoding="utf-8")
     if source.name == "SKILL.md":
-        if not content.startswith("---") or len(content.split("---", 2)) != 3:
-            raise ValueError("Skill 缺少 YAML 元数据")
-        metadata = yaml.safe_load(content.split("---", 2)[1])
-        if not isinstance(metadata, dict) or not metadata.get("name") or not metadata.get("description"):
-            raise ValueError("Skill 的 name/description 校验失败")
+        _validate_skill(content)
+    return _publish_revision(relative_path, reason, run_id, content)
+
+
+def _validate_skill(content: str, *, draft: bool = False) -> None:
+    parts = content.split("---", 2)
+    if not content.startswith("---") or len(parts) != 3:
+        raise ValueError("Skill 缺少 YAML 元数据")
+    try:
+        metadata = yaml.safe_load(parts[1])
+    except yaml.YAMLError:
+        raise ValueError("Skill 的 YAML 元数据格式错误") from None
+    if not isinstance(metadata, dict) or not metadata.get("name") or not metadata.get("description"):
+        raise ValueError("Skill 的 name/description 校验失败")
+    if draft and len(parts[2].strip()) < 40:
+        raise ValueError("Skill 草稿需要至少 40 个字符的规范正文")
+
+
+def _publish_revision(relative_path: str, reason: str, run_id: str, content: str, *, draft_id: str | None = None) -> dict:
+    """仅在分类锁内调用。人工发布的源文件与审核通过的草稿共用版本归档。"""
     base = _checked_path(knowledge.KNOWLEDGE_DIR, Path("skill/docs"))
     target = _checked_path(base, Path(relative_path))
     previous = target.read_text(encoding="utf-8") if target.is_file() else None
@@ -554,18 +570,93 @@ def _sync_skill_revision(relative_path: str, reason: str, run_id: str, project_r
                 "sha256": hashlib.sha256(content.encode()).hexdigest(), "validation": "源路径、UTF-8 与 Skill 元数据检查通过"}
     archive = _checked_path(base, Path(".skill-revisions"))
     archive.mkdir(parents=True, exist_ok=True)
-    (archive / f"{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}.json").write_text(json.dumps(revision, ensure_ascii=False, indent=2), encoding="utf-8")
+    if draft_id:
+        revision["draft_id"] = draft_id
+    knowledge_index.write_payload(archive / f"{uuid4().hex}.json", revision)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content, encoding="utf-8")
-    knowledge.sync_category("skill", "docs")
+    knowledge_index.replace_bytes(target, content.encode())
+    try:
+        knowledge.sync_category("skill", "docs")
+    except Exception:
+        # 索引发布失败时，仍保留原有可读版本，允许使用同一份审核记录重试。
+        if previous is None:
+            target.unlink()
+        else:
+            knowledge_index.replace_bytes(target, previous.encode())
+        raise
     return revision
 
 
+def _draft_target(root: Path, path: str) -> Path:
+    relative = Path(path)
+    if (relative.name != "SKILL.md" or len(relative.parts) < 2 or is_ignored_skill_path(relative)
+            or relative.as_posix() != path or any(ord(c) < 32 for c in path)):
+        raise ValueError("草稿必须使用普通技能目录下的 SKILL.md 相对路径")
+    return _checked_path(root / "skill/docs", relative)
+
+
+def _draft_digest(draft: dict) -> str:
+    return hashlib.sha256(json.dumps(draft, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def save_skill_draft(directory: Path, knowledge_dir: Path, run_id: str, path: str, content: str, reason: str) -> dict:
+    """草稿在运行的私有输入目录，不能通过交付物、知识库搜索或后续运行自动加载。"""
+    target = _draft_target(knowledge_dir, path)
+    if not reason.strip() or len(reason) > 2000 or len(content.encode()) > 512 * 1024:
+        raise ValueError("请提供 1 到 2000 字的理由，Skill 草稿不能超过 512 KiB")
+    _validate_skill(content, draft=True)
+    base = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else None
+    draft = {"run_id": run_id, "path": path, "content": content, "reason": reason, "base": base}
+    draft_id = _draft_digest(draft)
+    dest = _checked_path(directory, Path("skill-drafts", draft_id + ".json"))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    knowledge_index.write_payload(dest, draft)
+    return {"path": path, "draft_id": draft_id, "run_id": run_id, "reason": reason}
+
+
+def review_skill_draft(store: Path, run_id: str, draft_id: str, *, approve: bool = False) -> dict:
+    """只允许运维命令审核，摘要覆盖运行、路径、基准版本、理由和正文。"""
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", run_id) or not re.fullmatch(r"[a-f0-9]{64}", draft_id):
+        raise ValueError("运行或草稿标识无效")
+    file = _checked_path(store, Path("inputs", run_id, "skill-drafts", draft_id + ".json"))
+    draft = json.loads(file.read_bytes())
+    if _draft_digest(draft) != draft_id or draft["run_id"] != run_id:
+        raise ValueError("草稿已变更，请重新审核")
+    content, path = draft["content"], draft["path"]
+    _validate_skill(content, draft=True)
+    with _skill_transaction():
+        target = _draft_target(knowledge.KNOWLEDGE_DIR, path)
+        previous = target.read_bytes() if target.is_file() else None
+        if (hashlib.sha256(previous).hexdigest() if previous is not None else None) != draft["base"]:
+            raise ValueError("知识库版本已变化，请基于最新版本重新提交草稿")
+        if not approve:
+            diff = difflib.unified_diff((previous or b"").decode().splitlines(), content.splitlines(),
+                                        fromfile=path, tofile="草稿", lineterm="")
+            return {"reason": draft["reason"], "diff": "\n".join(diff)}
+        _raw_metadata(knowledge.KNOWLEDGE_DIR / "skill/docs")
+        return _publish_revision(path, draft["reason"], run_id, content, draft_id=draft_id)
+
+
 def main() -> None:
-    """提供显式补导入口，需要恢复用户删除的文件时必须主动指定参数。"""
+    """仅管理员在服务环境中运行。读取与 Web 相同的数据库配置，缺省不发布草稿。"""
+    from dotenv import load_dotenv
+    from app.config import BASE_DIR, DATA_DIR
+
+    load_dotenv(BASE_DIR / ".env", interpolate=False)
     parser = argparse.ArgumentParser(description="把工程和公司 Skill 资料导入知识库，保留现有文件与元数据。")
     parser.add_argument("--restore-deleted", action="store_true", help="补回此前导入后被删除的资料，不覆盖现有文件")
+    parser.add_argument("--review", nargs=2, metavar=("运行ID", "草稿摘要"), help="查看指定草稿与知识库的差异")
+    parser.add_argument("--approve", action="store_true", help="发布已审核的指定草稿到知识库")
     args = parser.parse_args()
+    if args.review:
+        result = review_skill_draft(DATA_DIR / "workflow", *args.review, approve=args.approve)
+        if args.approve:
+            print("草稿已发布到知识库，版本摘要", result["sha256"])
+        else:
+            print(result["reason"], result["diff"], sep="\n")
+        return
+    if args.approve:
+        parser.error("--approve 必须指定 --review 运行ID 草稿摘要")
     result = import_skill_library(restore_deleted=args.restore_deleted)
     print(f"导入完成：{result['packages']} 个包，{result['skill_entries']} 份技能说明，共 {result['files']} 个文件，本次新增 {result['copied_files']} 个文件。")
 

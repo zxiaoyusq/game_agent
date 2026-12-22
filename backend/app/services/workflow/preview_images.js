@@ -1,7 +1,7 @@
-// 沙箱页面拥有独立来源。按原生图片 API 加载本次构建的贴图时，画布仍需能读取像素。
+// 沙箱页面拥有独立来源。让游戏仍能读取本次构建的工作线程脚本和贴图像素。
 (() => {
   // 预览和公开入口共用此脚本，自动配置只作用于当前一次构建或当前发布目录。
-  const scope = location.pathname.match(/^\/(?:api\/workflow\/runs\/[^/]+\/preview|games)\/[^/]+\//)?.[0];
+  const scope = location.pathname.match(/^\/(?:api\/workflow\/runs\/[^/]+\/preview|api\/(?:workflow\/projects|produced-games)\/[^/]+\/sandbox|games)\/[^/]+\//)?.[0];
   if (!scope) return;
 
   const imagePrototype = HTMLImageElement.prototype;
@@ -16,6 +16,29 @@
     } catch {
       return false;
     }
+  }
+
+  // 模块 Worker 的入口要求同源。用沙箱自身的 Blob 引导同一目录的脚本，
+  // 保留模块原来的 import.meta.url 和相对导入，不恢复工作台来源或登录权限。
+  if (window.origin === "null" && typeof Worker === "function") {
+    window.Worker = class extends Worker {
+      constructor(source, options) {
+        if (!localAsset(source)) {
+          super(source, options);
+          return;
+        }
+        const script = JSON.stringify(new URL(source, document.baseURI).href);
+        const load = options?.type === "module" ? `import ${script};` : `importScripts(${script});`;
+        const blob = new Blob(["URL.revokeObjectURL(location.href);", load], {type: "text/javascript"});
+        const entry = URL.createObjectURL(blob);
+        try {
+          super(entry, options);
+        } catch (error) {
+          URL.revokeObjectURL(entry);
+          throw error;
+        }
+      }
+    };
   }
 
   function configure(image, attribute, value) {

@@ -16,8 +16,8 @@ import httpx
 from PIL import Image
 
 from app.services import art_image
-from app.direct_network import DIRECT_ENV
-from app.services.workflow.production_tools import create_production_tools, validation_environment
+from app.services.workflow import import_runtime
+from app.services.workflow.production_tools import create_production_tools
 
 
 def image_bytes(format="PNG"):
@@ -168,7 +168,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_stage_gates_reject_requests_before_external_work(self):
         with patch.object(art_image, "generate", autospec=True) as provider, \
-                patch("app.services.workflow.production_tools.asyncio.create_subprocess_exec", new_callable=AsyncMock) as spawn:
+                patch("app.services.workflow.import_runtime.asyncio.create_subprocess_exec", new_callable=AsyncMock) as spawn:
             for stage in ["prototype", "code", "test", "publish", None]:
                 self.run["stage"] = stage
                 with self.subTest(image_stage=stage), self.assertRaisesRegex(ValueError, "美术阶段"):
@@ -275,44 +275,42 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((self.workspace / "public/assets/board.png").exists())
         self.assertEqual([event[0] for event in self.events], ["image_generation_started"])
 
-    def test_subprocess_environment_keeps_runtime_settings_and_excludes_service_credentials(self):
-        runtime = {"PATH": "/usr/bin", "HOME": "/tmp/home", "LANG": "zh_CN.UTF-8", "LC_ALL": "C.UTF-8", "TMPDIR": "/tmp"}
-        secrets = {name: "测试凭据" for name in [
-            "LLM_API_KEY", "AZURE_IMAGE_API_KEY", "AWS_ACCESS_KEY_ID", "AUTHORIZATION", "MCP_HEADERS",
-            "DATABASE_URL", "NPM_TOKEN", "npm_config_auth", "NODE_OPTIONS", "LC_SERVICE_SECRET",
-        ]}
-        with patch.dict(os.environ, {**runtime, **secrets}, clear=True):
-            self.assertEqual(validation_environment(), {**runtime, **DIRECT_ENV})
+    async def test_missing_sandbox_never_falls_back_to_host_node(self):
+        self.run["stage"] = "code"
+        self.write("package.json", b"{}")
+        with patch.dict(os.environ, {"GAME_WEB_RUNNER_SOCKET": ""}), \
+                patch("shutil.which", return_value=None), patch("asyncio.create_subprocess_exec") as spawn:
+            with self.assertRaisesRegex(ValueError, "bubblewrap"):
+                await self.tools["prepare_web_runtime"].ainvoke({})
+        spawn.assert_not_called()
 
     async def test_npm_preparation_is_fixed_and_has_no_service_credentials_or_lifecycle_scripts(self):
         package = self.write("package.json", b'{"scripts":{"check":"node scripts/check.cjs"}}')
         original = package.read_bytes()
         for stage, exit_code in [("code", 0), ("test", 1)]:
             self.run["stage"] = stage
-            process = SimpleNamespace(returncode=exit_code, communicate=AsyncMock(return_value=("测试安装输出".encode(), None)))
+            receipt = {"exit_code": exit_code, "output": "测试安装输出", "sandbox": "bubblewrap"}
             with self.subTest(stage=stage), \
-                    patch.dict(os.environ, {"PATH": "/usr/bin", "API_KEY": "不可传入", "AWS_ACCESS_KEY_ID": "不可传入"}, clear=True), \
-                    patch("app.services.workflow.production_tools.asyncio.create_subprocess_exec", new_callable=AsyncMock, return_value=process) as spawn, \
-                    patch("app.services.workflow.production_tools.stop_process", new_callable=AsyncMock) as stop:
+                    patch.dict(os.environ, {"PATH": "/usr/bin", "API_KEY": "不可传入", "NODE_OPTIONS": "不可传入"}, clear=True), \
+                    patch("shutil.which", return_value="/usr/bin/bwrap"), \
+                    patch.object(import_runtime, "execute_sandbox", return_value=receipt) as execute:
                 result = json.loads(await self.tools["prepare_web_runtime"].ainvoke({}))
                 self.assertEqual(result["exit_code"], exit_code)
                 self.assertIn("测试安装输出", result["output"])
-                arguments = spawn.call_args.args
-                self.assertEqual(arguments[0:2], ("npm", "install"))
-                self.assertIn("--ignore-scripts", arguments)
-                self.assertIn("--save-exact", arguments)
-                self.assertEqual(arguments[-1], "playwright@1.63.0")
-                self.assertEqual(spawn.call_args.kwargs["cwd"], self.workspace)
-                self.assertEqual(spawn.call_args.kwargs["env"], {"PATH": "/usr/bin", **DIRECT_ENV})
-                self.assertNotIn("shell", spawn.call_args.kwargs)
-                stop.assert_awaited_once_with(process)
+                arguments = execute.call_args.args[0]
+                self.assertEqual(arguments[0], "bwrap")
+                self.assertIn("--clearenv", arguments)
+                self.assertIn(str(self.workspace.resolve()), arguments)
+                self.assertNotIn("不可传入", arguments)
+                self.assertEqual(arguments[-8:], ["npm", "install", "--ignore-scripts", "--no-audit",
+                                                   "--no-fund", "--save-dev", "--save-exact", "playwright@1.63.0"])
                 self.assertEqual(self.events[-1][2], result)
                 self.assertIn("完成" if exit_code == 0 else "失败", self.events[-1][1])
         self.assertEqual(package.read_bytes(), original)
 
     async def test_npm_requires_valid_project_manifest_and_rejects_symlink_write_targets(self):
         self.run["stage"] = "code"
-        with patch("app.services.workflow.production_tools.asyncio.create_subprocess_exec", new_callable=AsyncMock) as spawn:
+        with patch("app.services.workflow.import_runtime.asyncio.create_subprocess_exec", new_callable=AsyncMock) as spawn:
             with self.assertRaises(ValueError):
                 await self.tools["prepare_web_runtime"].ainvoke({})
             package = self.write("package.json", b"[]")
@@ -337,9 +335,10 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
     async def test_npm_timeout_always_stops_the_subprocess(self):
         self.run["stage"] = "test"
         self.write("package.json", b"{}")
-        process = SimpleNamespace(returncode=None, communicate=AsyncMock(side_effect=asyncio.TimeoutError))
-        with patch("app.services.workflow.production_tools.asyncio.create_subprocess_exec", new_callable=AsyncMock, return_value=process), \
-                patch("app.services.workflow.production_tools.stop_process", new_callable=AsyncMock) as stop:
+        process = SimpleNamespace(stdout=SimpleNamespace(read=AsyncMock(side_effect=asyncio.TimeoutError)))
+        with patch("shutil.which", return_value="/usr/bin/bwrap"), patch.dict(os.environ, {"GAME_WEB_RUNNER_SOCKET": ""}), \
+                patch("asyncio.create_subprocess_exec", new_callable=AsyncMock, return_value=process), \
+                patch("app.services.workflow.import_runtime.stop_process", new_callable=AsyncMock) as stop:
             with self.assertRaises(asyncio.TimeoutError):
                 await self.tools["prepare_web_runtime"].ainvoke({})
         stop.assert_awaited_once_with(process)

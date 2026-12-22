@@ -28,8 +28,8 @@ await page.route('**/api/workflow/projects**', async route => {
   else if (url.pathname.endsWith('/pipeline/start')) {
     starts++; project.pipeline = { id: 'ui-pipeline', status: 'awaiting_input', run_id: record.id, current_stage: 'prototype' }
     project.stages[0] = { id: 'prototype', status: 'awaiting_input', run_id: record.id }; data = project
-  } else if (url.pathname.endsWith('/pipeline/cancel')) { project.pipeline.status = 'cancelled'; data = project }
-  else if (url.pathname.endsWith('/pipeline/resume')) { project.pipeline.status = 'running'; data = project }
+  } else if (url.pathname.endsWith('/pipeline/cancel')) { record.status = project.pipeline.status = 'cancelled'; data = project }
+  else if (url.pathname.endsWith('/pipeline/resume')) { record.status = project.pipeline.status = 'running'; data = project }
   else if (url.pathname.endsWith('/runs')) data = [record]
   else if (url.pathname.endsWith('/skill-selection')) data = { items: [], selected_paths: [], recommended_paths: [], recommended_items: [], warnings: [] }
   else data = project
@@ -77,14 +77,16 @@ try {
   assert(creation.production_plan.stages.art.skill_paths.includes('azure-image2-generation/SKILL.md'))
   assert.equal(await page.locator('.stage-chat,.review-panel').count(), 0)
   await page.reload(); await page.locator('.production-entry').click()
-  await page.locator('.project-card').filter({ hasText: creation.name }).click()
+  await page.getByRole('button', { name: `打开项目 ${creation.name}`, exact: true }).click()
   await page.getByRole('button', { name: '青绿色', exact: true }).click()
   await page.getByRole('button', { name: '提交回答并继续', exact: true }).click()
   await page.waitForFunction(() => !document.querySelector('.human-input'))
   assert.deepEqual(answers, { 'question-1': '青绿色' })
-  await page.getByRole('button', { name: '取消全流程', exact: true }).click()
-  await page.getByRole('button', { name: '继续全流程', exact: true }).click()
-  await page.getByRole('button', { name: '取消全流程', exact: true }).waitFor()
+  const stop = page.getByRole('button', { name: '停止生成', exact: true })
+  await stop.click()
+  await page.getByRole('button', { name: '继续任务', exact: true }).click()
+  await stop.waitFor()
+  assert.equal(project.pipeline.status, 'running')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(errors, [])
   console.log('全流程网页回归通过：' + JSON.stringify({ passed: true, template_roundtrip: true, confirmation_reset: true, hitl_refresh_answer: true, cancel_resume: true, mobile: true, errors }))

@@ -71,6 +71,8 @@ LangChain、LangGraph、DeepAgents 与模型适配包一起验证。升级时先
 默认不开启。MCP 使用独立 Bearer 凭据，H5 链接预检和任务查询可用同一凭据或网站会话。其他受保护的网站接口和 API 文档使用登录会话。
 创建和启动接口还可传入 `request_id`，相同请求重试返回原项目／运行。
 
+MCP 客户端可用 `get_upload_info` 的 `temporary_upload:true` 为工程 ZIP 或参考资料申请单文件授权。客户端按文件校验回执，终端无法直传时可在本机浏览器接续，无需再次填写长期令牌。详见[上传步骤与断线处理](MCP_CLIENT_GUIDE.md#发送本机文件)。
+
 模型网关独立配置。设置 `LLM_API_KEY_FILE` 后只读取指定文件中的单行密钥值，文件缺失或为空时模型显示未配置，MCP 仍可查询历史任务。未指定文件时可用 `LLM_API_KEY`。更换密钥后重启工作流 API，详见[正式站安全运行](../docs/正式站安全运行.md)。
 
 ## 目录结构
@@ -216,11 +218,11 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 | `GET /api/workflow/projects/{id}` | 四阶段状态和已存在构建的预览地址 |
 | `POST /api/workflow/projects/{id}/runs` | `{stage,prompt,skill_paths}` 启动指定阶段 |
 | `POST /api/workflow/projects/{id}/skill-selection` | 只读预览阶段技能选择、理由与能力限制 |
-| `GET /api/workflow/projects/{id}/runs` | 项目运行历史 |
-| `GET /api/workflow/runs/{id}` | 持久运行状态、事件、产物及错误 |
+| `GET /api/workflow/projects/{id}/runs` | 项目运行历史。工作台传 `summary=true` 只取列表和提示词 |
+| `GET /api/workflow/runs/{id}` | 首次返回详情和最近 100 条原始事件。传 `after` 时只返回状态和增量。用 `next_event_cursor` 向后续读，`event_cursor` 是当前记录的末尾 |
 | `POST /api/tasks/prepare` | 传入 `{"url":"https://…"}` 查询已有任务，仅为新游戏检查入口并签发准备编号 |
 | `GET /api/tasks/{task_id}` | 按提交 ID 查询任务状态、最近事件和产物 |
-| `GET /api/workflow/runs/{id}/events?after=0&limit=50` | 读取指定序号之后的事件，可指定每页 1～1000 条。省略 limit 时保留原有的全量导出行为 |
+| `GET /api/workflow/runs/{id}/events?after=0&limit=50` | 从指定序号之后升序读取，改用 `before` 可读更早的一页。两种游标互斥，默认 100 条，每页 1～1000 条 |
 | `POST /api/workflow/runs/{id}/cancel` | 终止当前运行及其子进程 |
 | `POST /api/workflow/runs/{id}/resume` | 恢复失败、取消或服务中断的原运行；可选 JSON `{"model_provider":"api-key","model_id":"gpt-6.2-sol"}`，省略字段沿用上次选择 |
 | `POST /api/workflow/projects/{id}/pipeline/resume` | 继续全流程，使用相同可选请求体给当前可恢复的阶段换模型；后续新阶段仍用项目配置 |
@@ -235,7 +237,7 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 
 - `events_after` 等于本地游标时追加事件。值为 0 或缺少该字段时，直接替换本地事件。游标不一致时去掉请求头重读一次。
 - 下次使用 `event_cursor`，它包含被过滤掉的内部事件。每次都更新运行列表、状态、耗时、Token、产物和预览。切换项目后清空游标。
-- 活动接口仅返回用于展示的事件。完整证据仍由运行详情接口提供。计量缓存只保存有限的时间和用量信息，缓存失效时从库里重建。
+- 活动接口仅返回用于展示的事件。在阶段详情页可刷新最近一页完整事件或加载更早事件。脚本要导出全部原始事件时，从 `after=0` 开始，按本页最后一条的 `seq` 续读到空页。MCP 的 `get_run` 仍用原有 `after_event` 参数。
 
 ### 用脚本检查 H5 入口
 
@@ -400,9 +402,9 @@ games/{workspace}/workflow/             阶段报告与美术清单
 明确交接的资源始终保留完整快照。游戏完整构建
 从项目预览地址提供，不把整个引擎依赖归档为阶段产物。
 
-Skill 的普通导入仍只补缺。明确的技能修订通过 `save_skill` 或发布接口更新工程源及
-指定知识库副本，保留知识库标题、标签、摘要；前后正文、理由、验证和关联 run 均保留。
-`publish` 支持 `SKILL.md` 及同包 references 文件，不会全量覆盖知识库。
+Skill 的普通导入仍只补缺。生产阶段的 `save_skill` 只提交本次运行的修订草稿。管理员可按
+[草稿审核步骤](../docs/正式站安全运行.md#skill-草稿审核)发布到知识库，保留前后正文、理由、哈希及关联运行。
+独立任务不提供该工具。维护人员显式同步源文件的 `publish` 仍支持 `SKILL.md` 及同包 references 文件。
 
 工作流后端按职责组织在 `app/services/workflow/`：
 

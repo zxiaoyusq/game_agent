@@ -1,12 +1,12 @@
 # 游戏研发 MCP 通用接入与使用说明
 
-**3.2.1** 支持直接说「改游戏玩法并换皮，不用验证测试」或「按工程计划连续开发 R1.1 至 R6」。已有连接刷新工具目录后继续用原来的 `start_standalone_task`。逐项清单、基线与验收配置见[分版本开发](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)，也可以让客户端调用 `query_catalog({"kind":"guide"})`。
+**3.3.0** 支持直接说「把这个 ZIP 当工程上传，再把这张图传作参考」。已有连接刷新工具目录即可使用临时上传授权。后续可用 `start_standalone_task` 提交「改游戏玩法并换皮，不用验证测试」或「按工程计划连续开发 R1.1 至 R6」。逐项清单、基线与验收配置见[分版本开发](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)，也可以让客户端调用 `query_catalog({"kind":"guide"})`。
 
 批量换皮、配置分析和报告汇总已支持服务器按需选择只读解释器。无需在客户端另装依赖，原脚本和实际测试仍由工厂原生工具处理。详见[批量素材与配置分析](MCP_CLIENT_GUIDE.md#批量素材与配置分析)。
 
 ## 1 分钟接入速查
 
-**给新同事（2026-12-16 更新）**：只需要这份说明和管理员私下发给你本人的 `.env` 凭据文件。不需要服务器账号、网站密码或模型 API Key。请把文件放在运行客户端的机器上、项目仓库之外；不要把文件内容贴进会话、群聊或工单。
+**首次接入**只需要这份说明和管理员私下发给你本人的 `.env` 凭据文件。不需要服务器账号、网站密码或模型 API Key。请把文件放在运行客户端的机器上、项目仓库之外。不要把文件内容贴进会话、群聊或工单。
 
 | 客户端选项 | 填写内容 |
 | --- | --- |
@@ -39,7 +39,9 @@
 
    **全项目及新建权限**的验收值是 `project_ids: ["*"]` 和 `can_create_projects: true`，两项都要核对。只看到工具列表不能证明权限。该身份可以对任意项目提交任务、消耗模型额度、控制流程和发布符合条件的产物；只在获授权的项目上操作。它不是网页管理员账号，不能读取模型密钥或代领他人的私有文件。
 
-接通后，按实际交付选择工具，不用下面的任务测试连接：
+**已配置过 MCP 的同事**可以在能访问文件的电脑上直接说「把下载目录里的 game.zip 传给游戏工厂，只检查能否导入」或「把 cover.png 和要求.md 当参考资料上传，把两个引用路径给我」。工程和参考资料均支持[临时上传授权](#上传本机参考文件)，无需重填长期 Token。
+
+接通后，按实际交付选择工具。以下任务仅在有对应需求时执行。
 
 | 同事要什么 | 用哪个工具 |
 | --- | --- |
@@ -47,11 +49,11 @@
 | 给 H5 链接并说“给这个游戏换皮”或“加两个关卡” | 用 `create_project` 提交链接和原话。按回执选择下一步：`awaiting_source` 先补源，`standalone_run.id` 查单项运行，恢复工程走四阶段时用项目 ID 查 `get_project`。 |
 | 已有项目 ID，要求“这个项目只换皮，保留原玩法和动画” | 用 `start_standalone_task` 原样传入需求，工厂在工程副本上选美术阶段和 Skill。出现 `image_generated` 事件后，用 `query_artifacts` 领取预览。 |
 | [将备妥的资源写回 Unity WebGL 隔离项目](MCP.md#将已备妥的贴图写入-unity-webgl-隔离项目) | 先查 `get_capabilities` 返回的 `import_runtime.unity_writeback.available`。仅在获准写入后，用最终交接 ZIP 的 `reference_path` 调 `apply_unity_web_replacements`，领取回执和回滚包。 |
-| [基于上传工程改玩法、测试并发布](PROJECT_IMPORT.md#mcp-接入与完整调用顺序) | 用 `get_upload_info({"kind":"project"})` 取得工程上传地址，上传后用 `inspect_project_import` 检查。按需求创建项目、设置发布选项，调用 `start_pipeline`。 |
+| [基于上传工程改玩法、测试并发布](PROJECT_IMPORT.md#mcp-接入与完整调用顺序) | 用 `get_upload_info` 申请 `kind:"project"` 临时授权，上传后用 `inspect_project_import` 检查。按需求创建项目、设置发布选项，调用 `start_pipeline`。 |
 
 ## 已接入客户端怎样更新
 
-工厂 **3.2.1** 提供 **21 个工具**。在令牌仍有效时，用本人原凭据重连并刷新 `tools/list`。已撤销的令牌不会因刷新恢复；换发后更新实际客户端使用的凭据并重启该客户端。通过 `query_catalog({"kind":"guide"})` 返回的 `content` 或资源 `game://guide/client` 阅读当前说明。项目、运行仍用原 ID 查询；私有单图只限原提交身份。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
+工厂 **3.3.0** 提供 **21 个工具**。在令牌仍有效时，用本人原凭据重连并刷新 `tools/list`。已撤销的令牌不会因刷新恢复。换发后更新实际客户端使用的凭据并重启该客户端。通过 `query_catalog({"kind":"guide"})` 返回的 `content` 或资源 `game://guide/client` 阅读当前说明。项目、运行仍用原 ID 查询，私有单图只限原提交身份。写有旧工具名的脚本、定时任务和保存的提示词需要一次迁移。
 
 | 2.x 调用 | 3.0 调用 |
 | --- | --- |
@@ -73,8 +75,8 @@
 | `get_template({"template_id":"web-game"})` | `query_catalog({"kind":"templates","id":"web-game"})` |
 | `list_skills` | `query_catalog({"kind":"skills"})` |
 | `list_references` | `query_catalog({"kind":"references"})`，可继续传 `query` |
-| `get_reference_upload_info` | `get_upload_info({"kind":"reference"})`，上传后取 `reference_path` |
-| `get_project_upload_info` | `get_upload_info({"kind":"project"})`，上传后取 `upload_id`；查询已有回执可继续传 ZIP 的 `sha256` |
+| `get_reference_upload_info` | 用 `get_upload_info` 传 `kind:"reference"` 及[文件参数](#上传本机参考文件)，上传后取 `reference_path` |
+| `get_project_upload_info` | 用 `get_upload_info` 传 `kind:"project"` 及[文件参数](#上传本机参考文件)，上传后取 `upload_id`。查已有回执可继续只传用途和 ZIP 的 `sha256` |
 
 三个目录的列表都支持 `query` 筛选和分页。要读完整模板，传 `kind="templates"` 和 `id`，`query` 省略或传空字符串。客户端自动带上的合法分页参数（`offset ≥ 0`、`1 ≤ limit ≤ 50`）会被忽略。例如 `query_catalog({"kind":"templates","id":"web-game","offset":20,"limit":1})` 仍返回整个 `web-game` 模板。
 
@@ -328,7 +330,8 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | --- | --- |
 | `200 text/html`，返回网页或登录页 | 检查 `/mcp/` 转发及网页认证层；HTML 不是 MCP 工具响应 |
 | `404` | 检查是否启用 MCP、后端是否加载新版、转发路径是否正确 |
-| 带令牌仍返回 `401` | 核对当前获发的令牌、客户端进程是否已加载新值、是否重复拼接 Bearer，以及代理是否保留 Authorization。匿名探测时的 `401` 是预期结果。 |
+| MCP 握手带令牌仍返回 `401` | 核对当前获发的令牌、客户端进程是否已加载新值、是否重复拼接 Bearer，以及代理是否保留 Authorization。匿名探测时的 `401` 是预期结果。 |
+| 临时上传返回 `401` 或连接中断 | 相同身份、相同参数重查 `get_upload_info`。先找 `matched_upload`，未命中时使用新授权。检查代理是否保留 `X-MCP-Upload`。 |
 | `403` | 核对项目范围、原提交身份及上传权限。若尚未进入工具调用，请管理员检查入口的来源和 HTTPS 策略。 |
 | 工具报告“无权访问该项目” | 使用当前身份允许的项目，或由管理员调整项目权限 |
 | 上传 `413` | 文件超过服务或代理上限；核对上传大小，不能靠重复提交解决 |
@@ -348,7 +351,7 @@ SDK 客户端成功不代表某个桌面 Agent 已加载该配置；还需回到
 | --- | --- | --- |
 | `get_capabilities` | 无 | 能力、模型来源、当前身份权限；可选 `model_provider`、`model_id` |
 | `query_catalog` | `kind` | `guide` 读当前接入、迁移和示例。`templates` 查模板，加 `id` 读完整模板。`skills` 查 Skill 路径、摘要和哈希，`references` 查授权资料路径。 |
-| `get_upload_info` | `kind` | `project` 取工程 ZIP 上传地址，也可传 `sha256` 查已有回执。`reference` 取参考文件上传地址。正式工作台另提供 `browser_upload_url`。 |
+| `get_upload_info` | `kind` | 工程传 `project`，资料传 `reference`。用 `temporary_upload:true` 加文件信息领取单文件授权或找回执。正式站还提供浏览器交接。 |
 | `inspect_project_import` | `upload_id` | 检查已上传工程的根目录、引擎和可编辑范围，有多个候选时加 `project_root`。 |
 | `list_projects` / `get_project` | 后者 `project_id` | 授权项目，计划摘要、全流程状态与发布结果 |
 | `create_project` | `request_id`、`name` | 保存需求、引用、模型配置及可选完整 `production_plan` |
@@ -445,85 +448,65 @@ model_provider, model_id, production_plan
 
 ### 上传本机参考文件
 
-上传需 `can_create_projects:true`。先调用 `get_upload_info({"kind":"reference"})`，检查地址、最大文件大小和允许类型。
-向其返回的 `/mcp/references/upload` 发出携带相同 Bearer 的 HTTP POST：
-`filename` 与 `request_id` 放查询参数，正文是原始文件字节，不是 JSON 或 multipart。
-当前 ZIP 上限 64 MiB，UTF-8 文本 2 MiB，PNG/JPEG/WebP/GIF 图片 10 MiB，
-每个客户端的参考资料和工程 ZIP 分别有 10 GiB 累计额度。返回的 `max_client_bytes` 给出该类额度，`max_bytes` 给出该类单文件总上限。
+工程 ZIP 和参考资料共用这套操作。本人 MCP 已连接且 `can_create_projects:true` 时，Agent 可以直接申请单文件授权。刷新 `tools/list`，确认 `get_upload_info` 的参数中有 `temporary_upload`。不要让用户重复发送凭据，也不需要读旧的 Token 附件。
 
-MCP 工具和本机上传脚本可能使用不同的网络出口。遇到 HTTPS 握手重置时，在同一台电脑打开[浏览器上传页](https://pagent.ahagamecenter.com/tools/game-upload/index.html)，选择文件用途并点击「只检查连接」。显示 Bearer 认证响应后，在页面输入已配置的 MCP Token、选择文件并上传。工程 ZIP 的回执含 `upload_id`，参考资料的回执含 `reference_path`。依据已有任务决定后续操作。使用相同文件重试时沿用原 `request_id`。
+| 文件用途 | `kind` | 单文件限制 | 保存的回执 |
+| --- | --- | --- | --- |
+| 在原工程上修改或补交原版 H5 工程 | `project` | ZIP，500 MB | `upload_id` |
+| 提供美术参考、需求、说明或交接材料 | `reference` | ZIP 64 MiB、UTF-8 文本 2 MiB、PNG/JPEG/WebP/GIF 图片 10 MiB | `reference_path` |
 
-可用浏览器访问[健康检查](https://pagent.ahagamecenter.com/api/health)。浏览器、桌面客户端与终端可能采用不同的代理或网络权限，请在各自环境中核对连接。记录客户端时间、时区和具体错误，以便与服务端核对。收到工厂的 HTTP 401 或 403 表示该请求的 TLS 握手已经成功。
+两类文件各有 10 GiB 累计额度，以服务返回的 `max_client_bytes` 为准。每个文件分别申请、上传和核对。
 
-**检查使用 curl 的自动任务**：下载最新的[工厂 curl 工具](https://pagent.ahagamecenter.com/tools/game-upload/factory_curl.py)，在报错的终端运行 `python factory_curl.py`（也可用 `py -3` 或 `python3`）。默认发送空 POST 核对 401 认证响应。所有平台均只直连，不读取 curlrc，不回退到系统代理，保留证书验证。提交工程可追加 `--zip "<原 ZIP 路径>" --request-id "<原上传标识>"`；凭据从 `GAME_AGENT_MCP_TOKEN` 读取，成功后核对文件回执。
+**自动上传步骤**
 
-下面的 Python 示例只直连并校验证书。保存为 `upload_game_reference.py`，依次传入本机文件路径、凭据文件路径和本次上传标识。第四个参数默认是 `reference`，传 `project` 可上传原工程 ZIP。
+1. 在能读取用户指定文件的客户端获取文件名、原始字节数和 SHA-256。如果文件在另一台电脑，只给服务器一个路径无法完成上传。请在那台设备的客户端执行，或先把文件交给当前客户端。
+2. 调用 `get_upload_info`。以下是参考图的参数格式，把大小和摘要换成实际值。工程 ZIP 用 `"kind":"project"`。`filename` 只填文件名，`request_id` 默认自动稳定生成，手动指定时每个新文件使用独立标识。
+
+   ```json
+   {
+     "kind": "reference",
+     "temporary_upload": true,
+     "filename": "棋盘参考.png",
+     "size_bytes": 185312,
+     "sha256": "<本机原文件的 64 位十六进制摘要>"
+   }
+   ```
+
+3. 返回 `matched_upload` 对象时直接核对回执。否则向已配置工厂同源的 `url` 发 HTTP POST。将返回的 `filename` 与 `request_id` 作为 URL 编码的查询参数，带上 `upload_headers` 里的 `X-MCP-Upload` 和 `Content-Type: application/octet-stream`。正文只传文件原始字节。不要同时带 Bearer、跟随重定向或关闭证书校验。
+4. 回执的 `bytes` 和 `sha256` 必须与本机原件一致。工程用 `upload_id` 调 `inspect_project_import`，参考资料将 `reference_path` 放入 `create_project.references` 或 `start_image_job.reference_paths`。仅请求上传时到此为止。上传并不会直接更换原工单的工程或启动开发。
+
+**命令行连不上时**，Agent 在本机浏览器直接打开本次授权返回的 `browser_upload_url`。核对页面上的文件名和用途，选择同一文件上传，无需输入 Token。回到 MCP 用原参数再次调用 `get_upload_info` 取得 `matched_upload`。若浏览器仍要求输入 Token，请检查是否打开了旧的普通上传页或链接被截断。临时链接仅交给本机浏览器，禁止发送给其他人、贴入对话或写入日志。
+
+授权仅对签发身份、用途、文件名、请求标识、大小和摘要有效，最长 15 分钟，上传成功后立即失效。网络中断、超时或服务重启后先同参查询，只有尚未收到文件时才用新授权重试。改过文件后，请重算大小和摘要，省略或更换上传标识。
+
+**跨平台辅助脚本**
+
+可下载[工厂上传工具 factory_curl.py](https://pagent.ahagamecenter.com/tools/game-upload/factory_curl.py)，由客户端在本机调用。Windows 可将 `python3` 换成 `py -3`。以下命令只计算文件信息，输出可直接传给 `get_upload_info` 的 JSON。
+
+```bash
+python3 factory_curl.py --prepare "game.zip" --kind project
+python3 factory_curl.py --prepare "棋盘参考.png" --kind reference
+```
+
+客户端通过标准输入将 `get_upload_info` 返回的完整 JSON 对象交给 `python3 factory_curl.py --upload "对应文件"`。例如已在 Python 代码中拿到工具响应字典 `info` 时，可直接传递给子进程。授权头和临时链接不进入命令行参数、环境变量、文件或日志。
 
 ```python
 import json
-from urllib.error import HTTPError
-from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
-import shlex
+import subprocess
 import sys
-from pathlib import Path
-from urllib.parse import urlencode
 
-source = Path(sys.argv[1]).expanduser()
-request_id = sys.argv[3]
-kind = sys.argv[4] if len(sys.argv) > 4 else "reference"
-endpoint = {"project": "projects/upload", "reference": "references/upload"}[kind]
-credential = Path(sys.argv[2]).expanduser()
-
-# 仅解析凭据赋值，不执行文件中的 shell 内容，也不打印原文。
-values = {}
-for line in credential.read_text(encoding="utf-8-sig").splitlines():
-    if line.strip() and not line.lstrip().startswith("#"):
-        key, separator, value = line.partition("=")
-        if separator and key.strip() in {"GAME_AGENT_MCP_TOKEN", "GAME_AGENT_MCP_URL"}:
-            parts = shlex.split(value, comments=True)
-            if len(parts) == 1:
-                values[key.strip()] = parts[0]
-expected = "https://pagent.ahagamecenter.com/mcp"
-if values.get("GAME_AGENT_MCP_URL", "").rstrip("/") != expected:
-    raise ValueError("请核对凭据文件中的服务地址")
-token = values.get("GAME_AGENT_MCP_TOKEN", "")
-if not token or not source.is_file():
-    raise ValueError("缺少有效令牌或待上传文件")
-
-# 禁用代理并拒绝重定向，使令牌与文件仅发送到已校验的服务地址。
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-query = urlencode({"filename": source.name, "request_id": request_id})
-opener = build_opener(ProxyHandler({}), NoRedirect())
-with source.open("rb") as body:
-    req = Request(f"{expected}/{endpoint}?{query}", data=body, method="POST",
-                  headers={"Content-Type": "application/octet-stream",
-                           "Content-Length": str(source.stat().st_size)})
-    req.add_unredirected_header("Authorization", "Bearer " + token)
-    try:
-        with opener.open(req, timeout=900) as response:
-            print(json.dumps(json.load(response), ensure_ascii=False, indent=2))
-    except HTTPError as error:
-        raise SystemExit(f"服务返回 HTTP {error.code}，请保留上传标识并核对响应。")
+def send_upload(path, info):
+    """在本机传递单文件授权，只返回上传回执。"""
+    sent = subprocess.run(
+        [sys.executable, "factory_curl.py", "--upload", str(path)],
+        input=json.dumps(info, ensure_ascii=True).encode("utf-8"),
+        capture_output=True,
+        check=True,
+    )
+    return json.loads(sent.stdout)
 ```
 
-macOS/Linux 调用示例：
-
-```bash
-python3 upload_game_reference.py "$HOME/Downloads/棋盘参考.png" "$HOME/.config/game-agent/client.env" upload-board-001
-```
-
-Windows PowerShell 调用示例：
-
-```powershell
-py -3 upload_game_reference.py "$env:USERPROFILE\Downloads\棋盘参考.png" "$env:APPDATA\game-agent\client.env" upload-board-001
-```
-
-上传结果中的 `reference_path` 放入 `create_project.references` 数组，多文件分别上传。
-此接口与 MCP 共用身份，返回的路径不等于公共下载地址，也不会将上传文件变成可执行 Skill。
-若服务仍未提供上传工具，报告服务版本缺项，不能改用无鉴权的旧 REST 接口绕过访问控制。
+**旧客户端**仍可用原 Bearer 单独发起上传，或在[普通上传页](https://pagent.ahagamecenter.com/tools/game-upload/index.html)手动认证。只查连接可执行 `python3 factory_curl.py`，无凭据空请求预期收到 401。命令行工具只直连并校验证书。可访问[健康检查](https://pagent.ahagamecenter.com/api/health)对比终端和浏览器的网络环境。
 
 ### 2. 创建并启动
 

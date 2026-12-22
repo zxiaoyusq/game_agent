@@ -15,15 +15,21 @@ const missingResources = []
 const checks = []
 page.on('pageerror', error => errors.push(error.message))
 page.on('response', response => {
-  if (response.url().includes('/play/') && response.status() >= 400) missingResources.push(response.url())
+  const { pathname } = new URL(response.url())
+  if (/^\/(?:api\/produced-games|games)\//.test(pathname) && response.status() >= 400)
+    missingResources.push(pathname.replace(/\/sandbox\/[^/]+\//, '/sandbox/***/'))
 })
 async function selectAndPlay(id) {
   const item = catalog.items.find(game => game.id === id)
   await page.getByRole('button', { name: `选择 ${item.name}`, exact: true }).click()
   await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click()
-  await page.locator('iframe').waitFor()
-  return page.frames().find(frame => frame.url().includes(`/produced-games/${id}/play/`))
-    || await new Promise(resolve => page.once('framenavigated', resolve))
+  const player = page.locator('.game-screen > iframe')
+  await player.waitFor()
+  assert.equal(await player.getAttribute('sandbox'), 'allow-scripts allow-pointer-lock')
+  const frame = await (await player.elementHandle()).contentFrame()
+  await frame.waitForURL(url => url.pathname.startsWith(`/api/produced-games/${id}/sandbox/`) ||
+    url.pathname.startsWith(`/games/${id}/`))
+  return frame
 }
 let catalog
 try {

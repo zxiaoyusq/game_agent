@@ -9,8 +9,19 @@ from pathlib import Path
 MAX_LINE_BYTES = 512 * 1024
 
 
+def allowed_node_entry(args: list[str]) -> bool:
+    """测试入口只接收相对脚本路径或通配符，不接受 Node 选项。普通脚本仅限 scripts 目录。"""
+    entry = args[1]
+    paths = args[2:] if entry == "--test" else [entry]
+    if entry != "--test" and not entry.startswith("scripts/"):
+        return False
+    return all(not path.startswith(("-", "/")) and path.endswith((".js", ".cjs", ".mjs"))
+               and not any(part in {"", ".", ".."} for part in path.split("/"))
+               and not any(c in path for c in "\\:\r\n\x00") for path in paths)
+
+
 def socket_path() -> str:
-    """只有未启用构建服务时才允许沿用本地执行路径。"""
+    """无独立构建服务时仍须通过本地隔离环境执行。"""
     path = os.getenv("GAME_WEB_RUNNER_SOCKET", "")
     if path and not os.path.isabs(path):
         raise ValueError("GAME_WEB_RUNNER_SOCKET 必须指定本机套接字的绝对路径")

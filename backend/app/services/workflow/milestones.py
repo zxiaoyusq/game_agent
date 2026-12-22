@@ -93,8 +93,8 @@ def submission_tool(workspace: Path, load_run: Callable, emit: Callable):
     @tool
     async def submit_milestone(evidence: list[Evidence]) -> str:
         """提交本版所有要求。每项传 item（从 1 开始）、path（本版修改的工程相对路径）、result（实际效果或验证情况）。"""
-        receipt = await run_workspace_io(_receipt, load_run(), workspace, evidence)
-        emit("milestone_submitted", f"已收到 {receipt['name']} 的逐项交付证据", receipt)
+        receipt = await run_workspace_io(lambda: _receipt(load_run(), workspace, evidence))
+        await run_workspace_io(emit, "milestone_submitted", f"已收到 {receipt['name']} 的逐项交付证据", receipt)
         return "已收到本版证据，请结束回答。工厂将校验工程并按顺序交接。"
     return submit_milestone
 

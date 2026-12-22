@@ -1,6 +1,6 @@
 # 游戏研发 MCP 接入
 
-**3.2.1** 继续提供 21 个工具。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
+**3.3.0** 继续提供 21 个工具。工程 ZIP 和参考资料可通过 `get_upload_info` 取得临时上传授权。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
 
 > **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
@@ -8,7 +8,7 @@
 MCP 与 REST 同进程运行，共用 `workflow.engine`、PostgreSQL 中的运行记录和 LangGraph 检查点，以及磁盘上的产物快照。
 没有配置 `GAME_MCP_CONFIG` 时不挂载 MCP；已有工作台保持原有访问方式。
 
-服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。公网入口的 HTTPS 反向代理和 Bearer 鉴权保持不变。
+服务端、模型 SDK 及仓库自带的 MCP 连接和上传工具均直接连接目标，不使用 Mihomo 或系统出站代理，失败时不切换代理。MCP 握手使用 Bearer。本机工程 ZIP 和参考资料优先通过[单文件临时授权](#2-上传调用方本地文件)上传，无需在终端或浏览器重新填写长期令牌。
 
 只需要一张图时用 `start_image_job`。已有项目 ID，单做策划、换皮、编码或测试时，用 `start_standalone_task` 把用户原话交给工厂，或在同一工具指定 `stage`。这些任务在工程副本上执行。手动推进正式工程用 `start_stage`，完整制作用 `start_pipeline`。将已准备的 Unity 资源写入指定验收项目时，使用 `apply_unity_web_replacements`。
 
@@ -74,6 +74,8 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 `get_capabilities` 默认只检查 API 配置，不发计费推理、不修改项目设置。
 生图使用服务器的图片 API Key。`model_runtime.capabilities.image_service` 返回图片网关、配置状态、默认型号和可选型号列表。图片型号用于美术工具，`model_id` 用于 DeepAgents 文本推理。
 
+同一运行内，同轮互不依赖的 `generate_art_image` 最多两张并行请求图片服务。目标文件名必须不同。后图引用前图时会等待前图落盘，文件写入、加工和验收保持串行。工作流的美术阶段按图片内容合并重复的模型输入，保留原始快照。没有实质进展时，同图跨三轮重复读取会暂停对应读取工具一轮，随后可按需再核对。
+
 换皮可直接提交「只换皮，保留玩法和动画，使用工厂的 HiModels 生图」。客户端按用户原话派工，让工厂选择图片型号。「优先用 `gpt-image-2.5-flare`」表示偏好，网关明确拒绝该型号时可尝试同一网关的其他型号。「只用 `gpt-image-2.5-flare`」或在全流程中指定 `production_plan.image_model` 才锁定型号。省略该字段代表自动选择。实际使用的型号和生成文件哈希记录在美术产物及运行事件中。
 
 服务器配置与完整操作见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
@@ -88,7 +90,7 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 将返回的 `id` 作为实际作业 ID，用 `get_image_job({"job_id":"example-job"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
 
-省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先通过 `get_upload_info({"kind":"reference"})` 返回的地址上传，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
+省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先按[本地文件上传步骤](#2-上传调用方本地文件)上传参考图，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
 
 **改游戏美术**可用独立任务或完整流程。在 `get_run` 的增量事件中看到 `image_generated` 后，可用 `query_artifacts` 取得带认证下载链接的图片预览。预览保存当时生成的图片，最终 ZIP 和阶段报告在相应阶段完成后交付。
 
@@ -205,7 +207,7 @@ location / {
 ```
 
 **MCP Bearer 不等于网站登录。** 正式站还支持经授权的 `GET /api/tasks/{task_id}` 查询。持有创建权限时可以调用 [H5 入口预检](README.md#用脚本检查-h5-入口) `POST /api/tasks/prepare`，已有游戏返回原任务 ID 和实际状态，只有新游戏通过检查后才会登记为准备生成。不要将 Bearer 转发给其他网页接口，或放开后端整个端口。
-两个上传入口的大小和超时须在内外层代理分别核对；业务上限以 `get_upload_info` 为准。
+两个上传入口都要透传 `X-MCP-Upload`，保留旧版 `Authorization` 支持，并避免记录凭据和响应正文。代理默认转发原请求头时无需新增规则。内外层均需单独放宽上传正文和超时，普通 MCP 消息的 `256k` 上限不适用于上传。业务限制以 `get_upload_info` 为准，HTTP 413 时先核对文件大小和网关限制。
 现有工作台应放在可信网络或已有访问控制之后。项目白名单限制的是 MCP 调用权限，
 实际执行仍是现有可信服务账户，不能当作不可信多租户进程沙箱使用。
 
@@ -240,7 +242,7 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 3.2.1 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.3.0 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 
@@ -248,7 +250,7 @@ location / {
 | --- | --- |
 | `get_capabilities` | 查询阶段、品类、框架、模型来源及当前令牌权限；可传 `model_provider`、`model_id` 检查选定来源 |
 | `query_catalog` | `kind="guide"` 返回对象，`content` 为指南 Markdown。`templates`、`skills` 或 `references` 可搜索和分页。传 `kind="templates"` 和 `id` 返回完整模板，`query` 须省略或为空字符串。指南和模板详情忽略合法分页参数。 |
-| `get_upload_info` | `kind="project"` 查询工程 ZIP 上传要求，可传 `sha256` 查回执。`kind="reference"` 查询参考资料上传要求。文件字节发往返回的认证 HTTP 地址。 |
+| `get_upload_info` | 用 `kind="project"` 传工程 ZIP，`kind="reference"` 传参考资料。加 `temporary_upload=true` 和文件信息签发单文件授权或查回执。 |
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制。独立任务传 `execution_mode="standalone"`，默认预览正式阶段。 |
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
@@ -299,37 +301,25 @@ location / {
 
 ### 2. 上传调用方本地文件
 
-调用方的 `/Users/...`、`/home/...` 或 `C:\Users\...` 路径对服务器不可见。先调用 `get_upload_info({"kind":"reference"})`，然后用
-相同 Bearer 令牌向返回的 HTTPS 上传地址发送普通 HTTP POST；这是配套的文件传输接口，
-无需把二进制或 Base64 塞进模型上下文。
+有 `can_create_projects:true` 权限的客户端可直接接收「把 game.zip 当工程上传，检查入口」或「上传 cover.png 作为参考图」等要求。文件须在客户端可读的位置。本机路径、模型 API Key 和长期 MCP Token 都不用传给工具。
 
-```text
-POST https://pagent.ahagamecenter.com/mcp/references/upload?filename=<URL编码文件名>&request_id=<本次上传标识>
-Authorization: Bearer <与 MCP 相同的客户端令牌>
-Content-Type: application/octet-stream
+1. 在本机读取文件名、字节数和 SHA-256。每个文件调用一次 `get_upload_info`，传 `kind`、`temporary_upload:true`、`filename`（纯文件名）、`size_bytes`（整数）和 `sha256`（64 位十六进制）。可选 `request_id`，省略后服务器根据文件信息稳定生成。命中 `matched_upload` 时直接复用回执。
+2. 若没有回执，仅向已配置工厂同源的 `url` 发送原始文件字节。使用响应提供的 `filename`、`request_id` 和 `upload_headers`，对两个查询参数做 URL 编码。不要将临时头与 Bearer 混用或跟随重定向。下例展示线上参考资料请求的结构。
 
-<原始文件字节；不是 multipart 表单，也不是 JSON>
-```
+   ```text
+   POST https://pagent.ahagamecenter.com/mcp/references/upload?filename=<编码后文件名>&request_id=<编码后上传标识>
+   X-MCP-Upload: <由客户端从 upload_headers 读取>
+   Content-Type: application/octet-stream
 
-上传需创建项目权限（`can_create_projects:true`）。上传成功后，将结果中的 `reference_path` 添加到 `create_project.references`。
-保存原文件、上传标识和结果；网络中断重试使用同一个标识、文件名与原始字节。
-多个文件分别上传并分别记录引用。文件大小、类型等限制以 `get_upload_info({"kind":"reference"})`
-返回值为准。目前单文件总上限 64 MiB，UTF-8 文本上限 2 MiB，图片上限 10 MiB，
-每个客户端已提交的参考资料累计上限为 10 GiB，支持 ZIP、指定文本后缀和 PNG/JPEG/WebP/GIF。
-工程 ZIP 单独累计，每个客户端同样有 10 GiB。`get_upload_info` 根据所传的 `kind` 通过 `max_client_bytes` 返回该类额度。
-ZIP 会在保存前检查条目、尺寸、压缩比例与可读性；不接受任意二进制后缀。
-上传完成不代表其中所有文件都会进入模型上下文。
-引用文件不会自动变成 Skill，上传压缩包也不会立即执行其中的程序。
+   <原始文件字节>
+   ```
 
-令牌由本地程序从凭据文件读取，不写入 URL、聊天或命令行参数。若客户端有
-`curl --data-binary @本机文件` 的能力，认证信息应通过权限受限的配置文件传入，
-不要把真实 Bearer 放进 `curl -H` 参数。完整无明文回显示例见
-[跨平台文件上传步骤](MCP_MAC_CODEX.md#上传本机参考文件)。
+3. 核对回执 `bytes`、`sha256`。工程 ZIP 用 `kind:"project"`，取 `upload_id` 做[工程检查与导入](PROJECT_IMPORT.md#直接上传-zip)。参考资料用 `kind:"reference"`，取 `reference_path` 加入 `create_project.references` 等字段。仅上传不会创建项目或启动模型。
+4. 终端 TLS 重置时，直接由客户端在本机浏览器打开本次授权的 `browser_upload_url`，选择同一文件并上传。仅正式站提供该交接页。浏览器完成后、连接中断、授权过期或服务重启时，用同一身份和原参数重新查询。已有回执便结束，未命中才使用新授权重试。
 
-代理需给 `/mcp/references/upload` 单独设置满足上传限制的 `client_max_body_size`
-与上传超时；上文普通 MCP 请求的 `256k` 限制不能直接用于游戏参考包。
-外层 HTTPS 代理和内层转发都要允许该大小，并保留 Authorization。
-`413` 表示上传大小被服务端或某一层代理拒绝，不能靠重复提交解决。
+临时授权绑定客户端、文件用途、文件名、请求标识、字节数与内容摘要。签发后 15 分钟内开始传输，成功后立即失效。服务进程仅缓存授权摘要和绑定信息，支持最多 4096 份。禁止记录授权头、完整响应或带授权的浏览器链接，也不要将这些内容放入聊天、命令行参数、环境变量或工单。详见[跨平台上传脚本与示例](MCP_MAC_CODEX.md#上传本机参考文件)。
+
+旧客户端可继续仅用 `kind` 查询规则，再携带相同 Bearer 上传。仅传 `kind:"project"` 和 `sha256` 可在同一身份下按内容查找工程回执。工程 ZIP 最多 500 MB，参考文件最多 64 MiB，其中 UTF-8 文本最多 2 MiB，图片最多 10 MiB。两类分别累计，每个客户端各 10 GiB。返回的 `max_client_bytes` 为该类额度。引用文件不会自动变成 Skill，上传 ZIP 也不会执行其中的程序。
 
 ### 3. 创建并开始全流程
 
@@ -579,6 +569,7 @@ Creator 编辑器或设备工具，需检查能力限制与服务器环境。
 | `app/mcp/tool_contracts.py` | 工具字段约束、权限标记和业务错误转换 |
 | `app/mcp/catalog_tools.py` | 资源声明、能力与目录发现 |
 | `app/mcp/project_tools.py`、`task_tools.py` | 项目、全流程、独立运行、单图和产物操作 |
+| `app/mcp/uploads.py` | 签发、核验和回收单文件上传授权，按调用身份找回执 |
 | `app/mcp/transport.py` | 工程和参考资料上传、图片与产物下载，复用应用的身份校验器 |
 | `app/mcp/configure.py` / `check.py` | 凭据生成与真实 HTTP 只读检查 |
 | `app/services/workflow/remote.py` | 项目授权、有限结果视图与文本分页，不依赖 MCP |

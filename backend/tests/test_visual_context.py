@@ -10,11 +10,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
+from deepagents import create_deep_agent
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
+from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from PIL import Image
 
-from app.services.workflow import visual_context
+from app.services.workflow import agent_runner, visual_context
+from app.services.workflow.checkpoint_images import CheckpointImageMiddleware
 from app.services.workflow.codex_model import CodexChatModel
 from app.services.workflow.model_messages import inline_image_data
 
@@ -64,6 +67,81 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
         (self.workspace / (key + ".png")).write_bytes(raw)
         return key, "/" + key + ".png", image_block(raw)
 
+    def replay(self, messages, **options):
+        """从磁盘重开检查点，用正式模型调用顺序验证最终发送的副本。"""
+        directory = self.workspace.parent / "inputs" / "run" / "checkpoint-images"
+        writer = CheckpointImageMiddleware(directory)
+        frozen = [writer._freeze(m) if isinstance(m, ToolMessage) and isinstance(m.content, list) else m for m in messages]
+        reader = CheckpointImageMiddleware(directory)
+        visual = visual_context.create_visual_context_adapter(self.workspace, self.emit, snapshots=reader, **options)
+
+        async def send():
+            receive = AsyncMock(return_value=ModelResponse(result=[]))
+            request = ModelRequest(model=Mock(), messages=frozen)
+            await visual.awrap_model_call(request, lambda req: reader.awrap_model_call(req, receive))
+            return receive.await_args.args[0].messages
+
+        return frozen, reader, send
+
+    async def test_snapshot_budget_precedes_pixel_load_and_warm_history_skips_reencoding(self):
+        messages = [m for i in range(8) for m in batch([self.item(str(i), i)])]
+        frozen, reader, send = self.replay(messages + text_batch("list"))
+        original = [m.model_dump() for m in frozen]
+        with (patch.object(reader, "read", wraps=reader.read) as read,
+              patch.object(base64, "b64encode", wraps=base64.b64encode) as encode,
+              patch.object(base64, "b64decode", side_effect=AssertionError("快照不能再解码 Base64"))):
+            first = await send()
+            with patch.object(hashlib, "file_digest", side_effect=AssertionError("未变化的文件无需再次计算摘要")):
+                second = await send()
+        self.assertEqual([m.model_dump() for m in frozen], original)
+        self.assertEqual(first, second)
+        self.assertEqual(sum(c.kwargs.get("pixels", True) for c in read.call_args_list), 1)
+        self.assertEqual(encode.call_count, 1)
+        preview = first[-3].content[1]
+        self.assertEqual(preview["mime_type"], "image/webp")
+        stats = self.emit.call_args.args[2]
+        self.assertEqual(stats["before_bytes"], sum(len(m.content[1]["base64"]) for m in messages[1::2]))
+        self.assertEqual(stats["after_bytes"], len(preview["base64"]))
+        self.assertEqual((stats["full_images"], stats["preview_images"], stats["referenced_images"]), (0, 1, 7))
+
+    async def test_cached_reference_rechecks_replaced_file_and_missing_or_corrupt_snapshot(self):
+        old, latest = self.item("old", 71), self.item("latest", 72)
+        _, reader, send = self.replay(batch([old, latest]) + text_batch("list"))
+        self.assertIn("/old.png", (await send())[1].content[1]["text"])
+        # 同名、同大小、同修改时间。不能用路径或 mtime 判断工作区仍有旧原件。
+        path = self.workspace / "old.png"
+        data = path.read_bytes()
+        stamp = path.stat().st_mtime_ns
+        path.write_bytes(data[::-1])
+        os.utime(path, ns=(stamp, stamp))
+        result = await send()
+        self.assertIn("未核对", result[1].content[2]["text"])
+        self.assertEqual(result[1].content[1]["mime_type"], "image/webp")
+        path.write_bytes(data)
+        blob = reader.directory / hashlib.sha256(data).hexdigest()
+        blob.write_bytes(data[::-1])
+        with self.assertRaisesRegex(ValueError, "摘要不一致"):
+            await send()
+        blob.write_bytes(data)
+        (reader.directory / hashlib.sha256((self.workspace / "latest.png").read_bytes()).hexdigest()).unlink()
+        with self.assertRaisesRegex(ValueError, "无法读取"):
+            await send()
+
+    async def test_duplicate_snapshots_preserve_review_hint_and_latest_original(self):
+        _, path, block = self.item("shared", 32)
+        messages = [m for i in range(3) for m in batch([(str(i), path, block)])]
+        frozen, reader, send = self.replay(messages, recovery_stage="art", incremental=True)
+        with patch.object(reader, "read", wraps=reader.read) as read:
+            result = await send()
+        self.assertEqual(read.call_count, 1)
+        self.assertIn("合并展示", result[1].content[1]["text"])
+        self.assertIn("三次", result[-1].content[-1]["text"])
+        self.assertEqual(result[-1].content[1], block)
+        self.assertEqual(self.emit.call_args.args[2]["referenced_images"], 2)
+        # 旧检查点恢复后会同时出现内联回执和新快照，两者仍代表同一张图。
+        frozen[1] = messages[1]
+        self.assertEqual(await send(), result)
+
     async def test_recovery_art_repeats_keep_pixels_and_original_messages(self):
         _, path, block = self.item("repeat", 11)
         messages = []
@@ -105,7 +183,7 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
         """模拟双端对照中同轮查阅原版，真实写入和重新取证仍须重新计数。"""
         _, path, block = self.item("settlement", 4)
         first, middle, last = [batch([(str(n), path, block)]) for n in range(3)]
-        for tool, repeated in (("read_reference", True), ("read_skill_resource", True),
+        for tool, repeated in (("read_reference", True), ("read_skill_resource", True), ("write_todos", True),
                                ("edit_file", False), ("probe_original_motion", False),
                                ("validate_imported_project", False)):
             with self.subTest(tool=tool):
@@ -113,7 +191,82 @@ class VisualContextTests(unittest.IsolatedAsyncioTestCase):
                 mixed = middle[0].model_copy(update={"tool_calls": [*middle[0].tool_calls, call]})
                 messages = [*first, mixed, *middle[1:], ToolMessage(content="完成", name=tool, tool_call_id="extra"), *last]
                 images, _, _ = visual_context._tool_images(messages)
-                self.assertEqual(visual_context._repeated_image_review(messages, images), repeated)
+                self.assertEqual(visual_context._repeated_image_review(messages, images),
+                                 {len(messages) - 1} if repeated else set())
+
+    async def test_art_repeated_reads_in_real_graph_keep_one_copy_and_restore_reader(self):
+        """真实文件工具和检查点中间件连续读取三轮，模拟网关收到的原图和工具列表。"""
+        path = self.workspace / "shop.png"
+        original = make_image(5, (16, 16))
+        updated = make_image(6, (16, 16))
+        self.assertEqual(len(original), len(updated))
+
+        class ArtModel(FakeMessagesListChatModel):
+            use_responses_api: bool = True
+
+            def bind_tools(self, tools, **kwargs):
+                return self.bind(available=[t.name if not isinstance(t, dict) else t.get("name") for t in tools])
+
+            def _generate(self, messages, *args, **kwargs):
+                # OpenAI 适配层会把工具图移动到视觉消息，统计两种协议实际发送的像素。
+                pixels = [base64.b64decode(data[0][data[1]:]) for message in messages
+                          if isinstance(message.content, list) for block in message.content
+                          if (data := inline_image_data(block))]
+                requests.append((kwargs["available"], pixels))
+                # 模拟同名同尺寸文件在再次读取前已被替换，不能沿用旧图的次数。
+                if len(requests) == 5:
+                    path.write_bytes(updated)
+                return super()._generate(messages, *args, **kwargs)
+
+        def read(key):
+            return AIMessage(content="", tool_calls=[{"id": key, "name": "read_file", "args": {"file_path": "/shop.png"}}])
+
+        for mode, transport in (("standalone", "openai"), ("workflow", "anthropic")):
+            with self.subTest(mode=mode, transport=transport):
+                path.write_bytes(original)
+                requests = []
+                self.emit.reset_mock()
+                model = ArtModel(responses=[read("first"), read("second"), read("third"), text_batch("next")[0],
+                                            read("changed"), AIMessage(content="已核对新图")])
+                run = {"id": mode, "stage": "art", "execution_mode": mode, "events": []}
+                inputs = self.workspace.parent / "inputs" / run["id"]
+                backend = agent_runner.create_runtime_backend(inputs, run, self.workspace)
+                layers = agent_runner._middleware(run, model, transport, self.workspace, inputs, self.emit, Mock(), False,
+                                                  backend=backend)
+                graph = create_deep_agent(model=model, backend=backend, middleware=layers, subagents=[])
+                await graph.ainvoke({"messages": [HumanMessage(content="核对原图并继续制作")]})
+                self.assertEqual(["read_file" in tools for tools, _ in requests], [True, True, True, False, True, True])
+                self.assertIn("ls", requests[3][0])
+                for _, pixels in requests[1:4]:
+                    self.assertEqual(pixels, [original])
+                self.assertIn(updated, requests[-1][1])
+                self.assertEqual([c.args[0] for c in self.emit.call_args_list].count("repeated_art_review"), 1)
+
+    async def test_art_mixed_batch_only_pauses_reader_returning_identical_bytes(self):
+        """不同位置同一图片只计一次，新图和纯文本工具的回执不受影响。"""
+        same = image_block(make_image(11, (12, 12)))
+        url = {"type": "image_url", "image_url": {"url": "data:image/png;base64," + same["base64"]}}
+        first = batch([("a", "/a.png", same), ("b", "/b.png", same)])
+        second = batch([("c", "/a.png", url)])
+        third = batch([("d", "/a.png", same), ("e", "/e.png", image_block(make_image(12, (12, 12))))])
+        third[0].tool_calls[0]["name"] = third[1].name = "read_reference"
+        messages = first + second + third
+        tools = [{"name": name} for name in ["read_file", "read_reference", "generate_art_image"]]
+        request = ModelRequest(model=Mock(), messages=messages, tools=tools)
+        receive = AsyncMock(return_value=ModelResponse(result=[]))
+        adapter = visual_context.create_visual_context_adapter(self.workspace, self.emit, recovery_stage="art")
+        await adapter.awrap_model_call(request.override(messages=first + second), receive)
+        self.assertEqual(receive.await_args.args[0].tools, tools)
+        await adapter.awrap_model_call(request, receive)
+        result = receive.await_args.args[0]
+        self.assertEqual(result.tools, [tools[0], tools[2]])
+        self.assertEqual(result.messages[-1], third[2])
+        self.assertIn("三次", result.messages[-2].content[-1]["text"])
+        self.assertEqual(len(third[1].content), 2)
+        self.assertEqual(request.tools, tools)
+        # 如果暂停后没有可用工具，仍应允许继续查阅。
+        await adapter.awrap_model_call(request.override(tools=[tools[1]]), receive)
+        self.assertEqual(receive.await_args.args[0].tools, [tools[1]])
 
     async def test_sample_review_breaks_unchanged_image_loop_only_for_one_call(self):
         _, path, block = self.item("same", 7)

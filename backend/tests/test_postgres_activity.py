@@ -16,6 +16,40 @@ from tests import test_postgres_project_list
 class PostgresActivityTests(unittest.TestCase):
     setUp = test_postgres_project_list.PostgresProjectListTests.setUp
 
+    def test_detail_and_events_have_bounded_disjoint_pages(self):
+        project = engine.create_project("详情分页", "", "games/cursor", [])
+        app = FastAPI()
+        app.include_router(router, prefix="/api")
+        client = self.enterContext(TestClient(app))
+        stamp = engine.now()
+        engine.save("runs", {"id": "detail", "project_id": project["id"], "stage": "code",
+                             "status": "running", "created_at": stamp, "prompt": "保留提示词",
+                             "events": [{"type": "note", "time": stamp, "message": str(i), "data": {}}
+                                        for i in range(250)]})
+        url = "/api/workflow/runs/detail"
+        with patch.object(engine.run_store, "load", side_effect=AssertionError("禁止回放完整日志")):
+            result = client.get(f"/api/workflow/projects/{project['id']}/runs?summary=true").json()[0]
+            self.assertEqual(result["prompt"], "保留提示词")
+            self.assertNotIn("events", result)
+            first = client.get(url).json()
+            self.assertEqual(first["prompt"], result["prompt"])
+            self.assertNotIn("_activity_state", first)
+            self.assertTrue(first["has_more_events"])
+            latest = first["events"]
+            self.assertEqual(len(latest), 100)
+            self.assertEqual(first["next_event_cursor"], first["event_cursor"])
+            older = client.get(url + "/events", params={"before": latest[0]["seq"]}).json()
+            earliest = client.get(url + "/events", params={"before": older[0]["seq"]}).json()
+            self.assertEqual([int(e["message"]) for e in earliest + older + latest], list(range(250)))
+            self.assertEqual(len(client.get(url + "/events").json()), 100)
+            self.assertEqual(client.get(url + "/events?before=20&after=10").status_code, 422)
+            self.assertEqual(client.get(url + "?limit=1001").status_code, 422)
+            engine.event("detail", "note", "新进展")
+            page = client.get(url, params={"after": first["event_cursor"]}).json()
+            self.assertEqual([e["message"] for e in page["events"]], ["新进展"])
+            self.assertNotIn("prompt", page)
+            self.assertFalse(page["has_more_events"])
+
     def test_incremental_poll_refreshes_status_and_does_not_read_unchanged_events(self):
         project = engine.create_project("轮询", "", "games/demo", [])
         project_id = project["id"]

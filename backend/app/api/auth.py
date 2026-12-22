@@ -10,7 +10,9 @@ from app import database
 from app.services.auth import COOKIE_NAME
 from app.services.business_db import BusinessStoreError
 
-_RUN_PREVIEW_PATH = re.compile(r"/api/workflow/runs/[a-z0-9_-]+/preview/[^/]+/.+")
+_TICKETED_PREVIEW_PATH = re.compile(
+    r"/api/(?:workflow/runs/[a-z0-9_-]+/preview|(?:workflow/projects|produced-games)/[a-zA-Z0-9_-]+/sandbox)/[^/]+/.+"
+)
 _TASK_QUERY_PATH = re.compile(r"/api/tasks/[^/]+")
 
 
@@ -36,8 +38,8 @@ class LoginRequiredMiddleware:
         protected = path == "/api" or path.startswith("/api/") or path in {"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
         if not protected or request.method == "OPTIONS" or path == "/api/health":
             return await self.app(scope, receive, send)
-        # 不透明沙箱读取 ES 模块时不会发送站点 Cookie。只有这一条只读路由自行校验运行票据。
-        if request.method in {"GET", "HEAD"} and _RUN_PREVIEW_PATH.fullmatch(path):
+        # 不透明沙箱加载模块时不发登录 Cookie。只允许专用资源路由自行验票，原入口仍须登录。
+        if request.method in {"GET", "HEAD"} and _TICKETED_PREVIEW_PATH.fullmatch(path):
             return await self.app(scope, receive, send)
         # 只有任务查询和链接预检可用远程令牌。浏览器会话仍须校验写请求头。
         task_request = ((request.method == "GET" and _TASK_QUERY_PATH.fullmatch(path))

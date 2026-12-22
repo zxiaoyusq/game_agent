@@ -13,6 +13,8 @@
     };
     // 同时支持 storage.setItem("level", 2) 和 storage.level = 2，两种写法读到同一份字符串。
     return new Proxy(values, {
+      // localForage 等库先用 in 探测方法，再选择本地存储驱动。
+      has(target, key) { return key in api || key in target; },
       get(target, key) { return key in api ? api[key] : target[key]; },
       set(target, key, value) { target[key] = String(value); return true; },
     });

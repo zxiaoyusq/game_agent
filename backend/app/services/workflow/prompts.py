@@ -69,6 +69,9 @@ def _image_instructions(run: dict) -> str:
     if (run.get("stage") == "art" or run.get("include_art")) and image_service and image_service["configured"]:
         image_instructions += (
             "工厂当前生图配置为 " + json.dumps(image_service, ensure_ascii=False) + "。"
+            "同批读取需要对照的图片，复用未变化素材的尺寸、哈希和观察结果。确认需求和参考图后直接推进制作。"
+            "已获准制作的独立图片可在同一轮提交两个 generate_art_image 调用，每张使用不同的新路径。"
+            "需要上一张的结果或用户确认时，先等结果或确认再继续。"
             "仅要求使用该供应商、服务端凭据或某个 Skill 时，直接调用 generate_art_image 并省略 model，由工厂选型。"
             "Skill 的标准档、示例型号和默认配置只是建议，不构成暂停条件。用户表达偏好时传 preferred_model，明确限定型号时才传 model。"
             "用户明确限定的供应商或型号与当前配置不匹配时，先说明差异再发送参考图。实际出图以工具返回的型号和文件为准。"
@@ -102,7 +105,7 @@ def _common_parts(run: dict) -> _PromptParts:
                    for item in run.get("skill_snapshot", [])]
     skill_instructions = (
         "本轮Skill已按品类、框架和阶段确定；read_skill读取完整冻结入口，read_skill_resource按需读取同包冻结文本，"
-        "恢复时仍使用原输入，后续知识库更新或save_skill发布不会改变本轮版本。未选入口不自行扩充，必要时在报告说明下轮应补选的技能。"
+        "恢复时仍使用原输入，后续知识库更新不会改变本轮版本。未选入口不自行扩充，必要时在报告说明下轮应补选的技能。"
         "skill_selection.items中的resource_paths是当前阶段的起读建议，使用read_skill_resource按需读取；不能仅凭路径或标题声称已采用正文。"
     ) if "skill_snapshot" in run else "本次为历史运行，沿用原Skill选择与读取协议，不宣称存在创建时未保存的技能快照。"
     image_instructions = _image_instructions(run)
@@ -173,7 +176,7 @@ def _workflow_instructions(run: dict, parts: _PromptParts, resume: bool) -> str:
         "每条usage说明实际用途、source说明引用来源或创作方式，不得编造授权状态；代码阶段需将视觉方案实际集成，测试阶段核验实际呈现。"
         f"代码与测试阶段必须调用 run_validation 完成{parts.validation_commands}，失败必须修复并重试或如实结束。"
         "构建与测试必须在最后一次源码/资源修改后重新执行；恢复执行也需重新验证。报告和evidence可在验证后补写。"
-        "如需更新/创建Skill须使用save_skill并说明理由；不得写入与当前任务无关内容。"
+        "若提供save_skill，仅可提交与任务有关的Skill草稿并说明理由，人工审核后才生效。不得直接修改技能库。"
         + parts.production + "本次资料索引：" + parts.knowledge_index
         + "本次Skill索引（正文按需读取）：" + parts.skill_index
     )

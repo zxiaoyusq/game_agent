@@ -6,6 +6,7 @@ import hashlib
 import json
 import shlex
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from langchain.agents.middleware import wrap_tool_call
@@ -19,14 +20,15 @@ from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge, relaxed_verification
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.verification_reuse import attest_environment
-from app.services.workflow.workspace import checked_child, normalize_reference, snapshot
+from app.services.workflow.web_runner import allowed_node_entry
+from app.services.workflow.workspace import checked_child, normalize_reference, run_workspace_io, snapshot
 from app.services.workflow.production_tools import create_production_tools, execute_web_command
 from app.services.workflow.model_runtime import safe_error
 
 
 def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], None], *, link_stage: str | None = None,
                       motion_events: list | None = None, incremental: bool = False):
-    """每次运行使用同一个文件锁，串行执行文件读写及依赖完整文件的验证。
+    """同一运行的文件操作互斥，独立生图可同时等待两次图片服务请求。
 
     DeepAgents 会并发执行同一模型回复中的工具调用。FilesystemBackend 的 edit
     是读、替换、写三个步骤，必须把整个工具调用放在锁内，读取和哈希记录也不能
@@ -34,6 +36,8 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
     """
     workspace = files.cwd
     file_io_lock = asyncio.Lock()
+    image_slots = asyncio.Semaphore(2)
+    generating: dict[str, asyncio.Event] = {}
     # 只有本次运行的成功事件能解锁写入。恢复检查点时沿用该运行已完成的梳理。
     inspected = any(e["type"] == "original_motion_inspected" for e in motion_events or ())
     planned = any(e["type"] == "original_motion_planned" for e in motion_events or ())
@@ -44,6 +48,35 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                      "extract_reference_asset", "submit_recovery_review", "submit_milestone",
                      "eval", "batch_inspect_assets", "compare_asset_manifests",
                      "apply_asset_mapping", "batch_update_game_config"}
+
+    @asynccontextmanager
+    async def file_access(call):
+        # 按原顺序进入文件锁。遇到读写、裁切或验收，先等此前的生图全部落盘，
+        # 期间不放行后续生图，避免读取半成品或绕过前一项文件操作。
+        async with file_io_lock:
+            if call["name"] != "generate_art_image":
+                for finished in tuple(generating.values()):
+                    await finished.wait()
+                yield
+                return
+
+            args = call["args"]
+            destination = args["destination"]
+            if destination in generating:
+                raise ValueError("目标图片正在生成，请勿重复提交同一路径")
+            # 同批次可能先生成底图，再把底图作为参考图。失败时由工具检查参考图是否存在。
+            for path in args.get("reference_paths") or ():
+                if pending := generating.get(path):
+                    await pending.wait()
+            await image_slots.acquire()
+            generating[destination] = asyncio.Event()
+
+        # 图片服务调用不占文件锁。释放时不能再等文件锁，下一项可能已持锁等待本次完成。
+        try:
+            yield
+        finally:
+            generating.pop(destination).set()
+            image_slots.release()
 
     async def call_and_record(request, handler):
         nonlocal inspected, planned
@@ -104,19 +137,19 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                     raise ValueError("文件回执与工具调用不匹配，请重新检查工作区")
                 if name == "write_file":
                     new_scripts.add(path)
-                emit("file_written", "DeepAgents 工具已实际写入项目文件", {
+                await run_workspace_io(emit, "file_written", "DeepAgents 工具已实际写入项目文件", {
                     "path": path, "tool": name, "call_id": call_id, "sha256": receipt.sha256,
                 })
         return result
 
     @wrap_tool_call
     async def recover_tool_errors(request, handler):
-        """按官方中间件模式串行文件操作，并把可纠正错误交回模型。"""
+        """按工具依赖调度文件操作，并把可纠正错误交回模型。"""
         try:
             if request.tool_call["name"] in file_io_tools:
-                async with file_io_lock:
-                    # 同一批工具的声明顺序不代表执行进度。拿到文件锁后才开始计时，不记录调用参数。
-                    emit("tool_started", "文件操作开始执行", {"tool": request.tool_call["name"],
+                async with file_access(request.tool_call):
+                    # 等到实际执行时才开始计时，不记录调用参数。
+                    await run_workspace_io(emit, "tool_started", "文件操作开始执行", {"tool": request.tool_call["name"],
                                                            "call_id": request.tool_call["id"]})
                     return await call_and_record(request, handler)
             return await call_and_record(request, handler)
@@ -132,7 +165,7 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
             logged_args = {} if analysis else request.tool_call.get("args", {})
             arguments = {key: safe_error(ValueError(str(value))) for key, value in logged_args.items()
                          if key in {"path", "member", "destination", "file_path", "command", "query"}}
-            emit("tool_error", "工具调用失败，已返回模型修正参数", {"tool": request.tool_call["name"], "error": log_message,
+            await run_workspace_io(emit, "tool_error", "工具调用失败，已返回模型修正参数", {"tool": request.tool_call["name"], "error": log_message,
                  "error_type": type(error).__name__, "call_id": request.tool_call["id"], "arguments": arguments})
             return ToolMessage(content=f"工具调用错误：{message}。请检查路径、参数或允许的命令后修正重试，不得声称本次操作成功。",
                                tool_call_id=request.tool_call["id"], name=request.tool_call["name"], status="error")
@@ -269,31 +302,15 @@ def _asset_inspector(workspace: Path, run: dict, emit: Callable) -> BaseTool:
     return inspect_assets
 
 
-def _skill_writer(root: Path, knowledge_dir: Path, run_id: str, emit: Callable) -> BaseTool:
-    """将技能修订归属绑定到创建工具时的运行，发布后不改变该轮读取的快照。"""
+def _skill_writer(directory: Path, knowledge_dir: Path, run_id: str, emit: Callable) -> BaseTool:
     @tool
     def save_skill(path: str, content: str, reason: str) -> str:
-        """创建或修订工程 skills/ 的 SKILL.md，并显式发布同路径知识库副本；保留源/库前后版本、理由及校验记录。"""
-        import yaml
-        from app.services.skill_library import is_ignored_skill_path, sync_skill_revision
-        if not content.startswith("---") or len(content.split("---", 2)) != 3:
-            raise ValueError("Skill 必须包含 YAML 元数据区")
-        metadata = yaml.safe_load(content.split("---", 2)[1])
-        if not isinstance(metadata, dict) or not metadata.get("name") or not metadata.get("description") or len(content.split("---", 2)[2].strip()) < 40:
-            raise ValueError("Skill 必须有 name、description 和足够清晰的规范正文")
-        source = checked_child(root / "skills", path)
-        target = checked_child(knowledge_dir / "skill" / "docs", path)
-        if target.name != "SKILL.md" or len(Path(path).parts) < 2:
-            raise ValueError("Skill 路径必须为技能目录/SKILL.md")
-        if is_ignored_skill_path(Path(path)):
-            raise ValueError("隐藏项、缓存和备份不能发布为技能资料")
-        previous_source = source.read_text(encoding="utf-8") if source.exists() else None
-        source.parent.mkdir(parents=True, exist_ok=True)
-        source.write_text(content, encoding="utf-8")
-        revision = sync_skill_revision(path, reason, run_id, project_root=root)
-        revision["previous_source"] = previous_source
-        emit("skill_updated", "工程技能修订已显式发布到知识库并归档", revision)
-        return "工程 Skill 源与知识库副本已同步，前后版本和验证证据已关联本次运行"
+        """仅提交技能目录/SKILL.md 修订草稿，附上理由。人工审核发布前不改变任何已生效技能。"""
+        from app.services.skill_library import save_skill_draft
+
+        receipt = save_skill_draft(directory, knowledge_dir, run_id, path, content, reason)
+        emit("skill_draft_saved", "技能草稿已保存，待管理员审核", receipt)
+        return f"技能草稿 {receipt['draft_id']} 待人工审核，当前运行和知识库未变"
 
     return save_skill
 
@@ -301,6 +318,26 @@ def _skill_writer(root: Path, knowledge_dir: Path, run_id: str, emit: Callable) 
 def _validation_tool(workspace: Path, run: dict, emit: Callable, load_run: Callable[[], dict],
                      manifest_dir: Path | None) -> BaseTool:
     """验证回执使用命令结束时的实际尝试次数，并保留前后源码指纹和构建证据。"""
+    def prepare(command: str):
+        """开始和结束各切换一次工作线程，命令运行期间释放线程。"""
+        emit("validation_started", "开始执行真实项目验证", {"command": command, "attempt": run.get("attempt", 1)})
+        return snapshot(workspace), record_source_fingerprint(workspace, manifest_dir)
+
+    def finish(command: str, result: dict, before: dict, source_before: str) -> str:
+        after = snapshot(workspace)
+        result.update(command=command, attempt=load_run().get("attempt", 1), source_before=source_before,
+                      source_after=record_source_fingerprint(workspace, manifest_dir),
+                      changed_paths=[name for name, digest in after.items() if before.get(name) != digest])
+        if (workspace / "dist/index.html").is_file():
+            from app.services.workflow.publishing import build_manifest
+            try:
+                result["build_sha256"] = build_manifest(workspace)["sha256"]
+            except (ValueError, OSError) as error:
+                result["build_error"] = str(error)
+        attest_environment(run, workspace, result)
+        emit("validation_completed", "真实验证完成" if result["exit_code"] == 0 else "真实验证失败", result)
+        return json.dumps(result, ensure_ascii=False)
+
     @tool
     async def run_validation(command: str, timeout_seconds: int = 180) -> str:
         """在当前游戏工作区运行真实验证。仅允许 npm run build/test/check、npm test、node --test、node scripts/ 下脚本；禁止 shell 拼接。"""
@@ -311,30 +348,16 @@ def _validation_tool(workspace: Path, run: dict, emit: Callable, load_run: Calla
             raise ValueError("本轮未授权该验证命令。仅构建时只能运行 npm run build")
         args = shlex.split(command)
         allowed = (args[:2] == ["npm", "test"] and len(args) == 2) or (args[:2] == ["npm", "run"] and len(args) == 3 and args[2] in {"build", "test", "check"})
-        allowed = allowed or (len(args) >= 2 and args[0] == "node" and (args[1] == "--test" or args[1].startswith("scripts/")))
+        allowed = allowed or (len(args) >= 2 and args[0] == "node" and allowed_node_entry(args))
         if not allowed or any(any(char in arg for char in [";", "|", "&", "`", "\n", "$", ">", "<"]) or ".." in Path(arg).parts for arg in args):
             raise ValueError("验证命令不在当前项目允许列表内")
         if args[0] == "npm" and run.get("execution_mode") == "standalone" and not (workspace / "package.json").is_file():
             raise ValueError("工作副本缺少 package.json，未执行 npm。新建工程请先完成项目配置；"
                              "若只有静态 H5 导出包，请告知调用方用 stage=code 和 h5_export 显式指定 ZIP，"
                              "走静态工程验证，不要反复尝试 npm 或伪造构建脚本。")
-        emit("validation_started", "开始执行真实项目验证", {"command": command, "attempt": run.get("attempt", 1)})
-        before_validation = snapshot(workspace)
-        source_before = await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir)
+        before, source_before = await run_workspace_io(prepare, command)
         result = await execute_web_command(workspace, run, args, min(max(timeout_seconds, 1), 300))
-        after_validation = snapshot(workspace)
-        result.update(command=command, attempt=load_run().get("attempt", 1), source_before=source_before,
-                      source_after=await asyncio.to_thread(record_source_fingerprint, workspace, manifest_dir),
-                      changed_paths=[name for name, digest in after_validation.items() if before_validation.get(name) != digest])
-        if (workspace / "dist/index.html").is_file():
-            from app.services.workflow.publishing import build_manifest
-            try:
-                result["build_sha256"] = build_manifest(workspace)["sha256"]
-            except (ValueError, OSError) as error:
-                result["build_error"] = str(error)
-        await asyncio.to_thread(attest_environment, run, workspace, result)
-        emit("validation_completed", "真实验证完成" if result["exit_code"] == 0 else "真实验证失败", result)
-        return json.dumps(result, ensure_ascii=False)
+        return await run_workspace_io(finish, command, result, before, source_before)
 
     if relaxed_verification(run) == "basic":
         run_validation.description = "本轮仅构建，唯一可用命令是 npm run build。未执行测试或浏览器验收。"
@@ -360,7 +383,6 @@ def create_workflow_tools(
     read_reference = _reference_reader(root, emit, scope=run.get("reference_scope", ""))
     knowledge = _knowledge_readers(knowledge_dir, run, emit, skill_input_dir)
     inspect_assets = _asset_inspector(workspace, run, emit)
-    save_skill = _skill_writer(root, knowledge_dir, run_id, emit)
     run_validation = _validation_tool(workspace, run, emit, load_run, manifest_dir)
 
     from app.services.workflow.reference_tools import create_reference_tools
@@ -382,7 +404,9 @@ def create_workflow_tools(
                 workspace, run, emit, backup_dir=skill_input_dir.parent / "batch-backups",
                 allowed_tools={item.name for item in import_tools},
             ))
-    skill_writes = [] if run.get("execution_mode") == "standalone" else [save_skill]
+    skill_writes = []
+    if skill_input_dir and run.get("execution_mode") != "standalone":
+        skill_writes.append(_skill_writer(skill_input_dir.parent, knowledge_dir, run_id, emit))
     production = create_production_tools(workspace, run, emit)
     mode = relaxed_verification(run)
     validators = [] if run.get("source_import") or mode == "none" else [run_validation]

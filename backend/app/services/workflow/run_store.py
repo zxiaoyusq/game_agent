@@ -142,10 +142,10 @@ def load(run_key: RunKey) -> dict:
     return _call(store.load, run_id)
 
 
-def page(run_key: RunKey, after: int | None, limit: int):
+def page(run_key: RunKey, after: int | None, limit: int, *, details=False, before=None):
     """同一读事务中的摘要、游标页、当前序号和最后事件。"""
     store, run_id = _target(run_key)
-    return _call(store.page, run_id, after, limit)
+    return _call(store.page, run_id, after, limit, details=details, before=before)
 
 
 def update(run_key: RunKey, fields: dict, entry: dict | None = None, *, transaction=None):

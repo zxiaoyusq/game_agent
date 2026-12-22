@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,19 @@ class WebRunnerTests(unittest.IsolatedAsyncioTestCase):
         finally:
             writer.close()
             self.closed.set()
+
+    def test_node_test_paths_match_independent_runner(self):
+        """独立服务只挂载 runner.py，两个入口都要拒绝额外启动选项。"""
+        runner = runpy.run_path(str(Path(__file__).resolve().parents[2] / "deploy/web-runner/runner.py"))
+        for paths, expected in [
+            ([], True), (["tests/一.test.cjs", "tests/**/*.mjs"], True),
+            (["--import", "tests/x.js"], False), (["--eval=x.js"], False), (["-e"], False),
+            (["/tmp/test.js"], False), (["../test.js"], False), (["test.js", "--watch"], False),
+        ]:
+            args = ["node", "--test", *paths]
+            with self.subTest(paths=paths):
+                self.assertEqual(web_runner.allowed_node_entry(args), expected)
+                self.assertEqual(runner["allowed"](args), expected)
 
     async def test_all_routes_use_one_connection_per_command_and_never_request_network(self):
         result = {"exit_code": 20, "output": "检查失败\n查看证据", "sandbox": "bubblewrap"}

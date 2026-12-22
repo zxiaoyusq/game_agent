@@ -21,7 +21,7 @@ import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 import { renderMarkdown } from '../utils/markdown.js'
 import { ballSortBrief, ballSortReferences, createBrief, deliveryPlan, executionError, projectStageSuggestions, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
 import WorkflowProjectImport from '../components/WorkflowProjectImport.vue'
-import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchWorkflowProject, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
+import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchEarlierEvents, fetchWorkflowProject, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
 import { fetchKbItems, kbRawUrl } from '../api/knowledge.js'
 import { DEFAULT_MODEL_ID, DEFAULT_MODEL_PROVIDER, fetchWorkflowActivity, savedWorkflowModel } from '../api/workflow.js'
 import { deleteWorkflowProject } from '../api/workflow.js'
@@ -133,6 +133,7 @@ const publishing = ref(false)
 const publicationError = ref('')
 let pollTimer
 let lastActivity = null
+const loadingEarlier = ref(false)
 let toastTimer
 let disposed = false
 let artifactController
@@ -624,25 +625,25 @@ async function refreshProject(showLoading = false) {
   const id = project.value.id
   const version = requestVersion
   try {
-    // 美术详情首次进入仍加载完整历史；等待图片期间和实时制作台共用轻量轮询。
-    const pollArtDetails = !liveWorkspace.value && currentStep.value.id === 'art' && !showLoading
-    const activity = liveWorkspace.value || pollArtDetails ? await fetchWorkflowActivity(id, lastActivity) : null
+    // 详情初次打开只取运行列表和当前一页。后续阶段与实时台共用游标，不重放完整记录。
+    const pollDetails = !liveWorkspace.value && !showLoading
+    const activity = liveWorkspace.value || pollDetails ? await fetchWorkflowActivity(id, lastActivity) : null
     const [detail, history] = activity
       ? [activity.project, activity.runs]
       : await Promise.all([fetchWorkflowProject(id), fetchWorkflowRuns(id)])
     if (disposed || version !== requestVersion || project.value?.id !== id) return
-    lastActivity = activity
+    if (activity) lastActivity = activity
     project.value = detail
     // 正式阶段与独立任务按各自的运行记录显示，避免工作台指向另一个执行范围。
     hasStandaloneHistory.value = history.some(item => item.execution_mode === 'standalone')
     const visibleRuns = history.filter(item => (item.execution_mode === 'standalone') === standaloneWorkspace.value)
-    // 活动投影不含历史提示词，沿用已打开详情时读到的字段，不丢失阶段对话。
-    const previous = pollArtDetails ? new Map(runs.value.map(item => [item.id, item])) : null
-    runs.value = previous ? visibleRuns.map(item => ({ ...previous.get(item.id), ...item })) : visibleRuns
+    // 活动摘要不包含历史提示词，保留已读取的对话。
+    const prior = new Map(pollDetails ? runs.value.map(item => [item.id, item]) : [])
+    runs.value = visibleRuns.map(item => ({ ...prior.get(item.id), ...item }))
     const selectedId = run.value?.stage === currentStep.value.id ? run.value.id : stage.value?.run_id || stageRuns.value[0]?.id
     const selected = visibleRuns.find(item => item.id === selectedId)
-    if (pollArtDetails && selected && run.value?.id === selected.id && run.value.status === selected.status) {
-      // 保留已经读取的原始证据，仅追加新事件的轻量摘要；状态切换时重新读取完整记录。
+    if (pollDetails && selected && selected.id === run.value?.id && selected.status === run.value.status) {
+      // 活动即使没有新日志也可能更新产物。轻量事件不能覆盖已读的完整证据。
       const events = run.value.events || []
       const after = events.at(-1)?.seq || 0
       const added = (selected.events || []).filter(item => item.seq > after)
@@ -679,6 +680,21 @@ function showRunWorkspace(mode = 'live') {
 }
 function goStep(index) {
   requestVersion++; clearTimeout(pollTimer); step.value = index; run.value = null; reviewed.value = false; reviewNote.value = ''; resetArtifact(); refreshProject(true)
+}
+async function loadEarlierEvents() {
+  if (!run.value?.has_more_events || loadingEarlier.value) return
+  stopPolling()
+  const version = requestVersion
+  loadingEarlier.value = true
+  try {
+    const detail = await fetchEarlierEvents(run.value)
+    if (!disposed && version === requestVersion) run.value = detail
+  } catch (cause) {
+    if (version === requestVersion) error.value = `读取历史事件失败：${cause.message}`
+  } finally {
+    loadingEarlier.value = false
+    if (!disposed && version === requestVersion) pollTimer = setTimeout(() => refreshProject(), 2000)
+  }
 }
 async function selectRun(id) {
   stopPolling()
@@ -1439,8 +1455,9 @@ onBeforeUnmount(() => {
           </section>
           <WorkflowHumanInput v-if="!automated" :run="run" :busy="submitting" @answer="answerQuestions(run.id, $event)" />
           <WorkflowStageChat v-if="!automated" :key="`${project.id}-${currentStep.id}`" :stage-name="currentStep.name" :owner="currentStep.owner" :messages="chatMessages" :draft="drafts[currentStep.id]" :suggestions="stageSuggestions" :busy="running" :disabled="!available || submitting || runtimeUnavailable || (!!activeRun && !running)" :version="stageRuns.length" @update:draft="drafts[currentStep.id] = $event" @send="execute()" @cancel="cancelRun" />
-          <section class="panel run-panel"><div class="panel-heading"><h2><span class="section-number">02</span> 运行状态与事件</h2><select v-if="stageRuns.length" :value="run?.id" aria-label="选择阶段运行记录" @change="selectRun($event.target.value)"><option v-for="item in stageRuns" :key="item.id" :value="item.id">{{ formatTime(item.created_at) }} · {{ label(item.status) }}</option></select></div><template v-if="run"><div class="run-status"><span class="status-tag" :class="run.status">{{ label(run.status) }}</span><code>{{ run.id }}</code><strong>{{ run.events?.length || 0 }} 条事件</strong>
-            <button v-if="currentStep.id === 'art'" class="text-button" type="button" :disabled="submitting" title="读取含完整事件数据的运行记录" @click="selectRun(run.id)">刷新完整事件</button>
+          <section class="panel run-panel"><div class="panel-heading"><h2><span class="section-number">02</span> 运行状态与事件</h2><select v-if="stageRuns.length" :value="run?.id" aria-label="选择阶段运行记录" @change="selectRun($event.target.value)"><option v-for="item in stageRuns" :key="item.id" :value="item.id">{{ formatTime(item.created_at) }} · {{ label(item.status) }}</option></select></div><template v-if="run"><div class="run-status"><span class="status-tag" :class="run.status">{{ label(run.status) }}</span><code>{{ run.id }}</code><strong>已加载 {{ run.events?.length || 0 }} 条事件</strong>
+            <button v-if="run.has_more_events" type="button" class="secondary" :disabled="loadingEarlier" @click="loadEarlierEvents">{{ loadingEarlier ? '正在读取…' : '加载更早事件' }}</button>
+            <button class="text-button" type="button" :disabled="submitting" title="重新读取最近 100 条事件的完整数据，历史事件可分批查看" @click="selectRun(run.id)">刷新完整事件</button>
           </div><p v-if="run.summary" class="run-summary">{{ run.summary }}</p><p v-if="run.error" class="error-banner" role="alert">{{ run.error }}</p><p class="run-meta">{{ run.model || run.model_id || '模型未记录' }} · {{ providerLabel(run.provider || run.model_provider) }} · 更新于 {{ formatTime(run.updated_at) }}</p><details v-if="runSkillItems.length" class="references run-skill-selection"><summary>本次选择 Skill · {{ runSkillItems.length }}<span v-if="run.skill_selection"> · {{ run.skill_selection.mode === 'manual' ? '手动选择' : '自动选择' }}</span></summary><p v-for="item in runSkillItems" :key="item.path"><strong>{{ item.name }}</strong><span v-if="item.reason" class="skill-run-reason">{{ item.reason }}</span><code>{{ item.path }}</code><code v-if="skillSnapshotByPath[item.path]?.sha256">冻结版本 {{ skillSnapshotByPath[item.path].version || '未标记' }} · SHA-256：{{ skillSnapshotByPath[item.path].sha256 }}</code></p><p v-for="warning in run.skill_selection?.warnings || []" :key="warning" class="skill-routing-warning">{{ warning }}</p></details><details v-if="skillReads.length" class="references run-skill-reads"><summary>实际 Skill 读取 · {{ skillReads.length }} 条记录</summary><p v-for="event in skillReads" :key="event.seq">{{ event.data?.path }}<span class="skill-run-reason">{{ event.data?.frozen ? '读取本次冻结版本' : '历史读取记录' }}<template v-if="event.data?.version"> · {{ event.data.version }}</template></span><code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><details v-if="runKnowledge.length" class="references"><summary>本次选择知识 · {{ runKnowledge.length }} 份</summary><p v-for="path in runKnowledge" :key="path">{{ knowledgeTitle(path) }} · {{ path }}</p></details><details v-if="knowledgeReads.length" class="references"><summary>实际知识读取 · {{ knowledgeReads.length }} 条记录</summary><p v-for="event in knowledgeReads" :key="event.seq">{{ event.data?.path }}<code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><div class="events" role="log" aria-label="真实执行事件"><article v-for="event in run.events || []" :key="event.seq"><div><time>{{ formatTime(event.time) }}</time><span>{{ event.type }}</span></div><p>{{ event.message }}</p><details v-if="event.data && Object.keys(event.data).length"><summary>查看事件数据</summary><pre>{{ JSON.stringify(event.data, null, 2) }}</pre></details></article><p v-if="!run.events?.length" class="muted">等待后端写入事件…</p></div></template><div v-else class="stage-empty">{{ loading ? '正在读取服务端执行记录…' : '本阶段还没有运行记录。点击运行，开始真实执行。' }}</div></section>
           <section class="panel artifact-panel">
             <div class="panel-heading"><h2><span class="section-number">03</span> 实际产物与测试记录</h2><span class="muted">{{ runArtifacts.length }} 个文件</span></div>

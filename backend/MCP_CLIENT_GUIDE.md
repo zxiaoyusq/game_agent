@@ -1,5 +1,7 @@
 # 游戏研发 MCP 客户端操作指南
 
+**3.3.0 支持免填 Token 上传。** 按[发送本机文件](#发送本机文件)用 `get_upload_info` 为工程 ZIP、图片或其他参考资料申请临时授权。只要当前 MCP 已连接且有上传权限，就不要再索取长期 Token 或翻找历史附件。
+
 **下载图片、审图或终端遇到 TLS 重置和 curl 000 时，优先直接通过 MCP 取原图。** 普通轮询不带图片。3.2.1 起，`get_capabilities().workflow_features.inline_image` 为真时，请使用以下调用，每次取一张，无需另发 HTTP GET，无需终端令牌。
 
 - 单图作业使用原提交身份调用 `get_image_job({"job_id":"完整作业ID","inline_image":true})`。
@@ -21,7 +23,7 @@
 2. 调用 `get_capabilities({})` 查看 `project_ids`、`can_create_projects`、`workflow_features`、`default_model_selection` 和 `model_runtime`。当前新项目默认使用服务器 API Key 和 `gpt-6.2-sol`。可以显式指定模型，阶段运行默认继承项目的选择。默认只检查配置。客户端只持有 MCP 令牌，模型密钥由服务器管理。
 3. 从 `query_catalog({"kind":"guide"})` 返回的 `content` 读取本指南，支持 Resources 时也可读取 `game://guide/client`。只需上述只读检查即可验收连接，无须提交任务。按需用 `list_projects({})` 查当前身份可访问的项目。
 
-**权限核对。** `project_ids: ["*"]` 表示全部项目，`can_create_projects: true` 表示允许创建项目及上传资料。两项同时满足即为完整 MCP 项目权限。关闭创建权限不等于只读。新身份不能代领其他身份的单图作业、上传原包或恢复基线；后两者还要求保有创建权限。网站登录和模型密钥不通过 MCP 令牌授予。不要在消息或 URL 中传递令牌。
+**权限核对。** `project_ids: ["*"]` 表示全部项目，`can_create_projects: true` 表示允许创建项目及上传资料。两项同时满足即为完整 MCP 项目权限。关闭创建权限不等于只读。新身份不能代领其他身份的单图作业、上传原包或恢复基线；后两者还要求保有创建权限。网站登录和模型密钥不通过 MCP 令牌授予。不要在消息或 URL 中传递长期令牌。
 
 ## 从 2.x 升级到 3.x
 
@@ -39,9 +41,11 @@
 
 ## 选哪个入口
 
-示例 ID 均替换为实际回执值。每次新操作生成并保存 `request_id`（1–128 位，字母、数字或 `_.:-`）。超时重试复用原标识与完整参数，跨版本沿用原模型选择。
+示例 ID 均替换为实际回执值。每次新操作生成并保存 `request_id`（1–128 位，字母、数字或 `_.:-`）。临时上传可省略该参数，由服务器生成。超时重试复用原标识与完整参数，跨版本沿用原模型选择。
 
 **单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后加 `inline_image:true` 从工具响应取 PNG。图片工具参数 `model` 指图片型号。
+
+**同一工单制作多张图。** 说明哪些素材互相独立、哪些需要先确认前一张。工作流可在同一轮并行生成两张不同路径的独立图片。需要确认效果后再继续时，请写清楚确认节点。无需拆成多份工单。可用 `get_capabilities` 查看 `model_runtime.capabilities.image_service.default_model`，每张图实际使用的型号以运行回执为准。
 
 **单做一项工作。** 在已有项目的副本做策划、换皮、开发或测试，用 `start_standalone_task` 传用户原话：
 
@@ -113,14 +117,21 @@
 
 ## 发送本机文件
 
-上传前查看 `can_create_projects`。同样是 ZIP，要按用户要求它发挥的作用选择入口：
+用户可以直接说「把下载目录里的 game.zip 作为工程上传，只检查能否导入」或「把 cover.png 和 style.md 上传为参考资料，给我两个引用路径」。按用户要求逐文件处理。仅上传时不要启动开发、调用模型或发布。
 
-| 想用文件做什么 | 获取上传参数 | 上传回执怎样用 |
+| 文件用途 | `kind` | 回执怎样用 |
 | --- | --- | --- |
-| 在已有工程上继续开发 | `get_upload_info({"kind":"project"})` | 得到 `upload_id`，先调用 `inspect_project_import({"upload_id":"00000000000000000000000000000001"})`。如 `needs_root:true`，从 `candidates` 选包内根并复查。在 `create_project.source_import` 传 `upload_id` 和选定的 `project_root`，`brief` 写明基于上传工程做什么。 |
-| 提供说明、参考图、素材或交接包 | `get_upload_info({"kind":"reference"})` | 得到 `reference_path`。项目参考收进 `create_project.references`；单图编辑用 `start_image_job.reference_paths`；最终 Unity 交接清单用 `plan_reference`。 |
+| 已有游戏工程 ZIP，最多 500 MB | `project` | 拿 `upload_id` 调 `inspect_project_import`。如 `needs_root:true`，从 `candidates` 选根并复查。新项目用 `create_project.source_import`，原空项目接静态 H5 用上文的 `h5_export`。 |
+| 说明、参考图、素材或交接包 | `reference` | 拿 `reference_path` 填入 `create_project.references`、`start_image_job.reference_paths` 或 Unity 交接清单的 `plan_reference`。 |
 
-按返回的 `url`、类型与大小限制发送 HTTP POST。查询参数为 URL 编码的 `filename` 和 `request_id`，正文为文件原始字节，类型 `application/octet-stream`。Authorization 头用同一 Bearer。重试复用标识、文件名和原始字节。工程 ZIP 可给 `get_upload_info` 传 `kind:"project"` 和 `sha256`，找回已有回执。
+1. 确认 `can_create_projects:true`。在能读取原件的客户端计算原始字节数和 SHA-256。若当前会话读不到文件，请在文件所在设备的已接入客户端执行。服务器无法读取另一台电脑上的本地路径。
+2. 调 `get_upload_info`，传 `kind`、`temporary_upload:true`、`filename`（仅文件名）、`size_bytes`（整数）和 `sha256`（64 位十六进制）。可省略 `request_id`，服务端按同一文件稳定生成。若返回 `matched_upload` 对象，核对后直接复用回执。
+3. 需要传文件时，只向已配置工厂同源的 `url` 发送 HTTP POST。将响应的 `filename` 和 `request_id` 编码为查询参数，带 `upload_headers` 中的 `X-MCP-Upload`，设 `Content-Type: application/octet-stream`，正文直接发送文件字节。禁止附加 Bearer 或跟随重定向。核对回执的 `bytes`、`sha256` 和对应的 `upload_id` 或 `reference_path` 后再报告成功。
+4. 终端 TLS 连接重置或无法直传时，在同一设备的浏览器直接打开正式站本次返回的 `browser_upload_url`，选择同一文件并上传，无需填写 Token。完成后用同一身份和原参数重查 `get_upload_info` 取回执。只在本机使用临时链接，不要将链接或授权头贴入聊天、命令行或日志。
+
+授权仅限当前身份、用途、文件名、请求标识、字节数及摘要，须在 15 分钟内开始上传（`expires_in_seconds:900`），成功后失效。断线、过期或服务重启后按原参数重查。命中回执就结束，否则用新授权上传。文件变化时重新计算大小和摘要并换用新标识。
+
+可选用[上传脚本](https://pagent.ahagamecenter.com/tools/game-upload/factory_curl.py)。`python factory_curl.py --prepare "game.zip" --kind project` 输出工具入参。参考资料用 `--kind reference`。由客户端将工具返回的完整 JSON 对象通过标准输入传给 `python factory_curl.py --upload "game.zip"`。旧程序仍可用原 Bearer 上传，工程也可仅传 `kind:"project"` 和 `sha256` 查已有回执。
 
 Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.unity_writeback.available`。获准回写后，在清单指定的隔离项目上调用 `apply_unity_web_replacements({"project_id":"example-project","request_id":"writeback-01","plan_reference":"<上传回执的 reference_path>"})`。从回执 `download_urls` 取游戏、报告、启动证据和回滚包。`applied` 表示已回写并通过启动检查。
 

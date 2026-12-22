@@ -32,9 +32,9 @@ onMounted(loadProducedGames)
       <a
         v-for="game in games"
         :key="game.id"
-        :href="game.play_url"
+        :href="game.public_play_url || game.play_url"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         :aria-label="`试玩 ${game.name}（新窗口）`"
       >
         <div class="showcase-cover">
