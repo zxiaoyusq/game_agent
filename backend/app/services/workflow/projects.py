@@ -15,6 +15,7 @@ from app.services.workflow import game_sources, model_runtime, project_imports, 
 from app.services.workflow.stages import STAGES
 from app.services.workflow.submissions import describe_submission, find_request_record, find_submission
 from app.services.workflow.auto_source import CaptureBusy, RecoveryRequired
+from app.services.workflow.level_assets import LevelAssetError
 from app.services.workflow.recovery_sources import recover_uploaded, resolve_recovery
 from app.services.workflow.templates import linked_remake_plan, recovery_plan
 
@@ -105,9 +106,12 @@ def _previous_submission(store: Path, request: ProjectRequest) -> tuple[dict | N
 
 def _resolve_source(root: Path, request: ProjectRequest,
                     pending: dict | None) -> tuple[tuple[dict, dict] | None, str | RecoveryRequired, bool]:
-    """优先使用已登记的工程。只在明确授权且没有上次失败记录时尝试自动取得原包。"""
+    """优先使用已登记的工程。仅在原请求允许采集时自动取得原包，已签收的恢复版本保持冻结。"""
     scope, url = request.request_scope, request.source_url
-    resolved = game_sources.resolve_registered_source(root, scope, url)
+    try:
+        resolved = game_sources.resolve_registered_source(root, scope, url)
+    except LevelAssetError as error:
+        return None, str(error), False
     if resolved is not None:
         return resolved, "", False
     if not request.auto_capture:
@@ -119,7 +123,11 @@ def _resolve_source(root: Path, request: ProjectRequest,
         if recovered:
             return recovered, "", False
     if not waiting and pending and pending.get("capture_failure"):
-        return None, pending["capture_failure"], False
+        # 团队可能在原发布目录直接修复缺件。只对这种目录允许原请求重新取包，
+        # 重复轮询仍复用 acquire_source 的一分钟缓存和并发去重，已有项目不会到这里。
+        page = game_sources.portal_page(url)
+        if not page or page[0] != "owned":
+            return None, pending["capture_failure"], False
     from app.services.workflow.auto_source import acquire_source
     try:
         resolved, message = (None, RecoveryRequired(**waiting)) if waiting else acquire_source(root, scope, url)
@@ -278,7 +286,7 @@ def create_project(request: ProjectRequest, *, root: Path, store: Path, lock: Ab
                     else:
                         message = ("可通过 runtime_package 下载原始运行包。当前包无法直接修改并验收。"
                                    + message.detail + "补齐后使用相同参数重试四阶段，不自动发布。")
-                if request.auto_capture and not busy and (extra or not (pending or {}).get("capture_failure")):
+                if request.auto_capture and not busy and (extra or message != (pending or {}).get("capture_failure")):
                     receipt = documents.read(pending_key)
                     receipt.update(extra, capture_failure=message)
                     documents.write(pending_key, receipt)

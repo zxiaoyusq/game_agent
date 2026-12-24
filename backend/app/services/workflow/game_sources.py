@@ -2,6 +2,7 @@
 
 import hashlib
 import ipaddress
+import os
 import re
 import stat
 from pathlib import Path
@@ -37,6 +38,32 @@ def excludes_recovery(brief: str | dict) -> bool:
     return bool(re.search(SKIP_TEST + r"|(?:不要|不用|无需|禁止|别|不做|不|跳过)(?:做)?(?:重构|改代码|开发|全流程|流水线)|仅做美术|只做美术", BRIEF_LINK.sub("", text)))
 
 
+def bare_source(brief: str | dict, url: str) -> bool:
+    """只有单个裸链接或单独传入的 source_url 才走默认取包。结构化说明也不能被忽略。"""
+    text = brief if isinstance(brief, str) else "\n".join(str(value) for value in brief.values())
+    text = text.strip()
+    return text in ("", url, f"<{url}>", f"[{url}]({url})")
+
+
+def requests_capture(brief: str | dict) -> bool:
+    """识别直接的取包命令。裸链接另按部署方授权目录判断，示例、询问和计划不触发取包。"""
+    text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
+    words = re.sub(r"《[^》\n]+》", "游戏", BRIEF_LINK.sub("页面链接", text))
+    if REFERENCE_USE.search(words) or re.search(
+            r"[?？]|能否|能不能|是否|可不可以|怎么|如何|如果|假如|会不会|吗|请问|分析|评估|讨论|解释|举例|示例|"
+            r"草稿|方案|计划|(?:只|仅|先)(?:需|要|需要)?(?:创建|保存|建项目)|(?:先|等我?)确认|稍后再|暂缓|"
+            r"\b(?:can|could|would|should|if|how|explain|example|draft|plan|reference|not|never|don['’]t)\b", words, re.I):
+        return False
+    # 限定否定词修饰的动作，避免把“只取包，不换皮、不测试”误解成拒绝取包。
+    if re.search(r"(?:不|无需|勿|禁止|别|跳过|without)[^，。！？；\n]{0,12}"
+                 r"(?:取包|获取|取得|导入|下载|捕获|抓取|采集|提取|找回|capture)", words, re.I):
+        return False
+    return bool(re.search(
+        r"(?<!获)取包(?!体)|(?:^|[，。；：\n]|请|先|只|仅|帮我|给我|页面链接|用\s*MCP)\s*(?:please\s+)?capture(?![a-z0-9_])|"
+        r"(?:获取|取得|导入|下载|捕获|抓取|采集|提取|找回)[^，。！？；\n]{0,24}"
+        r"(?:原包|原始包|运行包|游戏包|发布包|工程|H5\s*包|的包)", words, re.I))
+
+
 def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
     """按明确的原版修改指令选择工作范围；链接本身不提供阶段授权。"""
     text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
@@ -63,7 +90,10 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
                          r"(?:不要|不用|不想|不需要|无需|请勿|不得|不能|跳过|暂缓|先别|禁止|别|暂不|不必|不做|不加)[^，。！？\n]{0,8}(?:启动|执行|实施|开始|动手|改|加|关卡|玩法|测试|验证|试玩|换皮|开发|美术)|"
                          r"(?:等我确认|稍后再|先不启动|先不执行|手动启动)", words)):
         return None
-    if re.search(r"(?:换皮|关卡|玩法)(?:的)?(?:建议|方案|计划|草稿)|(?:创建|保存)(?:一个)?(?:项目)?草稿|(?:先只|只|仅)(?:需要)?(?:取包|获取工程|导入工程|建项目)|[?？]|(?:吗|么)(?:页面链接|[。！\s])*$|不.{0,4}(?:执行|实施|采集|捕获|取包)|单纯举例", words):
+    # “仅获取原包，后续再换皮”只授权取包。未限制范围的“先取包，然后换皮”仍走改版。
+    if re.search(r"(?:只|仅)(?:需|要|需要)?\s*(?:取包|建项目|capture|(?:获取|取得|导入|下载|采集|捕获)[^，。！？；\n]{0,24}(?:原包|运行包|工程|游戏包|发布包))", words, re.I):
+        return None
+    if re.search(r"(?:换皮|关卡|玩法)(?:的)?(?:建议|方案|计划|草稿)|(?:创建|保存)(?:一个)?(?:项目)?草稿|[?？]|(?:吗|么)(?:页面链接|[。！\s])*$|不.{0,4}(?:执行|实施|采集|捕获|取包)|单纯举例", words):
         return None
     art = re.search(r"换皮|换肤|重做美术|替换(?:美术|原有贴图)|更换(?:皮肤|美术|贴图)", words)
     feature = re.search(r"(?:丰富|更改|修改|调整|增加|新增|添加|扩展|扩充|实现|开发|加|改|做)[^，。！？；\n]{0,120}"
@@ -159,11 +189,32 @@ def _record_path(root: Path, url: str) -> Path:
     return root / "resources/game-sources/records" / f"{key}.json"
 
 
+def owned_roots() -> str:
+    """正式 API 和隔离采集进程共读只读授权目录。独立命令也可显式指定同一配置。"""
+    if "GAME_IMPORT_OWNED_ROOTS" in os.environ:
+        return os.environ["GAME_IMPORT_OWNED_ROOTS"]
+    if runner := os.getenv("GAME_WEB_RUNNER_SOCKET"):
+        try:
+            return Path(runner).with_name("capture-roots.txt").read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            pass
+    return ""
+
+
 def portal_page(url: str) -> tuple[str, str] | None:
     """识别支持的详情页并给出公开试玩地址。保留 Poki 语言和可能指向不同版本的旧登记。"""
     parsed = urlsplit(url)
     if parsed.scheme != "https":
         return None
+    # 只授权静态发布根，不接收调用方临时提供的域名、搜索参数或子目录通配符。
+    if (not parsed.query and not parsed.fragment and re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", parsed.netloc)
+            and not re.search(r"(?:^|\.)(?:crazygames|poki|y8)\.com$", parsed.netloc)):
+        for item in owned_roots().split(","):
+            root = item.strip()
+            if not re.fullmatch(r"https://[a-z0-9.-]+/(?:[A-Za-z0-9_-]+/)+", root) or not url.startswith(root):
+                continue
+            if match := re.fullmatch(r"([A-Za-z0-9_-]{1,100})/(?:index\.html)?", url[len(root):]):
+                return "owned", root + match[1] + "/index.html"
     if parsed.netloc == "www.y8.com" and Y8_GAME_PATH.fullmatch(parsed.path):
         return "y8", url
     # 只去掉明确的营销参数；未知参数可能指定另一个构建，须由登记项显式对应。
@@ -214,9 +265,14 @@ def infer_brief_source(root: Path, brief: str | dict) -> tuple[str | None, str |
             continue
         if known_page or _file_size(_record_path(root, url)) is not None:
             proven.append(url)
-    edit_requested = link_work(brief) is not None
-    if ((wants_package or related or after_action or edit_requested)
-            and not (unrelated or (not edit_requested and (analyze_only or NEGATED_USE.search(words))))):
+    # 只贴一条团队发布链接时自动导入；外部门户和普通参考链接仍按原规则澄清用途。
+    if len(urls) == 1 and proven and bare_source(brief, proven[0]):
+        page = portal_page(proven[0])
+        if page and page[0] == "owned":
+            return proven[0], None
+    execution_requested = link_work(brief) is not None or requests_capture(brief)
+    if ((wants_package or related or after_action or execution_requested)
+            and not (unrelated or (not execution_requested and (analyze_only or NEGATED_USE.search(words))))):
         if len(urls) == 1 and proven:
             return proven[0], None
         return None, "请在 source_url 指定唯一的原游戏 HTTPS 页面；其他链接可保留在需求中作参考。"
@@ -260,5 +316,7 @@ def resolve_registered_source(root: Path, owner: str, url: str) -> tuple[dict, d
         raise ValueError("该链接已登记，但缺少对应版本的 ZIP，请补齐包文件后重试")
     if not 0 < size <= project_imports.MAX_UPLOAD_BYTES:
         raise ValueError("登记的工程 ZIP 必须非空且不超过 500 MB")
-    receipt = project_imports.import_registered_zip(root, owner, source.filename, archive, source.archive_sha256)
+    receipt = project_imports.import_registered_zip(
+        root, owner, source.filename, archive, source.archive_sha256,
+        web_root=project_root if source.package_kind == "web-release" else None)
     return {"upload_id": receipt["upload_id"], "project_root": project_root}, source.model_dump()

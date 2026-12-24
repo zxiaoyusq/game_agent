@@ -7,8 +7,8 @@
   - 图生图/改图  POST /images/edits         multipart（单图字段 image，多图字段 image[]）
 
 模型分档：
-  标准档 gpt-image-2.5-flare     —— 默认，日常素材/批量出图（2026-12-08 由 2.6 降回）
-  进阶档 gpt-image-2.6-sunburst  —— 用户说「生成大图 / 精修 / 高清化 / 高精度」等进阶需求时切换
+  标准档 gpt-image-2.6-flare     默认用于文生图和参考图编辑
+  进阶档 gpt-image-2.5-sunburst  仅在显式指定 --tier advanced 时启用
   可用 --tier advanced 显式指定，或 --model 直接写完整模型名
 
 Key 解析顺序：--key > 环境变量 HIMODELS_API_KEY > ~/.dsh/.credentials.yaml
@@ -42,8 +42,8 @@ from urllib import error as urlerror
 from urllib import request as urlrequest
 
 BASE_URL = "https://api.himodels.ai/v1"
-MODEL_STANDARD = "gpt-image-2.5-flare"   # 2026-12-08 与 gpt_image.py 同步
-MODEL_ADVANCED = "gpt-image-2.6-sunburst"
+MODEL_STANDARD = "gpt-image-2.6-flare"
+MODEL_ADVANCED = "gpt-image-2.5-sunburst"
 
 # background 参数（2026-09-22 实测：gpt-image-2.5 已支持直接生成透明背景）
 #   "transparent" -> 直接返回 RGBA + alpha 的透明背景贴图，不再需要本地 flood-fill 抠图
@@ -53,14 +53,6 @@ _EFFECTIVE_BACKGROUND = None
 TRANSPARENT_HINTS = ("透明", "transparent", "alpha", "抠", "去背", "贴图", "去底")
 CRED_FILE = Path(os.path.expanduser("~")) / ".dsh" / ".credentials.yaml"
 HTML_DEFAULT = Path(r"E:\AI生图\ai_image_tool.html")
-
-# 进阶档触发词：用户说这些话 -> 自动切 sunburst
-ADVANCED_HINTS = (
-    "生成大图", "出大图", "大图", "大尺寸", "更大尺寸", "放大尺寸",
-    "精修", "精修图", "精细修", "精细", "高精度", "精细化",
-    "高清", "高清化", "超清", "超高分辨率", "4k", "8k",
-    "写真级", "商业级", "印刷级", "最终稿", "定稿图", "关键视觉",
-)
 
 
 def resolve_key(explicit=None):
@@ -77,13 +69,9 @@ def resolve_key(explicit=None):
 
 
 def detect_tier(prompt, explicit=None):
-    """返回 (tier, 命中的触发词)。explicit 优先。"""
+    """保留旧调用签名。画风和尺寸等提示词不应改变默认模型。"""
     if explicit in ("standard", "advanced"):
         return explicit, "显式指定"
-    low = prompt.lower()
-    for h in ADVANCED_HINTS:
-        if h in low:
-            return "advanced", h
     return "standard", ""
 
 
@@ -146,6 +134,12 @@ def _read_json(resp):
 
 def call_himodels(key, mode, prompt, model, size, quality, refs, timeout=300, background=None):
     global _EFFECTIVE_BACKGROUND
+    # 代理仅绑定到本次 HiModels 调用，保留 Azure 和外部下载链接原有的网络配置。
+    proxy = os.getenv("IMAGE_API_PROXY_URL", "").strip()
+    if proxy and not proxy.startswith("http://"):
+        raise ValueError("独立脚本的图片代理只支持 HTTP，Unix 套接字请通过游戏工厂调用")
+    open_image = (urlrequest.build_opener(urlrequest.ProxyHandler({"https": proxy})).open
+                  if proxy else urlrequest.urlopen)
     headers = {"Authorization": "Bearer " + key}
     if mode == "generation" and not refs:
         payload = {"model": model, "prompt": prompt, "size": size, "n": 1}
@@ -173,7 +167,7 @@ def call_himodels(key, mode, prompt, model, size, quality, refs, timeout=300, ba
     for k, v in headers.items():
         req.add_header(k, v)
     try:
-        with urlrequest.urlopen(req, timeout=timeout) as resp:
+        with open_image(req, timeout=timeout) as resp:
             _EFFECTIVE_BACKGROUND = background
             return _read_json(resp)
     except urlerror.HTTPError as e:
@@ -192,7 +186,7 @@ def call_himodels(key, mode, prompt, model, size, quality, refs, timeout=300, ba
             req2.add_header("Content-Type", "multipart/form-data; boundary=" + boundary)
             req2.add_header("Authorization", "Bearer " + key)
             try:
-                with urlrequest.urlopen(req2, timeout=timeout) as resp:
+                with open_image(req2, timeout=timeout) as resp:
                     _EFFECTIVE_BACKGROUND = background
                     return _read_json(resp)
             except urlerror.HTTPError as e2:
@@ -276,7 +270,7 @@ def main():
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--backend", choices=["himodels", "azure"], default="himodels")
     ap.add_argument("--tier", choices=["standard", "advanced"], default=None,
-                    help="standard=gpt-image-2.6-flare（默认）；advanced=gpt-image-2.6-sunburst（大图/精修）")
+                    help=f"standard={MODEL_STANDARD}（默认），advanced={MODEL_ADVANCED}（显式选择）")
     ap.add_argument("--model", default=None, help="直接指定模型名，覆盖 --tier")
     ap.add_argument("--size", default="1024x1024")
     ap.add_argument("--quality", default=None, choices=["low", "medium", "high", "auto"])

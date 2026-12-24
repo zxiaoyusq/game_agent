@@ -64,8 +64,9 @@ class AgentRunnerTests(unittest.IsolatedAsyncioTestCase):
         self.inputs = []
         config = {"configurable": {"thread_id": "run-one"}, "recursion_limit": 1000}
 
-        async def stream(inputs, supplied, *, stream_mode, version):
+        async def stream(inputs, supplied, *, stream_mode, version, subgraphs):
             self.assertEqual(supplied, config)
+            self.assertTrue(subgraphs)
             self.assertEqual(stream_mode, "updates")
             self.assertEqual(version, "v2")
             self.inputs.append(inputs)

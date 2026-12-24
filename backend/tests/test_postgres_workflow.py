@@ -287,11 +287,21 @@ with lifespan.own_workflow_store(Path(sys.argv[1])):
     scripted_model = test_workflow_pipeline.PipelineTests.scripted_model
     wait_pipeline = test_workflow_pipeline.PipelineTests.wait_pipeline
 
-    async def test_postgres_interrupt_resume_four_stages_and_publish(self):
+    def prepare_graph(self):
+        """新建独立的图检查点和工程；用真实的数据库持有者与平台验收流程运行。"""
         self.enterContext(isolated_schema(checkpoint_store, "CHECKPOINT_SCHEMA"))
         self.enterContext(database.own_postgres_store(schema=run_postgres.SCHEMA))
         checkpoint_store.setup_postgres_checkpoints()
         self.enterContext(patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})))
         self.project = engine.create_project("流程测试", "", None, [],
                                              production_plan=test_workflow_pipeline.simple_plan())
+
+    async def test_postgres_interrupt_resume_four_stages_and_publish(self):
+        self.prepare_graph()
         await test_workflow_pipeline.PipelineTests.test_native_interrupt_resume_and_four_stage_delivery(self)
+
+    async def test_postgres_parallel_subagent_delivery(self):
+        from tests.test_subagent_delivery import SubagentDeliveryTests
+
+        self.prepare_graph()
+        await SubagentDeliveryTests.test_parallel_writes_are_verified_and_archived_by_parent(self)

@@ -7,6 +7,7 @@
 import hashlib
 import os
 import shutil
+from collections.abc import Collection
 from pathlib import Path
 
 import yaml
@@ -15,6 +16,25 @@ from app.services.skill_library import SKILL_DESCRIPTIONS, is_ignored_skill_path
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 16 * 1024 * 1024
+# 公司客户端用于从外部调用工厂，内部任务不再向自己派工。只过滤新任务，历史快照保持原样。
+EXTERNAL_CLIENT = Path("game-reverse-engineering/modules/game-factory-mcp")
+# 工厂使用现有网页确认和宿主适配，避免同包读取带入其他工作台、逐屏审核及配套脚本。
+EXTERNAL_RESOURCES = {
+    "game-reverse-engineering/modules/h5-canvas-reskin/" + relative
+    for relative in (
+        "assets/workbench.html", "assets/visual-comparison.css", "assets/visual-comparison.js",
+        "references/html-workbench.md", "references/aha-checklist-v1.4.md", "references/aha-stages.md",
+        "references/visual-comparison.md", "scripts/render_workbench.py", "scripts/aha_delivery.py",
+        "scripts/aha_checklist.py", "scripts/aha_sdk_template.py", "scripts/visual_comparison.py",
+        "scripts/tests/test_aha_checklist.py", "scripts/tests/test_aha_interstitial.py",
+        "scripts/tests/test_aha_sdk_template.py", "scripts/tests/test_visual_comparison.py",
+        "scripts/tests/test_aha_delivery.py", "scripts/tests/test_workbench.py",
+        "scripts/tests/browser_smoke.py", "scripts/tests/test_feature_iteration.py",
+    )
+} | {
+    "game-reverse-engineering/modules/hosted-minigame-harvest/scripts/aha_host_adapter.mjs",
+    "game-reverse-engineering/modules/hosted-minigame-harvest/scripts/test_aha_host_adapter.mjs",
+}
 NON_TEXT_SUFFIXES = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg", ".ico", ".tga",
     ".zip", ".gz", ".bz2", ".xz", ".7z", ".rar", ".pdf", ".woff", ".woff2", ".ttf",
@@ -27,7 +47,8 @@ def list_skills(knowledge_dir: Path) -> list[dict]:
     result = []
     base = knowledge_dir / "skill" / "docs"
     for path in sorted(base.rglob("SKILL.md")):
-        if is_ignored_skill_path(path.relative_to(base)) or any(
+        relative = path.relative_to(base)
+        if relative.is_relative_to(EXTERNAL_CLIENT) or is_ignored_skill_path(relative) or any(
                 parent.is_symlink() for parent in (path, *path.parents)):
             continue
         content = path.read_text(encoding="utf-8", errors="replace")
@@ -42,7 +63,7 @@ def list_skills(knowledge_dir: Path) -> list[dict]:
         # 共用知识库中文名称；描述优先采用当前正文，避免沿用旧版本能力说明。
         known_title = SKILL_DESCRIPTIONS.get(path.parent.name, (None, None))[0]
         name = display.get("display_name") or known_title or metadata.get("name") or path.parent.name
-        result.append({"path": path.relative_to(base).as_posix(), "name": str(name),
+        result.append({"path": relative.as_posix(), "name": str(name),
                        "description": str(metadata.get("description") or "知识库技能说明"),
                        "version": str(display.get("version") or metadata.get("version") or ""),
                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
@@ -103,9 +124,34 @@ def _text_bytes(path: Path, *, required: bool = False) -> tuple[bytes, str] | No
     return content, text
 
 
+def _freeze_guides(snapshots: list[dict], contents: dict[str, tuple[bytes, str]], resources: set[str],
+                   destination: Path, full_paths: Collection[str], total: int) -> None:
+    """为已核对的内置版本另存简短入口。保留原文、原路径与原哈希，避免以后更新指引改变旧任务。"""
+    from app.services.workflow.skill_guides import build_guide
+
+    for item in snapshots:
+        path = item["path"]
+        if path in full_paths:
+            continue
+        guide = build_guide(path, item["sha256"], contents[path][1], resources)
+        if guide is None:
+            continue
+        data = guide.encode("utf-8")
+        # 临近配额时沿用完整入口，不因额外的导航卡片导致原本能创建的任务失败。
+        if total + len(data) > MAX_TOTAL_BYTES or len(data) >= item["size"]:
+            continue
+        total += len(data)
+        target = _child(destination / ".entries", path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        item.update(source_sha256=item["sha256"], sha256=hashlib.sha256(data).hexdigest(),
+                    size=len(data), total_chars=len(guide))
+
+
 def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
-                        knowledge_dir: Path, destination: Path) -> dict:
-    """按包去重冻结文本，入口同时核对发现时的哈希；失败只清理本轮新目录。"""
+                        knowledge_dir: Path, destination: Path, *, progressive: bool = False,
+                        full_paths: Collection[str] = ()) -> dict:
+    """按包去重冻结文本，核对发现时的哈希。渐进加载仅精简自动选中的入口，full_paths 保留全文。"""
     source_root = _no_links(knowledge_dir / "skill" / "docs")
     destination = _no_links(destination)
     if destination.exists():
@@ -118,7 +164,8 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
     snapshots = []
     for relative in selected:
         path = _relative_path(relative)
-        if len(path.parts) < 2 or path.name != "SKILL.md" or relative not in available or is_ignored_skill_path(path):
+        if (len(path.parts) < 2 or path.name != "SKILL.md" or relative not in available
+                or is_ignored_skill_path(path) or path.is_relative_to(EXTERNAL_CLIENT)):
             raise ValueError("选中的 Skill 不在当前技能目录中")
         source = _child(source_root, relative)
         content, text = _text_bytes(source, required=True)
@@ -147,13 +194,17 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
             if not package_root.is_dir():
                 raise ValueError("选中 Skill 的来源包已不存在")
             for directory, directories, files in os.walk(package_root, followlinks=False):
+                # 同包其他入口也会带入支持资料，在进入客户端目录之前排除整棵子树。
                 directories[:] = sorted(name for name in directories if not is_ignored_skill_path(Path(name))
+                                        and Path(directory) / name != source_root / EXTERNAL_CLIENT
                                         and not (Path(directory) / name).is_symlink())
                 for filename in sorted(files):
                     source = Path(directory) / filename
                     if is_ignored_skill_path(Path(filename)) or source.is_symlink():
                         continue
                     relative = source.relative_to(source_root).as_posix()
+                    if relative in EXTERNAL_RESOURCES:
+                        continue
                     source = _child(source_root, relative)
                     data = contents.get(relative)
                     if data is None:
@@ -170,13 +221,31 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
                     resources.append({"path": relative, "sha256": hashlib.sha256(content).hexdigest(),
                                       "size": len(content), "total_chars": len(text)})
         # 来源入口在目录遍历期间被删掉，也不能交付缺少必读输入的半份快照。
-        if set(selected) - {item["path"] for item in resources}:
+        resource_paths = {item["path"] for item in resources}
+        if set(selected) - resource_paths:
             raise ValueError("技能来源在冻结期间发生变化，请重新检查技能选择")
+        if progressive:
+            _freeze_guides(snapshots, contents, resource_paths, destination, full_paths, total)
         return {"skill_snapshot": snapshots, "skill_resources": resources}
     except Exception:
         if created:
             shutil.rmtree(destination)
         raise
+
+
+def _verified_text(target: Path, metadata: dict) -> str:
+    """读取入口、正文或参考章节时均校验对应快照，不从当前知识库补缺。"""
+    if not target.is_file():
+        raise ValueError("运行技能快照文件缺失")
+    if target.stat().st_size != metadata["size"]:
+        raise ValueError("运行技能快照哈希不匹配")
+    raw = target.read_bytes()
+    if len(raw) != metadata["size"] or hashlib.sha256(raw).hexdigest() != metadata["sha256"]:
+        raise ValueError("运行技能快照哈希不匹配")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("运行技能快照不是 UTF-8 文本") from error
 
 
 def read_frozen_skill(run: dict, path: str, input_dir: Path, *, entry: bool = False,
@@ -211,17 +280,14 @@ def read_frozen_skill(run: dict, path: str, input_dir: Path, *, entry: bool = Fa
         return content, {"path": relative, "kind": "directory", "frozen": True,
                          "sha256": hashlib.sha256(content.encode()).hexdigest(),
                          "offset": 0, "end": len(content), "total_chars": len(content)}
-    if not target.is_file():
-        raise ValueError("运行技能快照文件缺失")
-    if target.stat().st_size != metadata["size"]:
-        raise ValueError("运行技能快照哈希不匹配")
-    raw = target.read_bytes()
-    if len(raw) != metadata["size"] or hashlib.sha256(raw).hexdigest() != metadata["sha256"]:
-        raise ValueError("运行技能快照哈希不匹配")
-    try:
-        content = raw.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise ValueError("运行技能快照不是 UTF-8 文本") from error
+    if entry and "source_sha256" in metadata:
+        # 验收时也会复读入口。短文和它所依据的原件都必须仍与冻结版本相符。
+        original = resources.get(relative)
+        if original is None or original["sha256"] != metadata["source_sha256"]:
+            raise ValueError("运行技能入口与原文哈希不匹配")
+        _verified_text(target, original)
+        target = _child(input_dir / ".entries", relative)
+    content = _verified_text(target, metadata)
     start = 0 if entry else min(max(0, offset), len(content))
     end = len(content) if entry else min(start + min(max(limit, 1), 60000), len(content))
     evidence = {"path": relative, "sha256": metadata["sha256"], "frozen": True,

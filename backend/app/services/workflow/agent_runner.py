@@ -12,7 +12,7 @@ from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
 from app.config import LLM_AVAILABLE_MODELS, LLM_MODEL_INDEX
-from app.services.workflow import interpreter, model_runtime
+from app.services.workflow import delegation, interpreter, model_runtime
 from app.services.workflow.checkpoint_images import CheckpointImageMiddleware
 from app.services.workflow.checkpoint_store import open_checkpointer
 from app.services.workflow.execution_budget import ExecutionBudget
@@ -20,7 +20,8 @@ from app.services.workflow.human_input import pending_interrupts
 from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.runtime_storage import VIRTUAL_ROOT, create_runtime_backend
 from app.services.workflow.tools import create_tool_guard
-from app.services.workflow.workspace import run_workspace_io
+from app.services.workflow.workspace import run_workspace_io, source_snapshot
+from app.services.workflow.package_audit import ad_inventory, initial_ads, requires_ad_cleanup
 
 
 def _review_summary(messages: list) -> str | None:
@@ -62,7 +63,7 @@ async def finish_recovery_review(state, runtime):
 
 
 def register_profiles() -> None:
-    """原生模型按供应商和 ID 匹配。各阶段只运行主图，防止隐式子 Agent 改变交付证据。"""
+    """禁用 SDK 隐式创建的副本。工作流显式提供带同一套权限、文件锁和回执的通用子 Agent。"""
     # 有些网关使用带日期的模型名。DeepAgents 按真正传给模型客户端的名称查找配置。
     names = {"codexchatmodel"}
     for item in LLM_AVAILABLE_MODELS:
@@ -86,13 +87,21 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
             # 摘要和溢出结果由中间件维护，模型可读引用，不能伪造或覆盖运行记录。
             permissions=[FilesystemPermission(operations=["write"], paths=[VIRTUAL_ROOT + "**"], mode="deny")],
             custom_tool_descriptions={
+                "ls": "列出工作区绝对路径下的直接子项。",
+                "read_file": "按工作区绝对路径读取文本或图片。文本 offset 从 0 起，limit 为行数。修改前先读取最新原文。",
+                "glob": "按文件名通配符在指定目录查找文件，** 可跨子目录。返回路径。",
+                "grep": "按字面文本搜索文件内容，可用 glob 限制文件。默认返回路径，content 返回匹配行，count 返回数量。",
                 "write_file": "仅新建文件。已有文件请先用 read_file 读取，再用 edit_file 精确替换。",
                 "edit_file": "精确替换文件中匹配的原文。同一文件每轮只能修改一次，收到工具结果后再继续修改。",
             },
         ),
         # DeepAgents 0.7 起需显式启用规划工具。待办只记录计划，不替代平台的阶段验收。
-        TodoListMiddleware(),
+        TodoListMiddleware(
+            system_prompt="多步工作用 write_todos 跟踪真实进度。简单任务可直接完成。",
+            tool_description="替换完整待办列表，每轮最多一次。保留未完成项，按实际进展更新状态，受阻项不可标为完成。",
+        ),
         create_tool_guard(backend.default, emit, link_stage=run["stage"] if run.get("link_pipeline") else None,
+                          package_run=run if run.get("package_policy") == "h5-v1" else None,
                           incremental=run.get("validation_policy") == "incremental-v1",
                           motion_events=events if run.get("motion_required") else None),
     ]
@@ -103,13 +112,18 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
     if _ends_with_receipt(run):
         layers.append(finish_recovery_review)
     snapshots = CheckpointImageMiddleware(inputs / "checkpoint-images")
+    if run.get("context_version") == 2:
+        from app.services.workflow.visual_context import compact_read_history
+
+        layers.append(compact_read_history)
     if transport in {"anthropic", "openai"}:
         from app.services.workflow.visual_context import create_visual_context_adapter
         from app.services.workflow.visual_retry import has_repeated_visual_recovery, visual_retry_step
 
         # 重试只精简失败图步的图片。两次不同图步降载成功后，才提前缩小后续的批量读图。
         retry_step = visual_retry_step(events) if resume else None
-        reduced = resume and has_repeated_visual_recovery(events, run["model"])
+        # 静态包优化常需同时核对桌面、手机与多张母版。复用同分辨率预览，单独再读仍取原图。
+        reduced = run.get("package_policy") == "h5-v1" or (resume and has_repeated_visual_recovery(events, run["model"]))
 
         def check_recovered_uploads():
             # 只在降载调用成功时读取最新日志，不能使用建图时尚无本次回执的快照。
@@ -123,6 +137,7 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
         layers.append(create_visual_context_adapter(workspace, emit, snapshots=snapshots, retry_graph_step=retry_step,
                                                     recovery_stage=run.get("stage") if review else None,
                                                     incremental=recovery_scope.enabled(run),
+                                                    compact_text=run.get("context_version") != 2,
                                                     sample_review=bool(run.get("motion_samples")),
                                                     reduced_batch_uploads=reduced,
                                                     on_retry_success=check_recovered_uploads))
@@ -142,15 +157,37 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
     return layers
 
 
+def _delegation(run: dict, tools: Sequence, layers: list, instructions: str) -> list[dict]:
+    """各阶段均可自主委派。共享已授权工具和中间件实例，只有主图负责对外决策、待办和最终签收。"""
+    parent_only = {"request_user_input", "save_skill", "submit_milestone", "submit_recovery_review"}
+    return [{
+        "name": "general-purpose",
+        "description": "执行明确的独立子任务，可分析工程、制作授权范围内的资源或代码、验证结果。",
+        "system_prompt": (
+            instructions
+            + f"\n你是 {run['stage']} 阶段的子 Agent。上述要求描述整项工作，当前只执行委派范围，"
+              "与主 Agent 共用工程。不得自行扩大范围、改动其他子任务文件或重复付费操作。"
+              "阶段报告、提问、最终验收和提交由主 Agent 负责。返回真实改动路径、验证结果和未解决问题。"
+        ),
+        "tools": [tool for tool in tools if tool.name not in parent_only],
+        # 不要重建工具守卫，否则并发文件修改、生图配额和解释器访问会各自计数。
+        "middleware": [layer for layer in layers if layer is not finish_recovery_review
+                       and not isinstance(layer, TodoListMiddleware)],
+    }]
+
+
 async def _stream(agent, config: dict, inputs, emit: Callable) -> None:
-    """按 LangGraph v2 流的节点顺序转发增量消息，中断由持久化快照统一处理。"""
-    async for part in agent.astream(inputs, config, stream_mode="updates", version="v2"):
+    """同时接收子图真实请求和成功消息。主图中的 task 摘要本身不能作为交付证据。"""
+    async for part in agent.astream(inputs, config, stream_mode="updates", version="v2", subgraphs=True):
+        namespace = part["ns"]
+        scope = {"subagent_id": delegation.identifier(namespace[0])} if namespace else {}
         for node, values in part["data"].items():
             if not isinstance(values, dict):
                 continue
             for message in values.get("messages", []):
                 data = message.model_dump(mode="json") if hasattr(message, "model_dump") else message
-                await run_workspace_io(emit, "graph_update", "DeepAgents 节点执行完成", {"node": node, "message": data})
+                await run_workspace_io(emit, "graph_update", "DeepAgents 节点执行完成",
+                                       {"node": node, "message": data, **scope})
 
 
 async def _invoke(agent, run: dict, prompt: str, *, resume: bool, emit: Callable, pause: Callable) -> str | None:
@@ -206,14 +243,29 @@ async def run_agent(run: dict, project: dict, *, store: Path, workspace: Path, t
     else:
         model = codex_model(model_name=run["model"], event_callback=emit)
         transport = "codex-login"
-    instructions, prompt = build_run_prompts(run, project, resume)
+    if requires_ad_cleanup(run):
+        # 在任何写入之前保存广告入口快照。失败重试只能沿用该版本最初的清单。
+        inventory = initial_ads(run)
+        if not inventory:
+            files = await run_workspace_io(source_snapshot, workspace)
+            inventory = await run_workspace_io(ad_inventory, workspace, files)
+            await run_workspace_io(emit, "ad_inventory", "已核对游戏的原广告入口和预留位置", inventory)
+        run = {**run, "ad_inventory": inventory}
+    instructions, prompt = build_run_prompts(run, project, resume, tool_names={tool.name for tool in tools})
     inputs = store / "inputs" / run["id"]
     backend = create_runtime_backend(store, run, workspace)
     layers = _middleware(run, model, transport, workspace, inputs, emit, load_run, resume, backend=backend, tools=tools)
     if any(layer.name == "CodeInterpreterMiddleware" for layer in layers):
         instructions += interpreter.INSTRUCTIONS
+    subagents = _delegation(run, tools, layers, instructions)
+    instructions += (
+        "\n可自行决定是否用 task 委派 general-purpose 子 Agent，简单任务可直接完成。"
+        "独立任务可在同一轮并行委派，说明必要上下文、限制、各自文件范围和预期结果。"
+        "子 Agent 共享工程，不共享对话。避免并发修改同一文件或重复生图。"
+        "由你汇总结果，依据真实回执完成本阶段原有的验证和交付。"
+    )
     # 中断也在检查点连接关闭前通知业务层，保证问题与已持久化的图状态一致。
     async with open_checkpointer(store, run) as checkpointer:
         agent = create_agent(model=model, backend=backend, tools=tools, system_prompt=instructions,
-                             middleware=layers, checkpointer=checkpointer, name="game_workflow")
+                             middleware=layers, subagents=subagents, checkpointer=checkpointer, name="game_workflow")
         return await _invoke(agent, run, prompt, resume=resume, emit=emit, pause=pause)

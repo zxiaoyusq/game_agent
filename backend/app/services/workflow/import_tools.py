@@ -22,6 +22,9 @@ from app.services.workflow import (
     import_runtime, project_imports, recovery_checks, recovery_motion, recovery_reports, recovery_scope, unity_assets,
 )
 from app.services.workflow.project_engines import host_bound_source
+from app.services.workflow.level_assets import require_level_assets
+from app.services.workflow.package_optimizer import package_tools, stage_for_run
+from app.services.workflow.production_tools import has_art_work
 from app.services.workflow.publishing import build_manifest
 from app.services.workflow.recovery_validation import probe_evidence, recovery_input, verify_recovery
 from app.services.workflow.validation import (
@@ -30,7 +33,8 @@ from app.services.workflow.validation import (
 )
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.verification_reuse import attest_environment, reused_evidence_intact
-from app.services.workflow.web_resources import original_ad_scripts
+from app.services.workflow.web_resources import original_ad_scripts, original_package_resources
+from app.services.workflow.package_audit import check_ad_slots, requires_ad_cleanup
 from app.services.workflow.workspace import run_workspace_io, source_fingerprint, source_snapshot
 
 
@@ -54,6 +58,21 @@ def _browser_report_version(workspace: Path) -> tuple[int, int] | None:
         return None
     stat = report.stat()
     return stat.st_ino, stat.st_ctime_ns
+
+
+def _loaded_levels(workspace: Path) -> list[str]:
+    """只读取当前独立浏览器已完成的请求，归档时再与同轮构建内的声明取交集。"""
+    report = import_runtime.plain_path(workspace, "evidence/import-browser.json")
+    if report.stat().st_size > 2_000_000:
+        return []
+    try:
+        data = json.loads(report.read_bytes())
+    except ValueError:
+        return []
+    if not isinstance(data, dict) or not isinstance(data.get("views"), list):
+        return []
+    return sorted({name for view in data["views"] if isinstance(view, dict) and isinstance(view.get("levelAssets"), list)
+                   for name in view["levelAssets"][:256] if isinstance(name, str) and len(name) <= 512})[:256]
 
 
 @asynccontextmanager
@@ -145,7 +164,17 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     baseline_mode = run.get("baseline_mode", "auto")
     # 独立副本与复用已审清单的正式流程均跳过原版安装，按实际构建需要准备依赖。
     prepare_dependencies = standalone or baseline_mode == "reuse"
-    with_art = run["stage"] == "art" or (standalone and run["stage"] == "code" and run.get("include_art"))
+    with_art = has_art_work(run)
+    local_package = (run.get("package_policy") == "h5-v1" and not run.get("auto_publish")
+                     and settings.get("engine") == "static-web" and bool(settings.get("upload_id")))
+    ad_free = requires_ad_cleanup(run)
+
+    def final_resources() -> list[dict] | None:
+        """新制作的版本只保留原字体等非广告依赖。旧记录复核仍按当时的契约执行。"""
+        if not local_package:
+            return None
+        resources = original_package_resources(root, settings)
+        return [item for item in resources if item["type"] != "script"] if ad_free else resources
 
     @tool
     async def export_unity_web_assets(source: str = "") -> str:
@@ -165,7 +194,8 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         if previous.get("ready") or previous.get("development_ready"):
             return json.dumps({**previous, "reused": True}, ensure_ascii=False)
         async with _baseline_budget(current, emit, "prepare"):
-            result = await import_runtime.prepare_environment(root, workspace, run["project_id"], settings, mode=baseline_mode)
+            result = await import_runtime.prepare_environment(root, workspace, run["project_id"], settings,
+                                                              mode=baseline_mode, private_package=local_package)
         if result["ready"]:
             message = "原工程启动检查通过"
         elif result.get("mode") == "minimal":
@@ -195,7 +225,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         relative = project_imports.relative_path(entry)
         # 独立美术可能刚写回新图，重新暂存以免截到上一次预览的旧构建。其他阶段沿用已验证的基线。
         if standalone and with_art and settings.get("engine") == "static-web":
-            import_runtime.stage_build(workspace, settings)
+            await run_workspace_io(stage_for_run, workspace, current_run())
         build = import_runtime.build_directory(workspace)
         page = import_runtime.plain_path(build, relative)
         if page.suffix.lower() not in {".html", ".htm"} or not page.is_file():
@@ -203,6 +233,10 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
         directory = f"evidence/gameplay/{uuid4().hex}"
         plan = {"viewport": viewport, "entry": relative, "directory": directory,
                 "actions": [step.model_dump() for step in actions]}
+        if local_package:
+            plan["resources"] = await run_workspace_io(final_resources)
+        if ad_free:
+            plan["requireAdFree"] = True
         if recovery:
             plan["recovery"] = True
             manifest = await run_workspace_io(build_manifest, workspace, validate_links=False)
@@ -316,6 +350,8 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     @tool
     def replace_imported_texture(candidate: str, destination: str, expected_sha256: str) -> str:
         """美术换皮：把工作区候选图替换到原 PNG/JPEG/WebP 路径，保持宽高和真实格式。expected_sha256 使用 inspect_assets 核对的目标当前哈希。"""
+        if not has_art_work(run):
+            raise ValueError("仅允许在美术或包含换皮的独立编码阶段替换贴图")
         change = prepare_imported_texture(
             workspace, settings, import_runtime.import_record(workspace), candidate, destination, expected_sha256)
         replace_file_bytes(import_runtime.plain_path(workspace, change.receipt["path"]), change.content)
@@ -338,7 +374,7 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
     async def preview_imported_art(asset: str, entry: str = "index.html", portrait_asset: str | None = None) -> str:
         """实测写回的 PNG、JPEG、WebP 或 SVG。asset 为通用或横版图，手机竖屏另用一张图时同时传 portrait_asset。entry 是游戏 HTML，不带查询参数或锚点。路径均相对网页输出根。返回分视口截图、资源哈希和可见图片证据。"""
         entry = project_imports.relative_path(entry)
-        import_runtime.stage_build(workspace, settings)
+        await run_workspace_io(stage_for_run, workspace, current_run())
         build = import_runtime.build_directory(workspace)
         default = preview_asset(build, asset)
         portrait = preview_asset(build, portrait_asset) if portrait_asset is not None else default
@@ -350,8 +386,12 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
             raise ValueError("请选择实际引用贴图的 HTML 入口")
         directory = f"evidence/art-preview/{uuid4().hex}"
         plan = {"mode": "art", "entry": entry, "directory": directory, **default}
+        if ad_free:
+            plan["requireAdFree"] = True
         if portrait_asset is not None:
             plan["portrait"] = portrait
+        if run.get("package_policy") == "h5-v1":
+            await recovery_checks.ensure_browser(workspace)
         result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs", json.dumps(plan)])
         report = import_runtime.plain_path(workspace, directory + "/report.json")
         views = json.loads(report.read_bytes())["views"] if report.is_file() else []
@@ -394,14 +434,17 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                                               None, actions_by_view, GameplayAction)
 
     @tool
-    async def validate_imported_project(action: str = "build", timeout_seconds: int = 300) -> str:
-        """依次调用 build、test、check。build 暂存原构建；test 独立运行原用例；check 运行 scripts/import-check.mjs 及平台浏览器。独立任务保留原入口广告并记录，公开发布有独立的离线检查。"""
+    async def validate_imported_project(action: str = "build", timeout_seconds: int | None = None) -> str:
+        """依次调用 build、test、check。build 暂存构建并检查广告空位，test 执行用例，check 执行 scripts/import-check.mjs 及平台浏览器。静态 H5 试玩脚本默认限时 600 秒，其余默认 300 秒。"""
         if mode == "none" or (mode == "basic" and action != "build"):
             raise ValueError("本轮未授权该验证命令。仅构建时只能使用 build")
         if (run["stage"] not in {"code", "test"} and mode != "basic") or action not in {"build", "test", "check"}:
             raise ValueError("原工程验证只在代码与测试阶段使用 build/test/check")
         command = "import:" + action
         await run_workspace_io(emit, "validation_started", "开始执行原工程验证", {"command": command, "attempt": run.get("attempt", 1)})
+        # 双端逐场景试玩在无硬件加速的构建环境可能超过五分钟。只延长减包项目的试玩脚本，尊重显式时限。
+        if timeout_seconds is None:
+            timeout_seconds = 600 if action == "check" and run.get("package_policy") == "h5-v1" else 300
         timeout_seconds = min(max(timeout_seconds, 1), 600)
         before = await run_workspace_io(record_source_fingerprint, workspace, manifest_dir)
         if action == "build":
@@ -417,16 +460,17 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                 result = {"exit_code": 0, "output": "原静态工程无需编译", "sandbox": "无需执行"}
             if result["exit_code"] == 0:
                 try:
-                    result["staging"] = import_runtime.stage_build(workspace, settings)
+                    result["staging"] = await run_workspace_io(stage_for_run, workspace, current_run())
                 except (ValueError, OSError) as error:
                     result.update(exit_code=1, output=result["output"] + "\n原工程暂存失败：" + str(error))
         else:
             args = ["node", "scripts/import-check.mjs"] if action == "check" else (["npm", "test"] if settings.get("test_command") else ["node", "--test"])
             previous = _browser_report_version(workspace) if action == "check" else None
-            result = await import_runtime.execute(workspace, args, timeout=min(max(timeout_seconds, 1), 600))
+            result = await import_runtime.execute(workspace, args, timeout=timeout_seconds)
         if action == "test" and not settings.get("test_command") and re.search(r"^# tests 0\s*$", result["output"], re.M):
             result.update(exit_code=1, output=result["output"] + "\n未执行任何测试，请补充原功能与本次需求的回归测试")
         browser_input = None
+        resources = None
         if action == "check" and (import_runtime.build_directory(workspace) / "index.html").is_file():
             # 两项检查独立记录。项目脚本缺失或失败也能取得浏览器诊断，正式验收仍要求两项都通过。
             result["project_check_exit_code"] = result["exit_code"]
@@ -442,15 +486,22 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                     browser_input = manifest["sha256"]
                 except (ValueError, OSError) as error:
                     result.update(exit_code=1, output=result["output"] + "\n浏览器启动前无法核对暂存文件：" + str(error))
-            smoke = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs"])
+            browser_args = ["node", "/opt/game-agent/browser-check.mjs"]
+            resources = await run_workspace_io(final_resources)
+            if resources is not None or ad_free:
+                browser_args.append(json.dumps({"resources": resources or [], "requireAdFree": ad_free}))
+            smoke = await import_runtime.execute(workspace, browser_args)
             result["output"] += "\n" + smoke["output"]
             result["browser_exit_code"] = smoke["exit_code"]
             result["exit_code"] = result["exit_code"] or smoke["exit_code"]
         # 回归用例单独记录。构建与浏览器验收再核对同一份网页字节，避免把发布限制记成单测失败。
         if action in {"build", "check"} and result["exit_code"] == 0:
-            original_scripts = partial(original_ad_scripts, root, settings) if standalone else None
+            original_scripts = partial(original_ad_scripts, root, settings) if standalone and not local_package and not ad_free else None
             try:
-                manifest = await run_workspace_io(build_manifest, workspace, original_scripts=original_scripts)
+                if action == "build":
+                    resources = await run_workspace_io(final_resources)
+                manifest = await run_workspace_io(build_manifest, workspace, original_scripts=original_scripts,
+                                                  package_resources=resources)
                 if action == "check" and manifest["sha256"] != browser_input:
                     raise ValueError("浏览器验收期间构建字节发生变化，需对最终构建重新执行 import:check")
                 result["build_sha256"] = manifest["sha256"]
@@ -462,6 +513,10 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
             report = workspace / "evidence/import-browser.json"
             if not report.is_file():
                 result.update(exit_code=1, output="浏览器验收缺少 evidence/import-browser.json")
+            elif run.get("package_policy") == "h5-v1":
+                loaded = await run_workspace_io(_loaded_levels, workspace)
+                if loaded:
+                    result["loaded_levels"] = loaded
         after = await run_workspace_io(record_source_fingerprint, workspace, manifest_dir)
         result.update(command=command, attempt=run.get("attempt", 1), source_before=before, source_after=after)
         await run_workspace_io(attest_environment, run, workspace, result)
@@ -482,6 +537,8 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
 
     # 只展示本阶段可执行的命令工具，减少模型误在策划/美术阶段运行修改验收。
     tools = [get_project_changes]
+    if run.get("package_policy") == "h5-v1" and not run.get("runtime_only") and not host_bound_source(settings):
+        tools.extend(package_tools(workspace, run, emit, current_run))
     if recovery and run.get("motion_required"):
         tools.append(inspect_original_motion)
         if run["stage"] in {"code", "test"}:
@@ -494,7 +551,10 @@ def create_import_tools(root: Path, workspace: Path, run: dict, emit, *, manifes
                 return [*tools, validator, submit_recovery_review]
     if run.get("runtime_only"):
         return [*tools, prepare_import_browser, inspect_import_runtime, probe_import_gameplay]
-    if unity_assets.sources(settings.get("engine_profile") or {}) and unity_assets.available():
+    # 只读试玩已提前返回。纯编码与验收仅在明确选取导出技能时需要解析原生美术。
+    export_assets = (run.get("context_version") != 2 or run["stage"] == "prototype"
+                     or with_art or unity_assets.SKILL in run.get("skill_paths", []))
+    if export_assets and unity_assets.sources(settings.get("engine_profile") or {}) and unity_assets.available():
         tools.append(export_unity_web_assets)
     if with_art:
         tools.append(replace_imported_texture)
@@ -602,6 +662,9 @@ def verify_import_result(root: Path, workspace: Path, run: dict) -> dict:
     if not recovery and run.get("execution_mode") != "standalone" and not (baseline.get("ready") or baseline.get("development_ready")):
         raise ValueError("原工程尚未完成真实基线构建，请先调用 prepare_project_environment")
     changed = project_imports.changes(root, run["project_id"], workspace, record=record)
+    if requires_ad_cleanup(run):
+        # 免测交付和编辑工程也不能包含旧广告。原 ZIP 与历史签收快照仍按原哈希留存。
+        check_ad_slots(workspace, source_snapshot(workspace), run)
     if recovery:
         verify_recovery(workspace, run, record, changed)
     elif run.get("link_pipeline"):
@@ -646,11 +709,14 @@ def _write_validated_source(archive: zipfile.ZipFile, path: Path, relative: str,
         raise ValueError("交付归档期间已验证的源码/资源发生变化，请重新验证：" + relative)
 
 
-def write_runtime_archive(workspace: Path, run: dict) -> None:
-    """只归档本次双端实测过的静态文件。测试和开发资料仅随源码包交付。"""
+def write_runtime_archive(workspace: Path, run: dict) -> dict:
+    """验收包只归档双端核对过的字节。独立美术只交付明确标记的预览。"""
+    preview = run.get("package_policy") == "h5-v1" and run.get("stage") == "art" and run.get("execution_mode") == "standalone"
+    if preview:
+        staging = stage_for_run(workspace, run)
     manifest = build_manifest(workspace, validate_links=False)
     check = attempt_validations(run).get("import:check", {})
-    if not checked_same_build(check, manifest["sha256"]):
+    if not preview and not checked_same_build(check, manifest["sha256"]):
         raise ValueError("运行包必须与双端试玩构建一致")
     folder = import_runtime.plain_path(workspace, "releases")
     folder.mkdir(exist_ok=True)
@@ -662,16 +728,28 @@ def write_runtime_archive(workspace: Path, run: dict) -> None:
             for item in manifest["files"]:
                 name = item["path"]
                 _write_validated_source(archive, import_runtime.plain_path(root, name), name, item["sha256"])
+        # 包体精简、独立美术预览和复用旧验收都必须检查本轮最终字节。失败不替换已有运行包。
+        levels = None
+        if run.get("package_policy") == "h5-v1":
+            replay = None if preview else {"local_loaded": check.get("loaded_levels", [])}
+            levels = require_level_assets(Path(temp.name), replay=replay)
         Path(temp.name).replace(target)
     archives = {}
     for path in (target, import_runtime.plain_path(folder, "modified-project.zip")):
         with path.open("rb") as file:
             archives[path.name] = {"bytes": path.stat().st_size, "sha256": hashlib.file_digest(file, "sha256").hexdigest()}
     receipt = {"run_id": run["id"], "build_sha256": manifest["sha256"], "archives": archives}
+    if levels and (levels["declared"] or levels["dynamic_sources"] or levels["scan_truncated"]):
+        receipt["level_assets"] = levels
+    if requires_ad_cleanup(run):
+        receipt["ad_slots"] = check_ad_slots(root, [item["path"] for item in manifest["files"]], run)
+    if preview:
+        receipt.update(verification="art-preview", optimization=staging["package"])
     with NamedTemporaryFile(dir=folder, delete_on_close=False) as temp:
         temp.write(json.dumps(receipt, indent=2, ensure_ascii=False).encode())
         temp.close()
         Path(temp.name).replace(import_runtime.plain_path(folder, "delivery.json"))
+    return receipt
 
 
 def write_import_archive(workspace: Path, changed: dict, *, store: Path, settings: dict,

@@ -11,6 +11,26 @@ export function versionAtLeast(actual, minimum) {
   return true;
 }
 
+/** 复用已配置的桥接入口，只取指定字段，不缓存或转发完整设备头。 */
+function readHeader(bridge, name) {
+  const raw = bridge.callBridgeSync('/api/headers', {});
+  const headers = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  if (!headers || typeof headers !== 'object' || Array.isArray(headers)) throw new TypeError('宿主头格式无效');
+  const key = Object.keys(headers).find(key => key.toLowerCase() === name);
+  return key ? headers[key] : undefined;
+}
+
+// 保留项目已确认的扩展词典，别名不得覆盖基础语言。
+const languages = 'en zh es pt fr ur hi ru ar id th tr bn'.split(' ');
+function languageCode(value, aliases) {
+  if (typeof value !== 'string') return null;
+  const code = value.trim().toLowerCase().split(/[-_]/)[0];
+  if (languages.includes(code)) return code;
+  if (!code || !aliases || !Object.prototype.hasOwnProperty.call(aliases, code)) return null;
+  const alias = aliases[code];
+  return typeof alias === 'string' && /^[a-z]{2,3}$/.test(alias) ? alias : null;
+}
+
 /** 默认关闭。called 仅表示调用未抛错，不代表原生支持该协议或服务器已收到。 */
 export function createAhaClient({ enabled = false, appKey = '', eventId = null, version = '', getBridge = () => globalThis.bridgeCore } = {}) {
   let readySent = false;
@@ -21,7 +41,7 @@ export function createAhaClient({ enabled = false, appKey = '', eventId = null, 
       const bridge = getBridge();
       if (typeof bridge?.callBridgeSync !== 'function' || (asynchronous && typeof bridge.callBridge !== 'function')) return { status: 'unavailable' };
       // 每次重新探测，允许宿主延迟注入；不采集或记录 headers 中的设备标识。
-      const actual = version || bridge.callBridgeSync('/api/headers', {})?.['X-VersionName'];
+      const actual = version || readHeader(bridge, 'x-versionname');
       if (!versionAtLeast(actual, minimum)) return { status: 'unsupported' };
       return { status: 'available', bridge };
     } catch { return { status: 'error' }; }
@@ -46,6 +66,24 @@ export function createAhaClient({ enabled = false, appKey = '', eventId = null, 
   }
 
   return {
+    /** 仅在游戏启动或安全恢复点调用。受管语言不可用时避免因瞬时故障反复切换。 */
+    resolveLanguage({ previous, manual, stored, aliases } = {}) {
+      const result = (code, source) => ({ code, source, dir: ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr' });
+      if (enabled) {
+        try {
+          const bridge = getBridge();
+          if (typeof bridge?.callBridgeSync === 'function') {
+            const code = languageCode(readHeader(bridge, 'x-language'), aliases);
+            return code ? result(code, 'host') : result('en', 'default');
+          }
+        } catch { /* 宿主暂时不可达或返回损坏，沿用上次受管语言。 */ }
+      }
+      for (const [source, value] of Object.entries({ previous, manual, stored })) {
+        const code = languageCode(value, aliases);
+        if (code) return result(code, source);
+      }
+      return result('en', 'default');
+    },
     track(name, data = {}) { return event('/event/proxySend', name, data); },
     registerPageDuration(name, data = {}) { return event('/event/regPageDurTime', name, data, { pickDatas: [1] }); },
     loadingCompleted({ offline = false } = {}) {

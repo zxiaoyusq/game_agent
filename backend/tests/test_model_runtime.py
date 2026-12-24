@@ -371,8 +371,9 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         """使用真实 SDK 和模拟 HTTP。分析只返回摘要，项目交付仍由原写入工具完成。"""
         def scripted_response(payload):
             names = {entry["function"]["name"] for entry in payload["tools"]}
-            self.assertTrue({"eval", "batch_inspect_assets", "inspect_assets", "write_file", "run_validation"} <= names)
-            self.assertTrue({"task", "execute", "delete", "apply_asset_mapping", "batch_update_game_config"}.isdisjoint(names))
+            self.assertTrue({"task", "eval", "batch_inspect_assets", "inspect_assets", "write_file"} <= names)
+            self.assertNotIn("run_validation", names, "原型盘点不提前运行开发验收")
+            self.assertTrue({"execute", "delete", "apply_asset_mapping", "batch_update_game_config"}.isdisjoint(names))
             number = len(self.requests)
             if number == 1:
                 calls = [tool_call("summary", "eval", {"code": "(await tools.batchInspectAssets({})).files"})]
@@ -421,7 +422,8 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         tool_names = {item["function"]["name"] for item in self.requests[0]["tools"]}
         self.assertTrue({"write_file", "edit_file", "write_todos"}.issubset(tool_names))
         self.assertNotIn("eval", tool_names, "普通任务不加入批量分析上下文")
-        self.assertTrue({"task", "delete", "execute"}.isdisjoint(tool_names), "不得开放隐式子 Agent、删除或任意命令")
+        self.assertIn("task", tool_names)
+        self.assertTrue({"delete", "execute"}.isdisjoint(tool_names), "不得开放删除或任意命令")
         report = engine.resolve_workspace(project["workspace"]) / "workflow/prototype.md"
         self.assertEqual(report.read_text(), "# 原型报告\n\n已验证的更新内容")
         digest = hashlib.sha256(report.read_bytes()).hexdigest()

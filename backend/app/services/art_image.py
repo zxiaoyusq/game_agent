@@ -30,7 +30,8 @@ from app.config import (
     AZURE_IMAGE_API_VERSION,
     AZURE_IMAGE_DEPLOYMENT,
     AZURE_IMAGE_ENDPOINT,
-    IMAGE_PROVIDER, IMAGE_API_BASE_URL, IMAGE_API_KEY, IMAGE_MODEL, IMAGE_AVAILABLE_MODELS,
+    IMAGE_PROVIDER, IMAGE_API_BASE_URL, IMAGE_API_KEY, IMAGE_API_PROXY_URL, IMAGE_MODEL, IMAGE_AVAILABLE_MODELS,
+    is_himodels_image_url,
 )
 
 logger = logging.getLogger(__name__)
@@ -111,7 +112,7 @@ def _ensure_config() -> None:
 def model_catalog() -> dict:
     """返回工厂当前的生图能力。公开供应商名称和型号，地址与认证信息留在服务端。"""
     if IMAGE_PROVIDER == "openai":
-        gateway = "HiModels" if urlsplit(IMAGE_API_BASE_URL).hostname == "api.himodels.ai" else "OpenAI 兼容网关"
+        gateway = "HiModels" if is_himodels_image_url(IMAGE_API_BASE_URL) else "OpenAI 兼容网关"
         models = list(dict.fromkeys(m for m in (IMAGE_MODEL, *IMAGE_AVAILABLE_MODELS) if m))
         configured = bool(IMAGE_API_BASE_URL and IMAGE_API_KEY and models)
     elif IMAGE_PROVIDER == "azure":
@@ -195,6 +196,25 @@ async def edit(*, prompt: str, size: str, quality: str, references: list[Referen
     return _parse_image_response(resp, on_usage=on_usage)
 
 
+def _image_client(timeout: float, proxy: str) -> httpx.AsyncClient:
+    """专用通道只供本次生图请求使用。配置错误时停止请求，不能静默改走直连。"""
+    if not proxy:
+        return httpx.AsyncClient(timeout=timeout)
+    try:
+        route = httpx.URL(proxy)
+    except (httpx.InvalidURL, ValueError):
+        raise ArtImageConfigError("IMAGE_API_PROXY_URL 格式无效") from None
+    if not route.query and not route.fragment:
+        # 宿主机套接字已接通图片网关。只替换底层拨号，原 HTTPS 地址、SNI 和证书校验不变。
+        if route.scheme == "unix" and not route.netloc and not route.userinfo and route.path.startswith("/"):
+            transport = httpx.AsyncHTTPTransport(uds=route.path, trust_env=False)
+            return httpx.AsyncClient(timeout=timeout, transport=transport, trust_env=False)
+        # 本地开发可直接指定 HTTP 代理，不修改其他客户端的出站配置。
+        if route.scheme in ("http", "https") and route.host and route.path == "/":
+            return httpx.AsyncClient(timeout=timeout, proxy=route, trust_env=False)
+    raise ArtImageConfigError("IMAGE_API_PROXY_URL 应为 HTTP(S) 代理地址或 Unix 套接字绝对路径")
+
+
 async def _post_with_retry(
     url: str,
     *,
@@ -214,7 +234,10 @@ async def _post_with_retry(
       2) 上游返回 429 / 5xx（详见 RETRY_RETRYABLE_STATUSES）
     其它情况一律不重试，直接把响应交给上层做错误透传。
     """
-    last_exc: Optional[BaseException] = None
+    proxy = IMAGE_API_PROXY_URL if IMAGE_PROVIDER == "openai" and is_himodels_image_url(url) else ""
+    if proxy and urlsplit(url).scheme != "https":
+        raise ArtImageConfigError("HiModels 生图专用代理要求网关使用 HTTPS")
+    last_error = ""
     last_resp: Optional[httpx.Response] = None
 
     for attempt in range(1, RETRY_MAX_ATTEMPTS + 1):
@@ -223,7 +246,7 @@ async def _post_with_retry(
             # 改用文件流让 multipart 分块读取，每次重试都从头开始，图片原始字节和顺序不变。
             uploads = [(field, (name, io.BytesIO(content), mime))
                        for field, (name, content, mime) in files] if files else None
-            async with httpx.AsyncClient(timeout=timeout) as client:
+            async with _image_client(timeout, proxy) as client:
                 resp = await client.post(
                     url,
                     headers=headers,
@@ -232,12 +255,12 @@ async def _post_with_retry(
                     files=uploads,
                 )
         except (httpx.TransportError, httpx.TimeoutException) as e:
-            # 网络抖动 / 超时：明确属于可重试范畴
-            last_exc = e
+            # 代理异常可能包含本地套接字路径或代理凭据，仅记录异常类型。
+            last_error = type(e).__name__ if proxy else _redact(repr(e))
             last_resp = None
             logger.warning(
-                "图片服务[%s] 第%d/%d次请求网络失败：%r",
-                op, attempt, RETRY_MAX_ATTEMPTS, e,
+                "图片服务[%s] 第%d/%d次请求网络失败：%s",
+                op, attempt, RETRY_MAX_ATTEMPTS, last_error,
             )
         else:
             # 拿到响应：成功或非可重试错误就立刻返回
@@ -264,7 +287,7 @@ async def _post_with_retry(
         return last_resp
     # 全程网络层失败：把异常包成 ArtImageAPIError 让路由层走 502 分支
     raise ArtImageAPIError(
-        f"调用图片服务失败（{op}）：{last_exc!r}",
+        f"调用图片服务失败（{op}）：{last_error}",
         status_code=None,
     )
 
@@ -280,7 +303,7 @@ def _short_error_text(resp: httpx.Response) -> str:
 
 def _redact(text: str) -> str:
     """上游错误可能回显认证信息，返回页面和记录日志前统一隐藏。"""
-    for secret in (IMAGE_API_KEY, AZURE_IMAGE_API_KEY):
+    for secret in (IMAGE_API_KEY, AZURE_IMAGE_API_KEY, IMAGE_API_PROXY_URL):
         if secret:
             text = text.replace(secret, "[凭据已隐藏]")
     return text

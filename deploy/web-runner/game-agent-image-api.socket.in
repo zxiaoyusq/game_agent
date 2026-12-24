@@ -1,0 +1,13 @@
+[Unit]
+Description=游戏工作台 HiModels 图片专用连接
+
+[Socket]
+ListenStream=@BUILD@/socket/image-api.sock
+SocketMode=0660
+SocketGroup=game-web-runner
+Accept=yes
+MaxConnections=32
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

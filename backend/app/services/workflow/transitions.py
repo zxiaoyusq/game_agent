@@ -49,7 +49,7 @@ def change_status(db, project: dict, run_key: run_store.RunKey, status: str, sta
             stage["status"] = status
         elif expected is not None:
             raise ValueError("该阶段已被新运行取代，请刷新后再操作")
-    if "artifacts" in fields:
+    if "artifacts" in fields and "revision_history" not in fields:
         # 收尾扫描不得覆盖本轮已发放的美术预览标识。
         fields["artifacts"] = merge_art_previews(run.get("artifacts", []), fields["artifacts"],
                                                  passed=status in {"awaiting_confirmation", "completed"})

@@ -57,7 +57,6 @@ SUPPORTED_SIZES = [
     (2048, 1152), (1152, 2048), (2560, 1440), (1440, 2560),
     (3584, 2016), (2016, 3584), (1152, 2560),
 ]
-ADVANCED_AREA = 1500000  # 超过这个像素量建议走 advanced(sunburst) 档
 
 
 # ----------------------------------------------------------------------------- utils
@@ -423,9 +422,8 @@ def gen_item(mf, item, args):
     size = pick_api_size(tw, th, allow_up)
     if size is None:
         return {"id": item["id"], "error": "找不到匹配 %dx%d 的 API 画幅（可加 allow_upscale）" % (tw, th)}
+    # 无论画幅大小，只传递用户或清单显式选择的档位，缺省时沿用生图脚本的默认型号。
     tier = item.get("tier", args.tier)
-    if tier is None and size[0] * size[1] > ADVANCED_AREA:
-        tier = "advanced"
     rmode = item.get("use_ref", args.use_ref)
     ref = target if rmode == "original" else (None if rmode in ("none", "", None) else rmode)
     style = load_style(item.get("style", mf.get("style", args.style)))

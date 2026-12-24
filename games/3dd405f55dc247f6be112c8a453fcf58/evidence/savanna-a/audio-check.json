@@ -1,0 +1,97 @@
+[
+  {
+    "file": "both/chest_lock.ogg",
+    "duration": 1.77346875,
+    "channels": 2
+  },
+  {
+    "file": "both/music_1.ogg",
+    "duration": 78.22659375,
+    "channels": 1
+  },
+  {
+    "file": "game/booster_hint.ogg",
+    "duration": 0.7,
+    "channels": 2
+  },
+  {
+    "file": "game/booster_rocket.ogg",
+    "duration": 0.97121875,
+    "channels": 2
+  },
+  {
+    "file": "game/game_defeat.ogg",
+    "duration": 4.4298125,
+    "channels": 2
+  },
+  {
+    "file": "game/game_m_bomb_counter.ogg",
+    "duration": 0.33521875,
+    "channels": 1
+  },
+  {
+    "file": "game/game_m_bomb_explosion.ogg",
+    "duration": 1.01790625,
+    "channels": 2
+  },
+  {
+    "file": "game/game_m_convey.ogg",
+    "duration": 0.472625,
+    "channels": 1
+  },
+  {
+    "file": "game/game_m_ice_crash.ogg",
+    "duration": 0.5499375,
+    "channels": 1
+  },
+  {
+    "file": "game/game_m_wind.ogg",
+    "duration": 0.425625,
+    "channels": 1
+  },
+  {
+    "file": "game/game_plate_change.ogg",
+    "duration": 0.34225,
+    "channels": 1
+  },
+  {
+    "file": "game/game_plate_match.ogg",
+    "duration": 0.59925,
+    "channels": 1
+  },
+  {
+    "file": "game/game_plate_select.ogg",
+    "duration": 0.1015625,
+    "channels": 1
+  },
+  {
+    "file": "game/game_plates_appear.ogg",
+    "duration": 2.0634375,
+    "channels": 2
+  },
+  {
+    "file": "game/game_shuffle.ogg",
+    "duration": 1.6816875,
+    "channels": 1
+  },
+  {
+    "file": "game/game_win.ogg",
+    "duration": 4.0785625,
+    "channels": 2
+  },
+  {
+    "file": "game/game_wood.ogg",
+    "duration": 0.5445,
+    "channels": 1
+  },
+  {
+    "file": "game/monster_change.ogg",
+    "duration": 0.60728125,
+    "channels": 1
+  },
+  {
+    "file": "game/round_win.ogg",
+    "duration": 2.10425,
+    "channels": 1
+  }
+]

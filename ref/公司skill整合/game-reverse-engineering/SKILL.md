@@ -1,34 +1,36 @@
 ---
 name: game-reverse-engineering
-description: Use when 需要识别游戏引擎、逆向取证、资源提取、还原迁移、游戏换皮、玩法二开或发布验收。按任务分流 AHA/H5、Cocos、Unity、Godot、WebGL、3D 资产、Spine、SDK、运营与设备验证。
+description: Use when 使用游戏工厂 MCP（game_agent）一键接入、配置升级、派工、监督或取件，或需要识别游戏引擎、逆向取证、资源提取、还原迁移、游戏换皮、玩法二开或发布验收。按任务分流 AHA/H5、Cocos、Unity、Godot、WebGL、3D 资产、Spine、SDK、运营与设备验证。
 metadata:
-  version: "13.0.0"
-  updated: "2026-12-16"
+  version: "14.3.0"
+  updated: "2026-12-22"
   base_version: "8.5.0"
   distribution: "portable-local-merge"
   author: bai-lian
   tags: [reverse-engineering, game-engine, engine-detection, cocos, cocos-creator, unity, il2cpp, assetripper, jsc, xxtea, hek, spine, dragonbones, asset-extract, reskin, skinning, sprite-atlas, replace, rollback, diff, verify, qa, android, adb, screenshot, ocr, logcat, visual-regression, content-mapping, story-audit, level-editor, trait, gameplay, prefab, bake, wysiwyg, ui-bake, competitive-analysis, sdk, sdk-replacement, vendor-isolation, offline-seed, secondary-development, godot, godot-rebuild, godot-migration, migration, hub, external-skill-router, landing-log, game-dev, cocos-mcp, funplay, editor-automation, mcp-channel, transsion, hisavana, athena, ahapush, palm, host-app-embedded, kuikly, ergo, filament, gltf-preview, model-viewer, phaser, phaser3, phaser4, html5, web-game, phaser-mcp, game-agent, hosted-minigame-harvest, minigame, storefront, bulk-harvest, asset-catalog, index-page, zip-game, h5game, cocos-project-standards, project-standards, project-architecture, code-conventions, project-scaffold, luban, naming-conventions, resource-contract, live-ops, retention, feature-planning, daily-challenge, feature-runtime, monetization, host-language, startup-latency, release-lifecycle, ui-first-frame, threejs, pixijs, planck, odie, construct2, playcanvas, glb-authoring, poki, portal-harvest, content-host, package-size, engine-manifest]
-  triggers: [手指引导, 新手教学, 长期游玩引导, 有网时长, 分网人均, 游戏逆向, 识别引擎, 反编译 cocos, 解包 cocos, 解密 jsc, xxtea, HEK, 重建 cocos 工程, unity il2cpp, assetripper, 提取游戏资源, 换皮, 图集重建, skin_map, 回滚, 差异报告, .fire 场景修复, dragonbones 转 spine, db2spine, 真机视觉回归, 截图验收, ocr, logcat, 关卡图片配文, 图片配文错位, 剧情错配, 内容映射, 关卡配置表, 关卡编辑器, 广告隔离, athena, hisavana, blockmaster, block blast, trait, 玩法算法, UI 烘焙, prefab 固化, 烘焙, WYSIWYG, 编辑器看不到新界面, 美术无法编辑, 对标分析, 竞品拆解, 功能移植, SDK 修改, 二开, SDK 替换, 完全替换 SDK, 完全切断联网, 断网离线内置, 断网版, 原厂隔离, 原厂联网隔离, 换成自己的 SDK, 自定义 SDK 接入, 游戏构建, 出包, godot, godot 重建, 还原 godot 工程, unity 转 godot, 迁移到 godot, godot 二开, 做游戏, 游戏立项, 游戏策划, GDD, 游戏工作室, 美术管线, 游戏代码评审, 技能迭代, landing-log, flver, ba2, forge, EZST, 提取3D模型, 辐射4, 黑魂3, 尼尔, 命运2, DMC5, cocos MCP, funplay, AI 操控 cocos, MCP 通道, MCP 实时驱动编辑器, 无人值守 Cocos 开发, 宿主内嵌, QQ宠物, 社交App内置, Kuikly, Ergo引擎, Filament, gltf 预览, 3D模型预览, model-viewer, phaser, phaser 3, phaser 4, phaser迁移, html5游戏, web游戏, phaser mcp, 美术差异复核, 差异报告回写, 运行态复测, 小游戏包体, 拉取包体, 内嵌小游戏, 即点即玩, 批量拉游戏, 小游戏素材, 游戏介绍页, 索引页, aha games, 宿主小游戏, 工程规范, 代码规范, 接口规范, 分层规范, 目录规范, 命名规范, 配置规范, 数据规范, 资源规范, 预制体规范, 新工程, 工程架构, 工程评审, 规范沉淀, 框架引用规范, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 运营配置, 功能选型, 原生领奖动画, 广告频控, AHA平台语言, 宿主语言同步, X-Language, 首次插屏, 广告无回调, AHA点击至可操作, AHA发包, SDK模板, 线上部署, UI首帧重叠, 改完UI截图, Three.js, PixiJS, Planck.js, Odie, Construct 2, PlayCanvas, GLB 模型, 3D H5开发, Poki取包, 门户站取包, 原包获取, 包体评估, 内容宿主, 游玩页链接, AHA 玩法优化, 首局, 游戏时长, 自愿激励]
+  triggers: [逐屏换皮对照, 还原效果图, 换皮实机截图, 游戏工厂MCP, 游戏工厂MCP一键接入, game_agent, 工厂派工, 工厂断连, 工厂取件, 手指引导, 新手教学, 长期游玩引导, 有网时长, 分网人均, 游戏逆向, 识别引擎, 反编译 cocos, 解包 cocos, 解密 jsc, xxtea, HEK, 重建 cocos 工程, unity il2cpp, assetripper, 提取游戏资源, 换皮, 图集重建, skin_map, 回滚, 差异报告, .fire 场景修复, dragonbones 转 spine, db2spine, 真机视觉回归, 截图验收, ocr, logcat, 关卡图片配文, 图片配文错位, 剧情错配, 内容映射, 关卡配置表, 关卡编辑器, 广告隔离, athena, hisavana, blockmaster, block blast, trait, 玩法算法, UI 烘焙, prefab 固化, 烘焙, WYSIWYG, 编辑器看不到新界面, 美术无法编辑, 对标分析, 竞品拆解, 功能移植, SDK 修改, 二开, SDK 替换, 完全替换 SDK, 完全切断联网, 断网离线内置, 断网版, 原厂隔离, 原厂联网隔离, 换成自己的 SDK, 自定义 SDK 接入, 游戏构建, 出包, godot, godot 重建, 还原 godot 工程, unity 转 godot, 迁移到 godot, godot 二开, 做游戏, 游戏立项, 游戏策划, GDD, 游戏工作室, 美术管线, 游戏代码评审, 技能迭代, landing-log, flver, ba2, forge, EZST, 提取3D模型, 辐射4, 黑魂3, 尼尔, 命运2, DMC5, cocos MCP, funplay, AI 操控 cocos, MCP 通道, MCP 实时驱动编辑器, 无人值守 Cocos 开发, 宿主内嵌, QQ宠物, 社交App内置, Kuikly, Ergo引擎, Filament, gltf 预览, 3D模型预览, model-viewer, phaser, phaser 3, phaser 4, phaser迁移, html5游戏, web游戏, phaser mcp, 美术差异复核, 差异报告回写, 运行态复测, 小游戏包体, 拉取包体, 内嵌小游戏, 即点即玩, 批量拉游戏, 小游戏素材, 游戏介绍页, 索引页, aha games, 宿主小游戏, 工程规范, 代码规范, 接口规范, 分层规范, 目录规范, 命名规范, 配置规范, 数据规范, 资源规范, 预制体规范, 新工程, 工程架构, 工程评审, 规范沉淀, 框架引用规范, AHA长线迭代, 次留率, 联网率, 每日礼物, 每日挑战, 周赛, 运营配置, 功能选型, 原生领奖动画, 广告频控, AHA平台语言, 宿主语言同步, X-Language, 首次插屏, 广告无回调, AHA点击至可操作, AHA发包, SDK模板, 线上部署, UI首帧重叠, 改完UI截图, Three.js, PixiJS, Planck.js, Odie, Construct 2, PlayCanvas, GLB 模型, 3D H5开发, Poki取包, 门户站取包, 原包获取, 包体评估, 内容宿主, 游玩页链接, AHA 玩法优化, 首局, 游戏时长, 自愿激励]
 ---
 
 # 游戏研发、逆向与二开
 
-先看[执行协议](references/execution-protocol.md)，按当前问题选一个入口。读模块顶部执行卡，拿到第一份证据后再展开相关章节。已有项目从未完成步骤继续。反引号路径相对总集根目录，链接相对所在文档。
+先按[执行协议](references/execution-protocol.md)只读定位，选一张执行卡，凭首份证据按需深入。续作接上次进度。反引号路径相对总集根目录，链接相对所在文档。
 
 ## AHA 开工与验收速查
 
-**已有游戏直接进[换皮与玩法统一流程](modules/h5-canvas-reskin/SKILL.md#aha-统一研发流程)**。先恢复范围、存档与批准记录，记录构建、自然入口、处理事件的组件和复测方法。专项只读命中行。
+AHA 开发和续作先读[换皮执行卡](modules/h5-canvas-reskin/SKILL.md#执行卡)和[分阶段索引](modules/h5-canvas-reskin/references/aha-stages.md#开工)，按 v1.4 全量对账后再用下表定位技术专项。只读复盘不写项目。发布技能仅用于授权接入和发布。
 
 | 要解决的问题 | 先查 | 验到哪里 |
 |---|---|---|
 | 缺原包、按 ID 拉游戏、旧版对照 | [宿主采集与还原](modules/hosted-minigame-harvest/SKILL.md) · [Poki 门户](modules/h5-canvas-reskin/references/poki-source-harvest.md) | 身份、版本、散列和自然入口 |
+| 逐屏原图、GPT 稿、实机还原、换皮汇报 | [同一 HTML 全程对照](modules/h5-canvas-reskin/references/visual-comparison.md) | 从原版取样建行。逐屏批稿、合入、实机复拍，返修至无未解决差异 |
 | 风格未定、换皮、3D 模型 | [方向选择](modules/h5-canvas-reskin/references/intake-and-direction.md) · [HTML 工作台](modules/h5-canvas-reskin/references/html-workbench.md) · [3D 生产](modules/h5-canvas-reskin/references/3d-reskin-production.md) | 目标获选，代表屏或代表模型在实际引擎可用 |
 | 手指引导、新手教学、长期游玩 | [玩家引导](modules/h5-canvas-reskin/references/player-guidance.md) | 错误恢复、成功撤手、第二轮与重进 |
 | 玩法、运营活动、激励、排行榜 | [开放目标先选型](modules/hosted-minigame-harvest/references/aha-feature-planning.md#玩法与运营统一选型) · [已选活动](modules/hosted-minigame-harvest/references/aha-activity-reference-and-delivery.md) · [榜单](modules/hosted-minigame-harvest/references/aha-leaderboard-design-and-qa.md) | 免费续玩、真实进度、奖励使用 |
 | 有网时长、次留、ARPU 对标 | [分网口径](modules/hosted-minigame-harvest/references/aha-cross-genre-benchmark.md#aha-有网时长与分网统计) · [续玩优化](modules/hosted-minigame-harvest/references/aha-feature-planning.md#提高有网时长的开发步骤) | 核对事件分母，实玩到下一次操作，单列广告和等待 |
 | UI 卡顿、到账反馈、画布未翻译 | [界面与动效](modules/ui-feature-pipeline/references/h5-ui-feature.md) · [平台语言](modules/hosted-minigame-harvest/references/aha-platform-language.md) | 查实际渲染层、原生弹窗、窄屏、切换与恢复 |
-| 13 语、联网、广告、启动慢、低端机 | [基础交付规范](modules/h5-canvas-reskin/SKILL.md#aha-基础交付规范) · [联网](modules/hosted-minigame-harvest/references/aha-feature-integration.md#统一联网状态与离线降级) · [广告](modules/sdk-replacement/references/aha-commercialization-policy.md) · [性能](modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md) | 实测语言切换、离线主线、复网与目标设备 |
-| MCP 发包、测试站旧版、缓存升级 | [原测试链接覆盖与验收](modules/hosted-minigame-harvest/references/hosted-game-lifecycle.md#原测试链接覆盖与站点验收) | 在原地址核实构建，再测新档与旧缓存升级。不同步判覆盖失败 |
+| 13 语、联网、广告、启动慢、低端机 | [优化禁令：严禁改官方 SDK 及参数](modules/sdk-replacement/references/aha-sdk-template.md#优化禁令) · [基础交付规范](modules/h5-canvas-reskin/SKILL.md#aha-基础交付规范) · [联网](modules/hosted-minigame-harvest/references/aha-feature-integration.md#统一联网状态与离线降级) · [广告](modules/sdk-replacement/references/aha-commercialization-policy.md) · [性能](modules/hosted-minigame-harvest/references/h5-package-runtime-optimization.md) | 实测语言切换、离线主线、复网与目标设备 |
+| 游戏工厂接入、派工、进度、恢复、交付包 | [游戏工厂 MCP](modules/game-factory-mcp/SKILL.md) | 未接入先查 Windows 一键配置，已连接先查指南和能力。断线查原工单 |
+| AHA MCP 发包、测试站旧版、缓存升级 | [原测试链接覆盖与验收](modules/hosted-minigame-harvest/references/hosted-game-lifecycle.md#原测试链接覆盖与站点验收) | 在原地址核实构建，再测新档与旧缓存升级。不同步判覆盖失败 |
 
 ## 任务意图快速分发（AI 先查这张表）
 
@@ -52,6 +54,7 @@ metadata:
 | [工程打不开、黑屏、.fire 引用](modules/cocos-creator-repair/SKILL.md) | 对照场景引用和缺失资源，回到原失败路径复测 |
 | [工程规范、配置、代码评审](modules/cocos-project-standards/SKILL.md) | 先体检框架和骨架，逐项标注适用性。项目专属规范不外推 |
 | [玩法算法、Trait、快照](modules/gameplay-logic-reverse/SKILL.md) | 找实际规则与状态提交点，用[运行观测重放](modules/gameplay-logic-reverse/references/observed-runtime-replay.md)核对结果 |
+| [游戏工厂 MCP](modules/game-factory-mcp/SKILL.md) | game_agent 客户端接入与断连排查、上传、链接改版、独立副本、流水线、运行控制和取件 |
 | [编辑器 MCP、无人值守、视觉差异](modules/cocos-mcp-channel/SKILL.md) | 核对服务与工程归属。编辑器异常按[启动与恢复](modules/cocos-mcp-channel/references/autonomous-startup.md)处理 |
 | [Prefab 烘焙、编辑器不可见](modules/prefab-bake/SKILL.md) | 追到运行时创建点，重开工程检查可编辑性和运行差异 |
 | [构建、APK、模拟器、剧情错配](modules/cocos-qa/SKILL.md) | 核对实际构建、运行映射及自然操作。图片配文分别验结构与语义 |

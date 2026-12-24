@@ -13,7 +13,8 @@ export const image = url => new Promise((resolve,reject) => {
 });
 export async function loadArt() {
   const map = await fetchLocal(themeBase+'skin-map.json');
-  const theme = !new URLSearchParams(location.search).has('original-art');
+  // 精简发行包只装载新版位图。原画对比开关仅在工程预览中可用。
+  const theme = map.originalArt === false || !new URLSearchParams(location.search).has('original-art');
   const frames = new Map(), pictures = new Map(), originals = new Map();
   const raw = (atlas, name) => `images/${atlas}/${name}.png`;
   const fallback = (atlas,name) => {
@@ -26,31 +27,36 @@ export async function loadArt() {
   };
   await Promise.all(Object.entries({...map.wholeImages,...map.sheets}).map(async ([id,def])=>{
     if (!theme) return;
-    try { pictures.set(id,await image(themeBase+def.file)); }
-    catch(err) { console.warn(err.message); }
+    pictures.set(id,await image(themeBase+def.file));
   }));
   for (const [sheet,names] of Object.entries(map.indices)) names.forEach((name,i)=>frames.set(name,[sheet,i]));
   for (const range of map.originalFrameRanges) for (let i=0;i<range.count;i++) {
     frames.set(range.prefix+String(i+range.suffixStart).padStart(2,'0'),[range.sheet,range.startIndex+i]);
   }
+  // 第二地区与教学组共用 Lua 编号，显示时按地区选用独立图案，配对仍交给 Lua。
+  const extra=map.tileFrameContract.extraEggRow;
+  map.tileFrameContract.eggNumbersByCollectionAndNum[extra.collection].forEach((id,i)=>{
+    frames.set('extra_egg_'+String(id).padStart(2,'0'),['eggs',extra.startIndex+i]);
+  });
+  for (const [name,source] of Object.entries(map.aliases)) frames.set(name,frames.get(source));
   const bkgFrames=new Set(map.tileFrameContract.bkgTerrainExceptions);
-  await Promise.all([
-    fallback('bkg','play_board_cell').ready,
-    fallback('bkg','play_board').ready,
-    fallback('bkg','back_part').ready,
-    ...['play_bomb','play_bomb_effect','part_shine_blob','part_star','part_ice','part_wood'].map(name=>fallback('collections',name).ready),
-    ...(pictures.has('fauna') && pictures.has('eggs') && pictures.has('terrain') ? [] :
-      [...frames].filter(([, [sheet]])=>['terrain','fauna','eggs'].includes(sheet)).map(([name])=>fallback(bkgFrames.has(name)?'bkg':'collections',name).ready))
-  ]);
+  if (!theme) {
+    const names=[...frames].filter(([name,[sheet]])=>sheet!=='interface'&&sheet!=='flora'&&name!=='reeds'&&!(name in map.aliases)&&!name.startsWith('extra_')).map(([name])=>name);
+    await Promise.all([
+      fallback('collections','part_star').ready,
+      fallback('bkg','play_board').ready, fallback('bkg','back_part').ready,
+      ...names.map(name=>fallback(bkgFrames.has(name)?'bkg':'collections',name).ready)
+    ]);
+  }
   function frameInfo(name) {
     const f=frames.get(name);
     if (!f) return;
     const [sheet,i]=f, spec=map.sheets[sheet], [w,h]=spec.cell;
     return {sheet,img:pictures.get(sheet),x:i%spec.columns*w,y:Math.floor(i/spec.columns)*h,w,h,size:spec.size,file:spec.file};
   }
-  function frame(ctx,name,x,y,w,h=w,angle=0,original) {
-    const f=frameInfo(name);
-    const img=f?.img ?? fallback(...(original ?? [bkgFrames.has(name)?'bkg':'collections',name])).img;
+  function frame(ctx,name,x,y,w,h=w,angle=0,original,col) {
+    const f=frameInfo(theme && col===extra.collection && name.startsWith("egg_") ? "extra_"+name : name);
+    const img=theme ? f?.img : fallback(...(original ?? [bkgFrames.has(name)?'bkg':'collections',name])).img;
     if (!img) return false;
     ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
     if (f?.img) ctx.drawImage(img,f.x,f.y,f.w,f.h,-w/2,-h/2,w,h);
@@ -92,5 +98,8 @@ export async function loadArt() {
       ctx.drawImage(img,sx[col],sy[row],sx[col+1]-sx[col],sy[row+1]-sy[row],dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
     }
   }
-  return {map,pictures,frame,buttonIcon,board,fallback, theme};
+  // 只替换骨骼引用的位图，保留版本内原有的插槽、关键帧和蒙皮。
+  const rigImage=name=>image(theme ? themeBase+'rig/'+(map.rigAliases[name]??name)+'.webp'
+    : originalBase+'images/gui_animations/'+name+'.png');
+  return {map,pictures,frame,buttonIcon,board,fallback,theme,rigImage};
 }

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import io
+import json
 import unittest
 from unittest.mock import AsyncMock, patch
 from urllib.parse import urlsplit
@@ -27,7 +28,7 @@ class SingleImageMCPTests(unittest.IsolatedAsyncioTestCase):
         await test_mcp.MCPTests.asyncSetUp(self)
         self.stack.enter_context(patch.multiple(art_image, IMAGE_PROVIDER="openai",
             IMAGE_API_BASE_URL="https://image.invalid/v1", IMAGE_API_KEY="image-fixture",
-            IMAGE_MODEL="gpt-image-2", IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare",)))
+            IMAGE_MODEL="gpt-image-2.6-flare", IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare", "gpt-image-2")))
         self.web = await self.stack.enter_async_context(httpx.AsyncClient(
             transport=httpx.ASGITransport(self.app), base_url="https://testserver"))
         self.headers = {"Authorization": f"Bearer {self.token}"}
@@ -122,8 +123,10 @@ class SingleImageMCPTests(unittest.IsolatedAsyncioTestCase):
             created = (await client.call_tool("start_image_job", args)).data
             result = await self.result(client, created["id"])
             self.assertEqual(result["status"], "completed", result)
+            self.assertEqual(result["model"], "gpt-image-2.6-flare")
         generate.assert_not_awaited()
         edit.assert_awaited_once()
+        self.assertEqual(edit.await_args.kwargs["model"], result["model"])
         self.assertEqual(edit.await_args.kwargs["references"][0].data, self.png)
 
     async def test_workflow_tool_rejects_bad_size_before_recording_an_image_attempt(self):
@@ -150,10 +153,18 @@ class SingleImageMCPTests(unittest.IsolatedAsyncioTestCase):
         def fixture_client(**options):
             return real_client(transport=httpx.MockTransport(gateway), **options)
         async with self.client() as client:
+            args = {"request_id": "png-wire", "prompt": "正方形方块"}
             with patch.object(art_image.httpx, "AsyncClient", side_effect=fixture_client):
-                receipt = (await client.call_tool("start_image_job", {"request_id": "png-wire", "prompt": "正方形方块"})).data
+                receipt = (await client.call_tool("start_image_job", args)).data
                 completed = await self.result(client, receipt["id"])
+                # 网关切换默认值后，原请求重试仍返回首次受理的作业，避免重复计费。
+                with patch.object(art_image, "IMAGE_MODEL", "gpt-image-2"):
+                    replay = (await client.call_tool("start_image_job", args)).data
+            self.assertEqual(receipt["model"], "gpt-image-2.6-flare")
+            self.assertEqual(completed["model"], receipt["model"])
+            self.assertEqual((replay["id"], replay["model"]), (receipt["id"], receipt["model"]))
             self.assertEqual(completed["status"], "completed", completed)
             downloaded = await self.web.get(urlsplit(completed["download_url"]).path, headers=self.headers)
             self.assertEqual(downloaded.content, self.png)
         self.assertEqual(len(requests), 1)
+        self.assertEqual(json.loads(requests[0].content)["model"], receipt["model"])

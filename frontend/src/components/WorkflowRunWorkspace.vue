@@ -143,7 +143,26 @@ const resumable = computed(() => props.standalone
 const artifactRun = computed(() => (
   !props.standalone && orderedRuns.value.find(run => run.id === selectedArtifactRunId.value)
 ) || activeRun.value)
-const artifacts = computed(() => artifactRun.value?.artifacts || [])
+// 将当前运行的两个交付包和对照报告排在素材前面，保留其他附件的原始顺序。
+const packageLabels = new Map([
+  ['releases/game-h5.zip', 'H5 运行包'],
+  ['releases/modified-project.zip', '完整工程'],
+  ['releases/package-report.json', '包体报告'],
+  ['releases/delivery.json', '交付校验'],
+])
+const artifacts = computed(() => {
+  const items = artifactRun.value?.artifacts || []
+  const order = [...packageLabels.keys()]
+  const rank = item => packageLabels.has(item.path) ? order.indexOf(item.path) : order.length
+  return [...items].sort((a, b) => rank(a) - rank(b))
+})
+function artifactTitle(item) {
+  if (!packageLabels.has(item.path)) return item.name
+  const preview = item.path === 'releases/game-h5.zip' && artifactRun.value?.stage === 'art'
+  const label = preview ? '美术预览包（未完整验收）' : packageLabels.get(item.path)
+  const size = item.name.endsWith('.zip') && Number.isFinite(item.size) ? ` · ${(item.size / 1e6).toFixed(2)} MB` : ''
+  return `${label}${size} · ${item.name}`
+}
 function stageName(id) {
   return workflowSteps.find(step => step.id === id)?.name || id
 }
@@ -453,7 +472,7 @@ const stageStatus = (id) =>
         </header>
         <ul v-if="artifacts.length">
           <li v-for="item in artifacts" :key="item.id">
-            <span>{{ item.name }}</span>
+            <span>{{ artifactTitle(item) }}</span>
             <a v-if="item.url" :href="item.url" :download="item.name" :aria-label="`下载 ${item.name}`">
               <StudioIcon name="download" :size="14" /> 下载
             </a>

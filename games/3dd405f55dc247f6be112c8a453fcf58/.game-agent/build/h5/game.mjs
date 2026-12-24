@@ -1,5 +1,5 @@
 import {createCore,loadResource} from './core.mjs';
-import {loadArt,themeBase,originalBase} from './art.mjs';
+import {loadArt,originalBase} from './art.mjs';
 import {loadEffects,loadGuide,loadRig} from './effects.mjs';
 import {drawLesson,drawHintEdge,clamp} from './tutorial-view.mjs';
 
@@ -12,7 +12,7 @@ const artStats={input:0,lines:0,completedMoves:0};
 let art, effects,guide,call, cfg, state, profile, dict, locale, scene, renderDirty=true;
 let paused=null, time=0, previousTime=0, flight, drift, shake, upgrade, hinted, released, modalReturn;
 let clickCount=0, boardSignature='', lastHud='', initialized=false, recentPrize, saveUnavailable=false;
-let music, bombScene, fieldFx, touchFx, pointsFx, settings, lessonSince, handSince, hintSince;
+let music, bombScene, fieldFx, touchFx, settings, lessonSince, handSince, hintSince;
 let idleSince, idleCueShown, gift, pendingHintGift, chestFx, chestView, uiCue, panelFx, lastTree, mapFocus=1;
 let rocketCuePending=false, tipsTimer;
 let walletFx;
@@ -21,6 +21,9 @@ const chestRigs={};
 const uiNow=()=>performance.now()/1000;
 const motion={};
 const liveFuses=new Map();
+// 每次配对单独保存动画快照，播放结束时只清理画面，不再修改棋盘。
+const clears=[];
+let outcomeAt=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const sounds=new Map();
 const soundRoot='defold/sources/game/sounds/';
@@ -64,12 +67,38 @@ function trackLesson(next) {
   motion.examples=motion.lesson?Object.keys(next.lesson.examples).length:0;
   motion.hintEmitters=(hinted??next.hint)?.length===2?4:0;
 }
-function refresh() {
-  const next=call('state');trackLesson(next);state=next;renderDirty=true;
+function refresh(next=call('state')) {
+  if(next.layout!==state?.layout) fitBoard(next);
+  trackLesson(next);state=next;renderDirty=true;
   if (scene==='game') {updateTargets();updateHud();}
 }
 function center(x,y){const p=positions[y-1][x-1];return [p.x,1080-p.y];}
 let positions;
+let insetX=0,insetY=0,compact=false,viewWidth=0,viewHeight=0,ratio=1;
+const outer=c=>c.x===1||c.x===12||c.y===1||c.y===8;
+// 只在换关时选择视口。没有外圈机关的关卡放大中间十列，仍给外圈连线留出空间。
+// 中途消除外圈方块不会改变视口，贴图、触控和原动画使用同一坐标系。
+function fitBoard(next) {
+  compact=next.mode===0||!next.board.some(c=>outer(c)&&(c.tile||c.cell===0||c.cell>=3));
+  viewWidth=compact?1180:1368;
+  viewHeight=compact?808:992;
+  insetX=viewWidth/2-787.5;
+  insetY=viewHeight/2-564;
+  app.style.setProperty('--board-ratio',compact?'1.54':'1.42');
+  // 大屏用更清晰的画布，小屏避免无意义的显存开销。
+  ratio=window.innerWidth*window.devicePixelRatio>viewWidth*1.12?1.5:1;
+  canvas.width=viewWidth*ratio;
+  canvas.height=viewHeight*ratio;
+  targets.style.setProperty('--cell-w',10500/viewWidth+'%');
+  targets.style.setProperty('--cell-h',11200/viewHeight+'%');
+  boardSignature='';
+}
+// 可点击区域与画面共用同一个位置。传送带换格时，跟随的是牌本身。
+function placeTarget(node,x,y,scale=1) {
+  node.style.left=(x+insetX)*100/viewWidth+'%';
+  node.style.top=(y+insetY)*100/viewHeight+'%';
+  node.style.pointerEvents=scale<=.03?'none':'';
+}
 function updateTargets() {
   const tiles=state.board.flatMap(c=>c.tile?[c.tile]:[]);
   const key=tiles.map(t=>`${t.id}:${t.x}:${t.y}:${t.effect}:${t.frame}`).join('|');
@@ -77,11 +106,16 @@ function updateTargets() {
     const restore=targets.contains(document.activeElement)?document.activeElement.dataset.tileId:null;
     boardSignature=key;
     targets.replaceChildren(...tiles.map(tile=>{
-      const t=el('button','target');const [x,y]=center(tile.x,tile.y);
-      t.type='button';t.style.left=`${x/14.4}%`;t.style.top=`${y/10.8}%`;
+      const t=el('button','target');
+      t.type='button';
+      placeTarget(t,...tilePose(tile));
       t.dataset.tileId=tile.id;t.dataset.x=tile.x;t.dataset.y=tile.y;
       t.setAttribute('aria-label',`${tile.effect===43?'Covered tile':tile.effect===42?'Frozen tile':tile.frame.replaceAll('_',' ')} · ${tile.y}, ${tile.x}`);
-      t.addEventListener('click',()=>select(tile.x,tile.y));return t;
+      // 按下后即使牌继续滑动，松开时也只激活按下的这一张。
+      t.addEventListener('pointerdown',e=>{
+        if(e.isTrusted&&drift?.moving.has(tile.id)&&!t.hasPointerCapture(e.pointerId))t.setPointerCapture(e.pointerId);
+      });
+      t.addEventListener('click',()=>select(tile.id));return t;
     }));
     if(restore) targets.querySelector(`[data-tile-id="${restore}"]`)?.focus({preventScroll:true});
   }
@@ -89,12 +123,17 @@ function updateTargets() {
   targets.dataset.layout=state.layout;
   targets.dataset.moves=state.moves;
   targets.dataset.tiles=tiles.length;
-  targets.setAttribute('aria-busy',String(Boolean(flight||drift)));
-  for(const t of targets.children) t.setAttribute('aria-pressed',String(+t.dataset.tileId===state.selected));
+  targets.setAttribute('aria-busy',String(Boolean(flight||outcomeAt!==null)));
+  for(const node of targets.children){
+    const id=+node.dataset.tileId;
+    node.setAttribute('aria-pressed',String(id===state.selected));
+    const move=drift?.moving.get(id);
+    if(move)move.node=node;
+  }
 }
-function mini(name, size=72) {
+function mini(name, size=72,col) {
   const c=el('canvas'); c.width=c.height=size;c.setAttribute('aria-hidden','true');
-  art.frame(c.getContext('2d'),name,size/2,size/2,size);return c;
+  art.frame(c.getContext('2d'),name,size/2,size/2,size,size,0,undefined,col);return c;
 }
 function nav() {
   $('topnav').replaceChildren(
@@ -108,42 +147,47 @@ function updateHud() {
   $('hudValue').textContent=timed?`${value}s`:String(value);
   $('hudFill').style.width=`${pct}%`;
   $('hudLevel').textContent=titleFor(state);
-  $('hudMode').textContent=state.col===0?'FIELD TRAINING':`${tr('txt_collection','STAGE')} ${state.col} · ${state.stage}/${state.stages}`;
-  $('hudStat').textContent=timed?'TIME LEFT':'TRAIL SCORE';
+  $('hudLevel').title=state.col===0?'Tutorial':tr('txt_collection','Stage')+' '+state.col+' · '+state.stage+'/'+state.stages;
   $('hudFill').classList.toggle('time',timed);
   const mult=state.award?.mult??0;
-  $('hudPart').textContent=mult>1?`${mult}× COMBO`:timed?'TIME TRIAL':'PAIR PROGRESS';
+  $('hudPart').textContent=mult>1?mult+'× COMBO':state.stages>1?state.stage+'/'+state.stages:'';
   $('hudValue').dataset.raw=timed?state.time:state.score;
-  if (lastHud!==`${state.mode}:${state.stage}:${profile.wallet.hints}:${profile.wallet.rockets}:${locale}`) {
-    lastHud=`${state.mode}:${state.stage}:${profile.wallet.hints}:${profile.wallet.rockets}:${locale}`;
-    const tip=el('p','tip');
-    if(state.mode===0) tip.append(mini('00_monster_01'),el('span','',tr('txt_tutor_find','Find pairs')+' · '+tr('txt_tutor_clear','Clear the table')));
-    else tip.append(art.buttonIcon(state.mode===2?'clock':'reward_leaf'),el('span','',state.mode===2?'Match pairs to gain time':'Match quickly to build your combo'));
-    const controls=el('div');controls.append(
-      ...(state.mode===0?[]:[button('hint-button',`Hint · ${profile.wallet.hints}`,'hint',hintClicked)]),
-      ...(state.rocketAvailable?[button('rocket-button',`Rocket · ${profile.wallet.rockets}`,'rocket',rocketClicked)]:[]),
-      button('pause-button',tr('txt_pause','Pause'),'pause',()=>modal('pause')));
-    $('tools').replaceChildren(tip,controls);
-  }
+  $('hudValue').setAttribute('aria-label',(timed?'Time left ':'Score ')+value);
+  const key=[state.mode,state.stage,state.rocketAvailable,profile.wallet.hints,profile.wallet.rockets,locale].join(':');
+  if(lastHud===key)return;
+  lastHud=key;
+  // 保留按钮名和事件入口，把道具与暂停统一排进顶栏，给触控棋盘留空间。
+  const boost=(id,label,icon,fn,count)=>{
+    const node=button(id,label,icon,fn,'boost');
+    node.lastChild.textContent=count;
+    node.setAttribute('aria-label',label+' · '+count);
+    return node;
+  };
+  $('hudValue').parentElement.firstElementChild.replaceWith(art.buttonIcon(timed?'clock':'star_on'));
+  $('hudPause').replaceChildren(button('pause-button',tr('txt_pause','Pause'),'pause',()=>modal('pause')));
+  $('tools').replaceChildren(
+    ...(state.mode===0?[]:[boost('hint-button','Hint','hint',hintClicked,profile.wallet.hints)]),
+    ...(state.rocketAvailable?[boost('rocket-button','Rocket','rocket',rocketClicked,profile.wallet.rockets)]:[]));
 }
 function initHud() {
-  const a=el('div'), b=el('div'), c=el('div','stat'), track=el('div','track');
-  for(const [parent,id,cl] of [[a,'hudMode','small'],[a,'hudLevel',''],[b,'hudPart','small'],[c,'hudStat','small'],[c,'hudValue','']]) {
-    const text=el('span',cl);text.id=id;parent.append(text);
-  }
-  const fill=el('div','fill');fill.id='hudFill';track.append(fill);b.append(track);
-  $('hud').replaceChildren(a,b,c);
+  const slot=(id,cls)=>{const node=el('div',cls);node.id=id;return node;};
+  const track=slot('hudTrack','track'), stat=el('div','stat badge');
+  track.append(slot('hudFill','fill'),art.buttonIcon('star_on'),slot('hudPart','combo'));
+  stat.append(art.buttonIcon('star_on'),slot('hudValue'));
+  $('hud').replaceChildren(slot('hudPause'),slot('hudLevel','badge'),track,stat,slot('tools','tools'));
 }
 function swapScene(name) {
   scene=name;
-  for(const id of ['hud','stage','tools']) $(id).hidden=name!=='game';
+  app.dataset.scene=name;
+  for(const id of ['hud','stage']) $(id).hidden=name!=='game';
   $('lobby').hidden=name!=='map';
   $('boot').hidden=true;
 }
 function start(col,num,startPrompt=true) {
   closeModal(); call('start',col,num); persist();
   clearCue();
-  flight=drift=shake=hinted=bombScene=fieldFx=touchFx=pointsFx=pendingHintGift=gift=null;
+  flight=drift=shake=hinted=bombScene=fieldFx=touchFx=outcomeAt=pendingHintGift=gift=null;
+  clears.length=0;
   liveFuses.clear();
   idleCueShown=false;
   rocketCuePending=col===1&&profile.progress[1].amount_lvl+1===settings.rocket&&!stepDone(8);
@@ -215,16 +259,16 @@ function showMap() {
   closeModal();clearCue();swapScene('map');nav();profile=call('profile');
   const newlyOpened=lastTree!=null&&profile.last>lastTree;
   lastTree=profile.last;mapFocus=Math.max(1,Math.min(profile.options.lvl_col,profile.last));
-  const lobby=$('lobby');lobby.replaceChildren(el('div','eyebrow','01—03   /   THE TRAIL'),el('h2','','Choose a trail'));
+  const lobby=$('lobby');lobby.replaceChildren(el('h2','','Choose a trail'));
   lobby.append(el('p','','Follow the acacias. Match pairs and fill your field journal.'));
   const cards=el('div','regions');
   for(let col=1;col<profile.catalog.length;col++) {
     const prg=profile.progress[col], accessible=col<=profile.last && (col===1?profile.tutorial:true);
     const b=el('button','region');b.type='button';b.disabled=!accessible;b.dataset.active=String(accessible&&col===profile.options.lvl_col);
     b.id='region-'+col;b.style.setProperty('--region',col);if(newlyOpened&&col===lastTree)b.classList.add('tree-unlocked');
-    const tree=el('canvas');tree.width=tree.height=128;const c=tree.getContext('2d');
-    art.frame(c,'acacia',64,61,126,126,0,['trees','main_tree_'+(col+1)]);
-    art.frame(c,accessible?(prg.amount_lvl>=profile.catalog[col+1]?'map_complete':'map_selected'):'map_locked',106,102,34);
+    const tree=el('canvas');tree.width=tree.height=176;const c=tree.getContext('2d');
+    art.frame(c,'tree_'+col,88,84,166,166,0,['trees','main_tree_'+(col+1)]);
+    art.frame(c,accessible?(prg.amount_lvl>=profile.catalog[col+1]?'map_complete':'map_selected'):'map_locked',147,141,45);
     b.append(tree,el('span','eyekicker',tr('txt_map_stage','Stage %{count}',{count:col})),
       el('strong','',tr('txt_map_tree_'+col,regionNames[col]||'Trail '+col)),
       el('span','',accessible?tr('txt_level','Level %{count}',{count:prg.amount_lvl+1}):tr('txt_map_locked','Revive the previous Tree').replace('\n',' ')));
@@ -278,22 +322,32 @@ function modal(name) {
   const restart=()=>action('restart-level',tr('txt_btn_restart','Restart'),'shuffle',()=>start(state.col,state.num));
   const quit=()=>action('quit-level',tr('txt_btn_menu','Main menu'),'map_badge',showMap);
   if(name==='start') {
-    label(state.mode===0?tr('txt_tutorial_title','Tutorial Level'):titleFor(state),state.mode===0?'menu_crest':state.mode===2?'clock':'map_badge');
+    if (state.mode===0) {
+      const pack=el('div','welcome');
+      pack.append(mini('egg_12',104),mini('00_monster_01',144),mini('egg_14',104));
+      // 复用大厅字标，离线版也沿用打包器解析后的地址。
+      dialog.append(pack,document.querySelector('.brand .wordmark').cloneNode());
+    }
+    label(titleFor(state),state.mode===0?null:state.mode===2?'clock':'map_badge');
     paragraph(state.mode===0?tr('txt_tutor_rules','Find two identical tiles that can be connected with three or fewer straight lines.'):tr('txt_start_collection','STAGE %{count} - Level %{count1}',{count:state.col,count1:state.amount})+(state.range.hard===1?' · '+tr('txt_start_hard','Hard'):''));
     list(action('start-level',tr('txt_btn_play','Play'),'play',releaseBoard,'primary'));
   } else if(name==='pause') {
     label(tr('txt_pause','Pause'),'pause');paragraph(titleFor(state));
     list(action('resume-level',tr('txt_btn_continue','Continue'),'play',closeModal,'primary'),restart(),quit());
+    list(action('pause-collection','Collection','collection_badge',()=>modal('collection')),
+      action('pause-settings','Settings','settings',()=>modal('settings')));
   } else if(name==='settings') {
     label('Settings','settings');
     const toggle=(k,text,icon)=>action(k,text+': '+(profile.options[k]?'ON':'OFF'),icon,()=>{
       call('settings',k,!profile.options[k]);persist();updateMusic();modal('settings');
     });
-    paragraph('Local audio and language');
+    paragraph('Safari Tiles');
     list(toggle('is_sound','Sound','sound'),toggle('is_music','Music','music'),action('change-language',locale==='en'?'Русский':'English','info',()=>{
       locale=locale==='en'?'ru':'en';document.documentElement.lang=locale;call('settings','lang',locale);persist();
       if(scene==='game'){lastHud='';updateHud();}else showMap();modal('settings');
     }),back());
+    // 把原作署名与本版标题分开，保留原作及开发者信息。
+    dialog.append(el('small','origin-credit','Original game: Monster Duo — PotatoJam'));
   } else if(name==='collection') {
     label('Field journal','collection_badge');paragraph(`${profile.wallet.gems} gems · ${profile.wallet.coins} coins · ${profile.wallet.keys} keys`);
     const col=Math.max(1,Math.min(profile.options.lvl_col,profile.last));
@@ -303,7 +357,7 @@ function modal(name) {
       const allowed=card.lvl<card.max&&(card.free>0||(Number.isFinite(card.cost)&&card.cost<=profile.wallet.gems));
       b.disabled=!allowed;
       b.classList.toggle('card-new',card.free>0);
-      const c=mini(card.frame,96);
+      const c=mini(card.frame,96,card.col);
       if(upgrade?.id===card.num){c.animate([{transform:'scale(.7)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:350});upgrade=null;}
       b.append(c,el('span','',card.free?`×${card.free} free`:card.lvl===card.max?'MAX':`${card.cost??'—'} gems`));
       b.addEventListener('click',()=>{
@@ -324,9 +378,7 @@ function modal(name) {
     label('Field journal','collection_badge');
     paragraph(tr('txt_monster_tips','Collect all the monsters to revive the tree.'));
     const strip=el('div','tips-strip');
-    for(const artName of ['tips_monsters','tips_pointer','tips_tree']){
-      const img=el('img');img.src=originalBase+`images/other/${artName}.png`;img.alt='';strip.append(img);
-    }
+    strip.append(mini('01_monster_01',100),mini('play_icon_convey',72),mini('acacia',120));
     dialog.append(strip);addPanelFx('tips');
     const confirm=action('ack-tips',tr('txt_tutorial_got_it','Got it'),'check',()=>modal('collection'),'primary',true);
     list(confirm);tipsTimer=setTimeout(()=>{if(paused==='tips'){confirm.disabled=false;confirm.focus({preventScroll:true});}},1100);
@@ -355,7 +407,7 @@ function modal(name) {
         const p=el('div','prize');p.style.setProperty('--order',deck.children.length);
         const card=name==='cards'&&profile.cards.find(k=>k.col===value.col&&k.num===value.num);
         const icon={gems:'gem',coins:'coin',keys:'key_icon',hints:'hint',rockets:'rocket'}[name];
-        p.append(card?mini(card.next??card.frame):art.buttonIcon(icon??'collection_badge'),el('span','',card?'New card':`+${value} ${name}`));deck.append(p);
+        p.append(card?mini(card.next??card.frame,72,card.col):art.buttonIcon(icon??'collection_badge'),el('span','',card?'New card':`+${value} ${name}`));deck.append(p);
       }
       dialog.append(deck);
     } else paragraph(slot?`${slot.locks} locks · ${profile.wallet.keys} keys`:busy?'Opening…':'No chest waiting.');
@@ -434,7 +486,7 @@ function outcome() {
   if(!gift&&pendingHintGift){pendingHintGift=false;gift='hint';}
   if(gift)modal('gift');
 }
-function canPlay() {return scene==='game'&&released&&!paused&&!flight&&!drift&&!bombScene&&!fieldFx&&state.status==='playing';}
+function canPlay() {return scene==='game'&&released&&!paused&&!flight&&outcomeAt===null&&!bombScene&&!fieldFx&&state.status==='playing';}
 function stepDone(id){const steps=profile.tutorialSteps;return !!steps?.[Array.isArray(steps)?id-1:id];}
 function hintClicked() {
   if(!canPlay())return;
@@ -449,8 +501,11 @@ function rocketClicked() {
   const result=call('rocket');if(result)rocketCuePending=false;clearCue();idleSince=time;
   if(result){if(!stepDone(8))gift='rocket';persist();animateMove(result);}else {refresh();outcome();}
 }
-function select(x,y) {
+function select(id) {
   if(!canPlay())return;
+  const tile=state.board.find(c=>c.tile?.id===id)?.tile;
+  if(!tile)return;
+  const {x,y}=tile;
   const result=call('click',x,y);
   if(!result)return;
   artStats.input++;targets.dataset.input=++clickCount;
@@ -465,9 +520,16 @@ function select(x,y) {
 function animateMove(result) {
   hinted=null;
   const frame=cfg.FRAME_SHOW_TIME, duration=frame+Math.max(cfg.FRAME_HIDE_TIME,cfg.TILE_HIDE_TIME);
-  const particles=[];
-  for(const t of result.tiles) particles.push(...effects.burst(result.kind==='reveal'?4:Math.max(0,Math.min(2,result.speed-1)),...center(t.x,t.y)));
-  for(const t of result.ice)particles.push(...effects.burst(3,...center(t.x,t.y)));
+  // 快速连消时，传送带可能还在移动。连线端点和粒子取点击当帧看到的位置。
+  const particles=[],origins=new Map();
+  if(result.kind!=='rocket'){
+    const style=result.kind==='reveal'?4:Math.max(0,Math.min(2,result.speed-1));
+    for(const t of [...result.tiles,...result.ice]){
+      const [x,y]=tilePose(t);
+      origins.set(t.y*12+t.x,[x,y]);
+      particles.push(...effects.burst(result.ice.includes(t)?3:style,x,y));
+    }
+  }
   const shots=result.kind==='rocket'?result.tiles.map((t,i)=>{
     const [x,y]=center(t.x,t.y),a=(i%3)*720,b=i<3?1620:-540;
     const impact=Math.hypot(x-a,y-b)/700;
@@ -477,56 +539,66 @@ function animateMove(result) {
     }).flat();
     return {x,y,a,b,impact,wake,particles:effects.effect('rocket',x,y)};
   }):null;
-  flight={...result,start:time,duration:shots?Math.max(...shots.map(p=>p.impact))+.4:duration,
-    particles:shots?[]:particles,shots,before:state.board};
+  const move={...result,start:time,duration:shots?Math.max(...shots.map(p=>p.impact))+.4:duration,
+    particles,origins,shots,before:state.board};
   motion.rocket=shots?'flying':null;
   motion.ice=result.ice.length;motion.move=result.kind;
-  const award=call('state').award;
-  if(result.kind==='match'&&award?.pos)pointsFx={...award,start:time,end:time+1};
   if(result.path?.length) artStats.lines++;
   play(result.kind==='rocket'?'booster_rocket':result.kind==='reveal'?'game_wood':'game_plate_match');
   if(result.ice.length)play('game_m_ice_crash');
   targets.dataset.lastEffect=result.kind; if(result.path)targets.dataset.segments=result.path.length;
-  refresh();
+  // 火箭需要等弹道命中。普通配对和揭盖在本次点击内提交，下一次点击直接使用新棋盘。
+  if(shots){flight=move;refresh();}
+  else finishMove(move);
 }
-function finishFlight() {
-  const before=state.board.flatMap(c=>c.tile?[c.tile]:[]);
-  const old=flight;flight=null;artStats.completedMoves++;
-  call('finish');refresh();
-  const moving=new Map(), prior=new Map(before.map(t=>[t.id,t]));
-  for(const c of state.board) if(c.tile){
-    const t=c.tile,p=prior.get(t.id);
-    if(p&&(p.x!==t.x||p.y!==t.y)){
-      const [a,b]=center(p.x,p.y),[x,y]=center(t.x,t.y),dist=Math.hypot(x-a,y-b);
-      const wrap=Math.hypot(t.x-p.x,t.y-p.y)>2;
-      moving.set(t.id,{...p,wrap,duration:wrap?.3:dist/(100*cfg.WIND_SPEED)+.2-t.x*.01});
-    }
+function finishMove(move) {
+  call('finish');
+  artStats.completedMoves++;
+  const next=call('state');
+  const start=move.start+move.duration;
+  const tail=move.start+cfg.FRAME_SHOW_TIME+Math.max(0,...move.particles.map(p=>p.start+p.life));
+  if(!move.shots){
+    if(move.kind==='match'&&next.award?.pos)move.points=next.award;
+    move.end=Math.max(start,tail,move.points?move.start+1:0);
+    clears.push(move);
   }
-  if(state.bombs.length)play('game_m_bomb_counter');
+  // 连续消除时，从上一帧实际显示位置衔接下一段移动，避免点到已经换位的邻牌。
+  const prior=new Map(move.before.filter(c=>c.tile).map(c=>[c.tile.id,c.tile]));
+  const moving=new Map();
+  let motionEnd=start;
+  for(const c of next.board) if(c.tile){
+    const t=c.tile,p=prior.get(t.id);
+    if(!p)continue;
+    const [a,b]=tilePose(p),[x,y]=center(t.x,t.y);
+    if(a===x&&b===y)continue;
+    const wrap=Math.hypot((x-a)/105,(y-b)/112)>2;
+    const duration=wrap?.31:Math.hypot(x-a,y-b)/(100*cfg.WIND_SPEED)+.2-t.x*.01;
+    moving.set(t.id,{a,b,wrap,duration});
+    motionEnd=Math.max(motionEnd,start+duration);
+  }
+  if(next.bombs.length)play('game_m_bomb_counter');
   motion.drift=moving.size;motion.wrap=[...moving.values()].filter(p=>p.wrap).length;motion.rocket=null;
-  if(moving.size) play(motion.wrap?'game_m_convey':'game_m_wind');
-  const tail=Math.max(0,...old.particles.map(p=>p.start+p.life))+(cfg.FRAME_SHOW_TIME);
-  const motionEnd=Math.max(0,...[...moving.values()].map(p=>p.duration));
-  if(moving.size||tail>old.duration)drift={moving,start:time,fx:old,end:Math.max(time+motionEnd,old.start+tail)};
-  else outcome();
-  announce(old.kind==='reveal'?'Covers opened':old.kind==='rocket'?'Rocket cleared tiles':'Pair cleared');
+  if(moving.size)play(motion.wrap?'game_m_convey':'game_m_wind');
+  drift=moving.size?{moving,start,end:motionEnd}:null;
+  // 仅结算、道具教学和火箭保留原有过渡，正常操作不等待位移或粒子消失。
+  if(next.status!=='playing'||gift||pendingHintGift||move.shots)outcomeAt=Math.max(motionEnd,tail);
+  refresh(next);
+  announce(move.kind==='reveal'?'Covers opened':move.kind==='rocket'?'Rocket cleared tiles':'Pair cleared');
 }
-function cover(img) {
-  if(!img)return;
-  const f=Math.max(1440/img.width,1080/img.height), w=img.width*f,h=img.height*f;
-  ctx.drawImage(img,(1440-w)/2,(1080-h)/2,w,h);
+function tilePose(t) {
+  const [x,y]=center(t.x,t.y);
+  const p=drift?.moving.get(t.id);
+  if(!p)return [x,y,1];
+  const age=time-drift.start;
+  if(p.wrap)return age<.1?[p.a,p.b,1-clamp(age/.1)]:[x,y,clamp((age-.2)/.11)];
+  const delay=.2-t.x*.01, f=clamp((age-delay)/(p.duration-delay))**3;
+  return [p.a+(x-p.a)*f,p.b+(y-p.b)*f,1];
 }
 function tile(t,x,y,scale=1,opacity=1,visibleFuses) {
   ctx.save();ctx.globalAlpha=opacity;
-  const draw=(name,w=99,h=w,dx=0,dy=0)=>art.frame(ctx,name,x+dx*scale,y+dy*scale,w*scale,h*scale);
-  draw('play_tile',102);
-  if(t.effect!==43) {
-    draw(t.frame,88);
-    if(t.frame.startsWith('egg_')) {
-      const badge=art.map.tileFrameContract.sharedEggOverlay.byCollection[t.col];
-      if(badge&&art.theme)draw(badge,25,25,28,-29);
-    }
-  }
+  const draw=(name,w,h=w,dx=0,dy=0)=>art.frame(ctx,name,x+dx*scale,y+dy*scale,w*scale,h*scale,0,undefined,t.col);
+  draw('play_tile',104,109);
+  if(t.effect!==43)draw(t.frame,93,96,0,-1);
   if(t.effect===42)draw('play_ice',103);
   if(t.effect===43)draw('play_unknown',98);
   if(t.bomb!=null){
@@ -534,7 +606,7 @@ function tile(t,x,y,scale=1,opacity=1,visibleFuses) {
     if(visibleFuses){
       let fuse=liveFuses.get(t.id);
       if(!fuse){fuse={start:time,cycles:effects.fuseCycles()};liveFuses.set(t.id,fuse);}
-      // Preserve the GO's tile-relative attachment, offset to the tip of the resized H5 badge.
+      // 引线跟随炸弹移动，位置对准新贴图的火花。
       const count=effects.drawFuse(ctx,fuse.cycles,reduced.matches?.21:time-fuse.start,
         x+(art.theme?38:41)*scale,y+(art.theme?2:-4)*scale,scale);
       visibleFuses.set(t.id,count);
@@ -547,13 +619,10 @@ function tile(t,x,y,scale=1,opacity=1,visibleFuses) {
   ctx.restore();
 }
 function drawBoard() {
-  const sceneImage=art.pictures.get('gameBackground');
-  if(sceneImage) cover(sceneImage);
-  else {
-    const original=art.fallback('bkg','back_part').img;
-    if(original){ctx.fillStyle=ctx.createPattern(original,'repeat');ctx.fillRect(0,0,1440,1080);}
-    else {ctx.fillStyle='#805638';ctx.fillRect(0,0,1440,1080);}
-  }
+  // 草原铺在整页底层，透明画布只投影棋盘、牌面和动画。
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(ratio,0,0,ratio,insetX*ratio,insetY*ratio);
   ctx.save();
   const blastTime=bombScene?time-bombScene.start:0;
   if(bombScene&&!reduced.matches){
@@ -561,19 +630,16 @@ function drawBoard() {
     const decay=1-clamp(tick/(20/60));
     ctx.translate(23*decay*Math.sin(tick*93),19*decay*Math.sin(tick*157+.8));
   }
-  art.frame(ctx,'dry_margin',1328,984,245,245,0,['bkg','leaves_middle']);
-  art.board(ctx,124.5,77.5,1325,965);
+  if(compact)art.board(ctx,225.5,193,1124,742);
+  else art.board(ctx,121.5,81,1332,966);
   const dirs=art.map.tileFrameContract.directionMarker.cssClockwiseDegreesByTerrainCode;
-  // Original atlas cell is retained as a subdued embossed underlay below the theme frame.
-  const oldCell=art.fallback('bkg','play_board_cell').img;
   for(const c of state.board) {
+    // 教学上半区留给演示，外圈仍由原寻路逻辑处理。
+    if((compact&&outer(c))||(state.mode===0&&(c.y<5||c.cell===0)))continue;
     const [x,y]=center(c.x,c.y);
-    if(oldCell&&(c.cell!==0||state.mode!==0)) {
-      ctx.globalAlpha=.16;ctx.drawImage(oldCell,x-49,y-49,98,98);ctx.globalAlpha=1;
-    }
-    if(c.cell!==0||state.mode!==0) art.frame(ctx,'play_board_cell',x,y,103);
-    if(c.cell===0&&state.mode!==0)art.frame(ctx,'play_block',x,y,98);
-    if(c.cell>=3)art.frame(ctx,c.cell<7?'play_icon_wind':'play_icon_convey',x,y,94,94,dirs[c.cell]*Math.PI/180);
+    if(c.cell===0)art.frame(ctx,'play_block',x,y,103,108);
+    else art.frame(ctx,'play_board_cell',x,y,100,104);
+    if(c.cell>=3)art.frame(ctx,c.cell<7?'play_icon_wind':'play_icon_convey',x,y,73,73,dirs[c.cell]*Math.PI/180);
   }
   const rocketAge=flight?.shots?time-flight.start:0;
   if(flight?.shots){
@@ -582,7 +648,15 @@ function drawBoard() {
       const age=rocketAge-last, strength=1-clamp(age/(6/60));
       if(strength>0)ctx.translate(12*strength*Math.sin(age*174),10*strength*Math.cos(age*159));
     }
-    ctx.fillStyle=`rgba(29,21,24,${.68*clamp(rocketAge/.4)*clamp((flight.duration-rocketAge)/.4)})`;ctx.fillRect(0,0,1440,1080);
+    // 火箭暗场只覆盖已经绘制的棋盘。用木板中央的暗纹做遮罩，圆角外的草原保持不变。
+    const wood=art.pictures.get('bkg/play_board')??art.fallback('bkg','play_board').img;
+    if(wood){
+      ctx.save();
+      ctx.globalCompositeOperation='source-atop';
+      ctx.globalAlpha=.68*clamp(rocketAge/.4)*clamp((flight.duration-rocketAge)/.4);
+      ctx.drawImage(wood,wood.width/4,wood.height/4,wood.width/2,wood.height/2,-insetX,-insetY,viewWidth,viewHeight);
+      ctx.restore();
+    }
   }
   const fieldAge=time-(fieldFx?.start??time);
   const paintedFuses=new Map();
@@ -592,18 +666,9 @@ function drawBoard() {
     if(flight?.tiles.some(a=>a.id===t.id) || flight?.ice.some(a=>a.id===t.id))continue;
     const bi=bombScene?.tiles.findIndex(a=>a.id===t.id)??-1;
     if(bi>=0&&blastTime>=bi*.25)continue;
-    let [x,y]=center(c.x,c.y), scale=1;
-    const p=drift?.moving.get(t.id);
-    if(p) {
-      const [a,b]=center(p.x,p.y), age=time-drift.start;
-      if(p.wrap){
-        if(age<.1){x=a;y=b;scale=1-clamp(age/.1);}
-        else scale=clamp((age-.2)/.11);
-      }else{
-        const delay=.2-t.x*.01, f=clamp((age-delay)/(p.duration-delay))**3;
-        x=a+(x-a)*f;y=b+(y-b)*f;
-      }
-    }
+    let [x,y,scale]=tilePose(t);
+    const moving=drift?.moving.get(t.id);
+    if(moving)placeTarget(moving.node,x,y,scale);
     if(fieldFx?.kind==='enter')scale*=1-(1-clamp((fieldAge-(t.id%13)*.009)/.29))**2;
     if(fieldFx?.kind==='round')scale*=1-clamp((fieldAge-(t.id%7)*.02)/.38);
     if(fieldFx?.kind==='shuffle-out')scale*=1-clamp(fieldAge/.2);
@@ -617,8 +682,8 @@ function drawBoard() {
     }
     if(scale<=.03)continue;
     tile(t,x,y,scale,1,visibleFuses);
-    if(state.selected===t.id)art.frame(ctx,'play_tile_active',x,y,104*scale);
-    if((hinted??state.hint)?.includes(t.id)&&!paused){drawHintEdge(ctx,x,y,reduced.matches?.2:Math.max(0,time-hintSince));}
+    if(state.selected===t.id)art.frame(ctx,'play_tile_active',x,y,133*scale,137*scale);
+    if((hinted??state.hint)?.includes(t.id)&&!paused){drawHintEdge(ctx,x,y,reduced.matches?.2:Math.max(0,time-hintSince),art);}
   }
   for(const id of liveFuses.keys())if(!paintedFuses.has(id))liveFuses.delete(id);
   motion.fuses=[...paintedFuses].filter(([,count])=>count>0).map(([id])=>id);
@@ -628,50 +693,21 @@ function drawBoard() {
     if(age<.38){ctx.save();ctx.globalAlpha=1-clamp((age-.14)/.24);art.frame(ctx,'play_bomb_effect',x,y,174-age*50);ctx.restore();}
     if(t.particles)effects.draw(ctx,t.particles,age);
   });
-  if(flight) {
-    const s=time-flight.start,d=Math.max(0,(s-cfg.FRAME_SHOW_TIME)/(flight.duration-cfg.FRAME_SHOW_TIME));
-    for(const hit of flight.ice) {
-      const old=flight.before.find(c=>c.tile?.id===hit.id)?.tile;
-      if(old) {const [x,y]=center(hit.x,hit.y);tile({...old,effect:41},x,y);ctx.globalAlpha=1-d;art.frame(ctx,'play_ice',x,y,103);ctx.globalAlpha=1;}
-    }
-    for(const [index,t] of flight.tiles.entries()) {
-      const [x,y]=center(t.x,t.y), shot=flight.shots?.[index];
-      const vanish=shot?clamp((s-shot.impact)/cfg.TILE_HIDE_TIME):d;
-      if(flight.kind==='reveal'||(shot&&t.effect===43)) {
-        tile({...t,effect:41},x,y);ctx.globalAlpha=1-vanish;art.frame(ctx,'play_unknown',x,y,98*(1+vanish*.14));ctx.globalAlpha=1;
-      }else if(vanish<1)tile(t,x,y,1+Math.sin(vanish*Math.PI)*.11-vanish*.52,1-vanish);
-      if(!shot){ctx.globalAlpha=1-vanish;art.frame(ctx,'play_tile_active',x,y,104);ctx.globalAlpha=1;}
-      else if(s<shot.impact){
-        const f=(1-Math.cos(Math.PI*s/shot.impact))/2, px=shot.a+(x-shot.a)*f,py=shot.b+(y-shot.b)*f;
-        const angle=Math.atan2(y-shot.b,x-shot.a);
-        const gradient=ctx.createLinearGradient(px,py,px-Math.cos(angle)*115,py-Math.sin(angle)*115);
-        gradient.addColorStop(0,'#fff87c');gradient.addColorStop(1,'#ed783700');
-        effects.draw(ctx,shot.wake,s);
-        ctx.strokeStyle=gradient;ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-Math.cos(angle)*115,py-Math.sin(angle)*115);ctx.stroke();
-        art.frame(ctx,'rocket',px,py,78,78,angle+Math.PI/4,['gui','booster_2']);
-      }else effects.draw(ctx,shot.particles,s-shot.impact);
-    }
-    if(flight.path?.length) {
-      ctx.globalAlpha=Math.max(.15,1-d);
-      flight.path.forEach(([x1,y1,x2,y2],i)=>{
-        const [a,b]=center(x1,y1),[x,y]=center(x2,y2),length=Math.hypot(x-a,y-b);
-        if(i)art.frame(ctx,'play_tile_turn',a,b,28);
-        art.frame(ctx,'play_tile_line',(x+a)/2,(y+b)/2,length+5,30,Math.atan2(y-b,x-a));
-      });
-      ctx.globalAlpha=1;
-    }
-    effects.draw(ctx,flight.particles,s-cfg.FRAME_SHOW_TIME);
+  for(const move of clears)drawMove(move);
+  if(flight)drawMove(flight);
+  if(art.theme) {
+    const leafX=compact?261:159,leafY=compact?918:1010;
+    art.frame(ctx,'reeds',leafX,leafY,108,104,-.34);
+    art.frame(ctx,'reeds',1575-leafX,leafY,106,102,.47);
   }
-  if(drift)effects.draw(ctx,drift.fx.particles,time-drift.fx.start-cfg.FRAME_SHOW_TIME);
-  art.frame(ctx,'reeds',62,1023,192,192,0,['bkg','leaves_front']);
   ctx.restore();
-  if(released&&state.lesson)drawLesson(ctx,state.lesson,time-lessonSince,tr,tile,reduced.matches);
+  if(released&&state.lesson)drawLesson(ctx,state.lesson,time-lessonSince,tr,tile,reduced.matches,art);
   if(!paused&&state.target&&!flight) {
     const t=state.board.find(c=>c.tile?.id===state.target)?.tile;
     if(t)guide?.draw(ctx,...center(t.x,t.y),reduced.matches?.2:time-handSince);
   }
-  if(pointsFx){
-    const age=time-pointsFx.start;
+  for(const move of clears)if(move.points){
+    const pointsFx=move.points,age=time-move.start;
     if(age>=cfg.TILE_HIDE_TIME&&age<1){
       const f=clamp((age-cfg.TILE_HIDE_TIME)/.8),x=pointsFx.pos.x+(720-pointsFx.pos.x)*f**2,y=(1080-pointsFx.pos.y)*(1-f**2)-36;
       ctx.save();ctx.globalAlpha=1-f**5;
@@ -681,6 +717,47 @@ function drawBoard() {
       ctx.strokeText(text,x,y);ctx.fillText(text,x,y);ctx.restore();
     }
   }
+}
+// 独立绘制各回合的快照，新点击不会清掉上一条连线或重复结算。
+function drawMove(move) {
+  const s=time-move.start,d=Math.max(0,(s-cfg.FRAME_SHOW_TIME)/(move.duration-cfg.FRAME_SHOW_TIME));
+  if(s>=move.duration)return effects.draw(ctx,move.particles,s-cfg.FRAME_SHOW_TIME);
+  const origin=(x,y)=>move.origins.get(y*12+x)??center(x,y);
+  for(const hit of move.ice) {
+    const [x,y]=origin(hit.x,hit.y);
+    // 普通回合的新牌已由棋盘绘制，只让表层冰块淡出。
+    if(move.shots){
+      const old=move.before.find(c=>c.tile?.id===hit.id)?.tile;
+      if(old)tile({...old,effect:41},x,y);
+    }
+    ctx.globalAlpha=1-d;art.frame(ctx,'play_ice',x,y,103);ctx.globalAlpha=1;
+  }
+  for(const [index,t] of move.tiles.entries()) {
+    const [x,y]=origin(t.x,t.y), shot=move.shots?.[index];
+    const vanish=shot?clamp((s-shot.impact)/cfg.TILE_HIDE_TIME):d;
+    if(move.kind==='reveal'||(shot&&t.effect===43)) {
+      if(shot)tile({...t,effect:41},x,y);
+      ctx.globalAlpha=1-vanish;art.frame(ctx,'play_unknown',x,y,98*(1+vanish*.14));ctx.globalAlpha=1;
+    }else if(vanish<1)tile(t,x,y,1+Math.sin(vanish*Math.PI)*.11-vanish*.52,1-vanish);
+    if(!shot){ctx.globalAlpha=1-vanish;art.frame(ctx,'play_tile_active',x,y,133,137);ctx.globalAlpha=1;}
+    else if(s<shot.impact){
+      const f=(1-Math.cos(Math.PI*s/shot.impact))/2, px=shot.a+(x-shot.a)*f,py=shot.b+(y-shot.b)*f;
+      const angle=Math.atan2(y-shot.b,x-shot.a);
+      effects.draw(ctx,shot.wake,s);
+      art.frame(ctx,'play_tile_line',px-Math.cos(angle)*60,py-Math.sin(angle)*60,110,102,angle);
+      art.frame(ctx,'rocket',px,py,78,78,angle+Math.PI/4,['gui','booster_2']);
+    }else effects.draw(ctx,shot.particles,s-shot.impact);
+  }
+  if(move.path?.length) {
+    ctx.globalAlpha=Math.max(.15,1-d);
+    move.path.forEach(([x1,y1,x2,y2],i)=>{
+      const [a,b]=origin(x1,y1),[x,y]=origin(x2,y2),length=Math.hypot(x-a,y-b);
+      if(i)art.frame(ctx,'play_tile_turn',a,b,28);
+      art.frame(ctx,'play_tile_line',(x+a)/2,(y+b)/2,length+8,60,Math.atan2(y-b,x-a));
+    });
+    ctx.globalAlpha=1;
+  }
+  effects.draw(ctx,move.particles,s-cfg.FRAME_SHOW_TIME);
 }
 function updateChest() {
   if(paused!=='chest'||!chestView){motion.chest=null;return;}
@@ -698,8 +775,8 @@ function updateChest() {
   motion.chest=kind;
   const c=picture.getContext('2d');c.clearRect(0,0,420,215);
   const elapsed=now-(chestFx?.at??at);
-  const beam=c.createRadialGradient(210,110,10,210,110,135);beam.addColorStop(0,'#ffd36c70');beam.addColorStop(1,'#ffd36c00');
-  c.fillStyle=beam;c.fillRect(0,0,420,215);
+  const beam=art.pictures.get('collections/blur');
+  if(beam){c.save();c.globalAlpha=.5;c.drawImage(beam,78,-22,264,264);c.restore();}
   const fall=!chestFx&&!opened?(1-clamp(elapsed/.35))**2*42:0;
   rig?.draw(c,210,161-fall,reduced.matches?(chestFx?rig.durations[kind]??0:0):elapsed,kind,{scale:.58,loop:!chestFx});
 }
@@ -710,11 +787,17 @@ function loop(timestamp) {
   if(scene!=='game')return;
   if(!paused&&released&&!document.hidden) {
     time+=dt;
-    if(flight && time-flight.start>=flight.duration) finishFlight();
-    if(drift && time>=drift.end){drift=null;motion.drift=motion.wrap=0;refresh();outcome();}
+    if(flight&&time-flight.start>=flight.duration){
+      const rocket=flight;flight=null;finishMove(rocket);
+    }
+    if(drift&&time>=drift.end){
+      for(const {node} of drift.moving.values())placeTarget(node,...center(+node.dataset.x,+node.dataset.y));
+      drift=null;motion.drift=motion.wrap=0;renderDirty=true;
+    }
+    for(let i=clears.length-1;i>=0;i--)if(time>=clears[i].end){clears.splice(i,1);renderDirty=true;}
+    if(outcomeAt!==null&&time>=outcomeAt){outcomeAt=null;refresh();outcome();}
     if(shake && time-shake.start>=.24){shake=null;renderDirty=true;}
     if(touchFx&&time-touchFx.start>=.24){touchFx=null;renderDirty=true;}
-    if(pointsFx&&time>=pointsFx.end){pointsFx=null;renderDirty=true;}
     if(fieldFx&&time>=fieldFx.end){
       const kind=fieldFx.kind;fieldFx=null;renderDirty=true;
       if(kind==='blocked')modal('blocked');
@@ -753,9 +836,9 @@ function loop(timestamp) {
     }
   }
   motion.field=fieldFx?.kind??null;
-  motion.points=!!pointsFx;motion.bombAnimating=!!bombScene&&!paused;
+  motion.points=clears.some(move=>move.points&&time<move.start+1);motion.bombAnimating=!!bombScene&&!paused;
   const fuseLoop=liveFuses.size&&!reduced.matches&&!document.hidden;
-  if(renderDirty||(!paused&&(flight||drift||shake||hinted||state.hint||state.target||fieldFx||bombScene||touchFx||pointsFx||motion.lesson||fuseLoop))) {
+  if(renderDirty||(!paused&&(flight||drift||shake||hinted||state.hint||state.target||fieldFx||bombScene||touchFx||clears.length||motion.lesson||fuseLoop))) {
     drawBoard();renderDirty=false;
   }
 }
@@ -765,15 +848,15 @@ async function boot() {
     loadResource('defold/custom/languages/en.json'),loadResource('defold/custom/languages/ru.json')]);
   art=loaded;
   if(!art.pictures.has('gameBackground')) document.body.style.setProperty('--land',`url('${new URL('../'+originalBase+'images/bkg/back_part.png',import.meta.url)}')`);
-  [effects,guide]=await Promise.all([loadEffects(art),loadGuide(),...([2,3,4,6].map(async type=>{
-    chestRigs[type]=await loadRig(`defold/sources/game/animations/chest_${type}/chest_${type}.spinejson`);
+  [effects,guide]=await Promise.all([loadEffects(art),loadGuide(art),...([2,3,4,6].map(async type=>{
+    chestRigs[type]=await loadRig(`defold/sources/game/animations/chest_${type}/chest_${type}.spinejson`,art);
   }))]);
   call=createCore(globalThis.fengari,sources,manifest,saved()).call;
   profile=call('profile');cfg=call('presentation');settings=call('tutorial_config');
   positions=Array.from({length:8},(_,y)=>Array.from({length:12},(_,x)=>call('position',x+1,y+1)));
   dict={en:en.en,ru:ru.ru};locale=profile.options.lang==='ru'?'ru':'en';document.documentElement.lang=locale;
   initHud(); app.setAttribute('aria-busy','false'); initialized=true;
-  // Read-only diagnostics for the browser regression script; no mutate/skip/seed entrypoint.
+  // 为浏览器回归脚本提供只读的关卡、动效和输入状态。
   Object.defineProperty(window,'trailReadout',{value:()=>({state:scene==='game'?call('state'):null,
     pairs:canPlay()?call('pairs'):[],profile:call('profile'),scene,modal:paused,motion:{...motion},time,...artStats})});
   if(profile.tutorial)showMap();else start(0,1);

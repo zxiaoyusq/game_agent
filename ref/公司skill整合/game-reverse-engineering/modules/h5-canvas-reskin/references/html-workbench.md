@@ -1,8 +1,14 @@
 # HTML 工作台与可续接状态
 
+> AHA 开发先按[固定流程](aha-stages.md#开工)核 01–47，下面仅展开当前专项。所有新增和改动 UI 按[逐屏审稿](aha-stages.md#逐屏审稿)先确认 GPT 效果图，再做原型或实装。风格与计划记录不能代替逐屏确认，已授权步骤不重复请批。
+
+AHA 美术流程必读[逐屏换皮对照](visual-comparison.md)，首页持续展示同一份三列对照，缺口按状态回填。
+
 范围：`GENERALIZED_PATTERN`。脚本仅使用 Python 3 标准库，不需要账户、API、GameArtAgent 或本地服务。输出自包含 `index.html`，图像内嵌；模板不是可直接使用的项目页面。
 
 ## 1. 初始化与续接
+
+AHA 先按[开工步骤](aha-stages.md#开工)在工作台目录初始化台账。已有项目只补缺失台账，不重跑工作台初始化。渲染器只读同目录的 `aha-47.json`，不改旧计划。下文选型和实包检查只覆盖各自部分。第 38 项另验相对原包增幅。工作台原计划确认字段用真实执行授权出处登记，设计只向用户送审逐屏 GPT 稿。
 
 路径均按当前环境发现；以下 `<module>` 是本模块绝对路径，`<project>` 是任务独立工作目录，不能照抄案例项目名。
 
@@ -33,7 +39,7 @@ python <module>/scripts/render_workbench.py audit --state review/reskin-state.js
 - 每一项 `status` 填 `PASS`、`FAIL` 或 `PENDING`，`evidence` 为非空本地文件路径数组，相对路径基于证据 JSON。报告需给构建、设备、复测路径和实际结果。只在本人核实后填通过。`languages` 逐一验 13 语，`ur/ar` 填 `rtl`，其余填 `ltr`。追加语言保留实际 QA，不能替换基线语言。
 - `checks` 核对 `full_offline`、`host_language`、`network`、`ad_capability`，验证平台语言读取、热切、失败回退、设备网络与服务资格，以及 SDK 能力和缺失时免费路径。`online_gift`、`online_time`、`rewarded` 分别验收。仅当对应功能未选且实际不存在时可填 `NA`，需附 `present: false`、`reason` 和现状证据。已集成但没测、SDK 未就绪或缺宿主不能填 NA。
 - `devices` 的 `1` 与 `2` 分别记录物理 RAM、型号、真实设备 `physical`、实际宿主 `aha_host` 与断网 `offline`。`cold_ms` 逐次填写入口点击至首个有效反馈的毫秒数，最慢值须 ≤7000。长局和回前台另记 `p95_frame_ms` 与 `peak_pss_mb`。超预算、阻塞或崩溃标失败，不得用浏览器替代。
-- 默认只读输出。`--save` 将摘要保存到 `aha_audit` 并更新 HTML，不更改计划或批准。工作台版本变化会隐藏旧结果，重打包需重新校验 SHA-256。最终整包必须带 `--strict`，失败或缺证据返回非零。项目仅交付中间成果可列未验项。脚本验证字段、文件存在性及数值边界，不能识别虚假截图或替代实际验收。验收不执行发布。
+- 默认只读输出。`--save` 将摘要保存到 `aha_audit` 并更新 HTML，不更改计划或批准。工作台版本变化会隐藏旧结果，重打包需重新校验 SHA-256。广告模板检查与[第 34、37、45 项](../../sdk-replacement/references/aha-sdk-template.md)共用同目录台账，送检包必须与四环境证据对应的最终 ZIP 一致。最终整包必须带 `--strict`，失败或缺证据返回非零。项目仅交付中间成果可列未验项。脚本验证字段、文件存在性及数值边界，不能识别虚假截图或替代实际验收。验收不执行发布。
 
 ## 2. 已实现的选择回传
 
@@ -81,7 +87,7 @@ AI 更新已取证事实后 `revision` 加一并更新 `updated_at`，调用 `va
 
 素材元素：`{id,name,active:true,generated:false,technical:"PENDING",visual:"PENDING",integrated:false,qa:"PENDING",evidence:[]}`。状态词用 `PENDING/PASS/FAIL/BLOCKED/NEEDS_CONTEXT`；`qa:PASS` 必须有可复查证据，生成、检查、合入与 QA 独立计数。范围未知时不算百分比；有分母只显示当前有效素材的 QA 覆盖比例，不宣称整体完成。
 
-`checks` 元素为 `{phase,title,status,source,evidence:[]}`；`production` 及后续阶段至少要有代表屏实际运行 `PASS` 证据，并携带当前 `design_id/design_sha256/plan_sha256` 以防旧图结论复用。代码/静态检查不得填成运行证明。`screens` 元素为 `{id,name,original,target,current,source,state,trigger}`，分别提供原版/批准目标/游戏实景文件并标明平台与自然操作/调试来源。缺图显示缺失，不生成替代截图。
+`checks` 元素为 `{phase,title,status,source,evidence:[]}`；`production` 及后续阶段至少要有代表屏实际运行 `PASS` 证据，并携带当前 `design_id/design_sha256/plan_sha256` 以防旧图结论复用。代码/静态检查不得填成运行证明。非 AHA 和旧版 `screens` 元素为 `{id,name,original,target,current,source,state,trigger}`，分别提供原版/批准目标/游戏实景文件并标明平台与自然操作/调试来源。缺图显示缺失，不生成替代截图。
 
 `unknowns` 可用 `{id,item,needs}`；`entrypoints` 用 `{label,path}`。交付时分别列出工程、可玩入口、候选包和问题，不生成无验证的外部链接。
 

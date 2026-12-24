@@ -64,13 +64,19 @@ def requested_verification(text: str) -> Verification:
     if re.search(r"(?:别|不要|不得|禁止|不能|不可|不允许|不希望)\s*(?:跳过|取消|省略|不做|不测)|"
                  r"完整(?:验收|回归|测试)|全量(?:验收|回归|测试)|(?:必须|仍需|务必|仍要|但要)(?:验收|测试|验证)|"
                  r"能否|能不能|可否|要不要|是否|[吗么][。！\s]*$|(?:中间|最终|最后).{0,10}(?:验收|测试|验证)|"
-                 r"\b(?:do not|don't|never)\s+skip\b|[?？]", text, re.I):
+                 r"\b(?:do not|don't|never|must not|should not|cannot|can't)\s+skip\b|"
+                 r"\b(?:can|could|may|should|would)\s+(?:I|we|you)\s+skip\b|"
+                 r"\b(?:must|still|but|and)\s+(?:verify|test|validate)\b|[?？]", text, re.I):
         return "full"
     if re.search(r"只(?:需|做|要)?(?:构建|编译)|仅(?:做)?构建|\bbuild only\b", text, re.I):
         return "basic"
+    # 免测指令后可附游戏地址或交付动作。“skip tests for ads”只排除了广告测试。
+    end = r"$|[，。！,.;；!]|https?://"
     if re.search(r"(?:不用|不必|无需|不需要|不做|不要|免|跳过|省略|不)\s*(?:再|进行|做|跑)?\s*(?:任何|所有|全部)?"
-                 r"(?:验证|验收|测试|试玩)(?:和|与|及|、|/)?(?:验证|验收|测试|试玩)?(?=$|[，。！,.;；\s]|直接|即可|环节|阶段)|"
-                 r"\b(?:skip (?:all )?(?:tests?|testing|verification)|without (?:tests?|testing)|no tests?)\b", text, re.I):
+                 r"(?:验证|验收|测试|试玩)(?:和|与|及|、|/)?(?:验证|验收|测试|试玩)?"
+                 rf"(?=\s*(?:{end}|直接|即可|环节|阶段|(?:并|然后|再)?(?:打包|交付|导出)))|"
+                 r"\b(?:skip (?:all )?(?:tests?|testing|verification)|without (?:tests?|testing)|no tests?)\b"
+                 rf"(?:\s+(?:needed|required|necessary|please))?(?=\s*(?:{end}|and (?:package|deliver|export|zip)\b))", text, re.I):
         return "none"
     return "full"
 

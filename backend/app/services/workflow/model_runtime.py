@@ -8,6 +8,7 @@ from app import config
 from app.providers import get_chat_model
 from app.services import art_image
 from app.services.workflow.codex_model import CODEX_MODELS, LEGACY_CODEX_MODEL, inspect_runtime as inspect_codex_runtime
+from app.services.workflow.context_metrics import estimate_request
 from app.services.workflow.model_messages import inline_image_data
 from app.services.workflow.run_activity import valid_upstream_request_id
 
@@ -140,6 +141,8 @@ class ModelEvents(BaseCallbackHandler):
         data = {"model": self.model_id, "provider": "api-key", "call_id": str(run_id),
                 "messages": sum(len(batch) for batch in messages), "inline_image_count": len(sizes),
                 "inline_image_base64_bytes": sum(sizes)}
+        tools = (kwargs.get("invocation_params") or {}).get("tools")
+        data.update(estimate_request((item for batch in messages for item in batch), tools))
         # 记录框架提供的真实图步；单独调用模型时可能没有该字段。
         step = (kwargs.get("metadata") or {}).get("langgraph_step")
         if type(step) is int:

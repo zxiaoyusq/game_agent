@@ -22,6 +22,11 @@ class LinkPipelineRequests:
             if project.get("status") != "acquiring_source" or self.closing:
                 break
             await asyncio.sleep(3)
+        # 仅取包时传空阶段，避免触发工程恢复。即便重试返回旧项目也不授权启动任何生产任务。
+        if action is None:
+            if project.get("status") == "awaiting_source" and project.get("recovery"):
+                return {**project, "message": "已取得原始运行包，可通过 runtime_package 下载。本次未启动恢复或生产。"}
+            return project
         if project.get("link_pipeline") and project["pipeline"]["status"] == "draft":
             # 线程内持锁提交，回到服务事件循环时派发。
             project = await engine.run_control(pipeline.start_pipeline, project["id"])
@@ -53,12 +58,13 @@ class LinkPipelineRequests:
                 submission_status.finish_submission("source", submission, done)
 
             task.add_done_callback(retire)
-        # 请求超时或客户端断开不取消已授权的采集工作。后台拿到包后直接启动流水线，无需一次轮询来推动。
+        # 请求超时或客户端断开不取消已授权的采集工作，轮询只用于查看结果。
         completed, _ = await asyncio.wait({task}, timeout=self.reply_timeout)
         if completed:
             return task.result()
+        progress = "只导入原包，不启动生产" if action is None else "完成后自动执行所请求的任务"
         return {"status": "acquiring_source", "started": False, "request_id": request_id, "poll_after_seconds": 3,
-                "message": "正在取得并核验原游戏工程，完成后自动执行所请求的任务；请使用相同参数重查 create_project。"}
+                "message": f"正在取得并核验原游戏工程，{progress}。请使用相同参数重查 create_project。"}
 
     async def shutdown(self):
         # 采集已在线程中处理；停机时等待它发布完整收据，再由现有停机流程回收已启动的阶段。

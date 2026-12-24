@@ -25,6 +25,7 @@ OPTIONAL = {
     "rewarded": {"rewarded-supply", "rewarded-trial", "reward-multiplier", "rewarded-revive", "timed-bonus"}
 }
 ROUTES = [
+    "modules/sdk-replacement/references/aha-sdk-template.md",
     "modules/hosted-minigame-harvest/references/aha-platform-language.md",
     "modules/hosted-minigame-harvest/references/aha-feature-integration.md",
     "modules/sdk-replacement/references/ad-fallback-and-reward-lifecycle.md",

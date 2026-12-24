@@ -107,6 +107,22 @@ class WorkflowToolTests(unittest.IsolatedAsyncioTestCase):
         await guard.awrap_tool_call(SimpleNamespace(tool_call=fix), handler)
         handler.assert_awaited_once()
 
+    async def test_package_guard_keeps_factory_receipts_out_of_game_sources(self):
+        run = {"stage": "test", "execution_mode": "workflow", "events": []}
+        guard = create_tool_guard(WorkspaceBackend(self.root), lambda *args: None, package_run=run)
+        handler = AsyncMock(return_value=SimpleNamespace(status="error", content="模拟文件工具"))
+        for path in ("/delivery.json", "/package-report.json", "/releases/delivery.json", "/assets/sprites.png",
+                     "/tests/h5-package.json", "/workflow/art-manifest.json"):
+            with self.subTest(path=path):
+                call = {"id": "blocked", "name": "write_file", "args": {"file_path": path}}
+                result = await guard.awrap_tool_call(SimpleNamespace(tool_call=call), handler)
+                self.assertEqual(result.status, "error")
+        handler.assert_not_awaited()
+        for path in ("/workflow/test.md", "/tests/play.test.mjs", "/evidence/notes.json"):
+            call = {"id": "allowed", "name": "write_file", "args": {"file_path": path}}
+            await guard.awrap_tool_call(SimpleNamespace(tool_call=call), handler)
+        self.assertEqual(handler.await_count, 3)
+
     async def test_link_code_cannot_rewrite_confirmed_art_manifest(self):
         guard = create_tool_guard(WorkspaceBackend(self.root), lambda *args: None, link_stage="code")
         handler = AsyncMock()

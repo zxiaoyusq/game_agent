@@ -1,6 +1,7 @@
 """运行技能输入快照回归，所有源文件与输出均位于临时目录。"""
 
 import hashlib
+import re
 import shutil
 import tempfile
 import unittest
@@ -8,7 +9,9 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from app.services.workflow import skill_inputs
+from app.services.workflow import skill_inputs, validation
+from app.services.workflow.skill_guides import GUIDES
+from app.services.workflow.skill_routing import GENERAL
 
 
 class SkillInputTests(unittest.TestCase):
@@ -60,6 +63,41 @@ class SkillInputTests(unittest.TestCase):
         script, _ = skill_inputs.read_frozen_skill(run, "sample/scripts/check.py", self.destination)
         self.assertIn("快照不能执行脚本", script)
         self.assertFalse((self.destination / "other").exists())
+
+    def test_new_snapshots_leave_external_workbench_and_host_adapter_in_library(self):
+        name = "game-reverse-engineering/modules/h5-canvas-reskin/SKILL.md"
+        self._write(name, "# 换皮")
+        self.available.append(self._metadata(name))
+        for path in skill_inputs.EXTERNAL_RESOURCES:
+            self._write(path, "旧版独立工具")
+        guide = "game-reverse-engineering/modules/h5-canvas-reskin/references/pipeline.md"
+        self._write(guide, "原图集映射")
+        frozen = self._freeze([name])
+        self.assertEqual({item["path"] for item in frozen["skill_resources"]}, {name, guide})
+        for path in skill_inputs.EXTERNAL_RESOURCES:
+            self.assertTrue((self.base / path).exists())
+            self.assertFalse((self.destination / path).exists())
+
+    def test_external_client_and_review_files_cannot_leak_through_a_sibling_skill(self):
+        """外部派工和强制验收资料仍可留档。回归与广告策略可按需读取。"""
+        modules = "game-reverse-engineering/modules/"
+        client = modules + "game-factory-mcp/SKILL.md"
+        entry = modules + "h5-canvas-reskin/SKILL.md"
+        allowed = {entry, modules + "h5-canvas-reskin/references/regression-evidence.md",
+                   modules + "sdk-replacement/references/aha-sdk-template.md",
+                   modules + "sdk-replacement/references/aha-commercialization-policy.md"}
+        for path in (*allowed, client, modules + "game-factory-mcp/scripts/check-game-mcp.cjs",
+                     modules + "h5-canvas-reskin/references/aha-stages.md",
+                     modules + "h5-canvas-reskin/scripts/aha_checklist.py",
+                     modules + "h5-canvas-reskin/scripts/visual_comparison.py"):
+            self._write(path, "测试资料")
+        self.available = skill_inputs.list_skills(self.knowledge)
+        self.assertNotIn(client, {item["path"] for item in self.available})
+        self.available.append(self._metadata(client))
+        with self.assertRaisesRegex(ValueError, "不在当前技能目录"):
+            self._freeze([client])
+        frozen = self._freeze([entry])
+        self.assertEqual({item["path"] for item in frozen["skill_resources"]}, allowed)
 
     def test_same_package_and_duplicate_selections_are_read_once(self):
         """同包多入口只扫描一次，入口的预检查字节直接复用于归档。"""
@@ -221,6 +259,108 @@ class SkillInputTests(unittest.TestCase):
         linked.symlink_to(self.destination, target_is_directory=True)
         with self.assertRaisesRegex(ValueError, "符号链接"):
             skill_inputs.read_frozen_skill(run, self.entry, linked, entry=True)
+
+
+class ProgressiveSkillTests(unittest.TestCase):
+    """用仓库的真实内置入口验证分层读取，原始资料不作任何修改。"""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.knowledge = self.root / "knowledge"
+        self.library = self.knowledge / "skill" / "docs"
+        self.destination = self.root / "frozen"
+        self.project = Path(__file__).resolve().parents[2]
+        self.original = self._copy(GENERAL)
+
+    def _copy(self, path):
+        source = self.project / "skills" / path
+        if not source.is_file():
+            source = self.project / "ref/公司skill整合" / path
+        target = self.library / path
+        target.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(source, target)
+        return target
+
+    def _freeze(self, paths=(GENERAL,), **options):
+        result = skill_inputs.freeze_skill_inputs(list(paths), skill_inputs.list_skills(self.knowledge),
+                                                 self.knowledge, self.destination, **options)
+        return {"skill_paths": list(paths), "events": [], **result}
+
+    def test_builtins_keep_full_text_and_navigation_to_actual_frozen_sections(self):
+        for path in GUIDES:
+            if path != GENERAL:
+                self._copy(path)
+        reference = "casual-game-production/references/company-capabilities.md"
+        self._copy(reference)
+        run = self._freeze(GUIDES, progressive=True)
+        for document in run["skill_snapshot"]:
+            path = document["path"]
+            with self.subTest(path=path):
+                raw = (self.library / path).read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), document["source_sha256"])
+                original, full_event = skill_inputs.read_frozen_skill(run, path, self.destination)
+                self.assertEqual(original.encode(), raw)
+                self.assertEqual(full_event["sha256"], document["source_sha256"])
+                guide, event = skill_inputs.read_frozen_skill(run, path, self.destination, entry=True)
+                self.assertLess(len(guide), len(original))
+                self.assertIn(f'read_skill_resource(path="{path}")', guide)
+                self.assertEqual(event["sha256"], hashlib.sha256(guide.encode()).hexdigest())
+                self.assertEqual(event["end"], document["total_chars"])
+                if path == GENERAL:
+                    self.assertIn(reference, guide)
+                    self.assertNotIn("配套资料不全", guide)
+                else:
+                    self.assertNotIn("相关手册", guide)
+                    if GUIDES[path].references:
+                        self.assertIn("配套资料不全", guide)
+                # 章节使用原文字符偏移，中文、数字和英文混排也能直接定位。
+                chapters = re.findall(r"^(.+)　(\d+), (\d+)$", guide, re.MULTILINE)
+                self.assertTrue(chapters)
+                for title, offset, limit in chapters:
+                    section, _ = skill_inputs.read_frozen_skill(run, path, self.destination,
+                                                               offset=int(offset), limit=int(limit))
+                    self.assertEqual(section.splitlines()[0].strip(), "## " + title)
+                    self.assertEqual(len(section), int(limit))
+
+    def test_existing_manual_and_custom_skills_keep_their_entire_entry(self):
+        for name, options in [("legacy", {}), ("manual", {"progressive": True, "full_paths": [GENERAL]}),
+                              ("custom", {"progressive": True})]:
+            with self.subTest(name=name):
+                if name == "custom":
+                    # 同名的用户新版不能被旧指引替代。
+                    self.original.write_bytes(self.original.read_bytes() + "请保留本公司的验收规范".encode())
+                run = self._freeze(**options)
+                self.assertNotIn("source_sha256", run["skill_snapshot"][0])
+                entry, _ = skill_inputs.read_frozen_skill(run, GENERAL, self.destination, entry=True)
+                self.assertEqual(entry.encode(), self.original.read_bytes())
+                shutil.rmtree(self.destination)
+
+    def test_completion_requires_frozen_entry_and_verifies_both_files(self):
+        run = self._freeze(progressive=True)
+        # 任务创建后来源库或当前指引改变，恢复仍从本次归档读，不重新生成。
+        self.original.unlink()
+        with patch.dict(GUIDES, clear=True):
+            entry, event = skill_inputs.read_frozen_skill(run, GENERAL, self.destination, entry=True)
+        self.assertIn("read_skill_resource", entry)
+        _, full_event = skill_inputs.read_frozen_skill(run, GENERAL, self.destination)
+        run["events"].append({"type": "skill_resource_read", "data": full_event})
+        with self.assertRaisesRegex(ValueError, "未实际读取"):
+            validation.verify_skill_reads(run, self.destination)
+        run["events"].append({"type": "skill_read", "data": event})
+        validation.verify_skill_reads(run, self.destination)
+        for base in (self.destination, self.destination / ".entries"):
+            file = base / GENERAL
+            original = file.read_bytes()
+            file.write_bytes(b"x" * len(original))
+            with self.assertRaisesRegex(ValueError, "哈希"):
+                validation.verify_skill_reads(run, self.destination)
+            file.write_bytes(original)
+
+    def test_extra_navigation_cannot_bypass_quota_or_block_a_valid_snapshot(self):
+        with patch.object(skill_inputs, "MAX_TOTAL_BYTES", self.original.stat().st_size):
+            run = self._freeze(progressive=True)
+        self.assertNotIn("source_sha256", run["skill_snapshot"][0])
+        self.assertEqual((self.destination / GENERAL).read_bytes(), self.original.read_bytes())
 
 
 if __name__ == "__main__":

@@ -81,7 +81,7 @@ def register_task_tools(
         runtime_only: bool = False, model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
         execution: ExecutionOptions | None = None, h5_export: H5Export | None = None,
     ) -> dict:
-        """在工程副本做策划、换皮、编码或测试。省略 stage 时用原话选阶段与 Skill，routing 时用原参数重查。改玩法并换皮可一次交付。分版开发可传 execution.milestones，服务器逐版接力。仅用户明确要求时用 verification=basic（只构建）或 none（免测），不发布。已导入静态原包只读试玩用 stage=test、runtime_only=true。空项目明确基于本人 H5 导出 ZIP 开发时用 stage=code 和 h5_export 指定上传回执及根目录。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。"""
+        """独立策划、换皮、编码或测试。已有静态 H5 去广告或减包优先用 resume_task 传 revision_brief。只知项目时省略 stage，识别为增量维护且唯一可续做时复用原任务。显式 stage 开新副本。routing 时原参重查。改玩法并换皮可一次交付。分版开发传 execution.milestones。仅用户明确要求时用 verification=basic（只构建）或 none（免测），不发布。原包只读试玩用 stage=test、runtime_only=true。空项目基于本人 H5 导出 ZIP 开发时用 stage=code 和 h5_export 指定上传回执及根目录。started=true 后用 id 查询 get_run，completed 时用 delivery.items 认证下载。"""
         client = current_client()
         scope = f"mcp:{client.client_id}"
         with business_errors():
@@ -112,7 +112,7 @@ def register_task_tools(
         model: ModelId | None = None, project_id: Identifier | None = None,
         reference_paths: Annotated[list[Annotated[str, Field(min_length=1, max_length=1024)]], Field(max_length=4)] | None = None,
     ) -> dict:
-        """只生成一张图，直接用服务器图片 API，不调用文本模型、不改游戏。编辑参考图先上传，再传本客户端的 reference_path。返回作业 id；同参重试复用 request_id，之后轮询 get_image_job。"""
+        """生成或编辑一张图，直接用服务器图片 API，不调用文本模型、不改游戏。省略 model 使用服务器当前默认图片型号，回执的 model 可核对本次选择。编辑参考图先上传，再传本客户端的 reference_path。按返回的 id 轮询 get_image_job。同参重试复用 request_id，会返回原作业及其型号。"""
         client = current_client()
         with business_errors():
             await asyncio.to_thread(authorize_image_project, client, project_id)

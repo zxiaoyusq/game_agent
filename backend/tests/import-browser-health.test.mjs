@@ -6,6 +6,20 @@ import { browserVerdict, observePage } from '../../scripts/game-import/browser-h
 
 const origin = 'http://127.0.0.1:8080'
 
+test('关卡取证只记完整的本地 GET，删除查询信息，去除重复请求和失败响应', () => {
+  const page = new EventEmitter()
+  const data = observePage(page, origin)
+  for (const [file, method, status, finish] of [['/maps/red.glb?v=private', 'GET', 200, true],
+    ['/maps/red.glb', 'GET', 200, true], ['/levels/two.json', 'GET', 200, true],
+    ['/maps/blue.glb', 'GET', 200, false], ['/maps/blue.glb', 'GET', 206, true],
+    ['/maps/green.glb', 'HEAD', 200, true], ['https://other.invalid/x.glb', 'GET', 200, true]]) {
+    const request = {method: () => method}
+    page.emit('response', {url: () => new URL(file, origin).href, status: () => status, request: () => request})
+    if (finish) page.emit('requestfinished', request)
+  }
+  assert.deepEqual(data.levelAssets, ['maps/red.glb', 'levels/two.json'])
+})
+
 test('美术预览竖屏有转屏提示时，必须另外取得手机横屏的真实资源回执', () => {
   assert.equal(requestsLandscape('Rotate your phone to play'), true)
   assert.equal(requestsLandscape('请旋转手机后继续'), true)

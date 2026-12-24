@@ -71,7 +71,8 @@ def _digest(value: object) -> str:
 
 
 def build_manifest(workspace: Path, *, validate_links: bool = True, include_companions: bool = False,
-                   original_scripts: Callable[[str], set[str]] | None = None) -> dict:
+                   original_scripts: Callable[[str], set[str]] | None = None,
+                   package_resources: list[dict] | None = None) -> dict:
     """读取完整 dist 清单；校验与发布共用同一字节指纹，不只比较源码。"""
     from app.services.workflow.import_runtime import build_directory, import_record
     dist = build_directory(workspace)
@@ -113,7 +114,8 @@ def build_manifest(workspace: Path, *, validate_links: bool = True, include_comp
     result = {"files": files, "bytes": total, "file_count": len(files), "sha256": _digest(files)}
     if validate_links:
         public = [item for item in files if not is_build_companion(Path(item["path"]))]
-        external_ads = verify_resource_links(dist, public, original_scripts=original_scripts)
+        external_ads = verify_resource_links(dist, public, original_scripts=original_scripts,
+                                             package_resources=package_resources if imported else None)
         if external_ads:
             result["original_ad_scripts"] = external_ads
     return result

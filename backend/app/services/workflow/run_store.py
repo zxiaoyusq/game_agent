@@ -142,6 +142,17 @@ def load(run_key: RunKey) -> dict:
     return _call(store.load, run_id)
 
 
+def execution_run(run_key: RunKey) -> dict:
+    """续做沿用身份和事件序号，旧版验收、写入或 Skill 凭据不进入新版本。"""
+    store, run_id = _target(run_key)
+    if store is run_postgres:
+        return _call(store.load, run_id, execution=True)
+    result = _call(store.load, run_id)
+    if start := result.get("revision_start_seq"):
+        result["events"] = [e for e in result["events"] if e["seq"] > start]
+    return result
+
+
 def page(run_key: RunKey, after: int | None, limit: int, *, details=False, before=None):
     """同一读事务中的摘要、游标页、当前序号和最后事件。"""
     store, run_id = _target(run_key)

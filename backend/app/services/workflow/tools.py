@@ -14,10 +14,11 @@ from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool, tool
 from langgraph.errors import GraphBubbleUp
 
+from app.services.workflow import delegation
 from app.services.workflow.report_backend import WorkspaceBackend
 from app.services.workflow.skill_inputs import read_frozen_skill
 from app.services.workflow.stages import STAGE_IDS
-from app.services.workflow.validation import ASSET_SUFFIXES, read_frozen_knowledge, relaxed_verification
+from app.services.workflow.validation import ASSET_SUFFIXES, is_test_script, read_frozen_knowledge, relaxed_verification
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.verification_reuse import attest_environment
 from app.services.workflow.web_runner import allowed_node_entry
@@ -27,7 +28,7 @@ from app.services.workflow.model_runtime import safe_error
 
 
 def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], None], *, link_stage: str | None = None,
-                      motion_events: list | None = None, incremental: bool = False):
+                      motion_events: list | None = None, incremental: bool = False, package_run: dict | None = None):
     """同一运行的文件操作互斥，独立生图可同时等待两次图片服务请求。
 
     DeepAgents 会并发执行同一模型回复中的工具调用。FilesystemBackend 的 edit
@@ -37,15 +38,21 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
     workspace = files.cwd
     file_io_lock = asyncio.Lock()
     image_slots = asyncio.Semaphore(2)
+    # 一次可委派多项，限制同一运行同时推理的子图数量；不影响串行任务。
+    delegation_slots = asyncio.Semaphore(4)
     generating: dict[str, asyncio.Event] = {}
     # 只有本次运行的成功事件能解锁写入。恢复检查点时沿用该运行已完成的梳理。
     inspected = any(e["type"] == "original_motion_inspected" for e in motion_events or ())
     planned = any(e["type"] == "original_motion_planned" for e in motion_events or ())
-    new_scripts = {e["data"]["path"] for e in motion_events or () if e["type"] == "file_written"
+    package_test = bool(package_run and package_run["stage"] == "test" and package_run.get("execution_mode") != "standalone")
+    writes = package_run.get("events", []) if package_test else motion_events or ()
+    new_scripts = {e["data"]["path"] for e in writes if e["type"] == "file_written"
                    and e["data"].get("tool") == "write_file"}
     file_io_tools = {"inspect_original_motion", "check_motion_plan", "probe_original_motion", "probe_import_gameplay", "inspect_import_runtime", "preview_imported_art", "prepare_project_environment", "prepare_import_browser", "validate_imported_project", "get_project_changes", "read_file", "write_file", "edit_file", "ls", "glob", "grep", "inspect_assets", "run_validation",
-                     "prepare_web_runtime", "generate_art_image", "process_art_image", "replace_imported_texture",
+                     "prepare_web_runtime", "generate_art_image", "process_art_image", "check_store_materials",
+                     "replace_imported_texture",
                      "extract_reference_asset", "submit_recovery_review", "submit_milestone",
+                     "analyze_package_size", "optimize_game_assets", "bake_game_assets",
                      "eval", "batch_inspect_assets", "compare_asset_manifests",
                      "apply_asset_mapping", "batch_update_game_config"}
 
@@ -82,7 +89,8 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
         nonlocal inspected, planned
         name = request.tool_call["name"]
         if motion_events is not None and name in {"write_file", "edit_file", "replace_imported_texture", "generate_art_image",
-                                                  "process_art_image", "extract_reference_asset", "check_motion_plan"}:
+                                                  "process_art_image", "extract_reference_asset", "check_motion_plan",
+                                                  "optimize_game_assets", "bake_game_assets"}:
             if not inspected:
                 raise ValueError("请先调用 inspect_original_motion 核验原版动画、特效和教学清单")
             if link_stage == "code" and not planned and name != "check_motion_plan":
@@ -99,6 +107,16 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
             value = args.get(field)
             if isinstance(value, str) and "...(argument truncated)" in value:
                 raise ValueError("写入内容含历史参数截断标记，未修改文件。请用 read_file 读取实际内容，再分段编辑。")
+        if package_run and mutation:
+            # 回执和大小必须由工厂根据验收后的 ZIP 计算。误写根目录会污染构建并使上游签收失效。
+            target = checked_child(workspace, args["file_path"])
+            relative = target.relative_to(workspace.resolve())
+            if (relative.parts[:1] == ("releases",) or
+                    (not target.exists() and relative.as_posix() in {"delivery.json", "package-report.json", "game-h5.zip", "modified-project.zip"})):
+                raise ValueError("交付包和 JSON 回执将在验收后自动生成，请只在本阶段报告中记录实测结果")
+            if package_test and relative.as_posix() != "workflow/test.md" and relative.parts[:1] != ("evidence",):
+                if not is_test_script(relative) or (target.exists() and relative.as_posix() not in new_scripts):
+                    raise ValueError("完整流程的测试阶段只允许写 workflow/test.md、evidence/ 和本轮新增的补测脚本")
         if link_stage and mutation:
             # 各阶段各写自己的报告；上游交接是当时版本的记录，开发扩展 CSS 时不能跟着改清单。
             path = checked_child(workspace, request.tool_call["args"]["file_path"])
@@ -109,8 +127,7 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
             if incremental and link_stage == "test":
                 # 在写之前保护上游签收的游戏和测试，防止改坏后连原检查点都不能恢复。
                 relative = path.relative_to(workspace.resolve())
-                if (relative.parts[0] not in {"tests", "scripts"} or relative.suffix.lower() not in {".js", ".mjs", ".cjs", ".ts"}
-                        or (path.exists() and relative.as_posix() not in new_scripts)):
+                if not is_test_script(relative) or (path.exists() and relative.as_posix() not in new_scripts):
                     raise ValueError("独立验收只能新增补测脚本或编辑本轮新增的脚本。已有游戏或脚本需修改时请提交 REPAIR")
             protected = {f"workflow/{stage}.md" for stage in STAGE_IDS[:STAGE_IDS.index(link_stage)]}
             if motion_events is not None:
@@ -145,6 +162,9 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
     @wrap_tool_call
     async def recover_tool_errors(request, handler):
         """按工具依赖调度文件操作，并把可纠正错误交回模型。"""
+        if request.tool_call["name"] == "task":
+            # 预算耗尽、中断和取消要直接交回调度器，不能变成普通工具错误让模型重复委派。
+            return await delegation.delegate(request, handler, delegation_slots)
         try:
             if request.tool_call["name"] in file_io_tools:
                 async with file_access(request.tool_call):
@@ -263,7 +283,42 @@ def _knowledge_readers(knowledge_dir: Path, run: dict, emit: Callable,
         emit("knowledge_read", "读取本次运行冻结的品类与技术资料", evidence)
         return content
 
-    return [read_skill, read_skill_resource, read_game_knowledge]
+    if run.get("context_version") != 2:
+        return [read_skill, read_skill_resource, read_game_knowledge]
+
+    # 入口和配套文本分别冻结；只有入口、没有配套资料的小包无需额外的翻页工具。
+    readers = []
+    if run.get("skill_paths"):
+        readers.append(read_skill)
+        # 精简入口的完整原文也通过配套读取工具访问，即使该包没有单独章节。
+        has_original = any("source_sha256" in item for item in run.get("skill_snapshot", []))
+        if has_original or any(Path(item["path"]).name != "SKILL.md" for item in run.get("skill_resources", [])):
+            readers.append(read_skill_resource)
+    if run.get("knowledge_snapshot"):
+        readers.append(read_game_knowledge)
+    return readers
+
+
+def _reference_kinds(root: Path, run: dict) -> tuple[bool, bool]:
+    """按本次冻结的引用列表选择普通读取、ZIP 操作。目录可能同时包含两种文件。"""
+    if run.get("context_version") != 2:
+        return True, True
+    plain, archive = False, False
+    for name in run.get("references", []):
+        # 只判断显式引用的类型，不扫描目录；实际读取仍由原工具校验路径和身份。
+        try:
+            relative = normalize_reference(root, name)
+            directory = (root / "ref" / relative).is_dir()
+        except (OSError, ValueError):
+            # 路径失效时保留原读取工具，让运行获得实际错误和用户补充的机会。
+            return True, True
+        if directory:
+            return True, True
+        if relative.lower().endswith(".zip"):
+            archive = True
+        else:
+            plain = True
+    return plain, archive
 
 
 def _asset_inspector(workspace: Path, run: dict, emit: Callable) -> BaseTool:
@@ -293,7 +348,7 @@ def _asset_inspector(workspace: Path, run: dict, emit: Callable) -> BaseTool:
                     except ValueError as error:
                         item["pixel_error"] = str(error)
         emit("assets_inspected", "已核验当前项目实际资源文件", {"count": len(inventory), "assets": inventory})
-        if incremental and paths is None and len(inventory) > 40:
+        if (incremental or run.get("context_version") == 2) and paths is None and len(inventory) > 40:
             # 完整清单保存在工具事件。默认只展开少量路径，避免将数百条哈希逐轮送给模型。
             return json.dumps({"count": len(inventory), "examples": [a["path"] for a in inventory[:20]],
                                "hint": "用 glob 找到目标，再传 paths 读取对应哈希和图片信息"}, ensure_ascii=False)
@@ -380,17 +435,17 @@ def create_workflow_tools(
     manifest_dir = skill_input_dir.parent / "validation-sources" if skill_input_dir else None
 
     # 工具按原有顺序绑定当前运行。只读资料、技能修订和命令执行各自保留所需依赖。
-    read_reference = _reference_reader(root, emit, scope=run.get("reference_scope", ""))
-    knowledge = _knowledge_readers(knowledge_dir, run, emit, skill_input_dir)
-    inspect_assets = _asset_inspector(workspace, run, emit)
-    run_validation = _validation_tool(workspace, run, emit, load_run, manifest_dir)
-
     from app.services.workflow.reference_tools import create_reference_tools
     from app.services.workflow.human_input import create_user_input_tool
     from app.services.workflow.import_tools import create_import_tools
     import_tools = create_import_tools(root, workspace, run, emit, manifest_dir=manifest_dir,
                                        load_run=load_run) if run.get("source_import") else []
-    reads = [create_user_input_tool(run, emit), read_reference, *knowledge, inspect_assets]
+    plain, archive = _reference_kinds(root, run)
+    reads = [create_user_input_tool(run, emit)]
+    if plain:
+        reads.append(_reference_reader(root, emit, scope=run.get("reference_scope", "")))
+    reads.extend(_knowledge_readers(knowledge_dir, run, emit, skill_input_dir))
+    reads.append(_asset_inspector(workspace, run, emit))
     if run.get("runtime_only"):
         return [*import_tools, *reads]
     if run.get("interpreter_reason"):
@@ -404,17 +459,23 @@ def create_workflow_tools(
                 workspace, run, emit, backup_dir=skill_input_dir.parent / "batch-backups",
                 allowed_tools={item.name for item in import_tools},
             ))
-    skill_writes = []
-    if skill_input_dir and run.get("execution_mode") != "standalone":
-        skill_writes.append(_skill_writer(skill_input_dir.parent, knowledge_dir, run_id, emit))
-    production = create_production_tools(workspace, run, emit)
-    mode = relaxed_verification(run)
-    validators = [] if run.get("source_import") or mode == "none" else [run_validation]
-    if run.get("source_import") or mode:
-        # 导入工程走自己的运行时。交付未验收副本时不开放独立浏览器安装工具。
-        production = [tool for tool in production if tool.name != "prepare_web_runtime"]
     if run.get("validation_policy") == "incremental-v1" and run["stage"] in {"code", "test"}:
         # 恢复交接已冻结美术，不再注入生图、工程外写入及无关构建工具。
         return [*import_tools, *reads]
-    return [*import_tools, *reads, *skill_writes, *validators,
-            *create_reference_tools(root, workspace, emit), *production]
+
+    tools = [*import_tools, *reads]
+    legacy = run.get("context_version") != 2
+    if skill_input_dir and run.get("execution_mode") != "standalone" and (legacy or run.get("skill_paths")):
+        tools.append(_skill_writer(skill_input_dir.parent, knowledge_dir, run_id, emit))
+
+    # 独立美术可明确要求仅构建，普通美术和原型不提前执行开发验收。
+    mode = relaxed_verification(run)
+    needs_validation = legacy or run["stage"] in {"code", "test"} or mode == "basic"
+    if needs_validation and not run.get("source_import") and mode != "none":
+        tools.append(_validation_tool(workspace, run, emit, load_run, manifest_dir))
+    if archive:
+        tools.extend(create_reference_tools(root, workspace, emit))
+    production = create_production_tools(workspace, run, emit)
+    if legacy and (run.get("source_import") or mode):
+        production = [tool for tool in production if tool.name != "prepare_web_runtime"]
+    return [*tools, *production]

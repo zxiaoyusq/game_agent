@@ -20,6 +20,7 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import Field
 
 from app.config import DEFAULT_WORKFLOW_MODEL
+from app.services.workflow.context_metrics import estimate_request
 
 LEGACY_CODEX_MODEL = "gpt-6.1-sol"
 CODEX_MODELS = (DEFAULT_WORKFLOW_MODEL, LEGACY_CODEX_MODEL)
@@ -123,7 +124,8 @@ class CodexChatModel(BaseChatModel):
         if type(step) is int:
             context["graph_step"] = step
         if self.event_callback:
-            self.event_callback("model_started", "开始真实 Codex 模型推理", context)
+            self.event_callback("model_started", "开始真实 Codex 模型推理",
+                                {**context, **estimate_request(messages, self.tool_definitions)})
         try:
             message, usage = await self._invoke_cli(messages)
         except Exception as error:

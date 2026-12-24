@@ -16,7 +16,7 @@ from app.services.workflow import (
 from app.services.workflow.stages import STAGES
 from app.services.workflow.execution_plan import MAX_MILESTONES
 
-SERVER_VERSION = "3.3.0"
+SERVER_VERSION = "3.4.0"
 GUIDE_DISCOVERY = (
     '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
     f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
@@ -38,7 +38,10 @@ UNITY_WRITEBACK_GUIDANCE = (
 ENTRY_GUIDANCE = (
     "仅生成或编辑一张图用 start_image_job，随后用 get_image_job 下载。"
     "已有项目单做策划、换皮、编码或测试用 start_standalone_task，原样传需求，工厂在副本中选择阶段与 Skill。"
+    "已有工程同时改玩法和换皮也可用独立任务，保留免测、只用现有素材等限制。"
     "已明确独立阶段时给同一工具传 stage。start_stage 专用于用户要求在正式工作区手动推进当前阶段。"
+    "只给单个自有 H5 链接或只取包时用 create_project，保留原话且省略 production_plan。授权目录内自动采集和断网选关，不启动生产。"
+    "从 source_import.origin.capture 查看覆盖和补件，原提交方用 MCP Bearer 下载 captured_package.download_url。"
     "用户给游戏链接并要求修改原游戏时，创建项目请将链接填入 create_project.source_url，保留原始 brief。"
     "原游戏链接只要求换皮或只要求加关卡也用 create_project，普通工程只跑对应独立阶段。返回 standalone_run.id 后用 get_run 跟踪。"
     "若检测到宿主依赖会返回 runtime_package。用户已提供相同 ZIP 时按 get_upload_info 的上传地址提交原字节，保留原请求重试。支持的 Defold v5 自动恢复，改版走四阶段且不自动发布。缺件或恢复失败时等待同版可编辑工程。"
@@ -46,7 +49,7 @@ ENTRY_GUIDANCE = (
     "链接同时要求换皮和改玩法时，直接调用 create_project，保留原话并省略 production_plan。普通工程明确免测时只做独立编码，"
     "未要求免测时运行四阶段并交付 ZIP，关闭自动发布。acquiring_source 时按 poll_after_seconds 用原参数重查，拿到项目 ID 后查询 get_project。"
     "作为创作参考的链接只放 brief。单个明确的原游戏修改或取包需求也支持直接传原话。"
-    "needs_source_selection 时指明原游戏或澄清用途。awaiting_source 时登记工程后用原 request_id 和参数重试。"
+    "needs_source_selection 时指明原游戏或澄清用途。awaiting_source 时登记工程，或修复自有站点缺件并等待一分钟，再用原 request_id 和参数重试。"
     "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
 )
 
@@ -74,6 +77,8 @@ FOLLOW_UP_GUIDANCE = (
     "另走 HTTP 时，若终端没有 MCP 令牌，query_artifacts 或 get_image_job 加 temporary_download=true，"
     "仅对每项 download_url 用本项 download_headers 发 GET，禁止重定向或回显凭据。核验大小和 sha256，不要为下载重跑。"
     "取消或恢复时，将查询结果的 control_target 原样传给 cancel_task 或 resume_task，并提供 request_id。"
+    "H5 改版遇到旧广告须自动清理，保留空广告位及 ad-slots.json。原包只读试玩不改工程。"
+    "已交付的静态 H5 去广告、优化包体优先续做。用 get_project.standalone_revisions 找到原任务或用 get_run 查询，传 control_target 和 revision_brief 调用 resume_task。多个候选按原任务 ID 选择，保留项目和任务 ID。"
     "kind=run 影响该运行，kind=pipeline 影响整条已授权计划。resume_task 可按用户要求传 model_id 或 model_provider 给当前阶段换模，省略项沿用该运行的选择。"
     "同一次请求重试保留原 target、模型参数和 request_id。"
 )
@@ -108,7 +113,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
     ) -> dict:
         """查看阶段、框架、权限与指定模型来源的配置状态；默认只检查API配置，不发起计费推理或更改任务默认值。"""
         from app.services.workflow.publishing import STATIC_SUFFIXES
-        from app.services.workflow import interpreter
+        from app.services.workflow import capture_transport, interpreter
         client = current_client()
         with business_errors():
             runtime = await remote.runtime_view(model_provider, model_id)
@@ -134,10 +139,12 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
             "workflow_features": {"project_import": True, "registered_source_url": True, "link_remake_pipeline": True, "templates": True, "production_plans": True, "reference_inputs": True,
                                   "human_input": True, "autonomous_mode": True, "pipeline_control": True, "resume_model_selection": True,
                                   "visual_context_compaction": True, "automatic_continuation": True,
+                                  "scoped_context": True, "progressive_skills": True, "context_estimates": True,
                                   "readonly_code_interpreter": interpreter.available(), "temporary_download": True,
                                   "inline_image": True, "temporary_upload": True,
                                   "milestones": True, "baseline_reuse": True, "verification_scope": True,
-                                  "manual_stage_confirmation": True, "standalone_stages": True,
+                                  "static_h5_package_optimization": True, "h5_ad_placeholders": True,
+                                  "manual_stage_confirmation": True, "standalone_stages": True, "standalone_h5_revision": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},
             "standalone_tasks": {"tool": "start_standalone_task", "stages": task_routing.stage_catalog(),
                                  "execution": {"max_milestones": MAX_MILESTONES, "milestone_stage": "code",
@@ -151,6 +158,10 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                              "max_references": 4, "sizes": sorted(art_image.ALLOWED_SIZES),
                              "qualities": sorted(art_image.ALLOWED_QUALITIES)},
             "import_runtime": {"static_asset_suffixes": sorted(STATIC_SUFFIXES), "standalone_readonly_playtest": True,
+                               "h5_capture": {"entry": "create_project", "isolated_socket": capture_transport.socket_ready(),
+                                              "capture_only": "已授权发布目录下的单个链接或明确取包需求",
+                                              "receipt": "source_import.origin.capture", "package": "captured_package",
+                                              "on_missing_source": "awaiting_source"},
                                "defold_recovery": {"entry": "create_project", "execution": "pipeline",
                                                    "validation": {"default": "incremental-v1", "validation_mode": ["auto", "full"],
                                                                   "renderers": ["canvas", "cocos"]},

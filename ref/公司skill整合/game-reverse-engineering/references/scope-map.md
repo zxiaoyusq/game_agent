@@ -79,6 +79,7 @@ CombiMons 模板 SDK 接入参考 `modules/hosted-minigame-harvest/references/co
 | `h5-canvas-reskin` | `GENERALIZED_PATTERN` | AHA/H5 的市场与产品预输入、HTML 选择回传、GPT 生图目录接入、设计到合入和 QA 编排；技术分类、平铺、功能辨识与停摆诊断可迁移。模板和地区方案读取实际来源；历史数值/包名/端口/路径不可照抄 | 有状态先续接；无方向先 HTML 引导，有目标直接代表屏、批量生产、合入与自然验收 |
 | `prefab-bake` | `GENERAL_DEFAULT` + `GENERALIZED_PATTERN` | Cocos 3.x prefab JSON 序列化字段表、七步烘焙流程、幂等/校验门禁通用；案例里的坐标、uuid、设计基准尺寸和 codex_* 命名是怀旧时光拼图专属值（`DO_NOT_COPY_LITERAL_VALUES`） | 先读运行时换肤函数，再备份 prefab |
 | `ui-feature-pipeline` | `GENERALIZED_PATTERN` | 六阶段 UI 开发链路（效果图分层/控件切分复用/等比 contain/动态文字安全框/多语言多分辨率安全区 QA/固化）与生图工具无关接入通用；项目路径、母版、processed 清单内容是怀旧时光拼图专属值（见其项目级 skill cocos-ui-reskin-qa） | 从功能需求表开始走六阶段链路 |
+| `game-factory-mcp` | `GENERAL_DEFAULT` | 工厂接入、任务路由、监督、恢复和交付 | 以当前指南和 Schema 为准，示例参数不跨项目照搬，研发、取件与发布权限分开 |
 | `cocos-mcp-channel` | `GENERAL_DEFAULT` + 历史环境记录 | 3.8.x MCP；2.4.x 用文件/CLI，预览和正式 QA 分开 | 确认版本并探测/启动，get_editor_state 核对服务和工程 |
 | `cocos-qa` | `CASE_ONLY_BLOCKUDOKU` + `GENERALIZED_PATTERN` | 主脚本硬编码 Blockudoku 工程、包名和工具路径；`spine-fx-repair-qa.md` 与 `content-image-mapping-qa.md` 的分层审计、证据边界和门禁可迁移，字段与路径必须重新发现 | 分开结构审计与语义审计，再生成可回写三联表 |
 | `dragonbones-spine-convert` | `GENERAL_DEFAULT` | DB 5.0/5.5 → Spine 3.8 转换与三级 QA 流程通用；具体项目骨骼命名、分组和路径是案例值 | 跑 `db2spine.py` 转换，随后过三级 QA |

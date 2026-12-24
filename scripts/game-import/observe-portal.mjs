@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { launchBrowser, runBrowserWorker } from './portal-sandbox.mjs'
-import { parseActions, performActions } from './portal-actions.mjs'
+import { authorizedStages, parseActions, performActions, probePortalStages } from './portal-actions.mjs'
 
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const pokiLauncher = new RegExp('^/[0-9]+/(' + uuid + ')$')
@@ -144,13 +144,14 @@ function budgetReason(entry, accepted, surface) {
   return surface?.visible ? 'time_budget' : 'blank_surface'
 }
 
-async function observe(spec, steps) {
+async function observe(spec, steps, probeStages) {
   const browser = await launchBrowser()
   try {
     const context = await browser.newContext({ viewport: {width: 1440, height: 900}, locale: 'en-US', acceptDownloads: false, serviceWorkers: 'block' })
     const page = await context.newPage()
     const deadline = Date.now() + timeBudget
     const report = {entry: null, loaded: false, files: [], external_origins: [], failures: [], surface: null, actions: [], page_status: null, entry_status: null, stop_reason: 'no_game_document'}
+    if (probeStages) Object.assign(report, { stage_probes: [], stage_probes_truncated: true })
     const files = new Map(), origins = new Set(), failures = new Map(), jobs = new Set(), pending = new Set(), conflicts = new Set()
     let game = null, base = null, cacheBytes = 0, lastActivity = Date.now(), surfaceSince = 0, nextAction = 0, restricted = false
     let documentAccepted = false, stopped = false, actionsFailed = false, canvasSeen = false
@@ -298,6 +299,15 @@ async function observe(spec, steps) {
               lastActivity = Date.now()
             }
             if ((nextAction === steps.length || actionsFailed) && !pending.size && !jobs.size && Date.now() - surfaceSince >= 12_000 && Date.now() - lastActivity >= 3_000) {
+              if (probeStages && !steps.length) {
+                const frame = game
+                Object.assign(report, await probePortalStages({
+                  frame, detail: spec.detail.href, entry: report.entry, deadline,
+                  valid: () => game === frame && !restricted && matchesParent(frame, spec, page),
+                  snapshot: () => ({ loaded: new Set(files.keys()), pending: pending.size + jobs.size, lastActivity,
+                    failed: new Set([...failures.values()].map(row => row.path).filter(Boolean)) }),
+                }))
+              }
               report.stop_reason = 'idle_after_surface'; break
             }
           }
@@ -329,11 +339,14 @@ try {
   const steps = parseActions(worker ? fourth : fifth)
   if (worker) {
     if (fileURLToPath(import.meta.url) !== '/opt/tools/observe-portal.mjs') throw new Error('试玩观察需要由隔离启动器执行')
-    await observe(spec, steps)
+    await observe(spec, steps, fifth === '1' && !steps.length)
   }
   else {
     if (!fourth) throw new Error('请提供新的临时输出目录')
-    await runBrowserWorker(import.meta.url, [platform, detail, source, JSON.stringify(steps)], {output: fourth, network: true})
+    // 只向隔离器传入当前页的授权判断，不挂载部署配置，也不读取调用者额外提供的授权参数。
+    const enabled = authorizedStages(detail, steps)
+    await runBrowserWorker(import.meta.url, [platform, detail, source, JSON.stringify(steps), enabled ? '1' : '0'],
+      {output: fourth, network: true})
     console.log('官方详情页试玩观察已完成，请查看 observation.json')
   }
 } catch (error) {

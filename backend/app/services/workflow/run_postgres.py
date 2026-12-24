@@ -207,11 +207,13 @@ def header(run_id: str) -> dict:
         return _header(db, row)
 
 
-def load(run_id: str) -> dict:
+def load(run_id: str, *, execution: bool = False) -> dict:
     with _locked_run(run_id, read_only=True) as (db, _):
         result = _read_fields(db, run_id)
+        # 已完成的美术任务可能有数百 MB 历史读图。工作线程只取本版的证据，审计仍保留全量。
+        start = result.get("revision_start_seq", 0) if execution else 0
         result["events"] = [json.loads(entry) for (entry,) in db.execute(
-            "SELECT entry FROM run_events WHERE run_id=%s ORDER BY seq", (run_id,))]
+            "SELECT entry FROM run_events WHERE run_id=%s AND seq>%s ORDER BY seq", (run_id, start))]
         return result
 
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 734 146" role="img" aria-label="Safari Tiles">
+  <title>Safari Tiles</title>
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffbd4"/><stop offset=".25" stop-color="#fff584"/>
+      <stop offset=".58" stop-color="#ffdc37"/><stop offset="1" stop-color="#ffa01a"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#fdffbd"/><stop offset=".28" stop-color="#dcff62"/>
+      <stop offset=".63" stop-color="#aff024"/><stop offset="1" stop-color="#71c61e"/>
+    </linearGradient>
+    <!-- 每个字形使用矢量轮廓，小屏、离线及不同语言环境共用同一字标。 -->
+    <path id="s" d="M58 8Q49 1 31 1C12 1 2 12 2 27Q2 44 26 51C42 55 39 64 29 64Q18 64 9 57Q1 64 0 76Q12 86 31 86C52 86 63 75 63 59Q63 40 40 34Q20 29 28 23Q35 18 52 28Q58 22 58 8Z"/>
+    <path id="a" fill-rule="evenodd" d="M0 82Q6 45 22 3Q34 -2 51 3Q66 44 73 81Q65 86 48 84L45 70H26L23 84Q8 86 0 82ZM30 51H42L36 25Z"/>
+    <path id="f" d="M2 3Q21 -1 58 2Q61 13 57 25L28 24V36L52 35Q56 46 52 57L28 58L27 84Q12 87 2 83Q-1 35 2 3Z"/>
+    <path id="r" fill-rule="evenodd" d="M2 4C45 -6 66 5 66 30Q66 47 51 54L70 77Q61 86 46 86L29 60H27V83Q13 87 1 83ZM27 22V41C44 42 46 18 27 22Z"/>
+    <path id="i" d="M2 5Q13 -1 28 3L27 83Q13 87 1 83Z"/>
+    <path id="t" d="M1 2Q35 -1 71 2Q74 14 70 26H49L48 83Q37 87 22 83L21 26L2 27Q-2 17 1 2Z"/>
+    <path id="l" d="M2 3Q16 -1 28 3L27 60H56Q61 72 56 84Q29 87 2 84Q-1 41 2 3Z"/>
+    <path id="e" d="M2 3Q29 -1 59 2L58 23L27 24L28 34L54 33L53 51H27V62L58 61Q62 74 58 84Q35 87 2 84Q-1 40 2 3Z"/>
+    <g id="left">
+      <use xlink:href="#s" transform="translate(18 19) rotate(-7 32 42) scale(1.11 1.19)"/>
+      <use xlink:href="#a" transform="translate(87 32) rotate(-3 34 43)"/>
+      <use xlink:href="#f" transform="translate(160 28) rotate(2 30 42)"/>
+      <use xlink:href="#a" transform="translate(213 27) rotate(-2 36 42)"/>
+      <use xlink:href="#r" transform="translate(289 26) rotate(-3 30 42)"/>
+      <use xlink:href="#i" transform="translate(361 23) rotate(4 14 42)"/>
+    </g>
+    <g id="right">
+      <use xlink:href="#t" transform="translate(412 16) scale(1.15 1.15) rotate(-3 34 42)"/>
+      <use xlink:href="#i" transform="translate(496 30) rotate(1 14 42)"/>
+      <use xlink:href="#l" transform="translate(531 28) rotate(-2 26 42)"/>
+      <use xlink:href="#e" transform="translate(592 31) rotate(3 29 42)"/>
+      <use xlink:href="#s" transform="translate(653 30) rotate(6 29 42)"/>
+    </g>
+    <g id="words"><use xlink:href="#left"/><use xlink:href="#right"/></g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use xlink:href="#words" y="7" stroke="#3e180a" stroke-width="21" fill="#48200a"/>
+    <use xlink:href="#words" stroke="#562407" stroke-width="20"/>
+    <use xlink:href="#words" y="3" stroke="#a14a06" stroke-width="5" fill="#a14a06"/>
+    <use xlink:href="#words" y="-2" stroke="#fff9b1" stroke-width="3" fill="#fff9b1"/>
+    <use xlink:href="#left" fill="url(#sun)"/>
+    <use xlink:href="#right" fill="url(#grass)"/>
+    <path fill="#9fd830" stroke="#513005" stroke-width="5" d="M324 17Q337 -4 364 5Q356 21 324 17Z"/>
+    <path fill="#d8ff52" stroke="#543009" stroke-width="5" d="M325 17Q313 -1 288 5Q296 21 325 17Z"/>
+    <path fill="#fffbd2" d="M54 9Q54 26 70 26Q54 26 54 42Q54 26 37 26Q54 26 54 9M664 15Q665 31 680 31Q665 31 664 47Q663 31 648 31Q663 31 664 15"/>
+  </g>
+</svg>

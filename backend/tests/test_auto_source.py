@@ -111,6 +111,25 @@ class AutoSourceTests(unittest.TestCase):
             self.assertIn("暂无", reason)
             run.assert_not_called()
 
+    def test_missing_level_rejected_even_with_old_success_receipt(self):
+        def incomplete(argv, work, timeout):
+            self.simulate_channels(argv, work, timeout)
+            dest = Path(argv[-1])
+            archive = dest / "puzzle.zip"
+            with zipfile.ZipFile(archive, "a") as package:
+                package.writestr("game.js", "const map = 'maps/east.glb';")
+            info = json.loads((dest / "capture.json").read_bytes())
+            info.update(files=project_imports.archive_manifest(archive)["files"], status="verified_runtime",
+                        archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(), level_assets={"missing": []})
+            (dest / "capture.json").write_text(json.dumps(info))
+            return 0
+
+        with patch.object(auto_source, "_run", incomplete):
+            result, reason = auto_source.acquire_source(self.root, "one", self.url)
+        self.assertIsNone(result)
+        self.assertIn("maps/east.glb", reason)
+        self.assertFalse(list(project_imports.storage(self.root).glob("*/source.zip")))
+
     def test_source_and_offline_evidence_required(self):
         for index, (changes, replay_changes) in enumerate((
                 ({"source_url": self.url + "-other"}, {}),

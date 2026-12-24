@@ -149,13 +149,14 @@ class SkillExecutionTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, '哈希'):
             engine.verify_skill_reads(engine.load('runs', run['id']), archive)
 
-    async def test_prompt_uses_metadata_reasons_and_explicit_capability_limits(self):
+    async def test_prompt_only_sends_selected_paths_and_tool_boundaries(self):
         run = await self.start(skill_paths=[ART_STYLE])
         system, prompt = build_run_prompts(run, self.project)
-        self.assertIn('临时夹具能力', system)
+        self.assertNotIn('临时夹具能力', system + prompt)
         self.assertNotIn('# 固定版本规范', system)
-        self.assertIn('没有联网搜索/采集', system)
-        self.assertEqual(json.loads(prompt)['skill_selection']['selected_paths'], run['skill_paths'])
+        self.assertIn('只用本轮工具', system)
+        self.assertEqual(json.loads(prompt)['selected_skills'], run['skill_paths'])
+        self.assertNotIn('skill_selection', json.loads(prompt))
         legacy = {**run}
         legacy.pop('skill_snapshot')
         legacy_system, _ = build_run_prompts(legacy, self.project, True)

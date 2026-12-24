@@ -2,6 +2,18 @@
 
 8.0.0 起，根 `SKILL.md` 只保留路由入口，行为级变更记录统一落在本文件。版本规则见根 `SKILL.md`「落地迭代协议」：行为级内容更新 → minor bump；新模块/路由重构/结构级变更 → major bump。
 
+- **14.3.0 (2026-12-22)**　精简[执行协议](execution-protocol.md)，补资源回填、真机复核与反证。AHA 3.7.0 在原台账核 [39 和 43](../modules/h5-canvas-reskin/references/regression-evidence.md)，旧档原位补证。方法参考 Lauren Tan 的 pstack（MIT），独立实现，未引入外部插件。[cursor/plugins 559923e0](https://github.com/cursor/plugins/tree/559923e0c8236ab1ca43d0ccf56a634248053548/pstack)、[backnotprop/pstack 8dc8b6a4](https://github.com/backnotprop/pstack/tree/8dc8b6a4d148e04599f0f09ea5043e7a8f87a343)、[PickleBoxer/pstack 01a30295](https://github.com/PickleBoxer/pstack/tree/01a302959b3b1645687ed8692d24945daf7b031a)。
+
+- **14.2.0 (2026-12-22)**　[游戏工厂 MCP 1.1.0](../modules/game-factory-mcp/SKILL.md) 默认按 Windows 一键包配置，区分升级与已连通验收。按服务端 3.3.0 更新免填令牌上传、原图与临时下载。
+
+- **14.1.0 (2026-12-22)**　换皮 3.6.0 将[逐屏三列对照](../modules/h5-canvas-reskin/references/visual-comparison.md)前移至原版取样，在同一 HTML 内完成 GPT 效果图确认、素材制作追踪、实机对照和还原验收。沿用 47 个编号。
+
+- **14.0.0 (2026-12-21)**　新增[游戏工厂 MCP](../modules/game-factory-mcp/SKILL.md)模块，按需读取客户端排障、研发派工、任务监督及旧接口迁移。由换皮 3.5.2 与宿主 2.5.2 联动，保留广告模板和逐屏批准门槛。
+
+- **13.1.1 (2026-12-21)**　换皮 3.5.1、宿主 2.5.1、SDK 1.8.3 增加[官方模板原件核验与优化禁令](../modules/sdk-replacement/references/aha-sdk-template.md)。广告、性能与包体优化只改游戏侧，原始 ZIP 父页和官方参数只读。
+
+- **13.1.0 (2026-12-21)**　换皮 3.5.0、宿主 2.5.0 采用[固定流程 v1.4](../modules/h5-canvas-reskin/references/aha-stages.md)。开工、阶段结束和交付逐号核对。增加逐屏 GPT 稿、首玩链、官方 SDK 和原包增幅的材料检查。保留原工作台与历史计划。
+
 - **13.0.0 (2026-12-16)**　合并总集的意图分发和模块全览，部署路径归入部署说明。H5 换皮 3.4.0 按任务范围进入 11 步流程，宿主小游戏 2.4.0 按功能、接口和采集查找专项。保留模块名、目录 ID、原工作台和旧计划。
 
 - **12.3.0 (2026-12-16)**　H5 换皮 3.3.0 与宿主小游戏 2.3.0 共享[手指教学与长期游玩引导](../modules/h5-canvas-reskin/references/player-guidance.md)。区分局内教学、闲置帮助、活动访问与跨局成长。目录 1.7.0 为六个已有选项补充路由，沿用已批准计划。

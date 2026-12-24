@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<title>Match dust and light pulse</title>
-<defs><radialGradient id="dust"><stop stop-color="#fff2bc" stop-opacity=".88"/><stop offset=".39" stop-color="#f9d786" stop-opacity=".64"/><stop offset=".71" stop-color="#d98444" stop-opacity=".28"/><stop offset="1" stop-color="#d68c4a" stop-opacity="0"/></radialGradient></defs>
-<circle cx="64" cy="64" r="63" fill="url(#dust)"/>
-<path d="m64 18 6 34 28-17-22 24 32 5-32 7 21 23-28-17-5 34-7-35-28 18 22-24-32-6 32-5-22-24 28 17Z" fill="#ffebb0" opacity=".6"/>
-<g fill="#f3c36d"><path d="m21 32 5-2 3 6-6 2Zm77 50 6-2 2 5-6 3Zm-81-9 4-2 1 5-4 2Zm73-52 5-4 3 5-5 4Zm-59 72 4-5 5 4-5 5Z"/></g>
-</svg>

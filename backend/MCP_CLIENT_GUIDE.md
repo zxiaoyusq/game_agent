@@ -1,6 +1,8 @@
 # 游戏研发 MCP 客户端操作指南
 
-**3.3.0 支持免填 Token 上传。** 按[发送本机文件](#发送本机文件)用 `get_upload_info` 为工程 ZIP、图片或其他参考资料申请临时授权。只要当前 MCP 已连接且有上传权限，就不要再索取长期 Token 或翻找历史附件。
+**3.4.0 保留原有 21 个工具和入参。** 已接入 3.3.0 的客户端可继续用原地址、凭据和脚本。工厂按本次任务选择工具、精简上下文并按需展开 Skill。无需重新上传、重建项目或手动选择 Skill。
+
+**免填 Token 上传。** 按[发送本机文件](#发送本机文件)用 `get_upload_info` 为工程 ZIP、图片或其他参考资料申请临时授权。只要当前 MCP 已连接且有上传权限，就不要再索取长期 Token 或翻找历史附件。
 
 **下载图片、审图或终端遇到 TLS 重置和 curl 000 时，优先直接通过 MCP 取原图。** 普通轮询不带图片。3.2.1 起，`get_capabilities().workflow_features.inline_image` 为真时，请使用以下调用，每次取一张，无需另发 HTTP GET，无需终端令牌。
 
@@ -43,7 +45,9 @@
 
 示例 ID 均替换为实际回执值。每次新操作生成并保存 `request_id`（1–128 位，字母、数字或 `_.:-`）。临时上传可省略该参数，由服务器生成。超时重试复用原标识与完整参数，跨版本沿用原模型选择。
 
-**单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后加 `inline_image:true` 从工具响应取 PNG。图片工具参数 `model` 指图片型号。
+**单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后加 `inline_image:true` 从工具响应取 PNG。
+
+新作业省略 `model` 就会跟随服务器默认图片型号，客户端无需配置生图代理。仅在用户要求固定型号时传 `model`。从提交和查询回执的 `model` 核对本次选择。复用原 `request_id` 和参数会取回原作业，保留当时的型号。
 
 **同一工单制作多张图。** 说明哪些素材互相独立、哪些需要先确认前一张。工作流可在同一轮并行生成两张不同路径的独立图片。需要确认效果后再继续时，请写清楚确认节点。无需拆成多份工单。可用 `get_capabilities` 查看 `model_runtime.capabilities.image_service.default_model`，每张图实际使用的型号以运行回执为准。
 
@@ -76,6 +80,19 @@
 **完整制作。** 用 `query_catalog({"kind":"templates"})` 选模板，按 `id` 获取完整配置。将 `brief`、模型、参考与知识路径、`production_plan` 等创建参数复制到 `create_project`，填入项目名、请求标识与用户需求。模板顶层 `id`、`schema_version` 和 `description` 仅用于目录。保留四阶段、美术要求和发布方式，用户确认计划后调用 `start_pipeline({"project_id":"example-project","request_id":"pipeline-01"})`。通过 `get_project` 读取 `pipeline.status` 和 `pipeline.run_id`，再用 `get_run` 看步骤细节。
 
 **根据游戏链接修改原作。** 明确要对链接指向的原游戏动手时，将其 HTTPS 链接作为 `create_project.source_url`，保留原始 `brief`。例如同一需求里明确要求给该游戏换皮、增加关卡并测试，省略 `production_plan` 时，支持的链接会触发取包并运行四阶段，完成后交付 ZIP，自动发布关闭。回执为 `acquiring_source` 时按建议间隔用原创建参数重查，取得项目 ID 后只需查项目进度。出现 `needs_source_selection` 时澄清目标或链接用途；`awaiting_source` 时按回执取得并登记原工程，再用原参数和原标识重试。链接仅作设计参考时写进 `brief`。上传的原工程使用下节的 `source_import`，与 `source_url` 二选一。
+
+## 同一工程上组合需求
+
+例如同事说“原玩法加一关，换海洋风格的皮肤，只用现有素材，不用测试并打包”。对已有项目，客户端只需提交一次 `start_standalone_task`，在 `prompt` 中保留原话和限制。
+
+```json
+{"project_id":"example-project","request_id":"ocean-01","prompt":"原玩法加一关，换海洋风格的皮肤，只用现有素材，不用测试并打包。"}
+```
+
+- 同一副本上改玩法并换皮按独立编码处理，保留图像处理能力。明确要求只用已有素材或禁止生图时，本次不提供生图工具。明确整项免测的交付须标为未验收。只排除某个测试、询问能否免测或明确要求完整验收时，不能按整项免测处理。
+- 只换皮、保留原玩法和动画用独立美术。只检查换皮后游戏是否正常用独立测试。仅供查阅的 Skill 不授予额外操作权限。显式指定阶段或 `execution.verification` 时按该配置和服务端可用范围执行。正式流水线的最终验收仍需完成。
+- 对新任务，`get_run` 返回 `context_version: 2`。使用 `include_details:true` 查看 `skill_selection`、`skill_snapshot` 与 `skill_reads`。自动选中的部分内置 Skill 使用精简入口，`sha256` 是本次入口摘要，`source_sha256` 是完整原文摘要。工厂可按需读取原文及配套资料。显式指定的 Skill、用户修改过的版本和旧运行保留完整入口。
+- 查看请求规模时，给 `get_run` 传 `after_event`，在 `model_started` 的 `data` 查看 `estimated_system_tokens`、`estimated_user_tokens`、`estimated_history_tokens`、`estimated_tool_tokens` 和 `context_tool_count`。这些是按文本长度估算的分项，图片单列，适配器缺少工具信息时省略相关字段。费用核对仍采用供应商实际返回的用量。
 
 ## 3.2 分版本开发和验收范围
 

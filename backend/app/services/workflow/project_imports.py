@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.services import documents
 from app.services.workflow import import_archive, import_baseline, upload_quota
+from app.services.workflow.level_assets import require_level_assets
 from app.services.workflow.workspace import run_workspace_io
 
 # Web、MCP 与离线取包脚本共用这些入口和限制。
@@ -71,6 +72,9 @@ def explicit_import_intent(brief: str | dict) -> bool:
     text = brief if isinstance(brief, str) else "\n".join(str(brief.get(key, "")) for key in ("idea", "scope"))
     positive = r"(?:基于|根据|在|对|用|利用|沿用|接着|将|把).{0,18}(?:上传|上傳|提供|附上|附件).{0,12}(?:工程|项目|源码|源代码|代码).{0,28}?(?:开发|迭代|修改|改造|换皮|换肤|加功能|增加|新增|继续|二开|二次开发)|(?:上传|上傳|提供|附上).{0,12}(?:工程|项目|源码|源代码|代码).{0,16}?(?:继续开发|二次开发|修改|改造|改玩法|换皮|换肤|加功能|新增|增加)|(?:develop|modify|iterate|reskin|extend|continue|work on|use|based on).{0,40}(?:uploaded|attached|provided).{0,20}(?:project|game|source|code)"
     decision = False
+    # 仅在明确指向上传件且要求执行减包时接收。单纯询问体积或索要方案不创建修改任务。
+    optimize = r"(?:优化(?:一下)?(?:游戏)?包体|包体(?:优化|精简|瘦身|压缩)|减小包体|精简运行包|压缩运行包)"
+    positive += rf"|(?:上传|上傳|提供|附件).{{0,12}}(?:工程|项目|游戏|源码|H5).{{0,20}}?{optimize}"
     for clause in re.split(r"[。；;\n]", text):
         for match in re.finditer(positive, clause, re.I):
             before = clause[max(0, match.start() - 12):match.start()]
@@ -78,6 +82,8 @@ def explicit_import_intent(brief: str | dict) -> bool:
             decision = not re.search(negative, before + match.group(), re.I) and not before.endswith("不")
             # “不要修改 logo”这类保留要求不能否定前面的开发意图。
             if re.search(r"(?:仅|只)(?:作|供|用于|作为)?参考|不做二次开发", clause, re.I):
+                decision = False
+            if re.search(optimize, match.group()) and re.search(r"方案|建议|如何|怎么|能否|是否|只分析|先分析|[?？]", clause):
                 decision = False
     return decision
 
@@ -169,7 +175,8 @@ def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
     return None
 
 
-def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str) -> dict:
+def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str, *,
+                          web_root: str | None = None) -> dict:
     """为当前调用方签收登记包，先验团队原包，再复用该身份已有的内容回执。"""
     request_id = f"game-source:{expected_digest}"
     check_upload_fields(filename, request_id)
@@ -188,6 +195,8 @@ def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, 
                 outgoing.write(chunk)
         if digest.hexdigest() != expected_digest:
             raise ValueError("登记的工程 ZIP 实际 SHA-256 与清单不符")
+        if web_root is not None:
+            require_level_assets(target, project_root=web_root)
         existing = find_upload_by_digest(root, owner, expected_digest)
         if existing:
             return existing
@@ -223,12 +232,19 @@ def recovery_packages(view: dict, download_base: str | None) -> dict:
     """补源时先交付原包，立项后同时交付可编辑基线。只投影下载回执，不持久化地址。"""
     source = view.get("source_import") or {}
     recovery = view.get("recovery") or (source.get("origin") or {}).get("recovery")
-    if not recovery:
+    # 只有真实采集并绑定到本项目的原包才返回下载入口，沿用原 MCP 上传归属校验。
+    captured = (source.get("origin") or {}).get("capture")
+    if not recovery and not (download_base and captured):
         return {}
     if download_base:
         base_url, authentication = download_base.rstrip("/") + "/projects", "携带与 MCP 相同的 Authorization: Bearer 令牌"
     else:
         base_url, authentication = "/api/workflow/project-imports", "使用原网页登录会话"
+    if not recovery:
+        if source.get("upload_id") and source.get("sha256"):
+            return {"captured_package": {"sha256": source["sha256"], "method": "GET",
+                    "download_url": f"{base_url}/{source['upload_id']}/source.zip", "authentication": authentication}}
+        return {}
     result = {}
     for field, upload_id, digest in (
         ("runtime_package", recovery.get("runtime_upload_id"), recovery.get("runtime_sha256")),
@@ -247,8 +263,10 @@ def with_recovery_downloads(view: dict, *, authorized: bool, download_base: str 
     source = view.get("source_import") or {}
     origin = source.get("origin") or {}
     recovery = view.get("recovery") or origin.get("recovery")
-    if not recovery:
+    if not recovery and not origin.get("capture"):
         return view
+    if not recovery:
+        return {**view, "source_import": {k: v for k, v in source.items() if k != "upload_id"}}
     summary = {k: v for k, v in recovery.items() if k != "runtime_upload_id"}
     if not source:
         return {**view, "recovery": summary}

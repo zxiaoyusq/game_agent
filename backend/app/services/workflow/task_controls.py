@@ -20,6 +20,24 @@ def run_target(run: dict, project: dict | None = None) -> dict | None:
     return ownership.run_target(run, project)
 
 
+def revision_candidates(project_id: str) -> list[dict]:
+    """调用方先核对项目权限。只按工程归属查找原独立任务，不凭游戏名跨工程匹配。"""
+    fields = ("execution_mode", "pipeline_id", "stage", "status", "attempt", "source_import",
+              "artifacts", "runtime_only", "updated_at", "revision_count")
+    results = []
+    for run in engine.run_store.project_fields(engine.STORE / "runs", {project_id}, fields, check_workspace=True):
+        source = run.get("source_import") or {}
+        if (run.get("execution_mode") != "standalone" or run.get("stage") not in {"art", "code"}
+                or run.get("pipeline_id") or source.get("engine") != "static-web" or source.get("output_dir")):
+            continue
+        # 续做中的任务仍需展示，避免在前一轮未结束时又从旧交付开始修改。
+        if not ownership.revision_source(run) and not run.get("revision_count"):
+            continue
+        results.append({"run_id": run["id"], "stage": run["stage"], "status": run["status"],
+                        "updated_at": run.get("updated_at"), "control_target": run_target(run)})
+    return sorted(results, key=lambda row: row["updated_at"] or "", reverse=True)
+
+
 def _legacy_payloads(action: ControlAction, target: dict) -> list[dict]:
     """按旧入口原样计算摘要。旧运行取消可能已经联动整条计划，重放只读取当前状态。"""
     payloads = []
@@ -72,7 +90,7 @@ def _bound_run(project_id: str, run_id: str) -> dict:
 
 async def perform(action: ControlAction, target: dict, request_id: str, scope: str, *,
                   model_provider: str | None = None, model_id: str | None = None,
-                  motion_samples: list[str] | None = None) -> tuple[dict, bool]:
+                  motion_samples: list[str] | None = None, revision_brief: str | None = None) -> tuple[dict, bool]:
     """调用方已鉴权并持有异步操作锁。控制目标过期时不回落到工作区中的其他任务。"""
     operation = action + "_task"
     # 去重绑定调用者给出的选择。省略字段沿用旧摘要；恢复后当前模型变化也不改变重试的原意。
@@ -82,6 +100,10 @@ async def perform(action: ControlAction, target: dict, request_id: str, scope: s
         if action != "resume" or target["kind"] != "pipeline":
             raise ValueError("仅恢复全流程时可调整动效抽查场景")
         selection["motion_samples"] = motion_samples
+    if revision_brief is not None:
+        if action != "resume" or target["kind"] != "run" or not revision_brief.strip():
+            raise ValueError("增量需求只适用于已完成的独立 H5 任务，请填写 revision_brief")
+        selection["revision_brief"] = revision_brief
     if selection and action != "resume":
         raise ValueError("取消任务不接受模型参数")
     submission = describe_submission(request_id, scope, {"operation": operation, "target": target, **selection})
@@ -104,6 +126,11 @@ def _submit_control(action: ControlAction, target: dict, submission: dict, selec
         if is_pipeline:
             project_id = target["project_id"]
             run = _bound_run(project_id, target["run_id"]) if target.get("run_id") else None
+        elif "revision_brief" in selection:
+            # 旧版可能包含上百 MB 的美术事件。续做只需已签收的版本信息和新轮次的起始游标。
+            run, _, last, _ = engine.run_store.page(engine.run_key(target["run_id"]), None, 1, details=True)
+            run.update(events=[], _event_cursor=last)
+            project_id = run["project_id"]
         else:
             run = engine.load("runs", target["run_id"])
             project_id = run["project_id"]
@@ -115,6 +142,10 @@ def _submit_control(action: ControlAction, target: dict, submission: dict, selec
             return (project if is_pipeline else run), True
         check_target(target, project, run)
         status = plan["status"] if is_pipeline else run["status"]
+        if "revision_brief" in selection:
+            return engine.revise_standalone(run, project, last, submission, **selection), False
+        if status == "completed":
+            raise ValueError("该任务已完成，继续修改请使用 resume_task 并传入 revision_brief")
         if action == "resume":
             if status == "awaiting_input" or (is_pipeline and run and run["status"] == "awaiting_input"
                                               and status == "running"):

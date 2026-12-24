@@ -122,6 +122,9 @@ def _legacy_routing(scope: str, request_id: str) -> dict | None:
                     scope, request_id, "start_standalone_task"):
                 continue
             project_id = project["id"]
+            if target := operation.get("revision_target"):
+                # 增量提交沿用原运行的首次提交身份，按同一事务登记的续做目标定位。
+                return {"status": "submitted", "project_id": project_id, "run_id": target["run_id"]}
             if run_id := _run_for_request(project_id, scope, request_id):
                 return {"status": "submitted", "project_id": project_id, "run_id": run_id}
             route = operation["route"]

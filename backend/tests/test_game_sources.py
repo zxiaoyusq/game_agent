@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import shutil
 import threading
 import unittest
@@ -25,11 +26,13 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
     client = test_mcp.MCPTests.client
     call = test_mcp.MCPTests.call
     url = "https://www.y8.com/games/fixture"
+    owned = "https://site.example.com/test/fixture/index.html"
 
     async def asyncSetUp(self):
         await test_mcp.MCPTests.asyncSetUp(self)
         # 端点测试仍走真实持久化、鉴权和调度；虚构游戏页不可出网，实际获取单独覆盖。
         self.capture = self.stack.enter_context(patch.object(auto_source, "acquire_source", return_value=(None, "缺少测试原包")))
+        self.stack.enter_context(patch.dict(os.environ, {"GAME_IMPORT_OWNED_ROOTS": "https://site.example.com/test/"}))
         skill = "existing-game-iteration"
         dest = self.root / "knowledge/skill/docs" / skill
         dest.mkdir(parents=True)
@@ -131,6 +134,140 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(response["standalone_run"]["stage"], stage)
         self.assertEqual(self.capture.call_count, 2)
 
+    async def test_capture_only_background_import_never_starts_production(self):
+        # 模拟慢速取包，断开和重复查询都只接续一次工程签收，不得创建阶段或生产计划。
+        self.url = self.owned
+        release = threading.Event()
+
+        def capture(root, owner, url):
+            release.wait(timeout=5)
+            self.register()
+            result, origin = game_sources.resolve_registered_source(root, owner, url)
+            origin["capture"] = {"method": "capture", "level_asset_count": 1}
+            return (result, origin), ""
+
+        self.capture.side_effect = capture
+        args = dict(name="仅导入", brief={"idea": f"请 capture {self.url}", "scope": "不启动生产，不发布"},
+                    request_id="capture-only")
+        with patch.object(LinkPipelineRequests, "reply_timeout", .05), patch.object(engine, "run_control") as dispatch:
+            async with self.client() as client:
+                try:
+                    pending = await self.call(client, "create_project", **args)
+                    self.assertEqual((pending["status"], pending["started"]), ("acquiring_source", False))
+                    self.assertIn("不启动生产", pending["message"])
+                    self.assertEqual(await self.call(client, "create_project", **args), pending)
+                finally:
+                    release.set()
+            async with self.client() as client:
+                for _ in range(50):
+                    project = await self.call(client, "create_project", **args)
+                    if project.get("id"):
+                        break
+                self.assertEqual(project["source_import"]["origin"]["capture"]["level_asset_count"], 1)
+                self.assertIsNone(project["pipeline"])
+                self.assertIsNone(project["production_plan"])
+                self.assertNotIn("standalone_run", project)
+                self.assertFalse(engine.project_runs(project["id"]))
+                self.assertEqual((await self.call(client, "create_project", **args))["id"], project["id"])
+                self.assertEqual(self.capture.call_count, 1)
+                dispatch.assert_not_called()
+
+    async def test_capture_only_does_not_trigger_recovery(self):
+        # 依赖宿主的运行包仍交给原提交方。即使重复提交，也不启动恢复或四阶段。
+        self.capture.return_value = None, auto_source.RecoveryRequired("a" * 32, "b" * 64, "host_bound", "proof")
+        args = dict(name="取运行包", brief="导入运行包", request_id="capture-host", source_url=self.owned)
+        with patch("app.services.workflow.projects.recover_uploaded") as recover:
+            async with self.client() as client:
+                waiting = await self.call(client, "create_project", **args)
+                self.assertEqual((waiting["status"], waiting["started"]), ("awaiting_source", False))
+                self.assertEqual(waiting["runtime_package"]["sha256"], "b" * 64)
+                self.assertIn("未启动恢复", waiting["message"])
+                self.assertEqual(await self.call(client, "create_project", **args), waiting)
+            self.assertEqual(self.capture.call_count, 1)
+            recover.assert_not_called()
+
+    async def test_capture_requires_direct_instruction_without_plan(self):
+        for prompt in ("仅获取原包，不启动生产，不发布", "请导入运行包", "取包", "请 capture", "用 MCP capture 这个链接",
+                       "仅获取原包，后续再换皮", "只 capture，以后加两关", "下载这个游戏的包"):
+            with self.subTest(prompt=prompt):
+                self.assertTrue(game_sources.requests_capture(prompt))
+                self.assertIsNone(game_sources.link_work(prompt))
+                self.assertEqual(game_sources.infer_brief_source(self.root, f"{prompt} {self.owned}"), (self.owned, None))
+        plan = {"auto_publish": False, "stages": {name: {"prompt": "真实阶段", "skill_mode": "manual", "skill_paths": []}
+                                                  for name, _ in engine.STAGES}}
+        async with self.client() as client:
+            for index, prompt in enumerate(("仅创建草稿，稍后获取原包", "参考这个链接，获取原包", "能否获取原包",
+                                            "先别导入运行包", "不要 capture", "只评估取包成本", "如何 capture？",
+                                            "don't capture", "先确认再取包", "只建项目，后续再取包", "给这个网页做个说明")):
+                with self.subTest(prompt=prompt):
+                    pending = await self.call(client, "create_project", name="待补源", brief=prompt,
+                                              request_id=f"no-capture-{index}", source_url=self.owned)
+                    self.assertEqual(pending["status"], "awaiting_source")
+            planned = await self.call(client, "create_project", name="已有计划", brief="获取原包",
+                                      request_id="planned-import", source_url=self.owned, production_plan=plan)
+            self.assertEqual(planned["status"], "awaiting_source")
+            # 未授权页面只查登记包，不能把纯取包请求当成一个改版任务。
+            external = dict(name="仅取登记包", brief="获取原包", request_id="register-only", source_url=self.url)
+            self.assertEqual((await self.call(client, "create_project", **external))["status"], "awaiting_source")
+            self.register()
+            imported = await self.call(client, "create_project", **external)
+            self.assertEqual(imported["source_import"]["origin"]["source_url"], self.url)
+            self.assertFalse(engine.project_runs(imported["id"]))
+            self.capture.assert_not_called()
+
+    async def test_bare_owned_link_captures_without_production(self):
+        # 仅自有目录可默认取包，显式来源和纯文本链接都不允许自动开始生产。
+        async with self.client() as client:
+            for i, params in enumerate(({"brief": self.owned}, {"source_url": self.owned},
+                                        {"brief": f"[{self.owned}]({self.owned})"})):
+                result = await self.call(client, "create_project", request_id=f"bare-{i}", name="裸链接", **params)
+                self.assertEqual(result["status"], "awaiting_source")
+                self.assertFalse(result["started"])
+                self.assertEqual(self.capture.call_count, i + 1)
+            for i, brief in enumerate((self.url, f"参考一下 {self.owned}", f"{self.owned} {self.url}",
+                                       {"idea": self.owned, "notes": "等我确认"})):
+                await self.call(client, "create_project", request_id=f"query-{i}", name="用途待定", brief=brief)
+            self.assertEqual(self.capture.call_count, 3)
+
+    async def test_same_owned_request_can_resume_after_the_site_repairs_a_model(self):
+        # 首次仅有待补件回执，原站修复后可重新采集；重复提交已成功的请求不重复取包。
+        def capture(root, owner, url):
+            if self.capture.call_count == 1:
+                return None, "缺少 maps/ridge.glb"
+            self.url = self.owned
+            self.register()
+            spec, origin = game_sources.resolve_registered_source(root, owner, url)
+            origin["capture"] = {"method": "capture", "platform": "owned"}
+            return (spec, origin), ""
+
+        self.capture.side_effect = capture
+        args = {"name": "恢复缺件", "request_id": "retry-model", "brief": self.owned}
+        async with self.client() as client:
+            first = await self.call(client, "create_project", **args)
+            self.assertEqual(first["status"], "awaiting_source")
+            self.assertIn("maps/ridge.glb", first["message"])
+            project = await self.call(client, "create_project", **args)
+            self.assertIn("captured_package", project)
+            self.assertIsNone(project["pipeline"])
+            self.assertEqual((await self.call(client, "create_project", **args))["id"], project["id"])
+            self.assertFalse(engine.project_runs(project["id"]))
+            self.assertEqual(self.capture.call_count, 2)
+
+    async def test_owned_link_keeps_requested_work(self):
+        # 正文短链接和显式来源均能命中自有入口，明确改版必须继续按原有阶段执行。
+        self.url = self.owned
+        short = self.url.removesuffix("index.html")
+        async with self.client() as client:
+            pending = await self.call(client, "create_project", name="仅导入", brief=f"请获取原包 {short}",
+                                      request_id="direct-zh")
+            self.assertEqual(pending["status"], "awaiting_source")
+            self.capture.assert_called_once_with(engine.ROOT, "mcp:admin", short)
+            self.register()
+            for i, prompt in enumerate(("用 MCP 给这个游戏换皮", "先获取原包，然后给这个游戏换皮")):
+                project = await self.call(client, "create_project", name="自有改版", brief=f"{prompt} {self.url}",
+                                          request_id=f"owned-art-{i}")
+                self.assertEqual(project["standalone_run"]["stage"], "art")
+
     async def test_link_pipeline_intent_boundaries(self):
         for request in ("给这个游戏换皮、加两关并测试", "给这个游戏换皮、加两关", "做玩法实现和换皮", "换皮并实现新的玩法",
                         "给这个游戏换皮，增加两个关卡并测试改动后能否运行，保留计分逻辑，其他代码不要改。",
@@ -145,6 +282,19 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
                         "如果想换皮、加关卡并测试，该怎么做？", "换皮、改玩法并测试，等我确认才启动"):
             with self.subTest(request=request):
                 self.assertFalse(game_sources.requests_link_pipeline(request))
+
+    async def test_registered_level_gap_waits_until_corrected_on_same_request(self):
+        args = {"name": "选关", "brief": "取得原包", "request_id": "map-gap", "source_url": self.url}
+        files = {"demo/index.html": "<script>const level='levels/two.json'</script>"}
+        self.register(files)
+        async with self.client() as client:
+            waiting = await self.call(client, "create_project", **args)
+            self.assertEqual((waiting["status"], waiting["started"]), ("awaiting_source", False))
+            self.assertIn("levels/two.json", waiting["message"])
+            self.capture.assert_not_called()
+            self.register({**files, "demo/levels/two.json": "{}"})
+            created = await self.call(client, "create_project", **args)
+            self.assertEqual(created["source_import"]["project_root"], "demo")
 
     async def test_mcp_wait_register_retry_and_frozen_baseline(self):
         args = {"name": "游戏改版", "brief": "给这个游戏换皮，改关卡，分别试玩", "request_id": "original",

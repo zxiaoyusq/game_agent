@@ -245,7 +245,8 @@ export default async ({page,base,frame})=>{
   }
   assert.ok(ice&&cover,'Real 03_05 layout must exercise both covers and ice');
 
-  await reloadWith({col:1,num:2,collection:{1:1},lastCard:true,stay:true});
+  // 冰块测试会将第二组卡片全部升过级。这里重置该组，单独检查第一棵树解锁第二棵的条件。
+  await reloadWith({col:1,num:2,collection:{1:1,2:0},lastCard:true,stay:true});
   assert.equal(await page.locator('#region-2').isEnabled(),false);
   await frame('treeUnlock','倒数一张牌未取得，第二树仍上锁');
   await button('collection-button');await buttonForCard(1);assert.equal((await read()).profile.last,2);
@@ -257,4 +258,3 @@ export default async ({page,base,frame})=>{
   await button('chest-button');await chestKind('idle_chest_4');await frame('chestExtraIdle','受控存档：真实 4 号箱四锁待机');
   await button('chest-action');await chestKind('idle_chest_3');await frame('chestExtraIdle','实际使用钥匙后切三锁待机');
 };
-

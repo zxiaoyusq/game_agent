@@ -1,0 +1,13 @@
+[Unit]
+Description=工作流 H5 采集入口
+
+[Socket]
+ListenStream=@BUILD@/socket/capture.sock
+SocketMode=0660
+SocketGroup=game-web-runner
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

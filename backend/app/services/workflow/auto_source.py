@@ -16,7 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
 
-from app.services.workflow import game_sources, project_engines, project_imports
+from app.services.workflow import capture_transport, game_sources, project_engines, project_imports
+from app.services.workflow.level_assets import replay_incomplete, require_level_assets
 
 TOOLS = Path(__file__).resolve().parents[4] / "scripts/game-import"
 # 用固定数量的浏览器限流；相同身份的重叠请求等待同一采集结果，其他调用方独立签收与计费。
@@ -46,7 +47,8 @@ def _run(arguments: list[str], work: Path, timeout: int) -> int:
     env = {"PATH": os.defpath, "HOME": str(work), "LANG": "C.UTF-8",
            "GAME_IMPORT_BROWSER_PATH": os.environ.get("GAME_IMPORT_BROWSER_PATH")
            or os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or str(Path.home() / ".cache/ms-playwright")}
-    for key in ("GAME_IMPORT_PLAYWRIGHT_MODULE", "GAME_IMPORT_CHROMIUM_EXECUTABLE"):
+    for key in ("GAME_IMPORT_PLAYWRIGHT_MODULE", "GAME_IMPORT_CHROMIUM_EXECUTABLE",
+                "GAME_IMPORT_OWNED_ROOTS", "GAME_IMPORT_STAGE_PAGES"):
         if os.environ.get(key):
             env[key] = os.environ[key]
     with subprocess.Popen(arguments, cwd=work, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
@@ -69,9 +71,15 @@ def _capture(root: Path, owner: str, platform: str, url: str):
     with tempfile.TemporaryDirectory(prefix=".auto-source-", dir=base) as stage:
         work = Path(stage).resolve()
         out = work / "capture"
-        code = _run([sys.executable, str(TOOLS / "game-source.py"), "capture", url, "--output", str(out)], work, 300)
+        service = capture_transport.socket_path()
+        if service:
+            capture_transport.capture(service, url, out)
+        else:
+            code = _run([sys.executable, str(TOOLS / "game-source.py"), "capture", url, "--output", str(out)], work, 300)
+            if code not in {0, 2}:
+                return None, "未取得公开游戏构建，请检查试玩可用性与采集运行环境，或提供工程 ZIP"
         receipt_file = out / "capture.json"
-        if code not in {0, 2} or not receipt_file.is_file():
+        if not receipt_file.is_file():
             return None, "未取得公开游戏构建，请检查试玩可用性与采集运行环境，或提供工程 ZIP"
         info = json.loads(receipt_file.read_bytes())
         if info.get("source_url") != url or info.get("platform", "y8") != platform:
@@ -91,7 +99,7 @@ def _capture(root: Path, owner: str, platform: str, url: str):
         obs = json.loads(obs_file.read_bytes())
         if obs.get("loaded") is not True or obs.get("entry") != info.get("entry"):
             return None, "在线试玩未观察到游戏原版入口及游戏画面"
-        if platform == "y8":
+        if not service and platform == "y8":
             # Y8 工具只在官网观察。用同一个离线回放器验证实际 ZIP，并按工厂规范审查路径后再解开。
             manifest = project_imports.archive_manifest(archive)
             if manifest["skipped"] or not any(row["path"] == "index.html" for row in manifest["files"]):
@@ -103,29 +111,49 @@ def _capture(root: Path, owner: str, platform: str, url: str):
                 return None, "未能完成 Y8 原包断网回放"
         replay = json.loads((out / "replay.json").read_bytes())
         surface = replay.get("surface")
+        # 旧版 CLI 或第三方回执可能只核对了首屏。实际收包再读一次，缺件时不建立可运行基线。
+        audit = require_level_assets(archive, replay=replay)
+        info["level_assets"] = audit
+        if replay.get("local_failures"):
+            paths = [str(p).split("?", 1)[0].split("#", 1)[0] for p in replay["local_failures"][:6]]
+            return None, "原包断网回放存在缺件，请核对运行包中的文件：" + "、".join(paths)[:220]
+        online = obs.get("stage_probes", [])
+        offline = replay.get("stage_probes", [])
+        if platform == "owned":
+            # 明确知道选了哪关并且对应文件仍未加载时，不把备用房间当成完整工程。
+            if info.get("entry") != url or obs.get("repair_only") or obs.get("entry_status") != 200:
+                return None, "在线入口与授权游戏不一致或只有补件回执"
+        if platform == "owned" or online:
+            if audit["stage_gaps"]:
+                return None, "选关未加载对应资源，请核对预加载或备用场景：" + "、".join(audit["stage_gaps"][:5])[:220]
+            if any(row.get("status") == "incomplete" for row in [*online, *offline]):
+                return None, "切换关卡时仍有错误或未完成的请求，需要补充操作或同版本工程"
+            # 同一关在线成功加载的动态资源，离线换成共用房间也可能没有 404。
+            if absent := _unmatched_stages(online, offline):
+                return None, "断网选关缺少在线对应的加载记录，请进一步核对：" + "、".join(absent[:6])[:220]
         # 缺件、失败的网络响应和错误来源不能按完整原包交接。宿主依赖则保留证据和可下载的原包。
-        if (replay.get("entry_status") != 200 or replay.get("local_failures")
-                or info.get("failures") or info.get("missing_required")):
+        if replay.get("entry_status") != 200 or info.get("failures") or info.get("missing_required"):
             return None, "本地原包入口不可用或存在缺件，需提供完整运行包"
         redirect = bool(replay.get("host_redirect") or replay.get("external_navigation_origins"))
         recovery = "host_bound" if redirect else "incomplete_runtime" if replay.get("page_errors") or not surface else None
         if platform != "y8" and (recovery or observed_status in {"host_bound", "incomplete_runtime"}):
             if observed_status != recovery and not (observed_status == "observed_runtime" and not surface and not redirect):
                 return None, "离线核验与游戏来源回执不一致，无法交接"
-        verified = observed_status == "verified_runtime" and replay.get("gameplay_verified") is True
+        verified = (observed_status == "verified_runtime" and replay.get("gameplay_verified") is True
+                    and not audit["scan_truncated"] and not audit["stage_gaps"] and not replay_incomplete(replay))
         # Defold 封包可能只显示加载画布。没有玩法操作证据及可编辑文件时，不能把加载页当作可换皮的局内工程。
         paths = {row["path"] for row in info.get("files", [])}
         if (not recovery and not verified and project_engines.defold_archive(paths)
                 and not any(path.endswith((".lua", ".script", ".atlas", "game.project")) for path in paths)):
             recovery = "packed_defold"
-        if recovery:
-            # 只有文件清单和各项摘要均与归档匹配时才签收，普通异常页不能触发特殊管线。
+        if service or recovery:
+            # 隔离进程返回的包和待恢复的包须逐文件核对，不能仅比较条目数。
             manifest = project_imports.archive_manifest(archive)
             rows = info.get("files", [])
             actual = {row["path"]: row["sha256"] for row in manifest["files"]}
-            if (manifest["skipped"] or "index.html" not in actual or len(actual) < 2 or len(rows) != len(actual)
+            if (manifest["skipped"] or "index.html" not in actual or (recovery and len(actual) < 2) or len(rows) != len(actual)
                     or actual != {row["path"]: row["sha256"] for row in rows}):
-                return None, "恢复所需的原包与采集文件清单不符或缺少资源"
+                return None, "原包与采集文件清单不符或缺少资源"
 
         digest = info["archive_sha256"]
         title = info.get("title") or url.rsplit("/", 1)[-1]
@@ -135,11 +163,17 @@ def _capture(root: Path, owner: str, platform: str, url: str):
         upload = project_imports.import_registered_zip(root, owner, name, archive, digest)
         if upload["skipped_count"] or upload["file_count"] != len(info.get("files", [])):
             return None, "上传回执与采集文件清单不一致，无法冻结原版工程"
-        # capture 记录仅关联签收原包的用户；并发同版本复用同一组来源证据。
-        url_hash = hashlib.sha256(url.encode()).hexdigest()
+        # 同一 ZIP 后续回放可能覆盖更多关卡。保留历史证据，新回执绑定本次覆盖记录。
+        receipt_file.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+        proof_digest = hashlib.sha256(url.encode())
+        for file in (receipt_file, obs_file, out / "replay.json", out / "replay.png"):
+            if file.is_file():
+                with file.open("rb") as stream:
+                    proof_digest.update(hashlib.file_digest(stream, "sha256").digest())
+        evidence_id = proof_digest.hexdigest()
         evidence_root = base / upload["upload_id"] / "captures"
         evidence_root.mkdir(exist_ok=True)
-        evidence = evidence_root / url_hash
+        evidence = evidence_root / evidence_id
         if not evidence.exists():
             proof = work / "evidence"
             proof.mkdir()
@@ -152,12 +186,38 @@ def _capture(root: Path, owner: str, platform: str, url: str):
                 if not evidence.is_dir():
                     raise
         if recovery:
-            return None, RecoveryRequired(upload["upload_id"], digest, recovery, url_hash)
+            return None, RecoveryRequired(upload["upload_id"], digest, recovery, evidence_id)
         origin = {**source.model_dump(), "capture": {"method": "capture", "platform": platform,
                   "status": "verified_runtime" if verified else "baseline_required", "file_count": upload["file_count"],
                   "online_loaded": True, "offline_surface": surface, "gameplay_verified": verified,
-                  "external_origins": replay.get("external_origins", []), "evidence_id": url_hash}}
+                  "level_asset_count": len(audit["declared"]), "unobserved_count": len(audit["unobserved"]),
+                  "external_origins": replay.get("external_origins", []), "evidence_id": evidence_id}}
+        origin["capture"].update(
+            online_stage_count=sum(row.get("status") == "observed" for row in online),
+            offline_stage_count=sum(row.get("status") == "observed" for row in offline),
+            stage_review_required=bool(not online or not offline or audit["stage_gaps"] or audit["scan_truncated"]
+                                       or audit["unobserved"] or audit["dynamic_sources"] or len(online) != len(offline)
+                                       or replay_incomplete(obs) or replay_incomplete(replay)),
+            repaired_files=info.get("repaired_files", [])[:64],
+            retried_count=len(obs.get("retries", [])))
         return ({"upload_id": upload["upload_id"], "project_root": ""}, origin), ""
+
+
+def _unmatched_stages(online: list, offline: list) -> list[str]:
+    """只比较同一个可识别的选关入口。预加载或随机内容仍交由后续人工核对。"""
+    def key(row):
+        return row.get("kind"), row.get("marker"), row.get("index")
+
+    replayed = {key(row): set(row.get("local_loaded", [])) for row in offline}
+    missing = []
+    for row in online:
+        if row.get("status") != "observed" or not row.get("marker"):
+            continue
+        observed = set(row.get("local_loaded", []))
+        # 同一关还可能加载通用音效。只重放了音效却漏了地图的情况也必须拦截。
+        if observed - replayed.get(key(row), set()):
+            missing.append(str(row["marker"]))
+    return missing
 
 
 def acquire_source(root: Path, owner: str, url: str) -> tuple[tuple[dict, dict] | None, str | RecoveryRequired]:

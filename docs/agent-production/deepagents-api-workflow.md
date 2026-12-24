@@ -28,14 +28,16 @@ GAME_PUBLIC_BASE_URL=https://pagent.ahagamecenter.com
 不影响 GPT 的 Responses 设置。网页和 MCP 中的 `claude-opus-5-5` 对应网关实际注册的
 `claude-opus-5-5-20260820`；配置状态的 `upstream_model` 会返回实际请求名称。
 
-本次网关已列出 `gpt-image-2`，通过以下设置可复用同一工程Key与OpenAI API基址，让美术阶段生成真实位图：
+使用 HiModels 生图时，可以复用工程的 HiModels 密钥。以下配置将新任务的默认型号设为 `gpt-image-2.6-flare`，同时保留旧型号供明确指定。
 
 ```dotenv
 IMAGE_PROVIDER=openai
-IMAGE_MODEL=gpt-image-2
+IMAGE_API_BASE_URL=https://api.himodels.ai/v1
+IMAGE_MODEL=gpt-image-2.6-flare
+IMAGE_AVAILABLE_MODELS=gpt-image-2.5-flare,gpt-image-2
 ```
 
-图片服务需要单独地址或密钥时可设置 `IMAGE_API_BASE_URL` / `IMAGE_API_KEY`。也保留原 Azure 服务配置：
+如图片服务使用单独密钥，在服务器配置 `IMAGE_API_KEY`。仅需为 HiModels 生图启用代理时，请按[后端配置说明](../../backend/README.md)设置 `IMAGE_API_PROXY_URL`。原 Azure 服务配置继续可用。
 
 ```dotenv
 AZURE_IMAGE_ENDPOINT=https://你的资源域名.openai.azure.com

@@ -65,11 +65,15 @@ class ModelRequestDiagnosticsTests(unittest.TestCase):
         with httpx2.Client(transport=httpx2.MockTransport(reject)) as client:
             model = ChatOpenAI(model="test", api_key="fixture", base_url="https://example.invalid/v1",
                                use_responses_api=True, http_client=client, callbacks=[self.callback], max_retries=0)
+            model = model.bind_tools([{"type": "function", "name": "test_read", "parameters": {"type": "object"}}])
             with self.assertRaises(InternalServerError):
                 model.invoke([HumanMessage(content=[{"type": "image", "mime_type": "image/png", "base64": encoded}])])
         self.assertEqual(observed, ["data:image/png;base64," + encoded])
         start, fail = [event["data"] for event in self.events]
         self.assertEqual((start["inline_image_count"], start["inline_image_base64_bytes"]), (1, len(encoded)))
+        self.assertEqual(start["context_tool_count"], 1)
+        self.assertGreater(start["estimated_tool_tokens"], 0)
+        self.assertEqual(start["estimated_user_tokens"], 0)
         self.assertEqual(start["call_id"], fail["call_id"])
         self.assertEqual((fail["http_status"], fail["upstream_request_id"]), (503, "req_mock-503"))
 
@@ -90,6 +94,7 @@ class ModelRequestDiagnosticsTests(unittest.TestCase):
         run = {"id": "art-run", "project_id": "project", "stage": "art", "execution_mode": "standalone",
                "created_at": self.events[0]["time"], "status": "failed", "events": self.events, "artifacts": []}
         for view in (remote.run_view(run, after_event=0), activity.activity_run(run)):
+            self.assertGreater(view["events"][2]["data"]["estimated_user_tokens"], 0)
             data = view["events"][3]["data"]
             self.assertEqual(data["error_cause_types"], ["httpx2.ReadTimeout"])
             self.assertEqual(data["error_kind"], "model_timeout")

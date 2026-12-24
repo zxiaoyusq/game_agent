@@ -42,6 +42,15 @@ class PostgresRunStoreTests(unittest.TestCase):
              "data": {"call_id": "call", "usage": {"total_tokens": 17}, "content": "模型返回\0正文"}, "message": "推理完成"},
         ]
 
+    def test_incremental_worker_reads_only_current_revision_evidence(self):
+        path, record = self.fresh()
+        run_store.save(path, {**record, "events": self.events()})
+        run_store.update(path, {"revision_start_seq": 2, "revision_count": 1},
+                         {"type": "resumed", "time": "2026-01-01T00:02:00+00:00", "data": {"attempt": 2}})
+        self.assertEqual([e["seq"] for e in run_store.execution_run(path)["events"]], [3])
+        self.assertEqual([e["seq"] for e in run_store.load(path)["events"]], [1, 2, 3])
+        self.assertEqual(run_store.header(path)["revision_count"], 1)
+
     def test_both_legacy_layouts_migrate_and_verify_without_mutation(self):
         path, record = self.fresh()
         path2, record2 = self.fresh()

@@ -23,6 +23,7 @@
 - 现成游戏功能选型/运营配置 → [aha-feature-planning.md](aha-feature-planning.md)；选定日挑、周赛、奖励与活动之后 → [aha-feature-integration.md](aha-feature-integration.md)。新增 UI 和商业化专项按功能目录的真实路径加载。没有新增 UI 的纯功能项目不强制全局美术设计。
 - H5 美术 → [h5-canvas-reskin](../../h5-canvas-reskin/SKILL.md)，按其轻索引、目标参考、契约、代表样本、批量回填、自然运行对照和诊断流程。用户允许代码/UI 修改时将差异和回归单列；仅美术任务遵守仅美术契约。
 - 重置前的平台/用户/竞品调研与分析报告（阶段 0 之后、阶段 4 路线决策之前）→ [reboot-market-analysis.md](reboot-market-analysis.md)。
+- AHA 广告接入、复查和发包前必过[原 ZIP 与交付包核验](../../sdk-replacement/references/aha-sdk-template.md)，禁止借用其他游戏的壳或 ID。
 - 用户提供匹配的 CombiMons SDK 模板时，按 [模板接入与验证](combimons-host-sdk-template.md) 核实父页、游戏入口和广告契约，案例不代表其他宿主。
 - 接入/同步 AHA 平台语言 → [宿主语言契约](aha-platform-language.md)，按真实父页能力与当前引擎安全切换独立验收，纯逻辑修改不重复全量换皮。
 - 用户明确要求创建 H5 游戏档案、取得官方 SDK 接入模板或正式推送 ZIP 时，发现并加载同一共享池 `aha-game-release`；当前能力以实际 `game_release` MCP 发现为准。建档/模板获取与发包是两个独立授权流程；已有游戏或官方模板优先复用，不因 `list_projects` 未列出就假定没有仓库或重复建档。

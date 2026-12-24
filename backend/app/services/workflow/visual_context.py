@@ -315,7 +315,7 @@ def _deduplicate_results(messages: list, images: list[_ToolImage], snapshots, *,
         content = message.content
         if merge_text and isinstance(content, str) and len(content) > 512 and message.name in {
             "read_file", "read_skill", "read_skill_resource", "inspect_assets", "inspect_original_motion",
-            "check_motion_plan", "get_project_changes",
+            "check_motion_plan", "get_project_changes", "read_game_knowledge",
         }:
             key = (message.name, hashlib.sha256(content.encode()).digest())
             if key in keep:
@@ -352,7 +352,8 @@ def _compact_history(messages: list) -> list:
         item = messages[i]
         if (not isinstance(item, ToolMessage) or item.status != "success" or not isinstance(item.content, str)
                 or item.name not in {"read_file", "grep", "ls", "glob", "read_reference", "read_reference_archive",
-                                     "list_reference_archive", "inspect_assets", "inspect_original_motion"}):
+                                     "list_reference_archive", "inspect_assets", "inspect_original_motion",
+                                     "read_skill_resource", "read_game_knowledge"}):
             continue
         raw = item.content
         remaining -= len(raw)
@@ -368,10 +369,21 @@ def _compact_history(messages: list) -> list:
     return result
 
 
+@wrap_model_call
+async def compact_read_history(request, handler):
+    """所有传输统一按实际回执精简文本，保留原图、调用 ID 和检查点的完整消息。"""
+    messages, _ = _deduplicate_results(request.messages, [], None, merge_text=True)
+    messages = _compact_history(messages)
+    if messages is not request.messages:
+        request = request.override(messages=messages)
+    return await handler(request)
+
+
 def create_visual_context_adapter(
     workspace: Path, emit=None, *, retry_graph_step: int | None = None, reduced_batch_uploads: bool = False,
     on_retry_success: Callable[[], bool] | None = None, recovery_stage: str | None = None,
     sample_review: bool = False, incremental: bool = False, snapshots: CheckpointImageMiddleware | None = None,
+    compact_text: bool = True,
 ):
     """在 DeepAgents 原有摘要之后、供应商协议转换之前处理大图。单次调用从不改写图状态。"""
     context = _ImageContext(workspace, snapshots)
@@ -415,10 +427,10 @@ def create_visual_context_adapter(
         original_size = sum(image.size for image in images)
         duplicates = 0
         if (incremental and recovery_stage) or (recovery_stage == "art" and len(images) > 1):
-            # 独立美术任务同样按内容合并图片，保留最新原图。文本精简仍只用于增量验收。
+            # 老版本的增量验收仍由这里精简文字。新版已在各传输共用的中间件执行。
             messages, duplicates = await asyncio.to_thread(
-                _deduplicate_results, request.messages, images, snapshots, merge_text=incremental)
-            if incremental:
+                _deduplicate_results, request.messages, images, snapshots, merge_text=incremental and compact_text)
+            if incremental and compact_text:
                 messages = _compact_history(messages)
             if messages is not request.messages:
                 request = request.override(messages=messages)

@@ -5,7 +5,9 @@
 | 任务 | 按需读取的入口 | 使用边界 |
 | --- | --- | --- |
 | 休闲游戏视觉方向、色彩与界面 | `azure-image2-generation/modules/casual-game-art-style/SKILL.md` | 将形式语言与区域配色、题材分开；以当前项目目标、功能色和用户选择为准，不把历史 V6/V8 当统一标准 |
-| 批量美术生产与回填 | `ai-art-automation/SKILL.md`、`azure-image2-generation/SKILL.md` | 轻量索引、代表样、批量生产、累计回填、真实运行验收；按实际可用生图工具选择后端 |
+| 批量美术生产与回填 | `ai-art-automation/SKILL.md`、`azure-image2-generation/SKILL.md` | 前者组织拆分、代表样和批量生产，后者负责生成和参考图编辑。沿用工程已有的合入、运行验证及交接 |
+| AHA 宿主与广告 | `aha-game-integration/SKILL.md` | 复用同一宿主适配层，按需查阅语言、断网复网、奖励资格和回调处理 |
+| AHA 上架物料 | `azure-image2-generation/modules/aha-store-materials/SKILL.md` | 只处理选定版位，区分固定 PNG/GIF 命名和已有 WebP 样包 |
 | H5、Canvas 或既有 Phaser 游戏换皮 | `game-reverse-engineering/modules/h5-canvas-reskin/SKILL.md` | 从原型阶段承接方向选择，按阶段读取 intake-and-direction、end-to-end-orchestration 或 pipeline；保留用户选定候选，不顺带修改玩法或布局 |
 | Cocos Creator 工程规范与恢复 | `game-reverse-engineering/modules/cocos-project-standards/SKILL.md` | 先确认 Creator 版本和框架身份；CFW 规则只适用于已确认的对应框架，DADA 是案例，独立 Web 不强制企业工程结构 |
 | 托管小游戏采集、已有 H5 原版还原与迭代 | `game-reverse-engineering/modules/hosted-minigame-harvest/SKILL.md` | 有输入先核验基线，不重复采集；按需读取 hosted-game-lifecycle、hosted-h5-restoration，目录信息不能冒充可运行成品 |

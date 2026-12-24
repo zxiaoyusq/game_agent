@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.services.workflow.game_sources import RegisteredSource, normalize_game_url, portal_page
+from app.services.workflow.level_assets import require_level_assets
 from app.services.workflow.project_engines import candidate_roots
 from app.services.workflow.project_imports import MAX_UPLOAD_BYTES, archive_manifest, relative_path
 from portal_release import capture_portal
@@ -99,7 +100,7 @@ def register(args):
         capture_receipt = archive.with_name("capture.json")
         if capture_receipt.is_file():
             capture = json.loads(capture_receipt.read_bytes())
-            if capture.get("platform") in {"crazygames", "poki"}:
+            if capture.get("platform") in {"crazygames", "poki", "owned"}:
                 if (capture.get("filename") != filename or capture.get("archive_sha256") != digest
                         or portal_page(url) != (capture["platform"], capture.get("source_url"))
                         or args.kind != "web-release"):
@@ -117,6 +118,8 @@ def register(args):
             prefix = project_root + "/" if project_root else ""
             if prefix + "index.html" not in names:
                 raise ValueError("声明为 Web 发布包的根目录需要 index.html")
+            # 即使管理员使用的是旧回执，也以待登记的实际发布包为准。
+            require_level_assets(prepared, project_root=project_root)
         source = RegisteredSource(source_url=url, archive_sha256=digest, filename=filename,
                                   project_root=project_root, package_kind=args.kind,
                                   version=args.version, title=args.title)
@@ -144,7 +147,7 @@ def register(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    portal = commands.add_parser("capture", help="按详情页识别 Y8、CrazyGames、Poki，取得公开试玩构建并出具回执")
+    portal = commands.add_parser("capture", help="核验授权 H5 发布目录、Y8、CrazyGames 或 Poki 的游戏构建并出具回执")
     portal.add_argument("url", help="官方游戏详情页")
     portal.add_argument("--output", type=Path, required=True, help="新建的结果目录")
     portal.add_argument("--actions", type=Path, help="在线与断网回放使用的玩家操作和结果断言 JSON")

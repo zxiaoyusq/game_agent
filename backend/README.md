@@ -51,13 +51,21 @@ LangChain、LangGraph、DeepAgents 与模型适配包一起验证。升级时先
 
 正式站设置 `GAME_WEB_RUNNER_SOCKET=/service/.builder/runner.sock` 后，全流程和独立任务都经本机套接字在离线沙箱中执行 Node、npm 和浏览器检查。连接失败会终止该次命令。部署、启动与发布验证见[正式站安全运行](../docs/正式站安全运行.md#隔离构建发布与开机恢复)。
 
+### 按需委派
+
+所有阶段和独立任务均向主 Agent 提供 `task`。主 Agent 自行决定是否委派给 `general-purpose`，同一轮可并行委派互不依赖的工作。同一运行最多同时执行 4 个子任务，多出的等待空位。没有固定拆分、审批或额外验收步骤。
+
+子 Agent 有独立的对话、摘要和大工具回执，沿用当前阶段的工程副本、模型、工具授权与执行预算。主图和子图共用文件锁、图片目标去重及两路生图并发额度。子图不能继续委派、请求用户输入、保存 Skill、提交版本或签收恢复结果。主 Agent 负责协调文件范围、汇总和交付。
+
+SDK 的自动通用子 Agent 保持关闭，工作流显式注册携带上述中间件的同名子 Agent。子图事件带 `subagent_id`，在日志中按子图区分工具调用编号。文件回执仍须与真实请求、成功响应及交付文件哈希对应，委派摘要不作为凭证。
+
 ### 批量分析与原生工具
 
 当前依赖锁使用 `langchain-quickjs==0.4.2` 的 [CodeInterpreterMiddleware](https://docs.langchain.com/oss/python/deepagents/interpreters)。该接口处于 Beta，更新时须同时验证 Python 3.13 和 3.14、工具约束和 PostgreSQL 恢复。保持当前 DeepAgents 和 LangGraph 版本。默认按任务启用，设置 `GAME_CODE_INTERPRETER=off` 并重载服务可对新任务关闭。未安装运行库时保留原流程。
 
 原型拆解、导入基线、批量资源映射、游戏配置和测试报告等场景按任务选择。选择依据与允许读取的 ZIP 在创建运行时冻结，旧运行恢复时不加入新工具。每次 `eval` 使用独立 JS 上下文，限制为 64 MiB、15 秒虚拟机执行时间、32 次只读调用和 8000 字符的结果。排队和宿主读取合计在 30 秒后发起取消，已开始的文件读取会在释放锁前完成。最多同时执行两个解释器。
 
-- 禁用文件系统桥接与子 Agent。只读桥接取本阶段已注册工具与白名单的交集。只允许 `inspect_assets` 点选素材、`get_project_changes`、明确引用的 ZIP 的目录和文本读取，以及下面两项清单工具。每次内部读取都与外层调用 ID 关联。普通脚本、Skill 读取、人工中断、生成、构建和浏览器验收继续走原工具及其凭据。
+- 已启用解释器的运行中，主 Agent 和子 Agent 均可使用原生 `eval`。JavaScript 内禁用文件系统和子任务桥接。只读桥接取本阶段已注册工具与白名单的交集。只允许 `inspect_assets` 点选素材、`get_project_changes`、明确引用的 ZIP 的目录和文本读取，以及下面两项清单工具。每次内部读取都与外层调用 ID 关联。普通脚本、Skill 读取、人工中断、生成、构建和浏览器验收继续走原工具及其凭据。
 - `batch_inspect_assets` 按内容哈希统计重复素材，`compare_asset_manifests` 比较导入清单或当前运行的初始快照。默认只返回汇总，设 `limit` 为 1 至 100 查看明细，按 `next_offset` 翻页。单次最多检查 5 万个目录条目、500 MB 素材，超限时分目录执行。
 - 写入工具仅供已授权的导入工程阶段直接调用，解释器无法调用它们。已有单图替换权限时，`apply_asset_mapping` 每批可处理 1 到 16 张普通贴图，替换前后合计不超过 32 MiB。编码阶段的 `batch_update_game_config` 每次仅更新一份已存在的关卡、战斗或经济数据 JSON 中的 1 到 64 个数字或布尔值。原包只读、链接恢复和增量验收不开放这两项写入。
 - 全批预检原始哈希和保护路径，私有备份写在 `inputs/<run_id>/batch-backups/`，每批按 `<batch_id>.json` 保存目标路径及前后哈希。可捕获的写入失败会逆序回滚。进程强杀或断电后，应按清单核对现有文件与备份，保留并发修改，不能假定整批已经自动还原。
@@ -176,7 +184,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8003
 工作流通过 `deepagents.create_deep_agent` 创建图。`CompositeBackend` 分开挂载工程文件和每次运行的私有文件。模型只能新建文件或明确编辑原文，不能删除、批量覆盖或改写私有摘要。LangGraph 使用官方 PostgreSQL 保存器，读取完整历史时调用图的 `aget_state`。网页和 MCP 新项目默认 `model_provider=api-key`，通过工程已有 LangChain provider 工厂
 默认调用用户网关的 `gpt-6.2-sol`。`GET /runtime` 只检查API配置是否存在，不产生计费请求；
 真实模型响应与用量保存在 `model_completed` 事件，不允许失败时切换到 Codex 身份。
-OpenAI 默认使用 Responses API（`LLM_OPENAI_API=responses`），通过完整历史与加密推理内容继续执行，避免跨上游资源引用 item ID；只支持旧协议的网关可显式选择 `chat-completions`。图片服务选择 `IMAGE_PROVIDER=openai` 时可复用工程网关及 Key，默认图片模型为 `gpt-image-2`；原 Azure 配置仍保留。
+OpenAI 默认使用 Responses API（`LLM_OPENAI_API=responses`），通过完整历史与加密推理内容继续执行，避免跨上游资源引用 item ID。只支持旧协议的网关可显式选择 `chat-completions`。图片服务选择 `IMAGE_PROVIDER=openai` 时可复用工程网关及 Key。HiModels 默认图片模型为 `gpt-image-2.6-flare`，原 Azure 配置仍保留。
 配置、网页步骤和能力边界见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
 
 历史项目或显式选择 `codex-login` 时，`CodexChatModel` 是 LangChain `BaseChatModel` 适配器，通过官方
@@ -311,7 +319,18 @@ H5 换皮从原型方向选择进入；已有 H5 的还原与包体、加载优�
 保持旧读取协议，不把历史记录说成已冻结。Skill 发布只影响后续新运行。
 
 当前四阶段工具支持文件操作、本地参考与 ZIP 素材提取、品类/技术/技能读取、资源清点和项目验证。
-OpenAI 兼容图片网关通过 `IMAGE_MODEL` 设置首选型号，`IMAGE_AVAILABLE_MODELS` 以逗号分隔列出同一密钥可用的备选图片模型。例如 HiModels 可配置 `IMAGE_MODEL=gpt-image-2` 和 `IMAGE_AVAILABLE_MODELS=gpt-image-2.5-flare`。Azure 使用当前的 `AZURE_IMAGE_DEPLOYMENT`。图片模型列表供网页美术配置与 MCP 能力发现共用。
+OpenAI 兼容图片网关通过 `IMAGE_MODEL` 设置首选型号，`IMAGE_AVAILABLE_MODELS` 以逗号分隔列出同一密钥可用的备选图片模型。HiModels 配置示例如下。
+
+```dotenv
+IMAGE_PROVIDER=openai
+IMAGE_API_BASE_URL=https://api.himodels.ai/v1
+IMAGE_MODEL=gpt-image-2.6-flare
+IMAGE_AVAILABLE_MODELS=gpt-image-2.5-flare,gpt-image-2
+```
+
+仅需 HiModels 文生图和参考图编辑走代理时，设置 `IMAGE_API_PROXY_URL`。本机开发可使用运行在同一主机上的 HTTP 代理，例如 `IMAGE_API_PROXY_URL=http://127.0.0.1:7890`。正式隔离容器通过已挂载的专用转发套接字使用 `IMAGE_API_PROXY_URL=unix:///service/.builder/image-api.sock`。该设置不影响文本推理、MCP 客户端连接或产物下载，无需设置全局代理。
+
+网页美术配置与 MCP 共用图片型号列表。新单图作业省略 `model`、工作流选择「自动」时使用服务器默认型号。显式指定的型号保持不变。Azure 使用当前的 `AZURE_IMAGE_DEPLOYMENT`。
 美术阶段的 `generate_art_image` 已绑定工程图片 API，可生成图片，或传入最多 4 张工作区真实参考图
 进行编辑；参考图按真实 PNG/JPEG/WebP 编码校验，并据此设置上传文件名和 MIME，兼容以 `.png`
 命名的 WebP 原素材。`process_art_image` 支持明确矩形裁切，以及等比居中到指定尺寸的透明画布，

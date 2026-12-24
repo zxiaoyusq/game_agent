@@ -94,6 +94,7 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
         stage_id, skill_prompt, skills, mode=request.skill_mode,
         include_paths=request.skill_paths, exclude_paths=request.excluded_skill_paths,
         task_skill_paths=task_route["skill_paths"] if task_route is not None else None,
+        art_request=(task_route or {}).get("art_request", ""),
         execution_mode=request.execution_mode,
     )
     run = {
@@ -106,6 +107,19 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
     }
     if project.get("source_import"):
         run["source_import"] = project["source_import"]
+        source = run["source_import"]
+        # 仅为本次新建的制作流程冻结广告策略，原包只读试玩和历史签收不追溯改写。
+        if not request.runtime_only and source.get("engine") in {"static-web", "npm-web"}:
+            run["ad_policy"] = "placeholders-v1"
+        if not request.runtime_only and source.get("engine") == "static-web" and not source.get("output_dir"):
+            # 原包只读试玩、历史运行和需要独立编译的导出继续使用原契约。
+            run.update(package_policy="h5-v1", auto_publish=bool(
+                not request.standalone and project.get("production_plan", {}).get("auto_publish", True)))
+            if not request.standalone and stage_id in {"code", "test"}:
+                from app.services.workflow.package_optimizer import plan_digest
+                previous = project["stages"][STAGE_IDS.index(stage_id) - 1]
+                if previous.get("run_id") and (digest := plan_digest(load_run(previous["run_id"]))):
+                    run["package_plan_sha256"] = digest
     if task_route is not None:
         run["task_route"] = task_route
     if request.runtime_only:

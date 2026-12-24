@@ -1,6 +1,8 @@
 # 游戏研发 MCP 接入
 
-**3.3.0** 继续提供 21 个工具。工程 ZIP 和参考资料可通过 `get_upload_info` 取得临时上传授权。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
+**3.4.0** 继续提供 21 个工具。工程 ZIP 和参考资料可通过 `get_upload_info` 取得临时上传授权。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
+
+> **H5 自动取包**　通过 `create_project` 提交一条授权目录中的 H5 链接，省略 `production_plan`。当团队库没有登记时，工厂会采集、检查动态关卡、尝试补件并断网复验。仅取包不启动制作。按原参数轮询 `acquiring_source`，原提交者可用同一 MCP 身份下载 `captured_package.download_url`。详见[使用范围和回执](PROJECT_IMPORT.md#一句话取包或执行链接改版)。
 
 > **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
@@ -18,6 +20,14 @@ MCP 与 REST 同进程运行，共用 `workflow.engine`、PostgreSQL 中的运�
 该文件保留历史名称，已包含 Codex、Claude Code、Cursor、VS Code 与自建 MCP 客户端示例。
 本工程对外目标地址为 `https://pagent.ahagamecenter.com/mcp/`；下文的回环地址
 仅用于服务器本机检查或同机代理转发。
+
+## 3.4 上下文与分派
+
+原有 21 个 MCP 工具的名称和输入结构保持一致。新版调整的是工厂内部 DeepAgents 每轮可见的工具和资料。已连接的客户端可以继续使用原来的请求。通过 `get_capabilities().workflow_features` 检查 `scoped_context`、`progressive_skills`、`context_estimates`。参见[组合需求、限制与诊断](MCP_CLIENT_GUIDE.md#同一工程上组合需求)。
+
+仅新运行启用 `context_version=2`。旧运行恢复保留原工具和冻结资料，新运行按阶段、原包类型、附件、实际服务和验收范围绑定工具。长历史合并相同的成功读取，对超过预算的旧文件回执保留可重读的路径和节选。简化只作用于发送给模型的消息，检查点与验收原件保留。大批量 `inspect_assets` 默认摘要只显示部分路径，模型可点名 `paths` 获取完整细节。
+
+维护人员可在开发环境的 `backend` 运行 `python -m scripts.measure_workflow_context`，使用同一知识库和 `o200k_base` 离线比较分派请求以及各场景的前两次模型输入。脚本使用临时目录和测试替身，不发起真实模型调用。首次使用前需准备好 tiktoken 词表。详见[测量方法与结果](CONTEXT_BENCHMARK.md)。
 
 ## 批量分析
 
@@ -76,7 +86,7 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 
 同一运行内，同轮互不依赖的 `generate_art_image` 最多两张并行请求图片服务。目标文件名必须不同。后图引用前图时会等待前图落盘，文件写入、加工和验收保持串行。工作流的美术阶段按图片内容合并重复的模型输入，保留原始快照。没有实质进展时，同图跨三轮重复读取会暂停对应读取工具一轮，随后可按需再核对。
 
-换皮可直接提交「只换皮，保留玩法和动画，使用工厂的 HiModels 生图」。客户端按用户原话派工，让工厂选择图片型号。「优先用 `gpt-image-2.5-flare`」表示偏好，网关明确拒绝该型号时可尝试同一网关的其他型号。「只用 `gpt-image-2.5-flare`」或在全流程中指定 `production_plan.image_model` 才锁定型号。省略该字段代表自动选择。实际使用的型号和生成文件哈希记录在美术产物及运行事件中。
+换皮可直接提交「只换皮，保留玩法和动画，使用工厂的 HiModels 生图」。客户端按用户原话派工，让工厂选择图片型号。「优先用 `gpt-image-2.6-flare`」表示偏好，网关明确拒绝该型号时可尝试同一网关的其他型号。「只用 `gpt-image-2.6-flare`」或在全流程中指定 `production_plan.image_model` 才锁定型号。省略该字段代表自动选择。实际使用的型号和生成文件哈希记录在美术产物及运行事件中。
 
 服务器配置与完整操作见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
 
@@ -85,12 +95,14 @@ MCP 和网页新项目默认使用服务器 API Key：`create_project` 省略模
 **只要图片，不改工程**：调用 `start_image_job`，例如：
 
 ```json
-{"request_id":"icon-001","prompt":"青绿色切面宝石图标，浅灰背景","model":"gpt-image-2.5-flare","size":"1024x1024","quality":"medium"}
+{"request_id":"icon-001","prompt":"青绿色切面宝石图标，浅灰背景","size":"1024x1024","quality":"medium"}
 ```
 
 将返回的 `id` 作为实际作业 ID，用 `get_image_job({"job_id":"example-job"})` 查询。只在 `completed` 时用原调用方的 Bearer 令牌访问 `download_url`；文件是 PNG，不会返回模型上下文或要求再生成一次。正在处理时按 `poll_after_seconds` 查询。同一次提交超时或断线，复用相同 `request_id` 和参数；不要每次轮询都换标识。服务重启不会自动重发未完成的图片请求。
 
-省略 `model` 使用服务器默认图片型号；单图默认 `1024x1024`、`medium`，没有改变完整美术流程的质量设置。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先按[本地文件上传步骤](#2-上传调用方本地文件)上传参考图，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目；受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
+新作业省略 `model` 时使用 `get_capabilities().model_runtime.capabilities.image_service.default_model`。在 `start_image_job` 和 `get_image_job` 回执的 `model` 字段核对作业型号。按原参数重试相同 `request_id` 时沿用原作业和原型号。客户端无需配置生图代理。
+
+单图默认 `1024x1024`、`medium`，完整美术流程的质量设置保持不变。尺寸和质量枚举可从工具输入定义或 `get_capabilities().single_image` 查看。编辑参考图时先按[本地文件上传步骤](#2-上传调用方本地文件)上传参考图，再把本调用方的 1 至 4 个图片 `reference_path` 放入 `reference_paths`，不接受本机路径或远程 URL。有建项目权限的客户端无需先建项目。受项目白名单限制的客户端必须指定已授权的 `project_id`。即使两个客户端都能访问该项目，也不能读对方的单图作业。
 
 **改游戏美术**可用独立任务或完整流程。在 `get_run` 的增量事件中看到 `image_generated` 后，可用 `query_artifacts` 取得带认证下载链接的图片预览。预览保存当时生成的图片，最终 ZIP 和阶段报告在相应阶段完成后交付。
 
@@ -242,7 +254,7 @@ location / {
 
 ## 工具与调用流程
 
-服务版本 3.3.0 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
+服务版本 3.4.0 在原 `/mcp/` 地址提供 21 个工具。已有客户端用原地址和令牌重连后刷新 `tools/list`，调用 `query_catalog({"kind":"guide"})` 可读接入指南、旧接口映射和当前调用示例。支持 Resources 的客户端也可直接读取 `game://guide/client`。两处返回同一份 Markdown，`get_capabilities` 提供 `server_version` 和 `client_guide` 供客户端发现。原项目、运行 ID 和已有检查点可继续使用。脚本和定时任务中写死的旧调用需按指南更新。[旧调用迁移表](MCP_MAC_CODEX.md#已接入客户端怎样更新)
 
 下文示例的 `example-project`、`example-run` 等标识请替换为真实回执中的值。
 
@@ -431,6 +443,10 @@ location / {
 浏览器和 MCP 使用同一份待答状态。`get_capabilities` 返回 `requires_human_confirmation=false`，表示平台没有全局的逐阶段人工验收要求。各模式的验收规则见同一响应的 `stage_confirmation`。独立任务执行成功后直接读取产物。
 
 ### 5. 交付、发布、取消与恢复
+
+已导入的静态 H5 根工程支持包体优化。通过 `get_capabilities.workflow_features.static_h5_package_optimization` 判断。独立减包调用 `start_standalone_task`，阶段选 `code`，需求中明确保留原件、精简运行包和验证范围。四阶段任务通过 `start_pipeline` 启动，无发布需求时在制作计划中设置 `auto_publish=false`。内部工具由 Game Agent 按阶段选用。
+
+在已完成的独立任务或全流程最终测试运行中读取 `get_run.delivery.items`，也可以使用 `query_artifacts`。优先取 `releases/game-h5.zip` 试玩，继续编辑用 `releases/modified-project.zip`。通过 `releases/delivery.json` 核对 SHA-256，查看 `releases/package-report.json` 了解压缩效果、排除文件和增长提醒。`delivery.verification` 为 `art-preview` 时只表示独立美术预览。详见[静态包体优化说明](PROJECT_IMPORT.md#静态-h5-包体优化)。
 
 全流程 `pipeline.status:completed` 后检查 `get_project.publication`。
 `auto_publish:true` 时使用实际返回的 `publication.url` 作为试玩地址；若返回相对路径，

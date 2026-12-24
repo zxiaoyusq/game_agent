@@ -11,6 +11,8 @@ description: Use when 要对 Android 游戏或应用执行可重复的真机视�
 
 **第一步做什么**：先定位可用管线（用户给出路径 → 环境变量 `VISION_DEVICE_PIPELINE` → 工作区 `vision-device-pipeline` → 已知安装路径），确认它有 `bin/dispatch-task.zsh`、`bin/run-device-test.zsh`、`bin/accept-task.zsh`，且 `adb devices` 里有已授权设备；缺任一直接判 `BLOCKED`。
 
+按[证据与复核](../../references/execution-protocol.md#证据与复核)从真实入口操作，逐步核截图、命中及状态变化。独立复验反例与相邻路径，记录时点。AHA 见[第 43 项](../h5-canvas-reskin/references/regression-evidence.md#43-功能与视觉)。
+
 **做完怎么算完成**：
 - [ ] 独立任务目录已建，`TASK.md` 与 `scenario.json` 按 `modules/vision-device-testing/references/scenario-schema.md` 填齐
 - [ ] 每步截图 + OCR + UI XML + 设备元数据 + 结果 JSON + Logcat 全部落盘到 attempt 目录

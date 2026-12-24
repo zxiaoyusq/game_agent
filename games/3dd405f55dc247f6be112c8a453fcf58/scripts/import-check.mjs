@@ -61,7 +61,7 @@ try {
         const segments=Number(await page.locator('#targets').getAttribute('data-segments'));
         assert.ok(segments>=1&&segments<=3);
         await snap('connection');
-        await page.waitForFunction(()=>[...window.testDrawn].some(p=>p.endsWith('/dust.svg')||p.endsWith('/collections/blur.png')));
+        await page.waitForFunction(()=>[...window.testDrawn].some(p=>p.endsWith('/dust.webp')||p.endsWith('/collections/blur.png')));
         await page.waitForTimeout(125);
         await snap('burst');
       }
@@ -97,9 +97,13 @@ try {
       await playPair(await read(),true,true);
       view.drawn=await page.evaluate(()=>[...window.testDrawn]);
       assert.ok(urls.has('game-data/lua.json'));
-      assert.ok(view.drawn.some(p=>p.startsWith('defold/')&&p.endsWith('.png')));
       if(query){assert.ok(view.drawn.includes('defold/sources/game/art/images/bkg/play_board.png'));assert.ok(!view.drawn.some(p=>p.startsWith('public/assets/savanna/')));continue;}
-      for(const file of ['grassland.webp','board.svg','terrain.svg','flora.svg','eggs.svg','dust.svg'])assert.ok(view.drawn.includes('public/assets/savanna/'+file),file);
+      // 草原由页面承载。其余游戏美术必须实际来自 WebP，防止回落到原始贴图或旧矢量图。
+      assert.ok(urls.has('public/assets/savanna/grassland.webp'));
+      const sceneImage=width/height<=.6?'portrait.webp':'grassland.webp';
+      assert.ok(await page.evaluate(file=>getComputedStyle(document.body).backgroundImage.includes(file),sceneImage));
+      assert.ok(view.drawn.every(p=>p.endsWith('.webp')));
+      for(const file of ['board.webp','terrain.webp','eggs.webp','rig/finger.webp','dust.webp'])assert.ok(view.drawn.includes('public/assets/savanna/'+file),file);
       for(const step of [2,3]){
         await page.waitForFunction(n=>window.trailReadout().motion.lesson===n,step);
         assert.equal((await read()).motion.examples,step);
@@ -130,7 +134,7 @@ try {
       await click(`[data-card="${free.num}"]`);await page.locator('#ack-tips').waitFor();await snap('journal-tips');await click('#ack-tips');await click('#close-modal');
       assert.equal((await read()).profile.cards.find(c=>c.col===1&&c.num===free.num).lvl,1);
       await click('#region-1');await click('#start-level');assert.equal((await read()).state.layout,'01_02_01');
-      await page.waitForFunction(()=>window.testDrawn.has('public/assets/savanna/fauna.svg'));
+      await page.waitForFunction(()=>window.testDrawn.has('public/assets/savanna/fauna.webp'));
       await snap('next-level');
       view.drawn=await page.evaluate(()=>[...window.testDrawn]);
       view.steps.push({tutorialMoves:9,formalMoves:end.state.moves,score:end.state.score,prizeGems:3,nextLayout:'01_02_01',saveReload:true});

@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import io
 import json
+import shutil
 from collections import Counter
 from functools import partial
 from pathlib import Path
@@ -69,9 +70,11 @@ def _with_source_profile(project: dict) -> dict:
     return project
 
 
-def load(kind: str, identifier: str) -> dict:
+def load(kind: str, identifier: str, *, execution: bool = False) -> dict:
     _validate_identifier(identifier)
     if kind == "runs":
+        if execution:
+            return run_store.execution_run(run_key(identifier))
         return run_store.load(run_key(identifier))
     if kind == "projects":
         return _with_source_profile(documents.read(documents.project_key(STORE, identifier)))
@@ -108,6 +111,9 @@ def event(run_id: str, kind: str, message: str, data: dict | None = None) -> Non
     with LOCK:
         entry = event_entry(kind, message, data)
         fields = {"updated_at": entry["time"]}
+        if kind == "package_plan_saved" and data:
+            # 增量续做隔离历史事件，只沿用工具已登记的摘要，构建时仍核对清单全文及资源哈希。
+            fields["package_plan_sha256"] = data["sha256"]
         if kind == "recovery_review_saved" and data:
             # 轻量轮询也能取到最近一轮范围，无需加载整段历史和图片。
             fields["validation_summary"] = {"attempt": data["attempt"], **data["summary"]}
@@ -322,9 +328,12 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
         available_skills = list_skills()
         run = prepare_run(request, project, model=model_selection, skills=available_skills, submission=submission,
                           inherited_art=inherited_art, load_run=partial(load, "runs"))
+        # 只在创建运行时启用新上下文。已有检查点继续保留当时的工具和冻结输入。
+        run.update(context_version=2, references=list(project.get("references", [])))
         # 技能与配套文本归档到输入目录，模型按需读取；不把整个技能库注入上下文。
         run.update(freeze_skill_inputs(run["skill_paths"], available_skills, KNOWLEDGE_DIR,
-                                       STORE / "inputs" / run["id"] / "skills"))
+                                       STORE / "inputs" / run["id"] / "skills",
+                                       progressive=True, full_paths=skill_paths or ()))
         # 初始事件与运行、正式阶段一并提交，事务失败不留下无法继续的排队任务。
         message = "独立任务已入队，将在当前工程副本中执行" if standalone else "阶段任务已入队，所有下游确认已失效"
         run["events"] = [
@@ -348,6 +357,70 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
 
 def start_worker(run_id: str, *, resume: bool = False, attempt: int = 1) -> None:
     runs.start_worker(STORE, run_id, execute=execute_run, resume=resume, attempt=attempt)
+
+
+def _skill_directory(run: dict) -> Path:
+    """旧任务的冻结输入保持原样，续做与该版本的断点恢复共用一套独立技能快照。"""
+    folder = f"skills-revision-{run['revision_count']}" if run.get("revision_count") else "skills"
+    return STORE / "inputs" / run["id"] / folder
+
+
+def revise_standalone(run: dict, project: dict, last: int, submission: dict, *, revision_brief: str,
+                      model_provider: str | None = None, model_id: str | None = None,
+                      routed_receipt: dict | None = None, execution: dict | None = None) -> dict:
+    """在控制锁内将签收的 H5 副本交给同一运行的下一轮编码，保留旧交付及原提交身份。"""
+    from app.services.workflow import ownership, runtime_storage, standalone
+    from app.services.workflow.project_engines import restrict_stage
+
+    archive = ownership.revision_source(run)
+    if not archive or not revision_brief.strip():
+        raise ValueError("仅已完成且有工程交付的静态 H5 独立任务可提交增量需求")
+    run_id = run["id"]
+    source = run["source_import"]
+    restrict_stage(source, "code", standalone=True)
+    ensure_workspace_not_deleting(ROOT, STORE, resolve_workspace(project["workspace"]))
+    verified_artifact(run, archive["id"])
+    workspace = standalone.revision_workspace(runtime_storage.run_storage(STORE, run_id), source)
+    provider = model_provider or run.get("provider", "codex-login")
+    model = model_id or run.get("model", model_runtime.LEGACY_CODEX_MODEL)
+    model_runtime.validate_selection(provider, model)
+    skills = list_skills()
+    selection = plan_skill_selection({**project, "source_import": source, "link_pipeline": False},
+                                     "code", revision_brief, skills, execution_mode="standalone")
+    history = list(run.get("revision_history", []))
+    history.append({k: run.get(k) for k in ("stage", "prompt", "summary", "model", "provider", "updated_at",
+                                           "artifacts", "skill_paths", "skill_snapshot", "initial_snapshot")}
+                   | {"attempt": run.get("attempt", 1)})
+    attempt, version = run.get("attempt", 1) + 1, len(history)
+    # 仅本轮调用新线程，旧检查点和会话记录不变。失败后的普通恢复继续使用这个线程。
+    fields = dict(stage="code", attempt=attempt, revision_count=version, revision_history=history,
+                  revision_start_seq=last, checkpoint_thread_id=f"{run_id}:revision:{version}",
+                  provider=provider, model=model, prompt=revision_brief, revision_brief=revision_brief,
+                  package_policy="h5-v1", ad_policy="placeholders-v1", auto_publish=False,
+                  execution_mode="standalone", source_import=source,
+                  initial_snapshot=snapshot(workspace), context_version=2,
+                  skill_paths=selection["selected_paths"], skill_selection=selection,
+                  task_route=None, include_art=False, interpreter_reason=None, baseline_path=None,
+                  milestones=[], milestone_index=0, milestone_start_seq=last,
+                  progress=0, summary="", error=None, artifacts=[], interrupts=[], pending_answers={},
+                  resumptions=[*run.get("resumptions", []), submission])
+    # 续做使用本轮需求的验证范围，签收及工具清单仍与原任务关联。
+    execution_plan.configure(fields, project, execution)
+    entry = event_entry("resumed", "在原独立任务上继续开发，保留上版交付", {
+        "attempt": attempt, "revision_count": version, "previous_stage": run["stage"],
+        "source_archive_sha256": archive["sha256"], "model_provider": provider, "model_id": model})
+    directory = _skill_directory({**fields, "id": run_id})
+    fields.update(freeze_skill_inputs(fields["skill_paths"], skills, KNOWLEDGE_DIR, directory, progressive=True))
+    try:
+        with edit_project(STORE, project["id"], expected=project) as (current, db):
+            change_status(db, current, run_key(run_id), "queued", entry["time"], expected=run,
+                          event_entry=entry, **fields)
+            current.setdefault("remote_operations", []).append(routed_receipt or {**submission, "operation": "resume_task"})
+    except Exception:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+    runs.dispatch_worker(STORE, run_id, attempt, partial(start_worker, run_id, attempt=attempt))
+    return run_store.execution_run(run_key(run_id))
 
 
 async def cancel_pipeline(project_id: str, *, target_run: dict | None = None, expected_target: dict | None = None,
@@ -503,6 +576,10 @@ def verified_artifact(run: dict, artifact_id: str) -> tuple[dict, Path]:
     """以同一份运行记录定位元数据和快照；远程调用传入刚通过项目鉴权的记录。"""
     artifact = next((item for item in run["artifacts"] if item["id"] == artifact_id), None)
     if not artifact:
+        # 历史链接仍指向当时的原始字节，查找时不把旧包混入本次交付列表。
+        artifact = next((item for old in reversed(run.get("revision_history", []))
+                         for item in old["artifacts"] if item["id"] == artifact_id), None)
+    if not artifact:
         raise FileNotFoundError("产物不存在")
     return artifact, _verify_snapshot(run["id"], artifact, RetiredArtifacts.load(STORE))
 
@@ -588,7 +665,7 @@ def collect_artifacts(run_id: str, workspace: Path, before: dict, *, include_sou
     if not include_source_archive:
         # 未完成本轮交付时只归档诊断现场，不能捡起共享目录里旧运行留下的 ZIP。
         paths = [name for name in paths if name != "releases/modified-project.zip"]
-    run = load("runs", run_id)
+    run = load("runs", run_id, execution=True)
     from app.services.workflow.import_tools import delivers_source_archive
     # 版本包由工厂单独归档。失败现场与最终汇总均保留已分发的下载 ID。
     versions = [item for item in run.get("artifacts", []) if item.get("provenance") == "milestone"]
@@ -640,11 +717,11 @@ async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool
     """工具绑定当前工作区与运行，导入工程验收还需复用同一组工具。"""
     run_id = run["id"]
     emit = agent_runner.ExecutionBudget(run, partial(event, run_id))
-    load_run = partial(load, "runs", run_id)
+    load_run = partial(run_store.execution_run, run_key(run_id))
     tools = create_workflow_tools(
         root=ROOT, knowledge_dir=KNOWLEDGE_DIR, workspace=workspace, run=run,
         emit=emit, load_run=load_run,
-        skill_input_dir=STORE / "inputs" / run_id / "skills",
+        skill_input_dir=_skill_directory(run),
     )
 
     if run.get("milestones"):
@@ -661,8 +738,8 @@ async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool
 def _verify_inputs(run_id: str, project: dict, workspace: Path) -> dict:
     """同一线程读取验收记录并核验证据，避免在主循环回放事件和扫描磁盘。"""
     event(run_id, "phase_started", "正在核验最终交付", {"phase": "final_verification"})
-    current = load("runs", run_id)
-    verify_skill_reads(current, STORE / "inputs" / run_id / "skills")
+    current = run_store.execution_run(run_key(run_id))
+    verify_skill_reads(current, _skill_directory(current))
     verify_knowledge_reads(current)
     if current.get("baseline_path"):
         execution_plan.verify_baseline(workspace, current)
@@ -694,7 +771,7 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
             await run_workspace_io(verify_review, workspace, current)
         else:
             await complete_import_validations(tools, current, workspace, manifest_dir=manifest_dir)
-        current = await run_workspace_io(load, "runs", run_id)
+        current = await run_workspace_io(run_store.execution_run, run_key(run_id))
         changes = await run_workspace_io(verify_import_result, ROOT, workspace, current)
     verified_sources = None
     if run["stage"] in {"code", "test"} or validation.relaxed_verification(current):
@@ -710,9 +787,17 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
     if last_version and run.get("source_import") and delivers_source_archive(current):
         await run_workspace_io(write_import_archive, workspace, changes, store=STORE,
                                settings=run["source_import"], verified_sources=verified_sources)
-        if current.get("validation_policy") == "incremental-v1":
+        package = current.get("package_policy") == "h5-v1" and not validation.relaxed_verification(current)
+        if current.get("validation_policy") == "incremental-v1" or package:
             from app.services.workflow.import_tools import write_runtime_archive
-            await run_workspace_io(write_runtime_archive, workspace, current)
+            receipt = await run_workspace_io(write_runtime_archive, workspace, current)
+            if package:
+                from app.services.workflow.package_report import write_package_report
+                from app.services.workflow.project_imports import storage
+                report = await run_workspace_io(write_package_report, workspace, current, receipt, store=storage(ROOT).parent)
+                await run_workspace_io(event, run_id, "package_verified", "已核对工程包与运行包",
+                                       {key: report[key] for key in ("project_bytes", "runtime_bytes", "saved_bytes",
+                                                                     "source_bytes", "warnings", "verification")})
         return True
     return False
 
@@ -722,7 +807,7 @@ def _record_execution(run_id: str, fields: dict, kind: str, message: str, data: 
     with LOCK:
         entry = event_entry(kind, message, data)
         run_store.update(run_key(run_id), {**fields, "updated_at": entry["time"]}, entry)
-    return load("runs", run_id)
+    return run_store.execution_run(run_key(run_id))
 
 
 async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool):
@@ -748,7 +833,7 @@ async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool)
                 resume = False
         if resume and await run_workspace_io(verification_reuse.reuse_previous_validations,
                                              run, workspace, partial(event, run_id)):
-            run = await run_workspace_io(load, "runs", run_id)
+            run = await run_workspace_io(run_store.execution_run, run_key(run_id))
         summary, tools = await _execute_graph(run, project, workspace, resume)
         if summary is None:
             return None
@@ -780,7 +865,7 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
     source_archive_ready = False
     try:
         # 工程可能在排队后被移动。工作区校验和初始化失败也必须进入统一失败路径。
-        run = await run_workspace_io(load, "runs", run_id)
+        run = await run_workspace_io(run_store.execution_run, run_key(run_id))
         if worker is not None and (run["status"] != "queued" or run.get("attempt", 1) != _ACTIVE_ATTEMPTS.get(worker)):
             return
         project = await run_workspace_io(load, "projects", run["project_id"])

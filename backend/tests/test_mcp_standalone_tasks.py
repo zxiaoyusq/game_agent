@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import httpx
 from langchain_core.messages import AIMessage
 
-from app.services.workflow import engine, model_runtime, submission_status, task_routing
+from app.services.workflow import engine, model_runtime, production_tools, skill_routing, submission_status, task_routing
 from tests import test_mcp
 
 
@@ -35,6 +35,8 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
         async def classify(messages):
             context = json.loads(messages[-1][1])
             self.assertEqual(context["skills"][0]["path"], path)
+            self.assertEqual(context["skills"][0]["summary"], "游戏可访问性专项")
+            self.assertNotIn("阅读输入并检查对比度", messages[-1][1])
             args = {"target": prompts[context["request"]], "reason": "按用户要的交付件分派", "skill_ids": [0, 0]}
             return AIMessage(content="", tool_calls=[{"id": "decision", "name": "StandaloneDecision", "args": args}])
 
@@ -69,6 +71,62 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
         updated = engine.load("projects", project["id"])
         self.assertEqual(updated["stages"], project["stages"])
         self.assertEqual(updated["pipeline"], {"status": "failed"})
+
+    async def test_combined_art_and_code_scope_matches_the_tools_and_replays(self):
+        """同一口语需求经显式阶段或免测直达，实际开放的工具与回执一致。"""
+        args = dict(project_id=self.project["id"], prompt="新增关卡，把所有角色和场景重绘成水墨风格，不用测试")
+        with patch.object(task_routing, "classify_task", side_effect=AssertionError("无需再次付费分派")):
+            async with self.client() as client:
+                for index, options in enumerate(({}, {"stage": "code"})):
+                    params = {**args, **options, "request_id": f"levels-art-{index}"}
+                    started = await self.call(client, "start_standalone_task", **params)
+                    run = engine.load("runs", started["id"])
+                    self.assertEqual((run["stage"], run["verification"], run["include_art"]), ("code", "none", True))
+                    self.assertTrue(started["skill_selection"]["context"]["include_art"])
+                    exposed = {t.name for t in production_tools.create_production_tools(self.root, run, lambda *_: None)}
+                    self.assertEqual(exposed, {"generate_art_image", "process_art_image"})
+                    replay = await self.call(client, "start_standalone_task", **params)
+                    self.assertEqual(replay["id"], run["id"])
+                # 明确禁止生图的任务仍可裁切、装配。结构化验证参数覆盖原文中的免测。
+                for mode in ("basic", "full"):
+                    started = await self.call(client, "start_standalone_task", project_id=self.project["id"],
+                                              request_id=f"existing-only-{mode}", prompt="改玩法并换皮，禁止生图，不用测试并打包",
+                                              execution={"verification": mode})
+                    run = engine.load("runs", started["id"])
+                    self.assertEqual(run["verification"], mode)
+                    exposed = {t.name for t in production_tools.create_production_tools(self.root, run, lambda *_: None)}
+                    self.assertIn("process_art_image", exposed)
+                    self.assertNotIn("generate_art_image", exposed)
+
+    async def test_model_art_evidence_must_be_grounded_in_current_request(self):
+        entry = engine.KNOWLEDGE_DIR / "skill/docs" / skill_routing.ART
+        entry.parent.mkdir(parents=True)
+        entry.write_text("# 美术流程\n" + "不应随目录传入模型的正文" * 100)
+        cases = [
+            ("新增暂停，并让视觉走低多边形路线", "视觉走低多边形路线", True),
+            ("新增暂停，保留原有视觉风格", "原有视觉风格", False),
+            ("新增暂停，不换皮", "视觉走低多边形路线", False),
+            ("新增暂停，只改逻辑", "只改逻辑", False),
+        ]
+        with patch.object(model_runtime, "create_api_model") as factory:
+            replies = [AIMessage(content="", tool_calls=[{"id": "classify", "name": "StandaloneDecision",
+                "args": {"target": "code", "reason": "新增功能", "skill_ids": [0], "art_request": quote}}])
+                for _, quote, _ in cases]
+            invoke = AsyncMock(side_effect=replies)
+            factory.return_value.bind_tools.return_value.ainvoke = invoke
+            async with self.client() as client:
+                for i, (prompt, _, expected) in enumerate(cases):
+                    params = dict(project_id=self.project["id"], model_provider="api-key",
+                                  request_id=f"art-evidence-{i}", prompt=prompt)
+                    started = await self.call(client, "start_standalone_task", **params)
+                    run = engine.load("runs", started["id"])
+                    self.assertEqual(bool(run.get("include_art")), expected)
+                    self.assertEqual(skill_routing.ART in run["skill_paths"], expected)
+                    self.assertEqual(run["verification"], "full")
+                    again = await self.call(client, "start_standalone_task", **params)
+                    self.assertEqual(again["id"], run["id"])
+            self.assertEqual(invoke.await_count, len(cases))
+            self.assertNotIn("不应随目录", invoke.await_args.args[0][-1][1])
 
     async def test_explicit_copy_uses_choices_and_recovers_v2_request_without_routing(self):
         """同一份显式参数跨版本找回原运行，指定的模型、Skill 和原项目状态都保留。"""
@@ -125,6 +183,25 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("stage", result.content[0].text)
         self.assertEqual(engine.project_runs(self.project["id"]), [])
         self.assertEqual(engine.load("projects", self.project["id"])["stages"], self.project["stages"])
+
+    async def test_h5_delivery_identical_with_and_without_event_history(self):
+        """普通查询只读封面，独立和全流程同样要能获取运行包和真实回执。"""
+        names = ["game-h5.zip", "modified-project.zip", "delivery.json", "package-report.json"]
+        artifacts = [{"id": str(i), "path": "releases/" + name, "name": name} for i, name in enumerate(names)]
+        async with self.client() as client:
+            for mode, stage in (("standalone", "code"), ("workflow", "test")):
+                run_id = "h5-" + mode
+                now = engine.now()
+                engine.save("runs", {
+                    "id": run_id, "project_id": self.project["id"], "stage": stage, "status": "completed",
+                    "execution_mode": mode, "package_policy": "h5-v1", "progress": 100, "events": [],
+                    "created_at": now, "updated_at": now, "artifacts": artifacts[1:] + artifacts[:1],
+                })
+                summary = await self.call(client, "get_run", run_id=run_id)
+                details = await self.call(client, "get_run", run_id=run_id, include_details=True)
+                self.assertEqual(summary["delivery"], details["delivery"])
+                self.assertEqual(summary["delivery"]["verification"], "import:check")
+                self.assertEqual([i["name"] for i in summary["delivery"]["items"]], names)
 
     async def test_completed_delivery_prioritizes_final_files_and_protects_downloads(self):
         args = {"project_id": self.project["id"], "stage": "art", "request_id": "art-delivery"}

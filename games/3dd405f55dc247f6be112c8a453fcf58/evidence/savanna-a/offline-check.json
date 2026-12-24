@@ -1,0 +1,35 @@
+{
+  "errors": [],
+  "external": [],
+  "views": [
+    {
+      "width": 1280,
+      "height": 800,
+      "layout": "00_01_01",
+      "moves": 1,
+      "tiles": 16,
+      "modal": null,
+      "save": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "layout": "00_01_01",
+      "moves": 1,
+      "tiles": 16,
+      "modal": null,
+      "save": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "layout": "00_01_01",
+      "moves": 1,
+      "tiles": 16,
+      "modal": null,
+      "save": true
+    }
+  ],
+  "browser": "153.0.8010.12",
+  "ok": true
+}

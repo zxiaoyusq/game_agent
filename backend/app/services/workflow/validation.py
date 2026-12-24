@@ -99,12 +99,17 @@ def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, 
             raise ValueError("已复用的环境、构建或浏览器报告发生变化，请在本轮重新验证")
     if check_build and run.get("source_import") and {"import:build", "import:check"}.intersection(required):
         from app.services.workflow.publishing import build_manifest
-        # 同字节核验不改变独立开发允许原始广告 SDK、正式发布另查离线引用的规则。
+        # 外链及广告位在构建时检查，这里确认最终网页仍为验收过的同一版本。
         require_checked_build(run, build_manifest(workspace, validate_links=False)["sha256"])
     if check_build and not run.get("source_import") and relaxed_verification(run) == "basic":
         from app.services.workflow.publishing import build_manifest
         if not checked_same_build(validations.get("npm run build", {}), build_manifest(workspace)["sha256"]):
             raise ValueError("轻量构建需要本轮生成的相同网页文件，请重新执行 npm run build")
+
+
+def is_test_script(path: Path) -> bool:
+    """写入前检查与最终签收使用相同的补测脚本规则。"""
+    return bool(path.parts and path.parts[0] in {"scripts", "tests"} and path.suffix.lower() in {".js", ".mjs", ".cjs", ".ts"})
 
 
 def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None = None, *,
@@ -138,23 +143,24 @@ def verify_code_handoff(code_run: dict, workspace: Path, test_run: dict | None =
     # 初始快照覆盖重跑测试时继承的脚本；工具事件覆盖本轮新写或修改的脚本。
     recorded = {**test_run.get("initial_snapshot", {}), **written_file_evidence(test_run)}
     for name in sorted(current.keys() - baseline.keys()):
-        path = Path(name)
-        if (path.parts[0] not in {"scripts", "tests"} or path.suffix.lower() not in {".js", ".mjs", ".cjs", ".ts"}
-                or recorded.get(name) != current[name]):
+        if not is_test_script(Path(name)) or recorded.get(name) != current[name]:
             raise ValueError(f"测试阶段出现未核验的新增文件：{name}；仅允许有写入记录的验收脚本，游戏改动需返回代码阶段")
 
 
-def verify_knowledge_reads(run: dict) -> None:
-    """按冻结正文合并实际读取区间，分页和恢复可累计，不能只读首字符通过。"""
+def unread_knowledge_paths(run: dict) -> list[str]:
+    """续跑与最终校验共享同一套覆盖算法。分页和恢复可累计，不能只读首字符通过。"""
+    unread = []
     for document in run.get("knowledge_snapshot", []):
         content = document["content"]
         length = len(content)
         if not length or hashlib.sha256(content.encode("utf-8")).hexdigest() != document["sha256"]:
             raise ValueError("模型未实际读取有效的完整知识快照，阶段验证失败")
         intervals = []
-        for item in run["events"]:
-            evidence = item["data"]
-            if (item["type"] != "knowledge_read" or evidence.get("path") != document["path"]
+        for item in run.get("events", []):
+            if item["type"] != "knowledge_read":
+                continue
+            evidence = item.get("data") or {}
+            if (evidence.get("path") != document["path"]
                     or evidence.get("sha256") != document["sha256"]):
                 continue
             start, end = evidence.get("offset"), evidence.get("end")
@@ -167,7 +173,14 @@ def verify_knowledge_reads(run: dict) -> None:
                 break
             covered = max(covered, end)
         if covered != length:
-            raise ValueError(f"模型未实际读取完整的品类与技术资料：{document['path']}，阶段验证失败")
+            unread.append(document["path"])
+    return unread
+
+
+def verify_knowledge_reads(run: dict) -> None:
+    """已有任务与新版上下文仍要求完整阅读全部选中知识。"""
+    if missing := unread_knowledge_paths(run):
+        raise ValueError(f"模型未实际读取完整的品类与技术资料：{missing[0]}，阶段验证失败")
 
 
 def unread_frozen_skill_paths(run: dict) -> list[str]:

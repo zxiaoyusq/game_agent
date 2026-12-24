@@ -14,6 +14,9 @@ from pydantic import StrictInt
 from app.services.art_image import ImageQuality, ImageSize
 from app.services.workflow import import_runtime
 from app.services.workflow.model_runtime import safe_error
+from app.services.workflow.recovery_validation import recovery_input
+from app.services.workflow.skill_routing import STORE
+from app.services.workflow.verification_policy import relaxed_verification
 from app.services.workflow.workspace import checked_child, run_workspace_io
 
 
@@ -98,9 +101,42 @@ def _save_generated(workspace: Path, destination: str, raw_image: bytes, run_id:
     return {**result, "width": width, "height": height, "source": "工程图片API真实生成"}
 
 
+def has_art_work(run: dict) -> bool:
+    """生成、加工和原位替换保持同一边界。只改功能的恢复工程在美术阶段核对原图。"""
+    if run.get("runtime_only"):
+        return False
+    if run.get("stage") == "art":
+        return run.get("context_version") != 2 or recovery_input(run).get("requested_stage") != "code"
+    return run.get("stage") == "code" and run.get("execution_mode") == "standalone" and bool(run.get("include_art"))
+
+
+def _can_check_store(run: dict) -> bool:
+    """上架检查仅供新版美术任务选用，不改变普通换皮、代码合并任务或旧检查点。"""
+    return (run.get("context_version") == 2 and run.get("stage") == "art" and has_art_work(run)
+            and STORE in (run.get("skill_paths") or []))
+
+
+def _image_generation_block(run: dict) -> str:
+    """工具声明和实际调用共用同一限制。只用已有素材时仍允许本地裁切、装配。"""
+    if run.get("context_version") != 2:
+        return ""
+    context = (run.get("skill_selection") or {}).get("context", {})
+    if context.get("image_generation") is False:
+        return "本次任务明确不使用生图服务，请沿用已有素材"
+    if run.get("capabilities", {}).get("image_generation") is False:
+        return "当前运行没有可用的图片生成服务"
+    return ""
+
+
 def create_production_tools(workspace: Path, run: dict, emit):
     # 同一运行允许同时等待图片服务，文件写入、预览归档和成功回执仍按张串行。
     image_write_lock = asyncio.Lock()
+
+    def can_process_images() -> bool:
+        # 升级前创建的任务仅按旧的阶段和开关判断，包括检查点中的待执行调用。
+        if run.get("context_version") != 2:
+            return run.get("stage") == "art" or bool(run.get("include_art"))
+        return has_art_work(run)
 
     @tool
     async def prepare_web_runtime() -> str:
@@ -109,6 +145,8 @@ def create_production_tools(workspace: Path, run: dict, emit):
             raise ValueError("导入工程使用 prepare_import_browser，不修改原有依赖配置")
         if run.get("stage") not in {"code", "test"}:
             raise ValueError("网页测试依赖只在代码或测试阶段准备")
+        if run.get("context_version") == 2 and relaxed_verification(run):
+            raise ValueError("本轮无需浏览器验证，不安装测试依赖")
         package = _workspace_path(workspace, "package.json")
         if not package.is_file():
             raise ValueError("请先写入本项目package.json，再准备浏览器测试依赖")
@@ -131,8 +169,10 @@ def create_production_tools(workspace: Path, run: dict, emit):
         """用服务器图片 API 生成或编辑参考图并返回哈希与实际型号。destination 必须是相对工程根、位于 public/assets/ 或 assets/ 下的全新 .png 或 .webp 路径。通常省略型号自动选择。用户要求特定型号传 model，仅表达偏好传 preferred_model，Skill 默认档无需填写。"""
         from app.services import art_image
 
-        if run.get("stage") != "art" and not run.get("include_art"):
+        if not can_process_images():
             raise ValueError("AI图片生产属于美术阶段；修改已确认美术须重跑对应阶段")
+        if blocked := _image_generation_block(run):
+            raise ValueError(blocked)
         # 制作计划中用户显式选择的型号优先，自动模式不冻结当前默认值。
         selected = run.get("image_model")
         if selected and model is not None and selected != model:
@@ -191,7 +231,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
         """美术阶段确定性处理工作区PNG/JPEG/WebP：crop=[x,y,宽,高]精确裁切；可选target_size=[宽,高]等比居中到透明画布。无损PNG/WebP写入public/assets，不覆盖、不拉伸、不自动抠底。"""
         from app.services.workflow.art_processing import IMAGE_FORMATS, MAX_IMAGE_BYTES, process_image_bytes
 
-        if run.get("stage") != "art" and not run.get("include_art"):
+        if not can_process_images():
             raise ValueError("图片裁切与尺寸装配只允许在美术阶段执行")
         source = _workspace_path(workspace, source_path)
         target = _workspace_path(workspace, destination)
@@ -211,4 +251,27 @@ def create_production_tools(workspace: Path, run: dict, emit):
         emit("image_processed", "图片已按明确矩形和尺寸处理并保存", result)
         return json.dumps(result, ensure_ascii=False)
 
-    return [prepare_web_runtime, generate_art_image, process_art_image]
+    # 老检查点可能有尚未完成的工具调用，需要保留原始工具集合。
+    if run.get("context_version") != 2:
+        return [prepare_web_runtime, generate_art_image, process_art_image]
+    tools = []
+    if run["stage"] in {"code", "test"} and not run.get("source_import") and not relaxed_verification(run):
+        tools.append(prepare_web_runtime)
+    if has_art_work(run):
+        if not _image_generation_block(run):
+            tools.append(generate_art_image)
+        tools.append(process_art_image)
+    if _can_check_store(run):
+        @tool
+        def check_store_materials(target: str, slots: list[StrictInt] | None = None, floats: StrictInt = 3,
+                                  logo: str | None = None) -> str:
+            """可选，只读核对工作区相对目录或 ZIP 内的 AHA 固定 PNG/GIF 文件名、编码和尺寸。slots 是所选版位编号数组（1–9），floats 是浮窗张数（3–5），独立 Logo 用 logo 传游戏名。WebP 和自定义样包不使用本工具。"""
+            from app.services.workflow.store_materials import check_delivery
+
+            if not _can_check_store(run):
+                raise ValueError("只有选中上架物料的美术任务可以检查交付图片")
+            report = check_delivery(_workspace_path(workspace, target), slots or [], floats, logo)
+            return json.dumps(report, ensure_ascii=False)
+
+        tools.append(check_store_materials)
+    return tools

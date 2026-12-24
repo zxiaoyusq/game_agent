@@ -1,7 +1,7 @@
 ---
 name: game-skinning-pipeline
 description: Use when 用户要把已逆向或已导出的 Cocos/Unity 资源制作成可回滚的美术换皮工作台，包括 asset_manifest、图集记录与重建、skin_map、安全替换、rollback、diff 和 verify。本模块只编排现有逆向结果，不负责引擎逆向。
-version: 1.1.0
+version: 1.2.0
 created: "2026-08-10"
 author: bai-lian
 tags: [skinning, reskin, asset-manifest, sprite-atlas, skin-map, replace, rollback, diff, verify, cocos, unity]
@@ -15,6 +15,8 @@ triggers: [换皮, 美术换皮, 换肤, reskin, skin_map, skin map, 图集重�
 **我管什么**：把已逆向完成的 Cocos/Unity 资源目录编排成可回滚的换皮工作台（manifest → 图集记录 → skin_map → 备份替换 → diff → verify → 回滚）；不管引擎逆向本身，也不管 prefab 结构固化。
 
 **第一步做什么**：跑 `modules/skinning-pipeline/scripts/skinpipe.py manifest --input <导出目录> --engine <unity-il2cpp|cocos-2.4> --output <asset_manifest.json>`，产出并立刻重新解析 `asset_manifest.json`。
+
+回填前按[影响范围](../../references/execution-protocol.md#影响范围)追同图集、同材质及旧档消费者。先试一组可回滚映射，查未改邻图与实际加载，复跑检查重复应用不漂移。仅验资源时标明未进引擎。
 
 **做完怎么算完成**：
 - [ ] `asset_manifest.json` 能被 JSON 重解析，UTF-8 写入、兼容 BOM、`ensure_ascii=False`

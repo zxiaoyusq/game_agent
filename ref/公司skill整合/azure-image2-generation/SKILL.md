@@ -5,9 +5,9 @@ license: MIT
 metadata:
   hermes:
     tags:
-    - gpt-image-2.5-flare
     - gpt-image-2.6-flare
-    - gpt-image-2.6-sunburst
+    - gpt-image-2.5-flare
+    - gpt-image-2.5-sunburst
     - himodels
     - gpt-image-gen
     - azure-image2-generation
@@ -76,10 +76,11 @@ metadata:
 
 ## 工具与调用边界
 
-- 当前环境有原生生图/改图工具时，优先原生工具。Codex使用`image_gen`，批量逐图调用；不因“批量”或文件路径需求切换到外部付费脚本。
+- 游戏工厂内部用 `generate_art_image` 生图或编辑。未明确指定型号时省略 `model`，使用工厂公布的默认型号，当前为 `gpt-image-2.6-flare`。用户明确指定时按实际可用型号执行，交付时记录回执中的型号。
+- 其他环境有原生生图/改图工具时，优先原生工具。Codex使用`image_gen`，批量逐图调用；不因“批量”或文件路径需求切换到外部付费脚本。
 - 只有实际选择外部后端的任务才使用其密钥、模型分档和命令。原生可用时，不擅自额外消耗HiModels等额度；无原生环境按本地可用管线和用户指定选择，明确指定其他模型/工具时尊重其选择。
 - 提示词指导与执行后端解耦；不因“GPT生图”调用而禁止读取指导模块，也不强迫仅写提示词的任务执行后端预检。
-- 不把原生工具的未公开模型名猜作image2.5；外部模型/档位以真实配置和返回记录为准。选择画风不等于升级模型档位。
+- 独立 HiModels 脚本默认使用 `gpt-image-2.6-flare`，提示词中的画风、尺寸或清晰度不切换型号。Azure 仍使用指定部署。原生工具未公开型号时不推测。
 - API Key只用于请求认证，不写入提示词、报告、清单、聊天或命令输出。
 
 ## 换皮执行要点

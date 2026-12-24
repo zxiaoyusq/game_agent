@@ -14,6 +14,7 @@ from app.services.workflow.recovery_validation import probe_evidence, same_smoke
 from app.services.workflow.validation import attempt_validations, checked_same_build
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.workspace import fingerprint_snapshot, source_snapshot
+from app.services.workflow.package_audit import requires_ad_cleanup
 
 
 def motion_plan(workspace: Path, run: dict, *, focus: list[str] | None = None, implemented: bool = True):
@@ -73,6 +74,8 @@ async def _smoke(workspace: Path, run: dict, actions: dict | None, manifest: dic
     dirs = {v: "evidence/gameplay/" + uuid4().hex for v in ("desktop", "mobile")}
     plan = {"mode": "recovery-smoke", "entry": "index.html", "directories": dirs,
             "renderer": run.get("h5_base", {}).get("renderer", "canvas")}
+    if requires_ad_cleanup(run):
+        plan["requireAdFree"] = True
     if actions:
         plan["actionsByView"] = actions
     result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs", json.dumps(plan)],
@@ -194,8 +197,8 @@ async def validate(workspace: Path, load_run, emit, manifest_dir: Path | None, a
                 exclude = {e["data"]["path"] for e in run["events"] if e["type"] == "file_written"
                            and e["data"].get("path", "").startswith("scripts/")
                            and e["data"]["path"] not in run.get("initial_snapshot", {})}
-            staging = await asyncio.to_thread(import_runtime.stage_build, workspace, run["source_import"],
-                                              recovery_build=True, exclude_paths=exclude)
+            from app.services.workflow.package_optimizer import stage_for_run
+            staging = await asyncio.to_thread(stage_for_run, workspace, run, recovery_build=True, exclude_paths=exclude)
             manifest = await asyncio.to_thread(build_manifest, workspace)
             result = {"exit_code": 0, "staging": staging, "build_sha256": manifest["sha256"]}
         elif action == "test":

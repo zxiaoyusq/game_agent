@@ -73,7 +73,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_automatic_model_fallback_records_actual_model_and_keeps_reference(self):
         """默认型号被明确拒绝时，沿用参考图、操作和网关，只改变型号。"""
-        first, second = "gpt-image-2", "gpt-image-2.5-flare"
+        first, second = "gpt-image-2.6-flare", "gpt-image-2.5-flare"
         reference = self.write("assets/original.png", image_bytes())
         missing = httpx.Response(404, json={"error": {"code": "model_not_found"}})
         success = httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(image_bytes()).decode()}],
@@ -94,7 +94,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_explicit_model_and_auth_errors_do_not_fall_back(self):
         """指定型号、凭据失败和未知型号分别处理，避免发送多份参考图或替换用户约束。"""
-        first, second = "gpt-image-2", "gpt-image-2.5-flare"
+        first, second = "gpt-image-2.6-flare", "gpt-image-2.5-flare"
         with patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://image.invalid/v1",
                             IMAGE_API_KEY="fixture", IMAGE_MODEL=first, IMAGE_AVAILABLE_MODELS=(second,)):
             for requested, status, code in [(second, 404, "model_not_found"), (None, 401, "invalid_api_key")]:

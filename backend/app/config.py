@@ -2,10 +2,11 @@
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.direct_network import configure_direct_network
 
-# 非 Web 的模型和生图脚本也从此处读取配置；在客户端构造前统一出站路由。
+# 默认禁止继承系统代理。HiModels 生图的专用通道只在图片客户端显式配置。
 configure_direct_network()
 
 # 项目根路径（backend/）
@@ -89,14 +90,24 @@ AZURE_IMAGE_DEPLOYMENT = os.getenv("AZURE_IMAGE_DEPLOYMENT", "gpt-image-2")
 AZURE_IMAGE_API_VERSION = os.getenv("AZURE_IMAGE_API_VERSION", "2025-04-01-preview")
 AZURE_IMAGE_API_KEY = os.getenv("AZURE_IMAGE_API_KEY", "")
 
+def is_himodels_image_url(url: str) -> bool:
+    """默认图片型号、能力目录和图片专用代理使用同一个网关判断。"""
+    return urlsplit(url).hostname == "api.himodels.ai"
+
+
 # 图片服务显式选择协议；OpenAI兼容网关可复用已授权的工程Key与API基址。
 IMAGE_PROVIDER = os.getenv("IMAGE_PROVIDER", "azure")
 IMAGE_API_BASE_URL = os.getenv("IMAGE_API_BASE_URL", get_llm_base_url("openai")).rstrip("/")
 IMAGE_API_KEY = os.getenv("IMAGE_API_KEY", LLM_API_KEY)
-IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2")
+IMAGE_API_PROXY_URL = os.getenv("IMAGE_API_PROXY_URL", "").strip()
+# 仅 HiModels 使用 Flare 默认值，其他兼容网关和 Azure 保持各自原有型号。
+_image_defaults = ("gpt-image-2.6-flare", "gpt-image-2.5-flare", "gpt-image-2") if (
+    IMAGE_PROVIDER == "openai" and is_himodels_image_url(IMAGE_API_BASE_URL)
+) else ("gpt-image-2",)
+IMAGE_MODEL = os.getenv("IMAGE_MODEL", "").strip() or _image_defaults[0]
 # OpenAI 兼容图片网关可使用同一密钥调用多个图片模型，顺序也是自动选择的尝试顺序。
 IMAGE_AVAILABLE_MODELS = tuple(
-    model.strip() for model in os.getenv("IMAGE_AVAILABLE_MODELS", "").split(",") if model.strip()
+    model.strip() for model in os.getenv("IMAGE_AVAILABLE_MODELS", ",".join(_image_defaults[1:])).split(",") if model.strip()
 )
 
 

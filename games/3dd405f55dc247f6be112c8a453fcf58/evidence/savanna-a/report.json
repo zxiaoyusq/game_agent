@@ -1,0 +1,1224 @@
+{
+  "root": "/root/dev/game-agent/.savanna-a-vY5WKuOp/release",
+  "date": "2026-12-23T04:33:46.997Z",
+  "source": "全新存档，从教学开始实际点击通关",
+  "runtime": "无头 Chromium，手机视口模拟触屏",
+  "views": [
+    {
+      "name": "桌面",
+      "viewport": {
+        "width": 1536,
+        "height": 1024
+      },
+      "touch": false,
+      "images": [
+        "entry.png",
+        "tutorial-1.png",
+        "tutorial-2.png",
+        "tutorial-3.png",
+        "tutorial-3-board.png",
+        "tutorial-result.png",
+        "map.png",
+        "level-1.png",
+        "level-1-result.png",
+        "chest.png",
+        "journal.png",
+        "level-2.png",
+        "level-2-board.png",
+        "level-2-link.png",
+        "level-2-burst.png",
+        "level-2-link-3.png",
+        "level-2-burst-5.png",
+        "level-2-link-6.png",
+        "level-2-after.png"
+      ],
+      "levels": [
+        {
+          "layout": "00_01_01",
+          "moves": 0,
+          "remaining": 18,
+          "animals": 0,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [
+            "egg_08",
+            "egg_04",
+            "egg_13",
+            "egg_12",
+            "egg_01",
+            "egg_09",
+            "egg_14",
+            "egg_18",
+            "egg_05"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 54.40625,
+            "y": 96.75,
+            "width": 1427.171875,
+            "height": 926.734375
+          }
+        },
+        {
+          "layout": "00_01_01",
+          "moves": 9,
+          "remaining": 0,
+          "animals": 0,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [],
+          "score": 200,
+          "status": "won"
+        },
+        {
+          "layout": "01_01_01",
+          "moves": 0,
+          "remaining": 40,
+          "animals": 0,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [
+            "egg_12",
+            "egg_18",
+            "egg_04",
+            "egg_13",
+            "egg_01",
+            "egg_05",
+            "egg_14",
+            "egg_08",
+            "egg_09",
+            "egg_15"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 54.40625,
+            "y": 96.75,
+            "width": 1427.171875,
+            "height": 926.734375
+          }
+        },
+        {
+          "layout": "01_01_01",
+          "moves": 20,
+          "remaining": 0,
+          "animals": 0,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [],
+          "score": 570,
+          "status": "won"
+        },
+        {
+          "layout": "01_02_01",
+          "moves": 0,
+          "remaining": 52,
+          "animals": 16,
+          "conveyorCells": 60,
+          "visibleArrows": 8,
+          "frames": [
+            "egg_04",
+            "egg_08",
+            "start_egg_10",
+            "01_monster_09",
+            "start_egg_01",
+            "egg_12",
+            "egg_13",
+            "start_egg_04",
+            "egg_05",
+            "egg_18",
+            "egg_01",
+            "egg_15",
+            "egg_09"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 54.40625,
+            "y": 96.75,
+            "width": 1427.171875,
+            "height": 926.734375
+          }
+        }
+      ],
+      "moves": [
+        {
+          "layout": "00_01_01",
+          "number": 1,
+          "pair": [
+            65,
+            68
+          ],
+          "distance": 3,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 16
+        },
+        {
+          "layout": "00_01_01",
+          "number": 2,
+          "pair": [
+            56,
+            64
+          ],
+          "distance": 5,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 14
+        },
+        {
+          "layout": "00_01_01",
+          "number": 3,
+          "pair": [
+            52,
+            80
+          ],
+          "distance": 6,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 12
+        },
+        {
+          "layout": "00_01_01",
+          "number": 4,
+          "pair": [
+            51,
+            69
+          ],
+          "distance": 7,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 10
+        },
+        {
+          "layout": "00_01_01",
+          "number": 5,
+          "pair": [
+            53,
+            76
+          ],
+          "distance": 3,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 8
+        },
+        {
+          "layout": "00_01_01",
+          "number": 6,
+          "pair": [
+            57,
+            77
+          ],
+          "distance": 6,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 6
+        },
+        {
+          "layout": "00_01_01",
+          "number": 7,
+          "pair": [
+            58,
+            81
+          ],
+          "distance": 3,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 4
+        },
+        {
+          "layout": "00_01_01",
+          "number": 8,
+          "pair": [
+            63,
+            82
+          ],
+          "distance": 8,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 2
+        },
+        {
+          "layout": "00_01_01",
+          "number": 9,
+          "pair": [
+            70,
+            75
+          ],
+          "distance": 8,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 0
+        },
+        {
+          "layout": "01_01_01",
+          "number": 1,
+          "pair": [
+            14,
+            74
+          ],
+          "distance": 5,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 38
+        },
+        {
+          "layout": "01_01_01",
+          "number": 2,
+          "pair": [
+            15,
+            26
+          ],
+          "distance": 2,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 36
+        },
+        {
+          "layout": "01_01_01",
+          "number": 3,
+          "pair": [
+            16,
+            20
+          ],
+          "distance": 4,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 34
+        },
+        {
+          "layout": "01_01_01",
+          "number": 4,
+          "pair": [
+            17,
+            22
+          ],
+          "distance": 5,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 32
+        },
+        {
+          "layout": "01_01_01",
+          "number": 5,
+          "pair": [
+            21,
+            34
+          ],
+          "distance": 2,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 30
+        },
+        {
+          "layout": "01_01_01",
+          "number": 6,
+          "pair": [
+            23,
+            32
+          ],
+          "distance": 4,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 28
+        },
+        {
+          "layout": "01_01_01",
+          "number": 7,
+          "pair": [
+            27,
+            51
+          ],
+          "distance": 2,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 26
+        },
+        {
+          "layout": "01_01_01",
+          "number": 8,
+          "pair": [
+            29,
+            45
+          ],
+          "distance": 5,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 24
+        },
+        {
+          "layout": "01_01_01",
+          "number": 9,
+          "pair": [
+            28,
+            57
+          ],
+          "distance": 7,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 22
+        },
+        {
+          "layout": "01_01_01",
+          "number": 10,
+          "pair": [
+            33,
+            77
+          ],
+          "distance": 8,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 20
+        },
+        {
+          "layout": "01_01_01",
+          "number": 11,
+          "pair": [
+            35,
+            71
+          ],
+          "distance": 3,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 18
+        },
+        {
+          "layout": "01_01_01",
+          "number": 12,
+          "pair": [
+            39,
+            40
+          ],
+          "distance": 1,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 16
+        },
+        {
+          "layout": "01_01_01",
+          "number": 13,
+          "pair": [
+            46,
+            75
+          ],
+          "distance": 10,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 14
+        },
+        {
+          "layout": "01_01_01",
+          "number": 14,
+          "pair": [
+            52,
+            58
+          ],
+          "distance": 6,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 12
+        },
+        {
+          "layout": "01_01_01",
+          "number": 15,
+          "pair": [
+            62,
+            64
+          ],
+          "distance": 2,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 10
+        },
+        {
+          "layout": "01_01_01",
+          "number": 16,
+          "pair": [
+            63,
+            81
+          ],
+          "distance": 7,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 8
+        },
+        {
+          "layout": "01_01_01",
+          "number": 17,
+          "pair": [
+            65,
+            68
+          ],
+          "distance": 3,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 6
+        },
+        {
+          "layout": "01_01_01",
+          "number": 18,
+          "pair": [
+            69,
+            83
+          ],
+          "distance": 3,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 4
+        },
+        {
+          "layout": "01_01_01",
+          "number": 19,
+          "pair": [
+            70,
+            76
+          ],
+          "distance": 7,
+          "segments": 2,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 2
+        },
+        {
+          "layout": "01_01_01",
+          "number": 20,
+          "pair": [
+            80,
+            82
+          ],
+          "distance": 2,
+          "segments": 1,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 0
+        },
+        {
+          "layout": "01_02_01",
+          "number": 1,
+          "pair": [
+            14,
+            23
+          ],
+          "distance": 9,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 50
+        },
+        {
+          "layout": "01_02_01",
+          "number": 2,
+          "pair": [
+            83,
+            81
+          ],
+          "distance": 8,
+          "segments": 3,
+          "effect": "match",
+          "drift": 0,
+          "wrap": 0,
+          "remaining": 48
+        },
+        {
+          "layout": "01_02_01",
+          "number": 3,
+          "pair": [
+            22,
+            82
+          ],
+          "distance": 5,
+          "segments": 3,
+          "effect": "match",
+          "drift": 46,
+          "wrap": 3,
+          "remaining": 46
+        },
+        {
+          "layout": "01_02_01",
+          "number": 4,
+          "pair": [
+            17,
+            26
+          ],
+          "distance": 4,
+          "segments": 3,
+          "effect": "match",
+          "drift": 44,
+          "wrap": 6,
+          "remaining": 44
+        },
+        {
+          "layout": "01_02_01",
+          "number": 5,
+          "pair": [
+            20,
+            19
+          ],
+          "distance": 9,
+          "segments": 3,
+          "effect": "match",
+          "drift": 42,
+          "wrap": 3,
+          "remaining": 42
+        },
+        {
+          "layout": "01_02_01",
+          "number": 6,
+          "pair": [
+            21,
+            38
+          ],
+          "distance": 5,
+          "segments": 2,
+          "effect": "match",
+          "drift": 40,
+          "wrap": 4,
+          "remaining": 40
+        },
+        {
+          "layout": "01_02_01",
+          "number": 7,
+          "pair": [
+            18,
+            39
+          ],
+          "distance": 9,
+          "segments": 3,
+          "effect": "match",
+          "drift": 38,
+          "wrap": 5,
+          "remaining": 38
+        },
+        {
+          "layout": "01_02_01",
+          "number": 8,
+          "pair": [
+            15,
+            53
+          ],
+          "distance": 11,
+          "segments": 3,
+          "effect": "match",
+          "drift": 36,
+          "wrap": 4,
+          "remaining": 36
+        }
+      ],
+      "assets": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "h5/core.mjs",
+        "h5/effects.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/session-source.mjs",
+        "game-data/lua.json",
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/badge.webp",
+        "defold/platforms/poki/custom/manifest.json",
+        "public/assets/savanna/skin-map.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.webp",
+        "public/assets/savanna/dust.webp",
+        "public/assets/savanna/eggs.webp",
+        "public/assets/savanna/fauna.webp",
+        "public/assets/savanna/flora.webp",
+        "public/assets/savanna/interface.webp",
+        "public/assets/savanna/terrain.webp",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "public/assets/savanna/rig/finger.webp",
+        "public/assets/savanna/rig/finger_swipe.webp",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "public/assets/savanna/rig/finger_tap_1.webp",
+        "public/assets/savanna/rig/chest_silver_body.webp",
+        "public/assets/savanna/rig/chest_silver_closed.webp",
+        "public/assets/savanna/rig/chest_silver_key.webp",
+        "public/assets/savanna/rig/chest_shadow.webp",
+        "public/assets/savanna/rig/chest_silver_opened.webp",
+        "public/assets/savanna/rig/chest_gold_body.webp",
+        "public/assets/savanna/rig/chest_gold_closed.webp",
+        "public/assets/savanna/rig/chest_gold_key1.webp",
+        "public/assets/savanna/rig/chest_gold_opened.webp",
+        "public/assets/savanna/rig/chest_epic_body.webp",
+        "public/assets/savanna/rig/chest_epic_closed.webp",
+        "public/assets/savanna/rig/chest_epic_key.webp",
+        "public/assets/savanna/rig/chest_epic_opened.webp",
+        "public/assets/savanna/rig/chest_king_body.webp",
+        "public/assets/savanna/rig/chest_king_closed.webp",
+        "public/assets/savanna/rig/chest_king_opened.webp",
+        "public/assets/savanna/primary.webp",
+        "public/assets/savanna/track.webp",
+        "public/assets/savanna/green.webp",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_win.ogg",
+        "public/assets/savanna/secondary.webp",
+        "defold/sources/game/sounds/both/chest_lock.ogg",
+        "defold/sources/game/sounds/game/monster_change.ogg",
+        "defold/sources/game/sounds/game/game_m_convey.ogg"
+      ],
+      "cards": [
+        "01_monster_09"
+      ]
+    },
+    {
+      "name": "phone-landscape",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "touch": true,
+      "images": [
+        "phone-landscape.png"
+      ],
+      "levels": [
+        {
+          "layout": "01_02_01",
+          "moves": 0,
+          "remaining": 52,
+          "animals": 16,
+          "conveyorCells": 60,
+          "visibleArrows": 8,
+          "frames": [
+            "egg_09",
+            "egg_12",
+            "egg_04",
+            "01_monster_09",
+            "start_egg_04",
+            "egg_15",
+            "egg_13",
+            "start_egg_03",
+            "egg_18",
+            "egg_05",
+            "start_egg_07",
+            "egg_08",
+            "egg_01"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 154.8125,
+            "y": 42.5,
+            "width": 534.375,
+            "height": 346.984375
+          }
+        }
+      ],
+      "moves": [
+        {
+          "layout": "01_02_01",
+          "number": 1,
+          "pair": [
+            14,
+            38
+          ],
+          "distance": 2,
+          "segments": 3,
+          "effect": "match",
+          "drift": 50,
+          "wrap": 6,
+          "remaining": 50
+        }
+      ],
+      "assets": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/badge.webp",
+        "public/assets/savanna/grassland.webp",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "defold/platforms/poki/custom/manifest.json",
+        "public/assets/savanna/skin-map.json",
+        "game-data/lua.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.webp",
+        "public/assets/savanna/dust.webp",
+        "public/assets/savanna/eggs.webp",
+        "public/assets/savanna/fauna.webp",
+        "public/assets/savanna/flora.webp",
+        "public/assets/savanna/terrain.webp",
+        "public/assets/savanna/interface.webp",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "public/assets/savanna/rig/finger.webp",
+        "public/assets/savanna/rig/finger_swipe.webp",
+        "public/assets/savanna/rig/finger_tap_1.webp",
+        "public/assets/savanna/rig/chest_gold_body.webp",
+        "public/assets/savanna/rig/chest_gold_closed.webp",
+        "public/assets/savanna/rig/chest_gold_key1.webp",
+        "public/assets/savanna/rig/chest_shadow.webp",
+        "public/assets/savanna/rig/chest_gold_opened.webp",
+        "public/assets/savanna/rig/chest_epic_body.webp",
+        "public/assets/savanna/rig/chest_epic_closed.webp",
+        "public/assets/savanna/rig/chest_epic_key.webp",
+        "public/assets/savanna/rig/chest_epic_opened.webp",
+        "public/assets/savanna/rig/chest_silver_body.webp",
+        "public/assets/savanna/rig/chest_silver_closed.webp",
+        "public/assets/savanna/rig/chest_silver_key.webp",
+        "public/assets/savanna/rig/chest_silver_opened.webp",
+        "public/assets/savanna/rig/chest_king_body.webp",
+        "public/assets/savanna/rig/chest_king_closed.webp",
+        "public/assets/savanna/rig/chest_king_opened.webp",
+        "public/assets/savanna/secondary.webp",
+        "public/assets/savanna/primary.webp",
+        "public/assets/savanna/track.webp",
+        "public/assets/savanna/green.webp",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_m_convey.ogg"
+      ]
+    },
+    {
+      "name": "phone-portrait",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touch": true,
+      "images": [
+        "phone-portrait.png"
+      ],
+      "levels": [
+        {
+          "layout": "01_02_01",
+          "moves": 0,
+          "remaining": 52,
+          "animals": 16,
+          "conveyorCells": 60,
+          "visibleArrows": 8,
+          "frames": [
+            "egg_09",
+            "egg_05",
+            "egg_12",
+            "egg_15",
+            "start_egg_05",
+            "egg_04",
+            "egg_13",
+            "egg_08",
+            "01_monster_09",
+            "start_egg_01",
+            "egg_01",
+            "start_egg_10",
+            "egg_18"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 0,
+            "y": 331.5670166015625,
+            "width": 390,
+            "height": 253.234375
+          }
+        }
+      ],
+      "moves": [
+        {
+          "layout": "01_02_01",
+          "number": 1,
+          "pair": [
+            14,
+            19
+          ],
+          "distance": 5,
+          "segments": 3,
+          "effect": "match",
+          "drift": 50,
+          "wrap": 6,
+          "remaining": 50
+        }
+      ],
+      "assets": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/badge.webp",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "game-data/lua.json",
+        "defold/platforms/poki/custom/manifest.json",
+        "public/assets/savanna/skin-map.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.webp",
+        "public/assets/savanna/dust.webp",
+        "public/assets/savanna/eggs.webp",
+        "public/assets/savanna/fauna.webp",
+        "public/assets/savanna/flora.webp",
+        "public/assets/savanna/interface.webp",
+        "public/assets/savanna/terrain.webp",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "public/assets/savanna/rig/finger.webp",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "public/assets/savanna/rig/finger_swipe.webp",
+        "public/assets/savanna/rig/finger_tap_1.webp",
+        "public/assets/savanna/rig/chest_gold_body.webp",
+        "public/assets/savanna/rig/chest_gold_closed.webp",
+        "public/assets/savanna/rig/chest_gold_key1.webp",
+        "public/assets/savanna/rig/chest_shadow.webp",
+        "public/assets/savanna/rig/chest_gold_opened.webp",
+        "public/assets/savanna/rig/chest_silver_body.webp",
+        "public/assets/savanna/rig/chest_silver_closed.webp",
+        "public/assets/savanna/rig/chest_silver_key.webp",
+        "public/assets/savanna/rig/chest_silver_opened.webp",
+        "public/assets/savanna/rig/chest_epic_body.webp",
+        "public/assets/savanna/rig/chest_epic_key.webp",
+        "public/assets/savanna/rig/chest_epic_closed.webp",
+        "public/assets/savanna/rig/chest_epic_opened.webp",
+        "public/assets/savanna/rig/chest_king_body.webp",
+        "public/assets/savanna/rig/chest_king_closed.webp",
+        "public/assets/savanna/rig/chest_king_opened.webp",
+        "public/assets/savanna/secondary.webp",
+        "public/assets/savanna/primary.webp",
+        "public/assets/savanna/portrait.webp",
+        "public/assets/savanna/track.webp",
+        "public/assets/savanna/green.webp",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/game/game_plate_select.ogg",
+        "defold/sources/game/sounds/game/game_plate_match.ogg",
+        "defold/sources/game/sounds/game/game_m_convey.ogg"
+      ]
+    },
+    {
+      "name": "test-save-02_17_01",
+      "viewport": {
+        "width": 1536,
+        "height": 1024
+      },
+      "touch": false,
+      "images": [
+        "test-save-02_17_01.png"
+      ],
+      "levels": [
+        {
+          "layout": "02_17_01",
+          "moves": 0,
+          "remaining": 60,
+          "animals": 16,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [
+            "01_monster_08",
+            "egg_19",
+            "egg_20",
+            "egg_07",
+            "egg_03",
+            "egg_02",
+            "01_monster_02",
+            "egg_06",
+            "egg_16",
+            "01_monster_05",
+            "egg_11",
+            "egg_17",
+            "egg_10",
+            "01_monster_09",
+            "01_monster_04",
+            "play_bomb"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 110.015625,
+            "y": 96.75,
+            "width": 1315.96875,
+            "height": 926.734375
+          }
+        }
+      ],
+      "moves": [],
+      "assets": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "h5/core.mjs",
+        "h5/art.mjs",
+        "h5/tutorial-view.mjs",
+        "vendor/fengari-web.js",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "defold/platforms/poki/custom/manifest.json",
+        "game-data/lua.json",
+        "public/assets/savanna/skin-map.json",
+        "defold/custom/languages/en.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/badge.webp",
+        "public/assets/savanna/board.webp",
+        "public/assets/savanna/dust.webp",
+        "public/assets/savanna/eggs.webp",
+        "public/assets/savanna/fauna.webp",
+        "public/assets/savanna/flora.webp",
+        "public/assets/savanna/interface.webp",
+        "public/assets/savanna/terrain.webp",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "h5/particles.json",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "public/assets/savanna/rig/chest_silver_body.webp",
+        "public/assets/savanna/rig/chest_silver_closed.webp",
+        "public/assets/savanna/rig/chest_silver_key.webp",
+        "public/assets/savanna/rig/chest_shadow.webp",
+        "public/assets/savanna/rig/chest_silver_opened.webp",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "public/assets/savanna/rig/chest_epic_body.webp",
+        "public/assets/savanna/rig/chest_epic_closed.webp",
+        "public/assets/savanna/rig/chest_epic_key.webp",
+        "public/assets/savanna/rig/chest_epic_opened.webp",
+        "public/assets/savanna/rig/chest_king_body.webp",
+        "public/assets/savanna/rig/chest_king_closed.webp",
+        "public/assets/savanna/rig/chest_gold_key1.webp",
+        "public/assets/savanna/rig/chest_king_opened.webp",
+        "public/assets/savanna/rig/chest_gold_body.webp",
+        "public/assets/savanna/rig/chest_gold_closed.webp",
+        "public/assets/savanna/rig/chest_gold_opened.webp",
+        "public/assets/savanna/rig/finger.webp",
+        "public/assets/savanna/rig/finger_swipe.webp",
+        "public/assets/savanna/rig/finger_tap_1.webp",
+        "public/assets/savanna/primary.webp",
+        "public/assets/savanna/secondary.webp",
+        "public/assets/savanna/track.webp",
+        "public/assets/savanna/green.webp",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg",
+        "defold/sources/game/sounds/both/music_1.ogg"
+      ],
+      "note": "单独的测试存档，仿照项目 motion-check 脚本调整关卡进度，仅用于画面检查"
+    },
+    {
+      "name": "test-save-03_05_01",
+      "viewport": {
+        "width": 1536,
+        "height": 1024
+      },
+      "touch": false,
+      "images": [
+        "test-save-03_05_01.png"
+      ],
+      "levels": [
+        {
+          "layout": "03_05_01",
+          "moves": 0,
+          "remaining": 80,
+          "animals": 40,
+          "conveyorCells": 0,
+          "visibleArrows": 0,
+          "frames": [
+            "egg_27",
+            "01_monster_03",
+            "02_monster_08",
+            "01_monster_09",
+            "02_monster_07",
+            "egg_23",
+            "02_monster_03",
+            "egg_24",
+            "egg_28",
+            "egg_21",
+            "egg_29",
+            "02_monster_04",
+            "01_monster_01",
+            "egg_26",
+            "egg_30",
+            "egg_25",
+            "01_monster_10",
+            "02_monster_02",
+            "egg_22",
+            "02_monster_10"
+          ],
+          "score": 0,
+          "status": "playing",
+          "stage": {
+            "x": 110.015625,
+            "y": 96.75,
+            "width": 1315.96875,
+            "height": 926.734375
+          }
+        }
+      ],
+      "moves": [],
+      "assets": [
+        "index.html",
+        "h5/style.css",
+        "h5/game.mjs",
+        "vendor/fengari-web.js",
+        "public/assets/savanna/grassland.webp",
+        "public/assets/savanna/badge.webp",
+        "h5/tutorial-view.mjs",
+        "h5/art.mjs",
+        "h5/core.mjs",
+        "h5/effects.mjs",
+        "h5/session-source.mjs",
+        "defold/platforms/poki/custom/manifest.json",
+        "defold/custom/languages/en.json",
+        "public/assets/savanna/skin-map.json",
+        "game-data/lua.json",
+        "defold/custom/languages/ru.json",
+        "public/assets/savanna/board.webp",
+        "public/assets/savanna/dust.webp",
+        "public/assets/savanna/eggs.webp",
+        "public/assets/savanna/fauna.webp",
+        "public/assets/savanna/interface.webp",
+        "public/assets/savanna/flora.webp",
+        "public/assets/savanna/terrain.webp",
+        "h5/particles.json",
+        "defold/sources/game/animations/finger/finger.spinejson",
+        "defold/sources/game/animations/chest_2/chest_2.spinejson",
+        "defold/sources/game/animations/chest_3/chest_3.spinejson",
+        "defold/sources/game/animations/chest_4/chest_4.spinejson",
+        "defold/sources/game/animations/chest_6/chest_6.spinejson",
+        "defold/sources/game/particles/bomb_explosion/bomb_explosion.particlefx",
+        "defold/sources/game/particles/bomb_barker/bomb_barker.particlefx",
+        "defold/sources/game/particles/rockets/expl_rocket.particlefx",
+        "defold/sources/game/particles/rockets/fly_rocket.particlefx",
+        "defold/sources/game/particles/tutorial_tips.particlefx",
+        "defold/sources/game/particles/gift_popup.particlefx",
+        "public/assets/savanna/rig/finger.webp",
+        "public/assets/savanna/rig/finger_swipe.webp",
+        "public/assets/savanna/rig/chest_silver_body.webp",
+        "public/assets/savanna/rig/chest_silver_key.webp",
+        "public/assets/savanna/rig/chest_silver_closed.webp",
+        "public/assets/savanna/rig/finger_tap_1.webp",
+        "public/assets/savanna/rig/chest_shadow.webp",
+        "public/assets/savanna/rig/chest_silver_opened.webp",
+        "public/assets/savanna/rig/chest_gold_body.webp",
+        "public/assets/savanna/rig/chest_gold_closed.webp",
+        "public/assets/savanna/rig/chest_gold_key1.webp",
+        "public/assets/savanna/rig/chest_gold_opened.webp",
+        "public/assets/savanna/rig/chest_epic_body.webp",
+        "public/assets/savanna/rig/chest_epic_closed.webp",
+        "public/assets/savanna/rig/chest_epic_key.webp",
+        "public/assets/savanna/rig/chest_epic_opened.webp",
+        "public/assets/savanna/rig/chest_king_body.webp",
+        "public/assets/savanna/rig/chest_king_closed.webp",
+        "public/assets/savanna/rig/chest_king_opened.webp",
+        "public/assets/savanna/secondary.webp",
+        "public/assets/savanna/primary.webp",
+        "public/assets/savanna/track.webp",
+        "public/assets/savanna/green.webp",
+        "defold/sources/game/sounds/both/music_1.ogg",
+        "defold/sources/game/sounds/game/game_plates_appear.ogg"
+      ],
+      "note": "单独的测试存档，仿照项目 motion-check 脚本调整关卡进度，仅用于画面检查"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "browser": "153.0.8010.12",
+  "video": {
+    "name": "gameplay.mp4",
+    "bytes": 6878528,
+    "note": "第二关实际连续消除八对，Chromium 原生录屏无声，未改变播放速度"
+  },
+  "ok": true
+}

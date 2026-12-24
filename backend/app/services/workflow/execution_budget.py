@@ -10,6 +10,7 @@ from langchain.agents.middleware import wrap_model_call
 from langchain_core.messages import SystemMessage
 from langgraph.config import get_config
 
+from app.services.workflow import delegation
 from app.services.workflow.event_payloads import compact_event
 from app.services.workflow.task_metrics import _timestamp, _usage_tokens
 
@@ -176,6 +177,8 @@ class ExecutionBudget:
         self.batches_since_evidence = 0
 
     def __call__(self, kind: str, message: str, data: dict | None = None) -> None:
+        if data is not None:
+            data = delegation.scope_event(kind, data)
         self.emit(kind, message, data)
         self._observe(kind, data or {})
 
@@ -226,7 +229,9 @@ class ExecutionBudget:
             return
         if data.get("node") not in {None, "model"} or message.get("type") not in {None, "ai"}:
             return
-        self.pending_reads.clear()
+        # 其他子图的读取可能仍在等待文件锁，其结果稍后才会到达。
+        if not data.get("subagent_id"):
+            self.pending_reads.clear()
         batch = []
         for call in message.get("tool_calls") or ():
             if not isinstance(call, dict) or not isinstance(call.get("name"), str):
@@ -314,6 +319,9 @@ class ExecutionBudget:
         @wrap_model_call
         async def guard_execution(request, handler):
             self._check_budget()
+            if delegation.current.get():
+                # 子图共享本次运行的时间、用量和停滞检查，局部图步不触发主图收尾。
+                return await handler(request)
             step = get_config().get("metadata", {}).get("langgraph_step")
             if type(step) is not int:
                 return await handler(request)

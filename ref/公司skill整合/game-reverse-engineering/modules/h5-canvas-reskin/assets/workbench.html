@@ -1,16 +1,34 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏换皮工作台</title>
+<head><meta charset="utf-8"><meta name="visual-evidence" content="__VISUAL_HASH__"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏换皮工作台</title>
 <style>
 :root{--ink:#1c352b;--muted:#63786b;--bg:#f3f7f4;--paper:#fff;--line:#dbe6de;--accent:#24664e;--soft:#e4f0e8;--error:#a32c27;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:32px 26px 60px}h1{font-size:29px;line-height:1.4;margin:8px 0}h2{font-size:22px;margin:6px 0 16px}h3{font-size:18px;margin:7px 0}p{margin:9px 0}.muted,small{color:var(--muted)}small,.small{font-size:14px}.box{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px;margin:18px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tag{display:inline-block;padding:3px 11px;border-radius:20px;background:var(--soft);font-size:14px}.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:block}button,input,select,textarea{font:inherit}select,input[type=text],textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:10px}textarea{min-height:85px}button{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}button:hover,button[aria-pressed=true],button.primary{background:var(--accent);color:white}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7fb295;outline-offset:2px}.choice{border:1px solid var(--line);border-radius:10px;padding:14px;height:100%}.choice:has(input:checked){border-color:var(--accent);background:var(--soft)}.choice img{display:block;max-width:100%;height:170px;object-fit:contain;margin:12px auto}.reference{filter:grayscale(1)}.choice input{margin-right:7px}.concept img,.screen img{display:block;width:100%;height:auto;object-fit:contain;max-height:700px}.notice{border-left:3px solid var(--accent);padding-left:12px}.error{color:var(--error)}table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--muted);font-size:14px}.tablewrap{overflow:auto}code{font-size:13px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.counts{display:flex;gap:18px;flex-wrap:wrap}.counts span{white-space:nowrap}.count{font-weight:650}#submission{border-color:var(--accent)}#submission-text{min-height:160px;font-size:13px}a{color:var(--accent);overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer}li{margin:6px 0}[hidden]{display:none!important}@media(max-width:760px){main{padding:20px 14px}.columns,.formgrid{grid-template-columns:1fr}.box{padding:17px}.steps button{flex:1 1 135px}h1{font-size:25px}.row button{min-height:44px}th,td{padding:7px}}
 #aha-checks{border-top:4px solid var(--accent);overflow-wrap:anywhere}#aha-checks summary{cursor:pointer}#aha-checks .tag{white-space:normal}#aha-checks p{margin:8px 0}#aha-checks li{margin:5px 0}
 #market-options{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));grid-column:1/-1}
 #market-options[hidden]{display:none}#market-options button{display:block;width:100%;text-align:left;white-space:normal;line-height:1.5;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:14px}
 #market-options button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.palette-strip{display:flex;height:26px;overflow:hidden;border-radius:6px;margin:9px 0}.palette-strip i{flex:1}
+__VISUAL_CSS__
 </style></head>
 <body><main>
 <header><span class="tag" id="phase-tag"></span><h1 id="project-name"></h1><div class="small muted" id="version"></div><p id="next-action"></p><p class="notice small">在页面中选择、查看和反馈。提交后须由 AI 导入并回显新版本；仅选中选项或下载文件不代表已确认。</p><p id="paused" class="notice error" hidden>项目已暂停。恢复前不会继续生产。</p></header>
 <section class="box" aria-label="实际进度"><div class="counts" id="counts"></div><p class="small muted" id="coverage"></p></section>
+<section class="box" id="visual-board" hidden aria-labelledby="visual-title">
+<div class="row visual-head"><h2 id="visual-title">逐屏换皮对照</h2><span class="tag" id="visual-build"></span></div>
+<div class="visual-totals" id="visual-totals"></div>
+<p class="muted small" id="visual-scope"></p>
+<details id="visual-detail" open><summary>查看全部界面与状态</summary>
+<div class="visual-tools">
+<label>查找界面<input id="visual-query" type="text" placeholder="如：排行榜、未领取、31"></label>
+<label>还原进度<select id="visual-filter"><option value="">全部进度</option><option value="open">全部未完成</option></select></label>
+<span id="visual-found" aria-live="polite" class="small muted"></span>
+</div>
+<div id="visual-rows"></div>
+</details>
+<dialog id="visual-zoom"><div class="row visual-head"><strong id="visual-caption"></strong><button type="button" id="visual-close">关闭</button></div>
+<div id="visual-stage"></div>
+<label id="visual-slider">左侧看实机，右侧看效果图<input id="visual-split" type="range" min="0" max="100" value="50" aria-label="实机与效果图分界"></label>
+</dialog></section>
+<section class="box" id="fixed-panel" hidden><h2>AHA 固定流程 · v1.4</h2><p id="fixed-status" class="notice"></p><div id="fixed-rows"></div></section>
 <section class="box" id="aha-checks" hidden>
 <div class="row"><h2>AHA 基础交付检查</h2><span class="tag" id="aha-status"></span></div>
 <p id="aha-budget"></p><p class="small" id="aha-build"></p>
@@ -20,7 +38,7 @@
 </section>
 <section class="box" id="feature-workbench" aria-label="功能迭代工作台">
 <div class="row"><h2>研发范围与玩法运营</h2><span id="feature-stage" class="tag"></span></div>
-<p>先确定本轮范围。纯美术换皮不增加代码或新玩法；仅功能迭代可独立推进，不需要先选全局美术风格。目录中的功能都是候选，费用与效果须由 AI 按实际游戏评估。</p>
+<p>先确定本轮范围。纯美术换皮不增加代码或新玩法；仅功能迭代可独立推进，不需要先选全局美术风格。AHA 固定清单按编号验收。这里的候选用于排期，不能缩小完整首版范围。</p>
 <form id="feature-form"><div class="formgrid"><label for="feature-mode">本轮研发范围<select id="feature-mode"><option value="">请选择或沿用已有授权</option><option value="art_only">纯美术换皮</option><option value="functional">仅功能 / 运营迭代</option><option value="combined">美术换皮 + 功能迭代</option></select></label><label for="feature-game-type">游戏玩法类型<select id="feature-game-type"><option value="">未知 / 请 AI 确认</option></select></label></div>
 <div id="feature-options" hidden>
 <div id="playtest-review" class="choice" aria-live="polite" hidden></div>
@@ -42,14 +60,14 @@
 <div id="market-options" hidden aria-label="双市场配色提案"></div><label for="palette">地区配色<select id="palette"><option value="">请选择</option></select></label><label for="palette-note">自定义配色与本地化内容<input id="palette-note" type="text" placeholder="库外市场可定制；不按国家自动推断审美"></label>
 <label for="theme">产品题材或主题<input id="theme" type="text" placeholder="如保留原题材、海滨、自然生活，或请 AI 提案"></label><label for="localization">本地化强度<select id="localization"><option value="">请选择或保留待讨论</option><option>全球通用，仅语言本地化</option><option>轻度本地化，局部点缀</option><option>明确地域题材与场景</option><option>请 AI 比较并说明取舍</option></select></label></div><p><button type="submit" class="primary">提交设计方向</button></p></form></section>
 
-<section class="box phase" data-phase="concept" hidden><h2>比较本项目概念图</h2><p>候选必须由 GPT 生图实际生成，并用同一代表屏比较。选定设计后才进入正式素材生产。</p><div id="concepts" class="columns"></div><label for="concept-feedback">想保留或修改的内容<textarea id="concept-feedback" placeholder="指出具体候选和局部；反馈不会自动视为整体批准"></textarea></label></section>
+<section class="box phase" data-phase="concept" hidden><h2>比较本项目概念图</h2><p>候选必须由 GPT 生图实际生成，并用同一代表屏比较。选定设计后才进入正式素材生产。AHA 每个新增或修改的界面和状态须先确认对应 GPT 效果图，再做原型或实装。</p><div id="concepts" class="columns"></div><label for="concept-feedback">想保留或修改的内容<textarea id="concept-feedback" placeholder="指出具体候选和局部；反馈不会自动视为整体批准"></textarea></label></section>
 
-<section class="box phase" data-phase="plan" hidden><h2>接下来逐项实现</h2><div id="design-summary"></div><ol id="plan-list"></ol><p id="plan-empty" class="muted">AI 将在设计选定后列出素材、代表屏、批量生产、合入及约定平台的 QA 步骤。</p><div class="formgrid"><label for="scope">改动范围<select id="scope"><option value="">请选择或沿用已有授权</option><option>仅美术资源，代码与布局不变</option><option>美术与已明确列出的额外改动</option></select></label><label for="platforms">验收平台<input id="platforms" type="text" placeholder="如浏览器 H5、MuMu、真机、AHA 宿主"></label></div><p><button type="button" id="approve-plan" class="primary">按此计划开始实现</button></p><p class="small muted">已有明确执行授权时，AI 记录其出处后可直接继续，无需重复批准。</p></section>
+<section class="box phase" data-phase="plan" hidden><h2>接下来逐项实现</h2><div id="design-summary"></div><ol id="plan-list"></ol><p id="plan-empty" class="muted">AI 将在设计选定后列出素材、代表屏、批量生产、合入及约定平台的 QA 步骤。</p><div class="formgrid"><label for="scope">改动范围<select id="scope"><option value="">请选择或沿用已有授权</option><option>仅美术资源，代码与布局不变</option><option>美术与已明确列出的额外改动</option></select></label><label for="platforms">验收平台<input id="platforms" type="text" placeholder="如浏览器 H5、MuMu、真机、AHA 宿主"></label></div><p><button type="button" id="approve-plan" class="primary">记录本轮执行授权</button></p><p class="small muted">已有授权直接登记。计划记录不能放行未确认效果图的 UI。</p></section>
 
 <section class="box phase" data-phase="representative" hidden><h2>代表屏与素材状态</h2><p>先证明代表屏在游戏内的真实效果，再同族批量制作、累计回填并集中验收。</p><div id="asset-table" class="tablewrap"></div></section>
 <section class="box phase" data-phase="production" hidden><h2>批量生产</h2><p>同族批量生成和检查；失败按共同原因返修，拒绝或失效版本不会计入当前完成度。</p><div id="production-summary"></div></section>
 <section class="box phase" data-phase="integration" hidden><h2>累计合入</h2><p>以最终实际采用资源为准，保留备份与回滚路径。仅美术换皮保持游戏代码、布局与图集坐标不变。</p><div id="integration-summary"></div></section>
-<section class="box phase" data-phase="qa" hidden><h2>运行 QA 与三列对照</h2><div id="qa-checks"></div><div id="screens"></div></section>
+<section class="box phase" data-phase="qa" hidden><h2>运行 QA</h2><div id="qa-checks"></div><div id="screens"></div></section>
 <section class="box phase" data-phase="delivery" hidden><h2>查看结果并验收</h2><div id="delivery-links"></div><p id="visual-status"></p><div id="delivery-summary"></div><p><button type="button" id="accept-visual" class="primary">确认当前版本的视觉验收</button></p><p class="small muted">开发完成、QA 通过与用户视觉验收分别记录。未验证的平台不会显示为已通过。</p></section>
 
 <section class="box"><h2>当前选择与待解决项</h2><div id="current-choices"></div><ul id="unknowns"></ul><p class="small muted">阶段、比例与证据以 AI 最近一次导入后的状态为准。</p></section>
@@ -70,12 +88,28 @@ function error(message){text('error',message);}
 function stage(action,values){error('');if(s.paused&&!['resume','feedback'].includes(action)){error('项目已暂停，请先明确恢复。');return;}currentSubmission={project_id:s.project_id,state_revision:s.revision,action,values};$('submission').hidden=false;text('submission-text',JSON.stringify(currentSubmission,null,2));text('submission-status','选择单已准备，尚未由 AI 接收或采用。');$('submission').scrollIntoView({block:'start',behavior:'auto'});}
 function option(select,value,label){const o=el('option',label);o.value=value;select.appendChild(o);}
 const iter=s.iteration,featureCatalog=s.feature_catalog,features=featureCatalog.features||[],featureById=new Map(features.map(f=>[f.id,f]));
+const fixed=data.fixed_checklist;
+if(fixed){
+  $('fixed-panel').hidden=false;
+  text('fixed-status',fixed.error||('编号 '+fixed.numbered+'/47 · 未闭合 '+fixed.open?.length+' · 开工资料缺 '+fixed.missing?.length+' 项。材料核对不代表游戏通过。'));
+  for(const row of fixed.rows||[]){
+    const item=el('details'),summary=el('summary',row.id+' · '+row.title+' / '+row.status+' / '+row.audit);
+    item.append(summary);
+    for(const [label,v] of [['范围',row.scope],['逐屏稿',row.design_versions?.join('，')||row.no_ui],['构建',row.build],['实测',row.result],['不适用',row.reason],['阻塞',row.blocker],['负责',row.owner],['下一步',row.next],...Object.entries(row.evidence||{})]){
+      if(v)item.append(el('p',label+' · '+v,'small'));
+    }
+    $('fixed-rows').append(item);
+  }
+}
 const baseline=data.aha_delivery;
 if(baseline){
   $('aha-checks').hidden=false;
   const result=baseline.report, archive=result?.archive;
   const statuses={PENDING:'待核实',FAIL:'未通过',NA:'无此功能，已核对',PASS:'材料已记录'};
-  text('aha-status',baseline.stale?'工作台已更新，请复测':result?statuses[result.status]:'等待候选包');
+  const missingTemplate=result&&!result.rows?.some(row=>row.id==='sdk_template');
+  const visualNeeded=data.visual&&(data.visual.rows.length||s.visual||['art_only','combined'].includes(s.iteration?.mode));
+  const visualStale=visualNeeded&&result&&!result.rows?.some(row=>row.id==='visual_comparison'&&row.signature===data.visual.signature);
+  text('aha-status',visualStale?'逐屏对照已变化，请重新核验':missingTemplate?'旧报告缺官方模板核验，请复测':baseline.stale?'工作台已更新，请复测':result?statuses[result.status]:'等待候选包');
   text('aha-budget','完整 ZIP 必须小于 '+baseline.limit/1e6+' MB，建议小于 '+baseline.suggested/1e6+' MB。1 GB、2 GB 真机分别复测，离线冷启动到实际可操作不超过 '+baseline.cold_ms/1000+' 秒。');
   if(archive)text('aha-build','本次记录 · '+archive.sha256.slice(0,12)+' · '+archive.bytes.toLocaleString('zh-CN')+' 字节 · '+({PASS:'达到建议目标',OPTIMIZE:'符合硬上限，建议优化',FAIL:'已达或超过硬上限'})[archive.budget]+'。材料检查不代替实机复核。');
   const rows=result?.rows||[],langs=Object.entries(baseline.locales);
@@ -84,13 +118,13 @@ if(baseline){
   for(const [id,name] of langs){
     $('aha-locale-list').append(el('span',name+' '+id+(baseline.rtl.includes(id)?' · RTL':'')+' · '+(statuses[rowOf(id)?.status]||'待核实'),'tag'));
   }
-  for(const [id,label] of Object.entries({...baseline.checks,'device-1':'1 GB 真机','device-2':'2 GB 真机'})){
-    const r=rowOf(id);
-    $('aha-requirements').append(el('li',label+' · '+(statuses[r?.status]||'待核实')+(r?.worst_ms?' · 最慢 '+r.worst_ms+' ms':'')));
+  for(const [id,label] of Object.entries({...baseline.checks,...(visualNeeded?{visual_comparison:'逐屏实机与效果图复核'}:{}),'sdk_template':'官方广告模板、最终包与四环境记录','device-1':'1 GB 真机','device-2':'2 GB 真机'})){
+    const r=id==='visual_comparison'&&visualStale?null:rowOf(id);
+    $('aha-requirements').append(el('li',label+' · '+(statuses[r?.status]||'待核实')+(r?.reason?' · '+r.reason:'')+(r?.worst_ms?' · 最慢 '+r.worst_ms+' ms':'')));
   }
 }
 const featureSelected=new Set(iter.selected||[]),parameterDraft=JSON.parse(JSON.stringify(iter.parameters||{}));let featureDirty=false;
-const featureStages={selection:'功能选型',plan:'方案待确认',approved:'计划已确认',implementation:'功能开发',qa:'功能 QA',delivery:'功能交付'};
+const featureStages={selection:'功能选型',plan:data.fixed_checklist?'待登记执行依据':'方案待确认',approved:'计划已确认',implementation:'功能开发',qa:'功能 QA',delivery:'功能交付'};
 text('feature-stage',featureStages[iter.stage]||iter.stage);fill('feature-mode',iter.mode);Object.entries(featureCatalog.game_types||{}).forEach(([id,name])=>option($('feature-game-type'),id,name));fill('feature-game-type',iter.game_type);fill('feature-protected',iter.constraints);fill('feature-platform',iter.platform_facts);
 Object.entries(featureCatalog.goals||{}).forEach(([id,name])=>{const label=el('label',undefined,'row');const input=el('input');input.type='checkbox';input.name='feature-goal';input.value=id;input.checked=(iter.goals||[]).includes(id);label.append(input,document.createTextNode(name));$('feature-goals').appendChild(label);});
 const routeContext=data.feature_route_context||{};text('feature-catalog-info','功能目录 '+featureCatalog.version+' · 估计难度仅供粗筛；未自动选择任何建议。');text('feature-warnings',[...(featureCatalog.warnings||[]),...(routeContext.warnings||[])].filter(Boolean).join('；'));
@@ -142,7 +176,7 @@ for(const route of data.feature_routes||[])$('feature-routes').appendChild(el('l
 let updated=s.updated_at;try{const opts={dateStyle:'medium',timeStyle:'short'};if(s.timezone)opts.timeZone=s.timezone;updated=new Intl.DateTimeFormat('zh-CN',opts).format(new Date(s.updated_at));}catch{}
 text('project-name',s.name);document.title=s.name+' · AHA 研发工作台';text('phase-tag',iter.mode==='functional'?featureStages[iter.stage]:titles[phases.indexOf(s.phase)]);text('version','项目版本 '+s.revision+' · 更新 '+updated+(s.timezone?' · '+s.timezone:''));text('next-action',s.next_action);$('paused').hidden=!s.paused;$('pause').hidden=!!s.paused;$('resume').hidden=!s.paused;
 const featureProgress=iter.progress||[],isFeatureTrack=['functional','combined'].includes(iter.mode);const tally=[];if(iter.mode!=='functional')tally.push(['素材范围',c.total],['已生成',c.generated],['技术通过',c.technical_pass],['已合入',c.integrated],['运行 QA 通过',c.qa_pass]);if(isFeatureTrack)tally.push(['已选功能',iter.selected.length],['实现通过',featureProgress.filter(x=>x.implementation==='PASS').length],['本地 QA 通过',featureProgress.filter(x=>x.qa_local==='PASS').length],['真实宿主 QA 通过',featureProgress.filter(x=>x.qa_host==='PASS').length]);tally.forEach(([name,v])=>{const n=el('span',name+' ');n.appendChild(el('b',String(v),'count'));$('counts').appendChild(n);});
-text('coverage',isFeatureTrack?'功能实现、本地 QA、真实宿主 QA 独立记录；已确认计划不代表实现。'+(iter.mode==='combined'?' 美术与功能完成度分别验收。':' 新增界面需要时另走美术评审。'):(c.total?'范围为当前有效素材 '+c.total+' 项；运行 QA 通过比例 '+c.qa_percent+'%，不等于整体或用户验收完成度。':'素材范围尚未确定，暂不计算百分比；不会用概念图或文件数量推算整体完成。'));
+text('coverage',isFeatureTrack?'功能实现、本地 QA、真实宿主 QA 独立记录；已确认计划不代表实现。'+(iter.mode==='combined'?' 美术与功能完成度分别验收。':(data.fixed_checklist?' 新增或修改 UI 先逐屏核 GPT 效果图确认，未批不得做原型。':' 新增界面需要时另走美术评审。')):(c.total?'范围为当前有效素材 '+c.total+' 项；运行 QA 通过比例 '+c.qa_percent+'%，不等于整体或用户验收完成度。':'素材范围尚未确定，暂不计算百分比；不会用概念图或文件数量推算整体完成。'));
 phases.forEach((p,i)=>{const b=el('button',String(i+1)+' '+titles[i]);b.type='button';b.addEventListener('click',()=>show(p));$('steps').appendChild(b);});
 if(iter.mode==='functional'){
   $('steps').hidden=true;
@@ -185,8 +219,9 @@ $('approve-plan').addEventListener('click',()=>{if($('scope').value!==(s.brief.s
 const active=s.assets.filter(a=>a.active!==false);if(!active.length)$('asset-table').appendChild(el('p','尚未建立本次有效素材清单。','muted'));else{const table=el('table');const head=el('tr');['素材','生成','技术 / 视觉','合入','运行 QA'].forEach(t=>head.appendChild(el('th',t)));table.appendChild(head);active.forEach(a=>{const row=el('tr');[a.name||a.id,a.generated?'已生成':'待生产',(a.technical||'PENDING')+' / '+(a.visual||'PENDING'),a.integrated?'已合入':'未合入',a.qa||'PENDING'].forEach(t=>row.appendChild(el('td',t)));table.appendChild(row);});$('asset-table').appendChild(table);}
 text('production-summary','已生成 '+c.generated+' / '+(c.total||'范围待定')+'；技术通过 '+c.technical_pass+'。');text('integration-summary','实际合入 '+c.integrated+' / '+(c.total||'范围待定')+'。');
 if(!s.checks.length)$('qa-checks').appendChild(el('p','尚无运行 QA 结论；缺少条件请在待解决项中明确记录。','muted'));s.checks.forEach(check=>{$('qa-checks').appendChild(el('p',(check.title||check.phase)+' · '+check.status+' · '+(check.source||'来源待说明')));$('qa-checks').appendChild(el('p',(check.evidence||[]).join('；'),'small'));});
-s.screens.forEach(screen=>{const group=el('section');group.appendChild(el('h3',screen.name||screen.id));const columns=el('div',undefined,'columns');[['original','原版'],['target','确认目标'],['current','当前游戏实景']].forEach(([key,label])=>{const col=el('figure',undefined,'screen');col.style.margin='0';col.appendChild(el('figcaption',label));col.appendChild(image(screen.previews[key],label));columns.appendChild(col);});group.appendChild(columns);group.appendChild(el('p',[screen.source,screen.state,screen.trigger].filter(Boolean).join(' · '),'small'));$('screens').appendChild(group);});
-s.entrypoints.forEach(item=>{const line=el('p');line.appendChild(document.createTextNode((item.label||'入口')+'：'+item.path));$('delivery-links').appendChild(line);});text('delivery-summary','素材 '+c.total+'；已合入 '+c.integrated+'；运行 QA 通过 '+c.qa_pass+'。');text('visual-status',s.approvals.some(a=>a.action==='accept_visual')?'用户视觉验收：已记录明确确认':'用户视觉验收：尚未确认');$('accept-visual').disabled=s.phase!=='delivery'||!c.total||c.qa_pass!==c.total||c.integrated!==c.total;$('accept-visual').addEventListener('click',()=>stage('accept_visual',{}));
+__VISUAL_JS__
+if(!data.visual)s.screens.forEach(screen=>{const group=el('section');group.appendChild(el('h3',screen.name||screen.id));const columns=el('div',undefined,'columns');[['original','原版'],['target','确认目标'],['current','当前游戏实景']].forEach(([key,label])=>{const col=el('figure',undefined,'screen');col.style.margin='0';col.appendChild(el('figcaption',label));col.appendChild(image(screen.previews[key],label));columns.appendChild(col);});group.appendChild(columns);group.appendChild(el('p',[screen.source,screen.state,screen.trigger].filter(Boolean).join(' · '),'small'));$('screens').appendChild(group);});
+s.entrypoints.forEach(item=>{const line=el('p');line.appendChild(document.createTextNode((item.label||'入口')+'：'+item.path));$('delivery-links').appendChild(line);});text('delivery-summary','素材 '+c.total+'；已合入 '+c.integrated+'；运行 QA 通过 '+c.qa_pass+'。');text('visual-status',s.approvals.some(a=>a.action==='accept_visual'&&(!data.visual||(data.visual.ready&&a.visual_signature===data.visual.signature)))?'用户视觉验收：已记录明确确认':'用户视觉验收：尚未确认');$('accept-visual').disabled=(data.visual&&!data.visual.ready)||s.phase!=='delivery'||!c.total||c.qa_pass!==c.total||c.integrated!==c.total;$('accept-visual').addEventListener('click',()=>stage('accept_visual',data.visual?{visual_signature:data.visual.signature}:{}));
 text('current-choices',[s.brief.market,s.brief.audience,s.brief.position,s.direction.style_id,s.direction.palette_id,s.direction.theme,({'art_only':'纯美术','functional':'仅功能','combined':'美术 + 功能'})[iter.mode],iter.selected.length?'已选功能 '+iter.selected.length+' 项':''].filter(Boolean).join(' · ')||'尚未提交方向选择');
 if(!s.unknowns.length)$('unknowns').appendChild(el('li','尚未登记问题；这不表示技术、视觉或运行已通过。'));s.unknowns.forEach(u=>$('unknowns').appendChild(el('li',typeof u==='string'?u:(u.id||'')+' '+u.item+' · 还缺：'+(u.needs||'待说明'))));
 $('feedback').addEventListener('click',()=>{const value=$('feedback-text').value.trim();if(!value){error('请填写具体反馈。');return;}stage('feedback',{text:value,target:s.phase});});$('pause').addEventListener('click',()=>stage('pause',{}));$('resume').addEventListener('click',()=>stage('resume',{}));

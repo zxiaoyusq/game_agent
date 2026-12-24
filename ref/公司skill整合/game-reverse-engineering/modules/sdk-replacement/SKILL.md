@@ -2,8 +2,8 @@
 name: sdk-replacement
 description: Use when 用户要替换或切断游戏联网与 SDK、接入替代 SDK，或调整现成游戏的 AHA/H5 IAA 广告策略（激励补给、续关、Banner、首次插屏/积分频控、预加载、无回调、跨期及重复领奖、行为埋点）；按任务选择实际专项，非 SDK 替换任务不进入完整替换流程。
 metadata:
-  version: "1.8.0"
-  updated: "2026-12-14"
+  version: "1.8.3"
+  updated: "2026-12-21"
 ---
 
 # 完全替换 SDK 一条龙工作流
@@ -13,6 +13,8 @@ metadata:
 **我管什么**：本模块有两条独立路径：授权 Android 项目的 SDK 全量替换/离线内置（正文 APK 流程）；现有 AHA/H5/Web 小游戏中的商业化与奖励生命周期专项（下方分流）。不处理无合法分析权的项目，不改变需要保留原厂联机的网游之原厂服务。
 
 **AHA 宿主能力检查**　先区分[设备网络和业务资格](../hosted-minigame-harvest/references/aha-feature-integration.md#统一联网状态与离线降级)、可展示广告与[可信激励完成](references/ad-fallback-and-reward-lifecycle.md#aha-激励视频验收)。联网礼物和在线时长分别验收，断网保留免费主线。
+
+**AHA 广告接入硬命令**　先读[官方原始 ZIP 接入及实包比对](references/aha-sdk-template.md)，严禁为加载、性能或策略优化改官方 SDK、外壳和接入参数。
 
 **AHA/H5 商业化专项分流**：如果用户只要在既有游戏增加或调整 IAA、Banner、激励、首次插屏/后续频控积分、预加载、埋点及联网权益，直接读 [AHA 商业化策略](references/aha-commercialization-policy.md) 与 [广告生命周期](references/ad-fallback-and-reward-lifecycle.md)（无回调、跨期、库存、重复回执）；这是 H5 可用的专项，不要求下方 A/B/C 全量原厂隔离。实际宿主模板按对应项目核实；仅选新增功能时先走 [功能选型](../hosted-minigame-harvest/references/aha-feature-planning.md)。仅做平台语言跟随转 [宿主语言契约](../hosted-minigame-harvest/references/aha-platform-language.md)。
 

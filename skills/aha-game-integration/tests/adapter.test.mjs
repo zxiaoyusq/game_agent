@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createAhaClient, versionAtLeast } from '../assets/aha/client.mjs';
 import { createAdManager } from '../assets/aha/ads.mjs';
 import { createPauseController } from '../assets/aha/pause.mjs';
+import { networkState, watchNetwork, createVerifier } from '../assets/aha/network.mjs';
 
 /** 测试只用本地替身，不加载第三方脚本、不发送埋点、不请求真实广告。 */
 function fixture({ version = 'V6.1.49.8_debug', shield = false, ...options } = {}) {
@@ -212,4 +213,142 @@ test('Banner 展示与关闭是独立回调，使用文档协议和正确版本'
   f.callbacks.get('/ad/closeEventObserver')({ code: 0 });
   assert.equal(shown && closed, true);
   assert.equal(fixture({ version: '6.1.13' }).client.showBanner().status, 'unsupported');
+});
+
+test('复用同一受信宿主解析 13 语、地区码、文字方向、扩展词典和版本号', () => {
+  const { bridge, client } = fixture();
+  let headers;
+  bridge.callBridgeSync = () => headers;
+  for (const code of 'en zh es pt fr ur hi ru ar id th tr bn'.split(' ')) {
+    headers = { 'x-language': ' ' + code.toUpperCase() + '_XX ', get device() { throw Error('不应读取其他字段'); } };
+    assert.deepEqual(client.resolveLanguage({ manual: 'tr', aliases: { ar: 'en' } }),
+      { code, source: 'host', dir: ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr' });
+  }
+  headers = '{"X-LANGUAGE":"tl-PH","x-versionname":"6.1.19.0"}';
+  assert.equal(client.resolveLanguage({ manual: 'tr' }).code, 'en');
+  assert.equal(client.resolveLanguage({ aliases: { tl: 'fil' } }).code, 'fil');
+  assert.equal(client.track('ready').status, 'called');
+});
+
+test('无宿主时沿用选择，短暂故障沿用上次语言，恢复后跟随宿主', () => {
+  const { client, bridge } = fixture();
+  const options = { manual: 'fr', stored: 'pt-BR' };
+  let bridgeReads = 0;
+  const disabled = createAhaClient({ getBridge() { bridgeReads++; } });
+  assert.equal(disabled.resolveLanguage(options).code, 'fr');
+  assert.equal(disabled.resolveLanguage({ stored: 'pt-BR' }).code, 'pt');
+  assert.equal(disabled.resolveLanguage().code, 'en');
+  assert.equal(bridgeReads, 0);
+  bridge.callBridgeSync = () => '{';
+  assert.equal(client.resolveLanguage({ previous: 'ur', ...options }).source, 'previous');
+  bridge.callBridgeSync = () => { throw Error('模拟临时不可用'); };
+  assert.equal(client.resolveLanguage(options).code, 'fr');
+  bridge.callBridgeSync = () => ({ 'X-Language': 'ar-EG' });
+  assert.equal(client.resolveLanguage({ previous: 'ur', ...options }).code, 'ar');
+});
+
+test('有任一明确离线信号就离线，无法读取宿主时保留未知状态', () => {
+  const host = { navigator: { onLine: true } };
+  assert.equal(networkState(host), 'online');
+  assert.equal(networkState(host, () => false), 'offline');
+  assert.equal(networkState(host, () => 'true'), 'unknown');
+  assert.equal(networkState(host, () => { throw Error('模拟断连'); }), 'unknown');
+  assert.equal(networkState({ get navigator() { throw Error('访问受限'); } }), 'unknown');
+  host.navigator.onLine = false;
+  assert.equal(networkState(host, () => true), 'offline');
+});
+
+test('断网和回前台复核状态，隐藏或销毁后不再刷新', () => {
+  const host = Object.assign(new EventTarget(), { document: new EventTarget(), navigator: { onLine: false } });
+  const seen = [];
+  const dispose = watchNetwork(host, (state, type) => seen.push([state, type]));
+  host.dispatchEvent(new Event('offline'));
+  host.navigator.onLine = true;
+  host.dispatchEvent(new Event('online'));
+  host.document.hidden = true;
+  host.document.dispatchEvent(new Event('visibilitychange'));
+  host.document.hidden = false;
+  host.document.dispatchEvent(new Event('visibilitychange'));
+  host.dispatchEvent(new Event('pageshow'));
+  host.dispatchEvent(new Event('focus'));
+  dispose();
+  dispose();
+  host.dispatchEvent(new Event('online'));
+  host.document.dispatchEvent(new Event('visibilitychange'));
+  assert.deepEqual(seen, [['offline', 'offline'], ['online', 'online'], ['online', 'visibilitychange'],
+    ['online', 'pageshow'], ['online', 'focus']]);
+});
+
+test('联网资格只接受显式成功，超时和不可用均不授予资格', async () => {
+  for (const verify of [undefined, () => 'true', () => false, () => { throw Error('校验失败'); },
+    async () => { throw Error('业务接口不可用'); }]) {
+    const check = createVerifier({ verify });
+    assert.equal((await check.check('day', 'online')).ok, false);
+  }
+  const stalled = createVerifier({ verify: () => new Promise(() => {}), timeoutMs: 5 });
+  assert.equal((await stalled.check('day', 'online')).status, 'timeout');
+  const valid = createVerifier({ verify: () => true });
+  assert.equal((await valid.check('', 'online')).status, 'invalid');
+  assert.equal((await valid.check('day', 'unknown')).ok, false);
+  assert.throws(() => createVerifier({ timeoutMs: 0 }), RangeError);
+});
+
+test('相同资格请求合并，换期、失联、销毁都隔离迟到回执', async () => {
+  const requests = [];
+  const verifier = createVerifier({ verify: (key, { signal }) =>
+    new Promise(resolve => requests.push({ key, signal, resolve })) });
+  const first = verifier.check('p1:g1:day1', 'online');
+  assert.equal(verifier.check('p1:g1:day1', 'online'), first);
+  await Promise.resolve();
+  const second = verifier.check('p1:g1:day2', 'online');
+  assert.equal((await first).status, 'stale');
+  assert.equal(requests[0].signal.aborted, true);
+  requests[0].resolve(true);
+  requests[1].resolve(false);
+  assert.equal((await second).ok, false);
+  assert.equal(requests.length, 2);
+  const third = verifier.check('p1:g1:day2', 'online');
+  assert.equal((await verifier.check('p1:g1:day2', 'offline')).status, 'offline');
+  assert.equal((await third).status, 'stale');
+  const fourth = verifier.check('p1:g1:day2', 'online');
+  verifier.invalidate();
+  assert.equal((await fourth).status, 'stale');
+  const last = verifier.check('p1:g1:day2', 'online');
+  await Promise.resolve();
+  requests.at(-1).resolve(true);
+  assert.deepEqual(await last, { ok: true, status: 'verified' });
+});
+
+test('SDK 默认仅认当前请求的完播终态，关闭、重复和迟到回调均不会额外发奖', async () => {
+  const requests = [];
+  let resumes = 0;
+  const sdk = { adBreak: request => requests.push(request) };
+  const manager = createAdManager({ enabled: true, transport: 'sdk', getSdk: () => sdk,
+    closeGraceMs: 3, resume: () => resumes++ });
+  const first = manager.showRewarded('gift');
+  requests[0].adViewed();
+  requests[0].afterAd();
+  assert.equal((await first).rewarded, false);
+  const second = manager.showRewarded('gift');
+  requests[0].adBreakDone({ breakStatus: 'viewed' });
+  requests[1].adViewed();
+  requests[1].adBreakDone();
+  assert.equal((await second).rewarded, false);
+  const third = manager.showRewarded('gift');
+  requests[2].adBreakDone({ breakStatus: 'viewed' });
+  requests[2].adBreakDone({ breakStatus: 'viewed' });
+  assert.equal((await third).rewarded, true);
+  assert.equal(resumes, 3);
+});
+
+test('仅明确指定的旧 SDK 使用 adViewed，失败终态仍然不能发奖', async () => {
+  let request;
+  const manager = createAdManager({ enabled: true, transport: 'sdk', sdkRewardEvent: 'adViewed',
+    getSdk: () => ({ adBreak(value) { request = value; } }) });
+  for (const [viewed, status, allowed] of [[true, 'done', true], [true, 'error', false], [false, 'viewed', false]]) {
+    const pending = manager.showRewarded('gift');
+    if (viewed) request.adViewed();
+    request.adBreakDone({ breakStatus: status });
+    assert.equal((await pending).rewarded, allowed);
+  }
 });

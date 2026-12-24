@@ -1,0 +1,40 @@
+[Unit]
+Description=采集一个 H5 运行包并断网复验
+
+[Service]
+User=game-web-runner
+Group=game-web-runner
+# 使用与正式 API 镜像同源的只读 Python 和已核对的依赖，不挂载 API 密钥、工作区或数据目录。
+ExecStart=/srv/python/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 --library-path /srv/python/lib/x86_64-linux-gnu:/srv/python/local/lib /srv/python/local/bin/python3 -IBS /srv/capture.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+Environment=PATH=/srv/runtime/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C.UTF-8
+Environment=GAME_IMPORT_PLAYWRIGHT_MODULE=/srv/modules/node_modules/playwright
+Environment=GAME_IMPORT_CHROMIUM_EXECUTABLE=/srv/chrome/chrome-headless-shell
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+TemporaryFileSystem=/srv /run
+BindReadOnlyPaths=@BUILD@/capture/python/usr:/srv/python @DEPS@:/srv/deps @BUILD@/app:/srv/backend/app @BUILD@/capture/capture.py:/srv/capture.py
+BindReadOnlyPaths=@BUILD@/runtime/opt/game-agent:/srv/tools @BUILD@/runtime/usr/local/bin:/srv/runtime/usr/local/bin @BUILD@/h5-probe/node_modules:/srv/modules/node_modules
+BindReadOnlyPaths=@CHROME@:/srv/chrome @BUILD@/socket/capture-roots.txt:/srv/capture-roots.txt @ROOT@/release/resources/direct-network.json:/srv/resources/direct-network.json
+BindReadOnlyPaths=/etc/resolv.conf:/run/resolvconf/resolv.conf
+# 允许本地 DNS 和断网沙箱的回放服务。自有站点代取再核对公网解析并固定 IP。
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 198.18.0.0/15 224.0.0.0/3 ::/0
+IPAddressAllow=127.0.0.53/32 127.0.0.1/32
+UMask=0077
+RuntimeMaxSec=300
+TimeoutStopSec=4
+KillMode=control-group
+MemoryMax=2800M
+TasksMax=256
+CPUQuota=300%
+LimitFSIZE=550000000

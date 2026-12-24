@@ -27,7 +27,8 @@ def environment_signature(workspace: Path) -> str:
     # 验证脚本、构建套接字或本地工具更新后，保守地重新执行。浏览器检查也依赖同目录辅助脚本。
     services = Path(__file__).resolve().parent
     paths = [services / name for name in ("verification_reuse.py", "verification_policy.py", "import_tools.py", "tools.py", "import_runtime.py",
-                                         "production_tools.py", "publishing.py", "validation.py", "web_runner.py")]
+                                         "production_tools.py", "publishing.py", "validation.py", "web_runner.py",
+                                         "web_resources.py", "level_assets.py", "package_optimizer.py", "package_audit.py", "package_images.py")]
     paths.extend(sorted((services.parents[3] / "scripts/game-import").glob("*.mjs")))
     if socket := web_runner.socket_path():
         paths.append(Path(socket))

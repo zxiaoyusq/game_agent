@@ -127,9 +127,9 @@ def register_project_tools(
         references: Annotated[list[str], Field(max_length=100)] | None = None,
         production_plan: ProductionPlan | None = None,
         source_import: ProjectImport | None = None,
-        source_url: Annotated[str, Field(min_length=1, max_length=2048, description="原游戏 HTTPS 链接。换皮与玩法实现任务会对支持的未登记页面自动取包。与 source_import 互斥。")] | None = None,
+        source_url: Annotated[str, Field(min_length=1, max_length=2048, description="原游戏 HTTPS 链接。优先导入团队登记包。仅取包支持已授权的自有页面，换皮或实现玩法时可对支持的页面自动取包。与 source_import 互斥。")] | None = None,
     ) -> dict:
-        """创建游戏项目。省略 production_plan 时，普通链接单项改版或明确免测的换皮加玩法走独立任务，其他组合走四阶段。需要恢复的原包先交付 runtime_package，核验可编辑工程后自动跑四阶段，关闭自动发布。acquiring_source 时同参重查。"""
+        """创建游戏项目。省略 production_plan 时，授权目录下的单个裸链接、“仅获取原包”或 capture 只采集核验并导入，不启动生产，原提交方可用 captured_package.download_url 下载并核对 source_import.sha256。普通链接单项改版或明确免测的换皮加玩法走独立任务，其他组合走四阶段。改版需要恢复时先交付 runtime_package，核验可编辑工程后自动跑四阶段，关闭自动发布。acquiring_source 时同参重查。"""
         client = current_client()
         with business_errors():
             if not client.can_create_projects:
@@ -148,10 +148,19 @@ def register_project_tools(
                 source_url=source_url,
             )
             # 确认存在唯一目标后才创建后台任务。保留原调用参数，让升级前相同请求仍命中原项目。
-            action = None
-            if source_import is None and production_plan is None and (source_url or game_sources.infer_brief_source(engine.ROOT, brief)[0]):
+            target = None
+            if source_import is None and production_plan is None:
+                target = source_url or game_sources.infer_brief_source(engine.ROOT, brief)[0]
+            if target:
                 action = game_sources.link_work(brief)
-            project = await link_requests.submit(arguments, action) if action else await asyncio.to_thread(engine.create_project, **arguments)
+                # 单独取包只开放给部署方授权的自有入口。其他来源仍可按原逻辑导入团队登记包。
+                page = None
+                if not action and (game_sources.bare_source(brief, target) or game_sources.requests_capture(brief)):
+                    page = game_sources.portal_page(game_sources.normalize_game_url(target))
+                if action or (page and page[0] == "owned"):
+                    project = await link_requests.submit(arguments, action)
+                    return _project_view(project, client, public_url)
+            project = await asyncio.to_thread(engine.create_project, **arguments)
             return _project_view(project, client, public_url)
 
 
@@ -171,7 +180,8 @@ def register_project_actions(
             return _project_view(project, client, public_url)
 
     async def control_task(action: task_controls.ControlAction, target: ControlTarget, request_id: str, *,
-                           model_provider: ModelProvider | None = None, model_id: str | None = None, motion_samples: list[str] | None = None) -> dict:
+                           model_provider: ModelProvider | None = None, model_id: str | None = None,
+                           motion_samples: list[str] | None = None, revision_brief: str | None = None) -> dict:
         """每次先验证调用方权限，再处理收据。作用范围、轮次和当前归属均由服务端核对。"""
         client = current_client()
         frozen = target.model_dump(exclude_none=True)
@@ -183,7 +193,7 @@ def register_project_actions(
             async with action_lock:
                 record, replayed = await task_controls.perform(action, frozen, request_id, f"mcp:{client.client_id}",
                                                                model_provider=model_provider, model_id=model_id,
-                                                               motion_samples=motion_samples)
+                                                               motion_samples=motion_samples, revision_brief=revision_brief)
             view = run_view(record) if isinstance(target, RunTarget) else _project_view(record, client, public_url)
             return {**view, "affected_target": frozen, "replayed": replayed}
 
@@ -206,10 +216,11 @@ def register_project_actions(
     @server.tool(annotations=WRITE)
     async def resume_task(target: ControlTarget, request_id: RequestId,
                           model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
-                          motion_samples: Annotated[list[str], Field(min_length=1, max_length=16)] | None = None) -> dict:
-        """回传最新 control_target，从原检查点与工程副本恢复。可用 model_id 选模型，省略的模型或来源沿用该运行。恢复工程可按用户要求传 motion_samples 选择计划中的重点场景，仅调整最后的画面对照。待答问题用 answer_questions。重试复用原目标、模型参数和 request_id。"""
+                          motion_samples: Annotated[list[str], Field(min_length=1, max_length=16)] | None = None,
+                          revision_brief: Annotated[str, Field(min_length=1, max_length=12000)] | None = None) -> dict:
+        """回传最新 control_target。已完成的静态 H5 独立任务需要去广告、优化包体等增量修改时，传 revision_brief 在原任务副本继续编码、验收并保留旧交付，不发布。失败、中断或取消后省略 revision_brief 恢复原检查点。可选模型，省略项沿用原运行。恢复全流程可用 motion_samples 调整画面对照。待答问题用 answer_questions。重试复用原参数和 request_id。"""
         return await control_task("resume", target, request_id, model_provider=model_provider, model_id=model_id,
-                                  motion_samples=motion_samples)
+                                  motion_samples=motion_samples, revision_brief=revision_brief)
 
     @server.tool(annotations={**WRITE, "destructiveHint": True})
     async def cancel_task(target: ControlTarget, request_id: RequestId) -> dict:
@@ -230,13 +241,14 @@ def register_project_actions(
 
     @server.tool(annotations=READ_ONLY)
     async def get_project(project_id: Identifier) -> dict:
-        """查看各阶段、pipeline.run_id、publication.url 和最新 Unity 换皮回执 unity_writeback。全流程按 pipeline.status 跟进，恢复项目原提交方可按 runtime_package、editable_package 的 download_url 下载原包和可编辑基线。"""
+        """查看各阶段、pipeline.run_id、publication.url 和最新 Unity 换皮回执 unity_writeback。已有 H5 去广告、减包在 standalone_revisions 找原任务，取 control_target 用 resume_task 续做。恢复项目原提交方可按 runtime_package、editable_package 的 download_url 下载原包和可编辑基线。"""
         from app.services.workflow import unity_writeback
         with business_errors():
             client = current_client()
             project = await asyncio.to_thread(remote.require_project, project_id, client.project_ids)
             receipt = await asyncio.to_thread(unity_writeback.latest, project_id)
             return {**_project_view(project, client, public_url),
+                    "standalone_revisions": await asyncio.to_thread(task_controls.revision_candidates, project_id),
                     "unity_writeback": remote.writeback_view(project_id, receipt, public_url) if receipt else None}
 
     @server.tool(annotations={**WRITE, "destructiveHint": True})

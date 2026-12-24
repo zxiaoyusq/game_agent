@@ -108,13 +108,18 @@ python3 -I -S scripts/static_frontend.py --check
 
 预期链路：入口在 `443` 终止 TLS，按 `Host: pagent.ahagamecenter.com` 转发到本工程的 `HTTP 私网地址:24681`；后端 `8003` 只监听本机。不要向公网开放这两个源站端口。若公司网络能打开但外网超时，见[公网 HTTPS 排查与运维交接](docs/pagent-public-ingress.md)。
 
-### 项目网络直连
+### 默认直连与 HiModels 生图代理
 
-本地和域名模式下，前端服务、后端、MCP、模型与生图 SDK、依赖安装和工作流子进程均直连。项目启动时清除继承的 HTTP、SOCKS 和 SDK 代理，设置 `NO_PROXY=*` 和 `no_proxy=*`。直连失败时不会回退到 Mihomo。此规则不再受旧的 `HIMODELS_DIRECT` 控制，不更改系统代理、证书校验或其他工程。
+**正式站只有 HiModels 文生图和参考图编辑走 Mihomo 代理。** 网页、MCP 单图和工作流共用后端图片配置。新任务未指定型号时默认使用 `gpt-image-2.6-flare`。MCP 客户端无需配置生图代理。
 
-使用上面的启动命令即可。手工从继承代理的终端执行本工程相关命令时，可以从根目录用同一策略启动，例如 `python3 backend/app/direct_network.py npm --prefix frontend ci --ignore-scripts`。策略文件是 `resources/direct-network.json`。变更部署时需重启前后端。
+后端通过 `IMAGE_API_PROXY_URL` 单独指定图片代理。未设置时生图也直连。已配置的代理不可用时，生图不会自动切回直连。修改此配置后需重启后端。
 
-域名模式由 Nginx 转发 `/api` 和 `/mcp`，本机开发使用 Vite。仓库提供的 MCP 自检和上传脚本也直连；外部桌面客户端或访客浏览器由其所在机器控制，需在客户端将 `pagent.ahagamecenter.com` 设为直连，而不是关闭整机代理。
+- 正式站在 `api-settings` 中设置 `IMAGE_API_PROXY_URL=unix:///service/.builder/image-api.sock`。部署和验证步骤见 [HiModels 图片专用代理](docs/正式站安全运行.md#himodels-图片专用代理)。
+- 本地开发若使用本机 Mihomo，可在 `backend/.env` 中设置 `IMAGE_API_PROXY_URL=http://127.0.0.1:7890`。
+
+文本推理、MCP 自检、文件上传下载、依赖安装和工作流子进程仍默认直连。启动脚本按 [直连策略](resources/direct-network.json) 清除继承的 HTTP、SOCKS 和 SDK 代理，设置 `NO_PROXY=*` 和 `no_proxy=*`。旧开关 `HIMODELS_DIRECT` 已失效。手工执行项目命令时也可使用同一策略，例如 `python3 backend/app/direct_network.py npm --prefix frontend ci --ignore-scripts`。
+
+域名模式由 Nginx 转发 `/api` 和 `/mcp`，本机开发使用 Vite。外部桌面客户端和浏览器的网络由各自设备控制。如需让客户端直连工作台，可单独为 `pagent.ahagamecenter.com` 设置直连规则。
 
 ## 停止
 

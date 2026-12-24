@@ -123,10 +123,23 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
         paths = [name for name in paths if Path(name).parts[0] in {"workflow", "docs", "evidence"}
                  and Path(name).suffix.lower() in {".md", ".json"}]
     deliveries = {"releases/modified-project.zip"}
-    if current.get("validation_policy") == "incremental-v1":
-        deliveries.update({"releases/game-h5.zip", "releases/delivery.json"})
-        if not deliver_source_archive:
-            paths = [path for path in paths if path not in deliveries]
+    runtime = {"releases/game-h5.zip", "releases/delivery.json"}
+    if current.get("package_policy") == "h5-v1":
+        runtime.add("releases/package-report.json")
+        if any(item["type"] == "package_verified" for item in current["events"]):
+            deliveries.update(runtime)
+            # 完整工程不导出 workflow/。补发测试入场时已经冻结的美术清单，便于复跑依赖它的旧用例。
+            manifest = "workflow/art-manifest.json"
+            if (deliver_source_archive and current["stage"] == "test" and current.get("execution_mode") != "standalone"
+                    and manifest in after and manifest not in paths
+                    and current.get("initial_snapshot", {}).get(manifest) == after[manifest]):
+                paths.append(manifest)
+        else:
+            paths = [name for name in paths if name not in runtime]
+    elif current.get("validation_policy") == "incremental-v1":
+        deliveries.update(runtime)
+    if current.get("source_import") and not deliver_source_archive:
+        paths = [path for path in paths if path not in deliveries]
     # 经最终验收的工程及运行包不受普通文本快照的 5 MB 限制。
     for name in sorted(deliveries) if deliver_source_archive else ():
         archive = workspace / name
@@ -149,6 +162,8 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
             generated_hashes[item["data"]["path"]] = item["data"]["sha256"]
         if item["type"] == "image_processed":
             processed_hashes[item["data"]["path"]] = item["data"]["sha256"]
+        if item["type"] == "package_assets_baked":
+            processed_hashes.update(item["data"]["files"])
         if item["type"] == "reference_asset_copied":
             reference_paths.add(item["data"]["path"])
         if item["type"] == "unity_assets_exported":
@@ -193,8 +208,9 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
     if current["stage"] == "art":
         _include_manifest_assets(workspace, paths, after, reference_paths)
         # 清单也可能引用上次成功时的工程包。失败或尚未获得本次交付资格时不能将其补回。
-        if current.get("source_import") and not deliver_source_archive:
-            paths = [name for name in paths if name != "releases/modified-project.zip"]
+        if current.get("source_import"):
+            paths = [name for name in paths if name not in runtime | deliveries
+                     or (deliver_source_archive and name in deliveries)]
     base = artifact_directory(store, run_id)
     # 全部候选（包括恢复时保留的 ZIP 和美术清单补入项）共用已证实的私有字节索引。
     retired = RetiredArtifacts.load(store)
@@ -215,8 +231,8 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
         # 只标记仍与实际处理结果相同的版本，后续外部改动不能沿用旧来源。
         if processed_hashes.get(name) == after[name]:
             provenance = "processed_asset"
-        if current["stage"] == "art":
-            # 美术最终版本与预览共用不可覆盖的存储；即使工作区刻意使用快照同名路径也不会相撞。
+        if current["stage"] == "art" or current.get("revision_count"):
+            # 原任务续做也按内容单独归档，不能覆盖旧链接引用的同名文件。
             with source.open("rb") as stream:
                 result.append(art_snapshot(base, run_id, name, after[name], stream, provenance))
         else:

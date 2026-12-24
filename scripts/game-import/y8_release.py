@@ -17,6 +17,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 import httpx
 
 from app.services.workflow.game_sources import normalize_game_url
+from app.services.workflow.level_assets import audit_level_assets, level_asset_error
 from app.services.workflow.project_imports import (
     MAX_ENTRIES, MAX_EXPANDED_BYTES, MAX_MEMBER_BYTES, MAX_UPLOAD_BYTES,
     archive_manifest, relative_path,
@@ -218,6 +219,13 @@ def capture_y8(args):
                    "compared_files": len(expected), "filename": filename, "archive_sha256": digest,
                    "external_origins": observation["external_origins"] if observation else None,
                    "files": [row for _, (_, row) in sorted(received.items())]}
+        audit = audit_level_assets(archive)
+        receipt.update(level_assets=audit, missing_required=audit["missing"])
+        if error := level_asset_error(audit):
+            receipt.update(status="incomplete_runtime", reason=error, eligible_for_registration=False)
         (ready / "capture.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
         ready.rename(output)
+    if error:
+        print(error)
+        return 2
     print(f"已保存 {len(received)} 个发布文件，覆盖范围 {receipt['coverage']}，ZIP SHA-256 {digest}")

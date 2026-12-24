@@ -1,0 +1,23 @@
+{
+  "root": "/root/dev/game-agent/.savanna-a-vY5WKuOp/last",
+  "date": "2026-12-23T04:41:02.500Z",
+  "source": "独立火箭回归，使用第一地区第九关的测试存档",
+  "runtime": "无头 Chromium，手机视口模拟触屏",
+  "views": [
+    {
+      "layout": "01_09_01",
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "before": 2,
+      "after": 1,
+      "moves": 1
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "ok": true
+}

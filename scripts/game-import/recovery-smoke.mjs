@@ -3,7 +3,7 @@ import { realpath, writeFile } from 'node:fs/promises'
 import { createEvidenceDirectory } from './evidence-dir.mjs'
 import { probeGameplay } from './gameplay-probe.mjs'
 import { watchRecoveryImages } from './recovery-probe.mjs'
-import { browserVerdict, hasGameSurface, observePage } from './browser-health.mjs'
+import { browserVerdict, hasGameSurface, inspectAdFrames, observePage } from './browser-health.mjs'
 
 // 旧工程补写脚本时，帮助信息直接说明如何把 Playwright 定位结果变成平台可核验的输入。
 const stepHelp = "先 await step({action:'observe'})。用 const b=await locator.boundingBox(), v=page.viewportSize() 定位可见目标，" +
@@ -42,7 +42,7 @@ export async function runRecoverySmoke(page, origin, name, plan) {
   const output = await createEvidenceDirectory(directory, 'gameplay')
   const actions = [], screenshots = []
   const view = { name, ...page.viewportSize(), status: 0, screenshots,
-    ...observePage(page, origin, { captureConsoleErrors: true }) }
+    ...observePage(page, origin, { captureConsoleErrors: true, requireAdFree: plan.requireAdFree }) }
   const observe = await watchRecoveryImages(page, origin, { webgl: true })
   const entry = 'index.html'
   try {
@@ -72,6 +72,8 @@ export async function runRecoverySmoke(page, origin, name, plan) {
       }
       actions.push(action)
       screenshots.push(...files)
+      // 逐步检查可见的广告框，防止下一步关闭弹窗后漏报。
+      await inspectAdFrames(page, view)
       Object.assign(view, await observe())
     }
     if (plan.actionsByView != null) {
@@ -116,7 +118,8 @@ export async function runRecoverySmoke(page, origin, name, plan) {
   } catch (error) {
     view.errors.push(String(error.message || error).slice(0, 700))
   }
-  const report = { browser: 'chromium', entry, actions, views: [view], ...browserVerdict([view]) }
+  const report = { browser: 'chromium', entry, actions, views: [view], ...browserVerdict([view]),
+    ...(plan.requireAdFree === true && { requireAdFree: true }) }
   if (await realpath(directory) !== output) throw new Error('简测证据目录已变化')
   await writeFile(output + '/report.json', JSON.stringify(report, null, 2), { flag: 'wx' })
   if (!report.passed) console.error(name + ' 简测失败，' + view.errors.slice(0, 3).join('，'))

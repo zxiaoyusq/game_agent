@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -171,8 +172,14 @@ def _check_editor_export(workspace: Path, output_path: Path, settings: dict, rec
     raise ValueError("编辑器源文件已改变，但暂存的 Web 文件仍与上传包相同。请重新生成包含本次修改的 Web 导出。")
 
 
+def is_validation_file(name: str) -> bool:
+    """传入文件名。静态资源依赖分析与实际暂存都排除这些验收文件。"""
+    return name == "import-check.mjs" or ".test." in name
+
+
 def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] | None = None,
-                recovery_build: bool = False, exclude_paths: set[str] | None = None) -> dict:
+                recovery_build: bool = False, exclude_paths: set[str] | None = None,
+                optimize: Callable[[Path], dict] | None = None, check_ads: Callable[[Path], list] | None = None) -> dict:
     """把原输出复制到平台暂存目录，不改原构建路径；发布只能使用这份被验收的字节。"""
     from app.services.workflow import engine
     from app.services.workflow.artifact_privacy import RetiredArtifacts
@@ -222,7 +229,7 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
                 # 独立验收可以增补脚本，但这些脚本不能成为玩家运行包的一部分。
                 if exclude_paths and path.relative_to(workspace).as_posix() in exclude_paths:
                     continue
-                if (name == "import-check.mjs" or ".test." in name or name.lower() in PRIVATE_FILENAMES
+                if (is_validation_file(name) or name.lower() in PRIVATE_FILENAMES
                         or (recovery_build and parts == ("scripts",) and name == "motion-check.mjs"
                             and "scripts/motion-check.mjs" not in original_files)
                         or (name.startswith(".") and name.lower() != ".htaccess")):
@@ -251,12 +258,21 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
         if settings["entry"] != "index.html":
             shutil.copyfile(temporary / settings["entry"], temporary / "index.html")
         _check_editor_export(workspace, source, settings, record)
+        package = {}
+        if optimize:
+            # 仅在工作副本完成转换，其后的原子替换、预览和验收共用这批字节。
+            summary = optimize(temporary)
+            copied -= summary["pruned_count"]
+            total -= summary["pruned_bytes"] + summary["saved_bytes"]
+            package["package"] = summary
+        if check_ads:
+            package["ad_slots"] = check_ads(temporary)
         target = plain_path(parent, "build")
         if target.exists():
             shutil.rmtree(target)
         temporary.rename(target)
         return {"docroot": ".game-agent/build", "copied_files": copied, "bytes": total,
-                "private_companions": companions, "excluded_extensions": skipped_suffixes}
+                "private_companions": companions, "excluded_extensions": skipped_suffixes, **package}
     finally:
         if temporary.exists():
             shutil.rmtree(temporary)
@@ -409,7 +425,8 @@ def _archive_baseline(source: Path, destination: Path) -> None:
             shutil.copyfile(original, archived)
 
 
-async def _measure_original(workspace: Path, settings: dict, *, minimal: bool = False) -> dict:
+async def _measure_original(workspace: Path, settings: dict, *, minimal: bool = False,
+                            package_resources: list[dict] | None = None) -> dict:
     """最小基线只核对可构建的入口和真实文件，完整基线还要执行单测及浏览器检查。"""
     steps = []
     installed = await install_project_dependencies(workspace)
@@ -439,7 +456,10 @@ async def _measure_original(workspace: Path, settings: dict, *, minimal: bool = 
     steps.append(installed)
     if installed["exit_code"]:
         return {"ready": False, "steps": steps, "staging": staging}
-    smoke = await execute(workspace, ["node", "/opt/game-agent/browser-check.mjs"])
+    command = ["node", "/opt/game-agent/browser-check.mjs"]
+    if package_resources is not None:
+        command.append(json.dumps({"resources": package_resources}))
+    smoke = await execute(workspace, command)
     steps.append(smoke)
     if smoke["exit_code"] not in {0, 20}:
         return {"ready": False, "steps": steps, "staging": staging,
@@ -452,7 +472,8 @@ async def _measure_original(workspace: Path, settings: dict, *, minimal: bool = 
               "staging": staging, "steps": steps, "build_sha256": manifest["sha256"], "file_count": manifest["file_count"]}
 
 
-async def prepare_environment(root: Path, workspace: Path, project_id: str, settings: dict, *, mode: str = "auto") -> dict:
+async def prepare_environment(root: Path, workspace: Path, project_id: str, settings: dict, *, mode: str = "auto",
+                              private_package: bool = False) -> dict:
     """首次核验原版；合法回写后的项目从绑定的原上传重建基线，恢复则复用已归档的证据。"""
     from app.services.workflow import standalone
     from app.services.workflow.workspace import fingerprint_snapshot
@@ -464,10 +485,15 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
     # 轻量检查永远不能覆盖正式运行证据；明确要求全量复核时不得直接返回旧成功。
     minimal = mode == "minimal"
     key = "minimal_baseline" if minimal else "runtime_baseline"
-    if mode != "full" and record.get(key):
+    if mode != "full" and record.get(key) and (minimal or record[key].get("private_package", False) == private_package):
         return record[key]
+    # 原型与改版按同一离线依赖规则验收，不能把含降级项的基线沿用到公开发布流程。
+    resources = None
+    if private_package and not minimal:
+        from app.services.workflow.web_resources import original_package_resources
+        resources = await asyncio.to_thread(original_package_resources, root, settings)
     if await asyncio.to_thread(_matches_import, workspace, record["files"]):
-        result = await _measure_original(workspace, settings, minimal=minimal)
+        result = await _measure_original(workspace, settings, minimal=minimal, package_resources=resources)
         if not minimal and result.get("development_ready"):
             _archive_baseline(workspace, workspace)
     else:
@@ -481,7 +507,7 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
             parent.mkdir(exist_ok=True)
         with TemporaryDirectory(prefix="import-original-baseline-", dir=parent) as temp:
             original = await asyncio.to_thread(_restore_original, root, Path(temp), project_id, record)
-            result = await _measure_original(original, record["source_import"], minimal=minimal)
+            result = await _measure_original(original, record["source_import"], minimal=minimal, package_resources=resources)
             # 检查期间若有人改了游戏，保留现有证据；不要把这次检查挂到另一个版本上。
             current = await asyncio.to_thread(standalone.input_hashes, workspace)
             if fingerprint_snapshot(current) != receipt["tree_after"]:
@@ -494,6 +520,8 @@ async def prepare_environment(root: Path, workspace: Path, project_id: str, sett
             result.update(baseline_origin="immutable_upload", upload_sha256=record["source_import"]["sha256"],
                           writeback_id=receipt["id"])
     if result.get("development_ready"):
+        if resources is not None:
+            result["private_package"] = True
         # 替换完整的 JSON，崩溃或取消后仍能读取原有基线并重试。
         documents.write(baseline, {**record, key: result})
     return result

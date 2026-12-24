@@ -114,7 +114,8 @@ def delete_postgres_checkpoints(run_ids: Iterable[str], dsn: str | None = None) 
     """只清理明确归属的线程，所有状态、通道值和待处理写入同一事务删除。"""
     from app.services.workflow.execution_plan import MAX_MILESTONES, version_thread
 
-    ids = sorted({version_thread(run_id, index) for run_id in run_ids for index in range(MAX_MILESTONES)})
+    originals = sorted(set(run_ids))
+    ids = sorted({version_thread(run_id, index) for run_id in originals for index in range(MAX_MILESTONES)})
     if not ids:
         return
     # 仅离线迁移校验会显式指定独立连接。正式清理与运行写入共用连接池和执行权检查。
@@ -126,8 +127,10 @@ def delete_postgres_checkpoints(run_ids: Iterable[str], dsn: str | None = None) 
         transaction = database.connection(CHECKPOINT_SCHEMA, workflow_write=True)
     try:
         with transaction as db:
-            db.execute("DELETE FROM checkpoint_writes WHERE thread_id = ANY(%s)", (ids,))
-            db.execute("DELETE FROM checkpoint_blobs WHERE thread_id = ANY(%s)", (ids,))
-            db.execute("DELETE FROM checkpoints WHERE thread_id = ANY(%s)", (ids,))
+            # 续做次数独立于里程碑数量。严格匹配完整运行 ID，避免前缀相似的其他任务被误删。
+            for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+                db.execute(f"""DELETE FROM {table} WHERE thread_id = ANY(%s)
+                    OR (split_part(thread_id, ':', 1) = ANY(%s) AND thread_id ~ '^[^:]+:revision:[1-9][0-9]*$')""",
+                           (ids, originals))
     except database.DATABASE_ERRORS as error:
         raise OSError("无法清理运行检查点，请稍后重试") from error

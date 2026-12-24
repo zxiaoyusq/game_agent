@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import runpy
+import shutil
 import sys
 import tempfile
 import unittest
@@ -62,6 +63,54 @@ class PortalCaptureTests(unittest.TestCase):
         ]
         return {"entry": ENTRY, "loaded": True, "files": assets, "surface": {"kind": "canvas", "visible": True},
                 "page_status": 200, "actions": [], "failures": [], "stop_reason": "idle_after_surface"}
+
+    def test_owned_repair_and_recheck(self):
+        """断网切关才发现的具体文件也要补取，其他构建的响应不能混入 ZIP。"""
+        link = "https://team.example/releases/demo/index.html"
+        base = link.removesuffix("index.html")
+        replays = []
+
+        def browser(script, *args):
+            if script == "replay-portal.mjs":
+                folder, output, _ = args
+                replays.append((folder / "maps/new.json").exists())
+                output.write_text(json.dumps({"entry_status": 200, "surface": {"kind": "canvas"},
+                                             "local_failures": [] if replays[-1] else ["maps/new.json"]}))
+                return
+            self.assertEqual(script, "observe-owned.mjs")
+            url, folder, *requested = args
+            self.assertEqual(url, link)
+            self.files = folder / "files"
+            files = [self.asset("index.html", b"<html><body><canvas></canvas></body></html>")]
+            if requested:
+                self.assertEqual(json.loads(requested[0]), ["maps/new.json"])
+                if changed:
+                    files[0] = self.asset("index.html", b"<html><body>other</body></html>")
+                files.append(self.asset("maps/new.json", b'{"id": 1}'))
+            else:
+                files.append(self.asset("game.js", b"document.body.append('Ready')"))
+            for row in files:
+                row["url"] = base + row["path"]
+            (folder / "observation.json").write_text(json.dumps({
+                "entry_status": 200, "loaded": not requested, "entry": link, "repair_only": bool(requested),
+                "files": files, "actions": [], "failures": []}))
+
+        capture = self.tool["capture_portal"]
+        args = Namespace(url=link, output=self.root / "ok", compare_build=None, actions=None,
+                         require_files=None, sessions=1)
+        with patch.dict("os.environ", {"GAME_IMPORT_OWNED_ROOTS": "https://team.example/releases/"}), \
+                patch.dict(capture.__globals__, browser=browser), redirect_stdout(io.StringIO()):
+            changed = False
+            capture(args)
+            receipt = json.loads((args.output / "capture.json").read_bytes())
+            self.assertEqual(receipt["repaired_files"], ["maps/new.json"])
+            self.assertEqual(replays, [False, True])
+            self.assertEqual(receipt["status"], "observed_runtime")
+            changed = True
+            args.output = self.root / "changed"
+            with self.assertRaisesRegex(ValueError, "同一文件不一致"):
+                capture(args)
+            self.assertFalse(args.output.exists())
 
     def test_official_pages_and_factory_intent(self):
         poki = "https://poki.com/zh/g/puzzle-demo"
@@ -219,6 +268,42 @@ class PortalCaptureTests(unittest.TestCase):
         self.assertFalse(result["eligible_for_registration"])
         self.assertFalse(list(output.glob("*.zip")))
 
+    def test_tutorial_and_manual_requirements_cannot_hide_missing_maps(self):
+        # 模拟动作验证成功、三首音频都在，但玩家从未点到后面四张地图。
+        obs = self.observation()
+        maps = [f"assets/maps/{n}.glb" for n in range(6)]
+        music = [f"sound/{n}.mp3" for n in range(3)]
+        obs["files"][1] = self.asset("game.js", ("const levels = " + json.dumps(maps)).encode())
+        from tests.test_level_assets import model
+        obs["files"].extend(self.asset(name, model()) for name in maps[:2])
+        obs["files"].extend(self.asset(name, b"audio") for name in music)
+        checks = [{"action": "expect", "passed": True}, {"action": "press", "passed": True},
+                  {"action": "expect", "passed": True, "state_changed": True}]
+        obs["actions"] = checks
+        ready, collection = self.root / "ready", self.root / "collection"
+        ready.mkdir()
+        collection.mkdir()
+
+        def browser(script, *params):
+            if script == "observe-portal.mjs":
+                folder = Path(params[3])
+                shutil.copytree(self.files, folder / "files")
+                (folder / "observation.json").write_text(json.dumps(obs))
+            else:
+                Path(params[1]).write_text(json.dumps({"entry_status": 200, "surface": {"kind": "canvas"},
+                    "local_loaded": [maps[0]], "checks": checks, "gameplay_verified": True}))
+
+        run, receipt = self.tool["run_sessions"], {}
+        with patch.dict(run.__globals__, browser=browser):
+            run(SOURCE, checks, 10, music, self.root, ready, collection, receipt)
+        self.assertFalse(receipt["eligible_for_registration"])
+        self.assertEqual(receipt["status"], "incomplete_runtime")
+        self.assertEqual(receipt["missing_required"], maps[2:])
+        self.assertEqual(receipt["level_assets"]["unobserved"], [maps[1]])
+        self.assertEqual(receipt["level_assets"]["loaded"], maps[:1])
+        self.assertEqual([r["path"] for r in receipt["failures"]], maps[2:])
+        self.assertIn("缺失 4 项", receipt["reason"])
+
     def test_offline_status_requires_real_game_and_ordered_checks(self):
         obs = self.observation()
         checks = [{"action": "expect", "passed": True}, {"action": "press", "passed": True},
@@ -230,6 +315,10 @@ class PortalCaptureTests(unittest.TestCase):
                   "checks": checks, "gameplay_verified": True}
         status = self.tool["runtime_status"]
         self.assertEqual(status(obs, replay)[0], "verified_runtime")
+        for change in ({"stage_probes_truncated": True}, {"stage_probes": [{"status": "uncovered"}]},
+                       {"local_loaded_truncated": True}):
+            with self.subTest(change=change):
+                self.assertEqual(status(obs, {**replay, **change})[0], "observed_runtime")
         with self.subTest(case="点击前后都是同一张画布"):
             unchanged = [*checks[:2], {"action": "expect", "passed": True}]
             self.assertEqual(status(obs, {**replay, "checks": unchanged})[0], "observed_runtime")
@@ -279,3 +368,20 @@ class PortalCaptureTests(unittest.TestCase):
         records = list((self.root / "resources/game-sources/records").glob("*.json"))
         self.assertEqual(len(records), 1)
         self.assertEqual(json.loads(records[0].read_bytes())["archive_sha256"], digest)
+
+    def test_register_recomputes_coverage_for_old_verified_capture(self):
+        obs = self.observation()
+        obs["files"][1] = self.asset("game.js", b"load('maps/later.glb')")
+        rows = self.tool["validate_observation"](SOURCE, obs, self.files)
+        archive = self.root / "demo.zip"
+        digest = self.tool["archive_runtime"](archive, self.files, rows)
+        (self.root / "capture.json").write_text(json.dumps({
+            "platform": "crazygames", "source_url": PAGE, "filename": archive.name, "archive_sha256": digest,
+            "status": "verified_runtime", "eligible_for_registration": True}))
+        args = Namespace(url=PAGE, archive=archive, title="测试游戏", version="19",
+                         project_root=None, kind="web-release", replace=False)
+        with patch.object(sys, "path", [str(TOOLS), *sys.path]):
+            register = runpy.run_path(str(TOOLS / "game-source.py"))["register"]
+        with patch.dict(register.__globals__, ROOT=self.root), self.assertRaisesRegex(ValueError, "maps/later.glb"):
+            register(args)
+        self.assertFalse(list((self.root / "resources/game-sources/records").glob("*.json")))

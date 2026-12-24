@@ -154,11 +154,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
 
         async def infer(model, messages, **kwargs):
             context = next(json.loads(item.content) for item in messages if item.type == "human")
+            # 四阶段都允许自主委派，原有任务也能全程直接完成。
+            self.assertIn("task", {item["function"]["name"] for item in model.tool_definitions}, context["stage"])
             calls = []
             # 入口、起读参考与品类知识均经真实工具读取，不能把索引当作已读证据。
             for name, paths in [
                 ("read_skill", context["selected_skills"]),
-                ("read_skill_resource", [path for item in context["skill_selection"]["items"] for path in item["resource_paths"]]),
+                ("read_skill_resource", context["optional_resources"]),
                 ("read_game_knowledge", context["project"]["knowledge_paths"]),
             ]:
                 for index, path in enumerate(paths):

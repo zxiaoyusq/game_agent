@@ -45,6 +45,17 @@ class PostgresCheckpointTests(unittest.IsolatedAsyncioTestCase):
         return {(row.config["configurable"]["checkpoint_ns"], row.config["configurable"]["checkpoint_id"]): row
                 async for row in saver.alist(config)}
 
+    async def test_delete_only_requested_revision_threads(self):
+        self.enterContext(patch.dict(os.environ, {"GAME_DATABASE_URL": self.dsn}))
+        checkpoint_store.setup_postgres_checkpoints()
+        async with AsyncPostgresSaver.from_conn_string(checkpoint_store.checkpoint_dsn(self.dsn)) as saver:
+            for thread in ("a:revision:13", "aa:revision:13"):
+                await _graph(saver).ainvoke({"messages": [HumanMessage(content="作业")]},
+                                            {"configurable": {"thread_id": thread}})
+            await asyncio.to_thread(checkpoint_store.delete_postgres_checkpoints, ("a",), self.dsn)
+            self.assertFalse(await self._checkpoint_tuples(saver, thread="a:revision:13"))
+            self.assertTrue(await self._checkpoint_tuples(saver, thread="aa:revision:13"))
+
     async def test_pool_fences_old_saver_including_pending_writes(self):
         """模拟业务连接尚存但执行权已被接管，旧检查点不能继续写回。"""
         self.enterContext(patch.dict(os.environ, {"GAME_DATABASE_URL": self.dsn}))

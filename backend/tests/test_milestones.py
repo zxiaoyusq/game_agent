@@ -26,11 +26,14 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual([v["name"] for v in requested_milestones(value)], ["R1.1", "R2", "R3", "R4", "R5", "R6"])
         for value in ["只做 R1，R2-R6 以后再开发", "评估开发 R1-R6", "开发 R1 到 R3 是否可行？"]:
             self.assertEqual(requested_milestones(value), [])
-        for value in ["不测试", "不用验证测试", "跳过测试", "no tests"]:
+        for value in ["不测试", "不用验证测试", "跳过测试", "不用测试并打包", "no tests", "No tests needed.",
+                      "Skip all tests and deliver the ZIP"]:
             self.assertEqual(requested_verification(value), "none")
-        for value in ["不要跳过测试", "可以不测试吗？", "不用测试广告，必须测试游戏", "don't skip tests"]:
+        for value in ["不要跳过测试", "可以不测试吗？", "不用测试广告，必须测试游戏", "不用测试 广告模块", "don't skip tests",
+                      "skip tests for ads", "without testing the ads", "we must not skip tests", "Can we skip tests"]:
             self.assertEqual(requested_verification(value), "full")
         self.assertEqual(game_sources.link_work("改玩法并换皮，不用验证测试"), "code")
+        self.assertEqual(game_sources.link_work("改玩法并换皮，不用测试 https://games.example/game/demo"), "code")
         self.assertIsNone(game_sources.link_work("改玩法并换皮，不用验证测试吗？"))
 
     def test_invalid_scope_cannot_weaken_release(self):

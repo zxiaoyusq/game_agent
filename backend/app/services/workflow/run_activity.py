@@ -4,6 +4,7 @@ import hashlib
 import re
 from datetime import datetime, timezone
 
+from app.services.workflow.context_metrics import CONTEXT_METRICS
 
 IMAGE_REQUEST_METRICS = ("inline_image_count", "inline_image_base64_bytes")
 BUDGET_FIELDS = ("segment", "max_segments", "step_limit", "segment_start_step", "remaining_steps")
@@ -26,7 +27,7 @@ _ACTIONS = {"queued": "排队中", "preparing": "正在准备运行环境", "age
             "model_inference": "正在进行模型推理", "validation": "正在验证", "final_verification": "正在核验交付",
             "archiving": "正在归档产物", "awaiting_input": "等待用户补充信息", "awaiting_confirmation": "等待验收",
             "interrupted": "已中断，等待恢复", "failed": "执行失败", "cancelled": "已取消", "completed": "已完成"}
-_TOOL_ACTIONS = {"write_file": "写入文件", "edit_file": "编辑文件", "read_file": "读取文件",
+_TOOL_ACTIONS = {"task": "执行子任务", "write_file": "写入文件", "edit_file": "编辑文件", "read_file": "读取文件",
                  "extract_reference_asset": "提取参考素材", "list_reference_archive": "查找参考素材",
                  "read_reference_archive": "读取参考文件", "read_reference": "读取参考资料",
                  "export_unity_web_assets": "导出 Unity 资源", "generate_art_image": "生成图片",
@@ -185,7 +186,7 @@ def diagnostic_fields(events: list, index: int) -> dict:
     for key in ("messages", "graph_step", "exit_code", "elapsed_seconds"):
         if type(data.get(key)) in (int, float):
             fields[key] = data[key]
-    for key in IMAGE_REQUEST_METRICS:
+    for key in (*IMAGE_REQUEST_METRICS, *CONTEXT_METRICS):
         if type(data.get(key)) is int and data[key] >= 0:
             fields[key] = data[key]
     pair_fields = ("messages", *IMAGE_REQUEST_METRICS)

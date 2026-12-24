@@ -5,10 +5,8 @@
 文本生图 / 带参考图编辑，支持智能尺寸识别、透明底生成与 alpha 自动质检。零第三方依赖（标准库）。
 
 后端与模型分档（默认 himodels）：
-  标准档 gpt-image-2.5-sunburst  默认；日常素材 / 批量出图 / 草图探索 / UI 稿 / 图标
-  （2026-12-08 压测选型：2.5-sunburst 4/4 成功 48~59s 零卡死；2.5-flare / gpt-image-2 / 2.6-flare
-    均仅 2/4 成功，卡死 147~185s。选型依据见 references/generation-backends.md）
-  进阶档 gpt-image-2.6-sunburst  用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图」等 → --tier advanced
+  标准档 gpt-image-2.6-flare     默认用于文生图和参考图编辑
+  进阶档 gpt-image-2.5-sunburst  仅在显式指定 --tier advanced 时启用
   备用档 Azure gpt-image-2       仅当 HiModels 不可用时：--backend azure [--html <ai_image_tool.html>]
 
 透明底（2026-09-22 实测，取代旧的「只能本地抠图」结论）：
@@ -55,8 +53,8 @@ for _stream in (sys.stdout, sys.stderr):
 # 后端常量
 # ---------------------------------------------------------------------------
 HIMODELS_BASE_URL = "https://api.himodels.ai/v1"
-MODEL_STANDARD = "gpt-image-2.5-sunburst"  # 2026-12-08 两轮压测：2.5-sunburst 4/4 成功(48~59s)零卡死；2.5-flare / gpt-image-2 / 2.6-flare 均只有 2/4，卡死 147~185s
-MODEL_ADVANCED = "gpt-image-2.5-sunburst"  # 同步：数据表现最好，精修档也用它
+MODEL_STANDARD = "gpt-image-2.6-flare"
+MODEL_ADVANCED = "gpt-image-2.5-sunburst"
 HIMODELS_KEY_NAMES = (
     "HIMODELS_API_KEY",
     "HIMODELS_API_KEY_LINSHENG",
@@ -64,14 +62,6 @@ HIMODELS_KEY_NAMES = (
 )
 CRED_FILE = os.path.join(os.path.expanduser("~"), ".dsh", ".credentials.yaml")
 HERMES_ENV_FILE = r"E:\hermes\.env"
-
-# 进阶档触发词（用户这么说 → 自动升 sunburst；与 SKILL.md 的判据保持一致）
-ADVANCED_HINTS = (
-    "生成大图", "出大图", "大图", "大尺寸", "更大尺寸", "放大尺寸",
-    "精修", "精修图", "精细修", "精细", "高精度", "精细化",
-    "高清", "高清化", "超清", "超高分辨率", "4k", "8k",
-    "写真级", "商业级", "印刷级", "最终稿", "定稿图", "关键视觉",
-)
 
 DEFAULTS = {
     # Azure fallback 后端默认（保持本技能历史行为不变）
@@ -127,7 +117,7 @@ def log(msg):
 # ---------------------------------------------------------------------------
 # 网络：按后端选择代理策略
 #   - azure 内网端点必须直连（Clash fake-ip 劫持会 10061，2026-08-07 实测）
-#   - himodels 走公网，沿用系统/环境代理
+#   - HiModels 图片接口优先使用专用 HTTP 代理，未配置时沿用系统代理
 # ---------------------------------------------------------------------------
 _OPENERS = {}
 
@@ -234,13 +224,9 @@ def get_azure_config(args, env, env_from_file):
 # 模型分档
 # ---------------------------------------------------------------------------
 def detect_tier(prompt, explicit=None):
-    """返回 (tier, 命中的触发词)。explicit 优先。"""
+    """保留旧调用签名。画风和尺寸等提示词不应改变默认模型。"""
     if explicit in ("standard", "advanced"):
         return explicit, "显式指定"
-    low = (prompt or "").lower()
-    for hint in ADVANCED_HINTS:
-        if hint in low:
-            return "advanced", hint
     return "standard", ""
 
 
@@ -422,11 +408,17 @@ def load_ref_parts(refs, default_ctype):
 
 def post_raw(url, body, headers, timeout, use_proxy=True):
     """POST 并在传输层抖动时重试（IncompleteRead / 超时 / 429 / 5xx）。"""
+    # 代理仅绑定到 HiModels 生图与编辑请求，Azure 和外部下载链接仍用原策略。
+    proxy = os.getenv("IMAGE_API_PROXY_URL", "").strip() if use_proxy else ""
+    if proxy and not proxy.startswith("http://"):
+        raise ValueError("独立脚本的图片代理只支持 HTTP，Unix 套接字请通过游戏工厂调用")
+    opener = (urllib.request.build_opener(urllib.request.ProxyHandler({"https": proxy}))
+              if proxy else get_opener(use_direct=not use_proxy))
     last_error = None
     for attempt in range(1, RETRY_ATTEMPTS + 1):
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
-            with get_opener(use_direct=not use_proxy).open(req, timeout=timeout) as resp:
+            with opener.open(req, timeout=timeout) as resp:
                 return resp.status, resp.read()
         except urllib.error.HTTPError as e:
             payload = e.read()
@@ -663,7 +655,7 @@ def mask_path(args):
 def parse_args(argv):
     p = argparse.ArgumentParser(
         prog="gpt_image.py",
-        description="GPT 生图：默认 HiModels（gpt-image-2.5-flare / sunburst），备用 Azure gpt-image-2",
+        description=f"GPT 生图默认使用 HiModels {MODEL_STANDARD}，可显式指定 Azure 部署",
     )
     p.add_argument("--prompt", "-p", required=True, help="提示词")
     p.add_argument("--ref", "-r", action="append", default=[], dest="ref",
@@ -677,7 +669,7 @@ def parse_args(argv):
     p.add_argument("--backend", choices=["himodels", "azure"], default="himodels",
                    help="himodels（默认，HiModels 网关）/ azure（备用后端）")
     p.add_argument("--tier", choices=["standard", "advanced"], default=None,
-                   help="standard=gpt-image-2.5-flare（默认）；advanced=gpt-image-2.6-sunburst（大图/精修）")
+                   help=f"standard={MODEL_STANDARD}（默认），advanced={MODEL_ADVANCED}（显式选择）")
     p.add_argument("--model", default=None, help="直接指定模型名，覆盖 --tier")
     p.add_argument("--size", "-s", default="auto",
                    help="auto / 1024x1024 / 1280x720 / 2048x1152 / 2560x1440 / "

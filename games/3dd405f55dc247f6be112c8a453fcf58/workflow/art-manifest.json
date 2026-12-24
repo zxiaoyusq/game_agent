@@ -1,18 +1,225 @@
 {
-  "theme": "Savanna Pair Trail",
+  "theme": "Savanna Pair Trail · A",
   "sourceGame": "Monster Duo 1.37.02 — PotatoJam",
   "phase": "art",
-  "integrationStatus": "assets-authored-mapping-staged-not-runtime-integrated",
+  "integrationStatus": "integrated",
   "hashAlgorithm": "SHA-256",
   "assets": [
-    {"path":"public/assets/savanna/grassland.webp","sha256":"b562d65eeb8eef8d63b9e327860e2a11d0330f74054a4134568b04e740dc7174","role":"gameplay","usage":"局内 bkg.gui 的 wood_* 层合并为一张 cover 背景；不替换弹窗同名纹理。","source":"HiModels / openai-image-api / gpt-image-2 生成，未输入原图；1536×1024 WebP。"},
-    {"path":"public/assets/savanna/board.svg","sha256":"8d1d840d8033112c0329b0a14ca82e0b3c4cc19138f42c30802f3bee40cbbba5","role":"gameplay","usage":"bkg.gui 的 field 对应 bkg/play_board，陶土棋盘外框与底面，九宫格。","source":"按原 field 引用及布局手工编写 SVG；不嵌入原图。"},
-    {"path":"public/assets/savanna/terrain.svg","sha256":"d89ba648abb41dec8b5068f7ddfc9d593c10f34f3292269f4eadd3b8258e4d83","role":"gameplay","usage":"bkg 与 collections 帧：棋盘格、牌底、挡格、冰、问号、炸弹、选中、风/传送带、裂纹、路径与碎片粒子。","source":"按原 atlas 帧与 Lua/粒子引用手工编写 6×3 SVG 图集；不嵌入原图。"},
-    {"path":"public/assets/savanna/fauna.svg","sha256":"865e5a95c9fa12a1dd46461cf1392e3f347c1460ffa061cacf99e7e457953d2f","role":"gameplay","usage":"collections 的 start_egg_* 与 01/02/03_monster_* 对应局内升级牌；00_monster_* 为教程/GUI 视觉别名。","source":"手工编写 SVG，10 种草原动物 × 4 种收藏徽记；按原帧编号映射。"},
-    {"path":"public/assets/savanna/eggs.svg","sha256":"7733a8885f8300097e34fba89723d078520413edd1fbf211c51cde1ed3c0a5ff","role":"gameplay","usage":"collections/egg_01–30 对应未升级牌面；共享帧按 Lua 收藏值叠 interface 徽记。","source":"手工编写 SVG，原 egg 号顺序，三行壳纹与十种中央图案。"},
-    {"path":"public/assets/savanna/interface.svg","sha256":"2f646d97075e321b77c7920cde9671d03fec55456c514852de85af14604ec1d8","role":"gameplay","usage":"计分计时、星级、局内按钮和道具、暂停/设置、胜负与领奖面板，以及菜单/选关/收藏状态和共享蛋徽记。","source":"按原 GUI 引用和界面状态手工编写 SVG 图集，45 帧。"},
-    {"path":"public/assets/savanna/flora.svg","sha256":"02a7be5e766849f55cdc368e361558e6bc9bdf2124c94a821c20e703ba15d0be","role":"gameplay","usage":"bkg 近层芦草和中远层草沿；trees/main_tree_2–4 地图静态地标，保留树心动画。","source":"按原场景饰物层与地标引用手工编写 SVG，3 帧。"},
-    {"path":"public/assets/savanna/dust.svg","sha256":"d893217385356ad9e491cde22c752ea87076cded20d8dc51304f743752428f53","role":"gameplay","usage":"仅映射到 match_1fx、match_2fx、match_3fx 的 burst 纹理 collections/blur。","source":"按原消除粒子引用手工编写 SVG，半透明渐变尘光。"},
-    {"path":"public/assets/savanna/skin-map.json","sha256":"3bd953be8824b60ac3a5a90f95ec2e3139d8392009d46241dae18bef0866a38b","role":"integration","usage":"H5 局内/界面帧、状态、切格尺寸、作用域和原资产回退的接入契约；当前无运行时消费者。","source":"依据恢复工程 Defold atlas、GUI、Lua、粒子与动画引用编写。"}
+    {
+      "path": "public/assets/savanna/badge.webp",
+      "bytes": 5334,
+      "sha256": "01275f3da35a7a84d3136ae70a15abe1d3ba404e330a910e6c56ac249bd304af",
+      "source": "GPT Image · master/hud.png"
+    },
+    {
+      "path": "public/assets/savanna/board.webp",
+      "bytes": 9178,
+      "sha256": "c080edc1d3caa60f2e5aa36ab4fe559da1ae97a119892bab9f37c95ebdbccd24",
+      "source": "GPT Image · master/board.png"
+    },
+    {
+      "path": "public/assets/savanna/dust.webp",
+      "bytes": 4624,
+      "sha256": "7cd946813f8bf60f939a40f06a64470acbb2bfc083ce238700844e19626a979d",
+      "source": "GPT Image · master/terrain.png"
+    },
+    {
+      "path": "public/assets/savanna/eggs.webp",
+      "bytes": 185904,
+      "sha256": "ebe2e165cc38ed9a02608afa7d06f1b51b11735d203b50ee682052f562d93625",
+      "source": "GPT Image · master/eggs.png"
+    },
+    {
+      "path": "public/assets/savanna/fauna.webp",
+      "bytes": 209778,
+      "sha256": "d71b94335ccc06a425aee167adb4266ef04a14f4402d4c79fa3675d665d2075e",
+      "source": "GPT Image · master/animals.png"
+    },
+    {
+      "path": "public/assets/savanna/flora.webp",
+      "bytes": 37242,
+      "sha256": "087a22a07a1e1c856c524c847997fa748d0ffc7d9754017d233c7bfce1bcd32e",
+      "source": "GPT Image · master/trees.png"
+    },
+    {
+      "path": "public/assets/savanna/grassland.webp",
+      "bytes": 112196,
+      "sha256": "b579a777547c210df91fe0dcba724dec0140704b08ac2d2eccc2c9a3d99c0e5b",
+      "source": "GPT Image · master/grassland.png"
+    },
+    {
+      "path": "public/assets/savanna/green.webp",
+      "bytes": 3702,
+      "sha256": "c5d7f3736187df9b339ddc13193c2932e819285bea8c715eeec08a2f99d950ba",
+      "source": "GPT Image · master/hud.png"
+    },
+    {
+      "path": "public/assets/savanna/icon.webp",
+      "bytes": 3014,
+      "sha256": "87fcc3363158015be3207da187fa69d29a3fca3dde803cc2e11aee6704190e83",
+      "source": "GPT Image · master/animals.png"
+    },
+    {
+      "path": "public/assets/savanna/interface.webp",
+      "bytes": 89586,
+      "sha256": "182b2126e6d029c17ac80b6c0767f2048eb2cff27a369a49c71cddde565912a3",
+      "source": "GPT Image · master/ui.png"
+    },
+    {
+      "path": "public/assets/savanna/orange.webp",
+      "bytes": 3922,
+      "sha256": "64e5ef0f9a004da6018f4565e51b26523fe7744a554fc27c01d6bb79f9f70005",
+      "source": "GPT Image · master/hud.png"
+    },
+    {
+      "path": "public/assets/savanna/portrait.webp",
+      "bytes": 114006,
+      "sha256": "1e37e4b9f6dca158ca805f691bce08bd7a0b51e06ed89eccb142e3d0085da274",
+      "source": "GPT Image · master/portrait.png"
+    },
+    {
+      "path": "public/assets/savanna/primary.webp",
+      "bytes": 7058,
+      "sha256": "1daa3e51b223970b7a757efa4c53dd600fab33e1df80951937e3d51382630321",
+      "source": "GPT Image · master/hud.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_epic_body.webp",
+      "bytes": 4126,
+      "sha256": "66e0794888bb9b4767ff583bc917a97bdc081668e6e530336df71a3b44175517",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_epic_closed.webp",
+      "bytes": 5536,
+      "sha256": "b73858a9aab9d70783357faba8700af930744f2b45c9419536fff82f6e033ab3",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_epic_key.webp",
+      "bytes": 3112,
+      "sha256": "a47cc8cc9e233a20de3965fbe5e842aedc54396711c4b2389d836ad6873825e2",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_epic_opened.webp",
+      "bytes": 4520,
+      "sha256": "8f376238ee5018ff052a486e7a391d1601e34e0b8af87138381e42d28b17a34a",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_gold_body.webp",
+      "bytes": 4614,
+      "sha256": "869b36cca7eede1007ec11e93ad29c9b4d467555240e9e59664959caed4496bb",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_gold_closed.webp",
+      "bytes": 5158,
+      "sha256": "f40e842b35a87845a92add97a6fe2cbeb72db3abcb2a7a650013010ab2ab0b6f",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_gold_key1.webp",
+      "bytes": 2990,
+      "sha256": "5947bb7c95f8061935c6c256b46979289fc76d216555ca6d6afa6ffe0fd856e9",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_gold_opened.webp",
+      "bytes": 4308,
+      "sha256": "f8c43d6ee9579bdd9115932b52956d2620e539a0d5e153d07c8193752726f6be",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_king_body.webp",
+      "bytes": 4258,
+      "sha256": "880098ff7d825c5419a58c89c543d3a9ba16f450e90d62f9a17b0e946625ca4e",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_king_closed.webp",
+      "bytes": 5716,
+      "sha256": "59706ac449eb3b6ec8e60b982f6018c5db939103ec2440383a81ee774548e8cb",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_king_opened.webp",
+      "bytes": 4278,
+      "sha256": "325272c20d1d6092e8b0ecb62f130d90a51bb5f83c762812208afdde6b45b82d",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_shadow.webp",
+      "bytes": 2594,
+      "sha256": "a1442373a61cc315de69a59b08605e4fb8e1aac281d5f603e60a0c7708972eba",
+      "source": "GPT Image · master/pointer.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_silver_body.webp",
+      "bytes": 3932,
+      "sha256": "73f8270b7ce3b148088e548927f1226a595aa76c6979bce4110a6febf3accdfc",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_silver_closed.webp",
+      "bytes": 4738,
+      "sha256": "2b02e55847c4f837889e5ab52d40122e1d62941340c4ad860ef11019b335cecf",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_silver_key.webp",
+      "bytes": 2724,
+      "sha256": "3618e0d8cba9d3bfea42cf842dd2aa81f3408018e6f81c809877ca8c017d0b85",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/chest_silver_opened.webp",
+      "bytes": 3926,
+      "sha256": "8494177a89f960564bb88ba7aea7e8baf5c94802d6af69ef38df1491e90ab774",
+      "source": "GPT Image · master/treasure.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/finger.webp",
+      "bytes": 7296,
+      "sha256": "867cee745a7ea212a8052372e06f2d12028390f867d7356ef3e42b63151bed72",
+      "source": "GPT Image · master/pointer.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/finger_swipe.webp",
+      "bytes": 4882,
+      "sha256": "85f30015f54d38333af53477e75157e739185b758aed512c74dd98f0c992a673",
+      "source": "GPT Image · master/pointer.png"
+    },
+    {
+      "path": "public/assets/savanna/rig/finger_tap_1.webp",
+      "bytes": 4054,
+      "sha256": "86ce5e43a63cc822dde49a01b06fa80df0e5fd01684a0ea123ac2d6eb0c3c09d",
+      "source": "GPT Image · master/pointer.png"
+    },
+    {
+      "path": "public/assets/savanna/secondary.webp",
+      "bytes": 6614,
+      "sha256": "ab02441eacaae6dce09e46b6fb71423022557e01b7f84a411133597fdf473319",
+      "source": "GPT Image · master/hud.png"
+    },
+    {
+      "path": "public/assets/savanna/skin-map.json",
+      "bytes": 7656,
+      "sha256": "89e25b9e96fa26ccfd272811450d6c663417a2d507e0b66b10420352e1f1a5b2",
+      "source": "帧号、九宫格和骨骼资源映射"
+    },
+    {
+      "path": "public/assets/savanna/terrain.webp",
+      "bytes": 94292,
+      "sha256": "577be8044df78287e27542b427c39894464132ba04331919f635b3918aef8a80",
+      "source": "GPT Image · master/terrain.png"
+    },
+    {
+      "path": "public/assets/savanna/track.webp",
+      "bytes": 4478,
+      "sha256": "f621364936ca3fb0cc135dde0837d9bc5b3ce6327d3841599c5db51260cae0e8",
+      "source": "GPT Image · master/hud.png"
+    }
   ]
 }

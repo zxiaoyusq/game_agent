@@ -83,7 +83,8 @@ class RecoverySkillTests(TestCase):
         ]:
             selected = plan(project, "test", "", library, execution_mode=execution)["selected_paths"]
             self.assertIn(legacy, selected)
-            self.assertIn(skill_routing.SKINNING, selected)
+            # 回到原工程迭代时仍按真实的 Defold 来源处理，不能套用 Unity / Cocos 图集手册。
+            self.assertNotIn(skill_routing.SKINNING, selected)
             self.assertNotIn(ENTRY, selected)
         added = plan(self.project, "test", "", library, mode="manual", include_paths=[skill_routing.SKINNING])
         self.assertEqual(added["selected_paths"], [ENTRY, skill_routing.SKINNING])
@@ -92,6 +93,19 @@ class RecoverySkillTests(TestCase):
         missing = plan(self.project, "test", "", [{"path": legacy}])
         self.assertEqual(missing["selected_paths"], [legacy])
         self.assertIn(ENTRY, str(missing["warnings"]))
+
+    def test_recovery_uses_art_guidance_only_for_actual_reskin(self):
+        library = self.skills + [{"path": p} for p in (skill_routing.ART, skill_routing.ART_STYLE,
+                                                       skill_routing.IMAGE, skill_routing.SKINNING)]
+        def route():
+            return skill_routing.plan_skill_selection(
+                self.project, "art", "按本阶段交接制作", library,
+                task_skill_paths=[skill_routing.ITERATION, skill_routing.SKINNING, skill_routing.IMAGE])
+
+        self.assertEqual(route()["selected_paths"],
+                         [ENTRY, skill_routing.ART, skill_routing.ART_STYLE, skill_routing.IMAGE])
+        self.project["source_import"]["origin"]["recovery"]["requested_stage"] = "code"
+        self.assertEqual(route()["selected_paths"], [ENTRY])
 
     def test_short_prompts_do_not_echo_history_or_discard_failures(self):
         history = "过期的全量报告" * 10000

@@ -16,6 +16,7 @@ from urllib.parse import unquote, urlsplit
 import httpx
 
 from app.services.workflow.game_sources import normalize_game_url, portal_page
+from app.services.workflow.level_assets import audit_level_assets, level_asset_error, replay_incomplete
 from app.services.workflow.project_imports import (
     MAX_ENTRIES, MAX_EXPANDED_BYTES, MAX_MEMBER_BYTES, MAX_UPLOAD_BYTES,
     archive_manifest, relative_path, skip_import_path,
@@ -132,7 +133,7 @@ class EntryMarkers(HTMLParser):
 def validate_observation(source, observation, folder):
     """再次验证浏览器报告的构建边界、路径、长度和摘要，避免错误的本地数据进入 ZIP。"""
     entry = observation.get("entry") or ""
-    if source["platform"] == "crazygames":
+    if source["platform"] in {"crazygames", "owned"}:
         if entry != source["launcher"]:
             raise ValueError("游戏文档与详情页指定的版本不符")
     else:
@@ -189,6 +190,8 @@ def runtime_status(observation, replay):
     if (replay.get("entry_status") != 200 or replay.get("local_failures") or replay.get("page_errors")
             or observation.get("failures")):
         return "incomplete_runtime", "回放或在线文件清单存在缺件或运行错误，详见两份观察记录"
+    if replay_incomplete(replay):
+        return "observed_runtime", "关卡入口或加载记录尚未覆盖完整，请复核断网回放"
     checks = replay.get("checks") or []
     actions = [step.get("action") for step in checks]
     online = observation.get("actions") or []
@@ -246,11 +249,39 @@ def browser(script, *params):
         raise ValueError("浏览器工具未能完成观察，请检查浏览器环境和试玩步骤")
 
 
+def repair_owned(source, temp, collection, files, missing, receipt):
+    """只补同一发布目录内有明确声明的静态资源。再次取得入口，比对原字节，拒绝混版。"""
+    pending = sorted(set(missing) - files.keys() - set(receipt["repair_requested"]))
+    if not pending or len(receipt["repair_requested"]) >= 64:
+        return False
+    # 过滤会话、脚本等非关卡路径。最终可取资源的范围仍由代取端单独检查。
+    names = [name for name in pending if len(name) <= 512 and not skip_import_path(name)
+             and all(not part.startswith(".") and re.fullmatch(r"[\w@()+ .-]+", part)
+                     for part in name.split("/")) and name.lower().endswith((
+                 ".glb", ".gltf", ".gb", ".bin", ".json", ".png", ".jpg", ".jpeg", ".webp", ".ktx", ".ktx2",
+                 ".ogg", ".wav", ".mp3", ".atlas", ".obj", ".mtl", ".fbx", ".tmj", ".tsj", ".tmx", ".pack",
+                 ".bundle", ".tilemap", ".dat", ".unityweb", ".wasm", ".data", ".avif"))]
+    names = names[:64 - len(receipt["repair_requested"])]
+    if not names:
+        return False
+    session = temp / f"repair-{len(receipt['repair_requested'])}"
+    receipt["repair_requested"].extend(names)
+    browser("observe-owned.mjs", source["source_url"], session, json.dumps(names, ensure_ascii=False))
+    report = json.loads((session / "observation.json").read_bytes())
+    if (report.get("repair_only") is not True or report.get("entry_status") != 200
+            or any(row["path"] not in {"index.html", *names} for row in report["files"])):
+        raise ValueError("补件回执未能确认同版入口或包含未请求的文件")
+    merge_capture(source, report, session / "files", collection, files)
+    added = [name for name in names if name in files]
+    receipt["repaired_files"].extend(added)
+    return bool(added)
+
+
 def capture_portal(args):
     """统一入口保留原 Y8 采集参数。新平台先锁定游戏，再观察响应并在断网环境下回放。"""
     page = portal_page(normalize_game_url(args.url))
     if page is None:
-        raise ValueError("请选择 Y8、CrazyGames 或 Poki 的公开游戏详情页；固定提交可用 fetch-github")
+        raise ValueError("请选择已授权的 H5 发布目录或支持的游戏详情页")
     platform, canonical = page
     if platform == "y8":
         if args.actions or args.sessions != 1 or args.require_files:
@@ -258,6 +289,8 @@ def capture_portal(args):
         return capture_y8(args)
     if args.compare_build:
         raise ValueError("--compare-build 适用于 Y8 同渠道开发构建")
+    if platform == "owned" and args.actions:
+        raise ValueError("自有静态目录自动核对选关入口，暂不接受额外在线动作")
     actions = []
     if args.actions:
         if args.actions.stat().st_size > 16_384:
@@ -285,7 +318,11 @@ def capture_portal(args):
                    "observed_at": datetime.now(timezone.utc).isoformat(), "coverage": "observed-runtime",
                    "status": "awaiting_source", "eligible_for_registration": False, "files": []}
         try:
-            source = discover_portal(platform, canonical, read_page(canonical))
+            if platform == "owned":
+                source = {"platform": platform, "source_url": canonical, "launcher": canonical,
+                          "title": canonical.split("/")[-2], "repair_requested": [], "repaired_files": []}
+            else:
+                source = discover_portal(platform, canonical, read_page(canonical))
         except (ValueError, httpx.RequestError) as error:
             receipt["reason"] = str(error)
         else:
@@ -305,7 +342,10 @@ def run_sessions(source, actions, count, required, temp, ready, collection, rece
     online_checks = []
     for i in range(1, count + 1):
         session = temp / f"session-{i}"
-        browser("observe-portal.mjs", source["platform"], source["source_url"], source["launcher"], session, steps)
+        if source["platform"] == "owned":
+            browser("observe-owned.mjs", source["source_url"], session)
+        else:
+            browser("observe-portal.mjs", source["platform"], source["source_url"], source["launcher"], session, steps)
         report = json.loads((session / "observation.json").read_bytes())
         # 即使门户只显示提示页，也交付可读的诊断。跨会话只合并相同的实际发布入口。
         shutil.copyfile(session / "observation.json", ready / f"observation-{i}.json")
@@ -327,17 +367,46 @@ def run_sessions(source, actions, count, required, temp, ready, collection, rece
     if not any_loaded:
         return
     # 媒体可能先到达分段响应，其他会话已取得完整文件时消除这一缺口。存在同名异内容时始终拒绝入库。
-    gaps = [f for f in failures if f.get("path") not in files or "不同字节" in f.get("reason", "")]
-    missing = sorted(set(required) - files.keys())
-    gaps.extend({"path": name, "reason": "游戏声明了此文件，试玩中尚未观察到完整响应"} for name in missing)
-    slug = source["source_url"].rsplit("/", 1)[1]
+    owned = source["platform"] == "owned"
+    slug = source["title"] if owned else source["source_url"].rsplit("/", 1)[1]
     archive = ready / f"{slug}-web.zip"
     digest = archive_runtime(archive, collection, files)
+    if owned:
+        # 第二轮可发现第一轮新补入的 glTF 缓冲、纹理及嵌套关卡清单。绝不根据编号猜测 URL。
+        for _ in range(2):
+            missing = audit_level_assets(archive)["missing"]
+            if not repair_owned(source, temp, collection, files, missing, receipt):
+                break
+            digest = archive_runtime(archive, collection, files)
     browser("replay-portal.mjs", collection, ready / "replay.json", steps)
     replay = json.loads((ready / "replay.json").read_bytes())
+    if owned and replay.get("local_failures"):
+        # 离线切图暴露的动态路径只有补齐后再跑一次独立回放才算恢复。
+        if repair_owned(source, temp, collection, files, replay["local_failures"], receipt):
+            digest = archive_runtime(archive, collection, files)
+            second = temp / "recheck"
+            second.mkdir()
+            browser("replay-portal.mjs", collection, second / "replay.json", steps)
+            for name in ("replay.json", "replay.png"):
+                (ready / name).unlink(missing_ok=True)
+                if (second / name).is_file():
+                    (second / name).replace(ready / name)
+            replay = json.loads((ready / "replay.json").read_bytes())
+    gaps = [f for f in failures if f.get("path") not in files or "不同字节" in f.get("reason", "")]
+    # 从合并后的原包独立核对，首屏没发请求、玩家进入了备用场景，也不能掩盖声明过的缺件。
+    audit = audit_level_assets(archive, replay=replay)
+    missing = sorted((set(required) - files.keys()) | set(audit["missing"]))
+    gaps.extend({"path": name, "reason": "游戏声明了此文件，试玩中尚未观察到完整响应"} for name in missing)
+    gaps.extend({"path": name, "reason": "文件为空或模型头部与长度不符"} for name in audit["invalid"])
     status, reason = runtime_status({"loaded": True, "failures": gaps, "actions": online_checks}, replay)
-    receipt.update(status=status, reason=reason, entry=entry, version=entry.rsplit("/", 2)[-2],
+    if error := level_asset_error(audit):
+        status, reason = "incomplete_runtime", error
+    elif status == "verified_runtime" and audit["stage_gaps"]:
+        status, reason = "observed_runtime", "选关后未观察到对应资源，需确认预加载或备用场景：" + "、".join(audit["stage_gaps"])[:220]
+    elif status == "verified_runtime" and audit["scan_truncated"]:
+        status, reason = "observed_runtime", "关卡声明清单超过检查上限，请补充核对"
+    receipt.update(status=status, reason=reason, entry=entry, version=digest[:16] if owned else entry.rsplit("/", 2)[-2],
                    archive_sha256=digest, filename=archive.name, bytes=archive.stat().st_size,
                    eligible_for_registration=status == "verified_runtime", external_origins=sorted(origins),
                    failures=gaps, required_files=sorted(set(required)), missing_required=missing,
-                   actions=actions, files=[files[name] for name in sorted(files)])
+                   level_assets=audit, actions=actions, files=[files[name] for name in sorted(files)])

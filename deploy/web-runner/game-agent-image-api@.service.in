@@ -1,0 +1,29 @@
+[Unit]
+Description=通过本机代理转发单条 HiModels 图片连接
+Wants=mihomo.service
+After=mihomo.service
+
+[Service]
+# 目的地址固定，TLS 握手与证书校验仍在 API 容器内完成。
+ExecStart=/usr/bin/nc.openbsd -4 -q 0 -w 1200 -X connect -x 127.0.0.1:7890 api.himodels.ai 443
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+UMask=0077
+RuntimeMaxSec=1250
+TimeoutStopSec=3
+MemoryMax=64M
+TasksMax=8

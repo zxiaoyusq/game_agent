@@ -21,6 +21,9 @@ MODULE = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("aha_delivery", MODULE / "scripts/aha_delivery.py")
 delivery = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(delivery)
+_spec_check = importlib.util.spec_from_file_location("aha_checklist", MODULE / "scripts/aha_checklist.py")
+checklist = importlib.util.module_from_spec(_spec_check)
+_spec_check.loader.exec_module(checklist)
 SKILL_ROOT = MODULE.parents[1]
 FEATURE_SOURCE = MODULE.parent / "hosted-minigame-harvest/references/aha-feature-catalog.json"
 ITERATION_MODES = {"", "art_only", "functional", "combined"}
@@ -663,6 +666,11 @@ def apply_submission(state, request, base_dir):
         c = counts(s)
         if s["phase"] != "delivery" or not c["total"] or c["qa_pass"] != c["total"] or c["integrated"] != c["total"]:
             raise ValueError("Visual acceptance requires integrated assets and QA evidence")
+        if s.get("delivery_target") != "h5":
+            verified = checklist.visual_report(base_dir,s)
+            if (not verified["ready"] or not checklist.visual.verify_html(base_dir,verified)
+                    or values.get("visual_signature") != verified["signature"]):
+                raise ValueError("逐屏对照未完成，或此次验收对应旧图")
         target = s["selected_concept"]
     elif action == "feedback":
         require(values, "text")
@@ -672,6 +680,8 @@ def apply_submission(state, request, base_dir):
     else:
         raise ValueError("Unknown action")
     record = {"action": action, "source_revision": state["revision"], "target": target, "at": now()}
+    if action == "accept_visual" and s.get("delivery_target") != "h5":
+        record["visual_signature"] = verified["signature"]
     if action in ("approve_design", "approve_plan", "accept_visual"):
         selected = next((c for c in s["concepts"] if c["id"] == s["selected_concept"]), None)
         if selected:
@@ -705,15 +715,26 @@ def render(state, base_dir):
         style["preview"] = image_uri(style.get("evidence_image"), base_dir)
     for concept in s["concepts"]:
         concept["preview"] = image_uri(concept.get("image"), base_dir)
-    for screen in s["screens"]:
-        screen["previews"] = {key: image_uri(screen.get(key), base_dir) for key in ("original", "target", "current")}
+    if s.get("delivery_target") == "h5":
+        for screen in s["screens"]:
+            screen["previews"] = {key: image_uri(screen.get(key), base_dir) for key in ("original", "target", "current")}
     route_context = feature_route_context(s)
     payload = {"state": s, "counts": counts(s), "aha_delivery": delivery.panel(s), "plan_sha256": digest(s["plan"]),
                "brief_revision": digest([s["brief"], s["direction"]]),
                "iteration_plan_sha256": iteration_plan_digest(s),
                "feature_routes": route_context["routes"], "feature_route_context": route_context}
+    if s.get("delivery_target") != "h5":
+        payload["fixed_checklist"] = checklist.panel(base_dir)
+        payload["visual"] = checklist.visual_report(base_dir,s)
+        for row in payload["visual"]["rows"]:
+            row["previews"] = {key:image_uri(value,base_dir) for key,value in row["paths"].items()}
     encoded = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    return (MODULE / "assets/workbench.html").read_text(encoding="utf8").replace("__STATE_JSON__", encoded)
+    assets = MODULE / "assets"
+    return ((assets/"workbench.html").read_text(encoding="utf8")
+            .replace("__VISUAL_HASH__",payload.get("visual",{}).get("signature",""))
+            .replace("__VISUAL_CSS__",(assets/"visual-comparison.css").read_text(encoding="utf8"))
+            .replace("__VISUAL_JS__",(assets/"visual-comparison.js").read_text(encoding="utf8"))
+            .replace("__STATE_JSON__",encoded))
 
 
 def save_state(path, state, backup=True):
@@ -789,6 +810,8 @@ def main():
         if args.evidence:
             evidence = read_json(args.evidence)
         report = delivery.assess(s, archive, evidence, Path(args.evidence).resolve().parent if args.evidence else path.parent)
+        checklist.sdk_audit(path.parent, archive["sha256"], report)
+        checklist.visual_audit(path.parent, s, report)
         if args.save:
             if digest(read_json(path)) != digest(s):
                 raise ValueError("工作台已更新。请重读当前项目状态。")

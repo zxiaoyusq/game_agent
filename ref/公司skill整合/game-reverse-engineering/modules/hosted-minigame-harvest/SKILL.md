@@ -2,8 +2,8 @@
 name: hosted-minigame-harvest
 description: Use when 采集或还原宿主小游戏，定位 AHA/H5 的玩法、运营活动、排行榜、广告激励、联网、时长、多语言、性能、发布和测试站版本问题。
 metadata:
-  version: "2.4.0"
-  updated: "2026-12-16"
+  version: "2.5.2"
+  updated: "2026-12-21"
   created: "2026-10-20"
   author: bai-lian
   tags: [reverse-engineering, host-app-embedded, minigame, h5game, zipgame, storefront, api-contract, bulk-harvest, asset-catalog, adb, root, md5-verify, index-page, h5-restoration, lifecycle, live-ops, package-optimization, loading, low-memory, iteration-editor, delegation, ad-integration, combimons, bubble, retention, feature-planning, daily-challenge, feature-runtime, host-language, release-lifecycle]
@@ -13,6 +13,8 @@ metadata:
 # 宿主小游戏采集、还原与运营
 
 ## 执行卡
+
+AHA 新作、换皮和续作先按[固定流程](../h5-canvas-reskin/references/aha-stages.md#开工)立 47 项台账，再查下表。已有入口和目录推荐均不能替代验收。广告实接先核第 34 项。
 
 **我管什么**　核实宿主小游戏来源，采集指定包体与素材，衔接原版运行、AHA 功能和交付。只做换皮时直接进入[统一研发流程](../h5-canvas-reskin/SKILL.md#aha-统一研发流程)。
 
@@ -51,9 +53,10 @@ AHA 整包按[基础交付规范](../h5-canvas-reskin/SKILL.md#aha-基础交付�
 | 13 语、X-Language、画布仍显示英文 | [宿主语言与 Unity WebGL](references/aha-platform-language.md) | 区分引擎与 H5 文字层。先验一个原生弹窗，再查语言切换、英文回退、RTL 与旧档 |
 | 断网、资格异常、联网激励 | [三个网络状态](references/aha-feature-integration.md#统一联网状态与离线降级) · [接口预检](references/aha-feature-integration.md#aha-联网状态检测与联网激励对接) | 设备、业务、广告分开判定。离线能结算和重赛，复网恢复资格且不重发 |
 | 接口适配与自检 | [适配器](scripts/aha_host_adapter.mjs) · [本地测试](scripts/test_aha_host_adapter.mjs) | 核对目标 SDK 版本及回调，另验实际宿主 |
-| 广告位置、频控、Banner、复活 | [策略](../sdk-replacement/references/aha-commercialization-policy.md) · [回调与回退](../sdk-replacement/references/ad-fallback-and-reward-lifecycle.md) | 自然触发，检查成功、失败、无回调、暂停恢复与免费路径 |
+| 广告位置、频控、Banner、复活 | [官方模板必验](../sdk-replacement/references/aha-sdk-template.md) · [策略](../sdk-replacement/references/aha-commercialization-policy.md) · [回调与回退](../sdk-replacement/references/ad-fallback-and-reward-lifecycle.md) | 自然触发，检查成功、失败、无回调、暂停恢复与免费路径 |
 | 指定宿主接入案例 | [CombiMons 模板](references/combimons-host-sdk-template.md) · [Bubble 接入](references/bubble-ad-integration-audit.md) | 仅对匹配版本核对调用、接收方和实际结果 |
-| 弹窗卡顿、冷启动慢、低内存 | [UI 性能](../ui-feature-pipeline/references/h5-ui-feature.md) · [包体与运行优化](references/h5-package-runtime-optimization.md) | 先对齐磁盘、Git 和实际构建，分开记录下载、解包、宿主点击到可操作及内存。同条件比较冷首开、再开、最大帧间隔和可操作时间，按真实引用验证裁剪 |
+| 弹窗卡顿、冷启动慢、低内存 | [UI 性能](../ui-feature-pipeline/references/h5-ui-feature.md) · [包体与运行优化](references/h5-package-runtime-optimization.md) | AHA 先读[优化禁令](../sdk-replacement/references/aha-sdk-template.md#优化禁令)。先对齐磁盘、Git 和实际构建，分开记录下载、解包、宿主点击到可操作及内存。同条件比较冷首开、再开、最大帧间隔和可操作时间，按真实引用验证裁剪 |
+| 工厂接入、工单、运行、取包 | [游戏工厂 MCP](../game-factory-mcp/SKILL.md) | 先查现有工单、实际副本与证据，收件后核版本和哈希 |
 | SDK 模板、建档、MCP Git、部署 | [原链接对版与验收](references/hosted-game-lifecycle.md#原测试链接覆盖与站点验收) | 各阶段分别授权，确认仓库、ZIP、tag、已有任务，再按可用工具联动 `aha-game-release`。核对远端、原测试地址、新旧缓存，再实玩。提审与上线另证 |
 
 ## 采集流程

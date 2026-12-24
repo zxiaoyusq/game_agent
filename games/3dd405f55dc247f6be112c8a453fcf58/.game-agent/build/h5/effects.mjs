@@ -46,7 +46,7 @@ export function drawParticleCycle(draw, {period,particles,end}, age) {
 }
 export async function loadEffects(art) {
   const defs=(await fetchLocal('h5/particles.json')).map(unpackEmitters);
-  const originalBlur=await image(originalBase+'images/collections/blur.png');
+  const glow=art.pictures.get('collections/blur')??await image(originalBase+'images/collections/blur.png');
   const particle=(e,x,y,i,n)=>{
     const random=(key,d)=>{
       const property=e.props['EMITTER_KEY_'+key];
@@ -60,7 +60,7 @@ export async function loadEffects(art) {
       start:e.delay+i/n*e.duration,e};
   };
   const burst=(index,x,y)=>defs[index].flatMap(source=>{
-    const e={...source,themeBlur:index<3};
+    const e=source;
     const rate=e.props.EMITTER_KEY_SPAWN_RATE?.points[0]?.[1]??0;
     const n=Math.min(e.max,Math.max(1,Math.round(rate*e.duration)));
     return Array.from({length:n},(_,i)=>particle(e,x,y,i,n));
@@ -74,18 +74,11 @@ export async function loadEffects(art) {
       const opacity=linear(e.props.PARTICLE_KEY_ALPHA?.points,f,1-f);
       if(opacity<=0)continue;
       const x=p.x+Math.cos(p.angle)*p.speed*t,y=p.y+Math.sin(p.angle)*p.speed*t;
-      const size=Math.max(1,p.size*scale), img=e.frame==='blur' && ((e.themeBlur && art.pictures.get('collections/blur')) || originalBlur);
+      const size=Math.max(1,p.size*scale), img=e.frame==='blur' || (e.frame==='anim'&&(e.ui||e.fuse)) ? glow : null;
       ctx.save(); ctx.globalAlpha=Math.min(1,Math.max(0,p.alpha*opacity));
       if (e.add) ctx.globalCompositeOperation='lighter';
       if (img) {ctx.drawImage(img,x-size/2,y-size/2,size,size);painted++;}
-      else if(e.frame==='anim'&&(e.ui||e.fuse)){
-        const glow=ctx.createRadialGradient(x,y,0,x,y,size/2);
-        if(e.fuse){
-          glow.addColorStop(0,e.add?'#fff0ab':'#ffca7b');
-          glow.addColorStop(.34,`rgba(${e.rgb},${e.add ? .92 : .32})`);glow.addColorStop(1,`rgba(${e.rgb},0)`);
-        }else{glow.addColorStop(0,'#fff9c8');glow.addColorStop(1,'#fff9c800');}
-        ctx.fillStyle=glow;ctx.fillRect(x-size/2,y-size/2,size,size);painted++;
-      }else if(art.frame(ctx,e.frame,x,y,size,size,p.angle,e.ui?['gui',e.frame]:undefined))painted++;
+      else if(art.frame(ctx,e.frame,x,y,size,size,p.angle,e.ui?['gui',e.frame]:undefined))painted++;
       ctx.restore();
     }
     return painted;
@@ -94,15 +87,14 @@ export async function loadEffects(art) {
   const emitters=Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([key,path])=>[
     key,readEmitters(await fetchLocal(`defold/sources/game/particles/${path}.particlefx`,'text')).map(e=>({...e,ui:key==='tips'||key==='gift'}))
   ])));
-  await Promise.all(Object.values(emitters).flat().filter(e=>e.ui&&e.frame!=='anim').map(e=>art.fallback('gui',e.frame).ready));
+  if (!art.theme) await Promise.all(Object.values(emitters).flat().filter(e=>e.ui&&e.frame!=='anim').map(e=>art.fallback('gui',e.frame).ready));
   const effect=(key,x,y)=>emitters[key].flatMap(e=>{
     const rate=e.props.EMITTER_KEY_SPAWN_RATE?.points[0]?.[1]??0;
     const n=Math.min(e.max,Math.max(1,Math.round(rate*e.duration)));
     return Array.from({length:n},(_,i)=>particle(e,x,y,i,n));
   });
   const fuseCycles=()=>emitters.fuse.filter(e=>e.loop&&e.duration>0).map(source=>{
-    const rgb=['RED','GREEN','BLUE'].map(k=>Math.round(255*(source.props['EMITTER_KEY_PARTICLE_'+k]?.points[0]?.[1]??1))).join(',');
-    const e={...source,fuse:true,rgb};
+    const e={...source,fuse:true};
     const rate=e.props.EMITTER_KEY_SPAWN_RATE;
     const perSecond=rate.points[0][1]+(Math.random()-.5)*rate.spread;
     const n=Math.min(e.max,Math.max(1,Math.round(perSecond*e.duration)));
@@ -141,16 +133,24 @@ function triangle(ctx,img,src,dst) {
   if (Math.abs(det)<1e-4) return;
   const A=((a-x)*m-(c-x)*k)/det, C=((c-x)*j-(a-x)*l)/det;
   const B=((b-y)*m-(d-y)*k)/det, D=((d-y)*j-(b-y)*l)/det;
-  ctx.save(); ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.lineTo(c,d);ctx.closePath();ctx.clip();
+  // 抗锯齿会在相邻三角形之间露出背景。只让裁剪区域微量重叠，蒙皮 UV 和顶点不变。
+  const midX=(x+a+c)/3,midY=(y+b+d)/3;
+  ctx.save();
+  const priorMatrix=ctx.getTransform();
+  ctx.translate(midX,midY);ctx.scale(1.16,1.16);ctx.translate(-midX,-midY);
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.lineTo(c,d);ctx.closePath();ctx.clip();
+  ctx.setTransform(priorMatrix);
   ctx.transform(A,B,C,D,x-A*u-C*v,y-B*u-D*v);ctx.drawImage(img,0,0);ctx.restore();
 }
-export async function loadRig(path) {
+export async function loadRig(path,art) {
   const rig=await fetchLocal(path);
   const skins=rig.skins.find(a=>a.name==='default').attachments;
   const names=new Set(Object.values(skins).flatMap(slot=>Object.entries(slot).map(([name,def])=>def.path??name)));
-  const imgs=Object.fromEntries(await Promise.all([...names].map(async name=>[name,await image(originalBase+'images/gui_animations/'+name+'.png')])));
+  const imgs=Object.fromEntries(await Promise.all([...names].map(async name=>[name,await art.rigImage(name)])));
   const end=node=>Array.isArray(node)?Math.max(0,...node.map(n=>n.time??end(n))):node&&typeof node==='object'?Math.max(0,...Object.values(node).map(end)):0;
   const durations=Object.fromEntries(Object.entries(rig.animations).map(([key,anim])=>[key,end(anim)]));
+  // 半透明蒙皮先在同一层合成，再统一应用插槽透明度，避免重复叠加的明线。
+  let layer;
   const idx=new Map(rig.bones.map((b,i)=>[b.name,i]));
   function draw(ctx,x,y,second,kind, {loop=true,scale=.48,anchor}={}) {
     const anim=rig.animations[kind];if(!anim)return false;
@@ -186,9 +186,26 @@ export async function loadRig(path) {
           for(let q=0;q<n;q++) { const mi=mats[vs[j++]], [px,py]=xy(mi,vs[j++],vs[j++]), w=vs[j++];vx+=px*w;vy+=py*w; }
           verts.push([vx,vy]);
         }
+        let surface=ctx,left=0,top=0;
+        if(alpha<.999){
+          if(!layer){
+            const buffer=document.createElement('canvas');
+            buffer.width=buffer.height=420;
+            layer=buffer.getContext('2d');
+          }
+          surface=layer;
+          left=Math.floor(Math.min(...verts.map(v=>v[0])))-4;
+          top=Math.ceil(Math.max(...verts.map(v=>v[1])))+4;
+          surface.setTransform(1,0,0,-1,-left,top);
+          surface.clearRect(left,top-420,420,420);
+        }
         for(let k=0;k<att.triangles.length;k+=3) {
           const ids=att.triangles.slice(k,k+3);
-          triangle(ctx,im,ids.map(i=>[att.uvs[2*i]*im.width,att.uvs[2*i+1]*im.height]),ids.map(i=>verts[i]));
+          triangle(surface,im,ids.map(i=>[att.uvs[2*i]*im.width,att.uvs[2*i+1]*im.height]),ids.map(i=>verts[i]));
+        }
+        if(surface!==ctx){
+          ctx.scale(1,-1);
+          ctx.drawImage(surface.canvas,left,-top);
         }
       } else {
         ctx.transform(...m);ctx.translate(att.x??0,att.y??0);ctx.rotate(radians(att.rotation??0));
@@ -201,7 +218,7 @@ export async function loadRig(path) {
   }
   return {durations,draw};
 }
-export async function loadGuide() {
-  const rig=await loadRig('defold/sources/game/animations/finger/finger.spinejson');
+export async function loadGuide(art) {
+  const rig=await loadRig('defold/sources/game/animations/finger/finger.spinejson',art);
   return {draw:(ctx,x,y,t,kind='finger_tap')=>rig.draw(ctx,x,y,t,kind==='swipe'?'finger_swipe':kind,{anchor:kind==='swipe'?undefined:'Dot_c',scale:kind==='swipe'?.26:.48})};
 }

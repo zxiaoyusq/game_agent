@@ -154,5 +154,5 @@
 - **无参考图** → `python scripts/gpt_image.py --prompt "<渲染后的prompt>" --size auto`
 - **有参考图** → 追加 `--ref`
 - **需要透明底**（图标/贴纸/素材/可叠加元素）→ 追加 `--background transparent`，检查退出码（3=未达标）
-- **要大幅提升精度** → 追加 `--tier advanced`
+- **用户明确指定进阶档** → 追加 `--tier advanced`。画质和尺寸单独设置，默认沿用 `gpt-image-2.6-flare`。
 - **换皮类**（编辑工作流 + 要求保持 alpha/尺寸不变）→ 走上方「换皮模块」的 reskin 管线，不要直接调脚本硬贴

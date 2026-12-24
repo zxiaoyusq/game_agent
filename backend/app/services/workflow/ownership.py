@@ -33,15 +33,24 @@ def pipeline_target(project: dict) -> dict | None:
             "attempt": plan.get("attempt", 1)}
 
 
+def revision_source(run: dict) -> dict | None:
+    """只为已签收的静态 H5 独立制作任务开放增量入口，执行前还要校验快照字节。"""
+    source = run.get("source_import") or {}
+    if (run.get("status") != "completed" or run.get("execution_mode") != "standalone"
+            or run.get("stage") not in {"art", "code"} or run.get("runtime_only") or run.get("pipeline_id")
+            or source.get("engine") != "static-web" or source.get("output_dir")):
+        return None
+    return next((item for item in run.get("artifacts", [])
+                 if item["path"] == "releases/modified-project.zip" and not item.get("preview")), None)
+
+
 def run_target(run: dict, project: dict | None = None) -> dict | None:
     """独立任务始终只影响副本；正式阶段只有仍是当前步骤时才可控制。"""
     status = run["status"]
-    if status not in RUN_STATES | {"awaiting_confirmation"}:
-        return None
     single = {"kind": "run", "run_id": run["id"], "attempt": run.get("attempt", 1)}
     if run.get("execution_mode") == "standalone":
-        return single if status in RUN_STATES else None
-    if project is None:
+        return single if status in RUN_STATES or revision_source(run) else None
+    if project is None or status not in RUN_STATES | {"awaiting_confirmation"}:
         return None
     stage = next((item for item in project["stages"] if item["id"] == run["stage"]), None)
     if not stage or stage.get("run_id") != run["id"]:

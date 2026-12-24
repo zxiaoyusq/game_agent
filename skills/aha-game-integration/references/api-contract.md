@@ -15,7 +15,7 @@
 
 | 能力 | 协议 / 形式 | 上传文档标注版本 | 关键参数与判定 |
 | --- | --- | --- | --- |
-| 环境版本 | `/api/headers`，同步 | 5.1.48+ | 使用 `X-VersionName`；不要把返回的设备标识全部写入日志 |
+| 环境版本与语言 | `/api/headers`，同步 | 5.1.48+ | 仅取所需的 `X-VersionName` 或 `X-Language`，不记录与转发原始响应 |
 | 自定义埋点 | `/event/proxySend`，同步 | 6.1.2+ | `eventName: string`、`eventId: long`（文档称 appId）、`eventData: JSON.stringify(data)`；无到账回执 |
 | 扩展埋点字段 | 同上 `expandData` | 6.1.3+ | 可选 Boolean；最多展开一层。适配器默认不传，兼容 6.1.2 |
 | 页面退出时长 | `/event/regPageDurTime`，同步 | 6.1.2+ | `eventName/eventId/eventData` 加 `pickDatas:[1]`；事件 ID 的定义与代理埋点表述不同，需核对渠道事件表 |
@@ -54,7 +54,7 @@
 
 原文没有规定全部回调顺序和 code=3 是否携带 breakStatus。适配器采用保守策略：缺少 code=6 不发奖；终止后的迟到 code=6 忽略；afterAd 等待短暂尾部窗口后结束。窗口和总超时都是本地策略，必须按真机回调调整。看门狗只是防止永久卡死，不能凭超时认定广告播放成功，也不能代表奖励已记账。
 
-SDK 方式依据上传壳 `h5sdk.adBreak` 的 `beforeReward(showAdFn)`、`adViewed`、`adDismissed`、`adBreakDone(info)`；原例只在 `info.breakStatus === 'viewed'` 时调用成功回调。适配器兼容 adViewed 完成证据，并把显式失败状态视为失败。不能把原生整数 code 与 SDK 字符串状态混用。
+SDK 方式依据上传壳 `h5sdk.adBreak` 的 `beforeReward(showAdFn)`、`adViewed`、`adDismissed`、`adBreakDone(info)`。默认只认本次 `adBreakDone` 中的 `info.breakStatus === 'viewed'`。经核实仅以 `adViewed` 表示完播的渠道，显式配置 `sdkRewardEvent: 'adViewed'`，不能同时采信两种来源。取消、失败及终止后迟到的回调不能再发奖励。
 
 ## 上传模板需要处理的问题
 

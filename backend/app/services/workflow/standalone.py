@@ -49,6 +49,20 @@ def _scan(source: Path, target: Path | None = None) -> dict:
     return entries
 
 
+def revision_workspace(inputs: Path, source: dict) -> Path:
+    """只复用本运行已冻结的同源副本，允许合入后续改动，缺失时不得重建或回退到项目根。"""
+    from app.services.workflow.import_runtime import import_record, plain_path
+
+    workspace = plain_path(inputs, "standalone/workspace")
+    record = import_record(workspace) if workspace.is_dir() else None
+    original = (record or {}).get("source_import") or {}
+    if (not original.get("sha256") or not record.get("files")
+            or any(source.get(k) != original.get(k) for k in ("upload_id", "sha256", "project_root", "entry"))
+            or not plain_path(workspace, source.get("entry") or "index.html").is_file()):
+        raise ValueError("原独立任务的工程副本、入口或导入基线缺失或不匹配，不能继续修改")
+    return workspace
+
+
 def prepare_copy(source: Path, directory: Path, project: dict) -> Path:
     """完整副本一次改名生效；恢复沿用同一份。复制期间发生源文件修改时拒绝混合版本。"""
     from app.services.workflow.import_runtime import import_record

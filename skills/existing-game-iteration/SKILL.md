@@ -2,7 +2,7 @@
 name: existing-game-iteration
 description: 用户明确要求基于上传的游戏工程继续开发时，建立原版基线，在原代码上改玩法、换皮或增加功能，再回归测试并交付；仅上传附件或参考游戏不触发。
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # 已有游戏工程迭代
@@ -20,6 +20,13 @@ metadata:
 
 交付记录分清候选图、已替换的工程路径与哈希、实际显示的场景与验证方式。静态包在改图后可用 `prepare_import_browser` 和 `preview_imported_art(asset, entry)` 实测，比较桌面、手机截图。浏览器仅加载纹理时，画布和动画效果仍需在对应场景中验证。加载页 Logo 的证据只覆盖加载页。
 
+## 按改动范围复测
+
+- 修复缺陷先锁定构建、存档、输入和可见结果。沿原入口查到第一处偏离，找一个能推翻当前判断的反例。同一假设连续两次修复无效，先复查前提。
+- 保留可回退版本。共享资源先在一处验证映射，追到实际加载的图集、材质和动画。确认未改邻图及旧存档仍可用，重复应用同一替换不会继续缩放、偏移或重写无关文件。
+- 复测主路径、反例和受影响的相邻功能。例如消除动画中可点下一块，重复点旧方块不加分，动画结束不清掉新选择，连击和过关正常。结合本次风险选例，沿用现有测试与报告。
+- 性能专项在同设备、网络、缓存与关卡下交替复测。用同一起点分别量到可操作和首次有效输入产生反馈的时间，保留慢样本，比较中位数和波动。包体按同口径最终 ZIP 比较，增长超过 10% 时说明原因和减重空间。缺基线时只报实测值。
+
 ## 独立任务
 
 运行上下文标记为 `execution_mode=standalone` 时，在本次工作副本中直接执行指定环节。只做换皮就读取原贴图、引用和动画，制作或替换目标素材并交付资源清单与工程。原型审批和原版浏览器检查不作为独立美术的输入。独立代码、测试用 `prepare_import_browser` 准备副本依赖，再实际执行修改后版本的 build/test/check。以本次运行产物交付结果。
@@ -29,7 +36,7 @@ metadata:
 ## 四阶段
 
 - 原型：在任何源码修改前调用 `prepare_project_environment`。`ready=true` 表示原版启动检查通过。`ready=false, development_ready=true` 表示外部广告 SDK 缺失、游戏画布可见且仍有运行异常，将实际错误带入开发并继续后续阶段。其余失败根据日志处理。阅读原代码，写出要修改的行为、保留功能和验收步骤到 `workflow/prototype.md`。
-- 美术：实际运行或读取原素材与界面代码。无换皮需求时沿用原资源；有换皮需求时使用已选美术技能，保护尺寸、图集、透明度、功能色与原动画。调用 `inspect_assets`，写 `workflow/art-manifest.json`：`assets` 每项有字符串 `path/sha256/usage/source`。纯代码视觉可用 `mode: procedural` 和非空代码文件清单。不生成无需求的替代美术。
+- 美术阶段核对原图与真实引用。只改功能时沿用原资源。换皮沿用已批方案，保护尺寸、图集、透明度、功能色与原动画。新制美术优先用工厂 GPT 生图，明确要求 GPT 时不以程序画稿替代。用 `inspect_assets` 核对实际文件，共用 `workflow/art-manifest.json`，每项填写 `path/sha256/usage/source`。允许纯代码视觉的任务沿用 `mode: procedural` 和非空代码文件清单。
 - 代码：先读再编辑原文件。新增功能与原规则集成，不删除原测试和原功能。构建沿用原 `package.json`；不要改原构建输出为平台目录。`prepare_import_browser` 安装独立验收依赖；在 `scripts/import-check.mjs` 从 `../.game-agent/browser/node_modules/playwright/index.mjs` 导入 Chromium。启动本地静态服务器服务 `.game-agent/build`，验证桌面和手机视口下的真实操作、原核心功能、新需求和控制台错误，截图写 `evidence/`，结果写 `evidence/import-browser.json`。原工程无测试时补充 `tests/*.test.mjs`，不能用空测试代替验收。
 - 测试：复核代码阶段的产物，禁止修改已确认源码、素材或旧测试；发现缺陷返回代码阶段。依次调用 `validate_imported_project(action="build")`、`test`、`check`，确认实际退出码均为0。每次恢复或修改后重跑。最终 `get_project_changes` 核对删除项、意外修改与用户保护文件。
 

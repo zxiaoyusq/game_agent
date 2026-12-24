@@ -4,24 +4,17 @@
 
 参数和实测数据来自现有脚本与历史本地记录，不代表所有原生工具或当前服务都相同。保留原操作细节供既有管线使用，不把它们注入普通视觉提示词。
 
-**模型档位与美术风格解耦：**“精修动画3D”是绘制风格，不自动表示用户要求升级模型档位。`gpt_image.py`会按提示词触发词推断档位，因此外部调用应依据用户的质量/成本要求显式设置 `--tier standard` 或 `--tier advanced`，避免风格词误触发。模型、质量与尺寸不写进纯美术描述以代替真实工具参数。
+游戏工厂使用 `generate_art_image`，未指定型号时省略 `model`，以服务端配置和实际回执为准。下文的命令行参数只适用于独立脚本。
 
 ## 后端与模型分档
 
 | 档位 | 后端 / 模型 | 何时使用 |
 |---|---|---|
-| **标准档（默认）** | HiModels `gpt-image-2.5-sunburst` | 日常素材、批量出图、草图探索、UI 稿、图标 —— 一切常规生图。**2026-12-08 两轮压测选型**：2.5-sunburst 4/4 成功（48.2/48.3/53.6/58.7s）零卡死；2.5-flare、gpt-image-2、2.6-flare 均只有 2/4 成功，卡死 147~185s |
-| **进阶档** | HiModels `gpt-image-2.6-sunburst` | 用户说「生成大图 / 精修 / 高清化 / 高精度 / 定稿图 / 关键视觉」等进阶需求 |
+| **标准档（默认）** | HiModels `gpt-image-2.6-flare` | 文生图和参考图编辑，包含批量生产 |
+| **进阶档** | HiModels `gpt-image-2.5-sunburst` | 显式选择 `--tier advanced` |
 | **备用档** | Azure OpenAI `gpt-image-2` | **仅当 HiModels 不可用**（网关故障/额度问题）时显式 `--backend azure` 回退 |
 
-**切换判据（必须遵守）：**
-
-1. 用户明确说「生成大图 / 出大图 / 大尺寸 / 精修 / 精细修 / 高清化 / 超清 / 高精度 / 写真级 / 商业级 / 定稿图 / 关键视觉」等词 → 传 **`--tier advanced`**（sunburst）。
-2. 其余一切情况 → 不传 `--tier`，默认走 **flare**。
-3. 需要临时用别的模型 → `--model <完整模型名>` 覆盖一切。
-4. 2.5 系走 `xhigh` / `max`：显式传 `--quality xhigh`（或 `max`），与 `--tier` 组合使用；注意 sunburst+max 实测 263s 起步且方差大（有 420s 超时先例），批量任务慎用，留给定稿单张。
-
-脚本内置同样的触发词自动检测（prompt 里出现「生成大图/精修/高清」会自动升档并在日志打印 `触发词: xxx`），但**不要依赖它代替判断**：该显式传 `--tier advanced` 时就显式传。
+画风、尺寸及“精修”等提示词不切换型号。仅在用户明确要求其他型号或档位时使用 `--model <完整模型名>` 或 `--tier advanced`，其中 `--model` 优先。模型可用性以当前网关和账号的实际目录为准。
 
 > 默认后端 **不传 `quality`**（交服务端决定）；Azure 备用后端沿用历史默认 `quality=low`。
 
@@ -52,7 +45,7 @@ print("OK" if re.search(r"HIMODELS_API_KEY\s*:\s*\S+", txt) else "MISSING")
 
 ## 网络与代理
 
-- **HiModels（默认）**：公网 HTTPS，沿用系统/环境代理（Clash 等）。无需特殊设置。
+- **HiModels（默认）** 仅对生图与编辑接口使用 `IMAGE_API_PROXY_URL` 指定的 HTTP 代理。独立脚本未设置该变量时沿用系统代理。Unix 套接字由游戏工厂服务端接入，独立脚本不使用该配置。
 - **Azure（备用）**：内网端点被 Clash fake-ip 劫持会出现 **WinError 10061**（2026-08-07 实测）。脚本已按后端分别处理：**azure 走直连（`ProxyHandler({})`），himodels 走系统代理**。自行调 Azure 接口时也要绕代理。
 - **大响应截断**：sunburst 单张响应可达 1.8 MB，实测出现过 `IncompleteRead`（读到 1801348 字节、还差 11179）。脚本内置 **3 次重试（间隔 10s），覆盖 IncompleteRead / 超时 / 429 / 5xx**，无需手工重跑。
 
@@ -254,7 +247,7 @@ python3 scripts/gpt_image.py --backend azure \
 - 认证头：`Authorization: Bearer <HIMODELS_API_KEY>`
 - 响应：`{"data":[{"b64_json":"..."}], "background":..., "size":..., "quality":..., "output_format":..., "usage":...}`；也兼容 `data[0].url`
 - 实测耗时（2026-12-01，1024×1024 单次，benlian2）：`flare` 约 50–75s；`sunburst` 约 70–80s（2.6 档整体比 2.5 慢，批量出图请按 1 张/分钟估时）
-- 可用模型（`GET /v1/models` 实测）：`gpt-image-2`、`gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`、`gemini-3-pro-image`、`gemini-3.1-flash-image`、`gemini-3.1-flash-lite-image`
+- 选择非默认模型前，用当前账号的 `GET /v1/models` 结果核对可用型号。
 - 参考图模式的 prompt 由脚本自动包装：`参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。用户需求：{user_prompt}`
 
 ### 备用后端：Azure OpenAI
@@ -311,7 +304,7 @@ python scripts/postprocess.py --input gen_2880.png --output out_4096.png \
 1. 判断是否有参考图 → 决定 `--ref` 是否传
 2. 判断画幅（尺寸）——尽量让用户表达（手机壁纸=9:16，头像=方图，海报=竖图），也可直接交给 `auto`
 3. 判断是否需要透明底（图标/贴纸/素材/图集/可叠加元素 → 是）→ 加 `--background transparent`，并检查退出码与 `alpha_qa`
-4. 判断档位：用户说"大图/精修/高清/定稿" → `--tier advanced`
+4. 未指定型号和档位时使用默认模型。显式要求进阶档时才传 `--tier advanced`。
 5. 运行脚本前**先检查 key**：无 key 就不要空跑
 6. 完成后告知用户图片存放路径，并回报 manifest 里的 `model` / `tier` / `alpha_qa`
 
@@ -330,9 +323,9 @@ python scripts/postprocess.py --input gen_2880.png --output out_4096.png \
 | 输出太小/变形 | resize 强制尺寸 | 用 --fit-max / --height 等比缩放 |
 | 不需要球门/奖杯等残留元素 | 模型未严格遵守 | prompt 末尾显式加"不要出现XX元素" |
 | UI 元素风格不统一 | 缺少风格约束 | prompt 明确"休闲游戏原画手绘风格/扁平简约卡通/与图X UI风格统一" |
-| 该用 sunburst 却用了 flare | 没传 `--tier advanced` | 用户说"大图/精修/高清"时必须显式传 |
+| 用户明确要求 sunburst 却用了 flare | 未指定进阶档或完整型号 | 核对可用型号后显式指定 `--tier advanced` 或 `--model` |
 | 请求了透明背景但输出是 RGB | 模型/网关忽略了 `background` | 看脚本打印的 WARN 与 manifest 的 `background_effective`；兜底 `postprocess.py --remove-bg` |
-| `background` 字段报 400 | 该模型/网关不支持该字段 | 脚本已自动去掉它重试一次；换用 `gpt-image-2.6-flare` / `gpt-image-2.6-sunburst` |
+| `background` 字段报 400 | 该模型或网关不支持此字段 | 脚本会去掉此字段重试一次，检查返回图的实际透明度 |
 | 透明图边缘有灰/白描边光晕 | prompt 没提透明，或还写着"白底/黑底" | prompt 明确"背景完全透明、不要黑底也不要白底、边缘不要背景色描边"后重跑 |
 | `4096x4096` / `3840x3840` 报 400 | 超最长边 3840 或超像素预算 | 方形用 `2880x2880`，横图 `3584x2016`，竖图 `2016x3584` |
 | 换皮/重绘后图片内出现成片纯黑像素或黑环 | `reskin_align.py` 默认 0.96 缩放 + 15px bleed：参考 alpha 超出 AI 主体 15px 以上的区域会露出 AI 透明区 RGB(0,0,0) | 先对 AI 做全量邻域填色（不透明真实内容为源，排除真黑），再做内容框 1:1 贴合 + `putalpha(原alpha)`；或 `--bleed` 加大并复检 |

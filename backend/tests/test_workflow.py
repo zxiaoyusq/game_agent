@@ -355,7 +355,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         workspace = engine.resolve_workspace(self.project["workspace"])
 
         class KnowledgeGraph:
-            async def astream(self, inputs, config, stream_mode, version):
+            async def astream(self, inputs, config, stream_mode, version, subgraphs):
                 captured["input"] = json.loads(inputs["messages"][0]["content"])
                 reader = next(item for item in captured["tools"] if item.name == "read_game_knowledge")
                 for document in run["knowledge_snapshot"]:
@@ -387,7 +387,9 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("BallSort", captured["system_prompt"])
         self.assertNotIn("可构建Cocos代码", captured["system_prompt"])
         self.assertNotIn("冻结正文标识", captured["system_prompt"])
-        self.assertIn("npm run check", captured["system_prompt"])
+        self.assertNotIn("npm run check", captured["system_prompt"])
+        self.assertNotIn("run_validation", captured["system_prompt"])
+        self.assertIn("workflow/prototype.md", captured["system_prompt"])
         self.assertEqual(len([item for item in current["events"] if item["type"] == "knowledge_read"]), len(run["knowledge_snapshot"]))
         engine.confirm_stage(self.project["id"], "prototype")
 
@@ -595,7 +597,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 return SimpleNamespace(next=("tools",) if self.state_calls == 1 else (), interrupts=(),
                                        values={"messages": [AIMessage(content="测试恢复节点完成")]})
 
-            async def astream(self, inputs, config, stream_mode, version):
+            async def astream(self, inputs, config, stream_mode, version, subgraphs):
                 seen.update(inputs=inputs, config=config)
                 report = workspace / "workflow" / "prototype.md"
                 report.parent.mkdir()
@@ -617,9 +619,10 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         system_prompt = graph_factory.call_args.kwargs["system_prompt"]
         self.assertIn("attempt=2", system_prompt)
         self.assertIn("resume=true", system_prompt)
-        self.assertIn("当前attempt重新调用run_validation执行npm run build、npm test", system_prompt)
-        self.assertIn("npm run check", system_prompt)
-        self.assertIn("即使前一attempt验证通过且源码未变，也必须重新执行", system_prompt)
+        self.assertIn("先完成挂起调用", system_prompt)
+        self.assertIn("workflow/prototype.md", system_prompt)
+        self.assertNotIn("run_validation", system_prompt)
+        self.assertNotIn("npm run check", system_prompt)
 
     async def test_resume_reads_missing_frozen_skill_and_reuses_standalone_reports(self):
         """只替换模型回复，实际运行 DeepAgents、工具、检查点、归档和验收两轮。"""
@@ -637,8 +640,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             system = messages[0].text
             if isinstance(messages[-1], ToolMessage):
                 message = AIMessage(content="报告已提交验收。")
-            elif "待读入口：" in system:
-                self.assertIn("待读入口：" + json.dumps([COCOS], ensure_ascii=False), system)
+            elif "resume=true" in system:
+                self.assertIn('"pending_skills":' + json.dumps([COCOS]), system)
                 message = AIMessage(content="", tool_calls=[call("recover-skill", "read_skill", path=COCOS)])
             else:
                 calls = [call("research-skill", "read_skill", path=COMPETITOR)]

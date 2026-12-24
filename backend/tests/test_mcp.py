@@ -144,7 +144,8 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(tools["resume_task"].annotations.destructive_hint)
             resume_schema = tools["resume_task"].input_schema
             self.assertEqual(resume_schema["required"], ["target", "request_id"])
-            self.assertEqual(set(resume_schema["properties"]), {"target", "request_id", "model_provider", "model_id", "motion_samples"})
+            self.assertEqual(set(resume_schema["properties"]),
+                             {"target", "request_id", "model_provider", "model_id", "motion_samples", "revision_brief"})
             self.assertEqual(set(tools["cancel_task"].input_schema["properties"]), {"target", "request_id"})
             self.assertFalse(tools["start_standalone_task"].annotations.destructive_hint)
             self.assertTrue(tools["start_stage"].annotations.destructive_hint)
@@ -565,13 +566,20 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(model_runtime.config, "LLM_API_KEY", secret), \
              patch.object(model_runtime.config, "get_llm_base_url", return_value=gateway), \
              patch.multiple(art_image, IMAGE_PROVIDER="openai", IMAGE_API_BASE_URL="https://api.himodels.ai/v1",
-                            IMAGE_API_KEY=secret, IMAGE_MODEL="gpt-image-2", IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare",)), \
+                            IMAGE_API_KEY=secret, IMAGE_MODEL="gpt-image-2.6-flare",
+                            IMAGE_AVAILABLE_MODELS=("gpt-image-2.5-flare", "gpt-image-2")), \
              patch.object(model_runtime, "inspect_codex_runtime", AsyncMock()) as login:
             async with self.client(mode="legacy") as client:
                 capabilities = await self.call(client, "get_capabilities")
-                self.assertEqual(client.initialize_result.server_info.version, "3.3.0")
+                self.assertEqual(client.initialize_result.server_info.version, "3.4.0")
+                capture = capabilities["import_runtime"]["h5_capture"]
+                self.assertEqual(capture["entry"], "create_project")
+                self.assertIsInstance(capture["isolated_socket"], bool)
+                self.assertIn("captured_package", capabilities["instructions"])
                 self.assertTrue(capabilities["workflow_features"]["inline_image"])
                 self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
+                for key in ("scoped_context", "progressive_skills", "context_estimates"):
+                    self.assertTrue(capabilities["workflow_features"][key])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",
                 })
@@ -594,10 +602,11 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(runtime["connection_checked"])
                 self.assertTrue(runtime["capabilities"]["reference_archives"])
                 self.assertEqual(runtime["capabilities"]["image_service"], {
-                    "gateway": "HiModels", "configured": True, "default_model": "gpt-image-2",
-                    "models": ["gpt-image-2", "gpt-image-2.5-flare"],
+                    "gateway": "HiModels", "configured": True, "default_model": "gpt-image-2.6-flare",
+                    "models": ["gpt-image-2.6-flare", "gpt-image-2.5-flare", "gpt-image-2"],
                 })
-                self.assertNotIn("gpt-image-2.5-flare", [item["id"] for item in runtime["models"]])
+                for image_model in runtime["capabilities"]["image_service"]["models"]:
+                    self.assertNotIn(image_model, [item["id"] for item in runtime["models"]])
                 self.assertIn("保留用户原话", capabilities["instructions"])
                 available_ids = {item["id"] for item in runtime["models"]}
                 self.assertTrue({"gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.3-astra"} <= available_ids)
@@ -756,6 +765,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(started["skill_paths"], paths)
             self.assertEqual(started["skill_selection"]["mode"], "auto")
             self.assertEqual([item["path"] for item in started["skill_snapshot"]], paths)
+            self.assertEqual(started["context_version"], 2)
             self.assertEqual(started["skill_reads"], [])
             self.assertTrue(all("content" not in item for item in started["skill_snapshot"]))
 

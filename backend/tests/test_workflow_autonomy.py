@@ -91,4 +91,6 @@ class WorkflowAutonomyTests(unittest.TestCase):
         self.assertIs(activity["autonomous"], True)
         self.assertEqual(activity["events"][0]["data"], decision)
         _, context = build_run_prompts(run, {"production_plan": {"autonomous": True}})
-        self.assertEqual(json.loads(context)["upstream_decisions"], run["upstream_decisions"])
+        self.assertEqual(json.loads(context)["upstream_decisions"], [
+            {"stage": "prototype", "question": "选择棋盘配色", "decision": "蓝色", "reason": "遵从项目主题需求"}
+        ])

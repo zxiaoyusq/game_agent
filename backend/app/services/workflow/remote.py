@@ -60,7 +60,7 @@ def require_run(run_id: str, allowed_projects: Collection[str]) -> dict:
 
 def artifact_index(run_id: str, allowed_projects: Collection[str]) -> dict:
     """清单与下载只取归属和产物记录，避免每下载一张图都回放整份多模态历史。"""
-    run = run_store.fields(engine.run_key(run_id), ("id", "project_id", "artifacts"))
+    run = run_store.fields(engine.run_key(run_id), ("id", "project_id", "artifacts", "revision_history"))
     require_project(run["project_id"], allowed_projects)
     if run["id"] != run_id:
         raise ValueError("产物所属运行与请求不一致")
@@ -267,6 +267,18 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         requires_input=run["status"] == "awaiting_input",
     )
     result.update(interrupt_page(run, question_offset, question_limit))
+    if run.get("context_version"):
+        result["context_version"] = run["context_version"]
+    if run.get("revision_count"):
+        result["revision_count"] = run["revision_count"]
+        if include_details and public_url:
+            # 旧版包只进历史。当前交付与本轮状态均不能使用往期包冒充。
+            result["revision_history"] = [
+                {"attempt": old["attempt"], "stage": old["stage"],
+                 "items": [artifact_view(run["id"], item, public_url) for item in old["artifacts"]
+                           if item["path"] in {"releases/modified-project.zip", "releases/game-h5.zip"}]}
+                for old in run.get("revision_history", [])
+            ]
     if run.get("validation_policy"):
         result.update(validation_policy=run["validation_policy"], validation_mode=run.get("validation_mode", "auto"))
         if run.get("h5_base"):
@@ -282,7 +294,8 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         result.update(event_page(run, after_event, event_limit))
     if run.get("task_route"):
         result["routing_reason"] = _text(run["task_route"].get("reason"), 1000)
-    if public_url and run["status"] == "completed" and result["execution_mode"] == "standalone":
+    package = run.get("package_policy") == "h5-v1" and run["stage"] == "test"
+    if public_url and run["status"] == "completed" and (result["execution_mode"] == "standalone" or package):
         result["delivery"] = _standalone_delivery(run, public_url)
     if public_url and run["status"] in {"failed", "cancelled", "interrupted"} and run["artifacts"]:
         # 失败与交付是两件事。不给未验收的文件打交付标记，也不要求调用方为了取件恢复运行。
@@ -293,6 +306,9 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
         }
     if not include_details:
         return result
+    # 历史事件仍可完整翻页，但本次明细只能引用本轮实际读取的技能和导入证据。
+    if start := run.get("revision_start_seq"):
+        run = {**run, "events": [event for event in run["events"] if event["seq"] > start]}
     if run.get("baseline_receipt"):
         result["baseline_receipt"] = run["baseline_receipt"]
     if run.get("milestones"):
@@ -419,6 +435,11 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
 
     def priority(artifact: dict) -> int:
         path = artifact["path"]
+        if run.get("package_policy") == "h5-v1":
+            if path == "releases/game-h5.zip":
+                return -1
+            if path in {"releases/package-report.json", "releases/delivery.json"}:
+                return 1
         if path == "releases/modified-project.zip":
             return 0
         if path.startswith("releases/") and path.endswith(".zip"):
@@ -431,8 +452,11 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
     artifacts = run["artifacts"]
     deliverables = (item for item in artifacts if not item.get("preview"))
     items = sorted(deliverables, key=priority)[:8]
-    return {"method": "GET", "items": [artifact_view(run["id"], item, public_url) for item in items],
-            "has_more": len(artifacts) > len(items)}
+    result = {"method": "GET", "items": [artifact_view(run["id"], item, public_url) for item in items],
+              "has_more": len(artifacts) > len(items)}
+    if run.get("package_policy") == "h5-v1" and any(item["path"] == "releases/game-h5.zip" for item in items):
+        result["verification"] = "art-preview" if run["stage"] == "art" else "import:check"
+    return result
 
 
 def artifact_file(run_id: str, artifact_id: str, allowed_projects: Collection[str]) -> tuple[dict, Path]:

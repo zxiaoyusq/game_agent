@@ -56,7 +56,7 @@ class OfflineGraph:
         self.tools = {tool.name: tool for tool in tools}
         self.step = step
 
-    async def astream(self, inputs, config, stream_mode, version):
+    async def astream(self, inputs, config, stream_mode, version, subgraphs):
         await self.step(config["configurable"]["thread_id"], self.tools)
         yield {"type": "updates", "ns": (), "data": {}}
 
@@ -71,7 +71,9 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.multiple(engine, ROOT=self.root, STORE=self.root / "state",
                                          KNOWLEDGE_DIR=self.root / "knowledge"))
-        self.enterContext(patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})))
+        # 预览场景使用下方的离线生图服务，不依赖测试机器是否配有图片密钥。
+        runtime = {"available": True, "capabilities": {"image_generation": True}}
+        self.enterContext(patch.object(engine, "inspect_runtime", AsyncMock(return_value=runtime)))
         self.enterContext(patch.object(engine, "create_deep_agent",
                                       side_effect=lambda tools, **_: OfflineGraph(tools, self.step)))
         self.provider = self.enterContext(patch.object(art_image, "generate", new_callable=AsyncMock))
