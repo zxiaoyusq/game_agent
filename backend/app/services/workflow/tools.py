@@ -16,6 +16,7 @@ from langgraph.errors import GraphBubbleUp
 
 from app.services.workflow import delegation
 from app.services.workflow.report_backend import WorkspaceBackend
+from app.services.workflow.search_budget import SearchBudget
 from app.services.workflow.skill_inputs import read_frozen_skill
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.validation import ASSET_SUFFIXES, is_test_script, read_frozen_knowledge, relaxed_verification
@@ -28,6 +29,7 @@ from app.services.workflow.model_runtime import safe_error
 
 
 def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], None], *, link_stage: str | None = None,
+                      search_budget: SearchBudget | None = None,
                       motion_events: list | None = None, incremental: bool = False, package_run: dict | None = None):
     """同一运行的文件操作互斥，独立生图可同时等待两次图片服务请求。
 
@@ -50,9 +52,9 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                    and e["data"].get("tool") == "write_file"}
     file_io_tools = {"inspect_original_motion", "check_motion_plan", "probe_original_motion", "probe_import_gameplay", "inspect_import_runtime", "preview_imported_art", "prepare_project_environment", "prepare_import_browser", "validate_imported_project", "get_project_changes", "read_file", "write_file", "edit_file", "ls", "glob", "grep", "inspect_assets", "run_validation",
                      "prepare_web_runtime", "generate_art_image", "process_art_image", "check_store_materials",
-                     "replace_imported_texture",
+                     "replace_imported_texture", "inspect_bundle",
                      "extract_reference_asset", "submit_recovery_review", "submit_milestone",
-                     "analyze_package_size", "optimize_game_assets", "bake_game_assets",
+                     "analyze_package_size", "optimize_game_assets", "bake_game_assets", "audit_game_ads",
                      "eval", "batch_inspect_assets", "compare_asset_manifests",
                      "apply_asset_mapping", "batch_update_game_config"}
 
@@ -142,6 +144,12 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
         previous = files.last_write
         result = await handler(request)
         if getattr(result, "status", None) == "success":
+            if search_budget and name == "grep" and isinstance(result.content, str):
+                if "chars clipped]" in result.content:
+                    # 长行只展示首个命中，立即提示定位同一行里的其他位置。
+                    hint = "\n长行已截断。请用 inspect_bundle 一次查多个词，按字符位置定位同一行的后续命中。"
+                    result = result.model_copy(update={"content": result.content + hint})
+                search_budget.grep_result(delegation.current.get(), result.content)
             inspected |= name == "inspect_original_motion"
             planned |= name == "check_motion_plan"
             receipt = files.last_write
@@ -159,15 +167,26 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                 })
         return result
 
+    async def reject_search(call):
+        await run_workspace_io(emit, "search_skipped", "达到搜索限额，已跳过本次请求",
+                               {"tool": call["name"], "call_id": call["id"]})
+        return ToolMessage(content="本轮搜索已达限额。请依据已有位置完成修改、验证或交回阻塞点。",
+                           tool_call_id=call["id"], name=call["name"], status="error")
+
     @wrap_tool_call
     async def recover_tool_errors(request, handler):
         """按工具依赖调度文件操作，并把可纠正错误交回模型。"""
         if request.tool_call["name"] == "task":
+            if search_budget and search_budget.blocked("task", delegation.current.get()):
+                return await reject_search(request.tool_call)
             # 预算耗尽、中断和取消要直接交回调度器，不能变成普通工具错误让模型重复委派。
             return await delegation.delegate(request, handler, delegation_slots)
         try:
             if request.tool_call["name"] in file_io_tools:
                 async with file_access(request.tool_call):
+                    # 同一批工具可能并发提交，必须在锁内、扫描开始前检查。被拒绝的调用不计为已执行。
+                    if search_budget and search_budget.blocked(request.tool_call["name"], delegation.current.get()):
+                        return await reject_search(request.tool_call)
                     # 等到实际执行时才开始计时，不记录调用参数。
                     await run_workspace_io(emit, "tool_started", "文件操作开始执行", {"tool": request.tool_call["name"],
                                                            "call_id": request.tool_call["id"]})
@@ -448,6 +467,14 @@ def create_workflow_tools(
     reads.append(_asset_inspector(workspace, run, emit))
     if run.get("runtime_only"):
         return [*import_tools, *reads]
+    if (run.get("source_import") or {}).get("engine") == "static-web" and not run.get("three_recovery"):
+        from app.services.workflow.bundle_search import create_bundle_search
+        reads.append(create_bundle_search(WorkspaceBackend(workspace), emit))
+    # 广告盘点仅对本次选中的广告专项开放，不绑定构建、发布或普通包体优化。
+    from app.services.workflow.skill_routing import GAME_ADS
+    if GAME_ADS in run.get("skill_paths", []) and run["stage"] != "art":
+        from app.services.workflow.ad_tools import create_ad_audit_tool
+        reads.append(create_ad_audit_tool(workspace, emit, load_run))
     if run.get("interpreter_reason"):
         from app.services.workflow.batch_reads import create_batch_read_tools
         from app.services.workflow.batch_writes import create_batch_write_tools
@@ -459,7 +486,7 @@ def create_workflow_tools(
                 workspace, run, emit, backup_dir=skill_input_dir.parent / "batch-backups",
                 allowed_tools={item.name for item in import_tools},
             ))
-    if run.get("validation_policy") == "incremental-v1" and run["stage"] in {"code", "test"}:
+    if (run.get("validation_policy") == "incremental-v1" or run.get("three_recovery")) and run["stage"] in {"code", "test"}:
         # 恢复交接已冻结美术，不再注入生图、工程外写入及无关构建工具。
         return [*import_tools, *reads]
 

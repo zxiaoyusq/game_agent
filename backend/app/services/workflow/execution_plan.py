@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.services.workflow.import_archive import relative_path, skip_import_path
+from app.services.workflow.verification_policy import delivery_fields
 
 Verification = Literal["full", "basic", "none"]
 MAX_MILESTONES = 12
@@ -28,7 +29,7 @@ class Milestone(BaseModel):
 
 
 class ExecutionOptions(BaseModel):
-    """完整生产的最终版本始终执行完整验证；独立副本可明确减少验证。"""
+    """保留原客户端入参，工程交付由服务端统一按实际运行入口构建。"""
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     milestones: list[Milestone] | None = Field(default=None, max_length=MAX_MILESTONES)
@@ -117,18 +118,23 @@ def configure(run: dict, project: dict, execution: dict | None) -> None:
             raise ValueError("独立副本直接开工，无原型复测阶段。请选择自动或复用清单")
     if imported and not special:
         run["baseline_mode"] = "reuse" if options.baseline_path else options.baseline_mode or "auto"
+        if not standalone and run["baseline_mode"] == "auto":
+            run["baseline_mode"] = "minimal"
         if options.baseline_path:
             run["baseline_path"] = options.baseline_path
     if options.verification in {"basic", "none"} and (not standalone or stage not in {"art", "code"} or special):
-        raise ValueError("仅独立编码或美术副本可减少最终验证，正式交付必须完整验收")
+        if not (options.verification == "basic" and (run.get("pipeline_id") or (stage == "code" and not run.get("runtime_only")))):
+            raise ValueError("仅独立编码或美术副本可免构建，正式交付必须提供可运行的工程")
     if options.milestones and (special or run.get("link_pipeline") or (not standalone and not run.get("pipeline_id"))):
         raise ValueError("分版本开发适用于独立编码或普通四阶段计划，不适用于只读试玩和专用恢复流程")
     if standalone and options.milestones and stage != "code":
         raise ValueError("多版本开发需要独立编码阶段")
     if stage not in {"art", "code"} or special:
+        run.update(delivery_fields(run))
         return
     verification = options.verification or (requested_verification(text) if standalone else "full")
     run["verification"] = verification
+    run.update(delivery_fields(run))
     run["reuse_validation"] = (
         verification != "none" and not run.get("link_pipeline") and not run.get("runtime_only")
         and not (not standalone and plan.get("auto_publish"))
@@ -146,7 +152,9 @@ def configure(run: dict, project: dict, execution: dict | None) -> None:
         mid = options.intermediate_verification or ("none" if verification == "none" or final_only else "basic")
         if verification == "none" and mid != "none":
             raise ValueError("整项免测时中间版本也须选择免测；仅最终验收请把 verification 设为 full")
-        run["milestones"] = [dict(item, status="pending", verification=verification if i == len(versions) - 1 else mid)
+        # 旧表单可能显式传 full，分版也只做运行所需的构建。
+        run["milestones"] = [dict(item, status="pending", verification=run["verification"] if i == len(versions) - 1
+                                  else "none" if mid == "none" else "basic")
                              for i, item in enumerate(versions)]
         run["milestone_index"] = 0
 

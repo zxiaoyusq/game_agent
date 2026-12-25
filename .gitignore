@@ -103,3 +103,6 @@ backend/.postgres/
 /skills/**/*.bak-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*
 /ref/公司skill整合/**/*.bak-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*
 *.orig
+
+# 部署脚本校验的 Three.js 离线依赖
+/resources/game-production/h5-game-base/three-r180/

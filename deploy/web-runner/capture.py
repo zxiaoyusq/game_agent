@@ -16,7 +16,8 @@ from portal_release import browser, capture_portal
 
 def handle(request, output):
     """从只读部署配置重新鉴别来源，所有中间文件限定在本服务独占的临时目录。"""
-    if not isinstance(request, dict) or set(request) != {"url"} or not isinstance(request["url"], str):
+    if (not isinstance(request, dict) or set(request) - {"url", "metadata_only"}
+            or not isinstance(request.get("url"), str) or type(request.get("metadata_only", False)) is not bool):
         raise ValueError("采集请求参数无效")
     os.environ["GAME_IMPORT_OWNED_ROOTS"] = Path("/srv/capture-roots.txt").read_text().strip()
     page = game_sources.portal_page(game_sources.normalize_game_url(request["url"]))
@@ -24,7 +25,8 @@ def handle(request, output):
         raise ValueError("只允许已支持的规范游戏入口")
     with tempfile.TemporaryDirectory(prefix="capture-") as work:
         dest = Path(work) / "capture"
-        args = Namespace(url=page[1], output=dest, sessions=1, actions=None, require_files=None, compare_build=None)
+        args = Namespace(url=page[1], output=dest, sessions=1, actions=None, require_files=None, compare_build=None,
+                         metadata_only=request.get("metadata_only", False))
         # 工具原有的控制台输出不能混入二进制回执。子进程的 stdout 也与业务流隔离。
         with redirect_stdout(sys.stderr):
             capture_portal(args)

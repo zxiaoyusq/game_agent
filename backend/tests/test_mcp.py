@@ -298,6 +298,32 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             template = await self.call(client, "query_catalog", kind="templates", id="web-game")
             self.assertEqual(json.loads(detail.text), template)
 
+    async def test_new_game_link_is_routed_before_image_and_existing_project_tools(self):
+        """有的客户端只展示工具描述，握手、能力和操作指南也要给出相同的入口与缺件处理。"""
+        async with self.client(mode="legacy") as client:
+            caps = await self.call(client, "get_capabilities")
+            capture = caps["import_runtime"]["h5_capture"]
+            self.assertEqual(capture["entry"], "create_project")
+            self.assertEqual(capture["on_missing_source"], "awaiting_source")
+            self.assertIn("应用 ID", capture["yandex_games"])
+            self.assertIn("capture_attempted", capture["poki"])
+            guide = await self.call(client, "query_catalog", kind="guide")
+            for text in (client.initialize_result.instructions, caps["instructions"], guide["content"]):
+                self.assertLess(text.index("create_project"), text.index("start_image_job"))
+                self.assertLess(text.index("create_project"), text.index("start_standalone_task"))
+                for word in ("新游戏链接", "source_url", "brief", "production_plan", "Logo",
+                             "Yandex Games", "awaiting_source", "创作参考", "只读试玩", "Poki", "source_check"):
+                    self.assertIn(word, text)
+            tools = {tool.name: tool for tool in await client.list_tools()}
+            create = tools[capture["entry"]]
+            for field in (capture["source_field"], capture["brief_field"]):
+                self.assertIn(field, create.input_schema["properties"])
+                self.assertIn(field, create.description)
+            self.assertIn("awaiting_source", create.description)
+            for name in ("start_image_job", "start_standalone_task", "start_pipeline"):
+                self.assertIn("create_project", tools[name].description)
+            self.assertIn("Logo", tools["start_image_job"].description)
+
     async def test_client_guide_is_discoverable_and_readable_with_restricted_token(self):
         """真实 MCP 客户端能用受限令牌从工具和资源读取同一份指南。"""
         async with self.client(self.restricted_token, mode="legacy") as client:
@@ -316,6 +342,15 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(resource.text, guide["content"])
             self.assertIn("start_standalone_task", guide["content"])
             self.assertIn("gpt-6.2-sol", guide["content"])
+            execution = caps["standalone_tasks"]["execution"]
+            self.assertEqual(execution["default_code_verification"], "basic")
+            self.assertIn("full", execution["verification"])
+            self.assertEqual(caps["import_runtime"]["defold_recovery"]["validation"]["default"], "basic")
+            for guidance in (client.initialize_result.instructions, caps["instructions"], guide["content"]):
+                self.assertIn("编码任务默认只构建可运行版本，不自动执行测试", guidance)
+                self.assertIn("默认保留现有广告、SDK 和官方模板，不新增广告", guidance)
+                self.assertIn("只读检查不授权修改", guidance)
+                self.assertNotIn("旧广告须自动清理", guidance)
             for invalid in ({"id": "web-game"}, {"query": "取消"}):
                 result = await client.call_tool("query_catalog", {"kind": "guide", **invalid}, raise_on_error=False)
                 self.assertTrue(result.is_error)
@@ -578,7 +613,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("captured_package", capabilities["instructions"])
                 self.assertTrue(capabilities["workflow_features"]["inline_image"])
                 self.assertTrue(capabilities["workflow_features"]["visual_context_compaction"])
-                for key in ("scoped_context", "progressive_skills", "context_estimates"):
+                for key in ("scoped_context", "progressive_skills", "context_estimates", "h5_ads_opt_in", "h5_ad_placeholders"):
                     self.assertTrue(capabilities["workflow_features"][key])
                 self.assertEqual(capabilities["task_control"], {
                     "target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task",

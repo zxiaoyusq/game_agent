@@ -31,7 +31,7 @@ class StandaloneDecision(BaseModel):
     reason: str = Field(min_length=1, max_length=1000, description="简短中文理由；需要澄清时填写一个具体问题")
     skill_ids: list[int] = Field(max_length=50, description="相关专项技能在本次目录中的编号，无需专项技能时填空数组")
     runtime_only: bool = Field(default=False, description="仅当任务是只读试玩已导入的静态原包、只需运行证据而无需回归用例或发布验收时为真")
-    h5_maintenance: bool = Field(default=False, description="仅要求清除旧广告、保留广告位或优化包体等已有 H5 的增量维护，可含复测。分析、原版另做和新建任务为假")
+    h5_maintenance: bool = Field(default=False, description="已有 H5 的增量维护，例如优化包体或按明确要求调整广告，可含复测。分析、原版另做和新建任务为假")
     art_request: str = Field(default="", max_length=240, description="code 同时要求制作或替换美术时，摘录本次原话中相应的完整短句。只保留、检查或分析时留空")
 
 
@@ -72,7 +72,8 @@ async def classify_task(project: dict, prompt: str, selection: dict) -> dict:
         "prototype 策划、竞品或技术分析，包括 Unity WebGL 素材导出与 JS 复用分析（选 unity-extract）。"
         "art 制作美术、只换皮并保留玩法。code 开发、修复、接入或分版开发，可附回归。"
         "静态 H5 只分析包体选 prototype，实际精简包体、预处理图片或优化加载并交付选 code。"
-        "去广告、预留广告位、精简包体等增量修改选 code 并设 h5_maintenance=true，明确另开副本时设为 false。"
+        "精简包体或明确要求增删广告、预留广告位等增量修改选 code 并设 h5_maintenance=true，明确另开副本时设为 false。"
+        "默认保留原有广告和 SDK，不新增广告。只检查广告选 test，不得分派为增删广告。"
         "改玩法并换皮属于同一 code，填写 art_request 并选相关技能。"
         "单图、效果图和上架物料选 art，写清需求范围。工程入口、换皮、生图、风格与宿主技能由服务端按请求分配，"
         "不重复选择总目录、其他引擎或额外审批流程。"

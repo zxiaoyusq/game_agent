@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { statusLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { runStep, statusLabels } from '../data/gameWorkflow.js'
 import { elapsedTime, runActivity } from '../utils/workflowActivity.js'
 import { renderMarkdown } from '../utils/markdown.js'
 import StudioIcon from './StudioIcon.vue'
@@ -36,7 +36,7 @@ const groups = computed(() =>
       const previews = artifacts.filter((item) => item.preview === true)
       return {
         run,
-        step: workflowSteps.find((item) => item.id === run.stage),
+        step: runStep(run),
         entries: runActivity(run),
         previews,
         archivedCount: artifacts.length - previews.length,

@@ -20,10 +20,11 @@ class SubagentDeliveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_parallel_writes_are_verified_and_archived_by_parent(self):
         self.prepare_fixture()
         original = engine.resolve_workspace(self.project["workspace"])
-        # 真正运行的单测同时依赖两个子任务的结果，缺少任一改动都无法交付。
-        (original / "scripts/test.mjs").write_text(
-            "import assert from 'node:assert/strict';import {move} from '../rules.mjs';"
-            "import {goal} from '../level.mjs';assert.equal(goal,12);assert.equal(move(9,6),goal);")
+        # 构建入口同时依赖两个子任务的真实文件。额外测试脚本若被误调将立即暴露。
+        build = original / "scripts/build.mjs"
+        build.write_text("import {move} from '../rules.mjs';import {goal} from '../level.mjs';"
+                         "if(goal!==12||move(9,6)!==goal) throw Error('未合并规则与关卡');" + build.read_text())
+        (original / "scripts/test.mjs").write_text("throw Error('开发过程不应自动执行测试');")
         changes = {
             "新增关卡": ("write_file", {"file_path": "/level.mjs", "content": "export const goal = 12;"}),
             "调整规则": ("edit_file", {"file_path": "/rules.mjs", "old_string": "10", "new_string": "12"}),
@@ -33,7 +34,6 @@ class SubagentDeliveryTests(unittest.IsolatedAsyncioTestCase):
                     for i, (goal, (_, args)) in enumerate(changes.items(), 1)]
         steps = [("write_file", {"file_path": "/workflow/code.md", "content": "棋盘终点调整为 12"}),
                  ("run_validation", {"command": "npm run build"}),
-                 ("run_validation", {"command": "npm test"}),
                  ("submit_milestone", {"evidence": evidence})]
         barrier = asyncio.Barrier(2)
 
@@ -73,7 +73,7 @@ class SubagentDeliveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(run["status"], "completed", run["error"])
         self.assertEqual(run["milestones"][0]["evidence_count"], 2)
         self.assertEqual([e["data"]["command"] for e in run["events"] if e["type"] == "validation_completed"],
-                         ["npm run build", "npm test"])
+                         ["npm run build"])
         # 即便两个子图的模型产生相同编号，工具回执和存档哈希仍应逐文件对应。
         written = validation.written_file_evidence(run)
         receipts = {e["data"]["path"]: e["data"] for e in run["events"] if e["type"] == "file_written"}

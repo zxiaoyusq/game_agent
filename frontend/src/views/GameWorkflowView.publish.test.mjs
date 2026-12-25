@@ -16,6 +16,14 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
         stages: ['prototype', 'art', 'code', 'test'].map(id => ({
           id, status: 'completed', confirmed_at: status === 'pending' && id === 'test' ? null : '2026-12-16',
         })) }
+      // 旧版保留测试阶段，新版兼容同一阶段 ID，但显示自动构建交付。
+      const runs = []
+      if (status !== 'standalone') {
+        project.production_plan = {}
+        project.stages.at(-1).run_id = 'last'
+        runs.push({ id: 'last', stage: 'test', status: 'completed', created_at: '2026-12-16',
+          verification: status === 'pending' ? 'full' : 'basic', events: [] })
+      }
       const origin = 'https://studio.test'
       const path = '/api/workflow/projects/' + project.id
       const page = await browser.newPage({ serviceWorkers: 'block' })
@@ -40,7 +48,7 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
         }
         const fixtures = {
           '/api/auth/session': { user: { username: 'tester' } }, '/api/produced-games': { items: [] },
-          '/api/workflow/projects': [project], [path + '/activity']: { project, runs: [] },
+          '/api/workflow/projects': [project], [path + '/activity']: { project, runs },
           '/api/workflow/runtime': { configured: true }, '/api/workflow/catalog': { genres: [], frameworks: [], documents: [] },
           '/api/workflow/templates': [], '/api/workflow/skills': [],
         }
@@ -54,6 +62,9 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
       if (status === 'standalone') {
         assert.equal(await trigger.count(), 0)
       } else {
+        const lastStage = page.locator('.run-stage-strip button strong').last()
+        assert.equal(await lastStage.innerText(), status === 'pending' ? '测试验收' : '构建交付')
+        assert.match(await page.locator('.current-activity').innerText(), status === 'pending' ? /完整验收/ : /仅构建/)
         await trigger.click()
         const modal = page.getByRole('dialog')
         const confirm = modal.getByRole('button', { name: '确认发布' })

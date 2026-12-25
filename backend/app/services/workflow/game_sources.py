@@ -2,6 +2,7 @@
 
 import hashlib
 import ipaddress
+import json
 import os
 import re
 import stat
@@ -19,6 +20,10 @@ from app.services.workflow.execution_plan import requested_verification
 Y8_REGIONS = {"www", "zh", "en", "es", "fr", "de", "it", "pt", "ru", "id", "th", "vi", "hi",
               "tr", "ar", "ko", "ja", "pl", "nl", "ro", "sv", "zh-cn", "zh-tw"}
 Y8_GAME_PATH = re.compile(r"/games/([A-Za-z0-9_-]+)/?")
+YANDEX_HOSTS = {"yandex.com", "yandex.ru", "www.yandex.com", "www.yandex.ru"}
+YANDEX_GAME_PATH = re.compile(r"/games/(?:[a-z]{2}(?:-[a-z]{2})?/)?app/(?:[a-z0-9]+-)*([1-9]\d{0,11})/?", re.ASCII)
+RESKIN = re.compile(r"换皮|换肤|重做美术|替换(?:美术|原有贴图)|更换(?:皮肤|美术|贴图)")
+SKIPPED_EDIT = re.compile(r"(?:不要|不用|无需|不必|别|不)(?:改(?:动)?(?:玩法|关卡|美术|皮肤)|加(?:新)?关卡|换皮|换肤)(?=[，,。；;、！\n\s]|$)")
 
 # 只在需求中识别明显的原版操作，协调方仍可显式给 source_url 消除产品和意图歧义。
 BRIEF_LINK = re.compile(r"""https?://[^\s<>"'`\[\]（）()，。！？、；：“”‘’《》]+""", re.I)
@@ -45,6 +50,37 @@ def bare_source(brief: str | dict, url: str) -> bool:
     return text in ("", url, f"<{url}>", f"[{url}]({url})")
 
 
+SOURCE_CHECK = re.compile(r"(?:只|仅)(?:需|需要)?(?:核对|确认|识别|检查|查询)(?:这个|这款|该|原)?(?:游戏|工程|链接|页面)?的?来源")
+
+
+def requests_poki_listing(brief: str | dict) -> bool:
+    """仅明确的来源核对指令可以单独触发详情页检查。"""
+    words = _brief_words(brief)
+    return bool(SOURCE_CHECK.search(words) and not REFERENCE_USE.search(words) and not re.search(
+        r"[?？]|能否|是否|怎么|如何|估算|先别|暂缓|不要|不用|禁止|等我确认|草稿|方案", words))
+
+
+def poki_source_mode(brief: str | dict, plan: dict | None) -> Literal["registered_only", "metadata_only", "capture"]:
+    """限制按来源判断，完整计划只约束制作。原文或任一阶段明确要求离线时不访问详情页。"""
+    parts = [brief] if isinstance(brief, str) else list(brief.values())
+    if plan:
+        parts.extend([plan.get("art_requirements", ""), *(stage["prompt"] for stage in plan["stages"].values())])
+    text = BRIEF_LINK.sub("链接", "\n".join(parts))
+    if re.search(r"(?:禁止|严禁|不许|不允许|不要|不得|无需|别|不)(?:再)?(?:联网|出网|上网|访问(?:外部|外网|网络|公网|原站|网站|网页|公开|详情页|链接|\s*poki))|"
+                 r"(?:仅|只)(?:允许|需|能)?(?:查|使用|用|从|搜索|查询|在)[^，。；\n]{0,10}(?:登记|团队库|本地(?!素材|图片|美术)|已有工程)|"
+                 r"\b(?:offline only|registered[ _-]only|no network|do not access the (?:network|site))\b", text, re.I):
+        return "registered_only"
+    if SOURCE_CHECK.search(text) or re.search(
+            r"(?:页面|链接|网页|网站|详情页)(?:仅|只)(?:可|能)?(?:用于|用来|做|作|供)(?:识别|核对|确认|定位|参考)|"
+            r"(?:严禁|禁止|不许|不允许|不要|不得|无需|别|不)[^，。；\n]{0,15}(?:下载|获取|采集|取包|抓取|捕获|提取|capture)|"
+            r"\b(?:metadata[ _-]only|no download)\b", text, re.I):
+        return "metadata_only"
+    if re.search(r"从已登记的?(?:授权|团队)?工程(?:读取|获取|导入)", text) and not re.search(
+            r"(?:未命中|找不到|没有|不存在)[^，。；\n]{0,8}(?:再|则|时)?(?:找包|取包|获取|采集|capture)", text, re.I):
+        return "registered_only"
+    return "capture"
+
+
 def requests_capture(brief: str | dict) -> bool:
     """识别直接的取包命令。裸链接另按部署方授权目录判断，示例、询问和计划不触发取包。"""
     text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
@@ -56,18 +92,78 @@ def requests_capture(brief: str | dict) -> bool:
         return False
     # 限定否定词修饰的动作，避免把“只取包，不换皮、不测试”误解成拒绝取包。
     if re.search(r"(?:不|无需|勿|禁止|别|跳过|without)[^，。！？；\n]{0,12}"
-                 r"(?:取包|获取|取得|导入|下载|捕获|抓取|采集|提取|找回|capture)", words, re.I):
+                 r"(?:取包|找(?:一下|下)?(?:游戏|运行|原)?包|获取|取得|导入|下载|捕获|抓取|采集|提取|找回|capture)", words, re.I):
         return False
     return bool(re.search(
-        r"(?<!获)取包(?!体)|(?:^|[，。；：\n]|请|先|只|仅|帮我|给我|页面链接|用\s*MCP)\s*(?:please\s+)?capture(?![a-z0-9_])|"
+        r"取包(?!体|含|的脚本)|找(?:一下|下)?(?:游戏|运行|原)?包(?!体|含|的脚本)|"
+        r"(?:^|[，。；：\n]|请|先|只|仅|帮我|给我|页面链接|用\s*MCP)\s*(?:please\s+)?capture(?![a-z0-9_])|"
         r"(?:获取|取得|导入|下载|捕获|抓取|采集|提取|找回)[^，。！？；\n]{0,24}"
         r"(?:原包|原始包|运行包|游戏包|发布包|工程|H5\s*包|的包)", words, re.I))
+
+
+def _brief_words(brief: str | dict) -> str:
+    """只读取需求正文；链接中的游戏标题、参数和锚点都不能充当动词。"""
+    text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
+    return BRIEF_LINK.sub("页面链接", text)
+
+
+def requests_reskin(brief: str | dict) -> bool:
+    """冻结换皮范围时排除用户明确不要执行的部分。"""
+    return bool(RESKIN.search(SKIPPED_EDIT.sub("", _brief_words(brief))))
+
+
+def brand_changes(brief: str | dict) -> tuple[bool, bool]:
+    """识别写回游戏的改名、换标，兼容「名字和 LOGO 都改下」这类宾语前置的并列句。"""
+    name, logo = r"游戏名(?:字|称)?|名字|名称|标题", r"(?:游戏)?logo|游戏标志"
+    subject = rf"(?:{name}|{logo})"
+    verb = r"(?:修改|更改|调整|替换|更换|重做|改|换)(?!皮|肤|版|玩法|关卡)"
+    objects = rf"{subject}(?:(?:和|与|及|、|还有|/){subject})*"
+    rename = replace_logo = False
+    for clause in re.split(r"[，,。；;！？\n]", _brief_words(brief).lower()):
+        clause = re.sub(r"[ \t]", "", clause)
+        if re.search(r"无需|不(?:要|用|必|想|改|换|变|动)|保留|别改|别换|禁止|保持", clause):
+            continue
+        if re.search(r"改名|重命名", clause):
+            rename = True
+        # “改名和 Logo”共用一个动词，不能只登记改名。
+        if re.search(rf"改名(?:和|与|及|、|还有|/){logo}", clause):
+            replace_logo = True
+        for match in re.finditer(rf"{verb}(?:一下|下|个|掉|原有|游戏的)?({objects})|({objects})(?:都|一起|也|全部|一并)?{verb}", clause):
+            targets = match[1] or match[2]
+            rename |= bool(re.search(name, targets))
+            replace_logo |= bool(re.search(logo, targets))
+    return rename, replace_logo
+
+
+def _image_or_advice(words: str) -> bool:
+    """只需一张图、命名建议或效果预览时，不推断需要改写工程。"""
+    return bool(re.search(r"(?:只|仅)(?:需|要|想)?(?:做|画|生成|设计|出|看)(?:一张|一个|一幅|个)?(?:图|海报|logo|[^，。！？\n]{0,18}效果图)|"
+                          r"(?:改名|名字|名称|标题|logo|换皮)(?:的)?(?:建议|提案|效果图|方案|设计稿|草图)|"
+                          r"(?:只|仅)(?:需|要|想)?(?:画|制作|设计|生成)(?:一张|一个|一幅)", words, re.I))
+
+
+def needs_game_project(brief: str | dict) -> bool:
+    """原游戏是操作对象时先找工程。这里只决定取源，不给任何付费阶段或发布授权。"""
+    words = SKIPPED_EDIT.sub("", _brief_words(brief))
+    # 只读指令同样先取工程，用户对测试目标的描述不属于咨询。
+    words = re.sub(r"((?:测试|验证|检查|试玩)[^，。！？\n]{0,22})(?:能否|是否|能不能)", r"\1", words)
+    if REFERENCE_USE.search(words) or _image_or_advice(words) or re.search(
+            r"(?:只|仅)(?:做)?(?:分析|咨询|讨论|方案)|(?:不|别|请勿|无需)(?:要|用)?(?:取包|获取|下载|导入|操作|动手|执行|优化|修复|接入|适配|测试|试玩|检查)|"
+            r"[?？]|能否|能不能|是否|可不可以|如何|怎么|如果|分析|成本|评估|预算|可行性|草稿|方案|等我确认", words, re.I):
+        return False
+    return bool(any(brand_changes(brief)) or re.search(
+        r"重构|改造|二次开发|修复|修好|排查|优化|适配|接入|移植|部署|汉化|本地化|减包|去广告|"
+        r"(?:改|修改|更新|替换|调整|删除|添加|新增|增加|去掉)(?:一下|这个游戏的|游戏的)?(?:按钮|文案|界面|UI|代码|脚本|广告|SDK|功能|音乐|音效|素材|图片|场景)|"
+        r"只读试玩|(?:试玩|测试|验证|检查)(?:一下)?(?:这个游戏|该游戏|这款游戏|原版|游戏|它的)|"
+        r"\b(?:debug|fix|port|localize|optimise|optimize|rename|playtest)\b", words, re.I))
 
 
 def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
     """按明确的原版修改指令选择工作范围；链接本身不提供阶段授权。"""
     text = brief if isinstance(brief, str) else "\n".join(str(brief.get(k, "")) for k in ("idea", "scope"))
     words = BRIEF_LINK.sub("页面链接", text)
+    if SOURCE_CHECK.search(words):
+        return None
     # 游戏名称是被修改的对象，不应以其中的“测试”等字样判定用户要求的阶段。
     words = re.sub(r"《[^》\n]+》|(?<=[给对])测试游戏", "游戏", words)
     # 测试目标常写成“测试能否正常运行”。保留这类肯定命令，同时避免把咨询、讨论和否定转换成执行。
@@ -78,24 +174,25 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
                    r"(?:不|不要|禁止)(?:修改|改动)(?:原站|平台|宿主)(?:限制|约束)", "", words)
     # “只换皮，不改玩法”和“不要换皮，只加关卡”均只保留实际要做的一项。
     # 只移除精确的禁止事项，整句禁止实施或等待确认仍在下方拦截。
-    words = re.sub(r"(?:不要|不用|无需|不必|别|不)(?:改(?:动)?(?:玩法|关卡|美术|皮肤)|加(?:新)?关卡|换皮|换肤)(?=[，,。；;、！\n\s]|$)", "", words)
+    words = SKIPPED_EDIT.sub("", words)
     test_excluded = bool(re.search(SKIP_TEST, words))
     words = re.sub(SKIP_TEST, "", words)
     inquiry = re.search(r"(?:分析|评估|估算|讨论|解释|拆解|可行性|成本|预算|工期|人天|多少钱|需要多久)|"
                         r"(?:只(?:需|要)?|仅(?:需|要)?|先)(?:出|写|做|给|保存|建)[^，。！？\n]{0,15}(?:方案|设计稿|草稿|计划)|"
                         r"(?:只(?:需|要)?|仅(?:需|要)?)(?:试玩|测试|验证|检查)|"
                         r"(?:测试|验证|检查)[^，。！？\n]{0,20}(?:换皮|换肤)[^，。！？\n]{0,30}(?:已|完成|生效)", words)
-    if (REFERENCE_USE.search(words) or NEGATED_USE.search(words) or inquiry
+    if (REFERENCE_USE.search(words) or NEGATED_USE.search(words) or inquiry or _image_or_advice(words)
             or re.search(r"能否|能不能|是否|(?:可不可以|可以吗|怎么|如何|如果|假如|会不会)|(?:先|只)(?:分析|评估|讨论|给.{0,4}方案|规划|保存|创建|建项目)|"
                          r"(?:不要|不用|不想|不需要|无需|请勿|不得|不能|跳过|暂缓|先别|禁止|别|暂不|不必|不做|不加)[^，。！？\n]{0,8}(?:启动|执行|实施|开始|动手|改|加|关卡|玩法|测试|验证|试玩|换皮|开发|美术)|"
                          r"(?:等我确认|稍后再|先不启动|先不执行|手动启动)", words)):
         return None
     # “仅获取原包，后续再换皮”只授权取包。未限制范围的“先取包，然后换皮”仍走改版。
-    if re.search(r"(?:只|仅)(?:需|要|需要)?\s*(?:取包|建项目|capture|(?:获取|取得|导入|下载|采集|捕获)[^，。！？；\n]{0,24}(?:原包|运行包|工程|游戏包|发布包))", words, re.I):
+    if re.search(r"(?:只|仅)(?:需|要|需要)?\s*(?:建项目|capture|(?:自动)?(?:取|找(?:一下|下)?|获取|取得|导入|下载|采集|捕获)"
+                 r"[^，。！？；\n]{0,24}(?:工程|包(?!体|含)))", words, re.I):
         return None
     if re.search(r"(?:换皮|关卡|玩法)(?:的)?(?:建议|方案|计划|草稿)|(?:创建|保存)(?:一个)?(?:项目)?草稿|[?？]|(?:吗|么)(?:页面链接|[。！\s])*$|不.{0,4}(?:执行|实施|采集|捕获|取包)|单纯举例", words):
         return None
-    art = re.search(r"换皮|换肤|重做美术|替换(?:美术|原有贴图)|更换(?:皮肤|美术|贴图)", words)
+    art = RESKIN.search(words)
     feature = re.search(r"(?:丰富|更改|修改|调整|增加|新增|添加|扩展|扩充|实现|开发|加|改|做)[^，。！？；\n]{0,120}"
                         r"(?:关卡|玩法|地图|挑战关|隐藏关|奖励关|新关|[一二三四五六七八九十两多几\d]+(?:个)?(?:新)?关)", words)
     feature = feature or re.search(r"(?:玩法|关卡)(?:实现|开发)", words)
@@ -112,6 +209,9 @@ def link_work(brief: str | dict) -> Literal["pipeline", "art", "code"] | None:
     # 不能把明确要求的额外阶段吞掉，单项入口只接收目标唯一的请求。
     if re.search(r"测试|验证|试玩|\b(?:test|verify|playtest)\b", words, re.I):
         return None
+    # 改名和替换 Logo 需要把美术写回工程；不能以单图作业或纯美术交付代替。
+    if any(brand_changes(brief)) and not re.search(r"仅做美术|只做美术|方案|草稿|先不做|稍后再做", words):
+        return "code"
     if art:
         return "art"
     if feature:
@@ -206,6 +306,13 @@ def portal_page(url: str) -> tuple[str, str] | None:
     parsed = urlsplit(url)
     if parsed.scheme != "https":
         return None
+    # Yandex 用数字应用 ID 标识游戏。语言、标题和广告锚点可变；未知版本参数不能跨版本合并。
+    if parsed.netloc in YANDEX_HOSTS:
+        match = YANDEX_GAME_PATH.fullmatch(parsed.path)
+        if match and all(k.startswith("utm_") or k in {"clid", "yclid", "lang", "via", "from"}
+                         for k, _ in parse_qsl(parsed.query, keep_blank_values=True)):
+            return "yandex", f"https://yandex.com/games/app/{match[1]}"
+        return None
     # 只授权静态发布根，不接收调用方临时提供的域名、搜索参数或子目录通配符。
     if (not parsed.query and not parsed.fragment and re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", parsed.netloc)
             and not re.search(r"(?:^|\.)(?:crazygames|poki|y8)\.com$", parsed.netloc)):
@@ -227,6 +334,26 @@ def portal_page(url: str) -> tuple[str, str] | None:
     if parsed.netloc == "poki.com" and re.fullmatch(r"/(?:[a-z]{2}(?:-[a-z]{2})?/)?g/[a-z0-9]+(?:-[a-z0-9]+)*", path):
         return "poki", "https://poki.com" + path
     return None
+
+
+def yandex_release(root: Path, canonical: str) -> str | None:
+    """只有部署方绑定的发行地址才可作为游戏来源，不能用详情页参数指定抓取目标。"""
+    app_id = canonical.rsplit("/", 1)[-1]
+    if not re.fullmatch(r"[1-9][0-9]{0,11}", app_id):
+        raise ValueError("Yandex Games 应用编号无效")
+    path = root / "resources/game-sources/yandex" / f"{app_id}.json"
+    size = _file_size(path)
+    if size is None:
+        return None
+    if not 0 < size <= 4096:
+        raise ValueError("Yandex Games 发行记录大小无效")
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict) or data.get("app_id") != app_id:
+        raise ValueError("Yandex Games 发行记录与应用编号不符")
+    target = portal_page(normalize_game_url(data.get("entry")))
+    if not target or target[0] != "owned":
+        raise ValueError("Yandex Games 发行地址不在授权发布目录中")
+    return target[1]
 
 
 def infer_brief_source(root: Path, brief: str | dict) -> tuple[str | None, str | None]:
@@ -270,7 +397,11 @@ def infer_brief_source(root: Path, brief: str | dict) -> tuple[str | None, str |
         page = portal_page(proven[0])
         if page and page[0] == "owned":
             return proven[0], None
-    execution_requested = link_work(brief) is not None or requests_capture(brief)
+    execution_requested = link_work(brief) is not None or requests_capture(brief) or needs_game_project(brief)
+    if len(urls) == 1 and proven and requests_poki_listing(brief):
+        page = portal_page(proven[0])
+        if page and page[0] == "poki":
+            return proven[0], None
     if ((wants_package or related or after_action or execution_requested)
             and not (unrelated or (not execution_requested and (analyze_only or NEGATED_USE.search(words))))):
         if len(urls) == 1 and proven:
@@ -281,10 +412,9 @@ def infer_brief_source(root: Path, brief: str | dict) -> tuple[str | None, str |
     return None, None
 
 
-def resolve_registered_source(root: Path, owner: str, url: str) -> tuple[dict, dict] | None:
-    """按规范链接查登记，校验原包并为当前身份取得工程回执；不发起网络请求。"""
+def _registered_source(root: Path, url: str) -> RegisteredSource | None:
+    """只读取本地登记信息，选择完成前不导入 ZIP。"""
     url = normalize_game_url(url)
-    directory = root / "resources/game-sources"
     record = _record_path(root, url)
     size = _file_size(record)
     # 精确旧登记优先；只有明确的展示地址变体才回退到已核对的详情页。
@@ -309,6 +439,12 @@ def resolve_registered_source(root: Path, owner: str, url: str) -> tuple[dict, d
     for label in (source.title, source.version, source.filename):
         if label != label.strip() or not label.isprintable():
             raise ValueError("游戏名称、版本和文件名须为可显示的普通文本")
+    return source
+
+
+def _import_source(root: Path, owner: str, source: RegisteredSource) -> tuple[dict, dict]:
+    """逐包核对摘要、入口和配额，同一包仍按调用方分别签收。"""
+    directory = root / "resources/game-sources"
     project_root = project_imports.relative_path(source.project_root, empty=True)
     archive = directory / "archives" / f"{source.archive_sha256}.zip"
     size = _file_size(archive)
@@ -320,3 +456,32 @@ def resolve_registered_source(root: Path, owner: str, url: str) -> tuple[dict, d
         root, owner, source.filename, archive, source.archive_sha256,
         web_root=project_root if source.package_kind == "web-release" else None)
     return {"upload_id": receipt["upload_id"], "project_root": project_root}, source.model_dump()
+
+
+def resolve_registered_source(root: Path, owner: str, url: str) -> tuple[dict, dict] | None:
+    """按规范链接查登记，校验原包并为当前身份取得工程回执；不发起网络请求。"""
+    source = _registered_source(root, url)
+    return _import_source(root, owner, source) if source else None
+
+
+def resolve_poki_alias(root: Path, owner: str, url: str, listing: dict) -> tuple[dict, dict] | None:
+    """仅复用明确标注同一游戏 ID、发行号、UUID 和版本的团队包，绝不按标题或 slug 猜版本。"""
+    version = listing.get("registration_version")
+    if not version or listing.get("source_url") != url or portal_page(url) != ("poki", url):
+        return None
+    slug = url.rsplit("/", 1)[-1]
+    matches = {}
+    for alias in listing.get("aliases", [])[:100]:
+        if (not isinstance(alias, str) or alias == url or not alias.endswith("/g/" + slug)
+                or portal_page(alias) != ("poki", alias)):
+            continue
+        source = _registered_source(root, alias)
+        if source and source.version == version:
+            matches[(source.archive_sha256, source.project_root, source.package_kind)] = source
+    if not matches:
+        return None
+    if len(matches) > 1:
+        raise ValueError("同版 Poki 页面登记了不同的工程，请为本次链接明确登记目标包")
+    selected = next(iter(matches.values()))
+    spec, origin = _import_source(root, owner, selected)
+    return spec, {**origin, "registered_url": selected.source_url, "source_url": url}

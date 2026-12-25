@@ -25,7 +25,6 @@ let checkingRevision = ''
 const candidate = computed(() => props.preview?.status === 'ready' ? props.preview : null)
 const revision = computed(() => candidate.value?.revision || candidate.value?.url)
 const skipsBuild = computed(() => props.standaloneRun?.verification === 'none')
-const unverified = computed(() => skipsBuild.value || props.standaloneRun?.verification === 'basic')
 const unavailable = computed(() => !candidate.value && !!props.standaloneRun && (
   skipsBuild.value || props.preview?.status === 'unavailable' ||
   ['completed', 'failed', 'cancelled', 'interrupted', 'awaiting_confirmation'].includes(props.standaloneRun.status)
@@ -127,7 +126,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="live-preview" aria-label="实时游戏预览">
     <header class="preview-toolbar">
-      <span v-if="frameSrc" class="preview-version">{{ unverified ? '副本 · 未验收' : standaloneRun ? '本次运行版本' : '开发版本' }}</span>
+      <span v-if="frameSrc" class="preview-version">{{ standaloneRun ? '本次运行版本' : '开发版本' }}</span>
       <div class="preview-tools">
         <div class="device-switch" aria-label="预览尺寸">
           <button
@@ -243,7 +242,7 @@ onBeforeUnmount(() => {
         自动加载新版本
       </label>
       <span class="preview-footnote">
-        {{ frameSrc ? '开发预览 · 验收结果见制作记录' : '构建就绪后自动显示' }}
+        {{ frameSrc ? '开发预览 · 构建详情见制作记录' : '构建就绪后自动显示' }}
       </span>
       <a
         v-if="publishedUrl"

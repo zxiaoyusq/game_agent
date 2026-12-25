@@ -142,12 +142,15 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
             return output.getvalue()
 
         original, candidate = png('red'), png('green')
-        receipt = (await self.upload(content=archive_bytes({'index.html': '<img src="crop.png">',
-            'crop.png': original, 'skins/cane.png': candidate}))).json()
+        # 在真正的 MCP 导入和代理运行中验证长行定位。工具只读原件，交付包中的脚本应逐字节保持一致。
+        script = '/*' + 'x' * 6000 + '*/const asset="crop.png", fallback="crop.png";'
+        receipt = (await self.upload(content=archive_bytes({'index.html': '<img src="crop.png"><script src="app.js"></script>',
+            'app.js': script, 'crop.png': original, 'skins/cane.png': candidate}))).json()
         manifest = {'assets': [{'path': 'crop.png', 'usage': '甘蔗贴图', 'source': '采用已有候选贴图',
                                 'sha256': hashlib.sha256(candidate).hexdigest()}]}
         operations = [
             ('read_skill', {'path': skill}),
+            ('inspect_bundle', {'file_path': '/app.js', 'patterns': ['crop.png']}),
             ('inspect_assets', {'paths': ['crop.png', 'skins/cane.png']}),
             ('request_user_input', {'question': '作物使用什么颜色？'}),
             ('replace_imported_texture', {'candidate': 'skins/cane.png', 'destination': 'crop.png',
@@ -163,6 +166,10 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
                 message = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'StandaloneDecision', 'args': decision}])
                 return ChatResult(generations=[ChatGeneration(message=message)])
             finished = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
+            if 'art-1' in finished:
+                page = next(m for m in messages if isinstance(m, ToolMessage) and m.tool_call_id == 'art-1')
+                self.assertEqual([m['offset'] for m in json.loads(page.text)['matches']],
+                                 [script.index('crop.png'), script.rindex('crop.png')])
             calls = [{'id': f'art-{i}', 'name': name, 'args': args} for i, (name, args) in enumerate(operations)
                      if f'art-{i}' not in finished][:1]
             message = AIMessage(content='' if calls else '换皮已完成。', tool_calls=calls)
@@ -202,6 +209,7 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(hashlib.sha256(download.content).hexdigest(), archive['sha256'])
                 with zipfile.ZipFile(io.BytesIO(download.content)) as game:
                     self.assertEqual(game.read('crop.png'), candidate)
+                    self.assertEqual(game.read('app.js'), script.encode())
                 self.assertEqual((self.root / parent['workspace'] / 'crop.png').read_bytes(), original)
                 updated = engine.load('projects', project['id'])
                 self.assertEqual(updated.pop('remote_operations')[0]['route']['target'], 'art')

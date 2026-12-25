@@ -13,6 +13,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.api.routes.workflow import router
 from app.services.workflow import engine, execution_plan, game_sources, pipeline, project_imports, task_routing
+from app.services.workflow.execution_budget import GraphStalled
 from app.services.workflow.execution_plan import ExecutionOptions, requested_milestones, requested_verification
 from app.services.workflow.skill_routing import ITERATION
 from tests import test_mcp, test_workflow_pipeline
@@ -96,8 +97,7 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
         async def scripted(model, messages, **kwargs):
             prompts.append(messages[0].text)
             actions = [("read_skill", {"path": ITERATION}),
-                       ("edit_file", {"file_path": "/index.html", "old_string": "Original", "new_string": "New"}),
-                       ("write_file", {"file_path": "/workflow/code.md", "content": "已修改标题，未验收"})]
+                       ("edit_file", {"file_path": "/index.html", "old_string": "Original", "new_string": "New"})]
             result = AIMessage(content="开发完成") if len(prompts) > 1 else AIMessage(content="", tool_calls=[
                 {"id": f"call-{n}", "name": op, "args": params} for n, (op, params) in enumerate(actions)])
             return ChatResult(generations=[ChatGeneration(message=result)])
@@ -142,7 +142,7 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(error.is_error)
 
     async def test_real_graph_preserves_first_delivery_across_interruption(self):
-        # 第一版真实写入并提交，第二版故意漏一项后声称完成。恢复时只补交第二版的证据。
+        # 第一版只写实际代码。第二版修改后打断，恢复时模拟旧检查点仍提交一条非必需的证据。
         calls = []
         versions = [{"name": "R1", "request": "初始关卡"},
                     {"name": "R2", "request": "丰富关卡", "requirements": ["地图", "计分"]}]
@@ -151,17 +151,15 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
             index = len(calls)
             calls.append(messages)
             if index == 0:
-                operations = [("write_file", {"file_path": "/game.js", "content": "let level=1;"}),
-                              ("write_file", {"file_path": "/workflow/code.md", "content": "第一版交付"})]
+                operations = [("write_file", {"file_path": "/game.js", "content": "let level=1;"})]
             elif index == 2:
                 operations = [("edit_file", {"file_path": "/game.js", "old_string": "let level=1;",
-                                             "new_string": "let level=2,score=0;"}),
-                              ("edit_file", {"file_path": "/workflow/code.md", "old_string": "第一版交付",
-                                             "new_string": "第二版交付"})]
-            elif index in {1, 3, 5}:
+                                             "new_string": "let level=2,score=0;"})]
+            elif index == 3:
+                raise GraphStalled("模拟第二版运行中断")
+            elif index == 4:
                 operations = [("submit_milestone", {"evidence": [
-                    {"item": n, "path": "game.js", "result": f"交付第 {n} 项"}
-                    for n in ([1, 2] if index == 5 else [1])]})]
+                    {"item": 1, "path": "game.js", "result": "已添加地图"}]})]
             else:
                 operations = []
             result = AIMessage(content="" if operations else "任务已完成", tool_calls=[
@@ -183,8 +181,8 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(view["delivery_state"], "partial", (view.get("error"), len(calls),
                     [e["message"] for e in actual["events"][-8:]]))
                 self.assertEqual(view["milestone_progress"], {"completed": 1, "total": 2, "current": "R2"})
-                self.assertEqual(view["status"], "failed")
-                self.assertIn("未提交", view["error"])
+                self.assertEqual(view["status"], "interrupted")
+                self.assertIn("模拟第二版运行中断", view["error"])
                 first = view["milestones"][0]["artifact_id"]
                 result = await self.call(client, "resume_task", target=view["control_target"], request_id="flow-resume")
                 self.assertEqual(result["id"], run_id)
@@ -195,7 +193,8 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(final["delivery_state"], "complete")
                 self.assertEqual(final["milestones"][0]["artifact_id"], first)
                 self.assertEqual(final["acceptance"], "unverified")
-                self.assertEqual([len(r["evidence"]) for r in final["milestone_receipts"]], [1, 2])
+                self.assertEqual([(r["name"], len(r["evidence"])) for r in final["milestone_receipts"]], [("R2", 1)])
+                self.assertFalse(any(e["type"] == "validation_started" for e in engine.load("runs", run_id)["events"]))
                 for number, version in enumerate(final["milestones"], 1):
                     with ZipFile(engine.artifact_file(run_id, version["artifact_id"])) as archive:
                         self.assertEqual(archive.namelist(), ["game.js"])
@@ -203,8 +202,8 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                     receipt = await self.call(client, "query_artifacts", run_id=run_id, artifact_id=version["artifact_id"])
                     self.assertIn("download_url", json.dumps(receipt))
                 self.assertFalse((self.root / "games/demo/game.js").exists())
-                self.assertEqual(len(calls), 6)
-                self.assertNotIn("第一版交付", str(calls[2]))
+                self.assertEqual(len(calls), 5, "旧提交工具成功后直接完成，恢复不重做第一版")
+                self.assertNotIn("let level=1;", str(calls[2]))
                 self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
 
 
@@ -215,33 +214,33 @@ class PipelineMilestoneTests(unittest.IsolatedAsyncioTestCase):
     wait_pipeline = test_workflow_pipeline.PipelineTests.wait_pipeline
     prepare_fixture = test_workflow_pipeline.PipelineTests.prepare_fixture
 
-    async def test_final_version_must_pass_and_then_enter_formal_test_stage(self):
+    async def test_old_full_versions_build_without_required_qa_or_evidence(self):
+        await self._run_versions("full", ["basic", "basic"])
+
+    async def test_explicit_intermediate_waiver_only_builds_the_final_version(self):
+        await self._run_versions("none", ["none", "basic"])
+
+    async def _run_versions(self, intermediate, expected):
         versions = [{"name": "R1", "request": "第一版地图"}, {"name": "R2", "request": "增加关卡"}]
-        plan = simple_plan(execution={"milestones": versions, "intermediate_verification": "none"})
+        plan = simple_plan(execution={"milestones": versions, "verification": "full",
+                                      "intermediate_verification": intermediate})
         self.project = engine.create_project("正式版本", "完成计划", None, [], production_plan=plan)
         self.prepare_fixture()
         other_stages = test_workflow_pipeline.PipelineTests.scripted_model(self, ask=False)
 
         async def scripted(model, messages, **kwargs):
             context = next(json.loads(item.content) for item in messages if item.type == "human")
+            self.assertNotEqual(context["stage"], "test")
             if context["stage"] != "code":
                 return await other_stages(model, messages, **kwargs)
             first = '"本次版本": "R1"' in context["request"]
             version = 1 if first else 2
             count = sum(item.type == "tool" for item in messages)
             if not count:
-                report = {"file_path": "/workflow/code.md"}
-                if first:
-                    report["content"] = "R1"
-                else:
-                    report.update(old_string="R1", new_string="R2")
-                actions = [("write_file", {"file_path": f"/map-{version}.js", "content": f"export default {version};"}),
-                           ("write_file" if first else "edit_file", report)]
-            elif not first and count in (2, 3):
-                actions = [("run_validation", {"command": "npm run build" if count == 2 else "npm test"})]
-            elif count <= 4:
-                actions = [("submit_milestone", {"evidence": [
-                    {"item": 1, "path": f"map-{version}.js", "result": "已新增地图"}]})]
+                actions = [("write_file", {"file_path": f"/map-{version}.js", "content": f"export default {version};"})]
+            elif count == 1 and not first:
+                # 最后一版显式构建。第一版不发命令，用于核对工厂只补做必要的构建。
+                actions = [("run_validation", {"command": "npm run build"})]
             else:
                 actions = []
             result = AIMessage(content="" if actions else "结束", tool_calls=[
@@ -255,10 +254,13 @@ class PipelineMilestoneTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(project["pipeline"]["status"], "completed", project["pipeline"].get("error"))
         code = engine.load("runs", project["stages"][2]["run_id"])
         self.assertEqual(code["milestone_index"], 2)
-        self.assertEqual([v["verification"] for v in code["milestones"]], ["none", "full"])
+        self.assertEqual([v["verification"] for v in code["milestones"]], expected)
+        self.assertTrue(all(v["status"] == "completed" and v["evidence_count"] == 0 for v in code["milestones"]))
+        self.assertFalse(any(e["type"] == "milestone_submitted" for e in code["events"]))
+        delivery = engine.load("runs", project["stages"][3]["run_id"])
+        test_workflow_pipeline.assert_automatic_delivery(self, code, delivery, expected.count("basic"))
         validations = [e for e in code["events"] if e["type"] == "validation_completed"]
-        self.assertEqual([e["data"]["command"] for e in validations], ["npm run build", "npm test"])
-        self.assertTrue(all(e["seq"] > code["milestone_start_seq"] for e in validations))
+        self.assertEqual(sum(e["seq"] > code["milestone_start_seq"] for e in validations), 1)
         self.assertEqual(project["stages"][3]["status"], "completed")
         self.assertNotIn("publication", project)
 

@@ -4,6 +4,7 @@ import { fetchGameReports } from '../api/gameReports.js'
 import { request } from '../api/http.js'
 import GameReportTrend from '../components/GameReportTrend.vue'
 import StudioIcon from '../components/StudioIcon.vue'
+import { auth } from '../data/auth.js'
 
 const emit = defineEmits(['navigate'])
 
@@ -91,6 +92,9 @@ const report = shallowRef(null)
 const refreshVersion = ref(0)
 const fullTable = ref(false)
 const registrationId = ref('')
+const canRemove = computed(() => auth.user?.role === 'admin')
+const removalDialog = ref(null)
+const removalTarget = shallowRef(null)
 const pending = ref('')
 const expired = ref(false)
 const filterError = ref('')
@@ -131,6 +135,7 @@ const attentionSummary = computed(() => Object.keys(issueLabels).flatMap((status
 
 const pendingText = computed(() => ({
   query: '正在读取日报…', refresh: '正在刷新日报…', register: '正在录入游戏…',
+  lookup: '正在核对游戏 ID…', remove: '正在从看板删除游戏…',
 })[pending.value])
 
 const emptyText = computed(() => {
@@ -180,15 +185,24 @@ function resetFilters() {
   runAction('query', emptyFilters())
 }
 
-function registerGame() {
+function manageGame(action) {
   const id = registrationId.value.trim()
   registrationNotice.value = ''
   registrationError.value = ''
-  if (!/^\d+$/.test(id)) {
-    registrationError.value = '请输入单个数字游戏 ID。'
+  // 不截断过长的输入，避免把无效 ID 误当成另一款游戏。
+  if (!/^\d{1,24}$/.test(id)) {
+    registrationError.value = '请输入 1 到 24 位数字游戏 ID。'
     return
   }
-  runAction('register', appliedFilters.value, id)
+  runAction(action, appliedFilters.value, id)
+}
+
+function confirmRemoval() {
+  // 只提交弹窗中已核对的 ID，不再读取输入框。
+  const id = removalTarget.value?.game_id
+  if (!id || !canRemove.value || !removalDialog.value.open) return
+  removalDialog.value.close()
+  runAction('remove', appliedFilters.value, id)
 }
 
 async function runAction(action, query = appliedFilters.value, id = '') {
@@ -198,14 +212,36 @@ async function runAction(action, query = appliedFilters.value, id = '') {
   const { signal } = current
   pending.value = action
   loadError.value = ''
-  let recorded = false
+  let saved = false
   try {
+    if (action === 'lookup') {
+      // 筛选可能隐藏已登记的游戏，必要时仅按 ID 补查，保留当前日报筛选。
+      const match = game => game.game_id === id
+      let game = report.value?.games.find(match)
+      if (!game) game = (await fetchGameReports({ gameId: id }, { signal })).games.find(match)
+      if (signal.aborted) return
+      if (!game) {
+        registrationError.value = `游戏 ID ${id} 尚未录入看板。`
+        return
+      }
+      removalTarget.value = game
+      removalDialog.value.showModal()
+      return
+    }
+    if (action === 'remove') {
+      const result = await request('/game-reports/games/remove', { method: 'POST', body: { game_id: id }, signal })
+      if (signal.aborted) return
+      if (result?.game_id !== id || typeof result.removed !== 'boolean') throw new Error('删除响应格式错误。')
+      saved = true
+      registrationId.value = ''
+      registrationNotice.value = result.removed ? `游戏 ${id} 已从看板删除。` : `游戏 ${id} 已不在看板中。`
+    }
     if (action === 'register') {
       // ID 始终按字符串传递；重复录入由服务端幂等处理，不在页面累加数量。
       const game = await request('/game-reports/games', { method: 'POST', body: { game_id: id }, signal })
       if (signal.aborted) return
       if (typeof game?.game_id !== 'string') throw new Error('录入响应缺少游戏 ID。')
-      recorded = true
+      saved = true
       registrationId.value = ''
       const status = issueText(game.status)
       registrationNotice.value = `游戏 ${game.game_id} 已录入${status ? `，${status}` : ''}${hasFilters.value ? '；保留当前筛选' : ''}。`
@@ -224,10 +260,16 @@ async function runAction(action, query = appliedFilters.value, id = '') {
       // 公共请求层负责返回登录页；看板独立挂载时也不再显示旧数据。
       expired.value = true
       report.value = null
-    } else if (action === 'register' && !recorded) {
+    } else if (action === 'lookup') {
+      registrationError.value = '未能核对游戏 ID，请重试。'
+    } else if (action === 'remove' && !saved) {
+      registrationError.value = error.status === 403 ? '没有删除权限，请刷新页面。' : '删除请求失败，请重试。'
+    } else if (action === 'register' && !saved) {
       registrationError.value = error.status === 409 ? '已达到可录入的游戏数量上限。' : '录入请求失败，请重试。'
     } else {
-      const reason = recorded ? '日报列表未能更新' : action === 'refresh' ? '刷新失败' : '读取日报失败'
+      // 删除已提交但读取失败时，不再展示包含已删除游戏的旧列表。
+      if (action === 'remove' && saved) report.value = null
+      const reason = saved ? '日报列表未能更新' : action === 'refresh' ? '刷新失败' : '读取日报失败'
       loadError.value = `${reason}，${report.value ? '仍显示上一次结果' : '请重试'}。`
     }
   } finally {
@@ -289,21 +331,39 @@ onBeforeUnmount(() => controller?.abort())
             <p v-if="filterError" class="field-message danger" role="alert">{{ filterError }}</p>
           </form>
 
-          <form class="register-form" aria-label="录入游戏" @submit.prevent="registerGame"
+          <form class="register-form" aria-label="录入游戏" @submit.prevent="manageGame('register')"
                 @input="registrationError = ''; registrationNotice = ''">
             <fieldset class="register-grid" :disabled="locked">
               <label class="report-field">
-                <span>录入游戏 ID</span>
-                <input v-model="registrationId" type="text" inputmode="numeric" maxlength="24" placeholder="输入数字 ID">
+                <span>{{ canRemove ? '管理游戏 ID' : '录入游戏 ID' }}</span>
+                <input v-model="registrationId" type="text" inputmode="numeric" placeholder="输入数字 ID">
               </label>
               <button type="submit" class="report-button register-button">
                 <StudioIcon name="plus" :size="16" />{{ pending === 'register' ? '录入中' : '录入' }}
+              </button>
+              <button v-if="canRemove" type="button" class="report-button remove-button" aria-haspopup="dialog"
+                      @click="manageGame('lookup')">
+                <StudioIcon name="close" :size="16" />{{ pending === 'remove' ? '删除中' : '删除' }}
               </button>
             </fieldset>
             <p v-if="registrationError" class="field-message danger" role="alert">{{ registrationError }}</p>
             <p v-else-if="registrationNotice" class="field-message" role="status">{{ registrationNotice }}</p>
           </form>
         </div>
+
+        <dialog v-if="canRemove" ref="removalDialog" class="removal-dialog" aria-labelledby="removal-title"
+                aria-describedby="removal-game removal-scope" @close="removalTarget = null">
+          <h2 id="removal-title">从数据看板删除游戏？</h2>
+          <p id="removal-game">
+            <strong>{{ removalTarget?.game_name || '未命名游戏' }}</strong>
+            <span>游戏 ID：{{ removalTarget?.game_id }}</span>
+          </p>
+          <p id="removal-scope">所有用户的看板都会移除这款游戏，并清除本地日报缓存。游戏工程和上游数据不受影响。</p>
+          <div class="removal-actions">
+            <button type="button" class="report-button" autofocus @click="removalDialog.close()">取消</button>
+            <button type="button" class="report-button confirm-removal" :disabled="locked" @click="confirmRemoval">确认删除</button>
+          </div>
+        </dialog>
 
         <section class="report-results" aria-labelledby="daily-report-title">
           <div class="report-meta">
@@ -423,14 +483,28 @@ onBeforeUnmount(() => controller?.abort())
 .refresh-button { justify-self: end; }
 .primary-button { background: var(--shadow-blue); border-color: var(--shadow-blue); color: white; }
 .primary-button:hover:not(:disabled) { background: var(--accent-blue); color: white; }
-.register-button { min-width: 79px; }
+.register-button, .remove-button { min-width: 78px; padding-inline: 8px; }
+.remove-button { color: #a73528; }
+.remove-button:hover:not(:disabled) { background: #fff3ef; border-color: #c45a4c; color: #94291c; }
+.removal-dialog {
+  width: min(400px, calc(100% - 32px)); margin: auto; padding: 20px; border-radius: 8px;
+  background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);
+}
+.removal-dialog::backdrop { background: rgb(15 23 32 / 34%); }
+.removal-dialog h2 { font-size: 17px; }
+.removal-dialog p { margin-top: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.removal-dialog strong { display: block; font-size: 15px; }
+.removal-dialog span { color: var(--text-secondary); }
+.removal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.confirm-removal { color: white; background: #ab3428; border-color: #ab3428; }
+.confirm-removal:hover:not(:disabled) { background: #92291f; color: white; border-color: #92291f; }
 
-.report-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 245px); gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+.report-controls { display: grid; grid-template-columns: minmax(0, 1fr) 324px; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
 .report-controls form { min-width: 0; }
 .filter-grid, .register-grid { display: grid; align-items: end; gap: 10px; min-width: 0; border: 0; }
 .filter-grid { grid-template-columns: minmax(120px, 1.3fr) minmax(102px, 1fr) repeat(2, minmax(129px, 1fr)) auto; }
 .register-form { border-inline-start: 1px solid var(--border-color); padding-inline-start: 18px; }
-.register-grid { grid-template-columns: minmax(0, 1fr) auto; }
+.register-grid { grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
 .filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .report-field { display: grid; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
 .report-field input {
@@ -510,9 +584,9 @@ onBeforeUnmount(() => controller?.abort())
 .game-context { display: flex; flex-wrap: wrap; gap: 1px 7px; margin-top: 3px; color: var(--text-secondary); font-size: 11px; font-weight: 400; }
 .game-context span { min-width: 0; }
 
-@media (max-width: 1000px) {
+@media (max-width: 1060px) {
   .report-controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .register-form { max-width: 275px; padding-inline-start: 0; border-inline-start: 0; }
+  .register-form { max-width: 324px; padding-inline-start: 0; border-inline-start: 0; }
 }
 @media (max-width: 720px) {
   .report-header-inner, .report-main { padding-inline: 12px; }

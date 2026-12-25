@@ -179,11 +179,12 @@ def is_validation_file(name: str) -> bool:
 
 def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] | None = None,
                 recovery_build: bool = False, exclude_paths: set[str] | None = None,
-                optimize: Callable[[Path], dict] | None = None, check_ads: Callable[[Path], list] | None = None) -> dict:
+                optimize: Callable[[Path], dict] | None = None) -> dict:
     """把原输出复制到平台暂存目录，不改原构建路径；发布只能使用这份被验收的字节。"""
     from app.services.workflow import engine
     from app.services.workflow.artifact_privacy import RetiredArtifacts
-    from app.services.workflow.publishing import STATIC_SUFFIXES, PRIVATE_FILENAMES, is_build_companion, is_frozen_h5_asset
+    from app.services.workflow.publishing import (STATIC_SUFFIXES, PRIVATE_FILENAMES, is_build_companion,
+                                                  is_frozen_h5_asset, is_private_unity_asset)
     source = plain_path(workspace, settings["output_dir"])
     entry = plain_path(source, settings["entry"])
     if not entry.is_file():
@@ -241,7 +242,8 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
                     # 独立输出目录保留随包配置；根目录构建只保留原工程已登记的随附文件。
                     if not settings["output_dir"] and path.relative_to(source).as_posix() not in original_files:
                         continue
-                elif suffix not in STATIC_SUFFIXES and not is_frozen_h5_asset(record, source, path):
+                elif (suffix not in STATIC_SUFFIXES and not is_private_unity_asset(record, relative)
+                      and not is_frozen_h5_asset(record, source, path)):
                     skipped_suffixes[suffix] = skipped_suffixes.get(suffix, 0) + 1
                     continue
                 if retired.matches_file(relative.as_posix(), path):
@@ -265,8 +267,6 @@ def stage_build(workspace: Path, settings: dict, *, input_files: dict[str, str] 
             copied -= summary["pruned_count"]
             total -= summary["pruned_bytes"] + summary["saved_bytes"]
             package["package"] = summary
-        if check_ads:
-            package["ad_slots"] = check_ads(temporary)
         target = plain_path(parent, "build")
         if target.exists():
             shutil.rmtree(target)

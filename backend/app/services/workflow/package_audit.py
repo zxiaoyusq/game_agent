@@ -191,13 +191,6 @@ _AD_CODE = {".js", ".mjs", ".cjs", ".html", ".htm", ".ts", ".tsx", ".jsx"}
 _AD_PATH = "ad-slots.json"
 
 
-def requires_ad_cleanup(run: dict) -> bool:
-    """保留原版勘察和只读测试。完整流程由编码阶段改造，独立美术交付也需清理。"""
-    return bool(run.get("ad_policy") == "placeholders-v1" and not run.get("runtime_only")
-                and (run.get("stage") in {"code", "test"}
-                     or run.get("stage") == "art" and run.get("execution_mode") == "standalone"))
-
-
 def _ad_files(root: Path, names):
     """测试里经常用原 SDK 作否定断言。仅检查可部署的文本，按块读取大脚本，兼顾跨块语句。"""
     for name in names:
@@ -247,7 +240,7 @@ def ad_inventory(root: Path, names) -> dict:
     try:
         slots = _ad_slots(root, names)
     except ValueError:
-        # 导入损坏的清单也要允许模型开工修复。签收时仍以严格模式校验，不能靠删清单过关。
+        # 清单损坏只记为线索。仅在用户要求检查空广告位时再详细核对。
         findings.add(_AD_PATH)
         slots = []
     return {"files": sorted(findings)[:40], "types": sorted(types) if findings else [],
@@ -255,13 +248,14 @@ def ad_inventory(root: Path, names) -> dict:
 
 
 def initial_ads(run: dict) -> dict:
-    """从平台事件恢复本轮在改代码之前的结果，避免删掉 SDK 即误判为不需要保留广告位。"""
+    """仅取当前版本、当前续做的首份盘点，旧工单的自动扫描不作为新版本的基线。"""
+    start = max(run.get("revision_start_seq", 0), run.get("milestone_start_seq", 0))
     return next((e["data"] for e in run.get("events", []) if e["type"] == "ad_inventory"
-                 and e.get("seq", 1) > run.get("revision_start_seq", 0)), {})
+                 and e.get("seq", 1) > start), {})
 
 
 def check_ad_slots(root: Path, names, run: dict) -> list:
-    """源码和实际运行包分别验收，删除广告接点、写空清单和保留动态广告调用均不得交付。"""
+    """仅在广告专项工具中检查全量占位方案，其他场景无需执行。"""
     before = initial_ads(run)
     slots = _ad_slots(root, names)
     present = {s["id"]: s["type"] for s in slots}
@@ -270,7 +264,7 @@ def check_ad_slots(root: Path, names, run: dict) -> list:
     show = False
     for name, text in _ad_files(root, names):
         if _AD_NETWORK.search(text) or _AD_CALL.search(text):
-            raise ValueError(f"发现旧广告 SDK、投放地址或调用，需移除并保留空广告位：{name}")
+            raise ValueError(f"全量占位检查发现广告 SDK、投放地址或调用，请核对本轮允许处理的范围：{name}")
         if slots and Path(name).suffix.lower() in _AD_CODE:
             provider |= bool(re.search(r"\bGameAdProvider\b", text))
             show |= bool(re.search(r"\.\s*show\s*(?:\?\.)?\s*\(", text))

@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from app.services.workflow.artifact_privacy import RetiredArtifacts
 from app.services.workflow.validation import written_file_evidence
+from app.services.workflow.verification_policy import run_only
 from app.services.workflow.workspace import checked_child
 
 
@@ -136,7 +137,8 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
                 paths.append(manifest)
         else:
             paths = [name for name in paths if name not in runtime]
-    elif current.get("validation_policy") == "incremental-v1":
+    elif current.get("validation_policy") == "incremental-v1" or run_only(current):
+        # npm 导入工程也会生成运行包。和工程包一起单独归档，避免大于 5 MB 时被普通快照忽略。
         deliveries.update(runtime)
     if current.get("source_import") and not deliver_source_archive:
         paths = [path for path in paths if path not in deliveries]

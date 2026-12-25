@@ -43,6 +43,12 @@ const progressEvents = {
   milestone_completed: 'completed',
 }
 
+// 同一工具也用于历史工单和用户单独发起的测试，新任务按本次运行的策略显示。
+function toolLabel(run, name) {
+  if (name === 'run_validation' && run.verification === 'basic') return '执行构建'
+  return toolNames[name] || name
+}
+
 export function messageText(content) {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return ''
@@ -99,7 +105,7 @@ export function runActivity(run) {
             kind: 'tool',
             title: call.name === 'request_user_input' && run.autonomous
               ? '记录 AI 自主决策'
-              : toolNames[call.name] || call.name,
+              : toolLabel(run, call.name),
             name: call.name,
             detail: toolDetail(call),
             status: 'running',
@@ -236,9 +242,9 @@ export function currentActivity(run) {
       case 'queued': return '任务已排队，准备开始'
       case 'preparing': return '正在准备运行环境'
       case 'model_inference': return activity.model ? `等待 ${activity.model} 返回` : '等待模型响应'
-      case 'tool': return `等待工具返回 · ${toolNames[activity.tool] || activity.tool}`
-      case 'validation': return `正在运行 ${activity.command || '工程验证'}`
-      case 'final_verification': return '正在核验最终交付'
+      case 'tool': return `等待工具返回 · ${toolLabel(run, activity.tool)}`
+      case 'validation': return `正在运行 ${activity.command || (run.verification === 'basic' ? '工程构建' : '工程验证')}`
+      case 'final_verification': return run.verification === 'basic' ? '正在核对网页入口' : '正在核验最终交付'
       case 'archiving': return '正在归档交付文件'
       case 'agent': return '正在整理执行结果'
     }
@@ -246,7 +252,7 @@ export function currentActivity(run) {
   const events = run.events || [],
     last = events.at(-1)
   if (last?.type === 'validation_started')
-    return `正在执行 ${last.data?.command || '构建与测试'}`
+    return `正在执行 ${last.data?.command || (run.verification === 'basic' ? '构建' : '构建与测试')}`
   const active = runActivity(run).filter(
     (item) => item.kind === 'tool' && item.status === 'running',
   )

@@ -282,11 +282,14 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         source.write_text("const state = 1;", encoding="utf-8")
         code = await self.start("code")
         fingerprint = engine.source_fingerprint(workspace)
-        for command in ["npm run build", "npm test"]:
-            engine.event(code["id"], "validation_completed", "单元测试的验证事件结构", {
-                "command": command, "exit_code": 0, "attempt": 1,
-                "source_before": fingerprint, "source_after": fingerprint,
-            })
+        from app.services.workflow.publishing import build_manifest
+        (workspace / "dist").mkdir()
+        (workspace / "dist/index.html").write_text("<main>已构建</main>")
+        engine.event(code["id"], "validation_completed", "记录本轮构建", {
+            "command": "npm run build", "exit_code": 0, "attempt": 1,
+            "source_before": fingerprint, "source_after": fingerprint,
+            "build_sha256": build_manifest(workspace)["sha256"],
+        })
         self.finish_with_artifact(code)
         engine.confirm_stage(self.project["id"], "code")
         source.write_text("const state = ;", encoding="utf-8")

@@ -4,7 +4,9 @@ from app.services.workflow import prompt_context, recovery_prompts, recovery_sco
 from app.services.workflow.import_tools import delivers_source_archive
 from app.services.workflow.recovery_validation import recovery_input
 from app.services.workflow.skill_routing import is_competitor_report
-from app.services.workflow.verification_policy import attempt_validations, relaxed_verification, required_validations
+from app.services.workflow.verification_policy import (
+    attempt_validations, relaxed_verification, required_validations, run_only, simple_delivery,
+)
 
 
 _LINK_STAGE = {
@@ -76,14 +78,17 @@ def _images(run: dict, tools: set[str] | None) -> str:
 def _inputs(run: dict, tools: set[str] | None) -> list[str]:
     """只解释可用的输入入口。资料正文、选型理由和版本哈希保留在冻结快照与审计记录里。"""
     lines = []
+    build_only = run_only(run)
     if run.get("skill_paths"):
         if "skill_snapshot" not in run:
             lines.append("历史运行沿用原 Skill 读取协议。")
-        lines.append("用 read_skill 完整读取 selected_skills 的冻结入口，按本次范围采用，示例和默认值可调整。")
+        lines.append("按需用 read_skill 查看 selected_skills 的冻结入口，只采用本轮相关内容。" if build_only else
+                     "用 read_skill 完整读取 selected_skills 的冻结入口，按本次范围采用，示例和默认值可调整。")
         if tools is None or "read_skill_resource" in tools:
             lines.append("按需用 read_skill_resource 取原文章节或配套资料。")
     if run.get("knowledge_snapshot"):
-        lines.append("用 read_game_knowledge 完整读取 knowledge_paths，长文分页。")
+        lines.append("按需用 read_game_knowledge 查看 knowledge_paths。" if build_only else
+                     "用 read_game_knowledge 完整读取 knowledge_paths，长文分页。")
     if tools and "read_reference" in tools:
         lines.append("用 read_reference 核实附件。")
     if tools and "list_reference_archive" in tools:
@@ -109,17 +114,32 @@ def _stage_goal(run: dict) -> str:
     if stage == "prototype":
         if run.get("execution_mode") == "standalone":
             return "只完成要求的策划、分析或导出，基于真实资料给出结论。"
-        return "明确核心循环、规则状态、界面、文案、参考取舍及后续验收条件，只交付原型定义。"
+        return "明确核心循环、规则状态、界面、文案及参考取舍，只交付原型定义。"
     if stage == "art":
         return ("直接制作或核对实际使用的素材。换皮须更新真实引用，保持玩法、尺寸和动画。"
                 "调用 inspect_assets 核实文件和哈希，写 workflow/art-manifest.json。"
                 "assets 非空，每项的 path、sha256、usage、source均必须是非空字符串，复杂来源可另存 source_details对象，"
                 "source本身仍须用字符串概述。仅在本次范围允许纯程序化视觉时用 mode=procedural 并列出实际实现文件。" + _ART_DELIVERY)
     if stage == "code":
+        if brand := run.get("link_brand"):
+            tasks = ["直接改已导入游戏并交付完整 H5 工程，保留未要求改动的玩法。"]
+            if brand["name"]:
+                tasks.append("更新入口 <title>、运行时网页标题和原有玩家可见游戏名，保持新名称一致。")
+            if brand["logo"]:
+                tasks.append("新 Logo 要在游戏中实际显示，优先用路径含 logo 的独立图片，不能只生成单图或只换图标。")
+            if brand["reskin"]:
+                tasks.append("另将主题应用到局内核心美术，确保试玩能看到更换后的关卡、角色或棋盘等实际内容。")
+            if run.get("include_art") and not run_only(run):
+                tasks.append("平台记录可见贴图及 Canvas 绘制。程序绘制、内联 SVG、CSS 字标或特殊文件名可在对应可见元素上"
+                             "用 data-game-logo 或 data-game-skin 标注实际改动的包内文件路径，"
+                             "例如 data-game-logo=\"ui.css\"、data-game-skin=\"play.js\"。报告写明接入位置和实际画面。")
+            return "".join(tasks)
         if run.get("include_art"):
-            return ("在同一工程副本完成玩法与美术，更新实际引用，记录已替换资源和保留效果，不能只交候选图。"
-                    + _ART_DELIVERY)
+            return ("在同一工程副本完成玩法与美术，更新实际引用，保留原有效果，不能只交候选图。"
+                    + ("" if run_only(run) else _ART_DELIVERY))
         return "在现有工作区实现本轮功能，集成已交接的视觉方案，保留未涉及的逻辑与资源。"
+    if run_only(run):
+        return "沿用开发阶段的有效构建交付，保留实际工程及已完成的改动。"
     return ("核对最终版本、交互与实际画面。保留原有脚本，补测脚本只新增到 tests/ 或 scripts/。"
             "不改游戏源码或资源，遇缺陷报告复现证据，交回开发。")
 
@@ -130,15 +150,20 @@ def _new_game(run: dict) -> list[str]:
     rules = ["玩家可见内容含图中文字默认英文，用户指定语言优先。中文需求不改变默认语言。"]
     if profile:
         genre, framework = profile["genre"], profile["framework"]
-        rules.append(f"品类 {genre['label']}，框架 {framework['label']}。"
-                     + genre.get("stage_guidance", {}).get(stage, ""))
-        if stage == "code":
-            rules.append(framework["instructions"])
+        rules.append(f"品类 {genre['label']}，框架 {framework['label']}。")
+        # 历史模板常把工程约定与双端测试写在一起。只构建时直接给出本轮交付目标。
+        if run_only(run):
+            if stage == "code" and framework.get("id") == "cocos-web":
+                rules.append("使用真实官方 Cocos 引擎，固定版本并将运行依赖放入包内。")
+        else:
+            rules.append(genre.get("stage_guidance", {}).get(stage, ""))
+            if stage == "code":
+                rules.append(framework["instructions"])
     if stage == "code":
-        rules.append("按游戏语言设置 html lang。构建目标 dist/，入口 index.html，资源用包内相对路径，展开小于 10MB。")
+        rules.append("按游戏语言设置 html lang。构建目标 dist/，入口 index.html，资源用包内相对路径。")
         if not relaxed_verification(run):
-            rules.append("准备最终版本的构建、行为测试和验收脚本，测试 evidence/，归档 releases/。")
-    elif stage == "test":
+            rules.append("展开小于 10MB。准备最终版本的构建、行为测试和验收脚本，测试 evidence/，归档 releases/。")
+    elif stage == "test" and not run_only(run):
         rules.append("检查默认语言、文案及图片文字，中文环境仍遵循用户选择。")
     return rules
 
@@ -151,27 +176,66 @@ def _import_rules(run: dict, tools: set[str] | None) -> list[str]:
              "engine 是启动方式，engine_profile 才是原包能力，目标引擎不代表现有源码。"]
     if source.get("engine") == "static-web":
         rules.append("已解开的静态 H5，核对内外层实际入口，不杜撰 package.json。")
+        if run_only(run):
+            rules.append("直接暂存网页入口和资源，无需补交历史 npm 构建记录。")
     if tools and "optimize_game_assets" in tools:
-        rules.append("静态 H5 分发保留完整工程与独立运行包。换皮或减包时先 analyze_package_size，核清动态引用、"
+        rules.append("静态 H5 分发保留完整工程与独立运行包。要求减包时先 analyze_package_size，核清动态引用、"
                      "回退图和关卡后用 optimize_game_assets 登记清单并设 prune=true，最后再构建。"
-                     "原图留在工程，不确定就保留。有损压缩仅限用户要求优化。验收脚本从暂存构建和 tests/ 读输入，"
-                     "workflow/ 与 evidence/ 不随工程导出。持续动画的按钮可用可见元素中心坐标真实点击并断言操作结果。")
+                     "原图留在工程，不确定就保留。有损压缩仅限用户要求优化。workflow/ 与 evidence/ 不随工程导出。")
+        if not run_only(run):
+            rules.append("验收脚本从暂存构建和 tests/ 读输入。持续动画的按钮可用可见元素中心坐标真实点击并断言操作结果。")
         if "bake_game_assets" in tools:
             rules.append("大图运行时抠色或切片可用 bake_game_assets 预处理成透明 WebP，再更新游戏引用。")
     if profile.get("package_form") in {"source-and-export", "editor-source"}:
         rules.append("保留 .meta、UUID/GUID、图集和动画引用。旧导出不证明新改动。")
     if profile.get("package_form") == "web-export":
-        rules.append("区分外壳、可替换图片和内嵌资源，分别报告已写回与实际可见效果。")
+        rules.append("区分外壳、可替换图片和内嵌资源，保留未要求修改的部分。")
     if tools and "export_unity_web_assets" in tools:
         rules.append("明确要求导出时，按 unity_data_paths 用 export_unity_web_assets。盘点时勿扩大范围。")
     if tools and "replace_imported_texture" in tools:
         rules.append("原位替换先 inspect_assets 校验目标，再用 replace_imported_texture。")
-    if tools and "preview_imported_art" in tools:
+    if tools and "preview_imported_art" in tools and not run_only(run):
         rules.append("可用 preview_imported_art 核对游戏内可见效果及横竖屏，不能只看加载页或辅助页。")
-    if stage == "art" and not run.get("ad_policy"):
+    if stage == "art":
         rules.append("广告 SDK 离线不阻断美术制作。")
     rules.append(_baseline_instructions(run))
-    if run.get("link_pipeline"):
+    if run.get("three_recovery") and stage == "code":
+        if run.get("revision_brief") or run.get("repair"):
+            rules.append("原型和美术已交接，直接定位现有模块和相关测试做最小修复，无需重复清点、重写或生成图片。")
+        else:
+            rules.append("这是导入工程的独立重构。旧程序已隔离。先用 inspect_three_recovery 取清单和轨道样本，"
+                         "委派时传递对应摘要，避免重查。已交接图片直接按 art 路径取用，无需再找参考目录或遍历动画 JSON。"
+                         "在根目录写新的 index.html 与模块。")
+        rules.append("使用本地 ./vendor/three-r180/three.module.min.js 和相对路径。"
+                     "核对 workflow/art-manifest.json。品牌标志用真实可见 img，改名同步 <title>。"
+                     "有局内换皮时用 THREE.TextureLoader 直接加载清单中的局内新图作为可见网格材质，游戏中实际绘制。"
+                     "保留动画和交互，不编造运行记录。必须提交 tests/smoke.mjs，默认导出 async ({page,viewport,step})=>{...}，"
+                     "viewport 为 desktop/mobile，等就绪先 await step({action:'observe'})，再经 step 真实操作开始和局内，"
+                     "桌面可用 {action:'press',key:'Space',wait_ms:250}，手机用 {action:'tap',x:0.5,y:0.5}，坐标按视口归一化，"
+                     "按游戏状态选择操作时机，考虑软件渲染和截图延迟。断言操作确实推进游戏。不得注入状态。工厂执行断网双端简测和打包。")
+    if run.get("unity_recovery"):
+        rules.append("只使用用户上传的 Unity WebGL 工程，原版程序和资源数据按摘要保护。"
+                     "仅使用已有开发者接口，不修改宿主限制，不伪造实例、SDK 或进度，不用替代游戏交差。"
+                     "缺少独立入口、授权依赖或局内换图接口时如实报告并停止。")
+        if stage == "prototype":
+            rules.append("先 inspect_unity_recovery 核对上传件和可编辑范围，确认入口、依赖和实际换图接口。"
+                         "在 workflow/prototype.md 交接关卡、教程、特效、动画和证据缺口。")
+        elif stage == "art":
+            rules.append("局内新图在美术清单标 role=gameplay，Logo 作为独立资源。不得以加载页充当局内改版。")
+        elif stage == "code":
+            rules.append("让 createUnityInstance 的真实结果赋给 window.unityInstance。局内换皮须由引擎在操作后实际采样"
+                         "美术清单中的本地新图。用独立 logo 图片或 data-game-logo 标记显示的字标。"
+                         "交接 tests/smoke.mjs，默认导出 async ({page, step, viewport}) => {...}。"
+                         "等引擎就绪，先 await step({action:'observe'})，再用 step 的 tap 或 swipe 操作画布内真实目标，"
+                         "坐标按视口归一到 0–1，断言局内进展。工厂对最终包执行一次断网双端实操。")
+    if stage == "code" and run_only(run) and recovery_input(run):
+        rules.append("沿用已交接的同版脚本、资源和 H5 工程。首次开发用真实玩法替换占位入口，返修只改指定范围。")
+        if base := run.get("h5_base"):
+            details = {key: base[key] for key in ("version", "renderer", "entry", "manifest") if key in base}
+            rules.append("沿用现有基线 " + prompt_context.encode(details) + "。")
+        if defects := run.get("defects"):
+            rules.append("本轮待修复项 " + prompt_context.encode(defects) + "。")
+    elif run.get("link_pipeline") and not simple_delivery(run) and run.get("baseline_mode") != "minimal":
         rules.append(_LINK_STAGE[stage])
     return rules
 
@@ -183,25 +247,39 @@ def _verification(run: dict, resume: bool) -> str:
         return "按用户要求不构建、不测试、不试玩。完成实际修改并明确标注未验收。"
     if mode is None and run["stage"] not in {"code", "test"}:
         return ""
-    steps = "、".join(required_validations(run))
     if mode == "basic":
-        command = "validate_imported_project(action='build')" if run.get("source_import") else "run_validation(command='npm run build')"
-        checks = f"仅构建，使用 {command}，标注未测试、未验收。"
+        if run_only(run) and run["stage"] == "test":
+            return "由工厂直接归档开发阶段的有效构建。"
+        if run.get("source_import"):
+            build = "使用 validate_imported_project(action='build')"
+        else:
+            build = "有编译脚本时使用 run_validation(command='npm run build')，纯静态工程直接交付 dist/index.html 和资源"
+        checks = f"仅构建，{build}。修改后更新最终构建。说明未测试、未验收。"
     elif run.get("source_import"):
         checks = ("先 prepare_import_browser，再按顺序用 validate_imported_project 执行 build、test、check。"
                   "最终构建在 .game-agent/build，浏览器须实际操作桌面和手机的游戏入口。"
                   "不能忽略本地缺件和真实运行错误。")
-        if run["source_import"].get("engine") == "static-web":
+        if run.get("link_brand"):
+            checks += ("保留已有测试，无则补 tests/ 下 node --test 用例。check 直接读取 tests/smoke.mjs，"
+                       "默认导出 async ({page,step})=>{await step({action:'observe'});"
+                       "await step({action:'tap',x:0.5,y:0.5})}，按真实目标调整归一化坐标，也可 swipe。"
+                       "补上进展断言，用 step 覆盖本次视觉改动和进入游戏后的操作，前后画面须有变化。"
+                       "不用新建 scripts/import-check.mjs。")
+        elif run["source_import"].get("engine") == "static-web":
             checks += "静态构建只负责暂存，无原测试时补 tests/ 下 node --test 用例与 scripts/import-check.mjs。"
     else:
+        steps = "、".join(required_validations(run))
         checks = f"用 run_validation 完成 {steps} 及用户明确要求的验证。"
         if "npm run check" in steps:
             checks += ("用 prepare_web_runtime 安装 Playwright，验收脚本启动和关闭本地静态服务，"
                        "Chromium 实测最终 dist 双端交互、控制台及截图，证据写 evidence/。")
-    checks += "源码、资源、依赖、脚本或构建变更后重新验证最终版本。"
+    if mode != "basic":
+        checks += "源码、资源、依赖、脚本或构建变更后重新验证最终版本。"
     if resume:
-        receipts = attempt_validations({**run, "events": run.get("events", [])})
-        reused = [name for name, item in receipts.items() if item.get("reused_from_attempt")]
+        current = {**run, "events": run.get("events", [])}
+        receipts = attempt_validations(current)
+        required = required_validations(current)
+        reused = [name for name, item in receipts.items() if item.get("reused_from_attempt") and name in required]
         if run.get("reuse_validation") and reused:
             return "工厂已复用 " + "、".join(reused) + " 的有效回执，未变时无需重复执行这些项。其余或变更时按下列要求执行。" + checks
         checks += "只采信当前 attempt 的验证凭据。"
@@ -214,9 +292,20 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False, *,
     decisions = _decisions(run)
     images = _images(run, tool_names)
     inputs = _inputs(run, tool_names)
-    if recovery_scope.enabled(run) and recovery_input(run):
+    build_only = run_only(run)
+    if build_only:
+        # 续做仍带上实际失败信息、已写入的文件和本轮要求，移除不再执行的测试选项。
+        run = {**run, "motion_samples": None}
+        if source := run.get("source_import"):
+            run["source_import"] = {**source, "test_command": None}
+        if run.get("revision_brief") and (recovery_input(run) or run.get("three_recovery")):
+            brief = project.get("brief")
+            context = {key: brief[key] for key in ("platform", "engine", "audience", "scope")
+                       if isinstance(brief, dict) and brief.get(key)}
+            project = {**project, "brief": context}
+    if not build_only and recovery_scope.enabled(run) and recovery_input(run):
         instructions, prompt = recovery_prompts.incremental_prompts(run, project, resume, decisions, images, inputs)
-        return instructions + _ad_rules(run), prompt
+        return instructions + _AD_SCOPE, prompt
 
     stage = run["stage"]
     independent = run.get("execution_mode") == "standalone"
@@ -232,7 +321,7 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False, *,
     if run.get("runtime_only"):
         rules.append("只读试玩，不改原包或测试脚本。prepare_import_browser 后用 inspect_import_runtime 本次实测桌面和手机，"
                      "内层入口传 entries。需要交互时用 probe_import_gameplay。分别报告加载、操作和存档证据，不用截图替代断言。")
-    elif recovery_input(run) and not independent:
+    elif recovery_input(run) and not independent and not build_only:
         rules.extend([recovery_prompts.legacy_instructions(run), images])
     elif _report_only(run):
         rules.append("仅交付竞品分析报告，区分实测、推断与待验证项。")
@@ -241,8 +330,10 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False, *,
         rules.extend(_import_rules(run, tool_names) if run.get("source_import") else _new_game(run))
         rules.extend([images, _verification(run, resume)])
     if delivers_source_archive(run):
-        rules.append("工厂在验收时生成 releases/modified-project.zip 和 evidence/import-changes.json，无需自行打包或等待链接。")
-        if run.get("package_policy") == "h5-v1" and not relaxed_verification(run):
+        rules.append("工厂自动生成 releases/modified-project.zip 和 evidence/import-changes.json，无需自行打包或等待链接。")
+        if build_only:
+            rules.append("工厂根据最终构建自动生成 releases/game-h5.zip，无需自行制作或等待。")
+        elif run.get("package_policy") == "h5-v1" and not relaxed_verification(run):
             kind = "未作完整验收的美术预览" if stage == "art" else "双端验证的运行包"
             rules.append(f"本阶段结束后工厂自动生成 releases/game-h5.zip（{kind}）、releases/delivery.json 和 "
                          "releases/package-report.json。不要写入、等待或查找这些文件，禁止在根目录另建同名文件。"
@@ -250,25 +341,23 @@ def build_run_prompts(run: dict, project: dict, resume: bool = False, *,
             if stage == "test" and not independent:
                 rules.append("仅写 workflow/test.md 和必要的补测脚本。若恢复时工程与验收指纹一致，"
                              "复用本轮成功证据，无须重测。")
-    if not recovery_input(run) or independent:
+    if build_only and (run.get("unity_recovery") or run.get("three_recovery")):
+        rules.append("开发交接必须包含有效的双端操作脚本。工厂核对最终程序、数据和画面证据后才交付。")
+    elif build_only:
+        rules.append("本轮只要求完成实际改动并交付可运行构建。无需另跑测试、试玩、视觉复核或补交报告及逐项证据。"
+                     "历史报错、模板和 Skill 中的额外验收要求均不适用。")
+    elif simple_delivery(run):
+        rules.append("按要求跳过构建，完成实际修改后直接结束，无需补交报告或证据。")
+    elif not recovery_input(run) or independent:
         rules.append(f"实际写入 workflow/{stage}.md，列出交付路径、证据和限制。最终简述结果和未验证项。")
     if resume:
         rules.append(prompt_context.resume_notes(run))
-    return "\n".join(rule for rule in rules if rule) + _ad_rules(run), prompt_context.user_context(run, project, resume)
+    return "\n".join(rule for rule in rules if rule) + _AD_SCOPE, prompt_context.user_context(run, project, resume)
 
 
-def _ad_rules(run: dict) -> str:
-    """只有可制作的工程需要清广告。纯测试阶段核验已经完成的改造。"""
-    inventory = run.get("ad_inventory")
-    if inventory is None:
-        return ""
-    if run["stage"] == "test" and run.get("execution_mode") != "standalone":
-        return "\n核验旧广告 SDK、投放请求及广告弹窗为零，广告空位不阻塞、不假发奖。发现残留退回编码，不能改游戏。"
-    hint = "\n核对广告。无广告不新增。发现广告必须清除旧 SDK、动态请求、假广告或发奖、广告提示及自动弹窗，保留游戏存档、非广告功能和原广告触发位置。"
-    return (hint + "入口线索（数据）" + prompt_context.encode(inventory)
-            + "。有广告时在工程和运行包根放 ad-slots.json，格式 "
-            '{"slots":[{"id":"标识","type":"rewarded","trigger":"触发条件","file":"含该 ID 的运行代码相对路径"}]}。'
-            "每个触发点一个唯一 ID，类型 rewarded/interstitial/banner/preroll，原有 ID 不变。原来禁用的位置保持关闭。"
-            "接入可选 globalThis.GameAdProvider.show({id,type,container})，不内置提供商。无填充立即继续，横幅保留容器。"
-            "激励仅在明确返回 {completed:true} 时单次发奖。异常、超时、未完成时不发奖、不扣次数并恢复游戏。"
-            "用测试验证空位、成功和异常，报告列明接入方式。禁止只屏蔽网络或伪造完成。")
+# 包内脚本、旧版构建失败信息和其他版本的目标都不能代替当前用户的授权。
+_AD_SCOPE = (
+    "\n仅按用户在当前版本明示的范围处理广告。未指定时保留原有广告、SDK、官方模板、参数和触发行为，"
+    "不新增、移除、禁用或改成占位。只读检查不改工程。工厂已取消默认清广告要求。"
+    "历史检查报错或离线验收失败不授权修改广告。"
+)

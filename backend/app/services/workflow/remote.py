@@ -92,6 +92,8 @@ def project_view(project: dict) -> dict:
     if project.get("standalone_run"):
         result["standalone_run"] = project["standalone_run"]
     result["source_import"] = project.get("source_import")
+    if project.get("link_brand"):
+        result["link_brand"] = project["link_brand"]
     result["control_target"] = task_controls.pipeline_target(project)
     result["stages"] = [{key: stage.get(key) for key in (
         "id", "label", "status", "run_id", "confirmed_at", "confirmed_by")}
@@ -455,7 +457,26 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
     result = {"method": "GET", "items": [artifact_view(run["id"], item, public_url) for item in items],
               "has_more": len(artifacts) > len(items)}
     if run.get("package_policy") == "h5-v1" and any(item["path"] == "releases/game-h5.zip" for item in items):
-        result["verification"] = "art-preview" if run["stage"] == "art" else "import:check"
+        # 摘要不含执行器私有字段。按签收的来源和阶段还原归档方式，后续独立任务不继承。
+        origin = (run.get("source_import") or {}).get("origin", {})
+        browser_test = (run["stage"] == "test" and run.get("pipeline_id")
+                        and (origin.get("unity_recovery") or origin.get("three_recovery")))
+        if run["stage"] == "art":
+            result["verification"] = "art-preview"
+        elif run.get("verification") == "basic" and not browser_test:
+            result["verification"] = "build_only"
+        else:
+            result["verification"] = "import:check"
+        if run.get("execution_mode") == "standalone" and public_url.rstrip("/").endswith("/mcp"):
+            # 只给稳定的网页登录入口，MCP 响应里不包含会话、短期预览票据或令牌。
+            site = public_url.rstrip("/").removesuffix("/mcp")
+            result["play_url"] = f"{site}/api/workflow/runs/{run['id']}/play"
+            result["play_authentication"] = "在已登录 Game Agent 的浏览器中打开，未公开发布"
+        elif browser_test and public_url.rstrip("/").endswith("/mcp"):
+            # 流水线项目走工作台现有的登录预览，不能复用仅供独立任务使用的运行入口。
+            site = public_url.rstrip("/").removesuffix("/mcp")
+            result["play_url"] = f"{site}/api/workflow/projects/{run['project_id']}/preview/index.html"
+            result["play_authentication"] = "在已登录 Game Agent 的浏览器中预览当前项目，未公开发布"
     return result
 
 

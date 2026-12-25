@@ -82,6 +82,9 @@ def register(args):
     if any(not label.isprintable() or label != label.strip() for label in (filename, args.title, args.version)):
         raise ValueError("名称、版本和 ZIP 文件名须为无首尾空格的可显示文本")
     url = normalize_game_url(args.url)
+    # 同一应用的多语言入口、标题改动和广告锚点共用应用编号。
+    if (page := portal_page(url)) and page[0] == "yandex":
+        url = page[1]
     library = ROOT / "resources/game-sources"
     records, archives = library / "records", library / "archives"
     if any(path.is_symlink() for path in (records, archives, library, *library.parents)):
@@ -150,6 +153,7 @@ def main():
     portal = commands.add_parser("capture", help="核验授权 H5 发布目录、Y8、CrazyGames 或 Poki 的游戏构建并出具回执")
     portal.add_argument("url", help="官方游戏详情页")
     portal.add_argument("--output", type=Path, required=True, help="新建的结果目录")
+    portal.add_argument("--metadata-only", action="store_true", help="仅核对 Poki 详情页身份和登记版本，不下载运行包")
     portal.add_argument("--actions", type=Path, help="在线与断网回放使用的玩家操作和结果断言 JSON")
     portal.add_argument("--require-files", type=Path, help="游戏声明的必需文件路径 JSON 数组，仅用于核对覆盖率")
     portal.add_argument("--sessions", type=int, choices=range(1, 11), default=1, help="同一版本正常试玩次数，用于收集延迟加载或随机资源")

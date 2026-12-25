@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { launchBrowser, runBrowserWorker } from './portal-sandbox.mjs'
+import { launchBrowser, runBrowserWorker, unityResponseReader } from './portal-sandbox.mjs'
 import { authorizedStages, parseActions, performActions, probePortalStages } from './portal-actions.mjs'
 
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -89,13 +89,17 @@ function officialHost(url, platform) {
 const require = createRequire(import.meta.url)
 let pngReader
 // WebGL 的绘图缓冲区在合成后可被清空。读取浏览器已合成的截图，避免把画布尺寸等同于游戏画面。
-async function hasRenderedCanvas(frame, index) {
+async function hasRenderedCanvas(frame, index, deadline) {
   if (!pngReader) {
     const modules = path.dirname(process.env.GAME_IMPORT_PLAYWRIGHT_MODULE || '/opt/game-agent-tools/browser/node_modules/playwright')
     pngReader = require(path.join(modules, 'playwright-core/lib/utilsBundle.js')).PNG.sync
   }
   const canvas = frame.locator('canvas').nth(index)
-  const screenshot = await canvas.screenshot({timeout: 2000, scale: 'css'})
+  // CPU 受限时合成 WebGL 首帧可能需要数秒。允许单次截图完成，但不延长整轮观察。
+  // Playwright 的 timeout 为 0 会取消时限，预算耗尽时直接结束本次采样。
+  const timeout = Math.min(15_000, deadline - Date.now())
+  if (timeout <= 0) return false
+  const screenshot = await canvas.screenshot({timeout, scale: 'css'})
   const {width, height, data} = pngReader.read(screenshot)
   const colors = new Set()
   for (let row = 1; row < 24; row++) {
@@ -108,7 +112,7 @@ async function hasRenderedCanvas(frame, index) {
   return false
 }
 
-async function inspectSurface(frame, canvasSeen) {
+export async function inspectSurface(frame, canvasSeen, deadline) {
   const result = await frame.evaluate(() => {
     const body = document.body
     if (!body) return null
@@ -128,7 +132,11 @@ async function inspectSurface(frame, canvasSeen) {
       visible_text_chars: Math.min(raw.length, 10000), visible: Boolean(hud), text: raw.slice(0, 340), title: document.title.slice(0, 120)}
   }).catch(() => null)
   if (result?.kind === 'canvas') {
-    result.rendered_pixels = canvasSeen || await hasRenderedCanvas(frame, result.canvasIndex).catch(() => false)
+    result.rendered_pixels = canvasSeen || await hasRenderedCanvas(frame, result.canvasIndex, deadline).catch(error => {
+      // 把超时与采到纯色画面分开记录，不保存浏览器异常正文或截图。
+      if (error.name === 'TimeoutError') result.screenshot_timeout = true
+      return false
+    })
     result.visible ||= result.rendered_pixels
   }
   if (result) {
@@ -164,6 +172,10 @@ async function observe(spec, steps, probeStages) {
       for (let f = frame; f && f !== page.mainFrame(); f = f.parentFrame()) if (f === game) return true
       return false
     }
+    function currentEntry(frame) {
+      return frame && frame === game && !frame.isDetached() && !restricted &&
+        urlPath(publicUrl(frame.url())) === report.entry && matchesParent(frame, spec, page)
+    }
     function markEntry(request, url) {
       if (!url || !request.isNavigationRequest() || request.resourceType() !== 'document' || url.hostname !== spec.host) return
       const frame = requestFrame(request)
@@ -178,6 +190,8 @@ async function observe(spec, steps, probeStages) {
     function inRelease(request, url) {
       return game && base && isGameFrame(requestFrame(request)) && url?.origin === base.origin && url.pathname.startsWith(base.pathname)
     }
+    // 必须在导航前启用，才能关联已匹配游戏文档和同一帧内的大文件响应。
+    const readBuffered = await unityResponseReader(page, () => report.entry).catch(() => null)
     await context.route('**/*', route => {
       const req = route.request(), url = publicUrl(req.url())
       if (['data:', 'blob:'].some(prefix => req.url().startsWith(prefix))) return route.continue()
@@ -222,7 +236,19 @@ async function observe(spec, steps, probeStages) {
       if (Number(headers['content-length']) > maxMember) { fail(name, '资源超过单文件上限'); return }
       if (headers['content-type']?.includes('text/html') && !/\.x?html?$/i.test(name)) { fail(name, '资源返回 HTML 提示页'); return }
       let bytes
-      try { bytes = await response.body() } catch { fail(name, '浏览器未提供完整响应体', status); return }
+      try {
+        bytes = await response.body()
+      } catch (error) {
+        const evicted = /evicted from inspector cache/i.test(error.message)
+        if (evicted && readBuffered && requestFrame(req) === game && currentEntry(game)) {
+          bytes = await readBuffered(response).catch(() => null)
+        }
+        if (!bytes) {
+          fail(name, evicted ? '浏览器已清除缓存中的响应体' : '浏览器未提供完整响应体', status)
+          return
+        }
+        report.buffered_responses = (report.buffered_responses || 0) + 1
+      }
       if (bytes.length > maxMember || (range && bytes.length !== Number(range[2]))) { fail(name, '响应体长度异常'); return }
       if (isEntry) {
         const html = bytes.toString('utf8')
@@ -277,8 +303,18 @@ async function observe(spec, steps, probeStages) {
           portalStarted = await play.click({timeout: 1000}).then(() => true).catch(() => false)
         }
       }
-      if (documentAccepted && game && urlPath(publicUrl(game.url())) === report.entry && matchesParent(game, spec, page)) {
-        const surface = await inspectSurface(game, canvasSeen)
+      if (documentAccepted && currentEntry(game)) {
+        const frame = game
+        const surface = await inspectSurface(frame, canvasSeen, deadline)
+        if (surface?.screenshot_timeout) report.screenshot_timeouts = (report.screenshot_timeouts || 0) + 1
+        // 等待截图期间可能发生导航。旧帧的像素不能作为新入口的启动证据。
+        if (!currentEntry(frame)) {
+          report.surface = null
+          canvasSeen = false
+          surfaceSince = 0
+          await delay(400)
+          continue
+        }
         canvasSeen ||= Boolean(surface?.rendered_pixels)
         if (surface) {
           const errorPage = publicError.test(surface.text) || publicError.test(surface.title)
@@ -300,10 +336,9 @@ async function observe(spec, steps, probeStages) {
             }
             if ((nextAction === steps.length || actionsFailed) && !pending.size && !jobs.size && Date.now() - surfaceSince >= 12_000 && Date.now() - lastActivity >= 3_000) {
               if (probeStages && !steps.length) {
-                const frame = game
                 Object.assign(report, await probePortalStages({
                   frame, detail: spec.detail.href, entry: report.entry, deadline,
-                  valid: () => game === frame && !restricted && matchesParent(frame, spec, page),
+                  valid: () => currentEntry(frame),
                   snapshot: () => ({ loaded: new Set(files.keys()), pending: pending.size + jobs.size, lastActivity,
                     failed: new Set([...failures.values()].map(row => row.path).filter(Boolean)) }),
                 }))
@@ -315,7 +350,10 @@ async function observe(spec, steps, probeStages) {
       }
       await delay(400)
     }
-    if (Date.now() >= deadline) report.stop_reason = budgetReason(report.entry, documentAccepted, report.surface)
+    if (restricted) report.stop_reason = 'access_or_error_page'
+    if (Date.now() >= deadline && report.stop_reason !== 'access_or_error_page') {
+      report.stop_reason = budgetReason(report.entry, documentAccepted, report.surface)
+    }
     if (report.stop_reason === 'no_game_document' && report.page_status === null) report.stop_reason = 'portal_unavailable'
     stopped = true
     // 先给已收到头部的响应收尾；结束后仍无完整字节的资源在缺口表中逐项登记。
@@ -332,7 +370,7 @@ async function observe(spec, steps, probeStages) {
   } finally { await browser.close() }
 }
 
-try {
+async function main() {
   const worker = process.argv[2] === '--worker'
   const [platform, detail, source, fourth, fifth] = process.argv.slice(worker ? 3 : 2)
   const spec = checkedInput(platform, detail, source)
@@ -349,8 +387,10 @@ try {
       {output: fourth, network: true})
     console.log('官方详情页试玩观察已完成，请查看 observation.json')
   }
-} catch (error) {
+}
+
+if (fileURLToPath(import.meta.url) === process.argv[1]) await main().catch(error => {
   // 隔离器错误含子进程命令，不转录其中的环境、会话、URL 或浏览器内部消息。
   console.error(error.cmd ? '隔离试玩观察未完成，请检查浏览器运行环境和时限' : String(error.message).slice(0, 180))
   process.exitCode = 1
-}
+})

@@ -2,9 +2,13 @@
 
 **3.4.0** 继续提供 21 个工具。工程 ZIP 和参考资料可通过 `get_upload_info` 取得临时上传授权。已有工程的换皮加玩法、按版本接力、复用已审清单与验收范围都在 `start_standalone_task` 配置。用 `get_run` 查看版本进度和分段预算，用 `query_artifacts` 下载已交付版本。详见[调用示例与恢复方法](MCP_CLIENT_GUIDE.md#32-分版本开发和验收范围)。
 
-> **H5 自动取包**　通过 `create_project` 提交一条授权目录中的 H5 链接，省略 `production_plan`。当团队库没有登记时，工厂会采集、检查动态关卡、尝试补件并断网复验。仅取包不启动制作。按原参数轮询 `acquiring_source`，原提交者可用同一 MCP 身份下载 `captured_package.download_url`。详见[使用范围和回执](PROJECT_IMPORT.md#一句话取包或执行链接改版)。
+> **新游戏链接**　用户要在链接指向的游戏上执行操作时，优先调用 `create_project`。传 `source_url` 和用户原话 `brief`，省略 `production_plan`。取包、试玩、改名、换皮和开发都先查来源。换皮时同时改游戏名与 Logo 属于同一工程任务。收到 `awaiting_source` 时说明缺件并等待，不改做 `start_image_job`。Yandex Games 按应用 ID 核对工程来源，具体操作见[新链接的处理顺序](MCP_CLIENT_GUIDE.md#新链接的处理顺序)。
 
-> **已有工程开发**把原游戏链接与改版需求交给 `create_project`，省略 `production_plan`。可直接修改的工程按单项或四阶段执行。需要恢复的运行包先核对来源，取得同版恢复工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
+> **H5 自动取包**　提交一条授权目录中的 H5 链接，团队库没有登记时，工厂会采集、检查动态关卡、尝试补件并断网复验。仅取包不启动制作。按原参数轮询 `acquiring_source`，原提交者可用同一 MCP 身份下载 `captured_package.download_url`。详见[使用范围和回执](PROJECT_IMPORT.md#一句话取包或执行链接改版)。
+
+> **Poki 来源**　提交原始需求。MCP 会清理旧版来源说明，清理后只剩一条游戏链接时仅取包。指定完整计划时可以先取得工程并保存草稿。等待补源时通过 `source_check.mode` 和 `capture_attempted` 区分查库、仅核对身份和采集尝试。
+
+> **按授权继续**　只读试玩保持原工程不变。明确改版时，可直接修改的工程按单项或四阶段执行，需要恢复的运行包取得同版可编辑工程后走四阶段。链接自动改版均关闭自动发布。也可用专用 ZIP 入口上传工程（最大 500 MB）。[工程导入与示例](PROJECT_IMPORT.md)
 
 使用 FastMCP 4.1.4，通过 Streamable HTTP 将四阶段工作流开放给可信内部客户端。
 MCP 与 REST 同进程运行，共用 `workflow.engine`、PostgreSQL 中的运行记录和 LangGraph 检查点，以及磁盘上的产物快照。
@@ -266,7 +270,7 @@ location / {
 | `inspect_project_import` | 传 `upload_id` 检查上传工程的根目录、引擎和可编辑范围。有多个候选时再传 `project_root`。 |
 | `preview_skill_selection` | 按项目、阶段、任务及人工增减只读预览 Skill 和能力限制。独立任务传 `execution_mode="standalone"`，默认预览正式阶段。 |
 | `list_projects` / `get_project` | 查询授权项目；项目详情包含 `production_plan` 摘要、`pipeline` 与 `publication` |
-| `create_project` | 传 `name`、`request_id` 和 `brief`。原游戏链接放在正文或 `source_url`。按返回的 `standalone_run.id` 或 `pipeline.run_id` 查进度。`acquiring_source` 同参重查，`awaiting_source` 按提示补件，`needs_source_selection` 需澄清来源或用途。 |
+| `create_project` | 传 `name`、`request_id` 和原始 `brief`。操作新游戏链接时传 `source_url`，省略 `production_plan`。创作参考链接只写入 `brief`。按返回的 `standalone_run.id` 或 `pipeline.run_id` 查进度。`acquiring_source` 同参重查，`awaiting_source` 按提示补件，`needs_source_selection` 需澄清来源或用途。 |
 | `start_pipeline` | 传 `project_id`、`request_id` 启动已确认的计划。恢复工程可传 `validation_mode` 和 `motion_review`，明确返修时传 `revision_brief`。 |
 | `get_run` | 用 `run_id` 查询状态和待答问题，独立任务完成后在 `delivery` 返回可直接下载的文件。可传 `after_event`、`event_limit` 读事件，`question_offset`、`question_limit` 读问题。传 `include_details=true` 读 Skill 和导入基线证据。 |
 | `answer_questions` | 用 `run_id`、`answers`、`request_id` 回答当前问题并恢复同一运行 |
@@ -276,7 +280,7 @@ location / {
 | `start_standalone_task` | 在副本执行独立任务。省略 `stage` 时根据用户原话选阶段和 Skill，指定 `stage` 时直接启动，可调整 Skill。 |
 | `start_stage` | 按正式阶段顺序手动执行，必填 `project_id`、`stage`、`request_id`。重跑上游会使下游确认失效。 |
 | `confirm_stage` | 验收 `get_run.requires_confirmation=true` 的手动正式阶段，要求 `project_id`、`stage`、`run_id`、`request_id`，可传 `note`。 |
-| `publish_project` | 发布通过验收的构建；要求 `project_id`、`slug`、`request_id` |
+| `publish_project` | 发布已确认的可运行构建；要求 `project_id`、`slug`、`request_id` |
 | `apply_unity_web_replacements` | 将备妥的 Unity 原生贴图和网页文件写入清单指定的隔离项目，返回技术验收与回滚包 |
 
 ### 1. 准备模板、资料与模型设置
@@ -295,7 +299,7 @@ location / {
 `brief` 既兼容文本，也接受对象。对象使用 `name`、`genre`、`platform`、`engine`、
 `audience`、`cycle`、`idea`、`scope` 字段。统一美术需求写进
 `production_plan.art_requirements`，各阶段提示词在 `production_plan.stages` 一次填好。
-优先保留模板的交付、构建、测试与美术证据要求，只修改用户需要的范围。
+只修改用户指定的范围。编码任务默认只交付可运行构建，包括续做旧工单和旧客户端传入 `verification=full` 的情况。模板里的额外测试、报告或逐项证据不作为交付条件。用户明确要求测试时另开 `test`。
 
 输入的用途不同：
 
@@ -353,7 +357,7 @@ location / {
 这些字段放在 `production_plan` 内。`autonomous:false` 保留需要补充时暂停提问的行为；
 四阶段仍会自动衔接。`autonomous:true` 是用户授权 Agent 对执行中的问题自行决策，
 不是“启用自动四阶段”的开关；不要因其他 Agent 正在调用就自动打开。
-`auto_publish:true` 在验收通过后发布网页构建；`publish_slug` 留空会用独立项目 ID，
+`auto_publish:true` 在完成已授权流程后发布网页构建；`publish_slug` 留空会用独立项目 ID，
 也可指定 3–64 位小写字母、数字、连字符构成的独立路径名，首尾不能是连字符。
 
 显式传 `production_plan` 时，`create_project` 保存草稿。将返回的 `id` 用作 `project_id` 启动计划。省略计划且链接改版已自动启动时，直接查询进度。
@@ -371,28 +375,23 @@ location / {
 
 ### 恢复工程的验收与返修
 
-先看 `get_capabilities().import_runtime.defold_recovery`。新恢复管线及显式返修采用 `incremental-v1`。在已交付或独立验收明确退回的恢复工程上，按用户授权调用 `start_pipeline`。
+Unity WebGL 可查 `get_capabilities().import_runtime.unity_recovery`。常规链接由工厂自动判断。明确使用开发者上传的 WebGL 构建恢复 Poki 项目时，可在 `create_project` 中附加 `unity_upload=true`，保留原始需求和 `source_url`，省略 `production_plan`。收到 `awaiting_source` 后沿用 `source_upload` 的标识上传，并用原建项参数重试。改版通过四阶段后，用最后一阶段的 `get_run.delivery.play_url` 登录预览，用 `delivery.items` 下载。详见 [Unity WebGL 上传恢复](PROJECT_IMPORT.md#unity-webgl-上传恢复)。
+
+Defold 可查 `get_capabilities().import_runtime.defold_recovery`。该分支的恢复工程和返修只要求可运行构建。在已交付或独立验收明确退回的恢复工程上，按用户授权调用 `start_pipeline`。
 
 ```json
 {
   "project_id": "<已完成恢复项目的 ID>",
   "request_id": "revision-001",
-  "revision_brief": "修复首次教学手势指错目标的问题，保留其余表现并复测。"
+  "revision_brief": "修复首次教学手势指错目标的问题，保留其余表现。"
 }
 ```
 
-返修沿用原工作区、模型和已确认的原型、美术，只跑开发与测试，关闭自动发布。相同请求重试复用原参数和请求 ID。每轮最多自动退回开发一次。普通执行错误走 `resume_task`。上次成功交付的运行 ID 在 `get_project.previous_delivery`。
+返修沿用原工作区、模型和已确认的原型、美术，只跑开发与归档交付，关闭自动发布。相同请求重试复用原参数和请求 ID。失败后用 `resume_task` 继续。上次成功交付的运行 ID 在 `get_project.previous_delivery`。
 
-两个范围独立设置。仅在启动恢复草稿或提交返修时向 `start_pipeline` 传参。已启动的链接管线继续按冻结策略执行。
+旧客户端的 `validation_mode`、`motion_review` 和 `motion_samples` 参数继续兼容。开发与自动交付不要求额外测试或动效对照。已保存的历史报告可继续读取。
 
-| 参数 | 默认行为 | 用户明确要求完整验证时 |
-| --- | --- | --- |
-| `validation_mode` | `auto` 按改动选测，影响公共模块或范围不明时扩大覆盖，交付前执行一次桌面与模拟触屏简测 | `full` 运行全部规则用例和工程浏览器回归脚本，并执行双端简测 |
-| `motion_review` | `sample` 保留完整映射，独立测试抽查关键动画、特效及教学 | `full` 对照所有可执行场景 |
-
-已建立场景映射的恢复开发或测试在失败、取消、中断后，可向 `resume_task` 传最新管线 `control_target` 作为 `target`，另传新 `request_id` 和 `motion_samples`（1–16 个不重复的可执行场景 key）。这只调整画面对照。增量策略仍会补入已知缺陷和关联场景。
-
-**查结果时先看摘要**。从 `get_project` 返回的 `stages` 取测试阶段的 `run_id`。有签收记录后，向 `get_run` 传入该 ID 即可查看 `validation_summary`，其中有选测原因、关联用例、抽查项、缺陷与验证耗时。需要报告或交付包时，用 `query_artifacts` 传 `run_id`，从列表中按 `path` 找到条目，再传该条目的 `id` 作为 `artifact_id`。优先查看 `workflow/test.md`，更多证据及两个 ZIP 见[恢复工程的交付说明](PROJECT_IMPORT.md#恢复工程的基线与交付)。
+从 `get_project.stages` 取 `test` 阶段的 `run_id`，调用 `query_artifacts` 领取交付包。两个 ZIP 的用途见[恢复工程的交付说明](PROJECT_IMPORT.md#恢复工程的基线与交付)。
 
 
 ### 4. 轮询与 human-in-the-loop
@@ -405,7 +404,7 @@ location / {
 
 同一运行、同一模型在两个不同图步用这种方式成功恢复后，工厂会主动缩减后续并行工具调用中的大图。事件中 `reduced_batch_uploads=1` 表示该批实际采用过原分辨率 WebP 传输副本。需要逐像素核对时可单独调用一次 `read_file`。这项优化自动生效，MCP 调用参数保持原样。
 
-导入工程的代码或测试阶段正常收尾时，工厂按当前尝试补跑缺失或过期的必选验证。构建字节变化会触发新的浏览器检查。真实失败会返回命令和退出原因，只读试玩使用自己的试玩验收。历史工程包若有经核验的私有框架文件，取同一次运行的最新 `query_artifacts` 清单。净化包带有新 ID、新哈希、`replaces_artifact_id` 和 `replaces_sha256`，原链接已经撤回。用户自己的同名资源按文件内容识别和保留。
+导入工程在编码收尾时补做缺失或过期的构建。静态网页直接暂存入口和资源。用户单独启动的测试和只读试玩仍按所选方式执行。历史工程包若有经核验的私有框架文件，取同一次运行的最新 `query_artifacts` 清单。净化包带有新 ID、新哈希、`replaces_artifact_id` 和 `replaces_sha256`，原链接已经撤回。用户自己的同名资源按文件内容识别和保留。
 
 `get_run({"run_id":"example-run"})` 默认返回状态、当前轮次和第一页待答问题。实时跟进时可按 `poll_after_seconds` 建议的间隔查询。要从头读取执行记录，首次传 `after_event=0`，之后用 `next_event_cursor` 作为下次的 `after_event`。遇到 `has_more_events=true` 立即翻页。`event_cursor` 表示这次查询时的最新事件序号，直接用它续读会跳过尚未读完的页。需要核对 Skill 或导入证据时再传 `include_details=true`。
 
@@ -415,7 +414,7 @@ location / {
 | --- | --- |
 | `queued` / `running` | 后台执行中，保存标识并继续轮询 |
 | `awaiting_input` | 任何模式都要读取真实待答问题，按用户已给的信息回答或请用户补充，再用 `answer_questions` 提交。 |
-| `awaiting_confirmation` | 只有 `requires_confirmation=true` 的手动正式阶段需要人工验收并调用 `confirm_stage`。由 `start_pipeline` 启动的阶段由工厂自动验收，按 `poll_after_seconds` 回查 `get_project` 即可。 |
+| `awaiting_confirmation` | 只有 `requires_confirmation=true` 的手动正式阶段需要人工验收并调用 `confirm_stage`。`start_pipeline` 启动后各阶段自动衔接，按 `poll_after_seconds` 回查 `get_project` 即可。 |
 | `completed` | 当前运行已完成。全流程是否结束以项目的 `pipeline.status` 为准。 |
 | `failed` / `interrupted` / `cancelled` | 核对错误及当前归属，处理阻塞后按 `control_target` 调用 `resume_task`。 |
 
@@ -446,7 +445,7 @@ location / {
 
 已导入的静态 H5 根工程支持包体优化。通过 `get_capabilities.workflow_features.static_h5_package_optimization` 判断。独立减包调用 `start_standalone_task`，阶段选 `code`，需求中明确保留原件、精简运行包和验证范围。四阶段任务通过 `start_pipeline` 启动，无发布需求时在制作计划中设置 `auto_publish=false`。内部工具由 Game Agent 按阶段选用。
 
-在已完成的独立任务或全流程最终测试运行中读取 `get_run.delivery.items`，也可以使用 `query_artifacts`。优先取 `releases/game-h5.zip` 试玩，继续编辑用 `releases/modified-project.zip`。通过 `releases/delivery.json` 核对 SHA-256，查看 `releases/package-report.json` 了解压缩效果、排除文件和增长提醒。`delivery.verification` 为 `art-preview` 时只表示独立美术预览。详见[静态包体优化说明](PROJECT_IMPORT.md#静态-h5-包体优化)。
+在已完成的独立任务或全流程的自动交付运行中读取 `get_run.delivery.items`，也可以使用 `query_artifacts`。优先取 `releases/game-h5.zip` 试玩，继续编辑用 `releases/modified-project.zip`。通过 `releases/delivery.json` 核对 SHA-256，查看 `releases/package-report.json` 了解压缩效果、排除文件和增长提醒。`delivery.verification` 为 `art-preview` 时只表示独立美术预览。详见[静态包体优化说明](PROJECT_IMPORT.md#静态-h5-包体优化)。
 
 全流程 `pipeline.status:completed` 后检查 `get_project.publication`。
 `auto_publish:true` 时使用实际返回的 `publication.url` 作为试玩地址；若返回相对路径，
@@ -462,8 +461,7 @@ location / {
 }
 ```
 
-以上为 `publish_project` 参数。发布仍校验四阶段确认、最终源码、资源、构建与测试证据；
-它不会绕过已经失效的验收，也不会覆盖其他项目占用的路径。
+以上为 `publish_project` 参数。发布仍核对权限、阶段确认、最终源码、资源和构建，不能覆盖其他项目占用的路径。
 
 已完成的独立任务可直接下载。调用 `get_run({"run_id":"example-run"})`，响应的 `delivery` 含 `method:"GET"`、`items` 和 `has_more`。按 `items[].authentication` 的要求，使用本次 MCP 连接的 Bearer 直接 GET 所选项的 `download_url`，保存后核对 `size` 和 `sha256`。这个步骤只需运行 ID。若客户端丢失了启动回执，使用原参数及原 `request_id` 重试 `start_standalone_task`，已完成的同一运行也会返回 `delivery`。
 

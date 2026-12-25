@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { pipelineCheckpointRun, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { pipelineCheckpointRun, projectSteps, runStep, statusLabels, verificationLabels } from '../data/gameWorkflow.js'
 import { activityDetails, currentActivity, elapsedTime } from '../utils/workflowActivity.js'
 import StudioIcon from './StudioIcon.vue'
 import WorkflowActivityFeed from './WorkflowActivityFeed.vue'
@@ -50,14 +50,14 @@ const activeRun = computed(
     ) ||
     orderedRuns.value[0],
 )
-// 测试阶段仍能查看本次编码的快照；独立副本只展示所选运行，不能串到其他历史任务。
+// 交付阶段仍能查看本次编码的快照；独立副本只展示所选运行，不能串到其他历史任务。
 const versionRun = computed(() => {
   if (props.standalone || activeRun.value?.milestones?.length) return activeRun.value
   const codeId = props.project.stages?.find(stage => stage.id === 'code')?.run_id
   return props.runs.find(run => run.id === codeId)
 })
 const verification = computed(() => verificationLabels[activeRun.value?.verification])
-const unverified = computed(() => ['basic', 'none'].includes(activeRun.value?.verification))
+const unverified = computed(() => activeRun.value?.verification === 'none')
 // 独立任务在各自的工程副本里交付；历史运行的游戏、产物与左侧记录使用同一个运行 ID。
 const previewRoot = computed(() => {
   if (!props.standalone) return `/api/workflow/projects/${encodeURIComponent(props.project.id)}/preview/`
@@ -163,8 +163,8 @@ function artifactTitle(item) {
   const size = item.name.endsWith('.zip') && Number.isFinite(item.size) ? ` · ${(item.size / 1e6).toFixed(2)} MB` : ''
   return `${label}${size} · ${item.name}`
 }
-function stageName(id) {
-  return workflowSteps.find(step => step.id === id)?.name || id
+function stageName(run) {
+  return runStep(run)?.name || run.stage
 }
 function showRunDetails(_stageId, runId) {
   // 产物按运行 ID 打开，正式流程仍控制当前执行阶段。
@@ -313,7 +313,7 @@ const stageStatus = (id) =>
         </label>
         <nav v-if="!standalone" class="run-stage-strip" aria-label="制作阶段筛选">
           <button
-            v-for="(step, index) in workflowSteps"
+            v-for="(step, index) in projectSteps(project, runs)"
             :key="step.id"
             :class="[
               stageStatus(step.id),
@@ -362,7 +362,7 @@ const stageStatus = (id) =>
                   : statusLabel || '等待开始制作')
               }}
             </strong>
-            <small v-if="verification" :class="{ unverified }">{{ activeRun.milestones?.length ? '本版验收' : '验收方式' }} · {{ verification }}</small>
+            <small v-if="verification" :class="{ unverified }">{{ activeRun.milestones?.length ? '本版交付' : '交付方式' }} · {{ verification }}</small>
             <small v-if="activityDetail">{{ activityDetail }}</small>
             <small v-else-if="activeRun || !standalone">
               {{ activeRun ? `本阶段历时 ${duration}` : '四阶段自动衔接' }}
@@ -461,12 +461,12 @@ const stageStatus = (id) =>
         aria-labelledby="run-view-artifacts"
       >
         <header v-if="artifactRun" class="artifact-toolbar">
-          <span>{{ stageName(artifactRun.stage) }} · {{ artifacts.length }} 份</span>
+          <span>{{ stageName(artifactRun) }} · {{ artifacts.length }} 份</span>
           <span v-if="standalone && unverified" class="unverified">{{ verification }}</span>
           <select v-if="!standalone && orderedRuns.length > 1" aria-label="选择查看产物的运行"
                   :value="artifactRun.id" @change="selectedArtifactRunId = $event.target.value">
             <option v-for="item in orderedRuns" :key="item.id" :value="item.id">
-              {{ stageName(item.stage) }} · {{ item.id.slice(0, 8) }} · {{ statusLabels[item.status] || item.status }}
+              {{ stageName(item) }} · {{ item.id.slice(0, 8) }} · {{ statusLabels[item.status] || item.status }}
             </option>
           </select>
         </header>

@@ -18,6 +18,7 @@ from app.services.workflow.recovery_validation import RecoveryRepairRequired, re
 from app.services.workflow.runs import PIPELINES
 from app.services.workflow.submissions import describe_submission, find_answer_run_id
 from app.services.workflow.transitions import change_pipeline, change_status, edit_project
+from app.services.workflow.verification_policy import attempt_validations, recovery_smoke
 
 
 def update_pipeline(project_id: str, *, control_receipt: dict | None = None,
@@ -94,6 +95,20 @@ def _test_needs_repair(run: dict) -> bool:
             and failure.get("data", {}).get("error_type") == RecoveryRepairRequired.__name__)
 
 
+def _three_smoke_failed(run: dict) -> bool:
+    """只认可当前版本在浏览器中实际执行失败的操作。缺回执、构建或容器故障仍走常规重试。"""
+    if not run.get("three_recovery") or not recovery_smoke(run):
+        return False
+    checks = attempt_validations(run)
+    build, smoke = checks.get("import:build", {}), checks.get("import:check", {})
+    digest = build.get("source_before")
+    return bool(digest and digest == build.get("source_after") == smoke.get("source_before") == smoke.get("source_after")
+                and build.get("exit_code") == smoke.get("project_check_exit_code") == 0
+                and smoke.get("exit_code") == smoke.get("browser_exit_code") == 1
+                and any(line.startswith(("desktop 简测失败", "mobile 简测失败"))
+                        for line in (smoke.get("output") or "").splitlines()))
+
+
 def _start_revision(project: dict, brief: str, receipt: dict | None, motion_review: str,
                     validation_mode: str = "auto") -> dict:
     """已交付或明确退回开发的恢复工程可按新要求返修，原计划和交付仍按原运行 ID 查询。"""
@@ -101,7 +116,9 @@ def _start_revision(project: dict, brief: str, receipt: dict | None, motion_revi
     if not isinstance(brief, str) or not brief.strip() or len(brief) > 12000:
         raise ValueError("返修要求不能为空，最多 12000 字")
     plan, stages = project["pipeline"], project["stages"]
-    if (not recovery_input(project) or plan["status"] not in {"completed", "failed"}
+    origin = (project.get("source_import") or {}).get("origin") or {}
+    three = project.get("link_pipeline") and origin.get("three_recovery")
+    if (not (three or recovery_input(project)) or plan["status"] not in {"completed", "failed"}
             or tuple(stage["id"] for stage in stages) != engine.STAGE_IDS
             or not plan.get("run_id") or plan["run_id"] != stages[-1].get("run_id")
             or stages[-1]["status"] != plan["status"]
@@ -111,9 +128,11 @@ def _start_revision(project: dict, brief: str, receipt: dict | None, motion_revi
     if plan["status"] == "failed":
         test = engine.load("runs", plan["run_id"])
         if (test["project_id"] != project_id or test.get("pipeline_id") != plan["id"]
-                or test["status"] != "failed" or not _test_needs_repair(test)):
+                or test["status"] != "failed" or test["id"] != plan["run_id"]
+                or not (_three_smoke_failed(test) if three else _test_needs_repair(test))):
             raise ValueError("本次失败没有独立测试退回依据，请从原检查点恢复")
-        verify_repair_report(engine.resolve_workspace(project["workspace"]), test)
+        if not three:
+            verify_repair_report(engine.resolve_workspace(project["workspace"]), test)
     if project_id in PIPELINES and not PIPELINES[project_id].done():
         raise ValueError("原调度任务尚未结束，请稍后再试")
     engine.ensure_workspace_available(project)
@@ -132,12 +151,15 @@ def _start_revision(project: dict, brief: str, receipt: dict | None, motion_revi
             ]
             current["production_plan"].update(auto_publish=False, publish_slug="")
             current["pipeline"] = {"id": uuid4().hex, "status": "draft", "revision_brief": brief.strip(),
-                                   "validation_policy": "incremental-v1", "validation_mode": validation_mode,
-                                   "previous_pipeline_id": previous["id"], "motion_review": motion_review}
-            if previous["status"] == "failed":
+                                   "previous_pipeline_id": previous["id"]}
+            # Three.js 沿用双端简测，不引入 Defold 的动作抽查和报告要求。
+            if not three:
+                current["pipeline"].update(validation_policy="incremental-v1", validation_mode=validation_mode,
+                                           motion_review=motion_review)
+            if not three and previous["status"] == "failed":
                 current["pipeline"]["defects"] = _review_defects(test)
                 current["pipeline"]["previous_repair"] = True
-            if previous["status"] == "failed" and previous.get("motion_samples") and motion_review == "sample":
+            if not three and previous["status"] == "failed" and previous.get("motion_samples") and motion_review == "sample":
                 current["pipeline"]["motion_samples"] = previous["motion_samples"]
                 current["pipeline"]["inherited_samples"] = True
             change_pipeline(current, stamp, status="running", approved_at=stamp, current_stage="code",
@@ -191,20 +213,28 @@ def start_pipeline(project_id: str, *, control_receipt: dict | None = None,
 def stage_prompt(project: dict, stage_id: str) -> str:
     plan = project["production_plan"]
     pipeline = project.get("pipeline", {})
+    origin = (project.get("source_import") or {}).get("origin", {})
+    browser_test = origin.get("unity_recovery") or origin.get("three_recovery")
+    if stage_id == "test":
+        prompt = plan["stages"]["test"]["prompt"] if browser_test else "沿用已确认的工程生成交付包。"
+        return prompt + ("\n" + pipeline["revision_brief"] if pipeline.get("revision_brief") else "")
+    if stage_id == "code" and origin.get("three_recovery") and pipeline.get("revision_brief"):
+        return "只在现有独立版本上返修，保留未涉及的功能和美术。与旧简报冲突时以本轮为准。\n" + pipeline["revision_brief"]
     if pipeline.get("validation_policy") == "incremental-v1" and pipeline.get("revision_brief") and stage_id in {"code", "test"}:
-        previous = "先读 workflow/test.md 的上次退回意见并复验。" if pipeline.get("previous_repair") else ""
-        return previous + "保留现有功能和美术，按本轮要求" + ("返修" if stage_id == "code" else "独立验收") + "。\n" + pipeline["revision_brief"]
+        previous = "参考 workflow/test.md 的上次退回意见。" if pipeline.get("previous_repair") else ""
+        return previous + "保留现有功能和美术，按本轮要求返修。\n" + pipeline["revision_brief"]
     prompt = plan["stages"][stage_id]["prompt"] + "\n\n统一美术需求：\n" + plan["art_requirements"]
     if (brief := project.get("pipeline", {}).get("revision_brief")) and stage_id in {"code", "test"}:
-        prompt += (f"\n\n在现有工程上继续返修，保留原要求和既有功能。本次返修要求：\n{brief}"
-                   f"\n先读取已有报告，按本轮实际工作更新 workflow/{stage_id}.md，旧测试结论不可沿用。")
-    if project.get("pipeline", {}).get("motion_samples") and stage_id in {"code", "test"}:
-        prompt += ("\n用户调整了最后对照范围，按系统提示抽查关键项，允许细微视觉差异。"
-                   "请省去逐项画面对比与非关键场景的反复调试，如实记录未抽查项。")
+        prompt += f"\n\n在现有工程上继续返修，保留原要求和既有功能。本次返修要求：\n{brief}"
+    if stage_id == "code" and not browser_test:
+        prompt += "\n历史模板中附带的测试、验收、报告要求不再执行。完成开发后由工厂准备运行目录。"
     return prompt
 
 
 def _start_stage(project: dict, stage_id: str, prompt: str) -> dict:
+    if stage_id == "test":
+        # 旧计划可能仍有已下架的测试技能。交接不启动模型，也不加载这批资料。
+        return engine.start_run(project["id"], stage_id, prompt, [], skill_mode="manual", pipeline_id=project["pipeline"]["id"])
     settings = project["production_plan"]["stages"][stage_id]
     return engine.start_run(project["id"], stage_id, prompt, settings["skill_paths"],
                             skill_mode=settings["skill_mode"], pipeline_id=project["pipeline"]["id"])
@@ -226,7 +256,7 @@ def _retry_or_repair(project: dict, stage_id: str, run: dict) -> str | None:
     plan = project["pipeline"]
     retries = engine.load("projects", project_id)["pipeline"].get("retries", {})
     # 测试已经定位到实现缺陷时，重复执行只读测试无法修复。只信服务端最近的异常类型，不解析模型正文。
-    needs_repair = stage_id == "test" and _test_needs_repair(run)
+    needs_repair = stage_id == "test" and (_test_needs_repair(run) or _three_smoke_failed(run))
     if not needs_repair and retries.get(run_id, 0) < 1:
         update_pipeline(project_id, retries={**retries, run_id: 1})
         engine.resume_run(run_id, pipeline_id=plan["id"])
@@ -240,7 +270,8 @@ def _retry_or_repair(project: dict, stage_id: str, run: dict) -> str | None:
     failures = [item["data"].get("output", "")[-3000:] for item in run["events"]
                 if item["type"] == "validation_completed" and item["data"].get("exit_code") != 0]
     prompt = (stage_prompt(project, "code")
-              + "\n独立测试未通过，请读取 workflow/test.md（若存在）及验证脚本，针对以下实际错误修复后重验：\n"
+              + ("\n请根据以下错误修复构建或运行入口。\n" if run.get("run_only") else
+                 "\n独立测试未通过，请读取 workflow/test.md（若存在）及验证脚本，针对以下实际错误修复后重验：\n")
               + (run.get("error") or "") + "\n" + "\n".join(failures[-3:]))
     return _start_stage(project, "code", prompt)["id"]
 

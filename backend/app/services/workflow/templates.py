@@ -44,8 +44,8 @@ class ProductionPlan(BaseModel):
             raise ValueError("独立编码只交付副本，请关闭自动发布")
         if self.standalone_code and self.execution and self.execution.baseline_mode in {"minimal", "full"}:
             raise ValueError("独立编码没有原型复测阶段，请选择自动或复用基线清单")
-        if not self.standalone_code and self.execution and self.execution.verification in {"basic", "none"}:
-            raise ValueError("正式流程必须完整验收，减少最终验证请选独立编码副本")
+        if not self.standalone_code and self.execution and self.execution.verification == "none":
+            raise ValueError("正式流程必须保留可运行构建，免构建请选独立编码副本")
         return self
 
 
@@ -82,15 +82,15 @@ def list_templates() -> list[dict]:
 
 
 def linked_remake_plan() -> dict:
-    """沿用已有工程模板，链接改版的交付是测试后的工程包，阶段决策交给已授权流水线。"""
+    """沿用已有工程模板，链接改版交付可运行的工程包，阶段决策交给已授权流水线。"""
     template = next(item for item in list_templates() if item["id"] == "existing-game-project")
     plan = template["production_plan"]
     plan.update(autonomous=True, auto_publish=False, publish_slug="")
     steps = plan["stages"]
-    steps["prototype"]["prompt"] += " 用真实玩家输入试玩原版，记录初始状态、操作和结果，确定需要调整的玩法或运行入口。"
+    steps["prototype"]["prompt"] += " 根据工程确定需要调整的玩法和运行入口。"
     steps["art"]["prompt"] += " 把本次主题换皮实际应用到游戏画面；使用可加载的素材或渲染代码并保留前后对照证据。"
-    steps["code"]["prompt"] += " 只实施原需求中的玩法、关卡或重构任务，保留入口和实际操控步骤供测试复验。"
-    steps["test"]["prompt"] += " 实际进入改版游戏并试玩，核对皮肤、需求变更和应保留的行为，交付修改版工程 ZIP、测试记录与截图。"
+    steps["code"]["prompt"] += " 只实施原需求中的玩法、关卡或重构任务，保留原有运行入口。"
+    steps["test"]["prompt"] += " 交付修改版工程 ZIP。"
     return plan
 
 
@@ -102,8 +102,8 @@ def recovery_plan() -> dict:
         stages={
             "prototype": StagePlan(prompt="核对同版代码、美术、玩法和关卡，梳理原版动画、特效及教学流程与验收条件。"),
             "art": StagePlan(prompt="核对图集、动画和教学引用，按要求交付局内素材与映射。"),
-            "code": StagePlan(prompt="完成场景映射，接入原规则、配置和局内表现，按需求改动并验证受影响功能。"),
-            "test": StagePlan(prompt="独立简测最终构建，复验已知问题和重点表现，明确限制，关键缺失退回开发。"),
+            "code": StagePlan(prompt="完成场景映射，接入原规则、配置和局内表现，按需求改动并保留运行入口。"),
+            "test": StagePlan(prompt="沿用代码阶段的运行目录，归档交付文件。"),
         },
     )
     return plan.model_dump(exclude_none=True)

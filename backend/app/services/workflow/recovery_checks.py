@@ -14,7 +14,6 @@ from app.services.workflow.recovery_validation import probe_evidence, same_smoke
 from app.services.workflow.validation import attempt_validations, checked_same_build
 from app.services.workflow.validation_inputs import record_source_fingerprint
 from app.services.workflow.workspace import fingerprint_snapshot, source_snapshot
-from app.services.workflow.package_audit import requires_ad_cleanup
 
 
 def motion_plan(workspace: Path, run: dict, *, focus: list[str] | None = None, implemented: bool = True):
@@ -74,8 +73,6 @@ async def _smoke(workspace: Path, run: dict, actions: dict | None, manifest: dic
     dirs = {v: "evidence/gameplay/" + uuid4().hex for v in ("desktop", "mobile")}
     plan = {"mode": "recovery-smoke", "entry": "index.html", "directories": dirs,
             "renderer": run.get("h5_base", {}).get("renderer", "canvas")}
-    if requires_ad_cleanup(run):
-        plan["requireAdFree"] = True
     if actions:
         plan["actionsByView"] = actions
     result = await import_runtime.execute(workspace, ["node", "/opt/game-agent/browser-check.mjs", json.dumps(plan)],

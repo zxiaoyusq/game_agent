@@ -73,6 +73,7 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
 
         async def infer(model, messages, **kwargs):
             context = next(json.loads(item.content) for item in messages if item.type == "human")
+            self.assertNotEqual(context["stage"], "test", "自动交接不应调用模型")
             knowledge = context["project"].get("knowledge_paths", [])
             completed = {item.tool_call_id for item in messages
                          if isinstance(item, ToolMessage) and item.name == "read_game_knowledge"}
@@ -158,14 +159,18 @@ class MCPPipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(completed_retry["interrupts"], [])
                 records = engine.project_runs(created["id"])
                 self.assertEqual(len(records), 4)
-                self.assertTrue(all(record["status"] == "completed" and record["provider"] == "api-key" for record in records))
+                self.assertTrue(all(record["status"] == "completed" for record in records))
+                stages = {record["stage"]: record for record in records}
+                test_workflow_pipeline.assert_automatic_delivery(self, stages["code"], stages["test"])
                 self.assertTrue(all(record["artifacts"] for record in records))
                 self.assertEqual(len(engine.load("projects", created["id"])["human_answers"]), 2)
                 self.assertEqual(len(engine.load("runs", run_id)["answer_submissions"]), 1)
                 # API 模型回调应继续记录身份，不能把测试替身当作 Codex 调用。
-                self.assertTrue(all(any(event["type"] == "model_completed"
+                for name in ("prototype", "art", "code"):
+                    self.assertEqual(stages[name]["provider"], "api-key")
+                    self.assertTrue(any(event["type"] == "model_completed"
                                         and event["data"].get("provider") == "api-key"
-                                        for event in record["events"]) for record in records))
+                                        for event in stages[name]["events"]))
 
     async def test_cancel_pending_run_stops_pipeline_and_resume_preserves_questions(self):
         """使用步骤返回的目标取消整条流水线，恢复时保留原检查点与问题。"""

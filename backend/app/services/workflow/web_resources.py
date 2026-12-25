@@ -37,6 +37,8 @@ class HTMLResources(HTMLParser):
             relations = set((attributes.get("rel") or "").lower().split())
             if relations.intersection({"stylesheet", "icon", "preload", "modulepreload"}):
                 kind = "stylesheet" if relations == {"stylesheet"} else tag
+                if "icon" in relations and relations <= {"icon", "shortcut"}:
+                    kind = "icon"
                 self.references.append((kind, attributes["href"].strip()))
 
     def handle_data(self, data):
@@ -133,7 +135,8 @@ def _local_imports(parser: HTMLResources, page: str) -> dict[str, str]:
 
 def verify_resource_links(dist: Path, files: list[dict], *,
                           original_scripts: Callable[[str], set[str]] | None = None,
-                          package_resources: list[dict] | None = None) -> list[dict]:
+                          package_resources: list[dict] | None = None,
+                          optional_resource: Callable[[dict, str, str], bool] | None = None) -> list[dict]:
     """始终检查本地依赖。独立开发可单独记录原 HTML 的广告脚本，公开发布使用严格默认值。"""
     public_paths = {entry["path"] for entry in files}
     external_ads = []
@@ -164,11 +167,12 @@ def verify_resource_links(dist: Path, files: list[dict], *,
             paths += re.findall(r"@import\s+['\"]([^'\"]+)['\"]", content)
             references = [("css", path) for path in paths]
         else:
-            # 只检查字面量静态引用，运行时路径由浏览器补验。
+            # 静态导入与按需导入分别标记。两者都要经过同一套路径和外链检查。
             paths = re.findall(r"\b(?:import|export)\s+[^;\n]*?\bfrom\s*['\"]([^'\"]+)['\"]", content)
             paths += re.findall(r"(?:^|[;\n])\s*import\s*['\"]([^'\"]+)['\"]", content)
-            paths += re.findall(r"\bimport\s*\(\s*['\"]([^'\"]+)['\"]\s*\)", content)
             references = [("module", path) for path in paths]
+            references.extend(("dynamic", path) for path in re.findall(
+                r"\bimport\s*\(\s*['\"]([^'\"]+)['\"]\s*\)", content))
             references.extend(("js", path) for path in re.findall(
                 r"\bnew\s+URL\(\s*['\"]([^'\"]+)['\"]\s*,\s*import\.meta\.url", content))
             if package_resources is not None:
@@ -181,7 +185,7 @@ def verify_resource_links(dist: Path, files: list[dict], *,
             if not reference or reference.startswith("#") or parsed.scheme in {"data", "blob"}:
                 continue
             base = file.parent
-            if tag == "module" and not (parsed.scheme or reference.startswith(("/", "./", "../"))):
+            if tag in {"module", "dynamic"} and not (parsed.scheme or reference.startswith(("/", "./", "../"))):
                 if reference in imports and not reference.endswith("/"):
                     continue  # 精确映射的目标已随入口页核验。
                 if prefix := next((key for key in prefixes if reference.startswith(key)), None):
@@ -209,6 +213,15 @@ def verify_resource_links(dist: Path, files: list[dict], *,
                 if any(directory in PurePosixPath(name).parents for name in public_paths):
                     continue
                 raise ValueError(f"网页模块映射目录没有可用文件：{page} → {reference}")
-            if not target.is_relative_to(dist.resolve()) or target.relative_to(dist.resolve()).as_posix() not in public_paths:
+            if not target.is_relative_to(dist.resolve()):
+                raise ValueError(f"网页资源引用越界或文件不存在：{page} → {reference}")
+            # new URL("../../", import.meta.url) 可用来定位包内资源根目录，不表示加载一个文件。
+            if tag == "js" and parsed.path.endswith("/") and target.is_dir():
+                continue
+            relative = target.relative_to(dist.resolve()).as_posix()
+            if relative not in public_paths:
+                lazy_module = tag == "dynamic" and reference.startswith("./") and target.suffix in {".js", ".mjs"}
+                if (lazy_module or tag == "icon") and optional_resource and optional_resource(entry, relative, tag):
+                    continue
                 raise ValueError(f"网页资源引用越界或文件不存在：{page} → {reference}")
     return external_ads

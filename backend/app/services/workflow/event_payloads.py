@@ -57,6 +57,10 @@ def compact_event(kind: str, data: dict) -> dict:
     if kind != "graph_update" or not isinstance(message, dict):
         return data
     summary = {key: message[key] for key in ("type", "id", "name", "tool_call_id", "status") if key in message}
+    if message.get("type") == "tool" and message.get("name") == "inspect_bundle":
+        # 命中上下文只进入私有检查点。定位摘要由 bundle_inspected 记录。
+        summary["content"] = "已返回代码定位结果" if message.get("status") == "success" else "代码定位未完成"
+        return {**data, "message": summary}
     if message.get("type") == "tool" and message.get("name") == "eval":
         # 分析结果可能包含附件正文。只向活动记录提供状态，实际摘要留在本轮图中。
         summary["content"] = "批量分析已完成" if message.get("status") == "success" else "批量分析未完成"

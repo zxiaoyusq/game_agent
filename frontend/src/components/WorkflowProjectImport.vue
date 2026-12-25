@@ -83,7 +83,7 @@ async function chooseFile(event) {
 <template>
   <section class="project-import-card" aria-label="已有工程导入">
     <div class="import-heading"><div><span class="import-eyebrow">CONTINUE YOUR GAME</span><h3>在原来的游戏上，继续创造</h3></div><span class="import-badge">ZIP · 最大 500 MB</span></div>
-    <p>保留原工程与功能，按你的需求改玩法、换皮或增加功能。导入 Web 工程后，可在「执行与交付」中选择基线和验收方式。</p>
+    <p>保留原工程与功能，按你的需求改玩法、换皮或增加功能。导入 Web 工程后，可在「执行与交付」中设置基线和交付方式。</p>
     <button v-if="!explicit" type="button" class="import-enable" @click="emit('request-intent')">基于上传工程继续开发</button>
     <template v-else>
       <label class="import-upload"><input type="file" accept=".zip,application/zip" :disabled="busy" @change="chooseFile" /><strong>{{ busy ? '正在上传并检查工程…' : '选择游戏工程 ZIP' }}</strong><span>{{ upload?.filename || '仅上传源代码、素材和项目配置；依赖与缓存会跳过' }}</span></label>

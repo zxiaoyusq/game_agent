@@ -54,9 +54,9 @@ function changeStage(id, key, value) {
       class="advanced-plan"
     >
       <summary>
-        高级配置 · {{ modelValue.standalone_code ? '编码' : '四阶段' }}提示词与 Skill（已预填）
+        高级配置 · {{ modelValue.standalone_code ? '编码' : '各阶段' }}提示词与 Skill（已预填）
       </summary>
-      <div v-for="step in workflowSteps.filter(item => !modelValue.standalone_code || item.id === 'code')" :key="step.id" class="stage-plan">
+      <div v-for="step in workflowSteps.filter(item => modelValue.standalone_code ? item.id === 'code' : item.id !== 'test')" :key="step.id" class="stage-plan">
         <h4>{{ step.name }}</h4>
         <label>
           预置提示词
@@ -115,7 +115,7 @@ function changeStage(id, key, value) {
           :checked="modelValue.auto_publish"
           @change="change('auto_publish', $event.target.checked)"
         />
-        测试通过后自动发布独立试玩链接
+        构建交付后自动发布独立试玩链接
       </label>
       <label v-if="modelValue.auto_publish">
         访问路径名称（留空自动生成唯一地址）

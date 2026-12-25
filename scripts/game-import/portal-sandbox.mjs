@@ -65,3 +65,37 @@ export async function launchBrowser() {
     timeout: 15_000, env: { PATH: '/usr/bin:/bin', HOME: os.tmpdir(), LANG: 'C.UTF-8' },
     args: ['--disable-dev-shm-usage', '--no-proxy-server', '--enable-unsafe-swiftshader'] })
 }
+
+// Chromium 默认的调试缓存可能在 Playwright 读到大型 Unity 文件之前就已淘汰响应。
+// 使用独立且有上限的缓冲区，仅在原读取明确报缓存淘汰时读取同一次响应，不重发请求。
+export async function unityResponseReader(page, currentEntry) {
+  const session = await page.context().newCDPSession(page)
+  const records = new Map()
+  let document
+  session.on('Network.responseReceived', ({ type, response, frameId, loaderId, requestId }) => {
+    if (!frameId || !loaderId || response.status !== 200) return
+    const entry = currentEntry()
+    if (!entry) return
+    if (type === 'Document' && response.url.split(/[?#]/, 1)[0] === entry) {
+      document = { frameId, loaderId, base: new URL('.', entry).href }
+      records.clear()
+      return
+    }
+    if (!document || frameId !== document.frameId || loaderId !== document.loaderId || !['Fetch', 'XHR'].includes(type)) return
+    // 只匹配当前发布目录中的无参数文件。同一地址多次响应时不猜测是哪一次。
+    if (!response.url.startsWith(document.base) || /[?#]/.test(response.url) ||
+        !/\.(?:data|wasm)(?:\.unityweb|\.br|\.gz)?$/i.test(response.url)) return
+    if (records.has(response.url)) records.set(response.url, null)
+    else if (records.size < 256) records.set(response.url, requestId)
+  })
+  await session.send('Network.enable', { maxTotalBufferSize: 160 * 1024 * 1024, maxResourceBufferSize: 96 * 1024 * 1024 })
+  return async response => {
+    // 两个会话的响应头事件可能先后到达。等当前请求完整结束，再查缓存索引。
+    if (response.status() !== 200 || response.request().method() !== 'GET' || await response.finished()) return null
+    const requestId = records.get(response.url())
+    if (!requestId) return null
+    const { body, base64Encoded } = await session.send('Network.getResponseBody', { requestId })
+    if (!base64Encoded || !body || records.get(response.url()) !== requestId) return null
+    return Buffer.from(body, 'base64')
+  }
+}

@@ -41,6 +41,27 @@ class CaptureServiceTests(unittest.TestCase):
                 capture_transport.receive_result(io.BytesIO(header), self.root / "out")
             self.assertFalse((self.root / "out").exists())
 
+    def test_poki_identity_requires_matching_listing_without_resources(self):
+        """核对来源时只能发送只读指令。不能把其他游戏或含文件的回执用于同版匹配。"""
+        url = "https://poki.com/zh/g/puzzle-demo"
+        listing = {"source_url": url, "platform": "poki", "coverage": "listing", "files": [],
+                   "reason_code": "metadata_only", "game_id": "12345"}
+
+        def reply(service, target, folder, *, metadata_only):
+            self.assertEqual((service, target, metadata_only), ("test.sock", url, True))
+            folder.mkdir()
+            (folder / "capture.json").write_text(json.dumps({**listing, **change}))
+
+        with patch.object(capture_transport, "socket_path", return_value="test.sock"), \
+                patch.object(capture_transport, "capture", side_effect=reply):
+            for change in ({"source_url": url + "-other"}, {"coverage": "observed-runtime"},
+                           {"files": [{"path": "index.html"}]}, {"game_id": "unknown"}, {"platform": "owned"}):
+                with self.subTest(change=change):
+                    self.assertEqual(auto_source._read_poki_listing(self.root, url), {"reason_code": "invalid_listing"})
+            change = {}
+            result = auto_source._read_poki_listing(self.root, url)
+            self.assertEqual(result, {"source_url": url, "reason_code": "metadata_only", "game_id": "12345"})
+
     def test_directory_grant(self):
         root = "https://owned.example/releases/"
         with patch.dict(os.environ, {"GAME_WEB_RUNNER_SOCKET": str(self.root / "runner.sock")}, clear=True):

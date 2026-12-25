@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from app.services import documents
+from app.services import documents, unity_web
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.validation import require_checked_build, verify_validation_evidence
 from app.services.workflow.web_resources import verify_resource_links
@@ -50,6 +50,12 @@ def is_build_companion(path: Path) -> bool:
     return path.name.lower() in {".htaccess", "_headers", "readme.md"} or path.suffix.lower() == ".js-bak"
 
 
+def is_private_unity_asset(record: dict | None, relative: Path) -> bool:
+    """按导入记录核对引擎，普通 H5 包不能用同名文件扩展静态资源类型。"""
+    profile = ((record or {}).get("source_import") or {}).get("engine_profile") or {}
+    return profile.get("source_engine") == "unity" and unity_web.is_build_asset(relative)
+
+
 def is_frozen_h5_asset(record: dict | None, base: Path, path: Path) -> bool:
     """只供隔离 H5 副本本地验收。校验原始游戏分包和图集，不扩大公开站的资源类型。"""
     if not record or not (record.get("source_import") or {}).get("standalone_export"):
@@ -71,8 +77,9 @@ def _digest(value: object) -> str:
 
 
 def build_manifest(workspace: Path, *, validate_links: bool = True, include_companions: bool = False,
+                   for_publication: bool = False,
                    original_scripts: Callable[[str], set[str]] | None = None,
-                   package_resources: list[dict] | None = None) -> dict:
+                   package_resources: list[dict] | None = None, allow_optional_assets: bool = False) -> dict:
     """读取完整 dist 清单；校验与发布共用同一字节指纹，不只比较源码。"""
     from app.services.workflow.import_runtime import build_directory, import_record
     dist = build_directory(workspace)
@@ -96,7 +103,9 @@ def build_manifest(workspace: Path, *, validate_links: bool = True, include_comp
             if companion and not include_companions:
                 continue
             if (not item.is_file() or name.lower() in PRIVATE_FILENAMES
-                    or not (companion or item.suffix.lower() in STATIC_SUFFIXES or is_frozen_h5_asset(record, dist, item))):
+                    or not (companion or item.suffix.lower() in STATIC_SUFFIXES
+                            or (not for_publication and is_private_unity_asset(record, item.relative_to(dist)))
+                            or is_frozen_h5_asset(record, dist, item))):
                 raise ValueError(f"构建包含不可公开的文件类型：{item.relative_to(dist)}")
             size = item.stat().st_size
             total += size
@@ -114,8 +123,26 @@ def build_manifest(workspace: Path, *, validate_links: bool = True, include_comp
     result = {"files": files, "bytes": total, "file_count": len(files), "sha256": _digest(files)}
     if validate_links:
         public = [item for item in files if not is_build_companion(Path(item["path"]))]
+
+        def optional_resource(entry: dict, target: str, tag: str) -> bool:
+            # 暂存路径相对网页根目录。原包可能把脚本原样复制到 dist，也可能已带有该输出目录。
+            originals = record["files"]
+            output = record["source_import"].get("output_dir", "")
+            prefix = f"{output}/" if output else ""
+            # 两处任一处曾有依赖，都不能将本轮漏打包或删除当成原包缺件。
+            if target in originals or prefix + target in originals:
+                return False
+            if tag == "dynamic" and entry["sha256"] not in (
+                    originals.get(entry["path"]), originals.get(prefix + entry["path"])):
+                return False
+            missing = result.setdefault("missing_optional_resources", [])
+            if target not in missing and len(missing) < 20:
+                missing.append(target)
+            return True
+
         external_ads = verify_resource_links(dist, public, original_scripts=original_scripts,
-                                             package_resources=package_resources if imported else None)
+                                             package_resources=package_resources if imported else None,
+                                             optional_resource=optional_resource if imported and allow_optional_assets else None)
         if external_ads:
             result["original_ad_scripts"] = external_ads
     return result
@@ -166,7 +193,7 @@ def _verify_ready(project: dict, test_run: dict, workspace: Path,
     if (not report or not report_file.is_file() or report_file.is_symlink()
             or hashlib.sha256(report_file.read_bytes()).hexdigest() != report.get("sha256")):
         raise ValueError("测试报告已变化或缺少已确认快照，请重新验收")
-    manifest = build_manifest(workspace)
+    manifest = build_manifest(workspace, for_publication=True)
     require_checked_build(test_run, manifest["sha256"], for_publication=True)
     return manifest
 
@@ -231,7 +258,8 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
             with destination.open("rb") as stream:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != entry["sha256"]:
                     raise ValueError("构建文件在发布期间改变，请重新验收")
-        if source_fingerprint(workspace) != source_hash or build_manifest(workspace)["sha256"] != manifest["sha256"]:
+        if (source_fingerprint(workspace) != source_hash
+                or build_manifest(workspace, for_publication=True)["sha256"] != manifest["sha256"]):
             raise ValueError("项目在发布期间改变，请重新验收")
         publication = {"project_id": project["id"], "run_id": test_run["id"], "slug": slug,
                        "url": public_url, "bytes": manifest["bytes"], "file_count": manifest["file_count"],

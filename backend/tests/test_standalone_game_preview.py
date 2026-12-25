@@ -1,5 +1,6 @@
 """独立任务使用自己的游戏构建，沙箱只能读取该运行授权的静态资源。"""
 
+import gzip
 import os
 import sqlite3
 import tempfile
@@ -67,6 +68,21 @@ class StandaloneGamePreviewTests(unittest.TestCase):
         response.raise_for_status()
         return {run["id"]: run["preview"] for run in response.json()["runs"]}
 
+    def test_stable_play_link_requires_login_and_completed_build(self):
+        base = self.run_copy("brand", imported=True)
+        self.write(base / "index.html", "<title>Demo</title>")
+        link = "/api/workflow/runs/brand/play"
+        self.assertEqual(self.frame.get(link).status_code, 401)
+        redirect = self.client.get(link, follow_redirects=False)
+        self.assertEqual(redirect.status_code, 307)
+        self.assertIn("no-store", redirect.headers["cache-control"])
+        self.assertEqual(redirect.headers["location"], self.previews()["brand"]["url"])
+        self.assertIn("<title>Demo</title>", self.client.get(link).text)
+        self.write(self.run_copy("unfinished", status="running") / "index.html", "开发中")
+        self.assertEqual(self.client.get("/api/workflow/runs/unfinished/play").status_code, 404)
+        (base / "index.html").unlink()
+        self.assertEqual(self.client.get(link).status_code, 404)
+
     def test_each_run_loads_its_own_entry_modules_and_range_resources(self):
         imported = self.run_copy("reskin", imported=True, entry="web/play.html")
         self.write(imported / "web/play.html", '<script type="module" src="../src/game.js"></script>')
@@ -98,6 +114,23 @@ class StandaloneGamePreviewTests(unittest.TestCase):
             self.assertEqual((part.status_code, part.content), (206, b"Web"))
             self.assertEqual(self.frame.head(asset).headers["content-type"], "application/wasm")
             self.assertTrue(self.frame.get(previews["generated"]["url"]).text.endswith("另一份游戏"))
+
+    def test_uploaded_unity_assets_keep_encoding_in_ticketed_preview(self):
+        base = self.run_copy("unity", imported=True)
+        self.write(base / "index.html", '<script src="Build/demo.loader.js"></script>')
+        self.write(base / "Build/demo.loader.js", "window.ready = true")
+        url = self.previews()["unity"]["url"]
+        (base / "Build/demo.framework.js.gz").write_bytes(gzip.compress(b"window.loaded = true"))
+        (base / "Build/demo.wasm.br").write_bytes(bytes.fromhex("0b0280617373657403"))
+        (base / "Build/other.js.gz").write_bytes(gzip.compress(b"private"))
+        script = self.frame.get(urljoin(url, "Build/demo.framework.js.gz"))
+        self.assertEqual(script.content, b"window.loaded = true")
+        self.assertEqual(script.headers["content-encoding"], "gzip")
+        self.assertEqual(script.headers["content-type"], "application/javascript")
+        wasm = self.frame.head(urljoin(url, "Build/demo.wasm.br"))
+        self.assertEqual(wasm.headers["content-encoding"], "br")
+        self.assertEqual(wasm.headers["content-type"], "application/wasm")
+        self.assertEqual(self.frame.get(urljoin(url, "Build/other.js.gz")).status_code, 404)
 
     def test_html_bootstrap_precedes_game_scripts_and_preserves_file(self):
         base = self.run_copy("html")

@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
+
 from app.services.workflow import game_sources
 
 
@@ -164,10 +166,52 @@ class PortalCaptureTests(unittest.TestCase):
         got = discover("poki", page, page_html(query))
         self.assertEqual((got["title"], got["developer"], got["game_id"], got["launcher"]),
                          ("Puzzle Demo", "Demo Studio", "12345", launcher))
+        # 仅查来源时不启动浏览器，页面只允许声明同一产品在 Poki 的其他语言入口。
+        alias = page.replace("/zh/", "/en/")
+        alternatives = [alias, alias, alias.replace("poki.com", "poki.com.example"), alias + "?v=2", alias + "-2"]
+        current = {**query, "data": {**game, "alternates": [{"href": url} for url in alternatives]}}
+        capture = self.tool["capture_portal"]
+        args = Namespace(url=page, output=self.root / "identity", metadata_only=True,
+                         compare_build=None, sessions=1, require_files=None, actions=None)
+        with patch.dict(capture.__globals__, read_page=lambda url: page_html(current), run_sessions=None), redirect_stdout(io.StringIO()):
+            self.assertEqual(capture(args), 0)
+        receipt = json.loads((args.output / "capture.json").read_bytes())
+        self.assertEqual(receipt["registration_version"], f"poki:12345:123456:{game_uuid}:2026-08-01")
+        self.assertEqual(receipt["aliases"], [alias])
+        self.assertEqual(receipt["game_id"], "12345")
+        self.assertEqual(receipt["files"], [])
+        self.assertFalse(receipt["eligible_for_registration"])
+        self.assertNotIn("launcher", receipt)
         for change in ({"originalArgs": {"slug": "second-game"}}, {"status": "pending"},
                        {"data": {**game, "pokifordevs_game_id": "74970c44-c95a-4b62-a27a-c3714faecaef"}}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 discover("poki", page, page_html({**query, **change}))
+
+    def test_poki_redirects_only_follow_same_game_language(self):
+        read_page = self.tool["read_page"]
+        url = "https://poki.com/en/g/rope-man"
+        real_client = httpx.Client
+        seen = []
+
+        def response(request):
+            seen.append(str(request.url))
+            if len(seen) == 1:
+                return httpx.Response(302, headers={"location": redirect})
+            return httpx.Response(200, text="同一游戏")
+
+        def client(**options):
+            return real_client(transport=httpx.MockTransport(response), **options)
+
+        with patch.object(httpx, "Client", client):
+            redirect = "/zh/g/rope-man"
+            self.assertEqual(read_page(url), "同一游戏")
+            self.assertEqual(seen, [url, "https://poki.com/zh/g/rope-man"])
+            for redirect in ("/zh", "/zh/g/other", "/zh/g/rope-man?build=3", "//evil.example/zh/g/rope-man",
+                             "http://poki.com/zh/g/rope-man", "/showcaptcha", url):
+                seen.clear()
+                with self.subTest(redirect=redirect), self.assertRaises(ValueError):
+                    read_page(url)
+                self.assertEqual(seen, [url])
 
     def test_gate_response_is_not_a_game_index(self):
         obs = self.observation()
@@ -265,8 +309,18 @@ class PortalCaptureTests(unittest.TestCase):
         result = json.loads((output / "capture.json").read_bytes())
         self.assertEqual(calls, ["observe-portal.mjs"])
         self.assertEqual(result["status"], "awaiting_source")
+        self.assertEqual(result["reason"], "详情页未进入匹配的游戏文档")
         self.assertFalse(result["eligible_for_registration"])
         self.assertFalse(list(output.glob("*.zip")))
+
+    def test_canvas_timeout_is_distinct_from_an_empty_surface(self):
+        """日志只能包含已知原因与计数，不能转录网页内容或把访问提示报成超时。"""
+        describe = self.tool["observation_failure"]
+        failure = {"stop_reason": "blank_surface", "screenshot_timeouts": 22, "failures": ["页面原文"]}
+        self.assertEqual(describe(failure), "未确认游戏画面，观察期间画布截图超时 22 次")
+        self.assertNotIn("超时", describe({"stop_reason": "blank_surface"}))
+        self.assertNotIn("超时", describe({**failure, "stop_reason": "access_or_error_page"}))
+        self.assertNotIn("页面原文", describe({"stop_reason": "页面原文"}))
 
     def test_tutorial_and_manual_requirements_cannot_hide_missing_maps(self):
         # 模拟动作验证成功、三首音频都在，但玩家从未点到后面四张地图。

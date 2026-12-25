@@ -6,6 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from threading import BoundedSemaphore, Lock
+from weakref import WeakValueDictionary
 
 from app.services.business_db import BusinessDatabase
 from app.services.h5_report_api import H5ReportClient, ReportUpstreamError
@@ -16,6 +17,7 @@ HISTORY_RETENTION_SECONDS = 30 * 86400
 MAX_GAMES = 50
 UPSTREAM_CONCURRENCY = 6
 REPORT_SCHEMA = "game_reports"
+REPORT_WRITE_KEY = "game-reports-register"
 
 # 登记顺序由独立序列维护，迁移时保留原始排序值。
 REPORT_TABLES = (
@@ -33,8 +35,8 @@ REPORT_TABLES = (
 
 # 一次读出指定区间的本地快照。没有数据的已登记游戏也必须保留在看板上。
 _SNAPSHOT_QUERY = """
-    SELECT games.game_id, games.game_name, snapshots.rows_json, snapshots.synced_at,
-           snapshots.checked_at, snapshots.error
+    SELECT games.game_id, games.game_name, games.registration_order AS registration_order,
+           snapshots.rows_json, snapshots.synced_at, snapshots.checked_at, snapshots.error
     FROM games LEFT JOIN snapshots ON snapshots.game_id = games.game_id AND snapshots.period = %s
 """
 
@@ -54,7 +56,8 @@ class GameReportStore:
         self.client = client
         self.ttl_seconds = ttl_seconds
         self._lock = Lock()
-        self._game_locks = {}
+        # 同一登记的请求共享锁，最后一个请求结束后不再保留历史登记的锁。
+        self._registration_locks = WeakValueDictionary()
         self._upstream_slots = BoundedSemaphore(UPSTREAM_CONCURRENCY)
 
     def setup(self) -> None:
@@ -62,18 +65,29 @@ class GameReportStore:
 
     def register(self, game_id: str) -> dict:
         """登记与取数分开：暂时没有数据或上游不可用时也保留该 ID。"""
-        with self.database.connect(write_key="game-reports-register") as db:
-            if db.execute("SELECT 1 FROM games WHERE game_id = %s", (game_id,)).fetchone() is None:
+        with self.database.connect(write_key=REPORT_WRITE_KEY) as db:
+            snapshot = self._snapshot(db, game_id, "latest")
+            if snapshot is None:
                 if db.execute("SELECT COUNT(*) AS total FROM games").fetchone()["total"] >= MAX_GAMES:
                     raise GameReportLimitError(f"看板最多录入 {MAX_GAMES} 款游戏。")
                 db.execute("INSERT INTO games(game_id) VALUES (%s)", (game_id,))
-        snapshot = self._refresh_if_due(game_id, "latest", None, None, None)
+                snapshot = self._snapshot(db, game_id, "latest")
+        if self._needs_fetch(snapshot, None):
+            # 同步期间若登记已被移除，仅返回本次登记时的状态，不再补登。
+            snapshot = self._refresh_if_due(snapshot, "latest", None, None, None) or snapshot
         game, _, _ = self._format_snapshot(snapshot)
         return game
 
-    def _snapshot(self, game_id: str, period: str):
-        with self.database.connect() as db:
-            return db.execute(_SNAPSHOT_QUERY + " WHERE games.game_id = %s", (period, game_id)).fetchone()
+    def remove(self, game_id: str) -> dict:
+        """与登记和同步写回共用事务锁，先删除全部区间快照，再删除登记。"""
+        with self.database.connect(write_key=REPORT_WRITE_KEY) as db:
+            db.execute("DELETE FROM snapshots WHERE game_id = %s", (game_id,))
+            removed = db.execute("DELETE FROM games WHERE game_id = %s", (game_id,)).rowcount == 1
+        return {"game_id": game_id, "removed": removed}
+
+    @staticmethod
+    def _snapshot(db, game_id: str, period: str):
+        return db.execute(_SNAPSHOT_QUERY + " WHERE games.game_id = %s", (period, game_id)).fetchone()
 
     def _board_snapshots(self, period: str, game_id: str | None):
         # 单游戏筛选仍需返回全部登记数。限制连接条件，避免带回其他游戏的日报正文。
@@ -86,9 +100,16 @@ class GameReportStore:
             rows = db.execute(sql + " ORDER BY games.registration_order", params).fetchall()
         return len(rows), {row["game_id"]: row for row in rows if game_id is None or row["game_id"] == game_id}
 
-    def _save_attempt(self, game_id: str, period: str, records: list[dict] | None, error: str | None):
-        now = time.time()
-        with self.database.connect() as db:
+    def _save_attempt(self, snapshot, period: str, records: list[dict] | None, error: str | None):
+        game_id = snapshot["game_id"]
+        with self.database.connect(write_key=REPORT_WRITE_KEY) as db:
+            # 回源期间可能已删除甚至重新登记同一 ID，旧请求不能写入新登记。
+            current = self._snapshot(db, game_id, period)
+            if current is None or current["registration_order"] != snapshot["registration_order"]:
+                return None
+            if current["synced_at"] is not None and current["synced_at"] != snapshot["synced_at"]:
+                return current  # 其他实例已成功同步，避免迟到的结果覆盖它。
+            now = time.time()
             # 只有完整成功的查询能替换快照；请求失败时沿用最近的成功记录。
             db.execute("""
                 INSERT INTO snapshots(game_id, period, rows_json, synced_at, checked_at, error)
@@ -109,6 +130,7 @@ class GameReportStore:
             db.execute("""
                 DELETE FROM snapshots WHERE game_id = %s AND period != 'latest' AND period != %s AND checked_at < %s
             """, (game_id, period, now - HISTORY_RETENTION_SECONDS))
+            return self._snapshot(db, game_id, period)
 
     def _needs_fetch(self, snapshot, force_after: float | None) -> bool:
         checked = snapshot["checked_at"]
@@ -121,13 +143,17 @@ class GameReportStore:
         wait = ERROR_RETRY_SECONDS if snapshot["error"] else self.ttl_seconds
         return time.time() - checked >= wait
 
-    def _refresh_if_due(self, game_id: str, period: str, date_from: date | None,
+    def _refresh_if_due(self, initial, period: str, date_from: date | None,
                         date_to: date | None, force_after: float | None):
+        game_id = initial["game_id"]
         with self._lock:
-            game_lock = self._game_locks.setdefault(game_id, Lock())
+            game_lock = self._registration_locks.setdefault(initial["registration_order"], Lock())
         with game_lock:
-            # 批读之后可能已有并发请求完成刷新，持锁复核，不在上游请求期间占用数据库连接。
-            snapshot = self._snapshot(game_id, period)
+            # 等待本地锁时登记或缓存可能已变化；复核后释放连接再请求上游。
+            with self.database.connect() as db:
+                snapshot = self._snapshot(db, game_id, period)
+            if snapshot is None or snapshot["registration_order"] != initial["registration_order"]:
+                return None
             if not self._needs_fetch(snapshot, force_after):
                 return snapshot
             try:
@@ -135,12 +161,10 @@ class GameReportStore:
                     records = self.client.fetch(game_id, date_from, date_to)
             except ReportUpstreamError as error:
                 logger.warning("游戏 %s 日报同步失败：%s", game_id, error)
-                self._save_attempt(game_id, period, None, str(error))
-            else:
-                if date_from is None and records:
-                    records = [max(records, key=lambda row: row["dwDate"])]
-                self._save_attempt(game_id, period, records, None)
-            return self._snapshot(game_id, period)
+                return self._save_attempt(snapshot, period, None, str(error))
+            if date_from is None and records:
+                records = [max(records, key=lambda row: row["dwDate"])]
+            return self._save_attempt(snapshot, period, records, None)
 
     def _format_snapshot(self, snapshot) -> tuple[dict, list[dict], float | None]:
         game_id = snapshot["game_id"]
@@ -159,7 +183,7 @@ class GameReportStore:
         pending = [gid for gid, snapshot in snapshots.items() if self._needs_fetch(snapshot, force_after)]
 
         def update(gid: str):
-            return self._refresh_if_due(gid, period, date_from, date_to, force_after)
+            return self._refresh_if_due(snapshots[gid], period, date_from, date_to, force_after)
 
         # 全部命中时跳过线程池。更新原键保留登记顺序，不受并行完成顺序影响。
         if len(pending) > 1:
@@ -167,6 +191,10 @@ class GameReportStore:
                 snapshots.update(zip(pending, pool.map(update, pending), strict=True))
         elif pending:
             snapshots[pending[0]] = update(pending[0])
+
+        # 登记并发变更时只重读本地看板，保证顺序、总数和快照一致。
+        if any(snapshot is None for snapshot in snapshots.values()):
+            total, snapshots = self._board_snapshots(period, game_id)
 
         games, rows, sync_times = [], [], []
         keyword = name.strip().casefold()

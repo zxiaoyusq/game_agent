@@ -2,6 +2,8 @@
 
 **3.4.0 保留原有 21 个工具和入参。** 已接入 3.3.0 的客户端可继续用原地址、凭据和脚本。工厂按本次任务选择工具、精简上下文并按需展开 Skill。无需重新上传、重建项目或手动选择 Skill。
 
+**新游戏链接指向本次操作对象时，优先调用 `create_project`。** 将原链接填入 `source_url`，`brief` 保留用户原话，省略 `production_plan`。例如“把这个游戏换成非洲主题，名字和 Logo 都改下”是一次工程任务。未取得工程时按回执说明原因并等待补件，禁止拆成 `start_image_job` 或改用空白项目。详见[新链接的处理顺序](#新链接的处理顺序)。
+
 **免填 Token 上传。** 按[发送本机文件](#发送本机文件)用 `get_upload_info` 为工程 ZIP、图片或其他参考资料申请临时授权。只要当前 MCP 已连接且有上传权限，就不要再索取长期 Token 或翻找历史附件。
 
 **下载图片、审图或终端遇到 TLS 重置和 curl 000 时，优先直接通过 MCP 取原图。** 普通轮询不带图片。3.2.1 起，`get_capabilities().workflow_features.inline_image` 为真时，请使用以下调用，每次取一张，无需另发 HTTP GET，无需终端令牌。
@@ -45,6 +47,32 @@
 
 示例 ID 均替换为实际回执值。每次新操作生成并保存 `request_id`（1–128 位，字母、数字或 `_.:-`）。临时上传可省略该参数，由服务器生成。超时重试复用原标识与完整参数，跨版本沿用原模型选择。
 
+### 新链接的处理顺序
+
+Poki 新链接使用用户原始要求，不附加来源核对模板。示例为 `{"name":"原包核对","request_id":"poki-import-01","source_url":"https://poki.com/zh/g/example","brief":"仅获取原包"}`。仅取包不启动制作。用户明确指定完整计划时，找包成功后保留计划草稿。
+
+MCP 会在路由前清理旧版来源说明。清理后只剩一条游戏链接时仅取包，仍有换皮、改名、Logo 等需求时按剩余内容分派。明确的“禁止联网”“不要下载运行包”“只查已登记工程”仍有效。已提交的历史任务不会自动重跑，旧的只读核对任务改为取包时使用新 `request_id`。
+
+收到 `awaiting_source` 先读 `source_check`。Poki 的 `mode` 为 `registered_only` 时只查团队登记，为 `metadata_only` 时允许核对详情页身份和同版登记，为 `capture` 时允许继续取包。`listing` 仅表示详情页检查结果，只有 `capture_attempted=true` 才能报告已尝试采集运行包。已有 `runtime_package` 时先说明已取得运行包和实际验证状态。
+
+Unity WebGL 的普通链接保持默认。若 `source_check.recovery_route=unity-webgl`，沿用 `source_upload` 接收开发者同版 ZIP。只有明确要求用开发者上传件恢复 Poki 游戏时才传 `unity_upload=true`。此时 `mode=user_upload`，页面只用于核对身份。补件后原参重试，传错版本以新回执的上传标识补正。工厂核对程序和资源后自动进入四阶段，断网双端实操通过才交付，不自动发布。禁止把仅有启动页、Logo 或上传回执当作完整换皮。
+
+1. 用户要求在新链接指向的游戏上取包、试玩、修改界面、改名、加关卡等，均先通过 `create_project` 确认来源。无创建权限时说明权限缺失。Yandex Games 按应用 ID 核对来源，包括团队登记的工程、已提交的同版工程和开发方授权的发布来源。公开详情页本身不保证可取得工程。
+2. `acquiring_source` 按 `poll_after_seconds` 原参重查。收到 `needs_source_selection` 时确认目标或用途。收到 `awaiting_source` 时转达 `message`，登记来源后按原参数重试。若回执含 `source_upload` 且用户已提供可修改的原包，调用 `get_upload_info` 时沿用其中的 `kind`、`temporary_upload`、`request_id`，补充本机文件名、字节数和摘要。上传后用最初的建项参数和建项请求 ID 重试。自有站点修复缺件后等一分钟再试。
+3. 已启动的独立任务按 `standalone_run.id` 查 `get_run`，管线按项目 ID 查 `get_project`。可编辑静态 H5 的换皮加改名、Logo 走一个含美术的编码任务，直接交付可运行版本。换皮加关卡默认运行四阶段，自动发布关闭。已启动的任务无需再次派工。
+4. 只有导入结果时，按用户原始授权决定后续操作。仅取包就交付可用原包。只读试玩已导入静态 H5 用 `stage="test"`、`runtime_only=true`。创建项目本身不授权额外制作、修改或发布。
+5. 已交付的独立 H5 任务如有 `get_run.delivery.play_url`，把它和下载结果一起返回。浏览器需先登录 Game Agent。链接按当前登录会话获取本次副本的试玩入口，不会发布游戏。
+
+创作参考仅写入 `brief`。单纯咨询、分析建议、明确暂缓或仅贴外部门户页面时不自动取包或生产。只贴授权目录内的单个自有 H5 链接可以直接取包，不启动制作。已有项目上的任务沿用原项目 ID。
+
+### Three.js 独立重构
+
+Three.js 独立重构按需求与静态 H5 工程内容识别。链接传 `source_url` 和原始需求，已取得的采集包和登记包可直接参与识别，无需重复上传。匹配自动改版时用 `get_project` 跟踪已启动的 `three-web-recovery` 管线。已有工程回执传 `source_import.upload_id`，保留指定素材用 `preserve_paths`。省略 `production_plan`，仅在返回草稿且用户已要求执行时调用 `start_pipeline`。纯取包、明确排除重构或测试、普通单图和自定义计划保持原范围。
+
+要沿用现成品牌图、场景材质，在需求中明确复用，把有唯一用途的上传图片回执放入 `references`。文件名带 `logo` 表示品牌图，`tile`、`texture` 或 `ground` 表示局内材质。原型自动清点，图片齐全时脚本直接交接，代码阶段使用包内 Three.js 和现有素材。最后只对同一份构建做一次桌面及手机断网实操，测试失败可能触发返修。验收成功用测试阶段 `get_run.delivery` 取登录预览和两个 ZIP，默认不发布。
+
+### 已有项目与单图
+
 **单图生成或编辑。** `start_image_job({"request_id":"icon-01","prompt":"生成一张透明底的海洋主题游戏按钮图标"})`。先看能力里的 `single_image.configured` 与 `project_required`，后者为真时传入有权访问的 `project_id`。编辑已有图时在 `reference_paths` 中传最多四个已上传的图片引用。返回作业 `id` 后用 `get_image_job({"job_id":"example-job"})` 轮询，`completed` 后加 `inline_image:true` 从工具响应取 PNG。
 
 新作业省略 `model` 就会跟随服务器默认图片型号，客户端无需配置生图代理。仅在用户要求固定型号时传 `model`。从提交和查询回执的 `model` 核对本次选择。复用原 `request_id` 和参数会取回原作业，保留当时的型号。
@@ -64,10 +92,10 @@
 **空项目补充静态 H5 工程。** 只有用户明确授权基于导出包开发时，才给 `start_standalone_task` 传 `stage:"code"` 和 `h5_export`。填本人项目上传的 `upload_id` 或参考 ZIP 上传回执的 `reference_path`（二选一），`project_root` 是包内含外层 `index.html` 的目录，顶层填空字符串。确认 HTML 使用 GBK/GB18030 时可加 `html_encoding:"gb18030"`，只转码副本中无法按 UTF-8 读取的网页。原工程、上传原件不变，普通参考附件不会自动当作工程。已导入的工程直接用原副本，不传此参数。
 
 ```json
-{"project_id":"example-project","request_id":"export-code-01","stage":"code","prompt":"在导出包副本里修改玩法，验证入口和首关。","h5_export":{"upload_id":"0123456789abcdef0123456789abcdef","project_root":"site"}}
+{"project_id":"example-project","request_id":"export-code-01","stage":"code","prompt":"在导出包副本里修改首关玩法，保留原入口。","h5_export":{"upload_id":"0123456789abcdef0123456789abcdef","project_root":"site"}}
 ```
 
-静态副本以网页暂存、回归用例和隔离浏览器实测验收，不要求导出包自带 npm 构建。旧任务若只收到参考附件，`answer_questions` 和 `resume_task` 都不会替换已冻结的工作区。先确认原任务已停止，再在同一项目用新请求标识提交；不要同时运行两份。
+静态 H5 和已导出的 Cocos 网页直接暂存可运行入口和资源，无需补 npm 构建脚本或测试记录。旧任务若只收到参考附件，`answer_questions` 和 `resume_task` 都不会替换已冻结的工作区。先确认原任务已停止，再在同一项目用新请求标识提交；不要同时运行两份。
 
 **只读试玩已导入的静态原包。** 导入记录为 `static-web` 且只要浏览器运行报告时，用独立任务 `stage:"test"` 配 `runtime_only:true`。也可只描述试玩需求让工厂判断。编写回归用例走普通测试。
 
@@ -79,9 +107,24 @@
 
 **完整制作。** 用 `query_catalog({"kind":"templates"})` 选模板，按 `id` 获取完整配置。将 `brief`、模型、参考与知识路径、`production_plan` 等创建参数复制到 `create_project`，填入项目名、请求标识与用户需求。模板顶层 `id`、`schema_version` 和 `description` 仅用于目录。保留四阶段、美术要求和发布方式，用户确认计划后调用 `start_pipeline({"project_id":"example-project","request_id":"pipeline-01"})`。通过 `get_project` 读取 `pipeline.status` 和 `pipeline.run_id`，再用 `get_run` 看步骤细节。
 
-**根据游戏链接修改原作。** 明确要对链接指向的原游戏动手时，将其 HTTPS 链接作为 `create_project.source_url`，保留原始 `brief`。例如同一需求里明确要求给该游戏换皮、增加关卡并测试，省略 `production_plan` 时，支持的链接会触发取包并运行四阶段，完成后交付 ZIP，自动发布关闭。回执为 `acquiring_source` 时按建议间隔用原创建参数重查，取得项目 ID 后只需查项目进度。出现 `needs_source_selection` 时澄清目标或链接用途；`awaiting_source` 时按回执取得并登记原工程，再用原参数和原标识重试。链接仅作设计参考时写进 `brief`。上传的原工程使用下节的 `source_import`，与 `source_url` 二选一。
+## 广告处理范围
+
+默认保留现有广告、SDK 和官方模板，不新增广告。只读检查不授权修改。按原话提交本轮需求，保留用户指定的范围和例外。工厂按需选择 `game-ads`。在 `get_capabilities` 返回的 `workflow_features` 中，`h5_ads_opt_in` 表示广告处理由用户明确指定，`h5_ad_placeholders` 表示支持广告占位。
+
+| 用户需求 | 处理范围 |
+|---|---|
+| 新增排行榜、换皮或优化包体 | 保留原广告接入和 AHA 官方模板，无需清除 SDK 或补交广告位清单。 |
+| 仅去掉插屏广告 | 只移除插屏，保留其他点位和共享 SDK，不要求空位清单。 |
+| 移除全部旧广告并保留空广告位 | 按要求清理投放接入，保留业务触发点和 `ad-slots.json` 清单。 |
+| 接入 AHA 激励广告 | 仅处理指定接入，不顺带新增插屏或横幅。 |
+| 调整插屏频控 | 只改指定策略，保留其他广告和 SDK。 |
+| 核对官方广告 SDK 是否正常 | 只检查并报告问题，保留工程原样。 |
+
+构建失败时报告具体原因，不擅自删除 SDK。发布仍需用户授权。
 
 ## 同一工程上组合需求
+
+普通编码任务默认只构建可运行版本，普通全流程的自动 `test` 阶段归档已有构建。独立测试用 `stage:"test"`。Three.js 与 Unity 恢复项目自带断网双端简测。Three.js 已交付或双端简测明确退回后，可传 `start_pipeline.revision_brief` 仅返修开发与验收，复用原型和美术。
 
 例如同事说“原玩法加一关，换海洋风格的皮肤，只用现有素材，不用测试并打包”。对已有项目，客户端只需提交一次 `start_standalone_task`，在 `prompt` 中保留原话和限制。
 
@@ -90,7 +133,7 @@
 ```
 
 - 同一副本上改玩法并换皮按独立编码处理，保留图像处理能力。明确要求只用已有素材或禁止生图时，本次不提供生图工具。明确整项免测的交付须标为未验收。只排除某个测试、询问能否免测或明确要求完整验收时，不能按整项免测处理。
-- 只换皮、保留原玩法和动画用独立美术。只检查换皮后游戏是否正常用独立测试。仅供查阅的 Skill 不授予额外操作权限。显式指定阶段或 `execution.verification` 时按该配置和服务端可用范围执行。正式流水线的最终验收仍需完成。
+- 只换皮、保留原玩法和动画用独立美术。只检查换皮后游戏是否正常用独立测试。仅供查阅的 Skill 不授予额外操作权限。显式指定阶段时保留该阶段。
 - 对新任务，`get_run` 返回 `context_version: 2`。使用 `include_details:true` 查看 `skill_selection`、`skill_snapshot` 与 `skill_reads`。自动选中的部分内置 Skill 使用精简入口，`sha256` 是本次入口摘要，`source_sha256` 是完整原文摘要。工厂可按需读取原文及配套资料。显式指定的 Skill、用户修改过的版本和旧运行保留完整入口。
 - 查看请求规模时，给 `get_run` 传 `after_event`，在 `model_started` 的 `data` 查看 `estimated_system_tokens`、`estimated_user_tokens`、`estimated_history_tokens`、`estimated_tool_tokens` 和 `context_tool_count`。这些是按文本长度估算的分项，图片单列，适配器缺少工具信息时省略相关字段。费用核对仍采用供应商实际返回的用量。
 
@@ -98,17 +141,15 @@
 
 **已有项目直接改版**可以调用 `start_standalone_task`，把用户原话传给 `prompt`。例如「改游戏玩法并换皮，不用验证测试」会选择编码副本，按改版范围选用美术工具。原工程保留，不发布。只要求换皮并保留原玩法时仍可单做美术。给普通可编辑游戏链接同时要求换皮和加关卡时，明确免测也会转入独立编码。无法独立运行、必须专门恢复的原包不能用免测代替恢复。
 
-**连续开发**可以说「按工程内的计划先做 R1.1，再按计划推进到 R6，只在最后一版测试」。明确的连续编号会展开成 R1.1、R2、R3、R4、R5、R6。要逐条核对或指定非连续版本，请直接传清单。以下示例适用于已导入且包含 `docs/baseline.md` 的工程。没有清单时去掉 `baseline_path`。
+**连续开发**可以说「按工程内的计划先做 R1.1，再按计划推进到 R6」。明确的连续编号会展开成 R1.1、R2、R3、R4、R5、R6。要逐条核对或指定非连续版本，请直接传清单。以下示例适用于已导入且包含 `docs/baseline.md` 的工程。没有清单时去掉 `baseline_path`。
 
 ```json
 {
   "project_id": "example-project",
   "request_id": "levels-01",
-  "prompt": "按已审清单继续开发，保留原动画和存档。只在最终版完整测试。",
+  "prompt": "按已审清单继续开发，保留原动画和存档。",
   "execution": {
     "baseline_path": "docs/baseline.md",
-    "verification": "full",
-    "intermediate_verification": "none",
     "milestones": [
       {"name": "R1.1", "request": "换皮", "requirements": ["替换地图贴图", "更新关卡图标"]},
       {"name": "R2", "request": "丰富关卡", "requirements": ["增加奖励关", "增加新关卡计分规则"]}
@@ -117,19 +158,19 @@
 }
 ```
 
-- 一次最多 12 版，每版最多 50 条。省略 `requirements` 时按一项整体目标校验。空数组 `milestones:[]` 关闭自动拆版。服务端逐版核对实际写入、证据清单和源码快照，无法仅凭文件变更证明玩法质量。相同请求重试请保持原参数和 `request_id`。
-- `full` 按阶段和工程执行常规验收，`basic` 只构建，`none` 跳过构建、单测与浏览器检查。独立编码和美术副本可减少验证，仍核对工程改动、保护文件和归档。中间版默认只构建，整项免测时所有版本免测。正式四阶段的 `production_plan.execution` 也能指定里程碑和中间版验收，最终版必须完整验收。不要把 `acceptance=build_only` 或 `unverified` 当作测试通过。
-- 普通导入工程的 `baseline_mode` 默认 `auto`。正式原型阶段也可选 `minimal` 仅检查构建入口，或 `full` 强制重测。原版准备和探查的累计工具时间默认最多 10 分钟、探查 3 次，完整复核最多 20 分钟、探查 8 次。独立副本没有前置原型复测。复用已审清单时传工程 ZIP 内的相对路径 `baseline_path`，工厂会核对首次输入与导入原件，并持续校验清单摘要。其他会话、本机文件路径和未上传的清单不会自动传入。
-- 一个 `run_id` 贯穿所有版本。断开聊天后工厂继续工作。用 `get_run` 看 `milestone_progress` 和 `delivery_state`，`partial` 表示只交付了部分版本。已完成版本的 `milestones[].artifact_id` 可随时交给 `query_artifacts` 下载该版源码 ZIP。用 `include_details:true` 看已交付版本的逐项证据。待答时用 `answer_questions`，失败时用最新 `control_target` 调 `resume_task`，不要另开任务重做第一版。
+- 一次最多 12 版，每版最多 50 条。省略 `requirements` 时按整版目标开发。空数组 `milestones:[]` 关闭自动拆版。工厂逐版保留源码快照，无需逐项提交证据或补写验收报告。相同请求重试请保持原参数和 `request_id`。
+- 编码各版默认使用 `execution.verification="basic"`。旧客户端传 `full` 或续做旧编码工单也只构建，已交付的版本保持原样。用户明确要求连构建也跳过时，独立编码可传 `none`。不要把 `acceptance=build_only` 或 `unverified` 当作测试通过。
+- 普通导入工程的原型阶段默认用 `minimal` 检查构建入口。独立副本没有前置原型复测。复用已审清单时传工程 ZIP 内的相对路径 `baseline_path`，工厂会核对首次输入与导入原件，并持续校验清单摘要。其他会话、本机文件路径和未上传的清单不会自动传入。
+- 一个 `run_id` 贯穿所有版本。断开聊天后工厂继续工作。用 `get_run` 看 `milestone_progress` 和 `delivery_state`，`partial` 表示只交付了部分版本。已完成版本的 `milestones[].artifact_id` 可随时交给 `query_artifacts` 下载该版源码 ZIP。有历史证据时可用 `include_details:true` 查看。待答时用 `answer_questions`，失败时用最新 `control_target` 调 `resume_task`，不要另开任务重做第一版。
 - 普通任务每段 1000 个图步。每个阶段或版本在一次尝试内最多 3 段，只有近期有新写入或验证证据、且检查点可继续才自动续跑。专用恢复沿用其单段额度。查看 `activity.segment`、`step_limit`、`remaining_steps`，图步数不能当作完成百分比。若连续 15 分钟没有有效进展且反复执行相同操作，或达到时间、用量预算，工厂会保留检查点并说明原因。无需每隔几分钟自行重复启动。
 
 ## 批量素材与配置分析
 
-继续用现有的 `start_standalone_task`、`start_stage` 或 `start_pipeline`。无需在客户端安装 JavaScript 运行库、填写新参数或切换模型。可以直接说「基于已导入的游戏，批量清点贴图、按哈希去重，再按映射换皮，保留玩法和动画，运行原测试脚本」。
+继续用现有的 `start_standalone_task`、`start_stage` 或 `start_pipeline`。无需在客户端安装 JavaScript 运行库、填写新参数或切换模型。可以直接说「基于已导入的游戏，批量清点贴图、按哈希去重，再按映射换皮，保留玩法和动画」。
 
 - `get_capabilities().workflow_features.readonly_code_interpreter` 表示服务器已支持自动选用只读分析。单图作业、简单改动和原包只读试玩沿用原流程。
 - `get_run.interpreter_reason` 说明当前任务具备分析能力的原因。实际执行要看 `get_run` 传入 `after_event` 后返回的 `interpreter_read` 和 `interpreter_completed` 事件。前者记录调用的只读工具，后者记录读取次数、耗时及是否成功。没有这些事件时，不要断言调用了解释器。
-- 参考包分析只读项目明确引用的 ZIP。程序仅负责汇总、对比和计算映射。实际换图、写配置、构建和浏览器测试各有独立回执，分析成功不代表已经替换或验收通过。原有 Skill 和脚本照常使用。
+- 参考包分析只读项目明确引用的 ZIP。程序仅负责汇总、对比和计算映射。实际换图、写配置和构建各有独立回执，分析成功不代表已经替换。原有 Skill 和脚本照常使用。
 - 加入该能力之前创建的运行在恢复时保留原有工具集合。现有工具仍可完成任务，无需为此重开运行。
 
 ## 发送本机文件
@@ -189,7 +230,7 @@ Unity WebGL 最终交接包上传后，查 `get_capabilities().import_runtime.un
 - **在网页试玩。** 登录工作台，打开项目并选择对应的独立运行。有可玩构建时，右侧会自动加载该次运行的游戏。独立试玩页的浏览器存储只在本次打开期间有效，刷新会清空。只交付报告的运行会直接展示可下载的任务产物。
 - **独立任务交付。** 完成后从 `get_run` 的 `delivery.items` 选文件，用当前 MCP Bearer 直接 HTTP GET 其 `download_url`，核对 `size` 和 `sha256`。以原标识和参数重试 `start_standalone_task` 也能取得清单。最多 8 项，依次优先列主工程 ZIP、其他交付 ZIP、阶段报告或美术清单、常规文件。
 - **完整目录与预览。** `delivery.has_more:true` 或服务未提供 `delivery` 时，从 `query_artifacts(run_id, offset=0)` 开始，按目录的 `next_offset` 翻页。目录也含运行中预览；文本按 `artifact_id`、`next_text_offset` 续读。
-- **发布。** 用户授权发布且验收已通过时，使用计划的自动发布，或显式调用 `publish_project({"project_id":"example-project","slug":"orchard-run","request_id":"publish-01"})`。用 `get_project.publication.url` 交付实际试玩地址。
+- **发布。** 用户授权发布且当前可运行构建已确认时，使用计划的自动发布，或显式调用 `publish_project({"project_id":"example-project","slug":"orchard-run","request_id":"publish-01"})`。用 `get_project.publication.url` 交付实际试玩地址。
 
 ## 停止、恢复与重复请求
 

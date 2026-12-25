@@ -19,7 +19,7 @@ import WorkflowHumanInput from '../components/WorkflowHumanInput.vue'
 import { startWorkflowPipeline, resumeWorkflowPipeline, cancelWorkflowPipeline, answerWorkflowRun } from '../api/workflow.js'
 import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 import { renderMarkdown } from '../utils/markdown.js'
-import { ballSortBrief, ballSortReferences, createBrief, deliveryPlan, executionError, projectStageSuggestions, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { ballSortBrief, ballSortReferences, createBrief, deliveryPlan, executionError, pipelineSteps, projectStageSuggestions, projectSteps, statusLabels, verificationLabels, workflowSteps } from '../data/gameWorkflow.js'
 import WorkflowProjectImport from '../components/WorkflowProjectImport.vue'
 import { cancelWorkflowRun, confirmWorkflowStage, createWorkflowProject, fetchEarlierEvents, fetchWorkflowProject, fetchWorkflowRun, fetchWorkflowRuns, fetchWorkflowSkillSelection, publishWorkflowProject, resumeWorkflowRun, startWorkflowRun } from '../api/workflow.js'
 import { fetchKbItems, kbRawUrl } from '../api/knowledge.js'
@@ -139,7 +139,8 @@ let disposed = false
 let artifactController
 let requestVersion = 0
 
-const currentStep = computed(() => workflowSteps[step.value])
+const displaySteps = computed(() => projectSteps(project.value, runs.value))
+const currentStep = computed(() => displaySteps.value[step.value])
 const stage = computed(() => project.value?.stages?.find((item) => item.id === currentStep.value.id))
 const stageRuns = computed(() => runs.value.filter((item) => item.stage === currentStep.value.id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))))
 const activeRun = computed(() => runs.value.find((item) => ['queued', 'running', 'awaiting_input'].includes(item.status)))
@@ -158,8 +159,8 @@ const runtimeStatus = computed(() => {
 })
 // 两处发布入口共同检查四阶段确认和执行状态，最终构建指纹与路径归属由服务端复核。
 const publishBlocked = computed(() => {
-  if (!project.value?.id || standaloneWorkspace.value) return '请从项目工作台发布已验收的版本。'
-  const pending = workflowSteps.find(step => !project.value.stages?.some(stage =>
+  if (!project.value?.id || standaloneWorkspace.value) return '请从项目工作台发布已确认的构建。'
+  const pending = displaySteps.value.find(step => !project.value.stages?.some(stage =>
     stage.id === step.id && stage.status === 'completed' && stage.confirmed_at))
   if (pending) return `请先完成并确认「${pending.name}」。四个阶段全部确认后才可发布。`
   if (activeRun.value || ['queued', 'running', 'awaiting_input'].includes(project.value.pipeline?.status)) {
@@ -768,7 +769,7 @@ function resetPublication() {
 async function publishProject() {
   if (!canPublish.value) return
   const projectId = project.value.id
-  // 发布使用服务端已验收的构建；导航离开后不把结果写回另一个项目。
+  // 发布使用服务端已确认的构建；导航离开后不把结果写回另一个项目。
   stopPolling(); publishing.value = true; submitting.value = true; publicationError.value = ''
   const version = requestVersion
   const isCurrent = () => !disposed && version === requestVersion && project.value?.id === projectId
@@ -784,7 +785,7 @@ async function publishProject() {
     await refreshProject()
   } catch (cause) {
     if (!isCurrent()) return
-    publicationError.value = cause.message || '发布失败，请检查已确认的测试结果和路径。'
+    publicationError.value = cause.message || '发布失败，请检查构建和发布路径。'
     await refreshProject()
   } finally { publishing.value = false; submitting.value = false }
 }
@@ -1323,11 +1324,11 @@ onBeforeUnmount(() => {
 
           <section class="creation-launch" aria-label="确认制作需求">
             <div v-if="!sourceOnly && !standaloneCode" class="launch-flow">
-              <span v-for="(item, index) in workflowSteps" :key="item.id">
+              <span v-for="(item, index) in pipelineSteps" :key="item.id">
                 <i>{{ String(index + 1).padStart(2, '0') }}</i>
                 {{ item.name }}
                 <StudioIcon
-                  v-if="index < workflowSteps.length - 1"
+                  v-if="index < pipelineSteps.length - 1"
                   name="arrow"
                   :size="12"
                 />
@@ -1395,7 +1396,7 @@ onBeforeUnmount(() => {
         <button class="button" @click="showRunWorkspace()">← 返回实时制作台</button>
         <div class="workspace-breadcrumb"><button @click="backToProjects">← 我的项目</button><span>/</span><strong>{{ project.name }}</strong><span class="save-state">服务端记录 · 每 2 秒同步</span></div>
         <WorkflowPipelinePanel v-if="automated" :project="project" :runs="runs" :busy="submitting" @start="pipelineAction(startWorkflowPipeline)" @resume="model => pipelineAction(resumeWorkflowPipeline, model)" @cancel="pipelineAction(cancelWorkflowPipeline)" @answer="answerQuestions" @view-stage="goStep(workflowSteps.findIndex(item => item.id === $event))" />
-        <nav class="pipeline" aria-label="游戏研发四阶段"><button v-for="(item, index) in workflowSteps" :key="item.id" :class="{ current: step === index, complete: project.stages?.find(s => s.id === item.id)?.status === 'completed' }" :aria-current="step === index ? 'step' : undefined" @click="goStep(index)"><span>{{ project.stages?.find(s => s.id === item.id)?.confirmed_at ? '✓' : `0${index + 1}` }}</span><strong>{{ item.name }}</strong><small>{{ label(project.stages?.find(s => s.id === item.id)?.status) }}</small></button></nav>
+        <nav class="pipeline" aria-label="游戏研发四阶段"><button v-for="(item, index) in displaySteps" :key="item.id" :class="{ current: step === index, complete: project.stages?.find(s => s.id === item.id)?.status === 'completed' }" :aria-current="step === index ? 'step' : undefined" @click="goStep(index)"><span>{{ project.stages?.find(s => s.id === item.id)?.confirmed_at ? '✓' : `0${index + 1}` }}</span><strong>{{ item.name }}</strong><small>{{ label(project.stages?.find(s => s.id === item.id)?.status) }}</small></button></nav>
         <div class="workspace-title"><div><div class="eyebrow">阶段 0{{ step + 1 }} / 04 · {{ currentStep.owner }}</div><h1>{{ currentStep.name }}<span class="status-tag" :class="stage?.status">{{ label(stage?.status) }}</span></h1><p>{{ currentStep.desc }}</p></div><div class="completion-meter"><strong>{{ confirmedCount }}<small> / 4</small></strong><span>{{ automated ? '已通过阶段' : '已评审阶段' }}</span></div></div>
         <div class="workspace-grid"><div class="stage-main">
           <div v-if="!automated && !available" class="info-banner">请先完成并确认「{{ workflowSteps[step - 1].name }}」。可以先查看本阶段历史记录与产物。</div>
@@ -1460,7 +1461,7 @@ onBeforeUnmount(() => {
             <button class="text-button" type="button" :disabled="submitting" title="重新读取最近 100 条事件的完整数据，历史事件可分批查看" @click="selectRun(run.id)">刷新完整事件</button>
           </div><p v-if="run.summary" class="run-summary">{{ run.summary }}</p><p v-if="run.error" class="error-banner" role="alert">{{ run.error }}</p><p class="run-meta">{{ run.model || run.model_id || '模型未记录' }} · {{ providerLabel(run.provider || run.model_provider) }} · 更新于 {{ formatTime(run.updated_at) }}</p><details v-if="runSkillItems.length" class="references run-skill-selection"><summary>本次选择 Skill · {{ runSkillItems.length }}<span v-if="run.skill_selection"> · {{ run.skill_selection.mode === 'manual' ? '手动选择' : '自动选择' }}</span></summary><p v-for="item in runSkillItems" :key="item.path"><strong>{{ item.name }}</strong><span v-if="item.reason" class="skill-run-reason">{{ item.reason }}</span><code>{{ item.path }}</code><code v-if="skillSnapshotByPath[item.path]?.sha256">冻结版本 {{ skillSnapshotByPath[item.path].version || '未标记' }} · SHA-256：{{ skillSnapshotByPath[item.path].sha256 }}</code></p><p v-for="warning in run.skill_selection?.warnings || []" :key="warning" class="skill-routing-warning">{{ warning }}</p></details><details v-if="skillReads.length" class="references run-skill-reads"><summary>实际 Skill 读取 · {{ skillReads.length }} 条记录</summary><p v-for="event in skillReads" :key="event.seq">{{ event.data?.path }}<span class="skill-run-reason">{{ event.data?.frozen ? '读取本次冻结版本' : '历史读取记录' }}<template v-if="event.data?.version"> · {{ event.data.version }}</template></span><code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><details v-if="runKnowledge.length" class="references"><summary>本次选择知识 · {{ runKnowledge.length }} 份</summary><p v-for="path in runKnowledge" :key="path">{{ knowledgeTitle(path) }} · {{ path }}</p></details><details v-if="knowledgeReads.length" class="references"><summary>实际知识读取 · {{ knowledgeReads.length }} 条记录</summary><p v-for="event in knowledgeReads" :key="event.seq">{{ event.data?.path }}<code v-if="event.data?.sha256">SHA-256：{{ event.data.sha256 }}</code></p></details><div class="events" role="log" aria-label="真实执行事件"><article v-for="event in run.events || []" :key="event.seq"><div><time>{{ formatTime(event.time) }}</time><span>{{ event.type }}</span></div><p>{{ event.message }}</p><details v-if="event.data && Object.keys(event.data).length"><summary>查看事件数据</summary><pre>{{ JSON.stringify(event.data, null, 2) }}</pre></details></article><p v-if="!run.events?.length" class="muted">等待后端写入事件…</p></div></template><div v-else class="stage-empty">{{ loading ? '正在读取服务端执行记录…' : '本阶段还没有运行记录。点击运行，开始真实执行。' }}</div></section>
           <section class="panel artifact-panel">
-            <div class="panel-heading"><h2><span class="section-number">03</span> 实际产物与测试记录</h2><span class="muted">{{ runArtifacts.length }} 个文件</span></div>
+            <div class="panel-heading"><h2><span class="section-number">03</span> 实际产物与执行记录</h2><span class="muted">{{ runArtifacts.length }} 个文件</span></div>
             <div v-if="runArtifacts.length" class="artifact-list">
               <button v-for="item in runArtifacts" :key="item.id" :class="{ selected: selectedArtifact?.id === item.id }" @click="viewArtifact(item)">
                 <span>{{ item.kind === 'image' ? '▧' : '▤' }}</span>
@@ -1469,7 +1470,7 @@ onBeforeUnmount(() => {
                 <small v-else>{{ provenanceLabel(item.provenance) }}</small>
               </button>
             </div>
-            <p v-else class="stage-empty">尚未产生真实文件。测试命令、报告和问题记录将作为产物显示在这里。</p>
+            <p v-else class="stage-empty">尚未产生真实文件。工程文件和执行记录将显示在这里。</p>
             <div v-if="selectedArtifact" class="artifact-preview">
               <div class="artifact-preview-heading">
                 <strong>{{ selectedArtifact.name }}</strong>
@@ -1491,7 +1492,7 @@ onBeforeUnmount(() => {
           <WorkflowPrototype v-if="step >= 2 || previewUrl" :url="previewUrl" :name="project.name" />
           <section v-if="step === 3" class="panel publication-panel" aria-label="发布试玩">
             <div class="panel-heading"><h2>发布试玩</h2><span class="muted">独立 H5 地址</span></div>
-            <p class="panel-description">确认测试验收后，把已验证的游戏构建发布到本站。手机和电脑可直接打开同一链接。</p>
+            <p class="panel-description">确认交付后，可将当前游戏构建发布到本站。手机和电脑可直接打开同一链接。</p>
             <label>访问路径名称<input v-model.trim="publishSlug" aria-label="访问路径名称" maxlength="64" :disabled="publishing || !!activeRun" placeholder="例如 amber-caravan-api" /></label>
             <p class="muted">仅使用小写字母、数字和连字符。默认使用项目编号，避免覆盖其他游戏；实际发布仍由后端检查归属与构建大小。</p>
             <p v-if="publishBlocked" class="muted">{{ publishBlocked }}</p>
@@ -1502,7 +1503,7 @@ onBeforeUnmount(() => {
           <section v-if="!automated" class="panel review-panel"><div class="panel-heading"><h2><span class="section-number">04</span> 阶段评审</h2><span v-if="stage?.confirmed_at" class="status-tag completed">已确认</span></div><p class="panel-description">阅读真实产物、运行事件与测试结果后确认。执行完成本身不会自动通过评审。</p><label class="check-row"><input v-model="reviewed" type="checkbox" :disabled="!reviewableRun" />我已检查本阶段产物、验证结果与已知问题，确认可交给下一阶段。</label><textarea v-model="reviewNote" rows="2" placeholder="评审意见 / 已知问题（可选）" aria-label="评审意见" /><div class="review-actions"><button class="button primary" :disabled="!canConfirm" @click="confirmStage">确认本阶段</button><button v-if="stage?.confirmed_at && step < 3" class="button" @click="goStep(step + 1)">进入{{ workflowSteps[step + 1].name }} →</button></div></section>
         </div><aside class="context-sidebar"><section class="panel context-card"><div class="eyebrow">项目简报</div><h3>{{ project.name }}</h3><p>{{ projectBrief.genre || '游戏研发项目' }} · {{ projectBrief.platform || projectBrief['平台'] }}</p><dl><template v-for="[key, value] in briefEntries" :key="key"><dt>{{ key }}</dt><dd>{{ value || '未填写' }}</dd></template></dl><p v-if="typeof project.brief === 'string'" class="brief-text">{{ project.brief }}</p><template v-if="productionProfile"><div class="context-divider"></div><h4>项目方案快照</h4><p>品类：{{ productionProfile.genre?.label || productionProfile.genre_id }}</p><p>技术：{{ productionProfile.framework?.label || productionProfile.framework_id }}</p><p v-if="productionProfile.framework?.status">验证程度：{{ productionProfile.framework.status }}</p><p v-if="productionProfile.version">版本：{{ productionProfile.version }}</p><code v-if="productionProfile.sha256">SHA-256：{{ productionProfile.sha256 }}</code></template><div class="context-divider"></div><h4>本阶段预期产出</h4><p v-for="output in currentStep.outputs" :key="output">▤ {{ output }}</p><div class="context-divider"></div><h4>工程目录</h4><code>{{ project.workspace }}</code><details v-if="project.references?.length" class="references"><summary>参考资料 · {{ project.references.length }}</summary><p v-for="item in project.references" :key="item">{{ item }}</p></details></section><section class="panel context-card"><h4>执行信息</h4><p>框架：DeepAgents</p><p>下次执行：{{ modelId }}</p><p>来源：{{ providerLabel(modelProvider) }}</p><p>状态：{{ runtimeStatus }}</p><p class="muted">上游更新后，下游应重新执行并评审。工作台只显示后端记录的状态和产物。</p></section></aside></div>
       </template>
-      <footer v-if="page === 'workspace' && !liveWorkspace" class="studio-footer"><span>游戏研发工作台</span><span>原型定义 → 美术资源 → 代码与集成 → 测试验收</span></footer>
+      <footer v-if="page === 'workspace' && !liveWorkspace" class="studio-footer"><span>游戏研发工作台</span><span>原型定义 → 美术资源 → 代码与集成 → {{ displaySteps[3].name }}</span></footer>
     </main>
     <div v-if="knowledgePreview" class="knowledge-overlay" @click.self="closeKnowledge" @keydown.esc="closeKnowledge">
       <section class="knowledge-dialog" role="dialog" aria-modal="true" :aria-label="knowledgePreview.title" tabindex="-1">

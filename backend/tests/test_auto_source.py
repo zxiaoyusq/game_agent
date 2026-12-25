@@ -154,6 +154,23 @@ class AutoSourceTests(unittest.TestCase):
                 self.assertTrue(reason)
         self.assertEqual(list(project_imports.storage(self.root).glob("*/record.json")), [])
 
+    def test_package_failure_distinguishes_online_and_local_errors(self):
+        """不能把 HTTP 200 后缓存丢失报成本地入口损坏，也不能输出外部回执的原文。"""
+        describe = auto_source._package_failure
+        files = {"files": [{}] * 10}
+        valid = {"entry_status": 200}
+        evicted = [{"path": "内部路径/" + suffix, "reason": "浏览器已清除缓存中的响应体"}
+                   for suffix in ("a.wasm.unityweb", "a.data.unityweb")]
+        problem = describe({**files, "failures": evicted}, valid)
+        for text in ("10 个文件", "2 个在线响应", ".wasm.unityweb", ".data.unityweb"):
+            self.assertIn(text, problem)
+        self.assertNotIn("内部路径", problem)
+        self.assertNotIn("入口", problem)
+        self.assertIn("入口返回 HTTP 503", describe(files, {"entry_status": 503}))
+        self.assertIn("未收到入口响应", describe(files, {}))
+        self.assertIn("缺少 1 个必需文件", describe({**files, "missing_required": ["x"]}, valid))
+        self.assertEqual(describe(files, valid), "")
+
     def test_y8_requires_local_replay(self):
         with patch.object(auto_source, "_run", self.simulate_channels):
             result, _ = auto_source.acquire_source(self.root, "one", "https://zh.y8.com/games/demo")

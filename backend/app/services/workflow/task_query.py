@@ -278,6 +278,9 @@ def query_task(task_id: str, *, kind: str | None, allowed: Collection[str], scop
         if kind == "source" and (not download_base or can_create_projects):
             if not project or (project.get("submission") or {}).get("scope") == scope:
                 result.update(project_imports.recovery_packages(project or receipt, download_base))
+                # 同身份查询等待中的建项任务时，返回与 create_project 一致的来源诊断和补件标识。
+                if not project:
+                    result.update({key: receipt[key] for key in ("source_check", "source_upload") if key in receipt})
         return {**result, "request_id": task_id}
     if _RECORD_ID.fullmatch(task_id):
         if kind in {None, "run"}:

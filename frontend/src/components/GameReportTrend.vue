@@ -46,6 +46,12 @@ const metric = computed(() => metrics.value.find(m => m.field === field.value))
 const days = computed(() => trendDays(props.from, props.to, span.value))
 const games = computed(() => new Map(props.report.games.map(game => [game.game_id, game])))
 const defaults = computed(() => defaultTrendIds(props.report.games, props.report.rows))
+// 只有完整登记清单可以判断游戏已删除，按名称或 ID 临时筛选不应清空用户偏好。
+watch(games, available => {
+  if (available.size !== props.report.total_registered) return
+  const remaining = manualIds.value.filter(id => available.has(id))
+  if (remaining.length !== manualIds.value.length) manualIds.value = remaining
+}, { immediate: true })
 const selected = computed(() => {
   const valid = manualIds.value.filter(id => games.value.has(id))
   return valid.length ? valid : defaults.value

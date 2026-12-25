@@ -2,8 +2,11 @@
 
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
+from threading import Event
+from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -17,6 +20,7 @@ from app.services.game_reports import ReportUpstreamError
 
 REPORTS_PATH = "/api/game-reports"
 GAMES_PATH = f"{REPORTS_PATH}/games"
+REMOVE_PATH = f"{GAMES_PATH}/remove"
 REFRESH_PATH = f"{REPORTS_PATH}/refresh"
 WRITE_HEADERS = {"X-Requested-With": "GameAgent"}
 GAME_ID = "96777"
@@ -70,6 +74,18 @@ class GameReportsTests(unittest.TestCase):
         app.include_router(router, prefix="/api")
         return app
 
+    def enable_auth(self):
+        # 复用实际中间件和登录路由，账号仅在临时库中创建。
+        self.app.state.auth_store = offline_auth(self.tmp_path / "auth.sqlite3")
+        self.app.include_router(auth_router, prefix="/api")
+        self.app.add_middleware(LoginRequiredMiddleware)
+
+    def login(self):
+        credentials = {"username": "report-tests", "password": "report-tests-only"}
+        self.app.state.auth_store.create_user(**credentials)
+        response = self.client.post("/api/auth/login", json=credentials, headers=WRITE_HEADERS)
+        self.assertEqual(response.status_code, 200, response.text)
+
     def register(self, game_id: str) -> dict:
         response = self.client.post(GAMES_PATH, json={"game_id": game_id}, headers=WRITE_HEADERS)
         self.assertIn(response.status_code, (200, 201), response.text)
@@ -82,6 +98,12 @@ class GameReportsTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.headers["Cache-Control"], "private, no-store")
         return response.json()
+
+    def assert_remove(self, game_id: str, *, removed: bool):
+        response = self.client.post(REMOVE_PATH, json={"game_id": game_id}, headers=WRITE_HEADERS)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(response.json(), {"game_id": game_id, "removed": removed})
 
     def test_unregistered_games_never_fetch_upstream(self):
         self.upstream.rows[GAME_ID] = [report_row(GAME_ID, "星河消除", "2026-11-02")]
@@ -156,6 +178,112 @@ class GameReportsTests(unittest.TestCase):
                 self.assertIn(response.status_code, (400, 422), response.text)
         self.assertEqual(self.get_reports()["total_registered"], 0)
         self.assertEqual(self.upstream.calls, [])
+
+    def test_remove_only_exact_id_and_all_its_periods_then_register_again(self):
+        self.enable_auth()
+        self.login()
+        similar_id = "0" + GAME_ID
+        day = date(2026, 11, 2)
+        self.upstream.rows[GAME_ID] = [report_row(GAME_ID, "原游戏", day.isoformat())]
+        self.upstream.rows[similar_id] = [report_row(similar_id, "保留游戏", day.isoformat())]
+        self.register(GAME_ID)
+        self.register(similar_id)
+        self.get_reports(date_from=day)
+        self.upstream.calls.clear()
+
+        self.assert_remove(OTHER_GAME_ID, removed=False)
+        self.assert_remove(GAME_ID, removed=True)
+        self.assert_remove(GAME_ID, removed=False)
+        for params in ({}, {"date_from": day}):
+            board = self.get_reports(**params)
+            self.assertEqual(board["total_registered"], 1)
+            self.assertEqual([game["game_id"] for game in board["games"]], [similar_id])
+            self.assertEqual(board["rows"], self.upstream.rows[similar_id])
+        self.assertEqual(self.upstream.calls, [])
+
+        # 重录后最新和历史区间都必须重新取数，不能复用已删除的快照。
+        self.upstream.rows[GAME_ID] = [report_row(GAME_ID, "新游戏", day.isoformat())]
+        self.assertEqual(self.register(GAME_ID)["game_name"], "新游戏")
+        board = self.get_reports(game_id=GAME_ID, date_from=day)
+        self.assertEqual(board["total_registered"], 2)
+        self.assertEqual(board["rows"], self.upstream.rows[GAME_ID])
+        self.assertEqual(self.upstream.calls, [(GAME_ID, None, None), (GAME_ID, day, day)])
+
+    def test_remove_rejects_invalid_ids_without_changing_board(self):
+        self.enable_auth()
+        self.login()
+        self.register(GAME_ID)
+        self.upstream.calls.clear()
+        for game_id in ("", "96777x", "９６７７７", "1" * 25, 96777, None):
+            with self.subTest(game_id=game_id):
+                response = self.client.post(REMOVE_PATH, json={"game_id": game_id}, headers=WRITE_HEADERS)
+                self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(self.get_reports()["total_registered"], 1)
+        self.assertEqual(self.upstream.calls, [])
+
+    def test_remove_during_registration_discards_failed_fetch(self):
+        peer = offline_reports(self.tmp_path / "reports.sqlite3", FakeReportClient())
+
+        def remove_then_fail(*args):
+            self.assertTrue(peer.remove(GAME_ID)["removed"])
+            raise ReportUpstreamError("模拟登记期间上游超时")
+
+        with patch.object(self.upstream, "fetch", remove_then_fail):
+            self.register(GAME_ID)
+        self.assertEqual(peer.query()["total_registered"], 0)
+
+    def test_remove_after_batch_read_skips_pending_refresh(self):
+        self.register(GAME_ID)
+        self.register(OTHER_GAME_ID)
+        self.upstream.calls.clear()
+        store = self.app.state.game_report_store
+        peer = offline_reports(self.tmp_path / "reports.sqlite3", FakeReportClient())
+        read = store._board_snapshots
+
+        def read_then_remove(*args):
+            batch = read(*args)
+            if GAME_ID in batch[1]:
+                peer.remove(GAME_ID)
+            return batch
+
+        with patch.object(store, "_board_snapshots", read_then_remove):
+            board = store.query(refresh=True)
+        self.assertEqual(board["total_registered"], 1)
+        self.assertEqual([game["game_id"] for game in board["games"]], [OTHER_GAME_ID])
+        self.assertEqual(self.upstream.calls, [(OTHER_GAME_ID, None, None)])
+
+    def test_inflight_refresh_cannot_write_to_new_registration(self):
+        self.register(GAME_ID)
+        # 保留更大的 rowid，模拟 PostgreSQL 登记序列在删除后不会回退。
+        self.register(OTHER_GAME_ID)
+        store = self.app.state.game_report_store
+        upstream = FakeReportClient()
+        upstream.rows[GAME_ID] = [report_row(GAME_ID, "新登记", "2026-11-01")]
+        peer = offline_reports(self.tmp_path / "reports.sqlite3", upstream)
+        started, resume = Event(), Event()
+        day = date(2026, 11, 2)
+
+        def delayed_fetch(*args):
+            started.set()
+            self.assertTrue(resume.wait(timeout=5), "回源期间不应阻塞其他实例删除和重录")
+            return [report_row(GAME_ID, "旧登记", day.isoformat())]
+
+        # 新旧登记都没有该日快照，不能只靠快照时间判断是否允许写回。
+        with patch.object(self.upstream, "fetch", delayed_fetch), ThreadPoolExecutor(1) as pool:
+            future = pool.submit(store.query, game_id=GAME_ID, date_from=day, date_to=day, refresh=True)
+            try:
+                self.assertTrue(started.wait(timeout=5))
+                self.assertTrue(peer.remove(GAME_ID)["removed"])
+                peer.register(GAME_ID)
+            finally:
+                resume.set()
+            board = future.result()
+
+        self.assertEqual(board["rows"], [])
+        self.assertEqual(board["games"][0]["game_name"], "新登记")
+        self.assertEqual(peer.query(game_id=GAME_ID)["rows"], upstream.rows[GAME_ID])
+        self.assertEqual(peer.query(game_id=GAME_ID, date_from=day, date_to=day)["rows"], [])
+        self.assertEqual(upstream.calls, [(GAME_ID, None, None), (GAME_ID, day, day)])
 
     def test_date_name_and_id_filters_apply_to_query_and_refresh(self):
         self.upstream.rows[GAME_ID] = [
@@ -277,26 +405,27 @@ class GameReportsTests(unittest.TestCase):
         self.assertIn(self.upstream.error, game["error"])
 
     def test_reports_require_login_and_browser_write_header(self):
-        # 复用实际中间件和登录路由，凭据只在临时账号库中创建。
-        self.app.state.auth_store = offline_auth(self.tmp_path / "auth.sqlite3")
-        self.app.include_router(auth_router, prefix="/api")
-        self.app.add_middleware(LoginRequiredMiddleware)
-        credentials = {"username": "report-tests", "password": "report-tests-only"}
-        self.app.state.auth_store.create_user(**credentials)
+        self.enable_auth()
         payload = {"game_id": GAME_ID}
 
         self.assertEqual(self.client.get(REPORTS_PATH).status_code, 401)
         self.assertEqual(self.client.post(GAMES_PATH, json=payload, headers=WRITE_HEADERS).status_code, 401)
+        self.assertEqual(self.client.post(REMOVE_PATH, json=payload, headers=WRITE_HEADERS).status_code, 401)
         self.assertEqual(self.client.post(REFRESH_PATH, headers=WRITE_HEADERS).status_code, 401)
 
-        login = self.client.post("/api/auth/login", json=credentials, headers=WRITE_HEADERS)
-        self.assertEqual(login.status_code, 200, login.text)
+        self.login()
         self.assertEqual(self.client.post(GAMES_PATH, json=payload).status_code, 403)
         self.assertEqual(self.get_reports()["total_registered"], 0)
         self.assertEqual(self.upstream.calls, [])
         self.register(GAME_ID)
         calls = self.upstream.calls.copy()
         self.assertEqual(self.client.post(REFRESH_PATH).status_code, 403)
+        self.assertEqual(self.client.post(REMOVE_PATH, json=payload).status_code, 403)
+        # 同一登录会话降为普通用户后，即使带正确写请求头也不能删除。
+        with self.app.state.auth_store.database.connect() as db:
+            db.execute("UPDATE users SET role = 'viewer' WHERE username = 'report-tests'")
+        self.assertEqual(self.client.post(REMOVE_PATH, json=payload, headers=WRITE_HEADERS).status_code, 403)
+        self.assertEqual(self.get_reports()["total_registered"], 1)
         self.assertEqual(self.upstream.calls, calls)
 
 

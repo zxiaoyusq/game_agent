@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -74,6 +75,40 @@ else {
 
   const playwright = process.env.GAME_IMPORT_PLAYWRIGHT_MODULE || '/opt/game-agent-tools/browser/node_modules/playwright'
   const enabled = existsSync(playwright) && existsSync('/usr/bin/bwrap')
+  test('慢画布允许合成首帧，但不越过总时限，纯色或截图超时仍不算画面',
+    { skip: existsSync(playwright) ? false : '需要浏览器自带的 PNG 解码器' }, async () => {
+      const { inspectSurface } = await import(base + 'observe-portal.mjs')
+      const { PNG } = createRequire(import.meta.url)(path.join(path.dirname(playwright), 'playwright-core/lib/utilsBundle.js'))
+      const image = new PNG({ width: 24, height: 24 })
+      image.data.fill(255)
+      const attempts = []
+      // 模拟 CPU 受限时耗时 9 秒的截图。用传给浏览器的时限决定结果，无需在单测中等待。
+      const canvas = { async screenshot({ timeout }) {
+        attempts.push(timeout)
+        if (timeout < 9_000) throw Object.assign(new Error('截图超时'), { name: 'TimeoutError' })
+        return PNG.sync.write(image)
+      } }
+      const frame = {
+        evaluate: async () => ({ kind: 'canvas', canvasIndex: 0, width: 836, height: 470, visible: false }),
+        locator: () => ({ nth: () => canvas }),
+      }
+      const sample = ms => inspectSurface(frame, false, Date.now() + ms)
+      const blank = await sample(90_000)
+      assert.equal(blank.visible, false)
+      assert.equal(blank.screenshot_timeout, undefined)
+      for (let i = 0; i < image.data.length; i += 4) image.data[i] = (i / 4) % 24
+      const slow = await sample(90_000)
+      assert.equal(slow.rendered_pixels, true)
+      assert.equal(slow.visible, true)
+      assert.deepEqual(attempts, [15_000, 15_000])
+      const limited = await sample(1_000)
+      assert.ok(attempts[2] > 0 && attempts[2] <= 1_000)
+      assert.equal(limited.screenshot_timeout, true)
+      assert.equal(limited.visible, false)
+      assert.equal((await sample(-1)).visible, false)
+      assert.equal(attempts.length, 3)
+    })
+
   test('自制门户仅操作可见且仍匹配的游戏帧，菜单消失后停止并保留缺失记录',
     { skip: enabled ? false : '需要平台浏览器和隔离环境' }, async t => {
       const output = await mkdtemp(path.join(tmpdir(), 'portal-frame-'))

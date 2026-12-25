@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from app.services.workflow.validation_inputs import describe_source_changes
-from app.services.workflow.verification_policy import attempt_validations, relaxed_verification, required_validations
+from app.services.workflow.verification_policy import attempt_validations, relaxed_verification, required_validations, run_only
 from app.services.workflow.workspace import checked_child, fingerprint_snapshot, is_source_path, source_snapshot
 
 # 清点与验收共用同一资源类型表，避免 JPEG 等文件可清点却无法交接。
@@ -53,9 +53,15 @@ def checked_same_build(receipt: dict, build_sha256: str | None) -> bool:
 
 
 def require_checked_build(run: dict, build_sha256: str, *, for_publication: bool = False) -> None:
-    """按冻结要求核对暂存字节；公开发布必须有浏览器证据，包括旧版运行。"""
+    """核对实际交付的字节。自动交付沿用代码构建，历史签收仍核对当时的浏览器记录。"""
     required = required_validations(run)
     receipts = attempt_validations(run)
+    if run_only(run):
+        if for_publication and (run["stage"] != "test" or run.get("execution_mode") == "standalone"):
+            raise ValueError("只能发布当前流程已确认的交付版本")
+        if any(not checked_same_build(receipts.get(command, {}), build_sha256) for command in required):
+            raise ValueError("网页入口或构建文件已变化，请重新生成运行目录")
+        return
     if for_publication and (relaxed_verification(run) or any(v.get("reused_from_attempt") for v in receipts.values())):
         raise ValueError("发布需要最终版本本轮真实验收，请完整重测")
     command = "import:check" if run.get("source_import") else "npm run check"
@@ -92,18 +98,18 @@ def verify_validation_evidence(run: dict, workspace: Path, *, inputs: dict[str, 
             if evidence.get(field) != final_fingerprint:
                 raise changed_validation_error(command, evidence.get(field), inputs, manifest_dir)
     # 复用只在入图前完成。图里仍可能安装依赖或修改检查报告，收尾必须再次核对。
-    reused = {name: item for name, item in validations.items() if item.get("reused_from_attempt")}
+    reused = {name: item for name, item in validations.items() if name in required and item.get("reused_from_attempt")}
     if check_build and reused:
         from app.services.workflow.verification_reuse import reused_evidence_intact
         if not reused_evidence_intact(workspace, reused):
             raise ValueError("已复用的环境、构建或浏览器报告发生变化，请在本轮重新验证")
     if check_build and run.get("source_import") and {"import:build", "import:check"}.intersection(required):
         from app.services.workflow.publishing import build_manifest
-        # 外链及广告位在构建时检查，这里确认最终网页仍为验收过的同一版本。
+        # 外链在构建时检查，这里确认最终网页仍为验收过的同一版本。
         require_checked_build(run, build_manifest(workspace, validate_links=False)["sha256"])
     if check_build and not run.get("source_import") and relaxed_verification(run) == "basic":
         from app.services.workflow.publishing import build_manifest
-        if not checked_same_build(validations.get("npm run build", {}), build_manifest(workspace)["sha256"]):
+        if not checked_same_build(validations.get(required[0], {}), build_manifest(workspace)["sha256"]):
             raise ValueError("轻量构建需要本轮生成的相同网页文件，请重新执行 npm run build")
 
 

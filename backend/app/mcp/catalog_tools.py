@@ -18,12 +18,15 @@ from app.services.workflow.execution_plan import MAX_MILESTONES
 
 SERVER_VERSION = "3.4.0"
 GUIDE_DISCOVERY = (
-    '已接入客户端重新连接后刷新工具列表。先调用 query_catalog({"kind":"guide"}) 阅读当前接入指南、迁移和用法，'
+    '已接入客户端重新连接后刷新工具列表。需要查用法时调用 query_catalog({"kind":"guide"}) 阅读当前接入指南，'
     f'也可读取 MCP 资源 {catalog.CLIENT_GUIDE_URI}。'
 )
 
 DEFAULTS_GUIDANCE = (
     "任务提示词保留用户原话。Skill、示例和模板的默认值是建议，不得追加为用户的强制要求。"
+    "编码任务默认只构建可运行版本，不自动执行测试。续做和旧客户端的 full 按 basic 处理。"
+    "用户明确要求测试时另开 test，原包只读试玩加 runtime_only=true。"
+    "默认保留现有广告、SDK 和官方模板，不新增广告。仅按用户明确要求清除、接入或调整指定广告。只读检查不授权修改。"
     "用户要求拆出已导入工程的美术并分析 JS 复用时保留导出要求，交给独立任务。"
     "图片网关和可选型号见 get_capabilities 的 model_runtime.capabilities.image_service。"
     "用户只指定换皮、Skill 或供应商时，保留该要求并让工厂自动选图片型号。保留用户偏好的原意，仅在用户明确限定时锁定型号。"
@@ -36,21 +39,22 @@ UNITY_WRITEBACK_GUIDANCE = (
 )
 
 ENTRY_GUIDANCE = (
-    "仅生成或编辑一张图用 start_image_job，随后用 get_image_job 下载。"
-    "已有项目单做策划、换皮、编码或测试用 start_standalone_task，原样传需求，工厂在副本中选择阶段与 Skill。"
-    "已有工程同时改玩法和换皮也可用独立任务，保留免测、只用现有素材等限制。"
-    "已明确独立阶段时给同一工具传 stage。start_stage 专用于用户要求在正式工作区手动推进当前阶段。"
-    "只给单个自有 H5 链接或只取包时用 create_project，保留原话且省略 production_plan。授权目录内自动采集和断网选关，不启动生产。"
-    "从 source_import.origin.capture 查看覆盖和补件，原提交方用 MCP Bearer 下载 captured_package.download_url。"
-    "用户给游戏链接并要求修改原游戏时，创建项目请将链接填入 create_project.source_url，保留原始 brief。"
-    "原游戏链接只要求换皮或只要求加关卡也用 create_project，普通工程只跑对应独立阶段。返回 standalone_run.id 后用 get_run 跟踪。"
-    "若检测到宿主依赖会返回 runtime_package。用户已提供相同 ZIP 时按 get_upload_info 的上传地址提交原字节，保留原请求重试。支持的 Defold v5 自动恢复，改版走四阶段且不自动发布。缺件或恢复失败时等待同版可编辑工程。"
-    "原提交方用同一 MCP Bearer 下载 runtime_package 和 editable_package 的 download_url。可编辑基线与最终交付的改版 ZIP 分开。"
-    "链接同时要求换皮和改玩法时，直接调用 create_project，保留原话并省略 production_plan。普通工程明确免测时只做独立编码，"
-    "未要求免测时运行四阶段并交付 ZIP，关闭自动发布。acquiring_source 时按 poll_after_seconds 用原参数重查，拿到项目 ID 后查询 get_project。"
-    "作为创作参考的链接只放 brief。单个明确的原游戏修改或取包需求也支持直接传原话。"
-    "needs_source_selection 时指明原游戏或澄清用途。awaiting_source 时登记工程，或修复自有站点缺件并等待一分钟，再用原 request_id 和参数重试。"
-    "端到端制作先用 query_catalog 的 templates 目录选模板，再按 id 读取完整配置，创建项目后用 start_pipeline。"
+    "新游戏链接指向本次实际操作对象时，优先调用 create_project。source_url 填原链接，brief 保留用户原话，省略 production_plan。"
+    "不要附加来源核对模板。MCP 会清理旧版来源说明，清理后只剩一条游戏链接时仅取包。明确禁联网或禁下载仍有效。Poki 完整计划只导入草稿。"
+    "取包、只读试玩、改名、换皮、改关卡等均先查来源。换皮包含改名和 Logo 时合并提交，不拆成 start_image_job。"
+    "创建项目不授权额外制作或发布。仅咨询、分析建议或暂缓执行不启动任务。创作参考链接只放 brief。"
+    "acquiring_source 时按 poll_after_seconds 用原参数重查。needs_source_selection 时澄清目标或用途。"
+    "awaiting_source 时先读 source_check 和 message。capture_attempted=false 表示未尝试取包。只改正客户端误加的计划时用新 request_id 和原话重提，保留用户限制。否则报告缺件并等待，禁止改做单图或空白工程。"
+    "Yandex Games 按应用 ID 核对工程来源。收到 source_upload 且用户提供了原包，按其 request_id 上传后原参重试建项。"
+    "仅取包不启动生产，单个自有 H5 裸链接在授权目录内自动采集和断网选关。"
+    "从 source_import.origin.capture 查看覆盖与补件，原提交方用 MCP Bearer 下载 captured_package.download_url。"
+    "普通工程只换皮或只加关卡走对应独立阶段，换皮加玩法走四阶段，明确免测时只做独立编码。链接自动改版不发布。"
+    "宿主依赖原包见 runtime_package。Defold v5 和 Unity WebGL 按引擎恢复。Unity 按 source_upload 提交用户提供的同版构建，原参数重试走四阶段。"
+    "原提交方用同一 MCP Bearer 访问 runtime_package 和 editable_package 的 download_url，二者均为改版前材料。"
+    "按 standalone_run.id 查 get_run，管线查 get_project，已启动勿重复派工。"
+    "已有项目用 start_standalone_task 在副本中做策划、换皮、编码或测试，保留免测和素材限制，已明确阶段时传 stage。"
+    "用户只需一张图时用 start_image_job 和 get_image_job。手动推进正式阶段用 start_stage。"
+    "从零制作先用 query_catalog 的 templates 目录选模板，按 id 读配置，创建项目后用 start_pipeline。"
 )
 
 MODEL_GUIDANCE = (
@@ -60,7 +64,7 @@ MODEL_GUIDANCE = (
 )
 
 CONFIRMATION_GUIDANCE = (
-    "全流程由用户确认计划并启动一次，各阶段自动验收，通过 get_project 查看进度。"
+    "全流程由用户确认计划并启动一次，各阶段自动衔接，通过 get_project 查看进度。"
     "手动阶段仅在 get_run.requires_confirmation 为 true 时请用户核对产物，再用 confirm_stage。"
     "独立任务在工程副本完成后，直接按 get_run.delivery.items 返回的 download_url 认证下载，取件不需要发布或重跑。"
     "任一模式出现 requires_input 时，按 interrupts 向用户提问，"
@@ -69,6 +73,7 @@ CONFIRMATION_GUIDANCE = (
 
 FOLLOW_UP_GUIDANCE = (
     "get_run 默认返回状态、activity 和待答问题。用 activity.phase、elapsed_seconds 和 last_activity_at 说明正在做什么，执行中 progress=null。带 after_event=0 可从头取日志，续读用 next_event_cursor。"
+    "独立任务完成后有 delivery.play_url 时一并返回，用户在已登录工作台的浏览器中直接试玩。"
     "已完成的独立任务优先用 delivery.items 的链接，以同一 MCP Bearer 发起 HTTP GET。"
     "需要完整清单、预览或文本分页时用 query_artifacts。工单失败仍可取已保存文件，只取生成图加 generated_images_only=true。"
     "下载或审图优先用 get_image_job(job_id, inline_image=true)，工单用 query_artifacts(run_id, artifact_id, inline_image=true)。"
@@ -77,8 +82,8 @@ FOLLOW_UP_GUIDANCE = (
     "另走 HTTP 时，若终端没有 MCP 令牌，query_artifacts 或 get_image_job 加 temporary_download=true，"
     "仅对每项 download_url 用本项 download_headers 发 GET，禁止重定向或回显凭据。核验大小和 sha256，不要为下载重跑。"
     "取消或恢复时，将查询结果的 control_target 原样传给 cancel_task 或 resume_task，并提供 request_id。"
-    "H5 改版遇到旧广告须自动清理，保留空广告位及 ad-slots.json。原包只读试玩不改工程。"
-    "已交付的静态 H5 去广告、优化包体优先续做。用 get_project.standalone_revisions 找到原任务或用 get_run 查询，传 control_target 和 revision_brief 调用 resume_task。多个候选按原任务 ID 选择，保留项目和任务 ID。"
+    "原包只读试玩不改工程。用户要求给已交付的静态 H5 去广告或优化包体时优先续做。"
+    "用 get_project.standalone_revisions 找到原任务或用 get_run 查询，传 control_target 和 revision_brief 调用 resume_task。多个候选按原任务 ID 选择，保留项目和任务 ID。"
     "kind=run 影响该运行，kind=pipeline 影响整条已授权计划。resume_task 可按用户要求传 model_id 或 model_provider 给当前阶段换模，省略项沿用该运行的选择。"
     "同一次请求重试保留原 target、模型参数和 request_id。"
 )
@@ -93,13 +98,13 @@ UPLOAD_GUIDANCE = (
 
 # 握手比能力查询多一段项目操作指引，保留两处各自的返回内容。
 SERVER_INSTRUCTIONS = (
-    GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE
+    ENTRY_GUIDANCE + GUIDE_DISCOVERY + UNITY_WRITEBACK_GUIDANCE
     + UPLOAD_GUIDANCE + "从对话取项目 ID，必要时用 list_projects 匹配。"
     "明确要求基于上传工程开发时，用 inspect_project_import 检查 upload_id，再给 create_project 传 source_import；附件使用 reference_path。"
     "创建、启动、恢复时由客户端生成 request_id，同参重试复用。routing 按 poll_after_seconds 原样重查，"
     "needs_clarification 时询问并用新标识提交补全的需求，requires_pipeline 时核对完整流程或发布意图。"
     "已启动运行用 get_run 查询，全流程用 get_project 取得 pipeline.run_id。"
-    "按版本推进用 start_standalone_task 的 execution.milestones，同一运行自动接力。仅用户明确免测或只构建时降低验证范围，副本不发布。"
+    "按版本推进用 start_standalone_task 的 execution.milestones，同一运行自动接力，副本不发布。"
     + FOLLOW_UP_GUIDANCE + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE
 )
 
@@ -120,7 +125,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
         return {
             "server_version": SERVER_VERSION,
             "client_guide": {"tool": "query_catalog", "arguments": {"kind": "guide"}, "resource": catalog.CLIENT_GUIDE_URI},
-            "stages": [{"id": key, "name": label} for key, label in STAGES],
+            "stages": [{"id": key, "name": "自动构建交付 / 单独测试" if key == "test" else label} for key, label in STAGES],
             "genres": [
                 {key: item.get(key) for key in ("id", "label", "description", "knowledge_paths")}
                 for item in production_library.GENRES
@@ -143,12 +148,12 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                                   "readonly_code_interpreter": interpreter.available(), "temporary_download": True,
                                   "inline_image": True, "temporary_upload": True,
                                   "milestones": True, "baseline_reuse": True, "verification_scope": True,
-                                  "static_h5_package_optimization": True, "h5_ad_placeholders": True,
+                                  "static_h5_package_optimization": True, "h5_ad_placeholders": True, "h5_ads_opt_in": True,
                                   "manual_stage_confirmation": True, "standalone_stages": True, "standalone_h5_revision": True,
                                   "natural_language_tasks": True, "live_art_previews": True, "publishing": True},
             "standalone_tasks": {"tool": "start_standalone_task", "stages": task_routing.stage_catalog(),
                                  "execution": {"max_milestones": MAX_MILESTONES, "milestone_stage": "code",
-                                               "verification": ["full", "basic", "none"],
+                                               "verification": ["full", "basic", "none"], "default_code_verification": "basic",
                                                "baseline_mode": ["auto", "reuse"], "auto_publish": False},
                                  "delivery": {"tool": "get_run", "field": "delivery"}},
             "task_control": {"target_field": "control_target", "cancel": "cancel_task", "resume": "resume_task"},
@@ -157,13 +162,18 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                              "project_required": not client.can_create_projects,
                              "max_references": 4, "sizes": sorted(art_image.ALLOWED_SIZES),
                              "qualities": sorted(art_image.ALLOWED_QUALITIES)},
-            "import_runtime": {"static_asset_suffixes": sorted(STATIC_SUFFIXES), "standalone_readonly_playtest": True,
+            "import_runtime": {"three_recovery": {"template": "three-web-recovery", "auto_publish": False,
+                                "usage": "Three.js 独立重构支持链接采集包、登记包及上传包。链接传 source_url，已有工程回执传 source_import。仅草稿用 start_pipeline 启动。"},
+                               "static_asset_suffixes": sorted(STATIC_SUFFIXES), "standalone_readonly_playtest": True,
                                "h5_capture": {"entry": "create_project", "isolated_socket": capture_transport.socket_ready(),
+                                              "source_field": "source_url", "brief_field": "brief",
+                                              "poki": "清理旧版来源说明后先查登记，再核对同版多语言来源。仅取包不启动阶段，受限时查看 source_check.mode 和 capture_attempted。",
+                                              "yandex_games": "按应用 ID 核对来源，缺件等待补齐",
                                               "capture_only": "已授权发布目录下的单个链接或明确取包需求",
                                               "receipt": "source_import.origin.capture", "package": "captured_package",
                                               "on_missing_source": "awaiting_source"},
                                "defold_recovery": {"entry": "create_project", "execution": "pipeline",
-                                                   "validation": {"default": "incremental-v1", "validation_mode": ["auto", "full"],
+                                                   "validation": {"default": "basic", "validation_mode": ["auto", "full"],
                                                                   "renderers": ["canvas", "cocos"]},
                                                    "auto_publish": False, "packages": ["runtime_package", "editable_package"],
                                                    "scope": "已核验的同版恢复工程，或用户提交且与采集回执相符的 Defold v5 运行包，需文本脚本及支持的图集。",
@@ -172,6 +182,11 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
                                                    "motion_review": ["workflow/original-motion.json", "tests/motion-plan.json",
                                                                      "workflow/motion-review.json", "evidence/motion/"],
                                                    "on_missing_source": "awaiting_source"},
+                               "unity_recovery": {"entry": "create_project", "execution": "pipeline",
+                                                  "agent_tool": "inspect_unity_recovery", "auto_publish": False,
+                                                  "scope": "用户提供的同版 Unity WebGL 构建，原程序与数据不变，需有可独立启动的接口及局内换图能力。",
+                                                  "validation": "断网双端加载、真实输入及按需核对主画布换图、标题与 Logo",
+                                                  "on_missing_source": "awaiting_source"},
                                "unity_asset_export": {"available": unity_assets.available(), "agent_tool": "export_unity_web_assets",
                                                      "entry": "start_standalone_task", "stage": "prototype",
                                                      "outputs": ["PNG", "OBJ", "Unity JSON", "manifest.json", "Three.js example"]},
@@ -189,7 +204,7 @@ def register_catalog(server: FastMCP, current_client: CurrentClient) -> None:
             "reference_upload": {"allowed": client.can_create_projects, "max_bytes": reference_inputs.MAX_UPLOAD_BYTES,
                                  "max_client_bytes": upload_quota.MAX_CLIENT_BYTES},
             "catalog": {"tool": "query_catalog", "template_index": "game://catalog/templates", "skill_index": "game://catalog/skills"},
-            "instructions": (GUIDE_DISCOVERY + ENTRY_GUIDANCE + UNITY_WRITEBACK_GUIDANCE + UPLOAD_GUIDANCE + FOLLOW_UP_GUIDANCE
+            "instructions": (ENTRY_GUIDANCE + GUIDE_DISCOVERY + UNITY_WRITEBACK_GUIDANCE + UPLOAD_GUIDANCE + FOLLOW_UP_GUIDANCE
                              + MODEL_GUIDANCE + CONFIRMATION_GUIDANCE + DEFAULTS_GUIDANCE),
         }
 

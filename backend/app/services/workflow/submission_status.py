@@ -16,7 +16,8 @@ _WORKER = uuid4().hex
 _LOCK = Lock()
 _ACTIVE_STATUS = {"routing": "routing", "source": "acquiring_source"}
 _RESOLVED_STATUS = {"submitted", "needs_clarification", "requires_pipeline", "routing_failed"}
-_PUBLIC_FIELDS = ("status", "project_id", "run_id", "message", "error", "created_at", "updated_at", "recovery")
+_PUBLIC_FIELDS = ("status", "project_id", "run_id", "message", "error", "created_at", "updated_at", "recovery",
+                  "source_upload", "source_check")
 
 
 def _read(key: documents.DocumentKey) -> dict | None:
@@ -82,8 +83,9 @@ def finish_submission(kind: str, submission: dict, task: asyncio.Task, project_i
         if status == _ACTIVE_STATUS[kind]:
             status = "interrupted"
         # 客户端可能在取包期间断开，等待补源时保留原包回执供同身份查询。
-        recovery = result.get("recovery") if kind == "source" and status == "awaiting_source" else None
-        _save(kind, submission, status, project_id=project_id, message=result.get("message"), recovery=recovery)
+        waiting = kind == "source" and status == "awaiting_source"
+        extra = {key: result.get(key) for key in ("recovery", "source_upload", "source_check")} if waiting else {}
+        _save(kind, submission, status, project_id=project_id, message=result.get("message"), **extra)
 
 
 def _run_for_request(project_id: str, scope: str, request_id: str) -> str | None:
@@ -108,8 +110,9 @@ def _legacy_source(scope: str, request_id: str) -> dict | None:
     submission = pending.get("submission") or {}
     if (submission.get("scope"), submission.get("request_id")) == (scope, request_id):
         result = {"status": "awaiting_source", "message": pending.get("capture_failure") or "等待可用的原游戏工程"}
-        if pending.get("recovery"):
-            result["recovery"] = pending["recovery"]
+        for key in ("recovery", "source_check", "source_upload"):
+            if pending.get(key):
+                result[key] = pending[key]
         return result
     return None
 

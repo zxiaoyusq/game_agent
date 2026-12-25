@@ -87,13 +87,13 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(exposed, {"generate_art_image", "process_art_image"})
                     replay = await self.call(client, "start_standalone_task", **params)
                     self.assertEqual(replay["id"], run["id"])
-                # 明确禁止生图的任务仍可裁切、装配。结构化验证参数覆盖原文中的免测。
+                # 明确禁止生图的任务仍可裁切、装配。旧客户端的 full 与 basic 都只构建。
                 for mode in ("basic", "full"):
                     started = await self.call(client, "start_standalone_task", project_id=self.project["id"],
                                               request_id=f"existing-only-{mode}", prompt="改玩法并换皮，禁止生图，不用测试并打包",
                                               execution={"verification": mode})
                     run = engine.load("runs", started["id"])
-                    self.assertEqual(run["verification"], mode)
+                    self.assertEqual(run["verification"], "basic")
                     exposed = {t.name for t in production_tools.create_production_tools(self.root, run, lambda *_: None)}
                     self.assertIn("process_art_image", exposed)
                     self.assertNotIn("generate_art_image", exposed)
@@ -122,7 +122,7 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                     run = engine.load("runs", started["id"])
                     self.assertEqual(bool(run.get("include_art")), expected)
                     self.assertEqual(skill_routing.ART in run["skill_paths"], expected)
-                    self.assertEqual(run["verification"], "full")
+                    self.assertEqual(run["verification"], "basic")
                     again = await self.call(client, "start_standalone_task", **params)
                     self.assertEqual(again["id"], run["id"])
             self.assertEqual(invoke.await_count, len(cases))
@@ -201,7 +201,33 @@ class StandaloneTaskTests(unittest.IsolatedAsyncioTestCase):
                 details = await self.call(client, "get_run", run_id=run_id, include_details=True)
                 self.assertEqual(summary["delivery"], details["delivery"])
                 self.assertEqual(summary["delivery"]["verification"], "import:check")
+                if mode == "standalone":
+                    self.assertTrue(summary["delivery"]["play_url"].endswith(f"/api/workflow/runs/{run_id}/play"))
+                else:
+                    self.assertNotIn("play_url", summary["delivery"])
                 self.assertEqual([i["name"] for i in summary["delivery"]["items"]], names)
+
+    async def test_h5_build_only_delivery_matches_receipt_for_summary_and_details(self):
+        """独立开发和流水线都只记录构建，美术预览保留原标记。"""
+        now = engine.now()
+        async with self.client() as client:
+            for mode, stage, expected in (("standalone", "code", "build_only"),
+                                          ("workflow", "test", "build_only"),
+                                          ("standalone", "art", "art-preview")):
+                run_id = "basic-h5-" + stage
+                engine.save("runs", {
+                    "id": run_id, "project_id": self.project["id"], "stage": stage, "status": "completed",
+                    "execution_mode": mode, "pipeline_id": "pipeline" if mode == "workflow" else None,
+                    "verification": "basic", "run_only": stage != "art", "package_policy": "h5-v1",
+                    "created_at": now, "updated_at": now, "events": [],
+                    "artifacts": [{"id": "h5", "path": "releases/game-h5.zip", "name": "game-h5.zip"}],
+                })
+                for details in (False, True):
+                    result = await self.call(client, "get_run", run_id=run_id, include_details=details)
+                    self.assertEqual(result["delivery"]["verification"], expected)
+                    if stage != "art":
+                        self.assertEqual(result["verification"], "basic")
+                        self.assertEqual(result["acceptance"], expected)
 
     async def test_completed_delivery_prioritizes_final_files_and_protects_downloads(self):
         args = {"project_id": self.project["id"], "stage": "art", "request_id": "art-delivery"}

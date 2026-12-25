@@ -70,7 +70,7 @@ def explicit_import_intent(brief: str | dict) -> bool:
     if not isinstance(brief, (str, dict)):
         return False
     text = brief if isinstance(brief, str) else "\n".join(str(brief.get(key, "")) for key in ("idea", "scope"))
-    positive = r"(?:基于|根据|在|对|用|利用|沿用|接着|将|把).{0,18}(?:上传|上傳|提供|附上|附件).{0,12}(?:工程|项目|源码|源代码|代码).{0,28}?(?:开发|迭代|修改|改造|换皮|换肤|加功能|增加|新增|继续|二开|二次开发)|(?:上传|上傳|提供|附上).{0,12}(?:工程|项目|源码|源代码|代码).{0,16}?(?:继续开发|二次开发|修改|改造|改玩法|换皮|换肤|加功能|新增|增加)|(?:develop|modify|iterate|reskin|extend|continue|work on|use|based on).{0,40}(?:uploaded|attached|provided).{0,20}(?:project|game|source|code)"
+    positive = r"(?:基于|根据|在|对|用|利用|沿用|接着|将|把).{0,18}(?:上传|上傳|提供|附上|附件).{0,12}(?:工程|项目|源码|源代码|代码).{0,28}?(?:开发|迭代|修改|改造|重构|重写|换皮|换肤|加功能|增加|新增|继续|二开|二次开发)|(?:上传|上傳|提供|附上).{0,12}(?:工程|项目|源码|源代码|代码).{0,16}?(?:继续开发|二次开发|修改|改造|改玩法|换皮|换肤|加功能|新增|增加)|(?:develop|modify|iterate|reskin|extend|continue|work on|use|based on).{0,40}(?:uploaded|attached|provided).{0,20}(?:project|game|source|code)"
     decision = False
     # 仅在明确指向上传件且要求执行减包时接收。单纯询问体积或索要方案不创建修改任务。
     optimize = r"(?:优化(?:一下)?(?:游戏)?包体|包体(?:优化|精简|瘦身|压缩)|减小包体|精简运行包|压缩运行包)"
@@ -175,6 +175,28 @@ def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
     return None
 
 
+def unity_build(root: Path, owner: str, upload_id: str, *, supplied: bool) -> tuple[dict, dict, dict]:
+    """按指定回执复核单入口 Unity 发布包。已登记或采集的同名文件不能代替用户交来的工程。"""
+    from app.services.workflow.project_engines import unity_payload
+    record = _read_record(root, upload_id, owner)
+    if record["skipped"] or (supplied and record.get("user_supplied") is not True):
+        raise ValueError("需要本客户端上传、无排除文件的 Unity WebGL ZIP")
+    _, archive = original_file(root, owner, upload_id)
+    info = _inspect_record(root, record, None)
+    profile = info.get("engine_profile", {})
+    if (info.get("engine") != "static-web" or profile.get("source_engine") != "unity"
+            or profile.get("package_form") != "web-export"):
+        raise ValueError("请提供单入口的 Unity WebGL 构建，编辑器源码需先导出 WebGL")
+    selected = info["project_root"]
+    files = import_baseline.selected_files(record["files"], selected)
+    components = unity_payload(set(files))
+    if not components or any(files[path] == hashlib.sha256(b"").hexdigest() for path in components.values()):
+        raise ValueError("需在入口旁或 Build 目录提供同一版且唯一的 loader、framework、WASM 和 data")
+    if supplied:
+        require_level_assets(archive, project_root=selected)
+    return info, components, {role: files[path] for role, path in components.items()}
+
+
 def import_registered_zip(root: Path, owner: str, filename: str, archive: Path, expected_digest: str, *,
                           web_root: str | None = None) -> dict:
     """为当前调用方签收登记包，先验团队原包，再复用该身份已有的内容回执。"""
@@ -233,18 +255,27 @@ def recovery_packages(view: dict, download_base: str | None) -> dict:
     source = view.get("source_import") or {}
     recovery = view.get("recovery") or (source.get("origin") or {}).get("recovery")
     # 只有真实采集并绑定到本项目的原包才返回下载入口，沿用原 MCP 上传归属校验。
-    captured = (source.get("origin") or {}).get("capture")
-    if not recovery and not (download_base and captured):
+    origin = source.get("origin") or {}
+    captured = origin.get("capture")
+    runtime = origin.get("unity_recovery") or origin.get("three_recovery")
+    if not recovery and not runtime and not (download_base and captured):
         return {}
     if download_base:
         base_url, authentication = download_base.rstrip("/") + "/projects", "携带与 MCP 相同的 Authorization: Bearer 令牌"
     else:
         base_url, authentication = "/api/workflow/project-imports", "使用原网页登录会话"
     if not recovery:
-        if source.get("upload_id") and source.get("sha256"):
-            return {"captured_package": {"sha256": source["sha256"], "method": "GET",
-                    "download_url": f"{base_url}/{source['upload_id']}/source.zip", "authentication": authentication}}
-        return {}
+        # 同一归档可能既是链接采集件，也是恢复使用的运行包。两种回执沿用同一个版本和下载权限。
+        if not source.get("upload_id") or not source.get("sha256"):
+            return {}
+        if runtime and source["sha256"] != runtime["package_sha256"]:
+            return {}
+        package = {"sha256": source["sha256"], "method": "GET",
+                   "download_url": f"{base_url}/{source['upload_id']}/source.zip", "authentication": authentication}
+        result = {"runtime_package": package} if runtime else {}
+        if download_base and captured:
+            result["captured_package"] = package
+        return result
     result = {}
     for field, upload_id, digest in (
         ("runtime_package", recovery.get("runtime_upload_id"), recovery.get("runtime_sha256")),
@@ -263,7 +294,11 @@ def with_recovery_downloads(view: dict, *, authorized: bool, download_base: str 
     source = view.get("source_import") or {}
     origin = source.get("origin") or {}
     recovery = view.get("recovery") or origin.get("recovery")
-    if not recovery and not origin.get("capture"):
+    if three := origin.get("three_recovery"):
+        summary = {k: v for k, v in three.items() if k not in {"assets", "inventory"}}
+        visible = {k: v for k, v in source.items() if k != "upload_id"}
+        return {**view, "source_import": {**visible, "origin": {**origin, "three_recovery": summary}}}
+    if not recovery and not origin.get("capture") and not origin.get("unity_recovery"):
         return view
     if not recovery:
         return {**view, "source_import": {k: v for k, v in source.items() if k != "upload_id"}}

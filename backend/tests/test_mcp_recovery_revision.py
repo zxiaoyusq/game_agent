@@ -62,6 +62,28 @@ class RecoveryRevisionTests(IsolatedAsyncioTestCase):
         engine.save("projects", project)
         return project
 
+    async def test_three_revision_only_reopens_code_and_smoke(self):
+        """显式返修保留前两阶段，不给 Three.js 添加 Defold 验收项。"""
+        project = self.completed_project()
+        project["source_import"]["origin"] = {"three_recovery": {"brand": {"name": True}, "assets": []}}
+        project["production_plan"]["template_id"] = "three-web-recovery"
+        engine.save("projects", project)
+        args = dict(project_id=project["id"], request_id="three-fix", revision_brief="统一标题与图标")
+        async with self.client() as client:
+            answer = await self.call(client, "start_pipeline", **args)
+            current = engine.load("projects", project["id"])
+            self.assertEqual(current["stages"][:2], project["stages"][:2])
+            self.assertEqual(current["pipeline"]["previous_pipeline_id"], project["pipeline"]["id"])
+            self.assertNotIn("validation_policy", current["pipeline"])
+            self.assertFalse(answer["production_plan"]["auto_publish"])
+            self.assertIsNotNone(current["pipeline"]["run_id"], current["pipeline"])
+            run = engine.load("runs", current["pipeline"]["run_id"])
+            self.assertTrue(run["three_recovery"])
+            self.assertIn(args["revision_brief"], run["prompt"])
+            self.assertEqual(run["stage"], "code")
+            self.assertEqual((await self.call(client, "start_pipeline", **args))["pipeline"]["id"],
+                             current["pipeline"]["id"])
+
     async def test_explicit_modes_and_lightweight_polling(self):
         project = self.completed_project()
         args = dict(project_id=project["id"], request_id="full-regression", revision_brief="修复教学并全量回归",

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import BinaryIO
 from urllib.parse import quote, unquote, urlsplit
 
+from app.services import unity_web
 from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, is_build_companion
 from app.services.workflow.web_resources import HTMLResources
 from app.services.workflow.workspace import checked_child
@@ -18,20 +19,34 @@ EXCLUDED_DIRECTORIES = {"node_modules", "workflow", "evidence", "tests", "report
                         "releases", "conversation_history", "test-results", "playwright-report"}
 
 
-def _static_path(relative: str) -> Path:
+def _preview_resource(base: Path, relative: Path) -> bool:
+    """导入暂存已按引擎过滤。直接读取原目录时还须存在同目录的 Unity 加载器。"""
+    if relative.suffix.lower() in STATIC_SUFFIXES:
+        return True
+    if not unity_web.is_build_asset(relative):
+        return False
+    if base.parts[-2:] == (".game-agent", "build"):
+        return True
+    folder = base / relative.parent
+    return not folder.is_symlink() and any(
+        (file.name.lower().endswith(".loader.js") or file.name.lower() == "unityloader.js")
+        and not file.is_symlink() and file.is_file() for file in folder.iterdir())
+
+
+def _static_path(base: Path, relative: str) -> Path:
     """目录、后缀和私有文件的规则同时用于预览描述和实际文件读取。"""
     raw = Path(relative)
     if (raw.is_absolute() or ".." in raw.parts or any(
             part.startswith(".") or part in EXCLUDED_DIRECTORIES for part in raw.parts)
             or is_build_companion(raw) or raw.name.lower() in PRIVATE_FILENAMES
-            or raw.suffix.lower() not in STATIC_SUFFIXES):
+            or not _preview_resource(base, raw)):
         raise ValueError("该文件不能作为游戏静态资源预览")
     return raw
 
 
 def preview_file(base: Path, relative: str) -> Path:
     """预览只读静态构建，不能借入口读取凭据、隐藏文件或外部链接。"""
-    raw = _static_path(relative)
+    raw = _static_path(base, relative)
     cursor = base
     for part in raw.parts:
         cursor /= part
@@ -62,7 +77,7 @@ def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str
             for name in sorted(filenames):
                 file = Path(directory) / name
                 if (is_build_companion(file) or file.is_symlink() or name.startswith(".") or name.lower() in PRIVATE_FILENAMES
-                        or file.suffix.lower() not in STATIC_SUFFIXES):
+                        or not _preview_resource(base, file.relative_to(base))):
                     continue
                 stat = file.stat()
                 latest = max(latest, stat.st_mtime_ns)
@@ -102,7 +117,7 @@ def standalone_build_directory(store: Path, run_id: str) -> Path:
 
 def open_standalone_asset(store: Path, run_id: str, relative: str) -> BinaryIO:
     base = standalone_build_directory(store, run_id)
-    return open_preview_asset(store, base / _static_path(relative))
+    return open_preview_asset(store, base / _static_path(base, relative))
 
 
 def open_preview_asset(root: Path, asset: Path) -> BinaryIO:

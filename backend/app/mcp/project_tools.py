@@ -7,6 +7,7 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from pydantic import Field
 
+from app.mcp import source_text
 from app.mcp.auth import Identifier, MCPClient, MCPPermissionDenied
 from app.mcp.control_targets import ControlTarget, RunTarget
 from app.mcp.link_pipeline import LinkPipelineRequests
@@ -25,6 +26,8 @@ from app.services.workflow.templates import ProductionPlan
 def _project_view(project: dict, client: MCPClient, public_url: str) -> dict:
     """等待补源时按本次提交身份返回回执，立项后以持久化的提交身份为准。"""
     pending = project.get("status") in {"awaiting_source", "needs_source_selection", "acquiring_source"}
+    if pending:
+        project = {**project, "image_fallback": False}
     owner = (project.get("submission") or {}).get("scope")
     return project_imports.with_recovery_downloads(
         project if pending else remote.project_view(project),
@@ -118,18 +121,19 @@ def register_project_tools(
     async def create_project(
         request_id: RequestId,
         name: Annotated[str, Field(min_length=1, max_length=120)],
-        brief: Annotated[str | dict[str, str], Field(description="游戏需求正文，或模板的结构化brief对象")] = "",
+        brief: Annotated[str | dict[str, str], Field(description="用户原话或模板的结构化需求。链接任务保留全部要求和限制，换皮、改名和 Logo 一并提交。")] = "",
         genre_id: str = "general",
         framework_id: str = "cocos-web",
         knowledge_paths: Annotated[list[str], Field(max_length=100)] | None = None,
         model_provider: ModelProvider = "api-key",
         model_id: ModelId | None = None,
         references: Annotated[list[str], Field(max_length=100)] | None = None,
-        production_plan: ProductionPlan | None = None,
+        production_plan: Annotated[ProductionPlan | None, Field(description="操作新链接时默认省略，不自行添加只查登记等限制。用户指定的完整计划仅保存草稿，不自动执行。")] = None,
         source_import: ProjectImport | None = None,
-        source_url: Annotated[str, Field(min_length=1, max_length=2048, description="原游戏 HTTPS 链接。优先导入团队登记包。仅取包支持已授权的自有页面，换皮或实现玩法时可对支持的页面自动取包。与 source_import 互斥。")] | None = None,
+        unity_upload: Annotated[bool, Field(strict=True, description="仅在指定用开发者上传的 Unity WebGL 构建恢复 Poki 项目时为 true，按 source_upload 续接。普通链接保持默认自动识别。")] = False,
+        source_url: Annotated[str, Field(min_length=1, max_length=2048, description="本次操作的新游戏 HTTPS 链接。先查登记包，再按来源能力处理。仅作创作参考的链接放进 brief。与 source_import 互斥。")] | None = None,
     ) -> dict:
-        """创建游戏项目。省略 production_plan 时，授权目录下的单个裸链接、“仅获取原包”或 capture 只采集核验并导入，不启动生产，原提交方可用 captured_package.download_url 下载并核对 source_import.sha256。普通链接单项改版或明确免测的换皮加玩法走独立任务，其他组合走四阶段。改版需要恢复时先交付 runtime_package，核验可编辑工程后自动跑四阶段，关闭自动发布。acquiring_source 时同参重查。"""
+        """新游戏链接指向本次操作对象时先用此工具。传 source_url 和原始 brief，省略 production_plan。保留换皮、改名和 Logo 的全部要求，不自行限定只查登记。旧版来源说明会清理，清理后只剩一条游戏链接时仅取包。Poki 指定完整计划时仅导入草稿。仅取包不启动生产，下载 captured_package 后核对 source_import.sha256。普通单项改版或明确免测的换皮加玩法走独立任务，换皮加玩法默认走四阶段。需恢复时先核对 runtime_package。链接自动改版不发布。Three.js 独立重构按需求和工程识别，链接可直接使用采集包或登记包，已有回执传 source_import。仅 three-web-recovery 草稿需用 start_pipeline 启动。acquiring_source 同参重查，awaiting_source 先读 source_check 和 message，不改做单图。"""
         client = current_client()
         with business_errors():
             if not client.can_create_projects:
@@ -137,28 +141,40 @@ def register_project_tools(
             if ((isinstance(brief, str) and len(brief) > 20000)
                     or (isinstance(brief, dict) and (len(brief) > 20 or any(len(value) > 12000 for value in brief.values())))):
                 raise ValueError("项目需求过长；正文最多20000字，结构化字段最多20项、每项12000字")
+            # 在链接推断、分派和请求摘要之前完成清理，等待补件、独立任务和管线使用同一份需求。
+            plan = production_plan.model_dump() if production_plan is not None else None
+            brief, source_url, source_only = source_text.clean_project(brief, plan, source_url, has_upload=source_import is not None)
             reference_paths = reference_inputs.validate_references(engine.ROOT, client.client_id, references or [])
             arguments = dict(
                 name=name, brief=brief, workspace=None, references=reference_paths, genre_id=genre_id,
                 framework_id=framework_id, knowledge_paths=knowledge_paths or [],
                 request_id=request_id, request_scope=f"mcp:{client.client_id}",
                 model_provider=model_provider, model_id=model_id,
-                production_plan=production_plan.model_dump() if production_plan is not None else None,
+                production_plan=plan,
                 source_import=source_import.model_dump() if source_import else None,
                 source_url=source_url,
             )
-            # 确认存在唯一目标后才创建后台任务。保留原调用参数，让升级前相同请求仍命中原项目。
+            # 确认存在唯一目标后才创建后台任务。仅取包时即使链接标题含动作词也不分派制作。
             target = None
-            if source_import is None and production_plan is None:
+            if source_import is None:
                 target = source_url or game_sources.infer_brief_source(engine.ROOT, brief)[0]
+            if unity_upload:
+                if not target or source_only or plan or not game_sources.link_work(brief) or source_import:
+                    raise ValueError("上传恢复需给出 Poki 目标链接和明确改版要求，不能与草稿或 source_import 混用")
+                # 默认请求的摘要须与旧客户端一致。只有明确指定的上传恢复才携带新选项。
+                arguments.update(unity_upload=True, source_url=target)
             if target:
-                action = game_sources.link_work(brief)
-                # 单独取包只开放给部署方授权的自有入口。其他来源仍可按原逻辑导入团队登记包。
-                page = None
-                if not action and (game_sources.bare_source(brief, target) or game_sources.requests_capture(brief)):
-                    page = game_sources.portal_page(game_sources.normalize_game_url(target))
-                if action or (page and page[0] == "owned"):
-                    project = await link_requests.submit(arguments, action)
+                action = None if source_only else game_sources.link_work(brief)
+                # 先建立来源。未明确阶段的工程操作只能导入，不由此推断付费执行或发布授权。
+                page = game_sources.portal_page(game_sources.normalize_game_url(target))
+                capture_only = page and (
+                    source_only or game_sources.needs_game_project(brief)
+                    or (page[0] == "poki" and game_sources.requests_poki_listing(brief))
+                    or (page[0] in {"owned", "yandex", "poki"} and game_sources.requests_capture(brief))
+                    or (page[0] == "owned" and game_sources.bare_source(brief, target)))
+                # Poki 完整计划也可找工程，计划中的来源限制由取源层核对，绝不自动执行用户的草稿。
+                if (action or capture_only) and (production_plan is None or (page and page[0] == "poki")):
+                    project = await link_requests.submit(arguments, action if production_plan is None else None)
                     return _project_view(project, client, public_url)
             project = await asyncio.to_thread(engine.create_project, **arguments)
             return _project_view(project, client, public_url)
@@ -204,9 +220,10 @@ def register_project_actions(
         motion_review: Literal["sample", "full"] | None = None,
         validation_mode: Literal["auto", "full"] | None = None,
     ) -> dict:
-        """启动已确认计划。原包恢复默认增量测试和双端简测，明确要求完整回归用 validation_mode=full，逐项动效用 motion_review=full。明确返修才传 revision_brief，仅重跑开发和测试，不发布。重试复用参数和 request_id。"""
+        """启动已有项目的已确认计划。操作新游戏链接先用 create_project，已自动启动的管线查 get_project。普通自动交付直接归档，Three.js 和 Unity 恢复会执行断网双端简测。明确返修才传 revision_brief，适用于已完成或验收退回的 Defold、Three.js 恢复项目，仅重跑开发和交付，不发布。重试复用参数和 request_id。"""
         # 省略返修要求的请求沿用原参数摘要，升级前的重试仍可命中原回执。
-        parameters = {} if revision_brief is None else {"revision_brief": revision_brief}
+        with business_errors():
+            parameters = {} if revision_brief is None else {"revision_brief": source_text.task_text(revision_brief)}
         if motion_review is not None:
             parameters["motion_review"] = motion_review
         if validation_mode is not None:
@@ -218,7 +235,10 @@ def register_project_actions(
                           model_provider: ModelProvider | None = None, model_id: ModelId | None = None,
                           motion_samples: Annotated[list[str], Field(min_length=1, max_length=16)] | None = None,
                           revision_brief: Annotated[str, Field(min_length=1, max_length=12000)] | None = None) -> dict:
-        """回传最新 control_target。已完成的静态 H5 独立任务需要去广告、优化包体等增量修改时，传 revision_brief 在原任务副本继续编码、验收并保留旧交付，不发布。失败、中断或取消后省略 revision_brief 恢复原检查点。可选模型，省略项沿用原运行。恢复全流程可用 motion_samples 调整画面对照。待答问题用 answer_questions。重试复用原参数和 request_id。"""
+        """回传最新 control_target。已完成的静态 H5 独立任务需要去广告、优化包体等增量修改时，传 revision_brief 在原任务副本继续编码、构建并保留旧交付，不发布。失败、中断或取消后省略 revision_brief 恢复原检查点。可选模型，省略项沿用原运行。待答问题用 answer_questions。重试复用原参数和 request_id。"""
+        with business_errors():
+            if revision_brief is not None:
+                revision_brief = source_text.task_text(revision_brief)
         return await control_task("resume", target, request_id, model_provider=model_provider, model_id=model_id,
                                   motion_samples=motion_samples, revision_brief=revision_brief)
 
@@ -230,13 +250,13 @@ def register_project_actions(
     @server.tool(annotations=WRITE)
     async def confirm_stage(project_id: Identifier, stage: Stage, run_id: Identifier, request_id: RequestId,
                             note: Annotated[str, Field(max_length=2000)] = "") -> dict:
-        """仅用于用户确认手动阶段的真实产物；必须绑定当前run_id，完整流程按已确认计划自动验收。"""
+        """仅用于用户确认手动阶段的真实产物；必须绑定当前run_id，完整流程按已确认计划自动衔接。"""
         return await project_action(project_id, "confirm_stage", request_id, stage=stage, run_id=run_id, note=note)
 
     @server.tool(annotations=WRITE)
     async def publish_project(project_id: Identifier, slug: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")],
                               request_id: RequestId) -> dict:
-        """用户授权后将通过验收的当前构建发布到独立试玩路径；源码、构建字节和阶段确认仍完整校验。"""
+        """用户授权后将已确认的当前构建发布到独立试玩路径；源码、构建字节和阶段确认仍完整校验。"""
         return await project_action(project_id, "publish_project", request_id, slug=slug)
 
     @server.tool(annotations=READ_ONLY)
@@ -278,6 +298,6 @@ def register_project_actions(
         """预览阶段技能及原因。独立任务可传 execution_mode=standalone，按本次交付选择。"""
         with business_errors():
             remote.require_project(project_id, current_client().project_ids)
-            return engine.preview_skill_selection(project_id, stage, prompt, skill_paths,
+            return engine.preview_skill_selection(project_id, stage, source_text.strip_notice(prompt), skill_paths,
                                                   skill_mode=skill_mode, excluded_skill_paths=excluded_skill_paths,
                                                   execution_mode=execution_mode)

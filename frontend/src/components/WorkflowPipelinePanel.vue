@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { savedWorkflowModel } from '../api/workflow.js'
-import { pipelineCheckpointRun, statusLabels, workflowSteps } from '../data/gameWorkflow.js'
+import { pipelineCheckpointRun, projectSteps, statusLabels } from '../data/gameWorkflow.js'
 import WorkflowHumanInput from './WorkflowHumanInput.vue'
 import WorkflowResumeButton from './WorkflowResumeButton.vue'
 const props = defineProps({ project: Object, runs: { type: Array, default: () => [] }, busy: Boolean })
@@ -11,7 +11,7 @@ const pipeline = computed(() => props.project.pipeline)
 const recovery = computed(() => props.project.source_import?.origin?.recovery)
 const model = computed(() => savedWorkflowModel(props.project))
 const pending = computed(() => props.runs.find(item => item.id === pipeline.value.run_id))
-const currentName = computed(() => workflowSteps.find(item => item.id === pipeline.value.current_stage)?.name)
+const currentName = computed(() => projectSteps(props.project, props.runs).find(item => item.id === pipeline.value.current_stage)?.name)
 </script>
 
 <template>
@@ -22,19 +22,19 @@ const currentName = computed(() => workflowSteps.find(item => item.id === pipeli
       <p>原包恢复 · {{ recovery.title }} {{ recovery.version }} · {{ recovery.compiled_modules }} 个脚本模块 · {{ recovery.art_files }} 张图片<span v-if="recovery.level_files"> · {{ recovery.level_files }} 份关卡布局</span></p>
       <details>
         <summary>核对运行包和恢复工程</summary>
-        <p>{{ recovery.verification === 'extracted' ? '已从运行包提取脚本文本和美术，未回编。' : '已核对同版脚本回编记录。' }}原运行包保留原有平台依赖，独立试玩以开发、测试阶段的构建为准。</p>
+        <p>{{ recovery.verification === 'extracted' ? '已从运行包提取脚本文本和美术，未回编。' : '已核对同版脚本回编记录。' }}原运行包保留原有平台依赖，独立试玩以开发与交付阶段的构建为准。</p>
         <p>运行包 SHA-256 <code>{{ recovery.runtime_sha256 }}</code></p>
         <p>恢复工程 SHA-256 <code>{{ recovery.package_sha256 }}</code></p>
         <p v-if="project.runtime_package && project.editable_package">
           <a :href="project.runtime_package.download_url" download>下载原始运行包</a> ·
           <a :href="project.editable_package.download_url" download>下载可编辑基线</a>
         </p>
-        <p v-else>原包及恢复工程由提交方通过原客户端领取。改版工程见测试阶段产物。</p>
+        <p v-else>原包及恢复工程由提交方通过原客户端领取。改版工程见交付的工程包。</p>
       </details>
     </template>
-    <p v-else>已保存统一需求与美术配置。四阶段通过产物校验后自动衔接，需要补充信息时会暂停提问。</p>
+    <p v-else>已保存统一需求与美术配置。四阶段自动衔接，需要补充信息时会暂停提问。</p>
     <p v-if="currentName">当前阶段：<button class="text-button" @click="emit('view-stage', pipeline.current_stage)">{{ currentName }} · 查看产物与事件 →</button></p>
-    <details><summary>查看已确认的制作要求</summary><p class="saved-art">{{ project.production_plan.art_requirements }}</p><p>完成后：{{ project.production_plan.auto_publish ? '测试通过自动发布独立试玩地址' : '保留预览，手动发布' }}</p></details>
+    <details><summary>查看已确认的制作要求</summary><p class="saved-art">{{ project.production_plan.art_requirements }}</p><p>完成后：{{ project.production_plan.auto_publish ? '交付后自动发布独立试玩地址' : '保留预览，手动发布' }}</p></details>
     <p v-if="pipeline.error" class="error-text" role="alert">{{ pipeline.error }}</p>
     <WorkflowHumanInput v-if="pipeline.status === 'awaiting_input'" :run="pending" :busy="busy" @answer="emit('answer', pending.id, $event)" />
     <p v-if="pipeline.status === 'draft' && project.source_import?.engine_profile?.requires_editor_build">源工程已保存。可通过 MCP 执行独立美术或原型分析，项目 ID 为 <code>{{ project.id }}</code>。</p>

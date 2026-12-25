@@ -12,7 +12,7 @@ from app.services.workflow import recovery_scope, unity_assets
 from app.services.workflow.recovery_validation import recovery_input
 from app.services.workflow.stages import STAGE_NAMES as STAGES
 
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 REVERSE = "game-reverse-engineering/modules/"
 GENERAL = "casual-game-production/SKILL.md"
 COCOS = "cocos-game-production/SKILL.md"
@@ -21,6 +21,7 @@ ART_STYLE = "azure-image2-generation/modules/casual-game-art-style/SKILL.md"
 IMAGE = "azure-image2-generation/SKILL.md"
 STORE = "azure-image2-generation/modules/aha-store-materials/SKILL.md"
 AHA = "aha-game-integration/SKILL.md"
+GAME_ADS = "game-ads/SKILL.md"
 SDK = REVERSE + "sdk-replacement/SKILL.md"
 FACTORY_MCP = REVERSE + "game-factory-mcp/SKILL.md"
 COMPETITOR = "game-competitor-analysis/SKILL.md"
@@ -55,6 +56,16 @@ _AD_KEEP = re.compile(
     re.I,
 )
 INTENTS = {
+    # 只推荐资料和只读工具。识别到广告词、载入资料均不授予移除或接入权限。
+    "game_ads": (
+        r"(?:去(?:掉|除)?|清除|清理|清掉|移除|删除|删掉|关闭|禁用|屏蔽|取消|替换|预留|接入|接回|恢复|新增|增加|添加|加上?|"
+        r"开启|启用|设置|调整|修改|检查|核对|盘点|排查|审查|修复|验证|测试)"
+        r"\s*(?:(?:了|掉|一个?|个|原有|现有|旧|原|所有|全部|游戏[内中里]|第三方|官方|空|AHA|平台|的)\s*){0,5}"
+        r"(?:广告|插屏|开屏广告|横幅广告|激励(?:视频|广告)|视频广告|[Bb]anner\s*广告)"
+        r"|(?:广告|插屏|激励视频)\s*(?:位|接口|SDK)?\s*(?:全部|都)?(?:清理|清除|移除|去除|去掉|删掉|关闭|改为占位|只做占位|盘点)"
+        r"|\b(?:remove|disable|strip|add|enable|integrate|inspect|audit|replace)\s+"
+        r"(?:(?:all|the|existing|old|aha|rewarded|banner|interstitial|third.party)\s+){0,4}(?:ads?|advertising)\b"
+    ),
     "asset_export": r"拆包|解包|(?:提取|导出|拆解).{0,24}(?:美术|资源|素材|模型|网格|贴图|纹理|动画)|(?:资源|素材|模型|贴图).{0,10}(?:提取|导出)|\b(?:extract|export|unpack)\b.{0,30}\b(?:assets?|textures?|meshes|models?|sprites?|game)\b",
     "reskin": (
         r"换皮|换肤|美术替换|(?:替换|更换|换|重做)(?:全部|所有|整套)?局内(?:的)?(?:图|素材|美术|资源)"
@@ -178,6 +189,15 @@ def _ad_guidance(prompt: str, brief: str) -> tuple[bool, list[str]]:
     return policy or template or _intent(prompt, brief, "aha"), names
 
 
+def _ad_task_requested(prompt: str, brief: str) -> bool:
+    """只用本轮动作选广告工具。保留要求和旧检查报错不能从简报补出操作意图。"""
+    if _AD_KEEP.search(prompt):
+        brief = ""
+    # “不清除或者加广告”里否定的是两个并列动作。
+    pattern = r"不(?:清除|移除|删除|新增|添加|加)\s*(?:和|或(?:者)?|及)\s*"
+    return _intent(re.sub(pattern, "不要", prompt), re.sub(pattern, "不要", brief), "game_ads")
+
+
 def _reskin_requested(prompt: str, brief: str, art_request: str) -> bool:
     """优先处理原话中明确的改图或否定。分派器只为其余口语化视觉请求补充依据。"""
     # “修复换皮后的闪退”“给上次换皮的版本增加关卡”只是说明游戏版本。
@@ -283,6 +303,8 @@ def _usage(path: str, framework: str, *, local_h5: bool = False, unity_export: b
         return "workflow", "批量美术负责拆分、去重、代表样与后处理。复用已确认的方向、现有素材清单和工程回归结果。"
     if path == STORE:
         return "workflow", "只处理指定上架版位。按当前表单区分 PNG/GIF 标准和已有 WebP 样包，不更改局内素材。"
+    if path == GAME_ADS:
+        return "reference", "盘点只读，不加载 SDK。仅按当前版本明确的广告要求处理对应点位。"
     if path == AHA:
         return "workflow", "统一由工程现有适配层处理宿主和广告，遵守本轮广告位策略，不重复注册监听或自行投放。"
     if path == SDK:
@@ -386,7 +408,7 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
                          mode: str = "auto", include_paths: list[str] | None = None,
                          exclude_paths: list[str] | None = None,
                          task_skill_paths: list[str] | None = None, execution_mode: str = "workflow",
-                         art_request: str = "") -> dict:
+                         art_request: str = "", ad_request: str | None = None) -> dict:
     """生成可解释的选择计划；自动推荐加人工增减，手动模式采用明确列表。
 
     缺少自动候选只提示并跳过，尊重知识库删除；手工指定未知文件直接报错。
@@ -425,7 +447,11 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     style = _intent(prompt, brief, "style")
     single = stage == "art" and _single_asset(prompt or brief)
     delivery = stage != "art" and _intent(prompt, brief, "delivery")
-    integration, sdk_references = _ad_guidance(prompt, brief) if stage != "art" else (False, [])
+    # 续做与独立任务不能从旧需求继承广告专项。流水线自动拼入的报错不是本轮指令。
+    ad_prompt = prompt if ad_request is None else ad_request
+    ad_brief = "" if standalone or ad_request is not None else brief
+    integration, sdk_references = _ad_guidance(ad_prompt, ad_brief) if stage != "art" else (False, [])
+    ads = stage != "art" and _ad_task_requested(ad_prompt, ad_brief)
     if generation is False:
         context["image_generation"] = False
     if standalone and stage == "code" and prompt.strip() and reskin:
@@ -489,7 +515,7 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     # 目录建议可能同时点中多条流程。受阶段、引擎与交付类型约束的入口只由上述规则选择。
     # 手动添加和排除在自动推荐完成后处理，仍可显式查阅不匹配当前引擎的资料。
     incompatible = {H5_RECOVERY, ITERATION, H5_RESKIN, SKINNING, ART, ART_STYLE, IMAGE, STORE,
-                    AHA, SDK, "game-reverse-engineering/SKILL.md"}
+                    AHA, SDK, GAME_ADS, "game-reverse-engineering/SKILL.md"}
     if single or store:
         incompatible.update((GENERAL, COCOS, HARVEST))
     if imported:
@@ -518,6 +544,9 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
         # 恢复流程接管工程操作，保留美术生产的专项指导。只修功能时沿用原图。
         if stage == "art" and recovery.get("requested_stage") != "code":
             candidates.extend(item for item in art_skills if item[0] in available)
+    # 宿主专项已覆盖频控、模板和激励回执。仅通用广告操作需要另选盘点入口。
+    if ads and not sdk_references and context.get("task_scope") != "competitor_report":
+        candidates.append((GAME_ADS, "仅按用户明确范围盘点、移除、预留或接入广告，保留其他 SDK 与原有行为"))
     known = {path for path, _ in candidates}
     candidates.extend((path, "按本次自然语言需求和技能说明自动选中")
                       for path in dict.fromkeys(task_skill_paths) if path not in known and path not in incompatible)
@@ -540,7 +569,10 @@ def plan_skill_selection(project: dict, stage: str, prompt: str, available_skill
     recommended_by_path = {item["path"]: item for item in recommended}
     selected = list(recommended_by_path) if mode == "auto" else []
     selected = [path for path in dict.fromkeys([*selected, *includes]) if path not in excludes]
-    if project.get("source_import"):
+    # 脚本交接和专用重构入口已内置操作约束，不再强制读取普通迭代长文。
+    three = (execution_mode == "workflow" and project.get("link_pipeline")
+             and (project.get("source_import") or {}).get("origin", {}).get("three_recovery"))
+    if project.get("source_import") and not three:
         if required not in available:
             raise ValueError("已有工程迭代 Skill 尚未导入，请刷新服务端技能库")
         if required not in selected:

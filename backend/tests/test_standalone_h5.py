@@ -58,7 +58,9 @@ class StandaloneH5Tests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("source_import", engine.load("projects", self.project["id"]))
                 instructions, _ = build_run_prompts(run, self.project)
                 self.assertIn("静态 H5", instructions)
-                self.assertIn("validate_imported_project", instructions)
+                self.assertIn("validate_imported_project(action='build')", instructions)
+                self.assertNotIn("npm run build", instructions)
+                self.assertNotIn("prepare_import_browser", instructions)
                 directory = engine.STORE / "inputs" / run_id / "standalone"
                 workspace = directory / "workspace"
                 observed = {}
@@ -77,7 +79,7 @@ class StandaloneH5Tests(unittest.IsolatedAsyncioTestCase):
                 current = await self.call(client, "get_run", run_id=run_id)
                 self.assertEqual(current["status"], "interrupted", current.get("error"))
                 self.assertIn("重复读图", current["error"])
-                self.assertIn("prepare_import_browser", observed["tools"])
+                self.assertNotIn("prepare_import_browser", observed["tools"])
                 self.assertNotIn("run_validation", observed["tools"])
                 self.assertEqual(observed["result"]["exit_code"], 0)
                 self.assertEqual((workspace / ".game-agent/build/game/index.html").read_text(),

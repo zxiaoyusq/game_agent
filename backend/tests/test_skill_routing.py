@@ -11,7 +11,7 @@ class SkillRoutingTests(unittest.TestCase):
     def setUp(self):
         paths = [routing.GENERAL, routing.COCOS, routing.ART, routing.ART_STYLE, routing.IMAGE,
                  routing.COMPETITOR, routing.H5_RESKIN, routing.SKINNING, routing.CREATOR, routing.HARVEST,
-                 routing.ITERATION, routing.H5_RECOVERY, routing.STORE, routing.AHA, routing.SDK,
+                 routing.ITERATION, routing.H5_RECOVERY, routing.STORE, routing.AHA, routing.SDK, routing.GAME_ADS,
                  routing.FACTORY_MCP, "game-factory-mcp/SKILL.md",
                  "game-reverse-engineering/SKILL.md", "gpt52-vision-router/SKILL.md", "custom/SKILL.md"]
         self.skills = [{"path": path, "name": path.split("/")[-2], "sha256": "fixture"} for path in paths]
@@ -301,8 +301,30 @@ class SkillRoutingTests(unittest.TestCase):
                 result = self.plan(project, "code", prompt, execution_mode="standalone", task_skill_paths=suggestions)
                 self.assertFalse(set(result["selected_paths"]) & set(suggestions))
                 self.assertFalse(set(result["recommended_paths"]) & set(suggestions))
-        for prompt in ["只保留广告占位", "移除 AHA 广告"]:
-            self.assertEqual(self.plan(project, "code", prompt)["selected_paths"], [routing.ITERATION])
+        self.assertEqual(self.plan(project, "code", "只保留广告占位")["selected_paths"], [routing.ITERATION])
+
+    def test_game_ads_is_opt_in_and_never_inherited_from_previous_work(self):
+        project = self.project(brief="旧版本要求删除广告")
+        project["source_import"] = {"engine": "static-web"}
+
+        def select(prompt, **kwargs):
+            plan = self.plan(project, "code", prompt, execution_mode="standalone",
+                             task_skill_paths=[routing.GAME_ADS], **kwargs)
+            return plan["selected_paths"]
+
+        for prompt in ("新增排行榜", "只保留广告占位", "保留原有广告接入", "只改玩法，不要移除广告或加广告", "不要清除或者加广告",
+                       "不清除或者加广告", "AHA 插屏频控保持不变", "官方广告 SDK 检查不通过，继续改榜单",
+                       "Do not add or remove ads", "只改关卡，保留原 AHA 广告 SDK"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(select(prompt), [routing.ITERATION])
+        for prompt in ("去广告", "移除 AHA 广告", "去除所有广告", "只检查广告 SDK", "预留广告位",
+                       "把广告都去掉", "去掉游戏里的广告", "加一个插屏广告",
+                       "新增激励广告", "remove all ads", "add rewarded ads"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(select(prompt), [routing.ITERATION, routing.GAME_ADS])
+        self.assertEqual(set(select("接入 AHA 激励广告")), {routing.ITERATION, routing.AHA, routing.GAME_ADS})
+        self.assertEqual(select("去广告", exclude_paths=[routing.GAME_ADS]), [routing.ITERATION])
+        self.assertEqual(select("上次要求清除旧广告 SDK", ad_request="只改排行榜"), [routing.ITERATION])
 
     def test_old_client_suggestion_is_ignored_when_removed_from_catalog(self):
         skills = [item for item in self.skills if item["path"] != routing.FACTORY_MCP]

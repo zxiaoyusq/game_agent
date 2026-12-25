@@ -3,10 +3,11 @@
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import RedirectResponse
 
 from app.api.game_files import attachment_response, game_file_response, preview_response, require_preview_ticket
 from app.services.auth import COOKIE_NAME
-from app.services.workflow import engine
+from app.services.workflow import engine, run_store
 from app.services.workflow.preview import open_standalone_asset, preview_file, standalone_preview
 
 from .errors import invoke
@@ -45,6 +46,19 @@ def preview(project_id: str, file_path: str, request: Request):
     root = engine.STORE if base.is_relative_to(engine.STORE) else engine.ROOT
     return game_file_response(request, root, base / file_path, scope="project", identifier=project_id,
                               relative=file_path, ticketed=ticket is not None)
+
+
+@router.get("/runs/{run_id}/play")
+def play_completed_run(run_id: str, request: Request):
+    """稳定入口只接受工作台登录。每次点击都重新检查当前构建，票据随会话派生，禁止缓存跳转。"""
+    key = invoke(engine.run_key, run_id)
+    record, *_ = invoke(run_store.page, key, None, 1, details=False)
+    if record.get("execution_mode") != "standalone" or record.get("status") != "completed":
+        raise HTTPException(404, "该任务尚未交付独立游戏")
+    preview = web_preview(record, request).get("preview") or {}
+    if preview.get("status") != "ready" or not preview.get("url"):
+        raise HTTPException(404, "当前没有可独立试玩的构建")
+    return RedirectResponse(preview["url"], headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
 
 
 @router.head("/runs/{run_id}/preview/{ticket}/{file_path:path}", include_in_schema=False)

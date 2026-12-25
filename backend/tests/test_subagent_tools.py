@@ -50,6 +50,13 @@ class SubagentToolTests(unittest.IsolatedAsyncioTestCase):
     def events(self, kind):
         return [e["data"] for e in self.run["events"] if e["type"] == kind]
 
+    def test_three_repair_does_not_repeat_delegated_exploration(self):
+        three = {**self.run, "three_recovery": {"brand": {"name": True}}}
+        for change in ({"repair": True}, {"revision_brief": "统一标题"}):
+            self.assertFalse(agent_runner._delegation({**three, **change}, [], [], ""))
+            self.assertTrue(agent_runner._delegation({**self.run, **change}, [], [], ""))
+        self.assertTrue(agent_runner._delegation(three, [], [], ""))
+
     async def test_separate_private_files_for_the_same_tool_id(self):
         """父子图可使用同一个虚拟路径，长结果和摘要不会相互覆盖。"""
         backend = agent_runner.create_runtime_backend(self.root / "state", self.run, self.work)

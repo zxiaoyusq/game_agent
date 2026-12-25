@@ -28,6 +28,7 @@ _ACTIONS = {"queued": "排队中", "preparing": "正在准备运行环境", "age
             "archiving": "正在归档产物", "awaiting_input": "等待用户补充信息", "awaiting_confirmation": "等待验收",
             "interrupted": "已中断，等待恢复", "failed": "执行失败", "cancelled": "已取消", "completed": "已完成"}
 _TOOL_ACTIONS = {"task": "执行子任务", "write_file": "写入文件", "edit_file": "编辑文件", "read_file": "读取文件",
+                 "inspect_bundle": "定位压缩代码", "grep": "搜索工程文本",
                  "extract_reference_asset": "提取参考素材", "list_reference_archive": "查找参考素材",
                  "read_reference_archive": "读取参考文件", "read_reference": "读取参考资料",
                  "export_unity_web_assets": "导出 Unity 资源", "generate_art_image": "生成图片",
@@ -172,7 +173,7 @@ def diagnostic_fields(events: list, index: int) -> dict:
     event = events[index]
     kind, data = event["type"], event.get("data") or {}
     if kind in {"graph_segment_started", "graph_budget_warning", "graph_budget_stopped"}:
-        keys = (*BUDGET_FIELDS, "idle_seconds", "known_tokens")
+        keys = (*BUDGET_FIELDS, "idle_seconds", "known_tokens", "searches", "greps", "shared_searches", "stale_searches")
         return {key: data[key] for key in keys if type(data.get(key)) is int and data[key] >= 0}
     if kind == "visual_context_compacted":
         # 只向调用者展示请求投影的数字，原图、路径、工作区和检查点内容保持私有。

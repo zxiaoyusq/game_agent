@@ -20,8 +20,8 @@ from app.services.workflow.human_input import pending_interrupts
 from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.runtime_storage import VIRTUAL_ROOT, create_runtime_backend
 from app.services.workflow.tools import create_tool_guard
-from app.services.workflow.workspace import run_workspace_io, source_snapshot
-from app.services.workflow.package_audit import ad_inventory, initial_ads, requires_ad_cleanup
+from app.services.workflow.workspace import run_workspace_io
+from app.services.workflow.verification_policy import run_only
 
 
 def _review_summary(messages: list) -> str | None:
@@ -90,7 +90,8 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
                 "ls": "列出工作区绝对路径下的直接子项。",
                 "read_file": "按工作区绝对路径读取文本或图片。文本 offset 从 0 起，limit 为行数。修改前先读取最新原文。",
                 "glob": "按文件名通配符在指定目录查找文件，** 可跨子目录。返回路径。",
-                "grep": "按字面文本搜索文件内容，可用 glob 限制文件。默认返回路径，content 返回匹配行，count 返回数量。",
+                "grep": "按字面文本搜索，可用 glob 限定范围。content 每行只显示首处附近，count 统计匹配行数。"
+                        + ("压缩长行请用 inspect_bundle。" if any(t.name == "inspect_bundle" for t in tools) else ""),
                 "write_file": "仅新建文件。已有文件请先用 read_file 读取，再用 edit_file 精确替换。",
                 "edit_file": "精确替换文件中匹配的原文。同一文件每轮只能修改一次，收到工具结果后再继续修改。",
             },
@@ -101,9 +102,10 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
             tool_description="替换完整待办列表，每轮最多一次。保留未完成项，按实际进展更新状态，受阻项不可标为完成。",
         ),
         create_tool_guard(backend.default, emit, link_stage=run["stage"] if run.get("link_pipeline") else None,
+                          search_budget=emit.search if isinstance(emit, ExecutionBudget) else None,
                           package_run=run if run.get("package_policy") == "h5-v1" else None,
-                          incremental=run.get("validation_policy") == "incremental-v1",
-                          motion_events=events if run.get("motion_required") else None),
+                          incremental=run.get("validation_policy") == "incremental-v1" and not run_only(run),
+                          motion_events=events if run.get("motion_required") and not run_only(run) else None),
     ]
     # 放在原工具守卫内侧。整次 eval 都在工作区锁中，桥接读取无需重复上锁。
     layers.extend(interpreter.create_layers(run, workspace, tools, emit))
@@ -158,7 +160,9 @@ def _middleware(run: dict, model, transport: str, workspace: Path, inputs: Path,
 
 
 def _delegation(run: dict, tools: Sequence, layers: list, instructions: str) -> list[dict]:
-    """各阶段均可自主委派。共享已授权工具和中间件实例，只有主图负责对外决策、待办和最终签收。"""
+    """共享已授权工具和中间件。三维返修已定位至现有工程，避免另一个模型重复读图和排查。"""
+    if run.get("three_recovery") and (run.get("repair") or run.get("revision_brief")):
+        return []
     parent_only = {"request_user_input", "save_skill", "submit_milestone", "submit_recovery_review"}
     return [{
         "name": "general-purpose",
@@ -243,27 +247,25 @@ async def run_agent(run: dict, project: dict, *, store: Path, workspace: Path, t
     else:
         model = codex_model(model_name=run["model"], event_callback=emit)
         transport = "codex-login"
-    if requires_ad_cleanup(run):
-        # 在任何写入之前保存广告入口快照。失败重试只能沿用该版本最初的清单。
-        inventory = initial_ads(run)
-        if not inventory:
-            files = await run_workspace_io(source_snapshot, workspace)
-            inventory = await run_workspace_io(ad_inventory, workspace, files)
-            await run_workspace_io(emit, "ad_inventory", "已核对游戏的原广告入口和预留位置", inventory)
-        run = {**run, "ad_inventory": inventory}
-    instructions, prompt = build_run_prompts(run, project, resume, tool_names={tool.name for tool in tools})
+    tool_names = {tool.name for tool in tools}
+    instructions, prompt = build_run_prompts(run, project, resume, tool_names=tool_names)
+    if "inspect_bundle" in tool_names:
+        # 在委派前添加，主子图均从同一入口定位。只读或无需修改的任务不引导写文件。
+        instructions += ("\n压缩脚本先从 HTML 定位入口，用 inspect_bundle 合并查找相关字面词，按 first_offsets 跳转。"
+                         "找到目标就停止扫描，编辑前核对原文。委派时交接路径与位置，勿重复扫包。")
     inputs = store / "inputs" / run["id"]
     backend = create_runtime_backend(store, run, workspace)
     layers = _middleware(run, model, transport, workspace, inputs, emit, load_run, resume, backend=backend, tools=tools)
     if any(layer.name == "CodeInterpreterMiddleware" for layer in layers):
         instructions += interpreter.INSTRUCTIONS
     subagents = _delegation(run, tools, layers, instructions)
-    instructions += (
-        "\n可自行决定是否用 task 委派 general-purpose 子 Agent，简单任务可直接完成。"
-        "独立任务可在同一轮并行委派，说明必要上下文、限制、各自文件范围和预期结果。"
-        "子 Agent 共享工程，不共享对话。避免并发修改同一文件或重复生图。"
-        "由你汇总结果，依据真实回执完成本阶段原有的验证和交付。"
-    )
+    if subagents:
+        instructions += (
+            "\n可自行决定是否用 task 委派 general-purpose 子 Agent，简单任务可直接完成。"
+            "独立任务可在同一轮并行委派，说明必要上下文、限制、各自文件范围和预期结果。"
+            "子 Agent 共享工程，不共享对话。避免并发修改同一文件或重复生图。"
+            "由你汇总结果，依据真实回执完成本阶段原有的验证和交付。"
+        )
     # 中断也在检查点连接关闭前通知业务层，保证问题与已持久化的图状态一致。
     async with open_checkpointer(store, run) as checkpointer:
         agent = create_agent(model=model, backend=backend, tools=tools, system_prompt=instructions,

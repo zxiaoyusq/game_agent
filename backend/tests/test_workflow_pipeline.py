@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.services.workflow import engine, pipeline, skill_routing
+from app.services.workflow import engine, pipeline, runnable, skill_routing
 from app.services import knowledge, production_library
 from app.services.skill_library import import_skill_library
 from app.services.workflow.templates import ProductionPlan, WorkflowTemplate, list_templates
@@ -26,6 +26,22 @@ def simple_plan(**values):
     return {"art_requirements": "保留用户选择的主题", "auto_publish": False,
             "stages": {name: {"prompt": "完成真实阶段", "skill_mode": "manual", "skill_paths": []}
                        for name, _ in engine.STAGES}, **values}
+
+
+def assert_automatic_delivery(case, code, delivery, builds=1):
+    """开发只做实际构建，保留旧 test 阶段的交付 ID 但不再请求模型或运行命令。"""
+    compiled = [e["data"] for e in code["events"] if e["type"] == "validation_completed"]
+    case.assertEqual([item["command"] for item in compiled], ["npm run build"] * builds)
+    case.assertTrue(all(item["exit_code"] == 0 for item in compiled))
+    case.assertTrue(compiled[-1]["build_sha256"])
+    case.assertEqual(delivery["stage"], "test")
+    case.assertEqual(delivery["status"], "completed")
+    case.assertFalse(any(e["type"] in {"model_started", "model_completed", "validation_started", "graph_update"}
+                         for e in delivery["events"]))
+    inherited, = [e["data"] for e in delivery["events"] if e["type"] == "validation_completed"]
+    case.assertEqual(inherited["from_run_id"], code["id"])
+    case.assertEqual(inherited["build_sha256"], compiled[-1]["build_sha256"])
+    case.assertEqual(inherited["command"], "npm run build")
 
 
 class PipelineTests(unittest.IsolatedAsyncioTestCase):
@@ -53,7 +69,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         return engine.get_project(self.project["id"])
 
     def prepare_fixture(self):
-        """测试夹具只放临时目录，构建和规则检查由正式 run_validation 工具执行。"""
+        """实际构建只写入临时目录。保留已有 test 和 check 脚本供另开的手动测试使用。"""
         workspace = engine.resolve_workspace(self.project["workspace"])
         (workspace / "scripts").mkdir()
         (workspace / "package.json").write_text(json.dumps({"scripts": {
@@ -103,10 +119,11 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
                 calls.append({"name": "run_validation", "id": "test-audit-check", "args": {"command": "node scripts/test-audit.mjs"}})
             elif stage in {"code", "test"}:
                 checked = {json.loads(item.content)["command"] for item in results if item.name == "run_validation"}
-                pending = [command for command in ["npm run build", "npm test", "npm run check"] if command not in checked]
+                commands = ["npm run build"] if stage == "code" else ["npm run build", "npm test", "npm run check"]
+                pending = [command for command in commands if command not in checked]
                 if pending:
                     call("run_validation", command=pending[0])
-            if not calls and not any(item.tool_call_id == f"{stage}-report" for item in results):
+            if stage != "code" and not calls and not any(item.tool_call_id == f"{stage}-report" for item in results):
                 path = f"/workflow/{stage}.md"
                 local = engine.resolve_workspace(self.project["workspace"]) / path.lstrip("/")
                 content = f"# {stage} 真实测试报告\n修复轮次：{context['project'].get('pipeline', {}).get('repair_cycles', 0)}"
@@ -154,7 +171,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
 
         async def infer(model, messages, **kwargs):
             context = next(json.loads(item.content) for item in messages if item.type == "human")
-            # 四阶段都允许自主委派，原有任务也能全程直接完成。
+            # 只有实际开发阶段会请求模型，交付阶段直接沿用构建。
+            self.assertNotEqual(context["stage"], "test")
             self.assertIn("task", {item["function"]["name"] for item in model.tool_definitions}, context["stage"])
             calls = []
             # 入口、起读参考与品类知识均经真实工具读取，不能把索引当作已读证据。
@@ -180,11 +198,14 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(records), 4)
         for run in records:
             self.assertEqual(run["skill_selection"]["version"], skill_routing.VERSION)
+            if run["stage"] == "test":
+                self.assertFalse(any(item["type"] == "skill_read" for item in run["events"]))
+                continue
             self.assertTrue(any(path.endswith("h5-canvas-reskin/SKILL.md") for path in run["skill_paths"]))
             engine.verify_skill_reads(run, engine.STORE / "inputs" / run["id"] / "skills")
             self.assertTrue(any(item["type"] == "skill_resource_read" for item in run["events"]))
 
-    async def test_autonomous_four_stages_decide_without_interrupting_or_faking_human_answers(self):
+    async def test_autonomous_stages_decide_without_interrupting_or_faking_human_answers(self):
         self.project = engine.create_project("自主全流程", {"idea": "蓝色主题游戏"}, None, [], production_plan=simple_plan(autonomous=True))
         self.prepare_fixture()
         with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_autonomous_model()):
@@ -200,10 +221,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(run.get("interrupts"))
             self.assertNotIn("human_input_requested", [event["type"] for event in run["events"]])
             decisions = [event["data"] for event in run["events"] if event["type"] == "autonomous_decision"]
-            self.assertEqual(len(decisions), 1, "缺少决策参数的首次提问不能产生伪决策")
-            self.assertEqual(decisions[0]["decision"], "蓝色主题", "不应固定选第一个候选项")
-            self.assertIn("第二项", decisions[0]["reason"])
-            self.assertIn(run["stage"], decisions[0]["question"])
+            if run["stage"] == "test":
+                self.assertFalse(decisions, "自动交接不能凭空产生新决策")
+            else:
+                self.assertEqual(len(decisions), 1, "缺少决策参数的首次提问不能产生伪决策")
+                self.assertEqual(decisions[0]["decision"], "蓝色主题", "不应固定选第一个候选项")
+                self.assertIn("第二项", decisions[0]["reason"])
+                self.assertIn(run["stage"], decisions[0]["question"])
             stages = [stage for stage, _ in engine.STAGES]
             upstream_stages = stages[:stages.index(run["stage"])]
             self.assertEqual([item["stage"] for item in run["upstream_decisions"]], upstream_stages)
@@ -294,6 +318,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(finished["pipeline"]["status"], "completed", finished["pipeline"])
         self.assertTrue(all(item["confirmed_by"] == "pipeline" for item in finished["stages"]))
         self.assertEqual(len(engine.project_runs(project["id"])), 4)
+        records = {run["stage"]: run for run in engine.project_runs(project["id"])}
+        assert_automatic_delivery(self, records["code"], records["test"])
         self.assertEqual(len(finished["human_answers"]), 2)
         self.assertTrue(finished["publication"]["url"].endswith(f"/{project['id']}/index.html"))
         self.assertTrue((self.root / "frontend/public/games" / project["id"] / "index.html").is_file())
@@ -315,13 +341,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(not item["confirmed_at"] for item in result["stages"]))
         self.assertNotIn("publication", result)
 
-    async def test_supplemental_audit_and_publication_retry_preserve_completed_stages(self):
-        """重现新增补测脚本后的发布重试；四阶段工具真实执行，恢复时不重跑模型。"""
+    async def test_publication_retry_preserves_completed_stages(self):
+        """发布失败只重试发布，不重跑模型或已交付阶段。"""
         self.prepare_fixture()
         project = engine.load("projects", self.project["id"])
         project["production_plan"]["auto_publish"] = True
         engine.save("projects", project)
-        with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_model(ask=False, audit=True)):
+        with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_model(ask=False)):
             with patch.object(engine, "publish_project", side_effect=ValueError("模拟发布步骤失败")):
                 pipeline.start_pipeline(project["id"])
                 failed = await self.wait_pipeline()
@@ -329,6 +355,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(stage["status"] == "completed" for stage in failed["stages"]))
         records = engine.project_runs(project["id"])
         code = next(run for run in records if run["stage"] == "code")
+        assert_automatic_delivery(self, code, next(run for run in records if run["stage"] == "test"))
         self.assertIn("confirmed_source_snapshot", code)
         self.assertNotIn("scripts/test-audit.mjs", code["confirmed_source_snapshot"])
         before = {run["id"]: run["attempt"] for run in records}
@@ -340,6 +367,21 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(finished["pipeline"]["error"])
         self.assertEqual(before, {run["id"]: run["attempt"] for run in engine.project_runs(project["id"])})
         self.assertTrue((self.root / "frontend/public/games" / project["id"] / "index.html").is_file())
+
+    async def test_manual_test_can_still_add_and_run_supplemental_audit(self):
+        """用户另开测试时，手动阶段仍可补测并按原流程等待确认。"""
+        self.prepare_fixture()
+        with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_model(ask=False)):
+            pipeline.start_pipeline(self.project["id"])
+            finished = await self.wait_pipeline()
+        self.assertEqual(finished["pipeline"]["status"], "completed", finished["pipeline"])
+        with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_model(ask=False, audit=True)):
+            run = engine.start_run(self.project["id"], "test")
+            await engine.WORKERS[run["id"]]
+        manual = engine.load("runs", run["id"])
+        self.assertEqual(manual["status"], "awaiting_confirmation", manual.get("error"))
+        commands = [e["data"]["command"] for e in manual["events"] if e["type"] == "validation_completed"]
+        self.assertEqual(commands, ["node scripts/test-audit.mjs", "npm run build", "npm test", "npm run check"])
 
     async def test_test_stage_cannot_confirm_modified_upstream_files(self):
         self.prepare_fixture()
@@ -442,7 +484,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resumed["model"], art_model)
         self.assertEqual(finished["model_id"], default_model)
         self.assertEqual(used_models, {"prototype": {default_model}, "art": {default_model, art_model},
-                                      "code": {default_model}, "test": {default_model}})
+                                      "code": {default_model}})
         reports = [item for item in resumed["events"] if item["type"] == "graph_update"
                    and item["data"].get("message", {}).get("tool_call_id") == "art-report"]
         self.assertEqual(len(reports), 1, "检查点内已完成的工具结果不能重复执行")
@@ -525,18 +567,19 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             engine.create_project("无效模板", "", None, [], production_plan=value)
         self.assertEqual(len(engine.list_projects()), 1)
 
-    async def test_independent_test_failure_returns_to_code_once(self):
+    async def test_failed_build_handoff_returns_to_code_once(self):
         self.prepare_fixture()
-        normal = self.scripted_model(ask=False)
+        inherit = runnable.inherit_build
+        deliveries = []
 
-        async def infer(model, messages, **kwargs):
-            context = next(json.loads(item.content) for item in messages if item.type == "human")
-            project = engine.get_project(self.project["id"])
-            if context["stage"] == "test" and not project["pipeline"].get("repair_cycles"):
-                return ChatResult(generations=[ChatGeneration(message=AIMessage(content="测试阶段未交付有效证据"))])
-            return await normal(model, messages, **kwargs)
+        def fail_first_build(code, delivery, workspace, emit):
+            deliveries.append(delivery["id"])
+            if delivery["id"] == deliveries[0]:
+                raise ValueError("模拟已确认的运行目录无法交接")
+            return inherit(code, delivery, workspace, emit)
 
-        with patch.object(engine.CodexChatModel, "_agenerate", infer):
+        with patch.object(engine.CodexChatModel, "_agenerate", self.scripted_model(ask=False)), \
+             patch.object(runnable, "inherit_build", fail_first_build):
             pipeline.start_pipeline(self.project["id"])
             finished = await self.wait_pipeline()
         self.assertEqual(finished["pipeline"]["status"], "completed", finished["pipeline"])

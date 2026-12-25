@@ -12,6 +12,7 @@ from langgraph.config import get_config
 
 from app.services.workflow import delegation
 from app.services.workflow.event_payloads import compact_event
+from app.services.workflow.search_budget import SearchBudget
 from app.services.workflow.task_metrics import _timestamp, _usage_tokens
 
 
@@ -72,7 +73,7 @@ def _call_signature(call: dict) -> tuple[str, bytes]:
     keys = ("file_path", "path", "paths", "member", "asset", "portrait_asset", "source", "source_path",
             "destination", "directory", "action", "actions", "command", "entry", "entries", "viewport",
             "offset", "limit", "query", "pattern", "glob", "output_mode", "ignore_case", "max_count",
-            "cases", "focus", "deduplicate")
+            "cases", "focus", "deduplicate", "patterns", "radius")
     args = call.get("args")
     target = {key: args[key] for key in keys if key in args} if isinstance(args, dict) else {}
     if target.get("offset") == 0:
@@ -96,6 +97,8 @@ def _read_evidence(kind: str, data: dict) -> tuple | None:
             return (kind, path, data.get("member"), data["sha256"], start, end)
     if kind == "asset_batch_read" and data.get("returned"):
         return (kind, data.get("tool"), data.get("directory"), data.get("offset"), data["returned"])
+    if kind == "bundle_inspected" and data.get("returned") and data.get("sha256"):
+        return (kind, data["sha256"], data.get("offset"), data.get("next_offset"))
     if kind == "original_motion_inspected" and data.get("sha256"):
         return (kind, data["sha256"])
     if kind == "original_motion_planned" and data.get("plan_sha256"):
@@ -136,6 +139,9 @@ class ExecutionBudget:
         self.last_evidence = None
         self.batches_since_evidence = 0
         self.warned = set()
+        # 仅对有压缩脚本定位能力的静态包开发启用短周期限制。只读试玩和独立调研沿用原预算。
+        self.search = SearchBudget() if (run.get("stage") in {"art", "code"} and not run.get("runtime_only")
+                                        and (run.get("source_import") or {}).get("engine") == "static-web") else None
         self._restore_answers(run)
 
     def _restore_answers(self, run: dict) -> None:
@@ -165,6 +171,13 @@ class ExecutionBudget:
                 active_since = None
             elif active:
                 self._observe(kind, data)
+                if self.search and kind == "graph_update":
+                    # 只在恢复时回放已归档的完整短回执，避免把截断后相同的前缀当作相同结果。
+                    msg = data.get("message") or {}
+                    content = msg.get("content")
+                    if (msg.get("name") == "grep" and msg.get("type") == "tool" and msg.get("status") == "success"
+                            and isinstance(content, str) and len(content) < 4000):
+                        self.search.grep_result(data.get("subagent_id", ""), content)
         # 回答后重新计时，但保留已用额度及去重集合，旧读取和旧回执不能再次刷新时间。
         self.pending_reads.clear()
         self._reset_stall()
@@ -183,6 +196,8 @@ class ExecutionBudget:
         self._observe(kind, data or {})
 
     def _observe(self, kind: str, data: dict) -> None:
+        if self.search:
+            self.search.observe(kind, data)
         if kind in {"model_completed", "image_usage_reported"}:
             self.tokens += _usage_tokens(data.get("usage")) or 0
             return
@@ -192,6 +207,9 @@ class ExecutionBudget:
         receipt = _receipt(kind, data)
         if receipt and receipt not in self.receipts:
             self.receipts.add(receipt)
+            if self.search and data.get("reused_from_attempt") is None and (
+                    kind != "validation_completed" or not data.get("source_before") or data["source_before"] == data.get("source_after")):
+                self.search.progress(data.get("subagent_id", ""))
             self._reset_stall()
         elif kind == "assets_inspected" and not data.get("reused"):
             # 改变清单顺序或把相同素材重新分批，不是新证据。
@@ -314,11 +332,31 @@ class ExecutionBudget:
         if len(self.receipts) <= self.segment_receipts or monotonic() - self.last_progress >= STALL_SECONDS:
             self._stop("图步已耗尽，本段没有近期新增的文件或验证证据，未自动续跑", exhausted=True)
 
+    def _search_request(self, request):
+        """子图与主图都检查搜索频率。工具列表和提示只改本次请求，不改检查点。"""
+        scope = delegation.current.get()
+        try:
+            text, hidden, metrics = self.search.before_model(scope)
+        except delegation.SearchExhausted as error:
+            if scope:
+                self("graph_budget_warning", "子任务反复调用已受限的搜索工具，已交回主任务", self._metrics())
+                raise
+            self._stop(str(error), stalled=True)
+        if not text:
+            return request
+        if metrics:
+            self("graph_budget_warning", text, {**self._metrics(), **metrics})
+        tools = [tool for tool in request.tools
+                 if (tool.get("name") if isinstance(tool, dict) else tool.name) not in hidden]
+        return _with_hint(request.override(tools=tools), text)
+
     def middleware(self):
-        """只调整本次模型请求的系统消息，保留工具调用顺序和检查点原文。"""
+        """按本次请求调整工具和提示，保留工具调用顺序和检查点原文。"""
         @wrap_model_call
         async def guard_execution(request, handler):
             self._check_budget()
+            if self.search:
+                request = self._search_request(request)
             if delegation.current.get():
                 # 子图共享本次运行的时间、用量和停滞检查，局部图步不触发主图收尾。
                 return await handler(request)
@@ -338,11 +376,16 @@ class ExecutionBudget:
             if reason not in self.warned:
                 self.warned.add(reason)
                 self.emit("graph_budget_warning", text, {**self._metrics(), "remaining_steps": remaining})
-            system = request.system_message
-            content = system.content if system else ""
             hint = text + "如实记录未完成项，不得把缺少证据的部分标记为通过。"
-            content = content + "\n" + hint if isinstance(content, str) else [*content, {"type": "text", "text": hint}]
-            updated = system.model_copy(update={"content": content}) if system else SystemMessage(content=content)
-            return await handler(request.override(system_message=updated))
+            return await handler(_with_hint(request, hint))
 
         return guard_execution
+
+
+def _with_hint(request, hint: str):
+    """兼容文本和分块系统消息，不改原始消息对象。"""
+    system = request.system_message
+    content = system.content if system else ""
+    content = content + "\n" + hint if isinstance(content, str) else [*content, {"type": "text", "text": hint}]
+    updated = system.model_copy(update={"content": content}) if system else SystemMessage(content=content)
+    return request.override(system_message=updated)

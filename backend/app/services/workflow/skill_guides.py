@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.services.workflow.skill_routing import (
-    AHA, ART, ART_STYLE, COCOS, GENERAL, H5_RESKIN, HARVEST, IMAGE, ITERATION, SDK, SKINNING, STORE,
+    AHA, ART, ART_STYLE, COCOS, GAME_ADS, GENERAL, H5_RESKIN, HARVEST, IMAGE, ITERATION, SDK, SKINNING, STORE,
 )
 
 
@@ -111,11 +111,19 @@ GUIDES = {
 固定 PNG/GIF 规格可用 check_store_materials 按版位检查目录或 ZIP 的文件名、尺寸、编码、漏图和重复项。其他规格不套用这项检查。工厂不直接执行知识库附带脚本。""",
         ("spec-and-layout.md",),
     ),
+    GAME_ADS: Guide(
+        ("fae3230840bc9ed8aa02790776079070e7385bffeff886f3cf7243ff3828e068",),
+        """# 游戏广告专项
+只有当前版本用户明确要求时才处理指定广告。未指定的点位、SDK、官方模板、参数和触发行为维持原样。旧报错、技能选择或其他版本需求不授权改动。
+检查时仅盘点，可用 audit_game_ads(action="inspect", target="source")。只去广告无需建立空位。明确要求全部替换为空位时，改前盘点并按原文章节核对清单与触发点。
+接入时复用现有适配层，仅对本次可信完播回执发奖一次。取消、异常和断网不能卡住主流程。区分静态检查、模拟与真实宿主验证。""",
+    ),
     AHA: Guide(
         ("5f10450ba6d9bd4742627205b8e802f86655153ef26acca8fa744202d81b3539",
-         "003572a72eee0f4a444cb9f571d223d6e01872bd1cd1cdcce53fe6a1cac4b39a"),
+         "003572a72eee0f4a444cb9f571d223d6e01872bd1cd1cdcce53fe6a1cac4b39a",
+         "709d432f67b7320ffe75e08b6a1cf36bbb5ecce7971cb4bcca4583b3a3f64466"),
         """# AHA 游戏接入
-仅按请求和现有工程广告策略适配。核对真实宿主、配置和接口契约，只选择一套 Bridge 或 iframe SDK，复用现有生命周期及广告监听。仅预留广告位的任务只实现业务接口，不注入提供商。
+仅按本轮明确需求适配。未要求改广告时保留现有 SDK、配置和行为，不新增广告。核对真实宿主、配置和接口契约，只选择一套 Bridge 或 iframe SDK，复用现有生命周期及广告监听。仅预留广告位的任务只实现业务接口，不注入提供商。
 按需查 adapter-usage 和 api-contract。语言按宿主和现有语言表回退，阿拉伯语、乌尔都语检查 RTL。断网可玩，复网或回到前台重新核对状态。联网资格须经可信服务确认，旧请求过期不发奖。
 已识别官方 iframe 时保护父页、SDK 参数、加载顺序及 Banner。仅在项目采用分日插屏时按 adapter-usage 接入游戏侧策略，核对有效游玩、真实展示间隔、结算去重和过期不补弹。
 激励只采信本次请求的明确完成证据，取消、失败、重复和迟到回调不能重复入账。按玩家、活动和周期持久化去重，广告结束只释放自己的暂停原因。验证使用测试替身，实际到账和真机结果单列。""",

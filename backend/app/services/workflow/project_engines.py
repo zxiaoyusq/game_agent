@@ -11,6 +11,8 @@ FORMS = {"editor-source": "编辑器源码", "source-and-export": "编辑器源�
 COCOS_MODULE = re.compile(r"(?:cocos2d-js(?:-min)?|cc)(?:\.[\w-]+)?\.js")
 COCOS_BOOT = re.compile(r"(?:main|application)(?:\.[\w-]+)?\.js")
 UNITY_DATA_URL = re.compile(r"""\bdataUrl\s*:\s*["'](?:\./)?(Build/[^/"'?#\\]+\.bin)(?:[?#][^"']*)?["']""", re.I)
+UNITY_COMPONENT = re.compile(r"[^/\\]+\.(loader\.js|(?:framework\.js|wasm|data)(?:\.(?:unityweb|gz|br))?)", re.I)
+RECOVERED_DEFOLD = {"defold/game.project", "game-data/lua.json", "game-data/art.json"}
 EDITOR_LIMIT = "当前没有对应的编辑器构建执行器。可独立分析源码或替换源贴图；验证修改后的游戏需用相应版本重新构建。"
 
 
@@ -66,6 +68,30 @@ def defold_archive(names: set[str], prefix: str = "") -> bool:
             and (prefix + "archive/game.arci0" in names or prefix + "archive/game.arci" in names))
 
 
+def _unity_components(paths: list[str]) -> dict[str, str] | None:
+    """各文件可分别带内容哈希，按后缀匹配，禁止跨目录拼包或从多个版本中猜选。"""
+    files = {}
+    directory = None
+    for path in paths:
+        parent, _, name = path.rpartition("/")
+        match = UNITY_COMPONENT.fullmatch(name)
+        if not match:
+            continue
+        role = match[1].partition(".")[0].lower()
+        if role in files or (directory is not None and directory != parent):
+            return None
+        directory = parent
+        files[role] = path
+    return files if files.keys() == {"loader", "framework", "wasm", "data"} else None
+
+
+def unity_payload(names: set[str]) -> dict[str, str] | None:
+    """只接受已选入口根或其 Build 目录中唯一完整的 Unity WebGL 构建。"""
+    if "index.html" not in names or defold_archive(names) or RECOVERED_DEFOLD <= names:
+        return None
+    return _unity_components([p for p in names if _parent(p) in {"", "Build"} and not p.startswith("/")])
+
+
 def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str], *, npm_build: bool) -> dict:
     """只读小段元数据，二进制资源只查目录。所有证据路径均相对调用方选择的工程根。"""
     evidence = []
@@ -95,6 +121,7 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
             record(meta, "资源导入元数据")
 
     # 同一 HTML 入口目录的加载器与资源须互相印证。避免将案例文档或孤立的 .wasm 当作游戏。
+    recovered = RECOVERED_DEFOLD <= names
     export_kinds, exports, unity_data, native = set(), [], [], None
     pages = sorted((p for p in names if p.rsplit("/", 1)[-1] == "index.html"),
                    key=lambda p: (p.count("/"), p))
@@ -123,6 +150,11 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
                         markers.append((script, "Unity 初始化代码声明了实际存在的 dataUrl"))
                         break
         scripts = by_dir.get(parent, [])
+        # 保留旧 Build 加载器与自定义 .bin 的识别，平铺在入口旁的构建则必须四项齐全。
+        if not recovered and not (loader and data) and any(p.lower().endswith(".loader.js") for p in scripts):
+            payload = _unity_components(scripts + builds)
+            if payload:
+                loader, data = payload["loader"], [payload["data"]]
         cocos_js = next((p for p in sorted(scripts + by_dir.get(prefix + "cocos-js", []))
                          if COCOS_MODULE.fullmatch(p.rsplit("/", 1)[-1])), None)
         if defold_archive(names, prefix):
@@ -159,7 +191,6 @@ def detect_engine(names: set[str], package: dict, read_head: Callable[[str], str
     engine = editor or (next(iter(export_kinds)) if len(export_kinds) == 1 else "unknown")
     if not editor and not export_kinds and native:
         engine = "native-web"
-    recovered = {"defold/game.project", "game-data/lua.json", "game-data/art.json"} <= names
     if recovered and not editor and not export_kinds:
         engine = "defold"
         record("defold/game.project", "Defold 原版配置、Lua 原文和图集索引")

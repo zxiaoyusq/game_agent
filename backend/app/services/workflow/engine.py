@@ -42,6 +42,8 @@ from app.services.workflow.submissions import describe_submission, find_submissi
 from app.services.workflow.templates import ProductionPlan
 from app.services.workflow.transitions import change_pipeline, change_status, edit_project
 from app.services.workflow.tools import create_tool_guard, create_workflow_tools
+from app.services.workflow import runnable
+from app.services.workflow.verification_policy import attempt_validations, delivery_fields, run_only, simple_delivery, recovery_smoke
 # 兼容原有路由及调用方；校验与文件实现已迁移到独立模块。
 from app.services.workflow.validation import (
     ASSET_SUFFIXES, PROCEDURAL_SUFFIXES, read_frozen_knowledge, required_validations,
@@ -207,13 +209,13 @@ def create_project(name: str, brief: str | dict, workspace: str | None, referenc
                    model_provider: str = "codex-login", model_id: str | None = None,
                    production_plan: dict | None = None, source_import: dict | None = None,
                    source_url: str | None = None, web_source_owner: str | None = None,
-                   auto_capture: bool = False, link_action: str | None = None) -> dict:
+                   auto_capture: bool = False, link_action: str | None = None, unity_upload: bool = False) -> dict:
     """网页与 MCP 共用项目提交、补源与重放流程。"""
     request = projects.ProjectRequest(name, brief, workspace, references, genre_id, framework_id, knowledge_paths,
                                       request_id=request_id, request_scope=request_scope, model_provider=model_provider,
                                       model_id=model_id, production_plan=production_plan, source_import=source_import,
                                       source_url=source_url, web_source_owner=web_source_owner, auto_capture=auto_capture,
-                                      link_action=link_action)
+                                      link_action=link_action, unity_upload=unity_upload)
     return projects.create_project(request, root=ROOT, store=STORE, lock=LOCK, now=now, get_project=get_project,
                                    preview_location=preview_location, validate_plan=validate_plan)
 
@@ -329,7 +331,12 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
         run = prepare_run(request, project, model=model_selection, skills=available_skills, submission=submission,
                           inherited_art=inherited_art, load_run=partial(load, "runs"))
         # 只在创建运行时启用新上下文。已有检查点继续保留当时的工具和冻结输入。
-        run.update(context_version=2, references=list(project.get("references", [])))
+        references = project.get("references", [])
+        if run.get("three_recovery") and stage_id == "code":
+            # 已验签并交接到工程的图片可直接按短路径读取，不再重复枚举远端参考目录。
+            copied = {item["reference"] for item in run["three_recovery"]["assets"]}
+            references = [path for path in references if path not in copied]
+        run.update(context_version=2, references=list(references))
         # 技能与配套文本归档到输入目录，模型按需读取；不把整个技能库注入上下文。
         run.update(freeze_skill_inputs(run["skill_paths"], available_skills, KNOWLEDGE_DIR,
                                        STORE / "inputs" / run["id"] / "skills",
@@ -347,6 +354,9 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
                 for stage in current["stages"][index:]:
                     stage.update(status="pending", run_id=None, confirmed_at=None)
                 current["stages"][index].update(status="queued", run_id=run["id"])
+                if stage_id == "test":
+                    current["stages"][index]["label"] = ("双端试玩与交付" if recovery_smoke(run) else
+                                                        "构建交付" if run_only(run) else dict(STAGES)["test"])
                 if pipeline_id:
                     # 计划与阶段同时指向新运行，取消和派发失败时都不会再指向上一阶段。
                     change_pipeline(current, now(), current_stage=stage_id, run_id=run["id"])
@@ -396,14 +406,19 @@ def revise_standalone(run: dict, project: dict, last: int, submission: dict, *, 
     fields = dict(stage="code", attempt=attempt, revision_count=version, revision_history=history,
                   revision_start_seq=last, checkpoint_thread_id=f"{run_id}:revision:{version}",
                   provider=provider, model=model, prompt=revision_brief, revision_brief=revision_brief,
-                  package_policy="h5-v1", ad_policy="placeholders-v1", auto_publish=False,
+                  package_policy="h5-v1", auto_publish=False,
                   execution_mode="standalone", source_import=source,
                   initial_snapshot=snapshot(workspace), context_version=2,
                   skill_paths=selection["selected_paths"], skill_selection=selection,
-                  task_route=None, include_art=False, interpreter_reason=None, baseline_path=None,
+                  task_route=None, include_art=bool(selection["context"].get("include_art")),
+                  interpreter_reason=None, baseline_path=None, baseline_receipt=None, link_brand=None,
+                  last_error=None, milestone_snapshot=None,
                   milestones=[], milestone_index=0, milestone_start_seq=last,
                   progress=0, summary="", error=None, artifacts=[], interrupts=[], pending_answers={},
                   resumptions=[*run.get("resumptions", []), submission])
+    # 增量续做复用旧记录。旧工厂自动写入的广告占位策略不属于本轮用户需求。
+    if "ad_policy" in run:
+        fields["ad_policy"] = None
     # 续做使用本轮需求的验证范围，签收及工具清单仍与原任务关联。
     execution_plan.configure(fields, project, execution)
     entry = event_entry("resumed", "在原独立任务上继续开发，保留上版交付", {
@@ -471,7 +486,7 @@ def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str
     with LOCK:
         # 恢复预检只取身份、轮次和收据，返回结果时才回放一次历史。
         run = run_store.fields(run_key(run_id), (*runs.CONTROL_FIELDS, "active_spans", "resumptions",
-                                                 "provider", "model", "error"))
+                                                 "provider", "model", "error", "verification", "milestones", "runtime_only"))
         if submission:
             for previous in run.get("resumptions", []):
                 if (previous["scope"], previous["request_id"]) == (submission["scope"], submission["request_id"]):
@@ -512,7 +527,8 @@ def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str
         with edit_project(STORE, project["id"], expected=project) as (current, db):
             change_status(db, current, run_key(run_id), "queued", now(), expected=run, progress=0,
                           error=None, last_error=run.get("error"), attempt=attempt, provider=provider,
-                          model=model, event_entry=entry, resumptions=resumptions, pipeline_id=pipeline_id, **motion)
+                          model=model, event_entry=entry, resumptions=resumptions, pipeline_id=pipeline_id,
+                          **motion, **delivery_fields(run))
             if resume_plan:
                 change_pipeline(current, now(), status="running", attempt=current["pipeline"].get("attempt", 1) + 1,
                                 current_stage=run["stage"], run_id=run_id,
@@ -535,10 +551,10 @@ def confirm_stage(project_id: str, stage_id: str, note: str = "", *, pipeline_id
         final_artifacts = [item for item in run["artifacts"] if not item.get("preview")]
         if not final_artifacts or run["status"] != "awaiting_confirmation":
             raise ValueError("阶段产物不完整，不能确认")
-        verify_knowledge_reads(run)
-        # 旧运行没有技能快照时保持原确认契约，新运行必须实际读完冻结版本。
-        if "skill_snapshot" in run:
-            verify_skill_reads(run, STORE / "inputs" / run["id"] / "skills")
+        if not simple_delivery(run):
+            verify_knowledge_reads(run)
+            if "skill_snapshot" in run:
+                verify_skill_reads(run, STORE / "inputs" / run["id"] / "skills")
         if run["stage"] == "test":
             verify_confirmed_dependencies(project, "test")
         confirmed_inputs = {}
@@ -713,8 +729,8 @@ async def _check_runtime(run: dict) -> dict:
     return run
 
 
-async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool) -> tuple[str | None, list]:
-    """工具绑定当前工作区与运行，导入工程验收还需复用同一组工具。"""
+def _execution_tools(run: dict, workspace: Path):
+    """自动交接和模型开发共用同一组受限构建工具。"""
     run_id = run["id"]
     emit = agent_runner.ExecutionBudget(run, partial(event, run_id))
     load_run = partial(run_store.execution_run, run_key(run_id))
@@ -723,6 +739,13 @@ async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool
         emit=emit, load_run=load_run,
         skill_input_dir=_skill_directory(run),
     )
+    return tools, emit, load_run
+
+
+async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool) -> tuple[str | None, list]:
+    """工具绑定当前工作区与运行，导入工程交付还需复用同一组工具。"""
+    run_id = run["id"]
+    tools, emit, load_run = _execution_tools(run, workspace)
 
     if run.get("milestones"):
         tools.append(milestones.submission_tool(workspace, load_run, emit))
@@ -737,12 +760,15 @@ async def _execute_graph(run: dict, project: dict, workspace: Path, resume: bool
 
 def _verify_inputs(run_id: str, project: dict, workspace: Path) -> dict:
     """同一线程读取验收记录并核验证据，避免在主循环回放事件和扫描磁盘。"""
-    event(run_id, "phase_started", "正在核验最终交付", {"phase": "final_verification"})
     current = run_store.execution_run(run_key(run_id))
-    verify_skill_reads(current, _skill_directory(current))
-    verify_knowledge_reads(current)
-    if current.get("baseline_path"):
-        execution_plan.verify_baseline(workspace, current)
+    event(run_id, "phase_started", "正在核对构建与双端试玩" if recovery_smoke(current) else
+          "正在准备运行目录" if run_only(current) else "正在核验最终交付",
+          {"phase": "final_verification"})
+    if not simple_delivery(current):
+        verify_skill_reads(current, _skill_directory(current))
+        verify_knowledge_reads(current)
+        if current.get("baseline_path"):
+            execution_plan.verify_baseline(workspace, current)
     if current["stage"] == "art":
         manifest = json.loads((workspace / "workflow" / "art-manifest.json").read_text(encoding="utf-8"))
         verify_art_manifest(workspace, manifest)
@@ -760,7 +786,8 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
         from app.services.workflow.import_tools import (
             complete_import_validations, delivers_source_archive, verify_import_result, write_import_archive,
         )
-        if current.get("validation_policy") == "incremental-v1" and current["stage"] in {"code", "test"}:
+        if (not run_only(current) and current.get("validation_policy") == "incremental-v1"
+                and current["stage"] in {"code", "test"}):
             from app.services.workflow.recovery_reports import verify_review
             from app.services.workflow.recovery_scope import last_event
             from app.services.workflow.recovery_validation import verify_repair_report, RecoveryRepairRequired
@@ -773,12 +800,16 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
             await complete_import_validations(tools, current, workspace, manifest_dir=manifest_dir)
         current = await run_workspace_io(run_store.execution_run, run_key(run_id))
         changes = await run_workspace_io(verify_import_result, ROOT, workspace, current)
+    elif run_only(current):
+        await runnable.prepare_web(current, workspace, tools, partial(event, run_id))
+        current = await run_workspace_io(run_store.execution_run, run_key(run_id))
     verified_sources = None
     if run["stage"] in {"code", "test"} or validation.relaxed_verification(current):
         if run.get("source_import") and not run.get("runtime_only"):
             # 归档直接复用门禁正在核对的逐文件清单，避免验收和实际复制间混入新版本。
             verified_sources = await run_workspace_io(workspace_files.source_snapshot, workspace)
-        await run_workspace_io(validation.verify_effective_changes, current, workspace, inputs=verified_sources)
+        if not simple_delivery(current):
+            await run_workspace_io(validation.verify_effective_changes, current, workspace, inputs=verified_sources)
         await run_workspace_io(verify_validation_evidence, current, workspace, inputs=verified_sources,
                                manifest_dir=manifest_dir)
     await run_workspace_io(event, run_id, "phase_started", "正在归档交付文件", {"phase": "archiving"})
@@ -787,8 +818,8 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
     if last_version and run.get("source_import") and delivers_source_archive(current):
         await run_workspace_io(write_import_archive, workspace, changes, store=STORE,
                                settings=run["source_import"], verified_sources=verified_sources)
-        package = current.get("package_policy") == "h5-v1" and not validation.relaxed_verification(current)
-        if current.get("validation_policy") == "incremental-v1" or package:
+        package = current.get("package_policy") == "h5-v1" and (run_only(current) or not validation.relaxed_verification(current))
+        if run_only(current) or current.get("validation_policy") == "incremental-v1" or package:
             from app.services.workflow.import_tools import write_runtime_archive
             receipt = await run_workspace_io(write_runtime_archive, workspace, current)
             if package:
@@ -813,15 +844,17 @@ def _record_execution(run_id: str, fields: dict, kind: str, message: str, data: 
 async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool):
     """未设置里程碑时执行一次。多版本任务在服务端顺序交接，用户暂停或验证失败立即停止。"""
     run_id = run["id"]
-    if run.get("baseline_path"):
+    if run.get("baseline_path") and not run_only(run):
         receipt = await run_workspace_io(execution_plan.verify_baseline, workspace, run, resolve_workspace(project["workspace"]))
         if not run.get("baseline_receipt"):
             run = await run_workspace_io(_record_execution, run_id, {"baseline_receipt": receipt},
                                          "baseline_reused", "已核对并接受用户提供的基线清单", receipt)
-    if not run.get("milestones") and validation.relaxed_verification(run) and "milestone_snapshot" not in run:
+    if (not simple_delivery(run) and not run.get("milestones") and validation.relaxed_verification(run)
+            and run.get("milestone_snapshot") is None):
         inputs = await run_workspace_io(workspace_files.source_snapshot, workspace)
         await run_workspace_io(run_store.update, run_key(run_id), {"milestone_snapshot": inputs})
         run["milestone_snapshot"] = inputs
+    runtime_checked = False
     while True:
         if run.get("milestones"):
             fields = await run_workspace_io(milestones.start_fields, run, workspace)
@@ -834,15 +867,38 @@ async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool)
         if resume and await run_workspace_io(verification_reuse.reuse_previous_validations,
                                              run, workspace, partial(event, run_id)):
             run = await run_workspace_io(run_store.execution_run, run_key(run_id))
-        summary, tools = await _execute_graph(run, project, workspace, resume)
+        # 脚本交接沿用模型阶段相同的归档及验收，双端操作仅在最终构建执行。
+        three = run.get("three_recovery")
+        if three and (run["stage"] == "prototype" or (run["stage"] == "art" and three["assets"])):
+            from app.services.workflow.three_recovery import run_script
+            tools, emit, _ = _execution_tools(run, workspace)
+            summary = await run_script(ROOT, workspace, run, tools, emit)
+        elif run_only(run) and run["stage"] == "test":
+            code_id = next(stage["run_id"] for stage in project["stages"] if stage["id"] == "code")
+            code = await run_workspace_io(load, "runs", code_id)
+            await run_workspace_io(runnable.inherit_build, code, run, workspace, partial(event, run_id))
+            tools, _, _ = _execution_tools(run, workspace)
+            summary = ("已完成桌面和手机视口的断网试玩与改动核验。" if recovery_smoke(run)
+                       else "已交接代码阶段的工程。")
+        elif resume and await run_workspace_io(runnable.resume_delivery, run, workspace, ROOT):
+            tools, _, _ = _execution_tools(run, workspace)
+            summary = "沿用已完成的导入工程改动，继续准备交付。"
+        else:
+            if not runtime_checked:
+                run = await _check_runtime(run)
+                runtime_checked = True
+            if three and run["stage"] == "code":
+                from app.services.workflow.three_recovery import prepare_code
+                receipt = await run_workspace_io(prepare_code, workspace, run)
+                await run_workspace_io(event, run_id, "three_runtime_ready", "已隔离旧入口并核对本地 Three.js", receipt)
+            summary, tools = await _execute_graph(run, project, workspace, resume)
         if summary is None:
             return None
-        if run.get("milestones"):
-            run = await run_workspace_io(load, "runs", run_id)
-            receipt = await run_workspace_io(milestones.verify_submission, run, workspace)
         ready = await _verify_delivery(run, project, workspace, tools)
         if not run.get("milestones"):
             return summary, ready, {}
+        run = await run_workspace_io(run_store.execution_run, run_key(run_id))
+        receipt = await run_workspace_io(milestones.verify_submission, run, workspace)
         artifact = await run_workspace_io(milestones.archive_version, STORE, run, workspace, receipt)
         fields = milestones.completed_fields(run, receipt, artifact)
         # 最后一版与整个阶段一起确认。归档失败时仍可从当前版本重试。
@@ -874,7 +930,13 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         before = run.get("initial_snapshot")
         # 运行中无法预测剩余图步。只记录真实操作，不再逐次更新估算百分比和项目状态。
         preparing = event_entry("phase_started", "正在准备本次运行环境", {"phase": "preparing"})
-        set_status(run_id, "running", progress=None, error=None, event_entry=preparing)
+        # 旧工单也可能经人工答复或服务重启继续执行，仍从原检查点接力。
+        policy = delivery_fields(run) if not run.get("run_only") else {}
+        # 早期 npm 工单没有冻结发布标记。只在继续执行时从原计划补齐，已交付的历史记录不改。
+        if run.get("source_import") and "auto_publish" not in run and run.get("pipeline_id"):
+            policy["auto_publish"] = bool(project.get("production_plan", {}).get("auto_publish", True))
+        run.update(policy)
+        set_status(run_id, "running", progress=None, error=None, event_entry=preparing, **policy)
         if standalone:
             from app.services.workflow.standalone import prepare_copy
             directory = STORE / "inputs" / run_id / "standalone"
@@ -898,19 +960,25 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
                 run_store.update(run_key(run_id), {"h5_base": receipt},
                                  event_entry("h5_base_installed", "已初始化 H5 工程基线", receipt))
             run["h5_base"] = receipt
-        run = await _check_runtime(run)
         result = await _run_versions(run, project, workspace, resume)
         if result is None:
             return
         summary, source_archive_ready, versions = result
+        if simple_delivery(run):
+            # 以实际最后版本和本轮构建为准，提示原包本就缺失的按需加载模块。
+            run = await run_workspace_io(run_store.execution_run, run_key(run_id))
+            if missing := attempt_validations(run).get("import:build", {}).get("missing_optional_resources"):
+                summary = "缺少可选图标或按需加载的模块，相关功能可能不可用：" + "、".join(missing[:5]) + "\n" + summary
+            await run_workspace_io(runnable.save_handoff, run, workspace, before)
         artifacts = await run_workspace_io(collect_artifacts, run_id, workspace, before)
         if not any(item["path"] == f"workflow/{run['stage']}.md" for item in artifacts):
             raise RuntimeError("模型未产出当前阶段的真实报告，不能进入确认")
         if versions:
             artifacts.append(versions.pop("artifacts")[-1])
             summary = f"已交付全部 {len(versions['milestones'])} 个版本。\n{summary}"
-            run = await run_workspace_io(load, "runs", run_id)
-        if validation.relaxed_verification(run):
+        if run_only(run) and not recovery_smoke(run):
+            summary = "网页入口已就绪，未执行额外测试。\n" + summary
+        elif not run_only(run) and validation.relaxed_verification(run):
             scope = "仅构建，未完成测试验收" if run["verification"] == "basic" else "未执行验证测试"
             summary = f"独立副本，{scope}，未发布。\n{summary}"
         collected = event_entry("artifacts_collected", "已归档真实产物快照、来源类别与哈希", {

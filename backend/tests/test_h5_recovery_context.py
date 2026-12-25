@@ -151,14 +151,14 @@ class RecoverySkillTests(TestCase):
         run["events"][0]["data"]["end"] = 122
         _, incomplete = prompts.build_run_prompts(run, self.project, resume=True)
         self.assertEqual(json.loads(incomplete)["selected_skills"], [ENTRY])
-        # 旧运行恢复时使用原提示和原门禁，不能追溯套用短流程。
+        # 未切换交付策略的历史运行仍能还原原有提示。
         run.pop("validation_policy")
         old, _ = prompts.build_run_prompts(run, self.project, resume=True)
         self.assertIn("probe_import_gameplay", old)
         self.assertIn("probe_original_motion", old)
         self.assertNotIn("submit_recovery_review", old)
 
-    def test_revision_and_test_handoff_keep_current_risk_and_full_validation(self):
+    def test_revision_and_delivery_keep_defects_without_requiring_old_tests(self):
         self.project.update(
             id="demo", production_plan=templates.recovery_plan(),
             stages=[{"id": stage, "run_id": stage} for stage in ("prototype", "art", "code", "test")],
@@ -185,18 +185,25 @@ class RecoverySkillTests(TestCase):
             system, raw = prompts.build_run_prompts(run, self.project)
             payload = json.loads(raw)
             self.assertEqual(payload["selected_skills"], [ENTRY])
-            self.assertEqual(payload["validation_mode"], "full")
-            self.assertEqual(payload["motion_samples"], "auto")
-            self.assertEqual(payload["defects"], ["guide"])
-            self.assertEqual(raw.count("修复教学"), 1)
+            self.assertEqual(run["verification"], "basic")
+            self.assertNotIn("validation_mode", payload)
+            self.assertNotIn("motion_samples", payload)
+            self.assertEqual(run["revision_brief"], "修复教学")
             self.assertNotIn(self.project["brief"], raw)
             if stage == "code":
-                self.assertIn("scripts/import-check.mjs", system)
+                self.assertIn('本轮待修复项 ["guide"]', system)
+                self.assertEqual(raw.count("修复教学"), 1)
+                self.assertIn("validate_imported_project(action='build')", system)
             else:
-                self.assertEqual(payload["change_scope"]["focus"], ["guide"])
+                self.assertIn("直接归档", system)
+                self.assertNotIn("本轮待修复项", system)
+                self.assertNotIn("change_scope", payload)
+            self.assertNotIn("scripts/import-check.mjs", system)
+            self.assertNotIn("submit_recovery_review", system)
             run.update(motion_samples=["replay"], attempt=2)
             resumed, _ = prompts.build_run_prompts(run, self.project, resume=True)
-            self.assertIn("replay", resumed)
+            self.assertNotIn("replay", resumed)
+            self.assertEqual(run["motion_samples"], ["replay"])
 
 
 class RecoveryContextTests(IsolatedAsyncioTestCase):

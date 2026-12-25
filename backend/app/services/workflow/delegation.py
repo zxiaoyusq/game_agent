@@ -3,12 +3,17 @@
 from contextvars import ContextVar
 from hashlib import sha256
 
+from langchain_core.messages import ToolMessage
 from langgraph.config import get_config
 
 
 # LangGraph 的子图流和父图 task 节点使用同一个检查点命名空间。
 # 模型请求、工具回执通过各自的异步调用链发出，不能靠事件到达顺序推断归属。
 current = ContextVar("workflow_subagent", default="")
+
+
+class SearchExhausted(RuntimeError):
+    """当前子任务反复调用已停用的搜索工具，交回主图处理。"""
 
 
 def identifier(namespace: str) -> str:
@@ -22,6 +27,10 @@ async def delegate(request, handler, slots):
         token = current.set(identifier(get_config()["configurable"]["checkpoint_ns"]))
         try:
             return await handler(request)
+        except SearchExhausted as error:
+            # 只截断当前子图。取消、人工中断和整轮预算异常仍交给调度器。
+            return ToolMessage(name="task", tool_call_id=request.tool_call["id"], status="error",
+                               content=f"子任务反复请求受限搜索，已停止，未确认完成。{error}")
         finally:
             current.reset(token)
 
@@ -34,7 +43,7 @@ def scope_event(kind: str, data: dict) -> dict:
     result = {**data, "subagent_id": scope}
     if "graph_step" in result:
         result["subagent_step"] = result.pop("graph_step")
-    if kind in {"tool_started", "tool_error", "file_written", "interpreter_read", "interpreter_completed"}:
+    if kind in {"tool_started", "search_skipped", "tool_error", "file_written", "interpreter_read", "interpreter_completed"}:
         if result.get("call_id"):
             result["call_id"] = f"{scope}/{result['call_id']}"
     if kind in {"model_completed", "graph_update"}:

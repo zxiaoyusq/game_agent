@@ -87,13 +87,16 @@ def receive_result(stream, folder: Path):
         raise ValueError("采集结果含未声明的数据")
 
 
-def capture(path: str, url: str, folder: Path):
+def capture(path: str, url: str, folder: Path, *, metadata_only: bool = False):
     """不向隔离服务传递业务身份、请求头、文件系统路径或命令参数。"""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
             client.settimeout(315)
             client.connect(path)
-            client.sendall(json.dumps({"url": url}).encode() + b"\n")
+            request = {"url": url}
+            if metadata_only:
+                request["metadata_only"] = True
+            client.sendall(json.dumps(request).encode() + b"\n")
             with client.makefile("rb") as stream:
                 receive_result(stream, folder)
     except OSError as exc:

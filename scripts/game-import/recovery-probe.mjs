@@ -1,8 +1,27 @@
 // WebGL 仅登记实际 draw 的着色器采样纹理。单纯预热、上传或绑定未使用的纹理均不算绘制。
-function watchWebGL() {
+function watchWebGL({ unity, three }) {
+  // Three.js 只记录首次真实操作之后的主画面。限定检查已绑定本地图片的纹理，避免每帧同步查询 GPU。
+  let played = false
+  if (three) {
+    const record = event => { if (event.isTrusted) played = true }
+    addEventListener('pointerdown', record, true)
+    addEventListener('keydown', record, true)
+  }
+  const optimized = unity || three
   const rendered = new WeakMap()
   const sources = new WeakMap()
   const samplers = new WeakMap()
+  // Unity 大量绘制使用引擎内存中的纹理。仅在有未核验的外部图绑定时查着色器，避免每帧同步查询 GPU。
+  const bindings = new WeakMap()
+  function binding(gl) {
+    if (!bindings.has(gl)) bindings.set(gl, {unit: gl.TEXTURE0, pending: new Map()})
+    return bindings.get(gl)
+  }
+  function track(gl, texture) {
+    const {unit, pending} = binding(gl)
+    if (sources.has(texture)) pending.set(unit, texture)
+    else pending.delete(unit)
+  }
   const update = (proto, method, after) => {
     const original = proto[method]
     if (!original) return
@@ -13,24 +32,36 @@ function watchWebGL() {
     }
   }
   for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+    if (optimized) {
+      update(proto, 'activeTexture', (gl, [unit]) => { binding(gl).unit = unit })
+      update(proto, 'bindTexture', (gl, [target, texture]) => {
+        if (target === gl.TEXTURE_2D) track(gl, texture)
+      })
+    }
     for (const method of ['texImage2D', 'texSubImage2D']) {
       update(proto, method, (gl, args) => {
         if (args[0] !== gl.TEXTURE_2D || args[1] !== 0) return
         const image = args.at(-1)
         const url = image?.currentSrc || image?.src
+        if (optimized && !url && !binding(gl).pending.has(binding(gl).unit)) return
         const texture = gl.getParameter(gl.TEXTURE_BINDING_2D)
         if (!texture) return
-        if (method === 'texImage2D') sources.delete(texture)
-        if (url) {
+        // 局内证据只接受同源图片的直接上传。复用同一纹理对象时，旧图不能代表新像素。
+        if (method === 'texImage2D' || optimized) sources.delete(texture)
+        if (url && (!optimized || (image instanceof HTMLImageElement && url.startsWith(location.origin + '/')))) {
           if (!sources.has(texture)) sources.set(texture, new Set())
           sources.get(texture).add(url)
         }
+        if (optimized) track(gl, texture)
       })
     }
     // 仅在着色器链接后的首次绘制解析采样器，不将绑定但与当前着色器无关的贴图记入证据。
     update(proto, 'linkProgram', (_, [program]) => samplers.delete(program))
     for (const method of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
       update(proto, method, (gl, args) => {
+        if (optimized && !binding(gl).pending.size) return
+        if (unity && gl.canvas !== window.__activeUnityCanvas?.()) return
+        if (three && (!played || gl.canvas.width < 64 || gl.canvas.height < 64)) return
         const count = method.includes('Arrays') ? args[2] : args[1]
         if (count <= 0 || (method.endsWith('Instanced') && !args.at(-1)) ||
             gl.getParameter(gl.FRAMEBUFFER_BINDING)) return
@@ -54,6 +85,13 @@ function watchWebGL() {
           if (unit !== active) gl.activeTexture(active)
           const urls = sources.get(texture)
           if (!urls) continue
+          if (optimized) {
+            // 只观察输入后 Unity 实例可见的主画布，旁边画布、隐藏预热和启动页不得计入。
+            if (unity && !window.__unitySmoke().canvas) continue
+            sources.delete(texture)
+            const bindings = binding(gl).pending
+            for (const [index, bound] of bindings) if (bound === texture) bindings.delete(index)
+          }
           if (!rendered.has(gl.canvas)) rendered.set(gl.canvas, new Set())
           for (const url of urls) rendered.get(gl.canvas).add(url)
         }
@@ -64,7 +102,7 @@ function watchWebGL() {
 }
 
 // 在恢复后的入口观察图片绘制。网络加载与可见画布绘制分开记录，不能用资源预热充当换皮证据。
-export async function watchRecoveryImages(page, origin, { webgl = false } = {}) {
+export async function watchRecoveryImages(page, origin, { webgl = false, unity = false, three = false } = {}) {
   const received = new Set()
   page.on('response', response => {
     const url = new URL(response.url())
@@ -73,7 +111,7 @@ export async function watchRecoveryImages(page, origin, { webgl = false } = {}) 
       catch { /* 无法解析的请求不能作为工程内文件的证据。 */ }
     }
   })
-  if (webgl) await page.addInitScript(watchWebGL)
+  if (webgl || unity) await page.addInitScript(watchWebGL, { unity, three })
   await page.addInitScript(() => {
     // 只观察有本地图片 URL 的 drawImage，不改变参数、像素或游戏状态。
     const rendered = new WeakMap()
@@ -117,6 +155,7 @@ export async function watchRecoveryImages(page, origin, { webgl = false } = {}) 
       webglDrawn.add(file(item))
       drawn.add(file(item))
     }
-    return { received: [...received], drawn: [...drawn], ...(webgl && {webglDrawn: [...webglDrawn]}) }
+    return { received: [...received], drawn: [...drawn], ...(webgl && {webglDrawn: [...webglDrawn]}),
+      ...(unity && {unityDrawn: [...webglDrawn].filter(path => received.has(path))}) }
   }
 }

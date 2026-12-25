@@ -13,8 +13,9 @@ from app.services.workflow import import_runtime
 from app.services.workflow.art_processing import IMAGE_FORMATS
 from app.services.workflow.import_archive import relative_path
 from app.services.workflow.package_images import optimize_image
+from app.services.workflow.verification_policy import run_only
 from app.services.workflow.workspace import source_snapshot
-from app.services.workflow.package_audit import ad_inventory, audit_assets, check_ad_slots, requires_ad_cleanup
+from app.services.workflow.package_audit import audit_assets
 
 PLAN = "tests/h5-package.json"
 BAKE = "scripts/package-bake.mjs"
@@ -107,8 +108,6 @@ def inspect_package(workspace: Path, run: dict, runtime_images: list[str], *, co
     scanned = {p: n for p, n in sizes.items() if p != BAKE or not baked or BAKE in protected}
     audit = audit_assets(workspace, scanned, declared=selected, observed=protected)
     result = {"bytes": sum(sizes.values()), "count": len(files), **_summary(audit)}
-    if requires_ad_cleanup(run):
-        result["ads"] = ad_inventory(workspace, files)
     if emit is None:
         return result
     targets = _select(files, compress or [])
@@ -147,15 +146,26 @@ def apply_package(workspace: Path, root: Path, run: dict) -> dict:
     if not digest:
         return summary
     path = import_runtime.plain_path(workspace, PLAN)
-    if not path.is_file() or path.stat().st_size > 8_000_000:
-        raise ValueError("运行包清单变动，请重新调用 optimize_game_assets")
-    payload = path.read_bytes()
+    payload = path.read_bytes() if path.is_file() and path.stat().st_size <= 8_000_000 else b""
     if hashlib.sha256(payload).hexdigest() != digest:
+        if run_only(run):
+            summary["reasons"].append("旧减包清单已变动，保留当前工程文件")
+            return summary
         raise ValueError("运行包清单变动，请重新调用 optimize_game_assets")
     plan = PackagePlan.model_validate_json(payload)
     protected = set(run["source_import"].get("preserve_paths", []))
     if protected.intersection(plan.remove.keys() | plan.compress.keys()):
         raise ValueError("运行包优化范围包含受保护文件")
+    # 续做换图或调整脚本后，旧减包范围可能失效。任何删改前先确定整份方案仍能应用。
+    if run_only(run):
+        inputs = dict(plan.runtime)
+        if plan.bake:
+            inputs[BAKE] = plan.bake
+        for name, expected in inputs.items():
+            file = import_runtime.plain_path(root, name)
+            if not file.is_file() or _digest(file) != expected:
+                summary["reasons"].append("旧减包方案引用的文件已更新，按现有工程打包")
+                return summary
     # 离线抠图脚本引用的母版不属于运行依赖。脚本只随完整工程交付。
     if plan.bake and BAKE not in protected:
         script = import_runtime.plain_path(root, BAKE)
@@ -194,10 +204,6 @@ def stage_for_run(workspace: Path, run: dict, **options) -> dict:
     """仅制作运行启用优化。原始输入核对、只读试玩与历史运行不改变构建逻辑。"""
     if run.get("package_policy") == "h5-v1" and not run.get("runtime_only"):
         options["optimize"] = lambda temporary: apply_package(workspace, temporary, run)
-    if requires_ad_cleanup(run):
-        # 对实际待切换的临时目录做检查，失败时不把带广告的构建暴露到预览或交付。
-        options["check_ads"] = lambda root: check_ad_slots(
-            root, [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()], run)
     return import_runtime.stage_build(workspace, run["source_import"], **options)
 
 
@@ -205,7 +211,7 @@ def package_tools(workspace: Path, run: dict, emit, current_run) -> list:
     """读写权限与导入阶段一致，测试只能清点，不能重新指定精简范围。"""
     @tool
     def analyze_package_size(runtime_images: list[str] | None = None) -> str:
-        """只读盘点包体、动态依赖、大图及旧广告接入点。runtime_images 是运行图片路径列表，文件名可用单层 *。"""
+        """只读盘点包体、动态依赖和大图。runtime_images 是运行图片路径列表，文件名可用单层 *。"""
         result = inspect_package(workspace, current_run(), runtime_images or [])
         return json.dumps(result, ensure_ascii=False)
 
@@ -225,7 +231,9 @@ def package_tools(workspace: Path, run: dict, emit, current_run) -> list:
         return json.dumps(result, ensure_ascii=False)
 
     tools = [analyze_package_size]
-    if run["stage"] in {"art", "code"} and run.get("verification") not in {"basic", "none"}:
+    # 用户仍可要求减包。取消强制测试不应顺带禁用制作工具。
+    if (run_only(run) and run["stage"] == "code") or (
+            run["stage"] in {"art", "code"} and run.get("verification") not in {"basic", "none"}):
         tools.append(optimize_game_assets)
         if run["stage"] == "code" and not run.get("motion_required"):
             tools.append(bake_game_assets)

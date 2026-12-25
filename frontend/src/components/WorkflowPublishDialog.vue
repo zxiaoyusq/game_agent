@@ -49,7 +49,7 @@ function close() {
         </label>
         <p v-if="blocked" role="status">{{ blocked }}</p>
         <p v-else-if="publication?.slug === slug">确认后会更新此地址的游戏版本，持有链接的用户无需登录即可试玩。</p>
-        <p v-else>确认后将公开通过验收的游戏。持有链接的用户无需登录即可试玩。</p>
+        <p v-else>确认后将公开当前游戏构建。持有链接的用户无需登录即可试玩。</p>
       </template>
       <p v-if="error" class="publish-error" role="alert">{{ error }}</p>
       <div v-if="publication?.url" class="publish-link" role="status">

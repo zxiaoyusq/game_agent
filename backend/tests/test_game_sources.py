@@ -32,6 +32,8 @@ class GameSourceTests(unittest.IsolatedAsyncioTestCase):
         await test_mcp.MCPTests.asyncSetUp(self)
         # 端点测试仍走真实持久化、鉴权和调度；虚构游戏页不可出网，实际获取单独覆盖。
         self.capture = self.stack.enter_context(patch.object(auto_source, "acquire_source", return_value=(None, "缺少测试原包")))
+        self.listing = self.stack.enter_context(patch.object(auto_source, "_read_poki_listing",
+                                                            return_value={"reason_code": "metadata_only", "game_id": "32929"}))
         self.stack.enter_context(patch.dict(os.environ, {"GAME_IMPORT_OWNED_ROOTS": "https://site.example.com/test/"}))
         skill = "existing-game-iteration"
         dest = self.root / "knowledge/skill/docs" / skill

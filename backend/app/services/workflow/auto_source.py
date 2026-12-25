@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -40,6 +41,7 @@ class RecoveryRequired:
     status: str
     evidence_id: str
     detail: str = ""
+    source_engine: str = ""
 
 
 def _run(arguments: list[str], work: Path, timeout: int) -> int:
@@ -64,6 +66,71 @@ def _run(arguments: list[str], work: Path, timeout: int) -> int:
             raise ValueError("游戏来源采集超时，可稍后重试或提供游戏工程") from None
 
 
+def _read_poki_listing(root: Path, url: str) -> dict:
+    """在隔离服务核对指定游戏身份。仅允许从固定的元数据回执中读取登记所需字段。"""
+    if game_sources.portal_page(url) != ("poki", url):
+        raise ValueError("需要规范 Poki 详情页")
+    base = project_imports.storage(root)
+    base.mkdir(parents=True, exist_ok=True)
+    try:
+        with tempfile.TemporaryDirectory(prefix=".poki-listing-", dir=base) as stage:
+            work = Path(stage).resolve()
+            out = work / "listing"
+            if service := capture_transport.socket_path():
+                capture_transport.capture(service, url, out, metadata_only=True)
+            else:
+                _run([sys.executable, str(TOOLS / "game-source.py"), "capture", url, "--metadata-only",
+                      "--output", str(out)], work, 50)
+            info = json.loads((out / "capture.json").read_bytes())
+        if (info.get("platform") != "poki" or info.get("source_url") != url or info.get("coverage") != "listing"
+                or info.get("files") != []):
+            return {"reason_code": "invalid_listing"}
+        if info.get("reason_code") in {"verification_required", "detail_unavailable", "unmatched_game"}:
+            return {"reason_code": info["reason_code"]}
+        game_id = info.get("game_id")
+        if info.get("reason_code") != "metadata_only" or not re.fullmatch("[0-9]{1,20}", game_id):
+            return {"reason_code": "invalid_listing"}
+        listing = {"source_url": url, "reason_code": "metadata_only", "game_id": game_id}
+        version = info.get("registration_version", "")
+        if (re.fullmatch(rf"poki:{game_id}:[0-9]+:[a-f0-9-]{{36}}:[0-9T:Z.+-]{{10,40}}", version)
+                and isinstance(info.get("aliases"), list)):
+            listing.update(registration_version=version, aliases=info["aliases"][:100])
+        return listing
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {"reason_code": "detail_unavailable"}
+
+
+def poki_listing(root: Path, url: str) -> dict:
+    """元数据与取包分开限流、去重，重复查状态不再触发页面请求。"""
+    return _cached_lookup((str(root.resolve()), "poki-listing", url, "metadata"), lambda: _read_poki_listing(root, url))
+
+
+def _package_failure(info: dict, replay: dict) -> str:
+    """分开说明在线读取和断网入口的失败。只展示固定原因、数量和文件类型，避免回传网页数据。"""
+    issues = []
+    failures = info.get("failures") or []
+    missing = info.get("missing_required") or []
+    if missing:
+        issues.append(f"缺少 {len(missing)} 个必需文件")
+    if failures:
+        # 缺失的必需文件也会记入 failures，不将两项相加。缓存淘汰不等于服务器返回了 404。
+        evicted = [row for row in failures if isinstance(row, dict) and row.get("reason") == "浏览器已清除缓存中的响应体"]
+        if evicted:
+            kinds = [suffix for suffix in (".wasm.unityweb", ".data.unityweb", ".wasm", ".data")
+                     if any(str(row.get("path", "")).lower().endswith(suffix) for row in evicted)]
+            detail = f"（{'、'.join(kinds)}）" if kinds else ""
+            issues.append(f"浏览器缓存已清除，{len(evicted)} 个在线响应未能完整读取{detail}")
+        if len(failures) > len(evicted) and not missing:
+            issues.append(f"在线采集有 {len(failures) - len(evicted)} 项响应未通过校验")
+    status = replay.get("entry_status")
+    if status != 200:
+        issues.append(f"断网回放入口返回 HTTP {status}" if type(status) is int and 100 <= status <= 599
+                      else "断网回放未收到入口响应")
+    if not issues:
+        return ""
+    return f"已临时打包 {len(info.get('files') or [])} 个文件，" + "，".join(issues) + "。未导入工程。"
+
+
 def _capture(root: Path, owner: str, platform: str, url: str):
     """原包保存在身份隔离的上传库。只观察到本地启动的版本交给原型阶段核验玩法。"""
     base = project_imports.storage(root)
@@ -84,7 +151,17 @@ def _capture(root: Path, owner: str, platform: str, url: str):
         info = json.loads(receipt_file.read_bytes())
         if info.get("source_url") != url or info.get("platform", "y8") != platform:
             return None, "采集回执的游戏来源与请求不一致"
+        if platform == "yandex":
+            # 商店页仅提供来源线索。绝不把网页、广告框架或远端返回的任意 ZIP 当作可编辑版本。
+            reason = {"verification_required": "详情页要求人机验证", "metadata_only": "仅查到公开详情页"}.get(
+                info.get("reason_code"), "未能读取公开详情页")
+            return None, (f"Yandex Games 应用 {url.rsplit('/', 1)[-1]}，{reason}。未找到团队登记包或授权发行地址。"
+                          "可补充可修改的 H5 ZIP 或登记对应发行版本，再按原参数重试。")
         observed_status = info.get("status")
+        if platform == "poki" and observed_status == "awaiting_source":
+            if not info.get("game_id"):
+                return None, "Poki 详情页无法核对唯一游戏身份，未取得运行包"
+            return None, "已识别 Poki 游戏，但未观察到对应游戏画面，未取得运行包"
         if platform != "y8" and observed_status not in {"observed_runtime", "verified_runtime", "host_bound", "incomplete_runtime"}:
             reason = {"awaiting_source": "未能从官方详情页进入对应游戏，仍在等待工程来源"}
             return None, reason.get(observed_status, "采集结果无法建立原工程基线")
@@ -132,8 +209,8 @@ def _capture(root: Path, owner: str, platform: str, url: str):
             if absent := _unmatched_stages(online, offline):
                 return None, "断网选关缺少在线对应的加载记录，请进一步核对：" + "、".join(absent[:6])[:220]
         # 缺件、失败的网络响应和错误来源不能按完整原包交接。宿主依赖则保留证据和可下载的原包。
-        if replay.get("entry_status") != 200 or info.get("failures") or info.get("missing_required"):
-            return None, "本地原包入口不可用或存在缺件，需提供完整运行包"
+        if failure := _package_failure(info, replay):
+            return None, failure
         redirect = bool(replay.get("host_redirect") or replay.get("external_navigation_origins"))
         recovery = "host_bound" if redirect else "incomplete_runtime" if replay.get("page_errors") or not surface else None
         if platform != "y8" and (recovery or observed_status in {"host_bound", "incomplete_runtime"}):
@@ -143,6 +220,12 @@ def _capture(root: Path, owner: str, platform: str, url: str):
                     and not audit["scan_truncated"] and not audit["stage_gaps"] and not replay_incomplete(replay))
         # Defold 封包可能只显示加载画布。没有玩法操作证据及可编辑文件时，不能把加载页当作可换皮的局内工程。
         paths = {row["path"] for row in info.get("files", [])}
+        # Unity 的外层页面常先显示空画布。回放连原版程序或数据都没有读到时，不能按普通网页换皮。
+        unity = project_engines.unity_payload(paths)
+        if (unity and not recovery and not verified and not replay.get("local_loaded_truncated")
+                and "local_loaded" in replay
+                and not {unity["data"], unity["wasm"]}.issubset(replay["local_loaded"])):
+            recovery = "incomplete_runtime"
         if (not recovery and not verified and project_engines.defold_archive(paths)
                 and not any(path.endswith((".lua", ".script", ".atlas", "game.project")) for path in paths)):
             recovery = "packed_defold"
@@ -186,7 +269,8 @@ def _capture(root: Path, owner: str, platform: str, url: str):
                 if not evidence.is_dir():
                     raise
         if recovery:
-            return None, RecoveryRequired(upload["upload_id"], digest, recovery, evidence_id)
+            return None, RecoveryRequired(upload["upload_id"], digest, recovery, evidence_id,
+                                          source_engine="unity" if unity else "")
         origin = {**source.model_dump(), "capture": {"method": "capture", "platform": platform,
                   "status": "verified_runtime" if verified else "baseline_required", "file_count": upload["file_count"],
                   "online_loaded": True, "offline_surface": surface, "gameplay_verified": verified,
@@ -225,7 +309,33 @@ def acquire_source(root: Path, owner: str, url: str) -> tuple[tuple[dict, dict] 
     page = game_sources.portal_page(game_sources.normalize_game_url(url))
     if not page:
         return None, "该链接暂无公开游戏采集适配，请登记可信工程或上传 ZIP"
-    key = (str(root.resolve()), owner, page[1])
+    if page[0] == "yandex":
+        # 每次重试先查绑定，补齐后不用等待详情页的缓存过期。发行地址仍走原有双端来源校验。
+        entry = game_sources.yandex_release(root, page[1])
+        if entry:
+            resolved, message = acquire_source(root, owner, entry)
+            if not resolved:
+                return None, message
+            upload, origin = resolved
+            if origin.get("source_url") != entry or origin.get("capture", {}).get("platform") != "owned":
+                return None, "发行包与已绑定的 Yandex Games 来源不符"
+            # 不修改按发行 URL 缓存的原始回执，保留实际采集地址以便核对。
+            return (upload, {**origin, "source_url": page[1], "yandex": {
+                "app_id": page[1].rsplit("/", 1)[-1], "release_url": entry}}), message
+
+    def lookup():
+        try:
+            return _capture(root, owner, *page)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+            # 自有校验异常可说明具体阻塞，外部错误及机器路径不对 MCP 调用方暴露。
+            reason = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, json.JSONDecodeError) else "采集运行环境不可用或缺少完整的游戏回执"
+            return None, reason[:320]
+
+    return _cached_lookup((str(root.resolve()), owner, page[1]), lookup)
+
+
+def _cached_lookup(key, lookup):
+    """同一来源的在途查询只执行一次，取得回执后在一分钟内复用。"""
     with _LOCK:
         cached = _RECENT.get(key)
         if cached and time.monotonic() - cached[0] < 60:
@@ -239,12 +349,7 @@ def acquire_source(root: Path, owner: str, url: str) -> tuple[tuple[dict, dict] 
     if existing is not None:
         return existing.result()
     try:
-        try:
-            answer = _capture(root, owner, *page)
-        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
-            # 自有校验异常可说明具体阻塞，外部错误及机器路径不对 MCP 调用方暴露。
-            reason = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, json.JSONDecodeError) else "采集运行环境不可用或缺少完整的游戏回执"
-            answer = (None, reason[:320])
+        answer = lookup()
         with _LOCK:
             _RECENT[key] = time.monotonic(), answer
             _RECENT.move_to_end(key)

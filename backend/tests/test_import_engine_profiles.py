@@ -101,6 +101,47 @@ class ImportEngineProfileTests(unittest.IsolatedAsyncioTestCase):
                     with self.assertRaisesRegex(ValueError, "可独立运行"):
                         project_engines.restrict_stage(source, stage, standalone=standalone)
 
+    def test_unity_payload_requires_four_unique_files_beside_the_selected_entry(self):
+        for prefix in ("", "Build/"):
+            for suffix in ("", ".unityweb", ".br", ".gz"):
+                with self.subTest(prefix=prefix, suffix=suffix):
+                    # 构建文件可能分别使用不同内容哈希，必须保留真实路径。
+                    expected = {"loader": prefix + "a.loader.js", "framework": prefix + "b.framework.js" + suffix,
+                                "wasm": prefix + "c.wasm" + suffix, "data": prefix + "d.data" + suffix}
+                    names = {"index.html", "docs/extra.wasm", *expected.values()}
+                    self.assertEqual(project_engines.unity_payload(names), expected)
+                    profile = project_engines.detect_engine(names, {}, lambda _: "", npm_build=False)
+                    self.assertEqual((profile["source_engine"], profile["package_form"]), ("unity", "web-export"))
+                    self.assertEqual(profile["unity_data_paths"], [expected["data"]])
+                    self.assertIsNone(project_engines.unity_payload(names - {"index.html"}))
+                    for path in expected.values():
+                        self.assertIsNone(project_engines.unity_payload(names - {path}))
+                        other = prefix + "other" + path.removeprefix(prefix)
+                        self.assertIsNone(project_engines.unity_payload(names | {other}))
+
+    def test_unity_payload_rejects_mixed_directories_and_defold(self):
+        files = {"a.loader.js", "b.framework.js.br", "c.wasm.gz", "d.data.unityweb"}
+        names = {"index.html", *files}
+        self.assertIsNotNone(project_engines.unity_payload(names))
+        self.assertIsNone(project_engines.unity_payload((names - {"a.loader.js"}) | {"a.loader.js.gz"}))
+        self.assertIsNone(project_engines.unity_payload((names - {"c.wasm.gz"}) | {"Build/c.wasm.gz"}))
+        self.assertIsNone(project_engines.unity_payload(names | {"Build/other.data"}))
+        self.assertIsNone(project_engines.unity_payload({"index.html", *("sub/" + p for p in names)}))
+        for markers in ({"defold/game.project", "game-data/lua.json", "game-data/art.json"},
+                        {"dmloader.js", "archive/archive_files.json", "archive/game.arci0"}):
+            self.assertIsNone(project_engines.unity_payload(names | markers))
+            profile = project_engines.detect_engine(names | markers, {}, lambda _: "", npm_build=False)
+            self.assertEqual(profile["source_engine"], "defold")
+            self.assertEqual(profile["unity_data_paths"], [])
+
+    async def test_flat_unity_webgl_paths_are_relative_to_selected_root(self):
+        files = {"game/index.html": "", "game/demo.loader.js": "", "game/demo.framework.js.br": "",
+                 "game/demo.wasm.br": b"wasm", "game/demo.data.br": b"data"}
+        info = await self.inspect(files, "game")
+        self.assertEqual(info["engine_profile"]["source_engine"], "unity")
+        self.assertEqual(info["engine_profile"]["unity_data_paths"], ["demo.data.br"])
+        self.assertIsNone(project_engines.unity_payload(set(files)))
+
     async def test_unity_inside_web_shell_routes_by_source_even_with_cocos_target(self):
         files = {"game/index.html": "<iframe src='inner/index.html'>", "game/inner/index.html": "Unity",
                  "game/inner/Build/test.loader.js": "", "game/inner/Build/test.data.unityweb": b"binary"}

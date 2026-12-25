@@ -25,6 +25,7 @@ SYNC_LOCK = threading.RLock()
 
 # 展示文案独立于源文件，导入时保留原目录名和原文，便于追溯来源。
 SKILL_DESCRIPTIONS = {
+    "game-ads": ("游戏广告专项", "仅按本轮明确要求盘点、接入、调整、移除或预留指定广告位。普通改版保留原广告和 SDK。"),
     "existing-game-iteration": ("已有游戏工程迭代", "从上传 ZIP 建立原版运行基线，保留工程结构与功能，增量修改、回归测试并发布。"),
     "apk-engineering-analysis": ("APK 工程拆解与资源分析", "分析 Android 安装包的引擎、代码、资源与配置，整理工程报告和离线资源浏览器。"),
     "game-competitor-analysis": ("游戏竞品拆解与融合设计", "研究游戏玩法、关卡、美术、成长、商业化与玩家反馈，形成有来源的竞品报告和原创设计建议。"),

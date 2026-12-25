@@ -11,6 +11,7 @@ from app.services.workflow.runs import now
 from app.services.workflow.skill_routing import analysis_reason, plan_skill_selection
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.submissions import describe_submission
+from app.services.workflow.verification_policy import required_validations, run_only
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -81,21 +82,38 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
         if project.get("source_import") or (request.execution or {}).get("baseline_path"):
             raise ValueError("独立 H5 导出包不能覆盖已导入的工程或复用其他工程的基线")
         # 只给本轮选型、提示词和工具使用，不写回正式项目。
-        project = {**project, "source_import": request.standalone_source}
+        project = {**project, "source_import": request.standalone_source, "knowledge_paths": []}
+        if profile := project.get("production_profile"):
+            # H5 ZIP 仅属于这次独立副本，不能把父项目的新建框架知识和 dist 目录带入副本。
+            project["production_profile"] = {**profile, "knowledge_paths": []}
     # 版本范围也可能包含换皮要求，使用同一段文本规划技能与授权工具。
     scope = request.execution or {}
     if request.pipeline_id:
         scope = project.get("production_plan", {}).get("execution") or {}
     skill_prompt = request.prompt
+    ad_request = None
+    revision = (project.get("pipeline") or {}).get("revision_brief") if request.pipeline_id else None
+    if request.pipeline_id:
+        # 自动返修提示可能包含旧版清广告报错。专项仅看用户简报、阶段原文或本轮返修。
+        plan = project["production_plan"]
+        stage_request = plan.get("stages", {}).get(stage_id, {}).get("prompt", "")
+        ad_request = revision or (
+            execution_plan.brief_text(project.get("brief") or "") + "\n" + stage_request
+        )
     if stage_id == "code" and scope.get("milestones"):
         skill_prompt += "\n" + "\n".join(item["request"] for item in scope["milestones"])
+        # 各版本共用冻结资料。提前提供只读参考，当前版本的执行范围由本版需求决定。
+        if not revision:
+            ad_request = (ad_request if ad_request is not None else request.prompt) + "\n" + "\n".join(
+                text for item in scope["milestones"] for text in [item["request"], *item.get("requirements", [])]
+            )
     selection = plan_skill_selection(
         project if request.pipeline_id else {**project, "link_pipeline": False},
         stage_id, skill_prompt, skills, mode=request.skill_mode,
         include_paths=request.skill_paths, exclude_paths=request.excluded_skill_paths,
         task_skill_paths=task_route["skill_paths"] if task_route is not None else None,
         art_request=(task_route or {}).get("art_request", ""),
-        execution_mode=request.execution_mode,
+        execution_mode=request.execution_mode, ad_request=ad_request,
     )
     run = {
         "id": uuid4().hex, "project_id": request.project_id, "stage": stage_id, "status": "queued", "progress": 0,
@@ -108,13 +126,19 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
     if project.get("source_import"):
         run["source_import"] = project["source_import"]
         source = run["source_import"]
-        # 仅为本次新建的制作流程冻结广告策略，原包只读试玩和历史签收不追溯改写。
-        if not request.runtime_only and source.get("engine") in {"static-web", "npm-web"}:
-            run["ad_policy"] = "placeholders-v1"
+        # 仅接收链接首次建项时明确提交的改名、Logo 要求。之后在该项目新开的任务独立选型。
+        if (request.standalone and request.request_scope == "link-standalone"
+                and request.request_id == request.project_id and stage_id == project.get("link_stage") == "code"
+                and (brand := project.get("link_brand"))):
+            run["link_brand"] = dict(brand)
+            if brand.get("logo") or brand.get("reskin"):
+                # Logo 单项可能没有「换皮」关键词。复用编码阶段的美术工具，保留明确禁止生图的限制。
+                selection["context"]["include_art"] = True
+        if not request.runtime_only:
+            # 编译工程与静态网页都要区分私有交付和自动发布，不能从打包方式推断发布权限。
+            run["auto_publish"] = bool(not request.standalone and project.get("production_plan", {}).get("auto_publish", True))
         if not request.runtime_only and source.get("engine") == "static-web" and not source.get("output_dir"):
-            # 原包只读试玩、历史运行和需要独立编译的导出继续使用原契约。
-            run.update(package_policy="h5-v1", auto_publish=bool(
-                not request.standalone and project.get("production_plan", {}).get("auto_publish", True)))
+            run["package_policy"] = "h5-v1"
             if not request.standalone and stage_id in {"code", "test"}:
                 from app.services.workflow.package_optimizer import plan_digest
                 previous = project["stages"][STAGE_IDS.index(stage_id) - 1]
@@ -132,6 +156,16 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
             run["revision_brief"] = brief
         if project.get("link_pipeline"):
             run["link_pipeline"] = True
+            # 只在原管线冻结恢复模式，后续独立任务不继承改名、换皮范围。
+            origin = (run.get("source_import") or {}).get("origin", {})
+            for key in ("unity_recovery", "three_recovery"):
+                if frozen := origin.get(key):
+                    run[key] = frozen
+                    if stage_id == "test":
+                        run["link_brand"] = frozen["brand"]
+            if run.get("three_recovery"):
+                run["reference_scope"] = (project.get("submission") or {}).get("scope", "")
+                run["repair"] = bool(project["pipeline"].get("repair_cycles"))
             # 创建时冻结验收规则，避免旧运行在恢复、下载或返修前复核时被追溯加项。
             if run.get("source_import", {}).get("origin", {}).get("recovery"):
                 run["motion_required"] = True
@@ -144,9 +178,9 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
                     if plan.get("inherited_samples"):
                         run["inherited_samples"] = True
                     if stage_id == "test":
+                        # 自动交付直接读取上游构建，不再要求开发模型提交恢复验收报告。
                         code = load_run(next(s["run_id"] for s in project["stages"] if s["id"] == "code"))
-                        report = next(e["data"] for e in reversed(code["events"]) if e["type"] == "recovery_review_saved")
-                        run.update(change_scope=report["scope"], h5_base=code.get("h5_base", {}))
+                        run["h5_base"] = code.get("h5_base", {})
                     elif stage_id == "code" and (plan.get("previous_pipeline_id") or run["repair"]):
                         # 已交付工程沿用实际的引擎和清单，不给旧工程补装模板。
                         stages = project["stages"] if run["repair"] else project["pipeline_history"][-1]["stages"]
@@ -175,8 +209,16 @@ def prepare_run(request: RunRequest, project: dict, *, model: dict, skills: list
         from app.services.production_library import snapshot_knowledge
         # 运行记录独立保存配置与资料全文；目录更新、资料编辑不会改变恢复输入。
         run["production_profile"] = json.loads(json.dumps(project["production_profile"], ensure_ascii=False))
-        run["knowledge_snapshot"] = snapshot_knowledge(selection["context"]["knowledge_paths"])
+        run["knowledge_snapshot"] = ([] if request.pipeline_id and stage_id == "test" else
+                                     snapshot_knowledge(selection["context"]["knowledge_paths"]))
     execution_plan.configure(run, project, request.execution)
+    if run_only(run) and (profile := run.get("production_profile")):
+        from app.services.workflow.projects import _sign_profile
+        # 仅改本轮的深拷贝。客户端看到的命令和入口必须与实际执行工具一致。
+        profile["framework"]["required_validations"] = required_validations(run)
+        if run.get("source_import"):
+            profile["framework"]["preview_entry"] = ".game-agent/build/index.html"
+        _sign_profile(profile)
     if selection["context"].get("include_art"):
         run["include_art"] = True
         if project.get("production_plan", {}).get("standalone_code") and project["production_plan"].get("image_model"):

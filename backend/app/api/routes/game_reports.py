@@ -1,4 +1,4 @@
-"""登录后录入游戏 ID、筛选日报及手动同步。"""
+"""登录后管理游戏 ID、筛选日报及手动同步。"""
 
 import logging
 from datetime import date
@@ -50,6 +50,13 @@ def reports(request: Request, filters: Annotated[dict, Depends(_filters)]):
 @router.post("/games")
 def register_game(game: GameIn, request: Request):
     return _call(request.app.state.game_report_store.register, game.game_id)
+
+
+@router.post("/games/remove")
+def remove_game(game: GameIn, request: Request):
+    if request.state.user["role"] != "admin":
+        raise HTTPException(403, "仅管理员可从看板移除游戏")
+    return _call(request.app.state.game_report_store.remove, game.game_id)
 
 
 @router.post("/refresh")

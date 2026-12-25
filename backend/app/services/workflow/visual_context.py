@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import io
+import json
 import logging
 import os
 from collections.abc import Callable
@@ -30,10 +31,19 @@ HISTORY_IMAGE_BUDGET = 256 * 1024
 COMPARISON_IMAGE_BUDGET = 1024 * 1024
 PREVIEW_EDGE = 768
 _MAX_ENCODED = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
+_SEARCH_TOOLS = {"grep", "inspect_bundle"}
+_TEXT_READS = {
+    "read_file", "read_skill", "read_skill_resource", "inspect_assets", "inspect_original_motion",
+    "check_motion_plan", "get_project_changes", "read_game_knowledge",
+}
+_HISTORY_READS = {
+    *_SEARCH_TOOLS, "read_file", "ls", "glob", "read_reference", "read_reference_archive",
+    "list_reference_archive", "inspect_assets", "inspect_original_motion", "read_skill_resource", "read_game_knowledge",
+}
 # 查阅资料和更新待办不会改变截图，保留已读次数。
 # 写入、重新构建、取证及未知工具仍中断计数，避免把新一轮复验当作重复阅读。
 _REVIEW_READS = {
-    "read_file", "grep", "ls", "glob", "get_project_changes", "inspect_assets", "write_todos",
+    *_SEARCH_TOOLS, "read_file", "ls", "glob", "get_project_changes", "inspect_assets", "write_todos",
     "read_reference", "read_reference_archive", "list_reference_archive", "read_skill", "read_skill_resource",
 }
 
@@ -308,20 +318,23 @@ def _deduplicate_results(messages: list, images: list[_ToolImage], snapshots, *,
     keep = {}
     result = messages
     count = 0
+    latest = True
     for index in reversed(range(len(messages))):
         message = messages[index]
+        if isinstance(message, (AIMessage, HumanMessage)):
+            latest = False
         if not isinstance(message, ToolMessage) or message.status != "success":
             continue
         content = message.content
-        if merge_text and isinstance(content, str) and len(content) > 512 and message.name in {
-            "read_file", "read_skill", "read_skill_resource", "inspect_assets", "inspect_original_motion",
-            "check_motion_plan", "get_project_changes", "read_game_knowledge",
-        }:
+        if (merge_text and isinstance(content, str)
+                and (message.name in _SEARCH_TOOLS or (message.name in _TEXT_READS and len(content) > 512))):
             key = (message.name, hashlib.sha256(content.encode()).digest())
-            if key in keep:
-                content = f"与后续工具结果 {keep[key]} 全文相同，详见该次读取。"
-            else:
-                keep[key] = message.tool_call_id
+            # 本批搜索保留全部命中；其他文件沿用已有的重复读取合并。短回执无需换成长引用。
+            if key in keep and (not latest or message.name not in _SEARCH_TOOLS):
+                reference = f"与后续工具结果 {keep[key]} 全文相同，详见该次读取。"
+                if len(reference) < len(content):
+                    content = reference
+            keep.setdefault(key, message.tool_call_id)
         for image in reversed(by_message.get(index, [])):
             key = ("image", image.identity)
             if key in keep:
@@ -341,28 +354,65 @@ def _deduplicate_results(messages: list, images: list[_ToolImage], snapshots, *,
     return result, count
 
 
+def _search_excerpt(name: str, raw: str, args: dict) -> str | None:
+    """历史搜索保留命中位置。无法识别的旧版格式沿用普通首尾节选。"""
+    if name == "inspect_bundle":
+        try:
+            page = json.loads(raw)
+        except (ValueError, RecursionError):
+            return None
+        if isinstance(page, dict) and isinstance(page.get("matches"), list):
+            # 保留文件版本、各词首个位置和翻页游标，避免模型为定位重复扫描。
+            page["match_offsets"] = [m.get("offset") for m in page.pop("matches") if isinstance(m, dict)]
+            page["note"] = "历史定位已省略代码片段，按需从命中位置读取。"
+            return json.dumps(page, ensure_ascii=False, separators=(",", ":"))
+    if name == "grep" and isinstance(pattern := args.get("pattern"), str) and pattern:
+        # DeepAgents 对长行返回命中附近约 2000 字符。仅留首尾会恰好丢掉关键词。
+        path = args.get("path") or ""
+        excerpts = []
+        for line in raw.splitlines():
+            if not line.startswith(" ") and line.endswith(":"):
+                path = line[:-1]
+                continue
+            # 匹配行使用“行号: ”，上下文行使用“行号- ”，跳过后者。
+            number, _, text = line.partition(": ")
+            if not number.strip().isdigit():
+                continue
+            pos = text.lower().find(pattern.lower()) if args.get("ignore_case") else text.find(pattern)
+            if pos >= 0:
+                snippet = text[max(0, pos - 96):pos + min(len(pattern), 128) + 96]
+                excerpts.append(f"{path}:{number.strip()}  {snippet}")
+                if len(excerpts) == 2:
+                    break
+        if excerpts:
+            return "历史搜索命中节选，编辑前请核对原文。\n" + "\n".join(excerpts)
+    return None
+
+
 def _compact_history(messages: list) -> list:
     """只压缩以前读过的大段工程原文。保留本批、近期上下文、问题、验证回执和模型决策。"""
     last = max((i for i, m in enumerate(messages) if isinstance(m, (AIMessage, HumanMessage))), default=-1)
-    paths = {c["id"]: c["args"].get("file_path") or c["args"].get("path")
-             for m in messages if isinstance(m, AIMessage) for c in m.tool_calls if c.get("id")}
+    calls = {c["id"]: c["args"] for m in messages if isinstance(m, AIMessage) for c in m.tool_calls if c.get("id")}
     remaining = 48_000
     result = messages
     for i in reversed(range(len(messages))):
         item = messages[i]
         if (not isinstance(item, ToolMessage) or item.status != "success" or not isinstance(item.content, str)
-                or item.name not in {"read_file", "grep", "ls", "glob", "read_reference", "read_reference_archive",
-                                     "list_reference_archive", "inspect_assets", "inspect_original_motion",
-                                     "read_skill_resource", "read_game_knowledge"}):
+                or item.name not in _HISTORY_READS):
             continue
         raw = item.content
         remaining -= len(raw)
-        if i > last or remaining >= 0 or len(raw) < 2000:
+        if i > last or remaining >= 0 or len(raw) < (512 if item.name in _SEARCH_TOOLS else 2000):
             continue
-        # 有明确的节选标识，不能把前后片段拼作替换文本。原始工具消息仍保存在检查点。
-        path = paths.get(item.tool_call_id) or item.name
-        short = (f"历史读取 {path}，共 {len(raw)} 字符。以下仅为首尾节选，编辑前按需重读相关行。\n"
-                 + raw[:380] + "\n…已略去中间内容…\n" + raw[-160:])
+        args = calls.get(item.tool_call_id, {})
+        short = _search_excerpt(item.name, raw, args)
+        if not short:
+            # 有明确的节选标识，不能把前后片段拼作替换文本。原始工具消息仍保存在检查点。
+            path = args.get("file_path") or args.get("path") or item.name
+            short = (f"历史读取 {path}，共 {len(raw)} 字符。以下仅为首尾节选，编辑前按需重读相关行。\n"
+                     + raw[:380] + "\n…已略去中间内容…\n" + raw[-160:])
+        if len(short) >= len(raw):
+            continue
         if result is messages:
             result = list(messages)
         result[i] = item.model_copy(update={"content": short})

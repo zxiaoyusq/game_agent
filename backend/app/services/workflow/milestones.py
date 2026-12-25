@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.services.workflow import artifact_snapshots, validation
 from app.services.workflow.execution_plan import version_thread
 from app.services.workflow.import_archive import relative_path, skip_import_path
+from app.services.workflow.verification_policy import simple_delivery
 from app.services.workflow.workspace import checked_child, fingerprint_snapshot, run_workspace_io, source_snapshot
 
 
@@ -50,6 +51,9 @@ def current_request(run: dict) -> str:
     delivery = {"本次版本": current["name"], "本次目标": current["request"],
                 "逐项交付": current["requirements"] or [current["request"]],
                 "验收": current["verification"], "已交付": [v["name"] for v in versions[:index]]}
+    if simple_delivery(run):
+        return (run["prompt"] + "\n\n只实现本版目标，沿用已有工程。完成后直接结束，工厂会归档并接力下一版，"
+                "无需提交逐项证据、测试或报告。\n" + json.dumps(delivery, ensure_ascii=False))
     return (run["prompt"] + "\n\n本次只实现如下版本，后续版本由工厂自动接力。延续工作区已有成果，"
             "先核对已有 workflow/code.md（如有），按本版范围更新它，说明变更、验证范围和限制。"
             "若找不到用户提到的必要清单，向用户提问，不能编造。完成所有改动和规定验证后，"
@@ -59,6 +63,12 @@ def current_request(run: dict) -> str:
 
 
 def _receipt(run: dict, workspace: Path, evidence: list[Evidence]) -> dict:
+    if simple_delivery(run):
+        # 旧检查点可能仍会调用提交工具。接收附带说明，不再要求逐条证明。
+        index = run["milestone_index"]
+        return {"name": run["milestones"][index]["name"], "index": index,
+                "source_sha256": fingerprint_snapshot(source_snapshot(workspace)),
+                "evidence": [item.model_dump() for item in evidence]}
     current = run["milestones"][run["milestone_index"]]
     count = len(current["requirements"]) or 1
     if sorted(item.item for item in evidence) != list(range(1, count + 1)):
@@ -103,7 +113,13 @@ def verify_submission(run: dict, workspace: Path) -> dict:
     """图结束后再次核对，防止提交后改动或上一个版本的结果被当成本版交付。"""
     index = run["milestone_index"]
     submitted = next((e["data"] for e in reversed(run["events"]) if e["type"] == "milestone_submitted"
-                      and e["data"]["index"] == index), None)
+                      and e["data"].get("index") == index), None)
+    if simple_delivery(run):
+        # 旧模型可能仍提交了本版说明。只保留与实际交付内容一致的记录，不影响版本接力。
+        receipt = _receipt(run, workspace, [])
+        if submitted and submitted.get("source_sha256") == receipt["source_sha256"]:
+            receipt["evidence"] = submitted.get("evidence") or []
+        return receipt
     if not submitted:
         raise ValueError(f"版本 {run['milestones'][index]['name']} 未提交逐项交付证据，已保留副本，请恢复当前任务补齐")
     if _receipt(run, workspace, [Evidence.model_validate(item) for item in submitted["evidence"]]) != submitted:
