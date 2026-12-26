@@ -24,10 +24,10 @@ async def check() -> None:
     async with Client(transport, timeout=120) as client:
         tools = await client.list_tools()
         names = {tool.name for tool in tools}
-        missing = {"query_catalog", "get_upload_info", "start_standalone_task", "get_run",
+        missing = {"query_catalog", "get_upload_info", "submit_task", "get_task", "get_run",
                    "query_artifacts", "cancel_task", "resume_task"} - names
         if missing:
-            raise SystemExit("当前服务缺少 3.0 工具，请核对地址并重新连接：" + "、".join(sorted(missing)))
+            raise SystemExit("当前服务缺少 4.0 工具，请核对地址并重新连接：" + "、".join(sorted(missing)))
         result = await client.call_tool("get_capabilities", {})
         guide = (await client.call_tool("query_catalog", {"kind": "guide"})).data
         page = (await client.call_tool("query_catalog", {"kind": "templates", "limit": 1})).data

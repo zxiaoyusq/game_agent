@@ -95,14 +95,15 @@ async def backend_lifespan(app, *, mcp_app=None, monitor=None):
         stack.push_async_callback(_shutdown_workers)
         if mcp_app is not None:
             stack.push_async_callback(mcp_app.state.image_jobs.shutdown)
-            stack.push_async_callback(mcp_app.state.standalone_tasks.shutdown)
-            stack.push_async_callback(mcp_app.state.link_requests.shutdown)
             await engine.run_workspace_io(mcp_app.state.image_jobs.recover)
             await monitor.load_catalog()
         if owner is not None:
             await engine.run_workspace_io(_activate_postgres)
             stop = asyncio.Event()
             monitor_task = asyncio.create_task(_monitor_owner(owner, stop))
+        if app is not None and (intake := getattr(app.state, "task_intake", None)):
+            stack.push_async_callback(intake.shutdown)
+            await intake.recover(app.state.task_mcp_verifier)
         try:
             yield
         finally:

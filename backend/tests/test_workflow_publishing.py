@@ -26,14 +26,8 @@ class WorkflowPublishingTests(unittest.TestCase):
         (self.workspace / "dist" / "assets" / "main.js").write_text("document.body.dataset.ready = 'yes';", encoding="utf-8")
         (self.workspace / "workflow").mkdir()
         (self.workspace / "workflow" / "test.md").write_text("# 测试证据\n本文件由单元测试夹具生成。", encoding="utf-8")
-        self.project = {"id": "project-one", "workspace": "games/oasis", "stages": [
-            {"id": stage, "status": "completed", "run_id": f"run-{stage}", "confirmed_at": "2026-11-03T10:00:00Z"}
-            for stage in ("prototype", "art", "code", "test")
-        ]}
-        self.verify_dependencies = Mock()
-        self.run = {"id": "run-test", "project_id": "project-one", "stage": "test", "status": "completed", "attempt": 1,
-                    "production_profile": {"framework": {"required_validations": ["npm run build", "npm test", "npm run check"]}},
-                    "events": [], "artifacts": []}
+        self.project = {"id": "project-one", "workspace": "games/oasis"}
+        self.run = {"id": "run-code", "project_id": "project-one", "stage": "code", "status": "completed"}
         self.refresh_evidence()
         self.environment = patch.dict("os.environ", {"GAME_PUBLIC_BASE_URL": "https://pagent.ahagamecenter.com"})
         self.environment.start()
@@ -43,15 +37,13 @@ class WorkflowPublishingTests(unittest.TestCase):
         """测试夹具提供已执行门禁的输入记录，不把该夹具当成真实模型/浏览器验收。"""
         fingerprint = source_fingerprint(self.workspace)
         manifest = build_manifest(self.workspace)
-        self.run["events"] = [{"type": "validation_completed", "data": {
-            "command": command, "exit_code": 0, "attempt": self.run["attempt"],
-            "source_before": fingerprint, "source_after": fingerprint, "build_sha256": manifest["sha256"],
-        }} for command in ("npm run build", "npm test", "npm run check")]
-        self.run["artifacts"] = [{"path": "workflow/test.md", "sha256": hashlib.sha256((self.workspace / "workflow/test.md").read_bytes()).hexdigest()}]
+        check = {"verification": "browser", "build_sha256": manifest["sha256"]}
+        self.run["delivery_check"] = dict(check)
+        self.project["current_version"] = {**check, "run_id": self.run["id"], "sha256": fingerprint}
 
     def publish(self, slug="oasis-demo"):
         return publish_game(self.root, self.workspace, self.project, self.run, slug,
-                            verify_dependencies=self.verify_dependencies)
+                            frozen_build=self.workspace / "dist")
 
     def separate_public_mount(self):
         """模拟两个独立绑定挂载，正向发布和反向回滚都不能跨卷改名。"""
@@ -67,7 +59,6 @@ class WorkflowPublishingTests(unittest.TestCase):
 
     def test_complete_build_is_published_with_private_ownership(self):
         result = self.publish()
-        self.verify_dependencies.assert_called_once_with(self.project, "test")
         self.assertEqual(result["url"], "https://pagent.ahagamecenter.com/games/oasis-demo/index.html")
         self.assertEqual(result["file_count"], 2)
         target = self.root / "frontend/public/games/oasis-demo"
@@ -77,50 +68,26 @@ class WorkflowPublishingTests(unittest.TestCase):
         self.assertEqual(json.loads(owner.read_text())["project_id"], self.project["id"])
         self.assertEqual(result["sha256"], build_manifest(self.workspace)["sha256"])
 
-    def test_all_stages_and_current_test_run_must_be_confirmed(self):
-        for stage in self.project["stages"]:
-            with self.subTest(stage=stage["id"]):
-                stage["confirmed_at"] = None
-                with self.assertRaisesRegex(ValueError, "确认全部"):
-                    self.publish()
-                stage["confirmed_at"] = "2026-11-03T10:00:00Z"
-        self.run["id"] = "superseded-test"
-        with self.assertRaisesRegex(ValueError, "当前已确认"):
-            self.publish()
-
-    def test_upstream_verifier_cannot_be_skipped(self):
-        self.verify_dependencies.side_effect = ValueError("已确认的美术资源变更")
-        with self.assertRaisesRegex(ValueError, "美术资源变更"):
-            self.publish()
+    def test_only_current_successful_verified_version_can_publish(self):
+        for record, key, value in ((self.run, "id", "superseded"), (self.run, "status", "queued"),
+                                   (self.run["delivery_check"], "verification", "none"),
+                                   (self.project["current_version"], "verification", "none")):
+            with self.subTest(field=key), patch.dict(record, {key: value}), self.assertRaisesRegex(ValueError, "双端验证"):
+                self.publish()
         self.assertFalse((self.root / "frontend").exists())
 
-    def test_source_test_report_and_built_bytes_must_remain_current(self):
-        source = self.workspace / "src/main.js"
-        source.write_text("修改后的源码", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "源码/资源已变更"):
-            self.publish()
-        self.refresh_evidence()
-        (self.workspace / "workflow/test.md").write_text("修改过评审报告", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "测试报告"):
-            self.publish()
-        self.refresh_evidence()
-        (self.workspace / "dist/assets/main.js").write_text("只改构建，源码没变", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "相同字节版本"):
+    def test_only_verified_frozen_build_is_published(self):
+        # 源码工作区可以继续修改，但发布时不能偷换已经验收的构建。
+        (self.workspace / "src/main.js").write_text("后续编辑", encoding="utf-8")
+        self.publish()
+        (self.workspace / "dist/assets/main.js").write_text("篡改冻结文件", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "构建已变化"):
             self.publish()
 
-    def test_browser_check_must_be_current_and_successful(self):
-        check = self.run["events"][-1]["data"]
-        check.pop("build_sha256")
-        with self.assertRaisesRegex(ValueError, "浏览器验收"):
-            self.publish()
-        self.refresh_evidence()
-        self.run["events"][-1]["data"]["attempt"] = 0
-        with self.assertRaisesRegex(ValueError, "重新完成"):
-            self.publish()
-        self.refresh_evidence()
-        self.run["events"][-1]["data"]["exit_code"] = 1
-        with self.assertRaisesRegex(ValueError, "重新完成"):
-            self.publish()
+    def test_browser_check_must_be_bound_to_the_same_bytes(self):
+        for record in (self.run["delivery_check"], self.project["current_version"]):
+            with patch.dict(record, build_sha256="broken"), self.assertRaisesRegex(ValueError, "构建已变化"):
+                self.publish()
 
     def test_slug_links_and_private_files_are_rejected(self):
         for slug in ("../root", "AA-demo", "ab", "-bad", "bad-", "x" * 65, "one/two", "中文游戏"):

@@ -5,7 +5,6 @@ import io
 import json
 import unittest
 import zipfile
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -16,6 +15,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from app.services.workflow import engine
 from app.services.workflow.codex_model import CodexChatModel
 from tests import test_mcp
+from tests.game_task_helpers import submit_and_wait, wait_for_dispatch
 from tests.test_project_imports import archive_bytes
 
 
@@ -40,18 +40,21 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(info['allowed_suffixes'], ['.zip'])
             self.assertEqual(info['url'], 'http://127.0.0.1:8003/mcp/projects/upload')
             self.assertEqual(info['receipt_field'], 'upload_id')
-            response = await self.upload(url=info['url'])
+            content = archive_bytes()
+            response = await self.upload(url=info['url'], content=content)
             self.assertEqual(response.status_code, 200, response.text)
             uploaded = response.json()
-            self.assertEqual((await self.upload(url=info['url'])).json()['upload_id'], uploaded['upload_id'])
+            self.assertEqual((await self.upload(url=info['url'], content=content)).json()['upload_id'], uploaded['upload_id'])
             inspection = await self.call(client, 'inspect_project_import', upload_id=uploaded['upload_id'])
             self.assertEqual(inspection['project_root'], 'demo')
-            template = await self.call(client, 'query_catalog', kind='templates', id='existing-game-project')
-            args = dict(request_id='import-project', name='原工程修改', brief='基于上传工程来开发，保留结构并增加计分',
-                        source_import={'upload_id': uploaded['upload_id'], 'project_root': 'demo'},
-                        production_plan=template['production_plan'])
-            created = await self.call(client, 'create_project', **args)
-            self.assertEqual(created['id'], (await self.call(client, 'create_project', **args))['id'])
+            args = dict(request_id='import-project', name='原工程修改', prompt='基于上传工程来开发，保留结构并增加计分',
+                        source_import={'upload_id': uploaded['upload_id'], 'project_root': 'demo'}, prepare_only=True)
+            first = await submit_and_wait(self, client, **args)
+            retry = await submit_and_wait(self, client, **args)
+            self.assertEqual(first['task_id'], retry['task_id'])
+            self.assertEqual(first['project_id'], retry['project_id'])
+            self.assertFalse(first['started'])
+            created = await self.call(client, 'get_project', project_id=first['project_id'])
             self.assertEqual(created['model_provider'], 'api-key')
             self.assertEqual(created['source_import']['sha256'], uploaded['sha256'])
             project = engine.load('projects', created['id'])
@@ -61,12 +64,9 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(project['production_profile']['framework']['required_validations'],
                              ['import:build', 'import:test', 'import:check'])
             self.assertEqual(engine.preview_location(project), (workspace / '.game-agent/build', 'index.html'))
-            # 意图门禁只看用户正文；上传或选中模板都不能代替用户要求。
-            args['request_id'] = 'reference-only'; args['brief'] = '这个附件仅供参考，开发一个新游戏'
-            rejected = await client.call_tool('create_project', args, raise_on_error=False)
-            self.assertTrue(rejected.is_error)
-            args.pop('source_import'); args['brief'] = '基于上传工程来开发'
-            rejected = await client.call_tool('create_project', args, raise_on_error=False)
+            # 明确指定单一工程来源，避免覆盖其他项目。补件后继续用同一上传凭据。
+            rejected = await client.call_tool('submit_task', {**args, 'request_id': 'conflict',
+                                              'project_id': created['id']}, raise_on_error=False)
             self.assertTrue(rejected.is_error)
         async with self.client(self.restricted_token) as client:
             denied = await client.call_tool('inspect_project_import', {'upload_id': uploaded['upload_id']}, raise_on_error=False)
@@ -99,36 +99,35 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
         from app.services.workflow import model_runtime
         receipt = (await self.upload()).json()
         async with self.client() as client:
-            project = await self.call(client, 'create_project', request_id='readonly-project', name='静态游戏',
-                                      brief='基于上传工程来开发，只读验证原包',
-                                      source_import={'upload_id': receipt['upload_id'], 'project_root': 'demo'})
+            task = await submit_and_wait(self, client, request_id='readonly-project', name='静态游戏',
+                                         prompt='基于上传工程来开发，只读验证原包', prepare_only=True,
+                                         source_import={'upload_id': receipt['upload_id'], 'project_root': 'demo'})
+            project = engine.get_project(task['project_id'])
             entry = engine.KNOWLEDGE_DIR / 'skill/docs/existing-game-iteration/SKILL.md'
             entry.parent.mkdir(parents=True)
             entry.write_text('按用户本次需求复核原工程')
             cap = await self.call(client, 'get_capabilities')
             self.assertIn('.unityweb', cap['import_runtime']['static_asset_suffixes'])
             self.assertIn('defold', cap['import_runtime']['engine_inspection']['engines'])
-            self.assertFalse(cap['import_runtime']['defold_recovery']['auto_publish'])
+            self.assertFalse(cap['import_runtime']['three_recovery']['auto_publish'])
             self.assertTrue(cap['import_runtime']['standalone_readonly_playtest'])
             args = {'project_id': project['id'], 'request_id': 'inspect', 'prompt': '只读试玩原包，给我报告'}
-            reply = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'StandaloneDecision',
-                'args': {'target': 'test', 'reason': '只需启动实测', 'runtime_only': True, 'skill_ids': []}}])
+            reply = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'TaskIntent',
+                'args': {'target': 'test', 'reason': '只需启动实测', 'runtime_only': True}}])
             with patch.object(model_runtime, 'create_api_model') as model:
                 model.return_value.bind_tools.return_value.ainvoke = AsyncMock(return_value=reply)
-                run = await self.call(client, 'start_standalone_task', **args)
+                task = await wait_for_dispatch(self, client, await self.call(client, 'submit_task', **args))
+                self.assertTrue(task['started'], task)
+                run = await self.call(client, 'get_run', run_id=task['run_id'])
                 self.assertTrue(run['runtime_only'])
                 self.assertEqual((run['stage'], run['execution_mode']), ('test', 'standalone'))
-                self.assertEqual((await self.call(client, 'start_standalone_task', **args))['id'], run['id'])
-            rejected = await client.call_tool('start_stage', {**args, 'request_id': 'formal', 'stage': 'test',
-                                              'runtime_only': True}, raise_on_error=False)
-            self.assertTrue(rejected.is_error)
-            # 显式只读试玩走同一个副本入口，直接启动原检查工具并复用相同的提交。
-            with patch.object(model_runtime, 'create_api_model', side_effect=AssertionError('显式阶段不需要分类')):
-                explicit = {**args, 'request_id': 'inspect-explicit', 'stage': 'test', 'runtime_only': True}
-                chosen = await self.call(client, 'start_standalone_task', **explicit)
-                self.assertTrue(chosen['started'] and chosen['runtime_only'])
-                self.assertEqual(chosen['execution_mode'], 'standalone')
-                self.assertEqual((await self.call(client, 'start_standalone_task', **explicit))['id'], chosen['id'])
+                self.assertEqual((await self.call(client, 'submit_task', **args))['run_id'], task['run_id'])
+                model.return_value.bind_tools.return_value.ainvoke.assert_awaited_once()
+            # 强制选择修改类阶段不能绕过已识别的只读限制。
+            conflict = await submit_and_wait(self, client, target='test', intent={'runtime_only': True},
+                                             **{**args, 'request_id': 'bad-scope', 'stage': 'code'})
+            self.assertFalse(conflict['started'])
+            self.assertEqual(conflict['status'], 'failed')
 
     async def test_independent_reskin_on_blocked_project_through_real_graph(self):
         """从 MCP 直达真实文件编辑、人工补充与 ZIP 交付。只替换模型推理，不改原项目或验收状态。"""
@@ -161,9 +160,10 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
         ]
         async def artist(model, messages, **kwargs):
             # 分派和实际执行走同一个模型身份；分派只能返回一次结构化阶段选择。
-            if [tool['function']['name'] for tool in model.tool_definitions] == ['StandaloneDecision']:
-                decision = {'target': 'art', 'reason': '只替换作物贴图并保留动画', 'skill_ids': [0]}
-                message = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'StandaloneDecision', 'args': decision}])
+            if [tool['function']['name'] for tool in model.tool_definitions] == ['TaskIntent']:
+                decision = {'target': 'code', 'reason': '只替换作物贴图并保留动画', 'art_request': '只替换作物贴图',
+                            'image_generation': False, 'verification': 'none'}
+                message = AIMessage(content='', tool_calls=[{'id': 'route', 'name': 'TaskIntent', 'args': decision}])
                 return ChatResult(generations=[ChatGeneration(message=message)])
             finished = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
             if 'art-1' in finished:
@@ -179,18 +179,20 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(engine, 'execute_run', self.real_execute), patch.object(CodexChatModel, '_agenerate', artist), \
              patch.object(engine, 'inspect_runtime', AsyncMock(return_value={'available': True})):
             async with self.client() as client:
-                project = await self.call(client, 'create_project', request_id='create-skin', name='独立换皮',
-                    brief='基于上传工程来开发，只换皮', source_import={'upload_id': receipt['upload_id']})
+                created = await submit_and_wait(self, client, request_id='create-skin', name='独立换皮', prepare_only=True,
+                                                prompt='导入原包', source_import={'upload_id': receipt['upload_id']})
+                project = engine.get_project(created['project_id'])
                 parent = engine.load('projects', project['id'])
                 parent['pipeline'] = {'id': 'old', 'status': 'failed'}
                 engine.save('projects', parent)
                 arguments = {'request_id': 'skin-only', 'project_id': project['id'],
-                             'prompt': '这个项目只换皮，保留原玩法和动画。', 'model_provider': 'codex-login'}
-                run = await self.call(client, 'start_standalone_task', **arguments)
-                self.assertTrue(run['started'])
-                self.assertEqual((run['stage'], run['execution_mode']), ('art', 'standalone'))
+                             'prompt': '这个项目用已有绿色贴图换皮，保留原玩法和动画，不用测试。', 'model_provider': 'codex-login'}
+                task = await wait_for_dispatch(self, client, await self.call(client, 'submit_task', **arguments))
+                self.assertTrue(task['started'], task)
+                run = engine.load('runs', task['run_id'])
+                self.assertEqual((run['stage'], run['execution_mode']), ('code', 'standalone'))
                 self.assertIn(skill, run['skill_paths'])
-                self.assertEqual(run['id'], (await self.call(client, 'start_standalone_task', **arguments))['id'])
+                self.assertEqual(run['id'], (await self.call(client, 'submit_task', **arguments))['run_id'])
                 await asyncio.wait_for(engine.WORKERS[run['id']], 20)
                 paused = await self.call(client, 'get_run', run_id=run['id'])
                 self.assertEqual(paused['status'], 'awaiting_input', paused['error'])
@@ -212,7 +214,6 @@ class MCPProjectImportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(game.read('app.js'), script.encode())
                 self.assertEqual((self.root / parent['workspace'] / 'crop.png').read_bytes(), original)
                 updated = engine.load('projects', project['id'])
-                self.assertEqual(updated.pop('remote_operations')[0]['route']['target'], 'art')
-                self.assertEqual(updated, parent)
-                self.assertTrue((await client.call_tool('publish_project', {'project_id': project['id'],
-                    'request_id': 'publish-skin', 'slug': 'skin-demo'}, raise_on_error=False)).is_error)
+                self.assertEqual(updated['current_version']['run_id'], run['id'])
+                self.assertEqual(updated['pipeline'], parent['pipeline'])
+                self.assertFalse(updated.get('publication'))

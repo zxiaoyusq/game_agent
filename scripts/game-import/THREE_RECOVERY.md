@@ -1,6 +1,6 @@
 # Three.js 静态工程的独立重构
 
-适用于有 `index.html` 的静态 H5 工程。MCP 的 `create_project` 对已导入的链接采集包、登记包与上传包采用相同的识别逻辑。链接使用 `source_url` 和原始需求，无需将已取得的包重新上传。显式要求独立重构，或要求独立运行且识别到外部依赖时，服务端检查 Three.js 模块、渲染器和场景特征。原 ZIP 和来源记录保持不变。清单记录工程特征和物料，不能据此宣称恢复了原关卡源码。
+适用于有 `index.html` 的静态 H5 工程。MCP 的 `submit_task` 对已导入的链接采集包、登记包与上传包采用相同的识别逻辑。链接使用 `source_url` 和原始需求，无需将已取得的包重新上传。显式要求独立重构，或要求独立运行且识别到外部依赖时，服务端检查 Three.js 模块、渲染器和场景特征。原 ZIP 和来源记录保持不变。清单记录工程特征和物料，不能据此宣称恢复了原关卡源码。
 
 ## 准备环境
 
@@ -13,7 +13,7 @@ python scripts/game-import/prepare-three-runtime.py
 
 ## 发起和续查
 
-命令行沿用环境中的 `GAME_AGENT_MCP_URL`、`GAME_AGENT_MCP_TOKEN`。模型身份固定为工厂服务端的 API Key 和 `gpt-6.2-sol`，客户端无需推理模型。已有项目默认只跟踪，未带 `--start` 的新请求只建草稿。重试须使用同一请求编号和参数。
+命令行沿用环境中的 `GAME_AGENT_MCP_URL`、`GAME_AGENT_MCP_TOKEN`。模型身份固定为工厂服务端的 API Key 和 `gpt-6.2-sol`，客户端无需推理模型。已有项目默认只跟踪，未带 `--start` 的新请求只准备工程。重试须使用同一请求编号和参数。
 
 ```bash
 python scripts/game-import/three-recover-mcp.py \
@@ -26,7 +26,7 @@ python scripts/game-import/three-recover-mcp.py --project-id "$PROJECT_ID" --wai
 
 - `--zip` 按摘要申请临时上传，同一文件命中回执时直接复用。已有工程上传编号可改用 `--upload-id "$UPLOAD_ID"`。默认取唯一工程根，多个候选用 `--root` 指定。每个 `--preserve` 指定一项必须原样保留的素材。保留旧脚本与独立重构冲突时不自动切换。
 - `--art-run-id` 用同一身份把已有工单生成的图片按原字节转成参考回执。多张同用途图片时改用多次 `--reference` 指定上传路径。已上传的文件与工单产物都按 SHA-256 核对。
-- 可直接调用 MCP 的 `create_project` 和 `start_pipeline`。新链接等待补件时，按其 `source_upload` 回执补入当前身份的上传包，再原参重试。已有明确计划和仅采集不会因识别到引擎启动付费任务。
+- 直接调用 MCP 时使用 `submit_task`，按 `task_id` 查询 `get_task`。新链接等待补件时，按其 `source_upload` 回执补入当前身份的上传包，再原参重试。仅取包使用 `prepare_only:true`。
 - 已交付或有明确双端简测失败回执的项目，指定新的请求编号与 `--revision-brief` 可仅重跑开发和验收。脚本复用已有工程和素材，返修只启用一个开发 Agent。请用新的输出目录，已有不同版本不会被覆盖。
 
 ```bash

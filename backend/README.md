@@ -4,13 +4,7 @@
 
 ## 启动
 
-全流程模板接口已接入现有 DeepAgents 工作流：`GET /api/workflow/templates` 获取内置配置，
-`POST /api/workflow/templates/validate` 校验导入；创建项目可传 `production_plan`。
-网页确认创建时传 `start_immediately=true`，同一请求保存并启动，关闭页面不影响执行；
-已有草稿可调用 `POST /api/workflow/projects/{id}/pipeline/start` 连续执行四阶段。
-暂停提问通过 `POST /api/workflow/runs/{id}/answers` 提交 `{answers: {问题ID: 回答}}`，
-调度恢复与取消分别使用同项目的 `/pipeline/resume`、`/pipeline/cancel`。
-详情见 [网页模板与全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
+网页通过 `POST /api/workflow/tasks` 提交自然语言需求，MCP 使用 `submit_task`。两者共用 [GameTask](app/models/game_task.py) 和 [任务受理逻辑](app/services/workflow/task_intake.py)。已受理的任务由后端执行，关闭页面不会取消任务。查看[网页操作说明](../README.md#网页操作)或下文的[提交示例](#统一任务与交付)。
 
 ```bash
 # 切换到 conda base 环境（Python 3.13）
@@ -49,13 +43,13 @@ python -m pip check
 
 LangChain、LangGraph、DeepAgents 与模型适配包一起验证。升级时先用临时 PostgreSQL 跑检查点恢复、文件权限和网关协议测试。新版增量消息线程不支持直接交还旧框架，详见[升级验证记录](../docs/agent-production/framework-upgrade-20261215.md)。
 
-正式站设置 `GAME_WEB_RUNNER_SOCKET=/service/.builder/runner.sock` 后，全流程和独立任务都经本机套接字在离线沙箱中执行 Node、npm 和浏览器检查。连接失败会终止该次命令。部署、启动与发布验证见[正式站安全运行](../docs/正式站安全运行.md#隔离构建发布与开机恢复)。
+正式站设置 `GAME_WEB_RUNNER_SOCKET=/service/.builder/runner.sock` 后，游戏任务经本机套接字在离线沙箱中执行 Node、npm 和浏览器检查。连接失败会终止该次命令。部署、启动与发布验证见[正式站安全运行](../docs/正式站安全运行.md#隔离构建发布与开机恢复)。
 
 ### 按需委派
 
-所有阶段和独立任务均向主 Agent 提供 `task`。主 Agent 自行决定是否委派给 `general-purpose`，同一轮可并行委派互不依赖的工作。同一运行最多同时执行 4 个子任务，多出的等待空位。没有固定拆分、审批或额外验收步骤。
+所有游戏任务均向主 Agent 提供 `task`。主 Agent 自行决定是否委派给 `general-purpose`，同一轮可并行委派互不依赖的工作。同一运行最多同时执行 4 个子任务，多出的等待空位。没有固定拆分、审批或额外验收步骤。
 
-子 Agent 有独立的对话、摘要和大工具回执，沿用当前阶段的工程副本、模型、工具授权与执行预算。主图和子图共用文件锁、图片目标去重及两路生图并发额度。子图不能继续委派、请求用户输入、保存 Skill、提交版本或签收恢复结果。主 Agent 负责协调文件范围、汇总和交付。
+子 Agent 有独立的对话、摘要和大工具回执，沿用本次任务的工程副本、模型、工具授权与执行预算。主图和子图共用文件锁、图片目标去重及两路生图并发额度。子图不能继续委派、请求用户输入、保存 Skill、提交版本或签收恢复结果。主 Agent 负责协调文件范围、汇总和交付。
 
 SDK 的自动通用子 Agent 保持关闭，工作流显式注册携带上述中间件的同名子 Agent。子图事件带 `subagent_id`，在日志中按子图区分工具调用编号。文件回执仍须与真实请求、成功响应及交付文件哈希对应，委派摘要不作为凭证。
 
@@ -74,10 +68,10 @@ SDK 的自动通用子 Agent 保持关闭，工作流显式注册携带上述中
 
 ## 远程 MCP 接入
 
-已提供 FastMCP 工具接口，复用四阶段工作流的启动、状态、取消恢复和产物校验。
+FastMCP 与网页共用任务受理、运行状态、取消恢复和产物校验。客户端首次连接和升级后应重新发现工具。
 按 [MCP 接入说明](MCP.md) 生成客户端凭据，并设置 `GAME_MCP_CONFIG` 后启用 `/mcp/`。
 默认不开启。MCP 使用独立 Bearer 凭据，H5 链接预检和任务查询可用同一凭据或网站会话。其他受保护的网站接口和 API 文档使用登录会话。
-创建和启动接口还可传入 `request_id`，相同请求重试返回原项目／运行。
+为 `submit_task` 的每个新需求分配唯一的 `request_id`。同一身份以相同参数重试时返回原回执，改变需求或模型等参数需使用新的编号。
 
 MCP 客户端可用 `get_upload_info` 的 `temporary_upload:true` 为工程 ZIP 或参考资料申请单文件授权。客户端按文件校验回执，终端无法直传时可在本机浏览器接续，无需再次填写长期令牌。详见[上传步骤与断线处理](MCP_CLIENT_GUIDE.md#发送本机文件)。
 
@@ -104,20 +98,20 @@ backend/
 
 - `/api/health`                 健康检查
 - `/api/auth/*`                 登录、会话检查与退出
-- `/api/workflow/*`             项目、四阶段任务、模型配置、模板与 Skill
+- `/api/workflow/*`             项目、游戏任务、模型配置、模板与 Skill
 - `/api/tasks/{task_id}`        按 ID 查询网页和 MCP 任务，仅提供 REST 接口
 - `/api/workflow/reference-games/*` 公司游戏参考
 - `/api/knowledge/*`            知识库
 - `/api/produced-games/*`       产出游戏目录、试玩与删除
 - `/api/game-reports`          数据看板；`/games` 录入游戏 ID，`/refresh` 重查日报
 
-[工作流路由](app/api/routes/workflow/__init__.py)按目录、项目、运行和预览分组，字段约束在[请求模型](app/models/workflow.py)中。
+[工作流路由](app/api/routes/workflow/__init__.py)按目录、项目、任务、运行和预览分组，字段约束在[请求模型](app/models/workflow.py)中。
 启动、继续、答复和取消留在事件循环。项目列表、活动查询及日报在查询线程完成 JSON 编码。活动查询及日报仍返回 `private, no-store`。
 日报按查询区间批读快照，仅刷新缺失、过期或明确要求更新的游戏。上游失败时保留成功快照。
 
 网站写请求携带 `X-Requested-With: GameAgent`，登录成功后由浏览器自动携带 HttpOnly 会话 Cookie。
 账号、会话和登录失败计数保存在 PostgreSQL 的 `game_auth` 下。登录、会话检查或退出时遇到业务数据库故障，接口返回 503。旧版独立 Agent 路由及 Demo
-生成接口已删除，全流程直接使用共享模型和生图服务，不经过旧接口转发。
+生成接口已删除，统一任务直接使用共享模型和生图服务，不经过旧接口转发。
 
 ## Skill 知识资料
 
@@ -162,14 +156,23 @@ Skill 目录支持最多 8 层，其他模块继续最多 4 层。相关回归�
 python -m unittest tests.test_skill_library -v
 ```
 
-## 四阶段真实研发工作流
+## 统一任务与交付
 
-`/api/workflow` 串联「原型定义 → 美术资源 → 代码与集成 → 测试验收」。运行成功先进入
-`awaiting_confirmation`，用户核对真实产物后确认，下一阶段才能开始。重跑上游会使全部
-下游确认失效，历史运行和产物快照保留；同一真实工作区及其父子目录同一时间只能运行一个任务。
-下游启动和恢复都会比对上游已确认的报告、资源清单及明确引用资源的当前哈希与
-归档快照；代码交接还会核对构建测试指纹。交接输入被外部修改后必须重跑并确认对应
-上游，其他仅作为工作区观测归档的文件不会因此阻断下游。
+用登录会话向 `POST /api/workflow/tasks` 发送 JSON，并携带 `X-Requested-With: GameAgent`。下面是需要产出游戏的续做示例。
+
+```json
+{
+  "request_id": "web-panda-01",
+  "project_id": "example-project",
+  "prompt": "把主角换成熊猫，保留原动画，加一关并检查手机和电脑能否运行。"
+}
+```
+
+- 新游戏省略 `project_id`，可提供 `name`、`brief`、`genre_id`、`framework_id` 和 `knowledge_paths`。已有工程可指定 `project_id`、`source_url`、`source_import` 或网页受信任工作目录 `workspace` 之一。参考附件路径放 `references`，勿当作原工程。仅需建档或取包时设 `prepare_only=true`。
+- 先取得 `task_id`，用同一登录会话查询 `GET /api/workflow/tasks/{task_id}`。`phase` 展示受理、理解、准备和派发进度。`understanding` 与 `goals` 用于核对需求。`needs_clarification` 表示需要补充描述，`needs_source_selection` 和 `awaiting_source` 表示需要选定来源或补件。取得 `run_id` 后按运行查询详细事件、产物和待答问题。
+- 游戏任务在各自的工程副本中执行。交付检查核对实际改动、构建入口与浏览器运行结果。可选 `execution.verification="none"` 跳过测试，仍交付工程和可用的构建，标记为未验收。`visual_review` 记录逐项目标的独立画面复核，缺少有效证据时不能视为通过。
+- 可运行的游戏交付在 `releases/modified-project.zip` 和 `releases/game-h5.zip`。项目的 `current_version` 指向当前交付版本，续做自动读取该版本。需要从历史工程开始时同时传 `project_id`、`base_run_id`。并行任务结束时校验版本冲突，不覆盖先完成的更新。预览、产物、日志和控制均以所选 `run_id` 为准。
+- 默认不公开发布。手动发布要求目标是当前版本并已通过浏览器检查，提交 `run_id` 和 `slug`。旧记录可查询，不再需要对多个阶段分别确认。
 
 安装及启动仍使用 conda base 的 Python 3.13：
 
@@ -182,10 +185,10 @@ uvicorn app.main:app --host 127.0.0.1 --port 8003
 ```
 
 工作流通过 `deepagents.create_deep_agent` 创建图。`CompositeBackend` 分开挂载工程文件和每次运行的私有文件。模型只能新建文件或明确编辑原文，不能删除、批量覆盖或改写私有摘要。LangGraph 使用官方 PostgreSQL 保存器，读取完整历史时调用图的 `aget_state`。网页和 MCP 新项目默认 `model_provider=api-key`，通过工程已有 LangChain provider 工厂
-默认调用用户网关的 `gpt-6.2-sol`。`GET /runtime` 只检查API配置是否存在，不产生计费请求；
+默认调用用户网关的 `gpt-6.2-sol`。`GET /api/workflow/runtime` 只检查API配置是否存在，不产生计费请求；
 真实模型响应与用量保存在 `model_completed` 事件，不允许失败时切换到 Codex 身份。
 OpenAI 默认使用 Responses API（`LLM_OPENAI_API=responses`），通过完整历史与加密推理内容继续执行，避免跨上游资源引用 item ID。只支持旧协议的网关可显式选择 `chat-completions`。图片服务选择 `IMAGE_PROVIDER=openai` 时可复用工程网关及 Key。HiModels 默认图片模型为 `gpt-image-2.6-flare`，原 Azure 配置仍保留。
-配置、网页步骤和能力边界见 [API Key 全流程说明](../docs/agent-production/deepagents-api-workflow.md)。
+接入凭据和模型设置见 [MCP 说明](MCP.md)，网页配置见[任务工作台](../README.md#网页操作)。
 
 历史项目或显式选择 `codex-login` 时，`CodexChatModel` 是 LangChain `BaseChatModel` 适配器，通过官方
 `codex exec --output-schema` 使用已有 ChatGPT 登录。新项目选择此来源时默认调用 `gpt-6.2-sol`，已有项目和运行继续使用保存的模型，支持 `gpt-6.1-sol`。
@@ -197,8 +200,7 @@ Codex 在独立只读临时目录中只产生结构化推理结果；实际文�
 模型调用失败则如实记录失败。取消会结束实际进程组；恢复继续使用原运行检查点。
 每次创建图都把当前 attempt 和恢复标记写进系统提示；挂起工具继续使用原消息顺序，
 代码及测试恢复后仍须在新 attempt 重做构建、测试和任务明确要求的其他验证。
-网页和 MCP 任务每次执行默认上限为 1000 个 LangGraph 图步，从检查点恢复时按新一轮计数。链接恢复流程的普通代码阶段上限为 450 步，动效开发为 1000 步，动效测试为 600 步。
-网页和 MCP 展示当前操作、耗时和错误分类。图步包含模型推理和工具执行等节点，不能直接换算为模型请求次数。
+网页和 MCP 的运行默认上限为 1000 个 LangGraph 图步，检查点恢复按新一轮计数。图步与模型 API 调用次数不同，实际预算及剩余量以活动字段为准。
 每次运行的文件读写、目录检索和验证共用异步锁，避免模型并发编辑同一文件导致内容
 覆盖或读取半写入文件；同一文件的连续编辑仍要求模型按最新内容串行安排。
 
@@ -222,20 +224,22 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 | `GET /api/workflow/reference-games/{id}` | 单个游戏的说明、路径与资源状态 |
 | `GET /api/workflow/reference-games/{id}/assets/{name}` | 白名单商店图片 |
 | `GET /api/workflow/catalog` | 游戏品类、技术框架及可选知识资料索引 |
-| `GET/POST /api/workflow/projects` | 列出或创建项目；brief 支持字符串及对象 |
-| `GET /api/workflow/projects/{id}` | 四阶段状态和已存在构建的预览地址 |
-| `POST /api/workflow/projects/{id}/runs` | `{stage,prompt,skill_paths}` 启动指定阶段 |
-| `POST /api/workflow/projects/{id}/skill-selection` | 只读预览阶段技能选择、理由与能力限制 |
+| `GET /api/workflow/templates` | 内置任务模板，`schema_version=2`。只提供可编辑配置 |
+| `POST /api/workflow/templates/validate` | 校验模板、Skill 路径和模型，不启动任务，不接受自动发布或凭据字段 |
+| `POST /api/workflow/tasks` | 提交任务，返回 HTTP 202 和 `task_id` |
+| `GET /api/workflow/tasks/{task_id}` | 查询当前登录身份的受理回执及已关联运行 |
+| `POST /api/workflow/tasks/{task_id}/cancel` | 停止尚未派发的任务。派发后使用运行 ID 及轮次 |
+| `GET /api/workflow/projects` | 列出项目与 `latest_run` 摘要 |
+| `GET /api/workflow/projects/{id}` | 工程信息、当前版本和预览地址 |
 | `GET /api/workflow/projects/{id}/runs` | 项目运行历史。工作台传 `summary=true` 只取列表和提示词 |
 | `GET /api/workflow/runs/{id}` | 首次返回详情和最近 100 条原始事件。传 `after` 时只返回状态和增量。用 `next_event_cursor` 向后续读，`event_cursor` 是当前记录的末尾 |
 | `POST /api/tasks/prepare` | 传入 `{"url":"https://…"}` 查询已有任务，仅为新游戏检查入口并签发准备编号 |
 | `GET /api/tasks/{task_id}` | 按提交 ID 查询任务状态、最近事件和产物 |
 | `GET /api/workflow/runs/{id}/events?after=0&limit=50` | 从指定序号之后升序读取，改用 `before` 可读更早的一页。两种游标互斥，默认 100 条，每页 1～1000 条 |
-| `POST /api/workflow/runs/{id}/cancel` | 终止当前运行及其子进程 |
+| `POST /api/workflow/runs/{id}/cancel?expected_attempt=1` | 传入当前运行轮次，防止过期取消误停恢复后的任务 |
+| `POST /api/workflow/runs/{id}/answers` | 按当前问题 ID 提交 `{"answers":{"问题ID":"回答"}}` |
 | `POST /api/workflow/runs/{id}/resume` | 恢复失败、取消或服务中断的原运行；可选 JSON `{"model_provider":"api-key","model_id":"gpt-6.2-sol"}`，省略字段沿用上次选择 |
-| `POST /api/workflow/projects/{id}/pipeline/resume` | 继续全流程，使用相同可选请求体给当前可恢复的阶段换模型；后续新阶段仍用项目配置 |
-| `POST /api/workflow/projects/{id}/stages/{stage}/confirm` | `{note}` 确认真实产物 |
-| `POST /api/workflow/projects/{id}/publish` | `{slug}` 发布已确认且与浏览器验收字节一致的构建 |
+| `POST /api/workflow/projects/{id}/publish` | `{"slug":"light-star","run_id":"example-run"}` 发布指定的、已验收的当前版本 |
 | `GET /api/workflow/artifacts/{run_id}/{artifact_id}` | 校验快照哈希后读取产物 |
 | `POST /api/workflow/skills/publish` | `{path,reason,run_id}` 显式发布指定源文件修订 |
 
@@ -245,7 +249,7 @@ python -m app.services.workflow.migrate_runtime_artifacts --apply
 
 - `events_after` 等于本地游标时追加事件。值为 0 或缺少该字段时，直接替换本地事件。游标不一致时去掉请求头重读一次。
 - 下次使用 `event_cursor`，它包含被过滤掉的内部事件。每次都更新运行列表、状态、耗时、Token、产物和预览。切换项目后清空游标。
-- 活动接口仅返回用于展示的事件。在阶段详情页可刷新最近一页完整事件或加载更早事件。脚本要导出全部原始事件时，从 `after=0` 开始，按本页最后一条的 `seq` 续读到空页。MCP 的 `get_run` 仍用原有 `after_event` 参数。
+- 活动接口仅返回用于展示的事件。在项目详情页可刷新最近一页完整事件或加载更早事件。脚本要导出全部原始事件时，从 `after=0` 开始，按本页最后一条的 `seq` 续读到空页。MCP 的 `get_run` 仍用原有 `after_event` 参数。
 
 ### 用脚本检查 H5 入口
 
@@ -261,7 +265,7 @@ python3 scripts/prepare-h5.py 'https://poki.com/zh/g/monster-duo' 'https://zh.y8
 
 接口先在当前身份可访问的工程中核对实际导入来源。只在需求中提到游戏链接不会命中。成功时返回 HTTP 200 和 `task_id`、`status_url`、`source_url`、`kind`、`status`、`status_label`、`progress`。
 
-- **已有任务**。按工程创建时间从新到旧匹配，复用工作台的独立任务或流水线编号（`kind="run"` 或 `"pipeline"`）。已完成的任务返回 `completed` 和进度 100。跳过浏览器预检，不新增准备记录。
+- **已有任务**。按工程创建时间从新到旧匹配，复用工作台运行编号或历史流水线编号（`kind="run"` 或 `"pipeline"`）。已完成的任务返回 `completed` 和进度 100。跳过浏览器预检，不新增准备记录。
 - **新游戏**。浏览器检查通过后签发 `h5_` 开头的编号，返回 `kind="h5"`、`status="ready_to_generate"`、`status_label="准备生成"` 和 `progress=0`。正式任务出现前，同一身份重复提交会重新检测并复用编号。
 
 两种情况都不会启动生成或修改原任务。若已持有准备编号，正式任务创建后仍可用原身份查询该编号，响应中的 `resolved_task_id` 和 `status_url` 指向正式任务，进度和产物随正式任务更新。
@@ -274,51 +278,28 @@ python3 scripts/prepare-h5.py 'https://poki.com/zh/g/monster-duo' 'https://zh.y8
 
 | 提交回执 | 查询地址 |
 | --- | --- |
+| 统一任务签收的 `task_id`（以 `task-` 开头） | `/api/tasks/{task_id}`，同一提交身份查询 |
 | H5 预检的 `task_id` | `/api/tasks/{task_id}` |
-| 阶段运行或独立任务的 `id` | `/api/tasks/{run_id}` |
-| 全流程的 `pipeline.id` 或回执顶层项目 `id` | `/api/tasks/{pipeline_id}` 或 `/api/tasks/{project_id}` |
+| 游戏运行的 `id` | `/api/tasks/{run_id}` |
+| 历史流水线的 `pipeline.id` 或回执顶层项目 `id` | `/api/tasks/{pipeline_id}` 或 `/api/tasks/{project_id}` |
 | 单图作业的 `id` | `/api/tasks/{job_id}` |
-| 取包、待补原工程或选择来源的 `request_id` | `/api/tasks/{request_id}?kind=source` |
-| 独立任务分派中的 `request_id` | `/api/tasks/{request_id}?kind=routing` |
+| 历史取包、待补原工程或选择来源的 `request_id` | `/api/tasks/{request_id}?kind=source` |
+| 旧版分派中的 `request_id` | `/api/tasks/{request_id}?kind=routing` |
 | Unity 回写的 `id` | `/api/tasks/{receipt_id}?kind=writeback&project_id={project_id}` |
 
 `status` 是查询时的实际状态。`output` 包含已保存的最新模型正文、摘要、日志和产物下载链接；已有流水线指标可从 `metrics` 读取。取包或分派得到正式任务后，原查询地址会继续跟踪正式任务。进行中的任务提供 `poll_after_seconds`。
 
-默认返回最近 20 条事件和最多 20 份产物。`limit` 可设为 1 至 50。按 `next_event_cursor` 传入 `after_event` 可增量读取同一运行的事件。全流程的 `run_id` 切换时，清空 `after_event` 或从 0 开始。未知标识与无权访问均返回 `404`，任务执行失败时仍返回包含错误原因的 `200` 状态快照。
+统一任务的 `task_id` 查询返回受理进度、需求理解和已绑定的运行摘要。需要事件详情时按 `run_id` 再查。运行查询默认返回最近 20 条事件和最多 20 份产物。`limit` 可设为 1 至 50。按 `next_event_cursor` 传入 `after_event` 可增量读取同一运行的事件。历史流水线的 `run_id` 切换时，清空 `after_event` 或从 0 开始。未知标识与无权访问均返回 `404`，任务执行失败时仍返回包含错误原因的 `200` 状态快照。
 
-阶段 key 为 `prototype`、`art`、`code`、`test`。不指定 workspace 时自动分配
-`games/{project_id}`。新项目不自动携带任何参考工程；参考路径既可写 `examples/guide.md`，
-也可写 `ref/examples/guide.md`，保存时统一为相对 `ref/` 的路径。
-路径必须位于工程 `games/` 的独立目录；参考工具只能读取 `ref/`，Skill 工具只能
-读取已归档包的入口和配套文本。美术阶段必须提交真实文件哈希、用途及来源清单，
-代码和测试阶段必须有本次框架配置要求的全部验证成功事件，不能靠模型自述通过。
-验证事件绑定源码、资源、引擎和测试脚本指纹，阶段结束和人工确认都会再次核对最终
-文件；验证后再改代码必须重验，恢复尝试也必须重新执行构建和测试。
+### 任务能力与 Skill
 
-创建项目可提交 `genre_id`、`framework_id` 和 `knowledge_paths`。默认使用 `general`
-和 `cocos-web`；可执行框架以 `/catalog` 返回值为准，目前提供 Cocos Web、Canvas 2D
-Web 与原生 DOM/SVG/Canvas Web 配置，均要求 `npm run build`、`npm test`、`npm run check`。新增配置表示
-执行协议已接入，不等于已有完整项目或其他平台验收；Unity、Godot、原生平台未在此处开放。
-品类决定规则与验收重点，框架决定技术约束，两者共用同一四阶段流程。
+任务根据本次原话和实际工程选择分析、美术、开发或测试能力。通常不用指定 `stage`。默认品类为 `general`，任务接口默认框架为 `native-web`，网页从零创建默认选择 `canvas-web`。可选配置以 `GET /api/workflow/catalog` 为准。工程 ZIP、链接和已有项目均依据实际文件与可用引擎能力准备。`references` 指向 `ref/` 内的资料，保存时规范为相对路径。
 
-启动和技能预览均接受 `skill_mode`（默认 `auto`）、`skill_paths`、`excluded_skill_paths`。
-自动模式为后端推荐加人工补充、再扣除排除项；`skill_paths: []` 仍保留自动推荐。
-需要完全手选时显式传 `skill_mode: "manual"`，此时空列表就是不选择 Skill。
-阶段、任务、模式或增减项变化都参与幂等请求摘要；同一请求重试返回原运行和原快照，
-不因规则或知识库更新重新执行。预览没有写入，启动时重新计算；前端不是规则真源。
+`skill_mode="auto"` 默认推荐最多 3 个入口，`manual` 关闭自动推荐。`skill_paths` 指定的技能与已有工程的迭代规范按要求读取，`excluded_skill_paths` 可排除其他无需使用的技能。工具权限与推荐分离，受读写范围、本次禁止事项、实际引擎及服务端能力约束。
 
-运行保存 `skill_selection` 的理由与限制、`skill_snapshot` 的入口元数据与哈希，
-以及 `skill_resources` 的同包文本索引。选择结果中的 `resource_paths` 提示本阶段优先参考：
-H5 换皮从原型方向选择进入；已有 H5 的还原与包体、加载优化按适用阶段承接，不重新采集。
-正文放在 `data/workflow/inputs/{run_id}/skills/`，
-不加入游戏工作区，也不整包注入模型上下文；入口由 `read_skill` 完整读取，支持文本由
-`read_skill_resource` 按需读取。单文件上限 2 MB、总文本上限 16 MB；隐藏、链接、图片、
-压缩包及大文件不进入文本快照。未选入口不能借资源工具绕过选择。
-结束与确认均核对实际 `skill_read` 的冻结哈希、完整范围及归档完整性。
-恢复不重选、不重建快照，源文件之后修改或删除不改变本轮输入；没有快照的历史运行
-保持旧读取协议，不把历史记录说成已冻结。Skill 发布只影响后续新运行。
+Agent 通过 `list_skills` 按分类查询，再用 `read_skill` 读取入口或详细章节，`read_skill_resource` 按需读取配套文本。已读取的技能按运行冻结并保留版本与哈希，恢复继续使用该运行的快照。`GET /api/workflow/skills` 提供分类、引擎、简介和按文本字节估算的入口与全文 Token。`guide_status` 为 `active`、`outline`、`stale` 或 `none`，分别表示已核对简版、章节索引、需复核和原文。
 
-当前四阶段工具支持文件操作、本地参考与 ZIP 素材提取、品类/技术/技能读取、资源清点和项目验证。
+游戏任务的 `image_budget` 默认为 20 次生图 API 调用，允许 0 到 1000。裁切或等比装配不消耗生图调用次数。
 OpenAI 兼容图片网关通过 `IMAGE_MODEL` 设置首选型号，`IMAGE_AVAILABLE_MODELS` 以逗号分隔列出同一密钥可用的备选图片模型。HiModels 配置示例如下。
 
 ```dotenv
@@ -331,32 +312,13 @@ IMAGE_AVAILABLE_MODELS=gpt-image-2.5-flare,gpt-image-2
 仅需 HiModels 文生图和参考图编辑走代理时，设置 `IMAGE_API_PROXY_URL`。本机开发可使用运行在同一主机上的 HTTP 代理，例如 `IMAGE_API_PROXY_URL=http://127.0.0.1:7890`。正式隔离容器通过已挂载的专用转发套接字使用 `IMAGE_API_PROXY_URL=unix:///service/.builder/image-api.sock`。该设置不影响文本推理、MCP 客户端连接或产物下载，无需设置全局代理。
 
 网页美术配置与 MCP 共用图片型号列表。新单图作业省略 `model`、工作流选择「自动」时使用服务器默认型号。显式指定的型号保持不变。Azure 使用当前的 `AZURE_IMAGE_DEPLOYMENT`。
-美术阶段的 `generate_art_image` 已绑定工程图片 API，可生成图片，或传入最多 4 张工作区真实参考图
+`generate_art_image` 已绑定工程图片 API，可生成图片，或传入最多 4 张工作区真实参考图
 进行编辑；参考图按真实 PNG/JPEG/WebP 编码校验，并据此设置上传文件名和 MIME，兼容以 `.png`
 命名的 WebP 原素材。`process_art_image` 支持明确矩形裁切，以及等比居中到指定尺寸的透明画布，
 无损输出 PNG/WebP，记录输入输出 SHA256、实际尺寸和 alpha 统计；不自动抠底、拉伸或覆盖已有候选。
-工作区图片可通过 `read_file` 交给所选模型理解，不代表接入了独立视觉服务。联网采集、Creator MCP
-和 ADB 仍未接入；Skill 中的外部工具须以当前运行实际暴露的能力为准。
+实际可用的引擎编辑器和外部工具以当前运行环境为准。品类与技术资料保存在 `genre/docs` 和 `framework/docs`。运行保存知识快照，读取事件记录具体路径与哈希。游戏预览指向该次交付构建，后续任务不会改写历史运行的预览。
 
-`genre/docs` 和 `framework/docs` 保存可浏览的品类、技术资料；固定资料与手选资料合并后
-写入项目。运行开始时将配置、知识正文及 SHA256 冻结到 `production_profile` 与
-`knowledge_snapshot`。提示仅注入所选资料索引，Agent 必须通过 `read_game_knowledge`
-实际读取正文，事件记录路径、哈希与读取范围，未读取全部选定资料不能进入确认。
-恢复使用原快照，不受后续知识库编辑或目录配置更新影响。已有项目和运行缺少这些字段时
-维持原契约，不补加知识读取要求；旧代码/测试运行仍要求构建和单测两条验证。
-
-美术清点支持图像、音频、字体、模型和动画。程序化视觉也可以交接：在
-`workflow/art-manifest.json` 设置 `mode: "procedural"`，`assets` 列出实际设计或生成文件，
-每项仍须包含 `path`、`sha256`、`usage`、`source`；空清单和空文件不能通过。可给
-`inspect_assets` 传入这些文件的 `paths` 取得哈希，随后在代码和测试阶段验证实际集成与呈现。
-新项目预览入口由框架配置中的受限工作区相对路径确定；旧项目保持 `dist/index.html`
-与根目录 `index.html` 的原有回退逻辑。
-
-验证工具只接受固定命令形态：`npm run build`、`npm run test`、`npm run check`、
-`npm test`、`node --test ...` 和 `node scripts/...`，不经过 shell 拼接。
-它会实际执行当前工作区的项目脚本；**这是可信本机工程的单用户执行环境，并非进程隔离
-沙箱或可直接公网开放的多租户服务**。当前没有账号鉴权；不要把接口直接公开给不可信
-调用方。文件路径检查不替代操作系统级隔离，npm/Node 项目脚本仍具备服务账户权限。
+验证工具只执行已支持的项目命令。生产部署需配置隔离构建环境，具体要求见[正式站安全运行](../docs/正式站安全运行.md)。项目脚本在本机直接运行时具有当前账户权限。
 
 ### PostgreSQL 存储
 
@@ -415,15 +377,9 @@ games/{workspace}/workflow/             阶段报告与美术清单
 
 导入旧部署时需同时采集完整运行 JSON、运行独立库、共享及分片检查点和业务表。源库以 `mode=ro` 打开，SQLite 读取 WAL 时仍可能创建 `-shm` 和空 `-wal` 伴随文件。保留一致的源快照，不手动移除未合并的 WAL。
 
-当前使用单服务进程和进程内锁，启动时将遗留运行标记为 `interrupted`，由恢复接口
-继续执行；不要配置多个 Uvicorn worker。恢复不会回滚已落盘操作，模型会基于检查点
-与现有文件继续。普通产物快照忽略依赖目录、构建缓存及大于 5MB 的单文件；美术清单
-明确交接的资源始终保留完整快照。游戏完整构建
-从项目预览地址提供，不把整个引擎依赖归档为阶段产物。
+当前使用单服务进程。尚未完成派发的任务在启动时按原记录和权限恢复，已派发运行按实际状态与检查点恢复。不要配置多个 Uvicorn worker。恢复不会回滚已落盘操作。游戏交付包、构建目录和数据库应一起备份。
 
-Skill 的普通导入仍只补缺。生产阶段的 `save_skill` 只提交本次运行的修订草稿。管理员可按
-[草稿审核步骤](../docs/正式站安全运行.md#skill-草稿审核)发布到知识库，保留前后正文、理由、哈希及关联运行。
-独立任务不提供该工具。维护人员显式同步源文件的 `publish` 仍支持 `SKILL.md` 及同包 references 文件。
+Skill 普通导入只补缺。管理员可按[草稿审核步骤](../docs/正式站安全运行.md#skill-草稿审核)发布修订到知识库，保留前后正文、理由、哈希及关联运行。
 
 工作流后端按职责组织在 `app/services/workflow/`：
 
@@ -434,11 +390,11 @@ Skill 的普通导入仍只补缺。生产阶段的 `save_skill` 只提交本次
 | `import_archive.py`、`import_baseline.py`、`import_runtime.py` | 依次处理 ZIP 检查与展开、文件基线和差异、引擎构建及运行 |
 | `../game_deletion_receipts.py`、`../produced_game_deletion.py` | 删除回执和恢复门禁、归属判定、预检、清理与失败重试 |
 | `run_requests.py`、`skill_inputs.py` | 提交摘要、模型和技能选择、上游决策与资料快照 |
-| `pipeline.py` | 四阶段衔接、重试和测试返工，处理人工答复后重新调度 |
+| `task_intake.py`、`task_routing.py` | 任务受理、理解用户目标、保存回执、准备与派发 |
+| `game_delivery.py` | 选择与核对工程版本、定位已交付构建并保护并行更新 |
 | `ownership.py`、`task_controls.py` | 根据运行 ID、计划 ID 和轮次核对操作范围，执行启停操作 |
 | `runs.py` | 登记协程、等待、取消、重启恢复和关停清理 |
 | `agent_runner.py` | 装配 DeepAgents 模型及中间件，选择检查点恢复输入并转发节点事件 |
-| `handoff.py` | 核验前置阶段的报告、美术清单、允许的资源修订和代码证据 |
 | `stages.py`、`transitions.py` | 阶段定义、运行与项目状态的事务更新 |
 | `run_store.py`、`run_postgres.py` | 以运行 ID 访问 PostgreSQL、事务和分页 |
 | `run_codec.py`、`run_analytics.py` | 事件编码、身份校验和增量计量，导入与在线执行共用 |
@@ -452,25 +408,24 @@ Skill 的普通导入仍只补缺。生产阶段的 `save_skill` 只提交本次
 | `prompts.py` | 系统提示词与当前运行的用户上下文 |
 | `codex_model.py` | 登录模型适配与进程管理 |
 
-工具所需的目录、运行记录和事件回调由 `engine.py` 显式传入。恢复时沿用原运行 ID、最初工作区快照及资料。只有答复 ID 与当前所有问题一致时才发送 `Command(resume=...)`。已保存待执行节点且没有待答问题的图以空输入继续。调度器通过 `runs.wait_for_run` 等待阶段完成，显式停止与取消等待分开处理。
-
-原有 `engine` 和 `pipeline` 调用入口保留。双向导入清单及执行器边界由 `tests/test_module_dependencies.py` 校验。跨版本恢复、模拟故障及回退结果见[第三批验收记录](../docs/agent-production/backend-optimization-stage3.md)。
+工具所需的目录、运行记录和事件回调由 `engine.py` 显式传入。恢复沿用运行 ID、工作区与资料。答复 ID 覆盖当前所有问题时才发送 `Command(resume=...)`。已有待执行节点且没有待答问题的图以空输入继续。
 
 本批验证范围、旧库边界与回退方式见[第四批验收记录](../docs/agent-production/backend-optimization-stage4.md)。
 
 在隔离副本中执行 `conda activate base`，进入 `backend` 后用 `python app/direct_network.py python -m pip install -r requirements-test.txt` 安装测试依赖，再运行 `python -m pytest -q -rs tests`。测试默认使用临时数据目录，只有测试依赖包含旧的 LangGraph SQLite 保存器。PostgreSQL 集成测试需单独设置 `GAME_TEST_POSTGRES_URL`，库名中应包含以连字符或下划线分隔的 `test` 或 `rehearsal`，如 `game_agent_test`。请使用专用测试实例，测试会在其中创建和清理随机 schema，并使用工作流会话锁。未设置连接时会跳过相关测试。
 
-已执行的回归命令（临时目录隔离，无测试替身进入生产执行）：
+统一任务、版本交付、模板、状态回查和网页交互可分别回归。浏览器用例应给 `PLAYWRIGHT_MODULE` 指向本地已安装的 Playwright 入口文件，并安装 Chromium。
 
 ```bash
 conda activate base
 cd backend
-python -m unittest tests.test_workflow tests.test_workflow_tools tests.test_production_library tests.test_skill_library tests.test_reference_games tests.test_skill_routing tests.test_skill_inputs tests.test_skill_execution tests.test_mcp -q
+python -m pytest -q -rs tests/test_task_templates.py tests/test_task_query.py tests/test_project_creation.py tests/test_workflow_art_previews.py tests/test_postgres_workflow.py
+cd ../frontend
+PLAYWRIGHT_MODULE=/opt/game-agent-tools/browser/node_modules/playwright/index.mjs node ../scripts/direct-node.mjs --test src/views/*.test.mjs
+npm run build -- --outDir /tmp/game-agent-webui-build
 ```
 
-已完成真实登录模型和 DeepAgents `write_file → read_file → 最终回复` 冒烟验证。
-四阶段实际运行的模型、工具、构建和产物证据写入每个 run 的事件，单元测试结果不作为
-游戏生产阶段验收结果。
+实际模型、工具、构建与产物证据写入每个 run 的事件。单元测试与真实游戏的验收结果分别记录。
 
 每项产物带 `provenance`：`agent_edit` 表示本次 DeepAgents 文件工具实际写入，
 `generated_asset` 表示工程图片 API 生成或参考图编辑，`processed_asset` 表示图片确定性裁切与等比装配；

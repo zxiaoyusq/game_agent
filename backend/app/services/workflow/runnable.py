@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from app.services.workflow.import_runtime import plain_path
+from app.services.workflow.import_runtime import npm_build, plain_path, stage_build, static_root
 from app.services.workflow.publishing import build_manifest
 from app.services.workflow.validation import checked_same_build, validation_failure
 from app.services.workflow.verification_policy import allow_optional_imports, attempt_validations, run_only, recovery_smoke
@@ -73,9 +73,10 @@ def _web_build_required(run: dict, workspace: Path, emit) -> bool:
                     return False
             except (ValueError, OSError):
                 pass
-    package = plain_path(workspace, "package.json")
-    if package.is_file() and json.loads(package.read_text(encoding="utf-8-sig")).get("scripts", {}).get("build"):
+    if npm_build(workspace):
         return True
+    if static_root(workspace):
+        stage_build(workspace, {"output_dir": "", "entry": "index.html"})
     manifest = build_manifest(workspace)
     emit("validation_completed", "静态网页入口已就绪，无需编译", {
         "command": "web:entry", "attempt": run.get("attempt", 1), "exit_code": 0,
@@ -105,7 +106,10 @@ def save_handoff(run: dict, workspace: Path, before: dict) -> None:
     if target.is_file() and target.stat().st_size and hashlib.sha256(target.read_bytes()).hexdigest() != before.get(name):
         return
     result = "网页构建入口已就绪" if run_only(run) else "按要求跳过构建"
-    if recovery_smoke(run):
+    if check := run.get("delivery_check"):
+        result = ("已通过桌面、手机视口启动和首屏检查，未覆盖全部玩法"
+                  if check["verification"] == "browser" else "按要求免测，提供本次构建的文件")
+    elif recovery_smoke(run):
         result = "已完成桌面和手机视口的断网试玩，记录见 evidence/import-browser.json"
     else:
         result += "，未执行额外测试"

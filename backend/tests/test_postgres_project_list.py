@@ -84,7 +84,7 @@ class PostgresProjectListTests(unittest.TestCase):
         self.run_record("new", standalone)
         self.run_record("waiting", standalone, status="awaiting_input", created_at="2026-01-01")
         mixed = self.project("mixed")
-        self.run_record("mixed-old", mixed, execution_mode=None)
+        self.run_record("mixed-old", mixed, execution_mode=None, created_at="2026-01-01")
         self.run_record("mixed-new", mixed)
         self.project("static", source_import={"engine": "static-web"},
                      production_profile={"framework": {"preview_entry": "dist/index.html"}})
@@ -103,7 +103,8 @@ class PostgresProjectListTests(unittest.TestCase):
         cards = {item["id"]: item for item in self.read_cards()}
         self.assertEqual(next(iter(cards)), "removed")
         self.assertTrue(cards["removed"]["deletion_pending"])
-        self.assertEqual(cards["mixed"]["task_type"], "pipeline")
+        self.assertEqual(cards["mixed"]["latest_run"]["id"], "mixed-new")
+        self.assertEqual(cards["mixed"]["standalone_run"]["id"], "mixed-new")
         self.assertEqual(cards["solo"]["standalone_run"]["id"], "waiting")
         self.assertEqual(cards["static"]["preview"]["status"], "ready")
         self.assertEqual(cards["static"]["preview"], engine.get_project("static")["preview"])

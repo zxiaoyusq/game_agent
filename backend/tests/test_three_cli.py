@@ -60,7 +60,7 @@ class ThreeCliTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sent, ["/mcp/projects/upload", "/mcp/references/upload"])
         project = engine.load("projects", pid)
         self.assertEqual(project["source_import"]["project_root"], "h5")
-        self.assertEqual(project["pipeline"]["status"], "draft")
+        self.assertNotIn("current_version", project)
         self.assertFalse(engine.project_runs(pid))
 
     async def test_rejects_mismatched_build_and_reused_output(self):
@@ -77,7 +77,7 @@ class ThreeCliTests(unittest.IsolatedAsyncioTestCase):
         receipt = {"run_id": "test", "build_sha256": "0" * 64,
                    "archives": {name: {"bytes": len(data), "sha256": digest} for name in names}}
         items = [{"path": "releases/" + name, "size": len(data), "sha256": digest} for name in names + ["delivery.json"]]
-        answer = {"status": "completed", "delivery": {"verification": "import:check", "play_url": "试玩", "items": items}}
+        answer = {"status": "completed", "delivery": {"verification": "browser", "play_url": "试玩", "items": items}}
         output = self.root / "out"
 
         async def fetch(http, endpoint, run_id, item):

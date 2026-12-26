@@ -1,20 +1,18 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { pipelineCheckpointRun, projectSteps, runStep, statusLabels, verificationLabels } from '../data/gameWorkflow.js'
+import { runStep, statusLabels, verificationLabels } from '../data/gameWorkflow.js'
 import { activityDetails, currentActivity, elapsedTime } from '../utils/workflowActivity.js'
 import StudioIcon from './StudioIcon.vue'
 import WorkflowActivityFeed from './WorkflowActivityFeed.vue'
 import WorkflowMilestones from './WorkflowMilestones.vue'
 import WorkflowLivePreview from './WorkflowLivePreview.vue'
 import WorkflowHumanInput from './WorkflowHumanInput.vue'
-import WorkflowRevisionChat from './WorkflowRevisionChat.vue'
 import WorkflowTaskControls from './WorkflowTaskControls.vue'
 
 const props = defineProps({
   project: Object,
   runs: { type: Array, default: () => [] },
-  standalone: Boolean,
-  hasStandaloneHistory: Boolean,
+  runId: String,
   busy: Boolean,
   error: String,
   controlAction: String,
@@ -23,48 +21,37 @@ const props = defineProps({
 const emit = defineEmits([
   'back',
   'details',
-  'workflow',
-  'standalone',
-  'start',
+  'select-run',
   'task-action',
   'answer',
   'refresh',
 ])
-const stageFilter = ref('')
-const approved = ref(false)
 const now = ref(Date.now())
 const monotonicNow = ref(performance.now())
-const revisionMessages = ref([])
-const selectedRunId = ref('')
-const selectedArtifactRunId = ref('')
-const pipeline = computed(() => props.standalone ? null : props.project.pipeline)
-const orderedRuns = computed(() =>
-  [...props.runs].sort((a, b) => b.created_at.localeCompare(a.created_at)),
-)
-const activeRun = computed(
-  () =>
-    (props.standalone && orderedRuns.value.find(run => run.id === selectedRunId.value)) ||
-    orderedRuns.value.find((run) => run.id === pipeline.value?.run_id) ||
-    orderedRuns.value.find((run) =>
-      ['running', 'queued', 'awaiting_input'].includes(run.status),
-    ) ||
-    orderedRuns.value[0],
-)
-// 交付阶段仍能查看本次编码的快照；独立副本只展示所选运行，不能串到其他历史任务。
-const versionRun = computed(() => {
-  if (props.standalone || activeRun.value?.milestones?.length) return activeRun.value
-  const codeId = props.project.stages?.find(stage => stage.id === 'code')?.run_id
-  return props.runs.find(run => run.id === codeId)
+// 同一任务选择同时约束日志、操作、预览和附件。未取得该任务时不能回退到其他版本。
+const activeRun = computed(() => props.runs.find(run => run.id === props.runId))
+const unverified = computed(() => activeRun.value?.delivery_check?.verification === 'none' || activeRun.value?.verification === 'none')
+const assetStatuses = { verified: '已核实', unverified: '待核实', failed: '不符' }
+const reviewStatus = computed(() => {
+  const review = activeRun.value?.visual_review
+  if (review?.status === 'skipped') return '已跳过'
+  if (review?.status !== 'completed') return '暂不可用'
+  const total = review.results?.length || 0
+  const passed = review.results?.filter(item => item.status === '达成').length || 0
+  return passed + ' / ' + total + ' 项达成'
 })
-const verification = computed(() => verificationLabels[activeRun.value?.verification])
-const unverified = computed(() => activeRun.value?.verification === 'none')
-// 独立任务在各自的工程副本里交付；历史运行的游戏、产物与左侧记录使用同一个运行 ID。
-const previewRoot = computed(() => {
-  if (!props.standalone) return `/api/workflow/projects/${encodeURIComponent(props.project.id)}/preview/`
-  return activeRun.value ? `/api/workflow/runs/${encodeURIComponent(activeRun.value.id)}/preview/` : ''
+const verification = computed(() => {
+  if (unverified.value) return verificationLabels.none
+  if (activeRun.value?.delivery_check?.verification === 'browser') return '已完成浏览器检查'
+  return verificationLabels[activeRun.value?.verification]
 })
+const currentVersion = computed(() => !!activeRun.value && props.project.current_version?.run_id === activeRun.value.id)
+const publication = computed(() => activeRun.value && props.project.publication?.run_id === activeRun.value.id
+  ? props.project.publication : null)
+const previewRoot = computed(() => activeRun.value
+  ? '/api/workflow/runs/' + encodeURIComponent(activeRun.value.id) + '/preview/' : '')
 const preview = computed(() => {
-  const source = props.standalone ? activeRun.value?.preview : props.project.preview
+  const source = activeRun.value?.preview
   if (source?.status !== 'ready') return source
   // 同源入口也必须属于当前项目或运行，避免历史副本串版。
   try {
@@ -74,19 +61,19 @@ const preview = computed(() => {
   } catch { /* 缺失或无效的入口同样不可试玩。 */ }
   return { status: 'unavailable', reason: '本次试玩地址无效，请刷新后重试。' }
 })
-const runHasGame = computed(() => props.standalone && preview.value?.status === 'ready')
+const runHasGame = computed(() => preview.value?.status === 'ready')
 const narrowLayout = window.matchMedia('(max-width: 700px)')
 const narrow = ref(narrowLayout.matches)
-// 首次打开可玩的独立运行就展示游戏，报告任务默认展示产物；轮询不覆盖用户主动选择的页签。
+// 首次打开可玩的任务就展示游戏，报告任务默认展示产物；轮询不覆盖用户主动选择的页签。
 const mobileActivity = ref(null)
 const selectedOutput = ref('')
-const outputView = computed(() => selectedOutput.value || (props.standalone && !runHasGame.value ? 'artifacts' : 'preview'))
+const outputView = computed(() => selectedOutput.value || (!runHasGame.value ? 'artifacts' : 'preview'))
 const activeView = computed(() => {
-  const mobileDefaultActivity = !runHasGame.value && !(props.standalone && activeRun.value?.status === 'completed')
+  const mobileDefaultActivity = !runHasGame.value && !(activeRun.value?.status === 'completed')
   return narrow.value && (mobileActivity.value ?? mobileDefaultActivity) ? 'activity' : outputView.value
 })
 const viewTabs = computed(() => [
-  ...(narrow.value ? [{ id: 'activity', label: props.standalone ? '执行记录' : '制作进展', icon: 'activity' }] : []),
+  ...(narrow.value ? [{ id: 'activity', label: '执行记录', icon: 'activity' }] : []),
   { id: 'preview', label: '游戏预览', icon: 'game' },
   { id: 'artifacts', label: '任务产物', icon: 'file' },
 ])
@@ -101,13 +88,10 @@ function selectView(view) {
   mobileActivity.value = view === 'activity'
   if (!mobileActivity.value) selectedOutput.value = view
 }
-function selectStandaloneRun(id) {
-  if (id === activeRun.value?.id) return
-  // 新选中的运行按自己的交付决定默认页签，原运行的手动选择只在原副本内保留。
-  selectedRunId.value = id
+watch(() => props.runId, () => {
   selectedOutput.value = ''
   mobileActivity.value = null
-}
+})
 function navigateViewTabs(event, index) {
   const count = viewTabs.value.length
   const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count, Home: 0, End: count - 1 }[event.key]
@@ -132,17 +116,8 @@ onBeforeUnmount(() => {
   narrowLayout.removeEventListener('change', syncLayout)
   clearInterval(clock)
 })
-const status = computed(
-  () => pipeline.value?.status || activeRun.value?.status || 'pending',
-)
+const status = computed(() => activeRun.value?.status || 'pending')
 const isRunning = computed(() => ['running', 'queued'].includes(status.value))
-// 旧阶段的历史运行可能已被替换，只有当前阶段引用的任务才允许继续。
-const resumable = computed(() => props.standalone
-  ? !!activeRun.value
-  : !!pipeline.value || props.project.stages?.some(stage => stage.run_id === activeRun.value?.id))
-const artifactRun = computed(() => (
-  !props.standalone && orderedRuns.value.find(run => run.id === selectedArtifactRunId.value)
-) || activeRun.value)
 // 将当前运行的两个交付包和对照报告排在素材前面，保留其他附件的原始顺序。
 const packageLabels = new Map([
   ['releases/game-h5.zip', 'H5 运行包'],
@@ -151,34 +126,21 @@ const packageLabels = new Map([
   ['releases/delivery.json', '交付校验'],
 ])
 const artifacts = computed(() => {
-  const items = artifactRun.value?.artifacts || []
+  const items = activeRun.value?.artifacts || []
   const order = [...packageLabels.keys()]
   const rank = item => packageLabels.has(item.path) ? order.indexOf(item.path) : order.length
   return [...items].sort((a, b) => rank(a) - rank(b))
 })
 function artifactTitle(item) {
   if (!packageLabels.has(item.path)) return item.name
-  const preview = item.path === 'releases/game-h5.zip' && artifactRun.value?.stage === 'art'
-  const label = preview ? '美术预览包（未完整验收）' : packageLabels.get(item.path)
+  const label = packageLabels.get(item.path)
   const size = item.name.endsWith('.zip') && Number.isFinite(item.size) ? ` · ${(item.size / 1e6).toFixed(2)} MB` : ''
   return `${label}${size} · ${item.name}`
 }
 function stageName(run) {
   return runStep(run)?.name || run.stage
 }
-function showRunDetails(_stageId, runId) {
-  // 产物按运行 ID 打开，正式流程仍控制当前执行阶段。
-  if (props.standalone) {
-    selectStandaloneRun(runId)
-  } else {
-    selectedArtifactRunId.value = runId
-  }
-  selectView('artifacts')
-}
-const taskMetrics = computed(() => {
-  if (props.standalone) return activeRun.value?.metrics
-  return pipeline.value ? pipeline.value.metrics : props.project.metrics || activeRun.value?.metrics
-})
+const taskMetrics = computed(() => activeRun.value?.metrics)
 const snapshotAt = ref(performance.now())
 const tokenFormat = new Intl.NumberFormat('zh-CN')
 watch(taskMetrics, () => { snapshotAt.value = performance.now() }, { flush: 'sync' })
@@ -209,21 +171,13 @@ const duration = computed(() => {
     : null
   return elapsedTime(run?.created_at, isRunning.value ? now.value : finishedAt || run?.updated_at)
 })
-const brief = computed(() =>
-  typeof props.project.brief === 'string'
-    ? props.project.brief
-    : props.project.brief?.idea || props.project.brief?.scope || '',
-)
-// 独立运行各有检查点。回答、恢复和右侧产物都指向用户当前选中的副本。
-const pendingRun = computed(() => props.standalone
-  ? (activeRun.value?.status === 'awaiting_input' ? activeRun.value : null)
-  : props.runs.find(run => run.status === 'awaiting_input'))
-const stageStatus = (id) =>
-  props.project.stages?.find((stage) => stage.id === id)?.status || 'pending'
+const brief = computed(() => activeRun.value?.prompt || (typeof props.project.brief === 'string'
+  ? props.project.brief : props.project.brief?.idea || props.project.brief?.scope || ''))
+const pendingRun = computed(() => activeRun.value?.status === 'awaiting_input' ? activeRun.value : null)
 </script>
 
 <template>
-  <section class="run-workspace" :aria-label="standalone ? '独立任务工作台' : '游戏实时制作工作台'">
+  <section class="run-workspace" aria-label="游戏实时制作工作台">
     <header class="run-topbar">
       <button
         class="run-back"
@@ -255,20 +209,11 @@ const stageStatus = (id) =>
         <i />
         {{ statusLabel }}
       </span>
-      <button v-if="standalone && !project.production_plan?.standalone_code" class="run-details-button" aria-label="打开项目工作台" :disabled="busy" @click="emit('workflow')">
-        <StudioIcon name="layers" :size="15" />
-        <span>项目工作台</span>
-      </button>
-      <button v-else-if="!standalone" class="run-details-button" aria-label="项目详情" @click="emit('details')">
+      <button :disabled="busy" class="run-details-button" aria-label="项目详情" @click="emit('details')">
         <StudioIcon name="layers" :size="15" />
         <span>项目详情</span>
       </button>
-      <button v-if="!standalone && hasStandaloneHistory" class="run-details-button" aria-label="查看独立任务" :disabled="busy" @click="emit('standalone')">
-        <StudioIcon name="code" :size="15" />
-        <span>独立任务</span>
-      </button>
-      <!-- 独立任务只有自己的运行副本，不能通过它发布项目主工程。 -->
-      <slot v-if="!standalone" name="publish" />
+      <slot name="publish" />
     </header>
     <div class="run-columns">
       <div class="run-view-tabs" role="tablist" aria-label="工作台视图">
@@ -294,48 +239,23 @@ const stageStatus = (id) =>
         class="run-activity-panel"
         :role="narrow ? 'tabpanel' : undefined"
         :aria-labelledby="narrow ? 'run-view-activity' : undefined"
-        :aria-label="standalone ? '执行记录' : '制作进展'"
+        aria-label="执行记录"
       >
         <header class="activity-panel-title">
           <div>
             <StudioIcon name="spark" :size="17" />
-            <strong>{{ standalone ? '独立任务 · 执行记录' : '和 Agent 一起，把游戏做出来' }}</strong>
+            <strong>任务执行记录</strong>
           </div>
-          <span>{{ project.production_plan?.autonomous ? 'AI 自主决策 · 自动同步' : '每 2 秒同步' }}</span>
+          <span>{{ activeRun?.autonomous ? 'AI 自主决策 · 自动同步' : '每 2 秒同步' }}</span>
         </header>
-        <label v-if="standalone && orderedRuns.length > 1" class="run-choice">
-          当前独立运行
-          <select :value="activeRun?.id" :disabled="busy" @change="selectStandaloneRun($event.target.value)">
-            <option v-for="item in orderedRuns" :key="item.id" :value="item.id">
-              {{ item.id.slice(0, 8) }} · {{ item.model || item.model_id }} · {{ statusLabels[item.status] || item.status }}
+        <label v-if="runs.length > 1" class="run-choice">
+          查看任务
+          <select :value="activeRun?.id" :disabled="busy" @change="emit('select-run', $event.target.value)">
+            <option v-for="item in runs" :key="item.id" :value="item.id">
+              {{ item.id.slice(0, 8) }} · {{ stageName(item) }} · {{ item.model || item.model_id }} · {{ statusLabels[item.status] || item.status }}
             </option>
           </select>
         </label>
-        <nav v-if="!standalone" class="run-stage-strip" aria-label="制作阶段筛选">
-          <button
-            v-for="(step, index) in projectSteps(project, runs)"
-            :key="step.id"
-            :class="[
-              stageStatus(step.id),
-              { selected: stageFilter === step.id },
-            ]"
-            :aria-pressed="stageFilter === step.id"
-            @click="stageFilter = stageFilter === step.id ? '' : step.id"
-          >
-            <span>
-              <StudioIcon
-                v-if="stageStatus(step.id) === 'completed'"
-                name="check"
-                :size="12"
-              />
-              <template v-else>
-                {{ String(index + 1).padStart(2, '0') }}
-              </template>
-            </span>
-            <strong>{{ step.name }}</strong>
-            <small>{{ statusLabels[stageStatus(step.id)] }}</small>
-          </button>
-        </nav>
         <div
           class="current-activity"
           :class="{ working: isRunning, waiting: status === 'awaiting_input' }"
@@ -358,37 +278,35 @@ const stageStatus = (id) =>
               {{
                 (status === 'cancelled' ? '生成任务已停止，可以稍后继续' : activity) ||
                 (status === 'completed'
-                  ? (unverified || (standalone && !runHasGame) ? '任务已完成，可查看产物' : '制作已完成，可以试玩游戏')
+                  ? (unverified || !runHasGame ? '任务已完成，可查看产物' : '制作已完成，可以试玩游戏')
                   : statusLabel || '等待开始制作')
               }}
             </strong>
             <small v-if="verification" :class="{ unverified }">{{ activeRun.milestones?.length ? '本版交付' : '交付方式' }} · {{ verification }}</small>
             <small v-if="activityDetail">{{ activityDetail }}</small>
-            <small v-else-if="activeRun || !standalone">
-              {{ activeRun ? `本阶段历时 ${duration}` : '四阶段自动衔接' }}
-            </small>
+            <small v-else-if="activeRun">本次历时 {{ duration }}</small>
+            <small v-if="currentVersion">当前交付版本 · {{ activeRun.id.slice(0, 8) }}</small>
+            <small v-if="activeRun?.base_version?.run_id">基于 {{ activeRun.base_version.run_id.slice(0, 8) }} 续做</small>
           </div>
-          <button v-if="stageFilter" @click="stageFilter = ''">看全部</button>
         </div>
-        <WorkflowMilestones v-if="versionRun?.milestones?.length" :key="versionRun.id" :run="versionRun" />
+        <WorkflowMilestones v-if="activeRun?.milestones?.length" :key="activeRun.id" :run="activeRun" />
         <div
-          v-if="error || (pipeline?.error && status !== 'cancelled')"
+          v-if="error"
           class="workspace-sync-error"
           role="alert"
         >
-          {{ error || pipeline.error }}
+          {{ error }}
           <button v-if="error" @click="emit('refresh')">重新同步</button>
         </div>
         <WorkflowActivityFeed
-          :runs="runs"
+          :runs="activeRun ? [activeRun] : []"
           :active-id="activeRun?.id"
           :brief="brief"
-          :stage="stageFilter"
-          :revision-messages="revisionMessages"
-          @details="showRunDetails"
+          :understanding="activeRun?.task_message"
+          @details="selectView('artifacts')"
         />
         <div class="run-interaction">
-          <div v-if="pendingRun || pipeline?.status === 'draft'" class="run-action-context">
+          <div v-if="pendingRun" class="run-action-context">
             <WorkflowHumanInput
               v-if="pendingRun"
               compact
@@ -396,43 +314,19 @@ const stageStatus = (id) =>
               :busy="busy"
               @answer="emit('answer', pendingRun.id, $event)"
             />
-            <p v-else-if="project.source_import?.engine_profile?.requires_editor_build">源工程已保存。通过 MCP 指定项目 {{ project.id }} 即可单独做美术或原型分析；全流程需要可用的 Web 构建。</p>
-            <div v-else-if="pipeline?.status === 'draft'" class="run-start-choice">
-              <label>
-                <input v-model="approved" type="checkbox" />
-                确认需求与美术配置，开始制作
-              </label>
-              <button
-                class="run-primary"
-                :disabled="!approved || busy"
-                @click="emit('start')"
-              >
-                开始全流程
-                <StudioIcon name="arrow" :size="15" />
-              </button>
-            </div>
           </div>
-          <WorkflowRevisionChat :project-id="project.id" @messages="revisionMessages = $event" />
+          <slot v-else name="revision" />
           <WorkflowTaskControls
-            :status="status" :resumable="resumable" :busy="busy"
-            :run="pipeline ? pipelineCheckpointRun(project, runs) : activeRun"
+            :status="status" :resumable="!!activeRun" :busy="busy"
+            :run="activeRun"
             :action="controlAction" :error="controlError"
-            @action="(action, model) => emit('task-action', { action, runId: pipeline ? null : activeRun?.id, model })"
+            @action="(action, model) => emit('task-action', { action, runId: activeRun?.id, model })"
           />
           <div class="run-control-bar">
             <span>
               <i :class="{ ready: !error }" />
               {{ error ? '同步暂时中断' : '进度已同步' }}
             </span>
-            <div>
-              <button
-                v-if="!pipeline && !standalone"
-                @click="emit('details', activeRun?.stage)"
-              >
-                阶段设置与确认
-                <StudioIcon name="arrow" :size="12" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -447,9 +341,9 @@ const stageStatus = (id) =>
           v-if="openedPreviewRoot === previewRoot"
           :key="previewRoot"
           :preview="preview"
-          :standalone-run="standalone ? activeRun : null"
+          :run="activeRun"
           :name="project.name"
-          :publication="standalone ? null : project.publication"
+          :publication="publication"
           @artifacts="selectView('artifacts')"
         />
       </section>
@@ -460,16 +354,24 @@ const stageStatus = (id) =>
         role="tabpanel"
         aria-labelledby="run-view-artifacts"
       >
-        <header v-if="artifactRun" class="artifact-toolbar">
-          <span>{{ stageName(artifactRun) }} · {{ artifacts.length }} 份</span>
-          <span v-if="standalone && unverified" class="unverified">{{ verification }}</span>
-          <select v-if="!standalone && orderedRuns.length > 1" aria-label="选择查看产物的运行"
-                  :value="artifactRun.id" @change="selectedArtifactRunId = $event.target.value">
-            <option v-for="item in orderedRuns" :key="item.id" :value="item.id">
-              {{ stageName(item) }} · {{ item.id.slice(0, 8) }} · {{ statusLabels[item.status] || item.status }}
-            </option>
-          </select>
+        <header v-if="activeRun" class="artifact-toolbar">
+          <span>{{ stageName(activeRun) }} · {{ artifacts.length }} 份</span>
+          <span v-if="unverified" class="unverified">{{ verification }}</span>
         </header>
+        <details v-if="activeRun?.asset_check?.items?.length" class="visual-review">
+          <summary>素材来源与保留范围 · {{ assetStatuses[activeRun.asset_check.status] }}</summary>
+          <p v-for="(item, index) in activeRun.asset_check.items" :key="index">
+            <strong>{{ assetStatuses[item.status] }}</strong> · {{ item.object }}
+            <template v-if="item.reason"><br />{{ item.reason }}</template>
+          </p>
+        </details>
+        <details v-if="activeRun?.visual_review" class="visual-review">
+          <summary>画面独立复核 · {{ reviewStatus }}</summary>
+          <p v-if="activeRun.visual_review.message">{{ activeRun.visual_review.message }}</p>
+          <p v-for="(item, index) in activeRun.visual_review.results" :key="index">
+            <strong>{{ item.status }}</strong> · {{ item.goal }}<br />{{ item.reason }}
+          </p>
+        </details>
         <ul v-if="artifacts.length">
           <li v-for="item in artifacts" :key="item.id">
             <span>{{ artifactTitle(item) }}</span>
@@ -485,6 +387,9 @@ const stageStatus = (id) =>
 </template>
 
 <style scoped>
+.visual-review { margin: 12px 20px; border: 1px solid #436252; padding: 10px 12px; border-radius: 8px; font-size: 12px; max-height: 28vh; overflow: auto; flex-shrink: 0; }
+.visual-review summary { cursor: pointer; color: #a7daba; }
+.visual-review p { line-height: 1.6; margin: 7px 0; overflow-wrap: anywhere; }
 .run-choice { display: flex; align-items: center; gap: 8px; padding: 5px 12px; font-size: 12px; }
 .run-choice select { flex: 1; min-width: 0; padding: 4px; font: inherit; }
 .run-workspace {
@@ -700,60 +605,6 @@ const stageStatus = (id) =>
   color: #627d71;
   font-size: 9px;
 }
-.run-stage-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 19px 25px 15px;
-  gap: 9px;
-  flex-shrink: 0;
-}
-.run-stage-strip button {
-  text-align: left;
-  border-bottom: 2px solid #ffffff09;
-  padding: 0 0 12px;
-  color: #647c71;
-}
-.run-stage-strip button > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 9px monospace;
-  width: 20px;
-  height: 20px;
-  border: 1px solid #ffffff0d;
-  background: #ffffff03;
-  border-radius: 6px;
-  margin-bottom: 9px;
-}
-.run-stage-strip strong {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: #93aaa0;
-  white-space: nowrap;
-}
-.run-stage-strip small {
-  display: block;
-  font-size: 9px;
-  margin-top: 4px;
-}
-.run-stage-strip button.completed > span {
-  background: #36735422;
-  color: #74b795;
-  border-color: #6eab7833;
-}
-.run-stage-strip button.running,
-.run-stage-strip button.selected,
-.run-stage-strip button.awaiting_input {
-  border-bottom-color: #68c7a5;
-}
-.run-stage-strip button.running strong,
-.run-stage-strip button.selected strong {
-  color: #a0d7bd;
-}
-.run-stage-strip button.awaiting_input strong {
-  color: #d5bf8e;
-}
 .current-activity {
   display: flex;
   align-items: center;
@@ -863,31 +714,6 @@ const stageStatus = (id) =>
   font-size: 10px;
   color: #a1b0a3;
 }
-.run-start-choice {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 11px;
-  flex-wrap: wrap;
-}
-.run-start-choice label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.run-primary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  background: #6ac6a5;
-  color: #133526;
-  border-radius: 7px;
-  font-size: 11px;
-}
-.run-start-choice input {
-  accent-color: #71c5a5;
-}
 .run-interaction :deep(.human-input) {
   padding: 16px;
   background: #30332355;
@@ -948,8 +774,7 @@ const stageStatus = (id) =>
   .run-columns {
     grid-template-columns: minmax(350px, 45%) minmax(0, 1fr);
   }
-  .activity-panel-title,
-  .run-stage-strip {
+  .activity-panel-title {
     padding-inline: 18px;
   }
   .current-activity {
@@ -1014,19 +839,6 @@ const stageStatus = (id) =>
   .run-artifacts > ul { padding-inline: 14px; }
   .activity-panel-title {
     height: 42px;
-  }
-  .run-stage-strip {
-    padding-top: 12px;
-    padding-bottom: 10px;
-  }
-  .run-stage-strip button > span {
-    margin-bottom: 5px;
-  }
-  .run-stage-strip button {
-    padding-bottom: 9px;
-  }
-  .run-stage-strip small {
-    font-size: 9px;
   }
   .current-activity {
     padding-block: 8px;

@@ -12,6 +12,7 @@ const plan = process.argv[2] ? JSON.parse(process.argv[2]) : null
 const probe = plan?.actions ? plan : null
 const inspection = plan?.mode === 'runtime'
 const writeback = plan?.mode === 'unity-writeback'
+const delivery = plan?.mode === 'delivery'
 const smoke = plan?.mode === 'recovery-smoke'
 const requireAdFree = plan?.requireAdFree === true
 const server = await serveBuild()
@@ -78,10 +79,15 @@ async function checkBuild() {
       await mkdir(probe.directory, { recursive: true })
       screenshots = await probeGameplay(page, probe.actions, name === 'mobile', probe.directory)
       if (recoveryImages) Object.assign(observations, await recoveryImages())
-    } else if (!inspection && !writeback) {
+    } else if (!inspection && !writeback && !delivery) {
       await page.screenshot({ path: `evidence/import-${name}.png`, fullPage: true })
     }
-    const unity = (inspection || probe || writeback) && observations.unityAssets.length ? await inspectUnityFrames(page, origin) : []
+    const unity = (inspection || probe || writeback || delivery) && observations.unityAssets.length ? await inspectUnityFrames(page, origin) : []
+    if (delivery) {
+      // 交付只检查两个真实视口。给异步首帧留出绘制时间，不截取整张长页面。
+      await page.waitForTimeout(800)
+      await page.screenshot({path: `evidence/import-${name}.png`})
+    }
     if (writeback) {
       // 等第一幅游戏画面绘制后取证，初始化完成后仍可能发生贴图转码错误。
       await page.waitForTimeout(1600)

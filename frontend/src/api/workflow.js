@@ -19,9 +19,10 @@ export const fetchWorkflowSkills = (options) => request(`${base}/skills`, option
 export const fetchWorkflowCatalog = (options) => request(`${base}/catalog`, options)
 export const fetchWorkflowTemplates = (options) => request(`${base}/templates`, options)
 export const validateWorkflowTemplate = (body) => request(`${base}/templates/validate`, { method: 'POST', body })
-export const startWorkflowPipeline = (id) => request(`${base}/projects/${segment(id)}/pipeline/start`, { method: 'POST' })
-export const resumeWorkflowPipeline = (id, model) => request(`${base}/projects/${segment(id)}/pipeline/resume`, { method: 'POST', body: model })
-export const cancelWorkflowPipeline = (id) => request(`${base}/projects/${segment(id)}/pipeline/cancel`, { method: 'POST' })
+// 任务先建档再理解需求。创建工程、继续开发、只取包共用同一提交契约。
+export const submitWorkflowTask = (body) => request(`${base}/tasks`, { method: 'POST', body })
+export const fetchWorkflowTask = (id) => request(`${base}/tasks/${segment(id)}`)
+export const cancelWorkflowTask = (id) => request(`${base}/tasks/${segment(id)}/cancel`, { method: 'POST' })
 export const answerWorkflowRun = (id, answers) => request(`${base}/runs/${segment(id)}/answers`, { method: 'POST', body: { answers } })
 // 来源同步先展示计划，提交时携带摘要以防止把过期预览应用到新文件。
 export const fetchSkillSourceSync = () => request(`${base}/skills/source-sync`)
@@ -30,7 +31,6 @@ export const syncSkillSources = (body) => request(`${base}/skills/source-sync`, 
 export const fetchReferenceGames = () => request(`${base}/reference-games`)
 export const fetchReferenceGame = (id) => request(`${base}/reference-games/${segment(id)}`)
 export const fetchResearchDocument = (path) => request(`${base}/reference-games/research-document?${new URLSearchParams({ path })}`)
-export const createWorkflowProject = (body) => request(`${base}/projects`, { method: 'POST', body })
 export const fetchWorkflowProject = (id) => request(`${base}/projects/${segment(id)}`)
 // 仅复用调用方保留的本项目历史。运行状态、耗时、预览和产物始终采用最新响应。
 export async function fetchWorkflowActivity(id, previous) {
@@ -59,9 +59,7 @@ export async function fetchWorkflowActivity(id, previous) {
   return result
 }
 export const fetchWorkflowRuns = (id) => request(`${base}/projects/${segment(id)}/runs?summary=true`)
-// 只读计算下一次运行的 Skill 选择；最终启动仍由后端重新计算并冻结。
-export const fetchWorkflowSkillSelection = (id, body) => request(`${base}/projects/${segment(id)}/skill-selection`, { method: 'POST', body })
-// 初次只取最近一页，切换阶段或服务端重置游标时重新同步。历史详情不混入活动摘要。
+// 初次只取最近一页，切换运行或服务端重置游标时重新同步。历史详情不混入活动摘要。
 export async function fetchWorkflowRun(id, previous) {
   const path = `${base}/runs/${segment(id)}`
   const after = previous?.id === id ? previous.next_event_cursor : null
@@ -79,11 +77,9 @@ export async function fetchEarlierEvents(run) {
   const page = await request(`${base}/runs/${segment(run.id)}/events?before=${before}&limit=101`)
   return { ...run, events: page.slice(-100).concat(run.events), has_more_events: page.length > 100 }
 }
-export const startWorkflowRun = (id, body) => request(`${base}/projects/${segment(id)}/runs`, { method: 'POST', body })
 // 用点击停止时看到的轮次约束请求，兼容没有 attempt 字段的首次运行。
 export const cancelWorkflowRun = (id, attempt = 1) => request(
   `${base}/runs/${segment(id)}/cancel?expected_attempt=${segment(attempt)}`, { method: 'POST' },
 )
 export const resumeWorkflowRun = (id, model) => request(`${base}/runs/${segment(id)}/resume`, { method: 'POST', body: model })
-export const confirmWorkflowStage = (id, stage, note = '') => request(`${base}/projects/${segment(id)}/stages/${segment(stage)}/confirm`, { method: 'POST', body: { note } })
-export const publishWorkflowProject = (id, slug) => request(`${base}/projects/${segment(id)}/publish`, { method: 'POST', body: { slug } })
+export const publishWorkflowProject = (id, slug, runId) => request(`${base}/projects/${segment(id)}/publish`, { method: 'POST', body: { slug, run_id: runId } })

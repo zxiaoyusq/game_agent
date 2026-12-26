@@ -171,7 +171,7 @@ class ProductionToolsTests(unittest.IsolatedAsyncioTestCase):
                 patch("app.services.workflow.import_runtime.asyncio.create_subprocess_exec", new_callable=AsyncMock) as spawn:
             for stage in ["prototype", "code", "test", "publish", None]:
                 self.run["stage"] = stage
-                with self.subTest(image_stage=stage), self.assertRaisesRegex(ValueError, "美术阶段"):
+                with self.subTest(image_stage=stage), self.assertRaisesRegex(ValueError, "不允许生成图片"):
                     await self.generate()
             for stage in ["prototype", "art", "publish", None]:
                 self.run["stage"] = stage

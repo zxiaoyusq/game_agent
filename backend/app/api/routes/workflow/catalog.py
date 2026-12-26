@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from app.models.workflow import ModelProvider, SkillRevisionRequest, SkillSourceSyncRequest
-from app.services.workflow import engine, pipeline
+from app.services.workflow import engine
 from app.services.workflow.model_runtime import DEFAULT_MODEL, inspect_runtime
 from app.services.workflow.templates import WorkflowTemplate, list_templates
 
@@ -34,8 +34,8 @@ def templates():
 @router.post("/templates/validate")
 def validate_template(body: WorkflowTemplate):
     """导入只校验输入，不创建项目、启动模型或接受模板中的工作区/凭据。"""
-    value = body.model_dump()
-    value["production_plan"] = invoke(pipeline.validate_plan, value["production_plan"])
+    invoke(body.production_plan.validate_skills, engine.list_skills())
+    value = body.model_dump(exclude_none=True)
     value["references"] = [invoke(engine.normalize_reference, path) for path in value["references"]]
     invoke(engine.model_runtime.validate_selection, body.model_provider, body.model_id)
     from app.services.production_library import resolve_profile

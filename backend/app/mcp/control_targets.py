@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
 from app.mcp.auth import Identifier
 
@@ -17,21 +17,11 @@ class RunTarget(BaseModel, extra="forbid"):
     attempt: Attempt
 
 
-class PipelineTarget(BaseModel, extra="forbid"):
-    """整个已授权计划；从阶段查询取得的目标还绑定当时的步骤和运行轮次。"""
+class SubmissionTarget(BaseModel, extra="forbid"):
+    """派发前的控制目标与运行轮次不能混用。"""
 
-    kind: Literal["pipeline"]
-    project_id: Identifier
-    pipeline_id: Identifier
-    attempt: Attempt
-    run_id: Identifier | None = None
-    run_attempt: Attempt | None = None
-
-    @model_validator(mode="after")
-    def check_run_binding(self):
-        if (self.run_id is None) != (self.run_attempt is None):
-            raise ValueError("流水线步骤的 run_id 和 run_attempt 须一起提供")
-        return self
+    kind: Literal["task"]
+    task_id: Identifier
 
 
-ControlTarget = Annotated[RunTarget | PipelineTarget, Field(discriminator="kind")]
+ControlTarget = Annotated[RunTarget | SubmissionTarget, Field(discriminator="kind")]

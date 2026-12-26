@@ -1,4 +1,4 @@
-"""运行、全流程调度、确认与发布。创建后台任务的操作必须留在事件循环。"""
+"""运行、检查点、用户答复与版本发布。创建后台任务的操作必须留在事件循环。"""
 
 from typing import Annotated
 
@@ -6,8 +6,8 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app import database
-from app.models.workflow import ConfirmRequest, HumanAnswersRequest, PublishRequest, RunModelSelection, RunRequest
-from app.services.workflow import engine, pipeline, run_codec, run_store
+from app.models.workflow import HumanAnswersRequest, PublishRequest, RunModelSelection
+from app.services.workflow import answers_service, engine, run_codec, run_store
 from app.services.workflow.activity import RUN_FIELDS
 from app.services.workflow.activity_snapshot import parse_cursors
 from app.services.workflow.run_activity import activity_fields
@@ -65,43 +65,10 @@ def project_activity(project_id: str, request: Request):
     return JSONResponse({"project": project, "runs": results}, headers={"Cache-Control": "private, no-store"})
 
 
-@router.post("/projects/{project_id}/pipeline/start", status_code=202)
-async def start_pipeline(project_id: str):
-    return await engine.run_control(invoke, pipeline.start_pipeline, project_id)
-
-
-@router.post("/projects/{project_id}/pipeline/resume", status_code=202)
-async def resume_pipeline(project_id: str, body: RunModelSelection | None = None):
-    return await engine.run_control(invoke, pipeline.resume_pipeline, project_id, **(body.model_dump(exclude_none=True) if body else {}))
-
-
-@router.post("/projects/{project_id}/pipeline/cancel")
-async def cancel_pipeline(project_id: str):
-    with workflow_errors():
-        return await pipeline.cancel_pipeline(project_id)
-
-
-@router.post("/projects/{project_id}/runs", status_code=202)
-async def start_run(project_id: str, body: RunRequest):
-    return await engine.run_control(invoke, engine.start_run, project_id, body.stage, body.prompt, body.skill_paths,
-                  skill_mode=body.skill_mode, excluded_skill_paths=body.excluded_skill_paths,
-                  request_id=body.request_id, model_provider=body.model_provider, model_id=body.model_id,
-                  execution_mode=body.execution_mode,
-                  execution=body.execution.model_dump(exclude_none=True) if body.execution else None)
-
-
 @router.post("/projects/{project_id}/publish")
 def publish_project(project_id: str, body: PublishRequest):
-    """只有已确认且文件未变化的测试构建可以公开发布。"""
-    return invoke(engine.publish_project, project_id, body.slug)
-
-
-@router.post("/projects/{project_id}/skill-selection")
-def preview_skill_selection(project_id: str, body: RunRequest):
-    """只读计算当前输入的技能选择；运行开始时仍由同一后端逻辑重新核定。"""
-    return invoke(engine.preview_skill_selection, project_id, body.stage, body.prompt,
-                  body.skill_paths, skill_mode=body.skill_mode, excluded_skill_paths=body.excluded_skill_paths,
-                  execution_mode=body.execution_mode)
+    """只发布指定的当前已验收版本。"""
+    return invoke(engine.publish_project, project_id, body.slug, run_id=body.run_id)
 
 
 @router.get("/runs/{run_id}")
@@ -141,9 +108,4 @@ async def resume(run_id: str, body: RunModelSelection | None = None):
 
 @router.post("/runs/{run_id}/answers", status_code=202)
 async def answer_run(run_id: str, body: HumanAnswersRequest):
-    return await engine.run_control(invoke, pipeline.answer_run, run_id, body.answers)
-
-
-@router.post("/projects/{project_id}/stages/{stage_id}/confirm")
-def confirm(project_id: str, stage_id: str, body: ConfirmRequest):
-    return invoke(engine.confirm_stage, project_id, stage_id, body.note)
+    return await engine.run_control(invoke, answers_service.answer_run, run_id, body.answers)

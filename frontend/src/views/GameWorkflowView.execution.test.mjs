@@ -3,18 +3,21 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { build } from 'vite'
-import { deliveryPlan, executionError, projectSteps, runStep, verificationLabels } from '../data/gameWorkflow.js'
+import { createPlan, deliveryPlan, executionError, runStep, taskOptions, upgradeTemplate, verificationLabels } from '../data/gameWorkflow.js'
 import { activityDetails, currentActivity, runActivity } from '../utils/workflowActivity.js'
 
-test('正式流程保留默认值，编辑器源工程不会提交隐藏的自动执行配置', () => {
-  const plan = { auto_publish: true, stages: {} }
-  assert.equal(deliveryPlan(plan, false), plan)
-  const draft = { ...plan, standalone_code: true, execution: { verification: 'none' } }
-  assert.deepEqual(deliveryPlan(draft, true), { stages: {}, auto_publish: false, publish_slug: '' })
-  assert.equal(deliveryPlan(draft, false).auto_publish, false)
-  assert.equal(draft.auto_publish, true)
+test('新建与续做合并本轮输入，自动设置不应额外指定阶段、发布或验证范围', () => {
+  const plan = createPlan()
+  const options = taskOptions(' 只改主角 ', plan)
+  assert.equal(options.prompt, '只改主角')
+  assert.equal(taskOptions('换皮', plan, ' 不生图 ').prompt, '换皮\n\n制作范围\n不生图')
+  for (const key of ['auto_publish', 'template_id', 'stage', 'execution', 'production_plan', 'execution_mode']) {
+    assert(!(key in options))
+  }
+  assert.equal(taskOptions('改玩法', { ...plan, prompt: '保留角色', art_requirements: '更换场景' }).prompt,
+    '改玩法\n\n美术需求\n更换场景\n\n保留角色')
   const baseline = { baseline_mode: 'reuse', baseline_path: 'docs/review.txt' }
-  assert.match(executionError(baseline, false), /导入原工程/)
+  assert.match(executionError(baseline, false), /提供原工程/)
   assert.equal(executionError(baseline, true), '')
   for (const path of ['', '../doc', 'a/./doc', '/doc', 'C:\\doc']) {
     assert.match(executionError({ ...baseline, baseline_path: path }, true), /相对路径/)
@@ -25,22 +28,26 @@ test('正式流程保留默认值，编辑器源工程不会提交隐藏的自�
   assert.match(executionError({ milestones: [{ ...version, requirements: ['测'.repeat(301)] }] }), /300/)
 })
 
-test('新建时各版本只构建，旧模板和历史运行保留原记录', () => {
-  const legacy = { verification: 'full', intermediate_verification: 'full', baseline_mode: 'full' }
-  const plan = { standalone_code: true, execution: legacy }
-  assert.deepEqual(deliveryPlan({ standalone_code: true }, false).execution, { verification: 'basic' })
-  assert.deepEqual(deliveryPlan(plan, false).execution, { verification: 'basic', intermediate_verification: 'basic' })
-  assert.deepEqual(deliveryPlan({ execution: legacy }, false).execution, {})
-  assert.deepEqual(deliveryPlan({ execution: { verification: 'none', intermediate_verification: 'none' } }, false).execution, {})
-  assert.deepEqual(plan.execution, { verification: 'full', intermediate_verification: 'full', baseline_mode: 'full' })
+test('旧模板导入只转换可编辑输入，旧发布开关与分阶段指令不会触发任务', () => {
+  const template = { schema_version: 1, production_plan: {
+    template_id: 'custom', auto_publish: true, publish_slug: 'old', art_requirements: '保留原画面',
+    stages: { code: { prompt: '执行原来的编码阶段', skill_paths: ['a'] }, art: { skill_paths: ['a', 'b'] } },
+  } }
+  const next = upgradeTemplate(template)
+  assert.equal(next.schema_version, 2)
+  assert.deepEqual(next.production_plan, {
+    template_id: 'custom', art_requirements: '保留原画面', skill_paths: ['a', 'b'], skill_mode: 'auto',
+  })
+  assert.equal(upgradeTemplate(next), next)
+})
+
+test('整项免测清除冲突的中间版本策略，历史记录按实际类型展示', () => {
+  const draft = { execution: { verification: 'none', intermediate_verification: 'basic' } }
+  assert.deepEqual(deliveryPlan(draft).execution, { verification: 'none' })
+  assert.equal(draft.execution.intermediate_verification, 'basic')
   assert.equal(verificationLabels.full, '完整验收')
-  const project = { production_plan: {}, stages: [{ id: 'test', run_id: 'last' }] }
   const oldRun = { id: 'last', stage: 'test', verification: 'full' }
   const delivery = { ...oldRun, verification: 'basic' }
-  assert.equal(projectSteps(project, []).at(-1).name, '构建交付')
-  assert.equal(projectSteps(project, [delivery]).at(-1).name, '构建交付')
-  assert.equal(projectSteps(project, [oldRun]).at(-1).name, '测试验收')
-  assert.equal(projectSteps({}, []).at(-1).name, '测试验收')
   assert.equal(runStep(delivery).name, '构建交付')
   assert.equal(runStep(oldRun).name, '测试验收')
   const active = { status: 'running', activity: { phase: 'tool', tool: 'run_validation' } }
@@ -56,7 +63,7 @@ test('图步耗尽和空转分别标识，版本启动与完成状态分开', ()
   assert.match(activityDetails({ status: 'failed', activity: { remaining_steps: 0, step_limit: 1000 } }), /0\/1000/)
 })
 
-test('独立编码从原包复用基线并顺序开发，页面按本次运行展示进度和未验收快照', async () => {
+test('统一任务从原包复用基线并顺序开发，页面按本次运行展示进度和未验收快照', async () => {
   const template = JSON.parse(await readFile(new URL('../../../resources/workflow-templates/03-existing-project.json', import.meta.url)))
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const { output } = await build({ configLoader: 'native', build: { write: false, copyPublicDir: false } })
@@ -72,7 +79,6 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
     '/api/auth/session': { user: { username: 'tester' } },
     '/api/produced-games': { items: [] }, '/api/knowledge/modules': { modules: {} }, '/api/knowledge/items': { items: [] },
     '/api/workflow/projects': [], '/api/workflow/templates': [template], '/api/workflow/skills': [],
-    '/api/workflow/projects/example/skill-selection': { items: [], selected_paths: [], recommended_items: [] },
     '/api/workflow/runtime': { ready: true, models: [{ id: template.model_id, name: '测试模型' }] },
     '/api/workflow/catalog': {
       genres: [{ id: 'general', label: '通用', knowledge_paths: [] }],
@@ -98,15 +104,16 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
         contentType: path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html' })
       if (path.endsWith('/project-imports/intent')) return route.fulfill({ json: { explicit: true } })
       if (path.endsWith('/templates/validate')) return route.fulfill({ json: req.postDataJSON() })
-      if (path === '/api/workflow/projects' && req.method() === 'POST') {
+      if (path === '/api/workflow/tasks' && req.method() === 'POST') {
         const payload = req.postDataJSON()
         submissions.push(payload)
-        const project = { ...payload, task_type: 'standalone', id: 'example', stages: [] }
-        run.milestones = payload.production_plan.execution.milestones.map((item, index) => ({
+        const project = { ...payload, id: 'example' }
+        run.milestones = payload.execution.milestones.map((item, index) => ({
           ...item, verification: 'none', status: index ? 'running' : 'completed', artifact_id: index ? null : 'v1',
         }))
         fixtures['/api/workflow/projects/example/activity'] = { project, runs: [run] }
-        return route.fulfill({ json: project })
+        fixtures['/api/workflow/tasks/task-example'] = { task_id: 'task-example', status: 'running', project_id: project.id, run_id: run.id }
+        return route.fulfill({ status: 202, json: { task_id: 'task-example', status: 'queued', poll_after_seconds: 0.1 } })
       }
       if (req.method() !== 'GET' && !fixtures[path]) unexpected.push(path)
       return route.fulfill({ json: fixtures[path] ?? {} })
@@ -120,21 +127,11 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
     await page.getByRole('tab', { name: '执行与交付' }).click()
     const baseline = page.getByLabel(/原工程基线/)
     assert.equal(await baseline.locator('option[value="full"]').count(), 0)
-    await baseline.selectOption('minimal')
-    await page.locator('.launch-flow').getByText('构建交付').waitFor()
-    await page.getByRole('button', { name: /独立编码副本/ }).click()
-    assert.equal(await baseline.inputValue(), 'auto')
-    assert.deepEqual(await baseline.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['auto', 'reuse'])
+    assert.deepEqual(await baseline.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['auto', 'reuse', 'minimal'])
     assert.equal(await page.locator('.publish-choice').count(), 0)
-    const finalMode = page.getByLabel(/最终版本交付/)
-    assert.equal(await finalMode.inputValue(), 'basic')
-    assert.deepEqual(await finalMode.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['basic', 'none'])
-    await finalMode.selectOption('none')
-    await page.getByRole('button', { name: /四阶段制作/ }).click()
-    assert.equal(await finalMode.count(), 0)
-    assert.equal(await page.locator('.publish-choice input').isChecked(), false)
-    await page.getByRole('button', { name: /独立编码副本/ }).click()
-    assert.equal(await finalMode.inputValue(), 'basic')
+    const finalMode = page.getByLabel(/最终版本检查/)
+    assert.equal(await finalMode.inputValue(), '')
+    assert.deepEqual(await finalMode.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['', 'basic', 'none'])
     await baseline.selectOption('reuse')
     await page.getByLabel(/已复核的清单路径/).fill('docs/review.txt')
     const add = page.getByRole('button', { name: '添加版本' })
@@ -144,9 +141,9 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
     await page.locator('.version-requirements textarea').first().fill(' 保留动画\n\n修改贴图 ')
     await add.click()
     await page.getByLabel('第 2 个版本需求').fill('改玩法')
-    const middleMode = page.getByLabel(/中间版本交付/)
-    assert.equal(await middleMode.inputValue(), 'basic')
-    assert.deepEqual(await middleMode.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['basic', 'none'])
+    const middleMode = page.getByLabel(/中间版本检查/)
+    assert.equal(await middleMode.inputValue(), '')
+    assert.deepEqual(await middleMode.locator('option').evaluateAll(rows => rows.map(row => row.value)), ['', 'basic', 'none'])
     await finalMode.selectOption('none')
     assert.equal(await middleMode.count(), 0)
     const consent = page.getByLabel(/我已确认玩法/)
@@ -159,16 +156,17 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
     await page.setViewportSize({ width: 320, height: 810 })
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await consent.check()
-    await page.getByRole('button', { name: '确认并开始独立编码' }).click()
+    await page.getByRole('button', { name: '确认并开始任务' }).click()
     await page.locator('.run-versions').waitFor()
     assert.equal(submissions.length, 1)
-    const { production_plan: plan, source_import: source, start_immediately: started } = submissions[0]
-    assert.equal(started, true)
-    assert.equal(source.upload_id, 'test-upload')
-    assert.equal(plan.standalone_code, true)
-    assert.equal(plan.auto_publish, false)
+    const plan = submissions[0]
+    assert.equal(plan.source_import.upload_id, 'test-upload')
+    assert(plan.request_id)
+    assert(!('production_plan' in plan))
+    assert(!('auto_publish' in plan))
+    assert(!('stage' in plan))
     assert.deepEqual(plan.execution, {
-      verification: 'none', intermediate_verification: 'none', baseline_mode: 'reuse', baseline_path: 'docs/review.txt',
+      verification: 'none', baseline_mode: 'reuse', baseline_path: 'docs/review.txt',
       milestones: [{ name: 'R1', request: '换皮', requirements: ['保留动画', '修改贴图'] }, { name: 'R2', request: '改玩法' }],
     })
     await page.getByText(/执行段 2\/3.*881\/1000/).waitFor()
@@ -178,7 +176,7 @@ test('独立编码从原包复用基线并顺序开发，页面按本次运行�
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.getByRole('tab', { name: '游戏预览' }).click()
-    await page.getByText(/本次选择了跳过构建与测试/).waitFor()
+    await page.locator('.current-activity').getByText(/未验收/).waitFor()
     run.status = 'failed'
     await page.locator('.run-versions summary').getByText(/R2 执行失败/).waitFor()
     assert.deepEqual(unexpected, [])

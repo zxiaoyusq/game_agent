@@ -261,7 +261,7 @@ class ProducedGamesTests(unittest.TestCase):
         self.assertFalse(directory.exists())
         self.assertEqual(games.list_games()["total"], 0)
 
-    def test_running_worker_or_pipeline_prevents_any_deletion(self):
+    def test_running_worker_or_historical_project_prevents_any_deletion(self):
         workspace, alias = self.make_workflow(status="running")
         self.assertEqual(self.client.delete("/api/produced-games/release").status_code, 409)
         self.assertTrue(workspace.exists())
@@ -270,8 +270,12 @@ class ProducedGamesTests(unittest.TestCase):
         (self.root / "runs/run-one.json").write_text(json.dumps({"id": "run-one", "project_id": "owner", "status": "completed"}))
         with patch("app.services.workflow.engine.WORKERS", {"run-one": Mock(done=Mock(return_value=False))}):
             self.assertEqual(self.client.delete("/api/produced-games/release").status_code, 409)
-        with patch("app.services.workflow.pipeline.PIPELINES", {"owner": Mock(done=Mock(return_value=False))}):
-            self.assertEqual(self.client.delete("/api/produced-games/release").status_code, 409)
+        # 历史项目尚在执行时，即便进程内没有对应线程也须保留全部文件。
+        record = self.projects / "owner.json"
+        project = json.loads(record.read_text())
+        project["pipeline"] = {"status": "running"}
+        record.write_text(json.dumps(project))
+        self.assertEqual(self.client.delete("/api/produced-games/release").status_code, 409)
         self.assertTrue(workspace.exists())
 
     def test_deletion_failure_retains_scope_for_retry_after_records_disappear(self):

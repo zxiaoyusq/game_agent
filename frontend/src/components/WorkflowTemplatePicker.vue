@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { validateWorkflowTemplate } from '../api/workflow.js'
+import { upgradeTemplate } from '../data/gameWorkflow.js'
 import StudioIcon from './StudioIcon.vue'
 
 const props = defineProps({
@@ -10,6 +11,7 @@ const props = defineProps({
 const emit = defineEmits(['apply'])
 const error = ref('')
 const busy = ref(false)
+const migration = ref(false)
 const failedImages = ref([])
 const covers = {
   'ludo-classic': '/studio/ludo-board.png',
@@ -20,7 +22,9 @@ async function apply(value, { imported = false } = {}) {
   busy.value = true
   error.value = ''
   try {
-    emit('apply', await validateWorkflowTemplate(value), { imported })
+    const template = await validateWorkflowTemplate(upgradeTemplate(value))
+    migration.value = value.schema_version === 1
+    emit('apply', template, { imported })
   } catch (cause) {
     error.value = `模板校验失败：${cause.message}`
   } finally {
@@ -43,13 +47,12 @@ async function importFile(event) {
 function exportFile() {
   // 导出的只有可复用输入；不带工作区、执行状态、密钥或固定发布地址。
   const value = JSON.parse(JSON.stringify(props.current))
-  value.production_plan.publish_slug = ''
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }),
   )
   const link = document.createElement('a')
   link.href = url
-  link.download = '游戏全流程模板.json'
+  link.download = '游戏任务模板.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -72,6 +75,9 @@ function exportFile() {
         导出当前配置
       </button>
     </div>
+    <p v-if="migration" role="status" class="migration-note">
+      已转换旧模板的简报、美术和 Skill 偏好。分阶段指令与自动发布设置没有导入，请将需要保留的指令填入「补充要求」。
+    </p>
     <div class="template-cards">
       <button
         v-for="item in [...templates].reverse()"
@@ -122,7 +128,7 @@ function exportFile() {
             {{
               item.id === 'ludo-classic'
                 ? '原版美术 · 完整动画'
-                : '自定义玩法 · 全流程制作'
+                : '自定义玩法 · 游戏制作'
             }}
           </span>
         </div>
@@ -161,6 +167,7 @@ function exportFile() {
 </template>
 
 <style scoped>
+.migration-note { font-size: 13px; margin: 0 0 12px; color: #e3c88a; }
 .template-picker {
   margin-top: 38px;
   color: #e3e7ed;

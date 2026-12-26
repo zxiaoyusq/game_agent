@@ -4,7 +4,7 @@ import asyncio
 import unittest
 from unittest.mock import patch
 
-from app.services.workflow import engine, pipeline, remote_actions
+from app.services.workflow import engine, answers_service, remote_actions
 from app.services.workflow.submissions import describe_submission
 from tests import test_mcp, test_workflow_pipeline
 
@@ -58,23 +58,6 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(engine.WORKERS[run["id"]], worker)
             self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
 
-    async def test_between_stage_resume_rejects_model_selection_and_preserves_normal_resume(self):
-        """阶段间暂停尚无可恢复的运行。仍可用原目标和未消费的请求标识继续调度。"""
-        project = engine.create_project("阶段交界", "", None, [], production_plan=test_workflow_pipeline.simple_plan())
-        pipeline.update_pipeline(project["id"], status="interrupted")
-        async with self.client() as client:
-            before = await self.call(client, "get_project", project_id=project["id"])
-            arguments = {"target": before["control_target"], "request_id": "resume-between"}
-            rejected = await client.call_tool("resume_task", {**arguments, "model_id": "gpt-6.2-sol"}, raise_on_error=False)
-            self.assertTrue(rejected.is_error)
-            self.assertIn("没有可换模型恢复的阶段运行", rejected.content[0].text)
-            after = await self.call(client, "get_project", project_id=project["id"])
-            self.assertEqual(after["pipeline"], before["pipeline"])
-            self.assertNotIn(project["id"], pipeline.PIPELINES)
-            resumed = await self.call(client, "resume_task", **arguments)
-            self.assertFalse(resumed["replayed"])
-            self.assertEqual(resumed["pipeline"]["status"], "running")
-            await self.call(client, "cancel_task", target=resumed["control_target"], request_id="stop-between")
 
     async def test_cancel_replay_and_first_late_delivery_after_resume(self):
         async with self.client() as client:
@@ -123,163 +106,6 @@ class RunCancellationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(denied.is_error)
             self.assertIn("无权", denied.content[0].text)
 
-    async def test_pipeline_child_cancel_requires_matching_current_run_pipeline_and_attempt(self):
-        project = engine.create_project("归属测试", "", None, [], production_plan=test_workflow_pipeline.simple_plan())
-        async with self.client() as client:
-            await self.call(client, "start_pipeline", project_id=project["id"], request_id="start-plan")
-            owner = await self.call(client, "get_project", project_id=project["id"])
-            plan_target = owner["control_target"]
-            self.assertEqual(plan_target, {"kind": "pipeline", "project_id": project["id"],
-                                           "pipeline_id": owner["pipeline"]["id"], "attempt": 1})
-            run_id = owner["pipeline"]["run_id"]
-            current = engine.load("runs", run_id)
-            # 接管已有手动阶段时，运行没有原生 pipeline_id，仍然须明确这是对整条计划的操作。
-            current.pop("pipeline_id")
-            engine.save("runs", current)
-            target = (await self.call(client, "get_run", run_id=run_id))["control_target"]
-            self.assertEqual(target, {**plan_target, "run_id": run_id, "run_attempt": 1})
-            for wrong in ({"kind": "run", "run_id": run_id, "attempt": 1},
-                          {**target, "pipeline_id": "unrelated"}, {**target, "run_attempt": 2},
-                          {**plan_target, "run_id": run_id}):
-                rejected = await client.call_tool("cancel_task", {"target": wrong, "request_id": "wrong-scope"},
-                                                  raise_on_error=False)
-                self.assertTrue(rejected.is_error)
-                self.assertEqual(engine.load("projects", project["id"])["pipeline"]["status"], "running")
-
-            stopped = await self.call(client, "cancel_task", target=target, request_id="cancel-child")
-            self.assertEqual(stopped["pipeline"]["status"], "cancelled")
-            # 恢复失败既不能消耗轮次，也不能把未受理的 request_id 标为已成功。
-            with patch.object(engine, "resume_run", side_effect=ValueError("模拟准备检查点失败")):
-                failed = await client.call_tool("resume_task", {
-                    "target": stopped["control_target"], "request_id": "resume-plan"}, raise_on_error=False)
-                self.assertTrue(failed.is_error)
-            rolled_back = await self.call(client, "get_project", project_id=project["id"])
-            self.assertEqual(rolled_back["pipeline"], stopped["pipeline"])
-            self.assertNotIn(project["id"], pipeline.PIPELINES)
-            with patch.object(pipeline, "launch", side_effect=RuntimeError("模拟调度器启动失败")):
-                failed = await client.call_tool("resume_task", {
-                    "target": stopped["control_target"], "request_id": "resume-plan"}, raise_on_error=False)
-                self.assertTrue(failed.is_error)
-            self.assertEqual(engine.load("runs", run_id)["status"], "cancelled")
-            switched = {"target": stopped["control_target"], "request_id": "resume-plan",
-                        "model_provider": "api-key", "model_id": "gpt-6.2-sol"}
-            await self.call(client, "resume_task", **switched)
-            active = await self.call(client, "get_run", run_id=run_id)
-            self.assertEqual(active["control_target"], {**target, "attempt": 2, "run_attempt": 2})
-            self.assertEqual((active["model_provider"], active["model_id"]), ("api-key", "gpt-6.2-sol"))
-            self.assertTrue((await self.call(client, "resume_task", **switched))["replayed"])
-            conflict = await client.call_tool("resume_task", {**switched, "model_id": "gpt-6.1-sol"}, raise_on_error=False)
-            self.assertTrue(conflict.is_error)
-            self.assertIn("不同参数", conflict.content[0].text)
-            replay = await self.call(client, "cancel_task", target=target, request_id="cancel-child")
-            self.assertEqual(replay["pipeline"]["status"], "running")
-            # 项目与步骤两种旧目标的初次迟到均被拦住。
-            for stale in (target, plan_target):
-                rejected = await client.call_tool("cancel_task", {"target": stale, "request_id": "too-late"},
-                                                  raise_on_error=False)
-                self.assertTrue(rejected.is_error)
-            await self.call(client, "cancel_task", target=active["control_target"], request_id="cancel-active")
-
-    async def test_v2_control_receipts_survive_stage_changes_and_reconnection(self):
-        """用发布过的 2.x 摘要格式写入历史记录，3.0 回放读取当前运行而非重复执行。"""
-        scope = "mcp:admin"
-        project = engine.create_project("历史流水线", "", None, [], production_plan=test_workflow_pipeline.simple_plan())
-        async with self.client() as client:
-            await self.call(client, "start_pipeline", project_id=project["id"], request_id="plan")
-            owner = await self.call(client, "get_project", project_id=project["id"])
-            run_id = owner["pipeline"]["run_id"]
-            pinned = (await self.call(client, "get_run", run_id=run_id))["control_target"]
-            await engine.cancel_run(run_id, expected_attempt=1)
-            legacy = describe_submission("child-v2", scope, {"operation": "cancel_run", "run_id": run_id,
-                                                              "expected_attempt": 1})
-            remote_actions.record_operation(project["id"], legacy, "cancel_run")
-            for operation in ("cancel_pipeline", "resume_pipeline"):
-                receipt = describe_submission(operation, scope, {"operation": operation, "project_id": project["id"]})
-                remote_actions.record_operation(project["id"], receipt, operation)
-            pipeline.resume_pipeline(project["id"])
-            # 模拟项目已经推进到另一阶段，原阶段仍保留记录，旧请求可以安全读取当前状态。
-            await asyncio.sleep(0)
-            pipeline.update_pipeline(project["id"], run_id="next-stage")
-            for tool, target, key in (("cancel_task", pinned, "child-v2"),
-                                      ("cancel_task", owner["control_target"], "cancel_pipeline"),
-                                      ("resume_task", owner["control_target"], "resume_pipeline")):
-                replay = await self.call(client, tool, target=target, request_id=key)
-                self.assertTrue(replay["replayed"])
-                self.assertEqual((replay["pipeline"]["status"], replay["pipeline"]["attempt"]), ("running", 2))
-                self.assertEqual(replay["pipeline"]["run_id"], "next-stage")
-            altered = await client.call_tool("resume_task", {"target": owner["control_target"], "request_id": "resume_pipeline",
-                                                             "model_id": "gpt-6.2-sol"}, raise_on_error=False)
-            self.assertTrue(altered.is_error)
-            self.assertIn("不同参数", altered.content[0].text)
-            altered = await client.call_tool("cancel_task", {"target": pinned, "request_id": "cancel_pipeline"},
-                                             raise_on_error=False)
-            self.assertTrue(altered.is_error)
-            self.assertIn("不同参数", altered.content[0].text)
-            stale = await client.call_tool("cancel_task", {"target": pinned, "request_id": "late-v2"},
-                                           raise_on_error=False)
-            self.assertTrue(stale.is_error)
-
-            manual = await self.start(client)
-            target = manual["control_target"]
-            await engine.cancel_run(manual["id"], expected_attempt=1)
-            receipt = describe_submission("single-v2", scope, {"operation": "cancel_run", "run_id": manual["id"],
-                                                               "expected_attempt": 1})
-            remote_actions.record_operation(self.project["id"], receipt, "cancel_run")
-            engine.resume_run(manual["id"], request_id="resume-v2", request_scope=scope)
-            for tool, key in (("cancel_task", "single-v2"), ("resume_task", "resume-v2")):
-                replay = await self.call(client, tool, target=target, request_id=key)
-                self.assertEqual((replay["status"], replay["attempt"]), ("queued", 2))
-            changed = await client.call_tool("resume_task", {"target": target, "request_id": "resume-v2",
-                                                             "model_id": "gpt-6.2-sol"}, raise_on_error=False)
-            self.assertTrue(changed.is_error)
-            self.assertIn("不同参数", changed.content[0].text)
-            conflict = await client.call_tool("cancel_task", {"target": replay["control_target"], "request_id": "resume-v2"},
-                                              raise_on_error=False)
-            self.assertTrue(conflict.is_error)
-            self.assertIn("不同参数", conflict.content[0].text)
-            self.assertEqual(engine.load("runs", manual["id"])["status"], "queued")
-
-    async def test_web_can_resume_a_cancelled_child_independently(self):
-        """网页只恢复步骤后，MCP 能实际停止这一个 worker，并仍保留计划原有的取消状态。"""
-        project = engine.create_project("手动接手", "", None, [], production_plan=test_workflow_pipeline.simple_plan())
-        async with self.client() as client:
-            started = await self.call(client, "start_pipeline", project_id=project["id"], request_id="plan")
-            owner = await self.call(client, "get_project", project_id=project["id"])
-            run_id = owner["pipeline"]["run_id"]
-            await self.call(client, "cancel_task", target=started["control_target"], request_id="cancel")
-            engine.resume_run(run_id)
-            active = await self.call(client, "get_run", run_id=run_id)
-            self.assertEqual(active["control_target"], {"kind": "run", "run_id": run_id, "attempt": 2})
-            self.assertIsNone(active["pipeline_id"])
-            stopped = await self.call(client, "cancel_task", target=active["control_target"], request_id="stop-manual")
-            self.assertEqual(stopped["status"], "cancelled")
-            worker = engine.WORKERS.get(run_id)
-            self.assertTrue(worker is None or worker.done())
-            plan = await self.call(client, "get_project", project_id=project["id"])
-            self.assertEqual(plan["pipeline"]["status"], "cancelled")
-            self.assertEqual(plan["control_target"], started["control_target"])
-            noop = {"target": plan["control_target"], "request_id": "already-cancelled"}
-            self.assertFalse((await self.call(client, "cancel_task", **noop))["replayed"])
-            self.assertTrue((await self.call(client, "cancel_task", **noop))["replayed"])
-
-    async def test_project_bound_target_does_not_reveal_foreign_runs(self):
-        """向有权限的计划填入外部或不存在的步骤，服务端给出完全相同的错误。"""
-        project = engine.load("projects", self.other_project["id"])
-        project.update(production_plan=test_workflow_pipeline.simple_plan(),
-                       pipeline={"id": "authorized-pipeline", "status": "draft", "run_id": None})
-        engine.save("projects", project)
-        other = engine.start_run(self.project["id"], "prototype")
-        async with self.client(self.restricted_token) as client:
-            started = await self.call(client, "start_pipeline", project_id=project["id"], request_id="start")
-            messages = []
-            for run_id in (other["id"], "missing-child"):
-                target = {**started["control_target"], "run_id": run_id, "run_attempt": 1}
-                result = await client.call_tool("cancel_task", {"target": target, "request_id": "wrong-child"},
-                                                raise_on_error=False)
-                self.assertTrue(result.is_error)
-                messages.append(result.content[0].text)
-            self.assertEqual(messages[0], messages[1])
-            self.assertEqual(engine.load("runs", other["id"])["status"], "queued")
 
     async def test_resume_from_another_entry_while_old_worker_is_finishing(self):
         """在等待取消完成期间由另一入口恢复，旧取消返回最新状态并保留新 worker。"""

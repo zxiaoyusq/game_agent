@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from app import config
-from app.services.workflow import engine, pipeline, remote
+from app.services.workflow import engine, answers_service, remote
 
 
 class HumanAnswerSubmissionTests(unittest.IsolatedAsyncioTestCase):
@@ -33,7 +33,6 @@ class HumanAnswerSubmissionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await engine.shutdown_workers()
         engine.WORKERS.clear()
-        pipeline.PIPELINES.clear()
         self.worker_patch.stop()
         for item in reversed(self.patches):
             item.stop()
@@ -52,7 +51,7 @@ class HumanAnswerSubmissionTests(unittest.IsolatedAsyncioTestCase):
         return run
 
     def answer(self, run_id=None, answers=None, request_id="answer-001", scope="mcp:mac-one"):
-        return pipeline.answer_run(run_id or self.run["id"], {"question-0": "蓝色"} if answers is None else answers,
+        return answers_service.answer_run(run_id or self.run["id"], {"question-0": "蓝色"} if answers is None else answers,
                                    request_id=request_id, request_scope=scope)
 
     async def test_duplicate_answer_returns_current_run_without_second_worker_or_answer(self):

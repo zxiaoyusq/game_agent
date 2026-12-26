@@ -28,7 +28,7 @@ class ProjectCreationTests(unittest.TestCase):
         self.enterContext(patch.object(knowledge, "KNOWLEDGE_DIR", engine.KNOWLEDGE_DIR))
         self.params = dict(name="链接改版", brief="保留现有玩法", workspace=None, references=[],
                            source_url="https://www.y8.com/games/fixture", request_scope="mcp:test",
-                           request_id="request-1", link_action="pipeline")
+                           request_id="request-1", link_action="code")
 
     def test_request_matches_engine_entry(self):
         # 引擎保留位置参数和仅限关键字参数的顺序，新增字段时须同步传给项目模块。
@@ -88,8 +88,10 @@ class ProjectCreationTests(unittest.TestCase):
             first, second = (future.result() for future in futures)
 
         self.assertEqual(first, second)
-        self.assertTrue(first["link_pipeline"])
-        self.assertEqual(first["pipeline"]["status"], "draft")
+        # 建档阶段仅准备工作区。是否启动执行由统一任务队列决定。
+        self.assertNotIn("pipeline", first)
+        self.assertEqual(first["source_import"]["upload_id"], upload["upload_id"])
+        self.assertEqual(engine.project_runs(first["id"]), [])
         self.assertEqual(list((self.root / "games").iterdir()), [self.root / first["workspace"]])
         self.assertEqual(len(engine.list_projects()), 1)
         self.assertFalse(any((engine.STORE / "awaiting_sources").glob("*.json")))

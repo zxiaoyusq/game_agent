@@ -9,8 +9,7 @@ const props = defineProps({
   runs: { type: Array, default: () => [] },
   activeId: String,
   brief: String,
-  stage: String,
-  revisionMessages: { type: Array, default: () => [] },
+  understanding: String,
 })
 const emit = defineEmits(['details'])
 const scroller = ref(null),
@@ -30,7 +29,6 @@ const noticeIcons = {
 const groups = computed(() =>
   [...props.runs]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
-    .filter((run) => !props.stage || run.stage === props.stage)
     .map((run) => {
       const artifacts = run.artifacts || []
       const previews = artifacts.filter((item) => item.preview === true)
@@ -68,13 +66,8 @@ watch(signature, async () => {
   if (shouldFollow) toLatest()
   else unread.value = true
 })
-// 用户主动提交建议时将讨论滚到可见位置，真实制作记录仍沿用原有跟随规则。
-watch(() => props.revisionMessages.length, async () => {
-  await nextTick()
-  toLatest()
-})
 watch(
-  () => props.stage,
+  () => props.activeId,
   async () => {
     await nextTick()
     toLatest()
@@ -92,19 +85,17 @@ onMounted(() => nextTick(toLatest))
       tabindex="0"
       @scroll="trackScroll"
     >
-      <div v-if="brief && !stage" class="user-brief">
+      <div v-if="brief" class="user-brief">
         <span>你的游戏想法</span>
         <p>{{ brief }}</p>
       </div>
+      <div v-if="understanding" class="user-brief task-understanding">
+        <span>任务理解</span>
+        <p>{{ understanding }}</p>
+      </div>
       <div v-if="!groups.length" class="activity-empty">
         <StudioIcon name="spark" :size="23" />
-        <p>
-          {{
-            stage
-              ? '这个阶段还没有执行记录。'
-              : '需求已保存，Agent 的制作过程会出现在这里。'
-          }}
-        </p>
+        <p>需求已保存，Agent 的执行记录将显示在这里。</p>
       </div>
       <details
         v-for="group in groups"
@@ -116,12 +107,10 @@ onMounted(() => nextTick(toLatest))
           group.archivedCount,
           group.previewKey,
           activeId,
-          stage,
         ]"
         class="run-group"
         :open="
           group.run.id === activeId ||
-          !!stage ||
           group.run.id === groups.at(-1)?.run.id
         "
       >
@@ -248,15 +237,6 @@ onMounted(() => nextTick(toLatest))
             : '以上为已记录的制作过程'
         }}
       </div>
-      <section v-if="revisionMessages.length" class="revision-discussion" aria-label="修改讨论">
-        <h3>修改讨论 <span>前端演示</span></h3>
-        <div role="log" aria-live="polite" aria-label="修改建议记录">
-          <article v-for="(message, index) in revisionMessages" :key="index" class="revision-message" :class="message.role">
-            <span><StudioIcon :name="message.role === 'user' ? 'file' : 'spark'" :size="13" />{{ message.role === 'user' ? '你的修改建议' : '演示助手' }}</span>
-            <p>{{ message.text }}</p>
-          </article>
-        </div>
-      </section>
     </div>
     <button v-if="unread" class="latest-activity" @click="toLatest">
       <StudioIcon name="chevron" :size="14" />
@@ -266,13 +246,7 @@ onMounted(() => nextTick(toLatest))
 </template>
 
 <style scoped>
-.revision-discussion { border-top: 1px solid #ffffff0c; padding-top: 20px; }
-.revision-discussion h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 12px; font-weight: 500; color: #9dbeb0; }
-.revision-discussion h3 > span { font-size: 9px; font-weight: 400; color: #759d8b; }
-.revision-message { margin: 0 20px 15px 0; padding: 12px 14px; border-radius: 10px 10px 10px 3px; background: #ffffff03; border: 1px solid #ffffff08; }
-.revision-message.user { margin: 0 0 12px 20px; background: #234b3b61; border-color: #70ceb425; border-radius: 10px 10px 3px 10px; }
-.revision-message > span { display: flex; align-items: center; gap: 6px; color: #8fc5ae; font-size: 10px; }
-.revision-message p { margin: 7px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #c4d9cf; line-height: 1.8; font-size: 12px; }
+ .activity-feed .task-understanding { margin: 8px 0 20px; background: #1e2928; border-radius: 12px; }
 .activity-feed-wrap {
   flex: 1;
   min-height: 0;

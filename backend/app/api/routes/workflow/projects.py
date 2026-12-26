@@ -6,9 +6,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.models.workflow import ProjectRequest
-from app.services.workflow import engine, pipeline, project_imports
-from app.services.workflow.execution_plan import brief_text
+from app.services.workflow import engine, project_imports
 from app.services.workflow.project_list import with_task_types
 
 from .errors import invoke
@@ -75,41 +73,6 @@ def projects(request: Request):
     # 与活动接口相同，在查询线程完成已规范化的项目卡片编码。
     cards = with_task_types(engine.list_projects(), engine.STORE / "runs")
     return JSONResponse([_web_view(card, request) for card in cards])
-
-
-@router.post("/projects", status_code=201)
-async def create_project(body: ProjectRequest, request: Request):
-    payload = body.model_dump(exclude={"start_immediately"})
-    # 保留模型字段是否省略，让同一个请求跨默认模型升级后也能重试。
-    if "model_id" not in body.model_fields_set:
-        payload.pop("model_id")
-    if body.start_immediately and body.production_plan is None:
-        raise HTTPException(409, "立即执行需要完整的全流程计划")
-    if body.source_import or body.source_url is not None:
-        payload["request_scope"] = "web:" + str(request.state.user["username"])
-    elif user := getattr(request.state, "user", None):
-        # 老网页普通创建使用 rest 命名空间；只有从原话推断出原工程时才按真实网页登录身份签收。
-        payload["web_source_owner"] = "web:" + str(user["username"])
-    try:
-        project = await asyncio.to_thread(invoke, engine.create_project, **payload)
-    except PermissionError as error:
-        raise HTTPException(403, str(error)) from error
-    if project.get("status") in {"awaiting_source", "needs_source_selection"}:
-        return JSONResponse(_web_view(project, request), status_code=202)
-    # 同一请求内完成保存与启动，用户提交后关闭页面不会留下尚未启动的半步操作。
-    if body.start_immediately and body.production_plan.standalone_code:
-        plan = project["production_plan"]
-        code = plan["stages"]["code"]
-        # 只将用户确认的编码与美术要求带入副本，不启动生产流程或发布。
-        prompt = "\n".join(filter(None, (brief_text(project["brief"]), plan["art_requirements"], code["prompt"])))
-        run = invoke(engine.start_run, project["id"], "code", prompt, code["skill_paths"],
-                     skill_mode=code["skill_mode"], execution_mode="standalone", execution=plan.get("execution"),
-                     request_scope="web-standalone", request_id=project["id"])
-        project = {**project, "task_type": "standalone", "standalone_run": {
-            key: run[key] for key in ("id", "stage", "status", "updated_at")}}
-    elif body.start_immediately:
-        project = invoke(pipeline.start_pipeline, project["id"])
-    return _web_view(project, request)
 
 
 @router.get("/projects/{project_id}")

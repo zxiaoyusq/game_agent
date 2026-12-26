@@ -56,6 +56,8 @@ def create_app(*, auth_store: AuthStore | None = None, game_report_store: GameRe
     app.state.game_report_store = game_report_store or GameReportStore(
         client=H5ReportClient.from_env(),
     )
+    from app.services.workflow.task_intake import TaskIntake
+    app.state.task_intake = mcp_app.state.task_intake if mcp_app else TaskIntake()
     app.state.mcp_monitor = monitor
     app.state.mcp_activity = activity
     # REST 查询共享已有的身份和单图存储，无须走 MCP 工具协议。

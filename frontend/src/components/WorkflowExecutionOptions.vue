@@ -8,7 +8,7 @@ defineProps({ imported: Boolean })
 
 const options = computed(() => plan.value.execution || {})
 const versions = computed(() => options.value.milestones || [])
-const skipBuild = computed(() => plan.value.standalone_code && options.value.verification === 'none')
+const skipTests = computed(() => options.value.verification === 'none')
 const baseline = computed(() => {
   if (options.value.baseline_path) return 'reuse'
   return options.value.baseline_mode === 'full' ? 'auto' : options.value.baseline_mode || 'auto'
@@ -19,26 +19,9 @@ function update(changes) {
   plan.value = { ...plan.value, execution: { ...options.value, ...changes } }
 }
 
-function chooseMode(standalone) {
-  if (standalone === !!plan.value.standalone_code) return
-  // 免构建只适用于用户主动选择的独立副本，不跨模式继承。
-  const execution = { ...options.value }
-  delete execution.verification
-  delete execution.intermediate_verification
-  // 独立编码没有原型阶段，只能自动处理基线或使用现成清单。
-  if (standalone && baseline.value === 'minimal') delete execution.baseline_mode
-  // 切换到副本时清空发布选项。切回主工程后也必须由用户重新选择发布。
-  plan.value = {
-    ...plan.value, standalone_code: standalone, auto_publish: false, publish_slug: '', execution,
-  }
-}
-
 function chooseVerification(verification) {
-  // 选择跳过构建时，中间版本也只交付源码。
-  const changes = { verification }
-  if (verification === 'none') changes.intermediate_verification = 'none'
-  else if (skipBuild.value) changes.intermediate_verification = 'basic'
-  update(changes)
+  // 返回自动时不传免测，也不改变用户填写的版本清单。
+  update({ verification, intermediate_verification: verification === 'none' ? undefined : options.value.intermediate_verification })
 }
 
 function chooseBaseline(mode) {
@@ -67,22 +50,11 @@ function removeVersion(index) {
 
 <template>
   <section class="execution-options" aria-label="执行与交付方式">
-    <h3>开发方式</h3>
-    <div class="mode-options">
-      <button type="button" :aria-pressed="!plan.standalone_code" @click="chooseMode(false)">
-        <StudioIcon name="layers" :size="18" />
-        <span>四阶段制作<small>原型、美术、编码与构建交付</small></span>
-      </button>
-      <button type="button" :aria-pressed="!!plan.standalone_code" @click="chooseMode(true)">
-        <StudioIcon name="code" :size="18" />
-        <span>独立编码副本<small>直接改玩法或换皮，独立交付，不发布</small></span>
-      </button>
-    </div>
-
     <div class="policy-row">
-      <label v-if="plan.standalone_code" class="creation-field">
-        最终版本交付
-        <select :value="skipBuild ? 'none' : 'basic'" @change="chooseVerification($event.target.value)">
+      <label class="creation-field">
+        最终版本检查
+        <select :value="options.verification || ''" @change="chooseVerification($event.target.value)">
+          <option value="">根据需求自动判断</option>
           <option v-for="key in ['basic', 'none']" :key="key" :value="key">{{ verificationLabels[key] }}</option>
         </select>
       </label>
@@ -91,13 +63,13 @@ function removeVersion(index) {
         <select :value="baseline" @change="chooseBaseline($event.target.value)">
           <option value="auto">自动判断</option>
           <option value="reuse">使用已复核的清单</option>
-          <option v-if="!plan.standalone_code" value="minimal">仅检查必要项</option>
+          <option value="minimal">仅检查必要项</option>
         </select>
       </label>
     </div>
     <label v-if="baseline === 'reuse'" class="creation-field">
       已复核的清单路径
-      <small>相对于所选 ZIP 工程根目录。</small>
+      <small>相对于工程根目录。</small>
       <input required maxlength="1024" :value="options.baseline_path" placeholder="例如 docs/baseline.json"
         @input="update({ baseline_mode: 'reuse', baseline_path: $event.target.value })" />
     </label>
@@ -134,27 +106,22 @@ function removeVersion(index) {
         </details>
       </li>
     </ol>
-    <label v-if="plan.standalone_code && versions.length > 1 && !skipBuild" class="creation-field">
-      中间版本交付
-      <select :value="options.intermediate_verification === 'none' ? 'none' : 'basic'" @change="update({ intermediate_verification: $event.target.value })">
+    <label v-if="versions.length > 1 && !skipTests" class="creation-field">
+      中间版本检查
+      <select :value="options.intermediate_verification || ''" @change="update({ intermediate_verification: $event.target.value })">
+        <option value="">根据需求自动判断</option>
         <option v-for="key in ['basic', 'none']" :key="key" :value="key">{{ verificationLabels[key] }}</option>
       </select>
     </label>
-    <p v-if="skipBuild" class="warning">所有版本都跳过构建，仅交付工程文件。</p>
-    <p v-else class="creation-help">默认只构建并核对网页入口，不自动执行测试。</p>
+    <p v-if="skipTests" class="warning">本次跳过测试，游戏交付包将标记为未验收。</p>
+    <p v-else class="creation-help">游戏交付后可在工作台预览和下载，发布需另行确认。</p>
   </section>
 </template>
 
 <style scoped>
 .execution-options { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #ffffff0d; }
 .execution-options h3 { font-size: 13px; color: #c5d0d9; font-weight: 500; }
-.mode-options, .policy-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0 12px; }
-.mode-options { margin: 12px 0 18px; row-gap: 10px; }
-.mode-options button { display: flex; gap: 11px; padding: 14px; text-align: left; align-items: center; border: 1px solid #343d46; background: #161b21; color: #b9c7d4; border-radius: 10px; font-size: 13px; }
-.mode-options button[aria-pressed="true"] { background: #1b2d2c; border-color: #458572; color: #8ce6c9; }
-.mode-options button:hover { border-color: #69b6a2; }
-.mode-options svg { flex-shrink: 0; }
-.mode-options small { display: block; font-size: 11px; color: #92a2aa; margin-top: 4px; }
+.policy-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0 12px; }
 .version-heading { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
 .version-heading small { margin-left: 4px; color: #90a0ad; font-weight: 400; }
 .version-heading button { display: inline-flex; gap: 4px; align-items: center; padding: 7px 10px; background: #3358514d; color: #88dfc1; font-size: 12px; border-radius: 7px; }

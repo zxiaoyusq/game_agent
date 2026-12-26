@@ -79,6 +79,8 @@ class InterpreterTests(unittest.IsolatedAsyncioTestCase):
                  ("art", "换皮", "reskin"), ("art", "不用批量处理，保留原图", None)]
         for stage, prompt, expected in cases:
             run = {"stage": stage, "source_import": {"file_count": 300}, "execution_mode": "standalone"}
+            if expected in {"config", "inventory", "reskin"}:
+                run["task_route"] = {"analysis": expected}
             with self.subTest(prompt=prompt):
                 self.assertEqual(skill_routing.analysis_reason(run, prompt, {"brief": "上次要求批量改图"}), expected)
                 self.assertIsNone(skill_routing.analysis_reason({**run, "runtime_only": True}, prompt, {}))

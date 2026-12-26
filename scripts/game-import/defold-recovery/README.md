@@ -2,7 +2,7 @@
 
 ## 入口与来源核验
 
-链接改版共用 MCP 的 `create_project`。传 `name`、`brief`、唯一 `request_id` 和原游戏链接，省略 `production_plan`。[分流与交付](../../../backend/PROJECT_IMPORT.md#恢复工程的基线与交付)说明普通 H5 和恢复工程的区别。明确排除重构或测试时，等待可直接修改的工程。
+链接改版使用 MCP 的 `submit_task`，传 `prompt`、唯一 `request_id` 和 `source_url`。按返回的 `task_id` 调 `get_task` 检查进度。仅取包时加 `prepare_only:true`。免测与排除重构是两项独立要求，按用户原话处理。详见[恢复工程的基线与交付](../../../backend/PROJECT_IMPORT.md#恢复工程的基线与交付)。
 
 | 来源状态 | 处理 |
 | --- | --- |

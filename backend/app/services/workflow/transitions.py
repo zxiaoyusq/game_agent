@@ -34,6 +34,8 @@ def change_status(db, project: dict, run_key: run_store.RunKey, status: str, sta
                   ended_at: str | None = None, **fields) -> dict:
     """在已锁定的项目中更新运行、关联阶段和事件。不要在这里派发任务。"""
     keys = ("id", "project_id", "stage", "status", "active_spans", "pipeline_id", "execution_mode", "attempt")
+    if status == "completed" and fields.get("delivery_check"):
+        keys += ("expected_version",)
     if "artifacts" in fields or status == "completed" and expected is not None:
         keys += ("artifacts",)
     if expected is not None and expected["status"] == "awaiting_input":
@@ -53,6 +55,9 @@ def change_status(db, project: dict, run_key: run_store.RunKey, status: str, sta
         # 收尾扫描不得覆盖本轮已发放的美术预览标识。
         fields["artifacts"] = merge_art_previews(run.get("artifacts", []), fields["artifacts"],
                                                  passed=status in {"awaiting_confirmation", "completed"})
+    if status == "completed" and fields.get("delivery_check"):
+        from app.services.workflow.game_delivery import save_current
+        save_current(project, run, fields)
     record_active_span(run, status, stamp, ended_at=ended_at)
     changes = {**fields, "status": status, "updated_at": stamp}
     if "active_spans" in run:

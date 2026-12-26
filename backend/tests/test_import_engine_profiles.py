@@ -161,11 +161,11 @@ class ImportEngineProfileTests(unittest.IsolatedAsyncioTestCase):
                      skill_routing.SKINNING, skill_routing.COCOS, skill_routing.ART)]
         for model_skills in (None, [skill_routing.H5_RESKIN, skill_routing.COCOS]):
             plan = skill_routing.plan_skill_selection(project, "art", "只换加载页 Logo，保留原动画", available,
-                                                      task_skill_paths=model_skills)
+                                                      task_route={"categories": ["art"], "skill_paths": model_skills or []})
             self.assertEqual(plan["context"]["source_engine"], "unity")
             self.assertEqual(plan["context"]["target_engine"], "cocos")
-            self.assertIn(skill_routing.SKINNING, plan["selected_paths"])
-            self.assertNotIn(skill_routing.H5_RESKIN, plan["selected_paths"])
+            self.assertIn(skill_routing.SKINNING, plan["recommended_paths"])
+            self.assertNotIn(skill_routing.H5_RESKIN, plan["recommended_paths"])
             self.assertNotIn(skill_routing.COCOS, plan["selected_paths"])
         manual = skill_routing.plan_skill_selection(project, "art", "", available, mode="manual",
                                                     include_paths=[skill_routing.H5_RESKIN])
@@ -185,8 +185,9 @@ class ImportEngineProfileTests(unittest.IsolatedAsyncioTestCase):
         project = {"source_import": source}
         library = [{"path": path} for path in ("existing-game-iteration/SKILL.md", unity_assets.SKILL)]
         with patch.object(unity_assets, "available", return_value=True):
-            plan = skill_routing.plan_skill_selection(project, "prototype", "拆出美术，导出贴图分析 JS 复用", library)
-            self.assertEqual(next(item for item in plan["items"] if item["path"] == unity_assets.SKILL)["usage"], "workflow")
+            plan = skill_routing.plan_skill_selection(project, "prototype", "拆出美术，导出贴图分析 JS 复用", library,
+                                                        task_route={"categories": ["recovery"]})
+            self.assertEqual(next(item for item in plan["recommended_items"] if item["path"] == unity_assets.SKILL)["usage"], "workflow")
             plan = skill_routing.plan_skill_selection(project, "prototype", "只盘点，不提取素材", library)
             self.assertNotIn(unity_assets.SKILL, plan["selected_paths"])
             run = {"source_import": source, "stage": "prototype", "execution_mode": "standalone"}

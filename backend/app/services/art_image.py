@@ -172,17 +172,19 @@ def _image_payload(prompt: str, size: str, quality: str, model: str | None) -> d
 
 
 async def generate(*, prompt: str, size: str, quality: str, model: str | None = None,
-                   timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None) -> bytes:
+                   timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None,
+                   on_retry: Callable[[int], None] | None = None) -> bytes:
     """文生图通过 JSON 请求，数量为数字。"""
     payload = _image_payload(prompt, size, quality, model)
     url, headers = _connection("generations")
     headers["Content-Type"] = "application/json"
-    resp = await _post_with_retry(url, timeout=timeout, json={**payload, "n": 1}, headers=headers, op="generate")
+    resp = await _post_with_retry(url, timeout=timeout, json={**payload, "n": 1}, headers=headers, op="generate", on_retry=on_retry)
     return _parse_image_response(resp, on_usage=on_usage)
 
 
 async def edit(*, prompt: str, size: str, quality: str, references: list[ReferenceImage], model: str | None = None,
-               timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None) -> bytes:
+               timeout: float = DEFAULT_TIMEOUT, on_usage: Callable[[dict], None] | None = None,
+                   on_retry: Callable[[int], None] | None = None) -> bytes:
     """参考图按上传顺序编号。表单用字典传文本字段，文件保留原始字节以供重试。"""
     data = _image_payload(prompt, size, quality, model)
     if not references:
@@ -192,7 +194,7 @@ async def edit(*, prompt: str, size: str, quality: str, references: list[Referen
     data["prompt"] = ("参考图按上传顺序编号为图1、图2、图3……。请严格按照用户描述理解这些编号。"
                       f"用户需求：{prompt}")
     files = [("image[]", (ref.filename, ref.data, ref.content_type or "image/png")) for ref in references]
-    resp = await _post_with_retry(url, timeout=timeout, headers=headers, data=data, files=files, op="edit")
+    resp = await _post_with_retry(url, timeout=timeout, headers=headers, data=data, files=files, op="edit", on_retry=on_retry)
     return _parse_image_response(resp, on_usage=on_usage)
 
 
@@ -220,6 +222,7 @@ async def _post_with_retry(
     *,
     timeout: float,
     op: str,
+    on_retry: Callable[[int], None] | None = None,
     headers: Optional[dict] = None,
     json: Optional[dict] = None,
     # data 用 dict 而不是 list[tuple]：见 edit() 里的注释，
@@ -241,6 +244,8 @@ async def _post_with_retry(
     last_resp: Optional[httpx.Response] = None
 
     for attempt in range(1, RETRY_MAX_ATTEMPTS + 1):
+        if attempt > 1 and on_retry:
+            await asyncio.to_thread(on_retry, attempt)
         try:
             # httpx 会把 bytes 作为一个大块写入，弱网传输整张参考图容易触发单次写超时。
             # 改用文件流让 multipart 分块读取，每次重试都从头开始，图片原始字节和顺序不变。
@@ -311,7 +316,8 @@ def _redact(text: str) -> str:
 
 # ---- 响应解析 -------------------------------------------------------------
 
-def _parse_image_response(resp: httpx.Response, *, on_usage: Callable[[dict], None] | None = None) -> bytes:
+def _parse_image_response(resp: httpx.Response, *, on_usage: Callable[[dict], None] | None = None,
+                   on_retry: Callable[[int], None] | None = None) -> bytes:
     """从 Azure 响应中抽出 b64_json 并解码为字节。"""
     text = resp.text
     try:

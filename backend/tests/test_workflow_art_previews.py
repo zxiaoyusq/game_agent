@@ -81,32 +81,23 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
         self.project = engine.create_project("预览测试", "", "games/demo", [])
         self.workspace = engine.resolve_workspace(self.project["workspace"])
 
-    def start(self, mode):
-        return engine.start_run(self.project["id"], "art", skill_mode="manual", execution_mode=mode)["id"]
+    def start(self):
+        return engine.start_run(self.project["id"], "art", skill_mode="manual")["id"]
+
+    def working_copy(self, run_id):
+        return engine.STORE / "inputs" / run_id / "standalone/workspace"
 
     async def generate(self, tools, name):
         return json.loads(await tools["generate_art_image"].ainvoke({"prompt": "生成棋盘底图", "destination": name}))
 
-    def attach_prototype(self):
-        """完整流程用真实的已确认原型快照作为前置输入。"""
-        self.project["stages"][0].update(status="running", run_id="prototype")
-        engine.save("projects", self.project)
-        engine.save("runs", {"id": "prototype", "stage": "prototype", "status": "running", "artifacts": [],
-                             "project_id": self.project["id"], "events": [], "created_at": engine.now()})
-        (self.workspace / "workflow").mkdir()
-        (self.workspace / "workflow/prototype.md").write_text("# 原型交接", encoding="utf-8")
-        artifacts = engine.collect_artifacts("prototype", self.workspace, {})
-        engine.set_status("prototype", "awaiting_confirmation", artifacts=artifacts)
-        engine.confirm_stage(self.project["id"], "prototype")
-
-    async def test_running_standalone_preview_via_mcp_and_authenticated_download(self):
+    async def test_running_preview_via_mcp_and_authenticated_download(self):
         ready, finish = asyncio.Event(), asyncio.Event()
         original = self.workspace / "unpublished.png"
         original.write_bytes(self.provider.return_value)
         generated = {}
 
         async def step(run_id, tools):
-            workspace = engine.STORE / "inputs" / run_id / "standalone/workspace"
+            workspace = self.working_copy(run_id)
             # 单有事件、文件名和正确哈希不是签发预览的依据。
             engine.event(run_id, "image_generated", "只有事件", {"path": original.name, "sha256": sha(original.read_bytes())})
             generated.update(await self.generate(tools, self.name))
@@ -130,7 +121,7 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
 
         async with run_asgi_lifespan(app), client(owner) as mcp, client(other) as limited, \
                 httpx.AsyncClient(transport=httpx.ASGITransport(app)) as http:
-            run_id = self.start("standalone")
+            run_id = self.start()
             task = engine.WORKERS[run_id]
             try:
                 await asyncio.wait_for(ready.wait(), 10)
@@ -177,19 +168,18 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
             engine.artifact_file(run_id, preview["id"]).write_bytes(b"damaged")
             self.assertEqual((await http.get(link, headers=headers)).status_code, 409)
             self.assertTrue((await mcp.call_tool("query_artifacts", args, raise_on_error=False)).is_error)
-        self.assertEqual(engine.get_project(self.project["id"])["stages"][1]["status"], "pending")
+        self.assertNotIn("current_version", engine.get_project(self.project["id"]))
 
     async def test_failed_run_resumes_with_changed_path_and_hands_off_only_final_version(self):
-        self.attach_prototype()
         removed = "assets/unused.png"
 
         async def initial(run_id, tools):
             await self.generate(tools, self.name)
             await self.generate(tools, removed)
-            write_manifest(self.workspace, self.name, "0" * 64)
+            write_manifest(self.working_copy(run_id), self.name, "0" * 64)
 
         self.step = initial
-        run_id = self.start("workflow")
+        run_id = self.start()
         await engine.WORKERS[run_id]
         failed = engine.load("runs", run_id)
         self.assertEqual(failed["status"], "failed")
@@ -202,36 +192,36 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
         async def resume(run_id, tools):
             changed = io.BytesIO()
             Image.new("RGB", (32, 16), "orange").save(changed, "WEBP")
-            (self.workspace / self.name).write_bytes(changed.getvalue())
-            (self.workspace / removed).unlink()
+            workspace = self.working_copy(run_id)
+            (workspace / self.name).write_bytes(changed.getvalue())
+            (workspace / removed).unlink()
             # 即使工作区中出现与旧快照存储路径完全相同的文件，也不能覆盖原下载。
-            collision = self.workspace / candidates[self.name]["stored_path"]
+            collision = workspace / candidates[self.name]["stored_path"]
             collision.parent.mkdir(parents=True)
             collision.write_bytes(b"overlap")
-            write_manifest(self.workspace, self.name, sha(changed.getvalue()))
+            write_manifest(workspace, self.name, sha(changed.getvalue()))
 
         self.step = resume
         engine.resume_run(run_id, request_id="resume-art")
         await engine.WORKERS[run_id]
         run = engine.resume_run(run_id, request_id="resume-art")
-        self.assertEqual((run["status"], run["attempt"]), ("awaiting_confirmation", 2))
+        self.assertEqual((run["status"], run["attempt"]), ("completed", 2))
         for name, old in candidates.items():
             self.assertEqual(engine.artifact_file(run_id, old["id"]).read_bytes(), originals[name])
             self.assertIn(old, run["artifacts"])
         final, = [item for item in run["artifacts"] if item["path"] == self.name and not item.get("preview")]
         self.assertNotEqual(final["id"], candidates[self.name]["id"])
         self.assertNotEqual(final["provenance"], "generated_asset")
-        self.assertEqual(final["sha256"], sha((self.workspace / self.name).read_bytes()))
-        # 交接必须靠标记而非默认排序；被删除的旧候选也不是后续阶段的输入。
-        run["artifacts"].sort(key=lambda item: not item.get("preview", False))
-        engine.save("runs", run)
-        project = engine.confirm_stage(self.project["id"], "art")
-        engine.verify_confirmed_dependencies(project, "code")
-        confirmed = engine.load("runs", run_id)
-        confirmed["artifacts"].remove(final)
-        engine.save("runs", confirmed)
-        with self.assertRaisesRegex(ValueError, "缺少归档快照"):
-            engine.verify_confirmed_dependencies(project, "code")
+        self.assertEqual(final["sha256"], sha((self.working_copy(run_id) / self.name).read_bytes()))
+        # 重新加载后只交付最终图，旧预览仍可凭原编号下载，且不得写回原包。
+        stored = engine.load("runs", run_id)
+        delivered = [item for item in stored["artifacts"] if item["path"] in candidates and not item.get("preview")]
+        self.assertEqual(delivered, [final])
+        collision, = [item for item in stored["artifacts"] if item["path"] == candidates[self.name]["stored_path"]]
+        self.assertNotEqual(collision["stored_path"], candidates[self.name]["stored_path"])
+        self.assertEqual(engine.artifact_file(run_id, collision["id"]).read_bytes(), b"overlap")
+        self.assertEqual(sha(engine.artifact_file(run_id, final["id"]).read_bytes()), final["sha256"])
+        self.assertFalse((self.workspace / self.name).exists())
 
     async def test_collection_race_and_missing_copy_on_resume_preserve_only_the_original_preview(self):
         async def step(run_id, tools):
@@ -250,7 +240,7 @@ class ArtPreviewTests(unittest.IsolatedAsyncioTestCase):
             return scanned
 
         with patch.object(engine, "snapshot", side_effect=change_after_scan):
-            run_id = self.start("standalone")
+            run_id = self.start()
             await engine.WORKERS[run_id]
         failed = engine.load("runs", run_id)
         self.assertEqual(failed["status"], "failed")

@@ -1,4 +1,4 @@
-"""仅处理用户提供的 Unity WebGL 发行工程。保留原程序、资源数据和加载库，不生成替身引擎。"""
+"""处理已核验的 Unity WebGL 发行工程。保留原程序、资源数据和加载库，不生成替身引擎。"""
 
 import hashlib
 import json
@@ -9,7 +9,6 @@ from PIL import Image, ImageChops
 
 from app.services.workflow import game_sources, project_imports
 from app.services.workflow.auto_source import RecoveryRequired
-from app.services.workflow.templates import ProductionPlan, StagePlan
 
 
 def prepare(root: Path, owner: str, url: str, brief: str | dict, upload_id: str | None,
@@ -21,6 +20,7 @@ def prepare(root: Path, owner: str, url: str, brief: str | dict, upload_id: str 
             upload_id = supplied.parent.name
     if not upload_id:
         raise ValueError("等待你提供可修改的 Unity WebGL ZIP，需包含可用于独立运行的入口和依赖。")
+    record = project_imports._read_record(root, upload_id, owner)
     info, payload, hashes = project_imports.unity_build(root, owner, upload_id, supplied=True)
     if receipt:
         original, _, expected = project_imports.unity_build(root, owner, receipt.runtime_upload_id, supplied=False)
@@ -34,25 +34,10 @@ def prepare(root: Path, owner: str, url: str, brief: str | dict, upload_id: str 
                 "original_status": receipt.status if receipt else "developer_upload",
                 "brand": {"name": name, "logo": logo, "reskin": game_sources.requests_reskin(brief)}}
     selection = {"upload_id": upload_id, "project_root": info["project_root"], "preserve_paths": sorted(payload.values())}
-    origin = {"source_url": url, "method": "user_upload", "package_kind": "web-release",
+    origin = {"source_url": url, "method": "user_upload" if record.get("user_supplied") else "verified_runtime", "package_kind": "web-release",
               "filename": info["filename"], "archive_sha256": digest, "project_root": info["project_root"],
               "version": digest[:16], "unity_recovery": recovery}
     return selection, origin
-
-
-def production_plan(brand: dict) -> dict:
-    """只在同版上传件通过校验后生成。交付阶段由工厂执行一次双端简测。"""
-    return ProductionPlan(
-        template_id="unity-webgl-recovery", autonomous=True, auto_publish=False,
-        art_requirements=("按要求制作局内新图并按原场景映射，另处理指定的名称与 Logo。"
-                          if brand["reskin"] else "沿用原有局内美术，只处理明确提出的改动。"),
-        stages={
-            "prototype": StagePlan(prompt="检查原始 Unity 文件与本地依赖，记录局内贴图、关卡、教学、特效、动画和可修改接口。"),
-            "art": StagePlan(prompt="核对原素材引用和尺寸，按需求准备实际可接入的美术与映射，保留原行为。"),
-            "code": StagePlan(prompt="用上传工程提供的启动和美术接口完成独立运行、指定改动及双端简测脚本。"),
-            "test": StagePlan(prompt="对最终构建断网双端试玩，核对原程序、局内表现和改动后再归档。"),
-        },
-    ).model_dump(exclude_none=True)
 
 
 def inspect(workspace: Path, run: dict, record: dict | None) -> dict:

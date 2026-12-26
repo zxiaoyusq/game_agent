@@ -7,8 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from app.services.workflow import engine, pipeline, run_store, runs
-from tests.test_workflow_pipeline import simple_plan
+from app.services.workflow import engine, answers_service, run_store, runs
 
 
 class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
@@ -19,7 +18,6 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(engine, "KNOWLEDGE_DIR", root / "knowledge"))
         self.enterContext(patch.dict(engine.WORKERS, clear=True))
         self.enterContext(patch.dict(engine._ACTIVE_ATTEMPTS, clear=True))
-        self.enterContext(patch.dict(pipeline.PIPELINES, clear=True))
         self.addAsyncCleanup(engine.shutdown_workers, persist=False)
         self.project_id = engine.create_project("任务生命周期", "", "games/demo", [])["id"]
 
@@ -28,8 +26,7 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     def status(self, run_id):
         run = engine.load("runs", run_id)
-        stage = engine.load("projects", self.project_id)["stages"][0]
-        self.assertEqual((stage["run_id"], stage["status"]), (run_id, run["status"]))
+        self.assertEqual(run["project_id"], self.project_id)
         return run["status"]
 
     async def test_workspace_error_fails_and_unregisters_before_model_call(self):
@@ -84,23 +81,6 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(engine.WORKERS)
         self.assertFalse(engine._ACTIVE_ATTEMPTS)
 
-    async def test_pipeline_shutdown_preserves_new_question(self):
-        project = engine.create_project("全流程提问", "", "games/plan", [], production_plan=simple_plan())
-        pipeline.start_pipeline(project["id"])
-        run = engine.start_run(project["id"], "prototype", pipeline_id=project["pipeline"]["id"])
-        pipeline.update_pipeline(project["id"], run_id=run["id"])
-        engine.set_status(run["id"], "awaiting_input", interrupts=[{"id": "name", "value": "名称"}])
-        await engine.shutdown_workers()
-        self.assertEqual(engine.load("projects", project["id"])["pipeline"]["status"], "awaiting_input")
-        self.assertEqual(engine.load("runs", run["id"])["status"], "awaiting_input")
-        self.assertFalse(pipeline.PIPELINES)
-
-    async def test_missing_transition_run_does_not_block_recovery(self):
-        project = engine.create_project("阶段切换", "", "games/plan", [], production_plan=simple_plan())
-        pipeline.update_pipeline(project["id"], status="running", run_id="next-stage")
-        pipeline.recover_pipelines()
-        self.assertEqual(engine.load("projects", project["id"])["pipeline"]["status"], "interrupted")
-        self.assertFalse(pipeline.PIPELINES)
 
     async def test_shutdown_preserves_question_and_drops_old_worker(self):
         # 模拟人工提问刚落库，检查点连接仍在退出，服务此时关停。
@@ -109,7 +89,7 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         await engine.shutdown_workers()
         self.assertEqual(self.status(run_id), "awaiting_input")
         self.assertNotIn(run_id, engine.WORKERS)
-        answered = pipeline.answer_run(run_id, {"color": "蓝色"})
+        answered = answers_service.answer_run(run_id, {"color": "蓝色"})
         self.assertEqual((answered["status"], answered["attempt"]), ("queued", 1))
         await engine.cancel_run(run_id)
 
@@ -132,18 +112,13 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(run_id, engine.WORKERS)
 
     async def test_ownership_loss_cancels_without_storage_access(self):
-        project = engine.create_project("调度器", "", "games/plan", [], production_plan=simple_plan())
-        pipeline.start_pipeline(project["id"])
         run_id = engine.start_run(self.project_id, "prototype")["id"]
         # 失去数据库锁后，原进程只能关闭本地任务，状态交给新所有者恢复。
         with patch.object(engine, "load", side_effect=AssertionError("不应读取业务记录")), \
-                patch.object(engine, "set_status", side_effect=AssertionError("不应写入运行状态")), \
-                patch.object(pipeline, "update_pipeline", side_effect=AssertionError("不应写入流程状态")):
+                patch.object(engine, "set_status", side_effect=AssertionError("不应写入运行状态")):
             await engine.shutdown_workers(persist=False)
         self.assertFalse(engine.WORKERS)
-        self.assertFalse(pipeline.PIPELINES)
         self.assertEqual(self.status(run_id), "queued")
-        self.assertEqual(engine.load("projects", project["id"])["pipeline"]["status"], "running")
 
     async def test_failed_dispatch_replays_interruption_and_accepts_explicit_resume(self):
         """提交回执保留，断线重试不能再调用一次模型或消耗下一轮。"""
@@ -167,60 +142,6 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0)
             execute.assert_awaited_once_with(run_id, resume=True)
 
-    async def test_failed_answer_dispatch_preserves_input_and_retracts_partially_started_worker(self):
-        project = engine.create_project("答复派发失败", "", "games/plan", [], production_plan=simple_plan())
-        pid = project["id"]
-        pipeline.start_pipeline(pid)
-        run_id = engine.start_run(pid, "prototype", pipeline_id=project["pipeline"]["id"])["id"]
-        engine.set_status(run_id, "awaiting_input", interrupts=[{"id": "color", "value": "配色"}])
-        await engine.shutdown_workers()
-        answer = {"color": "蓝色"}
-        with patch.object(pipeline, "launch", side_effect=RuntimeError("调度器故障")), \
-                patch.object(engine, "execute_run", new_callable=AsyncMock) as execute:
-            with self.assertRaisesRegex(RuntimeError, "调度器故障"):
-                await engine.run_control(pipeline.answer_run, run_id, answer, request_id="answer")
-            await asyncio.sleep(0)
-            execute.assert_not_awaited()
-            replay = pipeline.answer_run(run_id, answer, request_id="answer")
-        self.assertFalse(engine.WORKERS)
-        self.assertFalse(engine._ACTIVE_ATTEMPTS)
-        self.assertEqual((replay["status"], replay["pending_answers"]), ("interrupted", answer))
-        current = engine.load("projects", pid)
-        self.assertEqual((current["pipeline"]["status"], current["stages"][0]["status"]),
-                         ("interrupted", "interrupted"))
-        self.assertEqual(len(current["human_answers"]), 1)
-        self.assertEqual(len(replay["answer_submissions"]), 1)
-
-    async def test_scheduler_dispatch_failure_stops_queued_child_but_not_unrelated_submissions(self):
-        project = engine.create_project("恢复计划", "", "games/plan", [], production_plan=simple_plan())
-        pid = project["id"]
-        with patch.object(pipeline, "launch", side_effect=RuntimeError("未提交")):
-            with self.assertRaisesRegex(RuntimeError, "未提交"):
-                pipeline.start_pipeline(pid)
-        self.assertEqual(engine.load("projects", pid)["pipeline"]["status"], "draft")
-        pipeline.start_pipeline(pid)
-        run_id = engine.start_run(pid, "prototype", pipeline_id=project["pipeline"]["id"])["id"]
-        await engine.shutdown_workers()
-        launch, main = pipeline.launch, threading.get_ident()
-
-        def fail_after_commit(project_id):
-            if threading.get_ident() == main:
-                raise RuntimeError("提交后派发失败")
-            return launch(project_id)
-
-        def submit():
-            pipeline.resume_pipeline(pid)
-            engine.start_run(self.project_id, "prototype", request_id="independent")
-
-        with patch.object(pipeline, "launch", side_effect=fail_after_commit), patch.object(engine, "execute_run", self.hold):
-            with self.assertRaisesRegex(RuntimeError, "提交后派发失败"):
-                await engine.run_control(submit)
-        self.assertEqual(engine.load("projects", pid)["pipeline"]["status"], "interrupted")
-        self.assertEqual(engine.load("runs", run_id)["status"], "interrupted")
-        self.assertNotIn(run_id, engine.WORKERS)
-        self.assertNotIn(pid, pipeline.PIPELINES)
-        other = engine.start_run(self.project_id, "prototype", request_id="independent")
-        self.assertIn(other["id"], engine.WORKERS)
 
     async def test_unexpected_worker_and_scheduler_exit_await_explicit_resume(self):
         worker = AsyncMock(side_effect=RuntimeError("协程意外退出"))
@@ -229,15 +150,6 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "意外退出"):
                 await engine.WORKERS[run_id]
         self.assertEqual(self.status(run_id), "interrupted")
-        project = engine.create_project("调度器意外退出", "", "games/plan", [], production_plan=simple_plan())
-        pid = project["id"]
-        pipeline.start_pipeline(pid)
-        scheduler = pipeline.PIPELINES[pid]
-        scheduler.cancel()
-        await asyncio.gather(scheduler, return_exceptions=True)
-        self.assertEqual(engine.load("projects", pid)["pipeline"]["status"], "interrupted")
-        self.assertNotIn(pid, pipeline.PIPELINES)
-
     async def _delay_dispatch(self):
         """在真实提交后、返回主循环前拦住工作线程，稳定复现并发窗口。"""
         submitted, finish = threading.Event(), threading.Event()
@@ -251,7 +163,7 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(engine, "execute_run", self.hold))
         request = asyncio.create_task(engine.run_control(submit))
         self.assertTrue(await asyncio.to_thread(submitted.wait, 5))
-        return request, finish, engine.load("projects", self.project_id)["stages"][0]["run_id"]
+        return request, finish, engine.project_runs(self.project_id)[0]["id"]
 
     async def test_delayed_thread_dispatch_cannot_replace_resumed_attempt(self):
         """第二次执行已在其他入口开始，第一次的登记才回到事件循环。"""
@@ -296,12 +208,3 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.status(run_id), "queued")
         engine.recover_interrupted_runs()
         self.assertEqual(self.status(run_id), "interrupted")
-
-    async def test_pipeline_cancel_never_replays_historical_events(self):
-        project = engine.create_project("轻量取消", "", "games/plan", [], production_plan=simple_plan())
-        pid = project["id"]
-        pipeline.start_pipeline(pid)
-        run = engine.start_run(pid, "prototype", pipeline_id=project["pipeline"]["id"])
-        with patch.object(run_store, "load", side_effect=AssertionError("取消不应回放项目事件")):
-            await engine.cancel_pipeline(pid)
-        self.assertEqual(engine.load("runs", run["id"])["status"], "cancelled")

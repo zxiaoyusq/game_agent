@@ -3,6 +3,7 @@
 import hashlib
 import os
 import posixpath
+import re
 import stat
 import time
 from datetime import datetime, timezone
@@ -11,7 +12,8 @@ from typing import BinaryIO
 from urllib.parse import quote, unquote, urlsplit
 
 from app.services import unity_web
-from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, is_build_companion
+from app.services.workflow.game_delivery import version_build
+from app.services.workflow.publishing import PRIVATE_FILENAMES, STATIC_SUFFIXES, is_build_companion, is_h5_bundle
 from app.services.workflow.web_resources import HTMLResources
 from app.services.workflow.workspace import checked_child
 
@@ -23,6 +25,10 @@ def _preview_resource(base: Path, relative: Path) -> bool:
     """导入暂存已按引擎过滤。直接读取原目录时还须存在同目录的 Unity 加载器。"""
     if relative.suffix.lower() in STATIC_SUFFIXES:
         return True
+    # 私有 H5 验收分包仅在冻结的已核对目录提供。未交付的工作目录及普通 ZIP 仍不可读。
+    if is_h5_bundle(relative):
+        return (base.parts[-2:] == (".game-agent", "build") and len(base.parts) >= 5
+                and base.parts[-5] == "inputs" and re.fullmatch(r"[a-f0-9]{64}", base.parts[-3]) is not None)
     if not unity_web.is_build_asset(relative):
         return False
     if base.parts[-2:] == (".game-agent", "build"):
@@ -58,7 +64,8 @@ def preview_file(base: Path, relative: str) -> Path:
     return target
 
 
-def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str | None = None) -> dict:
+def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str | None = None,
+                     frozen_revision: str | None = None) -> dict:
     """版本覆盖 JS、CSS、贴图等全部静态文件，日志变化不会触发游戏重载。
 
     文件至少静置一秒且 HTML 的本地资源齐全后才提供新版本；这仅表示可以
@@ -69,6 +76,10 @@ def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str
         index = preview_file(base, entry)
         if not index.stat().st_size:
             return {**waiting, "reason": "正在写入游戏入口"}
+        prefix = url_prefix or f"/api/workflow/projects/{project_id}/preview"
+        if frozen_revision:
+            # 只有归档完成的不可变版本才能走这里。避免用户首次点开时再等待文件静置或逐个扫描。
+            return {"status": "ready", "url": f"{prefix}/{quote(entry)}", "revision": frozen_revision}
         records = []
         latest = 0
         for directory, names, filenames in os.walk(base, followlinks=False):
@@ -98,7 +109,6 @@ def describe_preview(project_id: str, base: Path, entry: str, *, url_prefix: str
             relative = posixpath.normpath(posixpath.join(posixpath.dirname(entry), unquote(parsed.path)))
             preview_file(base, relative)
         revision = hashlib.sha256("\n".join(records).encode()).hexdigest()[:20]
-        prefix = url_prefix or f"/api/workflow/projects/{project_id}/preview"
         return {"status": "ready", "url": f"{prefix}/{quote(entry)}",
                 "revision": revision, "file_count": len(records),
                 "updated_at": datetime.fromtimestamp(latest / 1e9, timezone.utc).isoformat()}
@@ -116,7 +126,13 @@ def standalone_build_directory(store: Path, run_id: str) -> Path:
 
 
 def open_standalone_asset(store: Path, run_id: str, relative: str) -> BinaryIO:
-    base = standalone_build_directory(store, run_id)
+    digest, separator, path = relative.partition("/")
+    if separator and re.fullmatch(r"[0-9a-f]{64}", digest):
+        base = version_build(store, {"run_id": run_id, "build_sha256": digest})
+        relative = path
+    else:
+        # 原先的开发预览和旧任务不带版本号。
+        base = standalone_build_directory(store, run_id)
     return open_preview_asset(store, base / _static_path(base, relative))
 
 
@@ -148,17 +164,24 @@ def standalone_preview(store: Path, run: dict, session_token: str) -> dict:
     from app.services.workflow.project_engines import host_bound_source
 
     # 直接打开这类入口只会离开本地预览，不给用户展示可试玩的状态。
-    if host_bound_source(run.get("source_import")):
+    if not run.get("delivery_check") and host_bound_source(run.get("source_import")):
         return {"status": "unavailable", "url": None, "revision": None,
                 "reason": "原包依赖原站，无法独立试玩。请提供可独立运行的工程。"}
     run_id = run["id"]
     try:
-        base = standalone_build_directory(store, run_id)
-        # 使用导入时的真实入口，保留子目录 HTML 中资源相对地址的含义。
-        entry = (run.get("source_import") or {}).get("entry") or "index.html"
         ticket = run_preview_ticket(session_token, run_id)
         prefix = f"/api/workflow/runs/{run_id}/preview/{ticket}"
-        result = describe_preview(run["project_id"], base, entry, url_prefix=prefix)
+        check = run.get("delivery_check")
+        if check and run.get("status") == "completed":
+            base = version_build(store, {**check, "run_id": run_id})
+            prefix += "/" + check["build_sha256"]
+            result = describe_preview(run["project_id"], base, check["entry"], url_prefix=prefix,
+                                      frozen_revision=check["build_sha256"])
+        else:
+            base = standalone_build_directory(store, run_id)
+            # 使用导入时的真实入口，保留子目录 HTML 中资源相对地址的含义。
+            entry = (run.get("source_import") or {}).get("entry") or "index.html"
+            result = describe_preview(run["project_id"], base, entry, url_prefix=prefix)
     except (OSError, ValueError):
         result = {"status": "waiting", "url": None, "revision": None, "reason": "本次运行的构建目录不可读取"}
     if result["status"] != "ready" and run.get("status") in {"completed", "failed", "cancelled", "interrupted"}:

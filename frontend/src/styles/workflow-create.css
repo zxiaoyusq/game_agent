@@ -554,22 +554,6 @@ body:has(.creation-studio) {
 .creation-studio .advanced-plan summary {
   line-height: 1.8;
 }
-.creation-studio .plan-editor .stage-plan {
-  border-color: #ffffff0c;
-}
-.creation-studio .stage-plan h4 {
-  color: #adc7bf;
-}
-.creation-studio .skill-option small {
-  color: #7e8d9d;
-}
-.creation-studio .plan-editor .publish-choice {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 18px;
-}
 .creation-studio .creation-form input[type='checkbox'] {
   display: inline-block;
   width: 15px;
@@ -580,14 +564,6 @@ body:has(.creation-studio) {
   margin: 0;
   border-radius: 4px;
   cursor: pointer;
-}
-.creation-studio .plan-editor .skill-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-}
-.creation-studio .plan-editor .skill-option input {
-  margin-top: 4px;
 }
 .creation-reference-heading {
   display: flex;
@@ -698,29 +674,6 @@ body:has(.creation-studio) .reference-overlay {
 /* 确认区保持可见的动作层级，不用点击装饰性的“发送”就直接执行。 */
 .creation-launch {
   margin-top: 22px;
-}
-.launch-flow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  justify-content: center;
-  color: #697c87;
-  padding: 7px 0 23px;
-}
-.launch-flow > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.launch-flow i {
-  font: normal 9px monospace;
-  color: #577e74;
-}
-.launch-flow svg {
-  margin-left: 7px;
-  color: #485b66;
 }
 .launch-action {
   display: flex;
@@ -883,9 +836,6 @@ body:has(.creation-studio) .reference-overlay {
   .creation-submit {
     width: 100%;
   }
-  .launch-flow {
-    gap: 9px;
-  }
 }
 @media (max-width: 760px) {
   /* 移动端输入文字保持 16px，避免 iOS 聚焦时自动放大整个页面。 */
@@ -1013,21 +963,6 @@ body:has(.creation-studio) .reference-overlay {
   .creation-studio .creation-field-row {
     gap: 0 13px;
   }
-  .launch-flow {
-    gap: 8px;
-    padding-bottom: 17px;
-  }
-  .launch-flow > span {
-    font-size: 9px;
-    gap: 4px;
-  }
-  .launch-flow i {
-    font-size: 8px;
-  }
-  .launch-flow svg {
-    width: 9px;
-    margin-left: 0;
-  }
   .launch-action {
     padding: 17px;
   }
@@ -1082,12 +1017,6 @@ body:has(.creation-studio) .reference-overlay {
   .composer-reference {
     padding: 2px;
   }
-  .launch-flow {
-    gap: 6px;
-  }
-  .launch-flow i {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .creation-studio *,
@@ -1097,4 +1026,8 @@ body:has(.creation-studio) .reference-overlay {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+.creation-studio .creation-form .prepare-choice {
+  margin-bottom: 18px;
 }

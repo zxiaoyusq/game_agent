@@ -114,7 +114,7 @@ def _ownership(root: Path, store: Path, identifier: str, project_id: str | None,
 
 def _check_activity(store: Path, projects: dict, owners: set[str], pending: dict) -> tuple[set[str], set[str]]:
     """校验持久状态和内存中的执行任务，合并已通过上次预检的运行范围。"""
-    from app.services.workflow import engine, pipeline
+    from app.services.workflow import engine
 
     # 按项目批量读取活动状态。重试时沿用已持锁核对的归属，允许部分记录已经清理。
     frozen_ids = set(pending.get("run_ids", ()))
@@ -126,11 +126,8 @@ def _check_activity(store: Path, projects: dict, owners: set[str], pending: dict
         worker = engine.WORKERS.get(key)
         if run.get("status") in engine.ACTIVE or (worker is not None and not worker.done()):
             raise GameDeletionConflict("该游戏还有生成任务在执行，请先取消任务或等待完成。")
-    for key in owners:
-        worker = pipeline.PIPELINES.get(key)
-        running = projects.get(key, {}).get("pipeline", {}).get("status") == "running"
-        if running or (worker is not None and not worker.done()):
-            raise GameDeletionConflict("该游戏的全流程任务仍在执行，请先取消任务或等待完成。")
+    if any(projects.get(key, {}).get("pipeline", {}).get("status") == "running" for key in owners):
+        raise GameDeletionConflict("该游戏的历史任务仍在执行，请先取消任务或等待完成。")
 
     run_ids = set(runs) | frozen_ids
     # 兼容旧删除收据中的历史线程范围。正式业务只按 PG 中已确认归属的运行 ID 清理。

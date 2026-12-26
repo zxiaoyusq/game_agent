@@ -5,7 +5,8 @@ import logging
 import os
 import sqlite3
 import tempfile
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
+from threading import Lock
 from pathlib import Path
 
 from app.services import documents
@@ -13,6 +14,7 @@ from app.services.workflow import event_activity, event_metrics, legacy_run_snap
 from app.services.workflow.run_codec import HEADER_FIELDS
 
 logger = logging.getLogger(__name__)
+_CONNECTION_LOCK = Lock()
 
 
 def _index(path):
@@ -120,9 +122,18 @@ def delete(path: Path) -> None:
     path.unlink(missing_ok=True)
 
 
+@contextmanager
 def _open(path, mode):
     # 测试在私有目录中更新旧记录。即便模拟删除失败也不允许自动创建空库。
-    return sqlite3.connect(path.resolve().as_uri() + "?mode=" + mode, uri=True, timeout=10)
+    # 本机 SQLite 3.51.0 同时打开连接和关闭最后的 WAL 连接时可能互锁。只串行化连接
+    # 的开关，事务仍可并发，保留轮询、任务恢复和并发提交的真实交错。
+    with _CONNECTION_LOCK:
+        db = sqlite3.connect(path.resolve().as_uri() + "?mode=" + mode, uri=True, timeout=10)
+    try:
+        yield db
+    finally:
+        with _CONNECTION_LOCK:
+            db.close()
 
 
 def _sync_dir(directory):
@@ -144,7 +155,7 @@ def _install(path, record):
     os.close(fd)
     temp = Path(name)
     try:
-        with closing(sqlite3.connect(temp)) as db:
+        with _open(temp, "rw") as db:
             db.execute("PRAGMA journal_mode=WAL")
             with db:
                 legacy_run_snapshot.create_snapshot(db, record)
@@ -179,7 +190,7 @@ def _transaction(path, *, write=False):
             return
         _install(path, index)
     try:
-        with closing(_open(legacy_run_snapshot.database_path(path), "rw" if write else "ro")) as db, db:
+        with _open(legacy_run_snapshot.database_path(path), "rw" if write else "ro") as db, db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db, None
     except sqlite3.DatabaseError as error:

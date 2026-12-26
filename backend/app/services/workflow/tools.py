@@ -56,7 +56,7 @@ def create_tool_guard(files: WorkspaceBackend, emit: Callable[[str, str, dict], 
                      "extract_reference_asset", "submit_recovery_review", "submit_milestone",
                      "analyze_package_size", "optimize_game_assets", "bake_game_assets", "audit_game_ads",
                      "eval", "batch_inspect_assets", "compare_asset_manifests",
-                     "apply_asset_mapping", "batch_update_game_config"}
+                     "apply_asset_mapping", "batch_update_game_config", "record_asset_evidence", "copy_uploaded_image"}
 
     @asynccontextmanager
     async def file_access(call):
@@ -248,6 +248,23 @@ def _reference_reader(root: Path, emit: Callable, *, scope: str = "") -> BaseToo
 def _knowledge_readers(knowledge_dir: Path, run: dict, emit: Callable,
                        skill_input_dir: Path | None) -> list[BaseTool]:
     """技能入口与配套资料共用冻结输入。旧入口转发配套路径时沿用同一组工具。"""
+    from app.services.workflow import skill_catalog, skill_inputs
+
+    @tool
+    def find_skills(category: str = "", query: str = "", offset: int = 0, limit: int = 5) -> str:
+        """按分类 ID 和用途查询可选技能，每页最多 5 项。用返回路径调用 read_skill。"""
+        if not skill_input_dir or not run.get("skill_index"):
+            raise ValueError("当前任务没有可选技能索引")
+        if category and category not in skill_catalog.CATEGORIES:
+            raise ValueError("可用分类：" + "、".join(skill_catalog.CATEGORIES))
+        rows = skill_catalog.ranked(skill_inputs.optional_skills(run, skill_input_dir),
+                                     categories=[category] if category else [], query=query[:256],
+                                     engines=run["skill_selection"].get("engines", []))
+        start, size = max(0, offset), min(5, max(1, limit))
+        items = [skill_catalog.card(item) for item in rows[start:start + size]]
+        emit("skill_search", "按需查找可选技能", {"category": category, "paths": [item["path"] for item in items]})
+        return json.dumps({"total": len(rows), "items": items}, ensure_ascii=False, separators=(",", ":"))
+
     @tool
     def read_skill(path: str) -> str:
         """读取归档 Skill 入口并记录内容哈希；兼容读取同包配套文本，入口 path 使用技能列表中的路径。"""
@@ -256,7 +273,7 @@ def _knowledge_readers(knowledge_dir: Path, run: dict, emit: Callable,
                 return read_skill_resource.invoke({"path": path})
             if skill_input_dir is None:
                 raise ValueError("运行技能输入目录缺失，不能回退到当前知识库")
-            content, evidence = read_frozen_skill(run, path, skill_input_dir, entry=True)
+            content, evidence = read_frozen_skill(run, path, skill_input_dir, entry=True, knowledge_dir=knowledge_dir)
             emit("skill_read", "读取本次运行冻结的技能规范", evidence)
             return content
         # 历史检查点不补加快照或重新选型，继续使用创建时的读取协议。
@@ -275,7 +292,8 @@ def _knowledge_readers(knowledge_dir: Path, run: dict, emit: Callable,
         if "skill_snapshot" in run:
             if skill_input_dir is None:
                 raise ValueError("运行技能输入目录缺失，不能回退到当前知识库")
-            content, evidence = read_frozen_skill(run, path, skill_input_dir, offset=offset, limit=limit)
+            content, evidence = read_frozen_skill(run, path, skill_input_dir, offset=offset, limit=limit,
+                                                   knowledge_dir=knowledge_dir)
             emit("skill_resource_read", "读取本次运行冻结的技能配套文本", evidence)
             return content
         base = knowledge_dir / "skill" / "docs"
@@ -307,7 +325,9 @@ def _knowledge_readers(knowledge_dir: Path, run: dict, emit: Callable,
 
     # 入口和配套文本分别冻结；只有入口、没有配套资料的小包无需额外的翻页工具。
     readers = []
-    if run.get("skill_paths"):
+    if run.get("discover_skills"):
+        readers.extend([find_skills, read_skill, read_skill_resource])
+    elif run.get("skill_paths"):
         readers.append(read_skill)
         # 精简入口的完整原文也通过配套读取工具访问，即使该包没有单独章节。
         has_original = any("source_sha256" in item for item in run.get("skill_snapshot", []))
@@ -464,15 +484,22 @@ def create_workflow_tools(
     if plain:
         reads.append(_reference_reader(root, emit, scope=run.get("reference_scope", "")))
     reads.extend(_knowledge_readers(knowledge_dir, run, emit, skill_input_dir))
-    reads.append(_asset_inspector(workspace, run, emit))
+    # 没有工程、参考资料或历史文件的纯报告没有可盘点的游戏资源或广告。
+    route = run.get("task_route") or {}
+    stage = run.get("stage")
+    empty_report = (route and stage == "prototype" and not route.get("analysis") and not run.get("interpreter_reason")
+                    and not run.get("source_import") and not plain and not archive
+                    and (not workspace.exists() or not any(workspace.iterdir())))
+    if not empty_report:
+        reads.append(_asset_inspector(workspace, run, emit))
     if run.get("runtime_only"):
         return [*import_tools, *reads]
     if (run.get("source_import") or {}).get("engine") == "static-web" and not run.get("three_recovery"):
         from app.services.workflow.bundle_search import create_bundle_search
         reads.append(create_bundle_search(WorkspaceBackend(workspace), emit))
-    # 广告盘点仅对本次选中的广告专项开放，不绑定构建、发布或普通包体优化。
+    # 盘点只读，技能选择不再控制普通工程工具的权限。
     from app.services.workflow.skill_routing import GAME_ADS
-    if GAME_ADS in run.get("skill_paths", []) and run["stage"] != "art":
+    if not empty_report and stage != "art" and (route or GAME_ADS in run.get("skill_paths", [])):
         from app.services.workflow.ad_tools import create_ad_audit_tool
         reads.append(create_ad_audit_tool(workspace, emit, load_run))
     if run.get("interpreter_reason"):
@@ -481,12 +508,13 @@ def create_workflow_tools(
 
         # 原工具保持原位。批量写入须沿用导入工具的权限，并在工作区外留有运行私有备份。
         reads.extend(create_batch_read_tools(workspace, run, emit))
-        if skill_input_dir and import_tools:
+        if skill_input_dir and import_tools and not run.get("read_only"):
             import_tools.extend(create_batch_write_tools(
                 workspace, run, emit, backup_dir=skill_input_dir.parent / "batch-backups",
                 allowed_tools={item.name for item in import_tools},
             ))
-    if (run.get("validation_policy") == "incremental-v1" or run.get("three_recovery")) and run["stage"] in {"code", "test"}:
+    if (not run.get("task_route") and run.get("stage") in {"code", "test"}
+            and (run.get("validation_policy") == "incremental-v1" or run.get("three_recovery"))):
         # 恢复交接已冻结美术，不再注入生图、工程外写入及无关构建工具。
         return [*import_tools, *reads]
 
@@ -497,11 +525,14 @@ def create_workflow_tools(
 
     # 独立美术可明确要求仅构建，普通美术和原型不提前执行开发验收。
     mode = relaxed_verification(run)
-    needs_validation = legacy or run["stage"] in {"code", "test"} or mode == "basic"
+    needs_validation = legacy or stage in {"code", "test"} or mode == "basic"
     if needs_validation and not run.get("source_import") and mode != "none":
         tools.append(_validation_tool(workspace, run, emit, load_run, manifest_dir))
     if archive:
-        tools.extend(create_reference_tools(root, workspace, emit))
+        tools.extend(item for item in create_reference_tools(root, workspace, emit)
+                     if not run.get("read_only") or item.name != "extract_reference_asset")
+    from app.services.workflow.asset_rules import create_asset_tools
+    tools.extend(create_asset_tools(root, workspace, run, emit, load_run))
     production = create_production_tools(workspace, run, emit)
     if legacy and (run.get("source_import") or mode):
         production = [tool for tool in production if tool.name != "prepare_web_runtime"]

@@ -16,8 +16,9 @@ from unittest.mock import patch
 import httpx
 from fastmcp.exceptions import ToolError
 
-from app.services.workflow import auto_source, engine, game_sources, project_imports, submission_status
+from app.services.workflow import auto_source, engine, game_sources, project_imports
 from tests import test_mcp
+from tests.game_task_helpers import submit_and_wait
 from tests.test_project_imports import archive_bytes, chunks
 
 
@@ -45,14 +46,11 @@ class LinkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(game_sources.brand_changes("替换 Logo，保留游戏名"), (False, True))
         self.assertEqual(game_sources.brand_changes("游戏名改成小球，Logo不改"), (True, False))
         self.assertFalse(game_sources.requests_reskin("不要换皮，只改名"))
-        self.assertEqual(game_sources.link_work(BRIEF), "code")
         for prompt in ("改按钮", "优化游戏启动速度", "给这个游戏接入 SDK", "只测试这个游戏", "只读试玩", "测试游戏能否运行"):
             self.assertTrue(game_sources.infer_brief_source(self.root, URL + " " + prompt)[0])
-            self.assertIsNone(game_sources.link_work(prompt))
         for prompt in ("参考这个游戏设计一款新游戏", "只画一个Logo", "怎么改名？", "先别优化", "只评估换皮成本",
                        "改名建议", "只想看改Logo效果图", "仅画一张改名后的Logo"):
             self.assertFalse(game_sources.needs_game_project(URL + " " + prompt))
-            self.assertIsNone(game_sources.link_work(prompt))
 
     def test_isolated_listing_never_loads_runtime(self):
         tools = Path(__file__).resolve().parents[2] / "scripts/game-import"
@@ -74,20 +72,20 @@ class LinkSourceTests(unittest.IsolatedAsyncioTestCase):
         dest = self.root / "knowledge/skill/docs" / skill
         dest.parent.mkdir(parents=True)
         shutil.copyfile(Path(__file__).resolve().parents[2] / "skills" / skill, dest)
-        args = dict(name="测试工程", request_id="yandex-source", brief=BRIEF)
+        args = dict(name="测试工程", request_id="yandex-source", prompt=BRIEF)
         with patch.object(auto_source, "_capture", return_value=(None, "等待补件")) as lookup:
             async with self.client() as client:
-                waiting = await self.call(client, "create_project", **args)
+                waiting = await submit_and_wait(self, client, intent={"art_request": "换皮", "source_use": "project"}, **args)
                 self.assertEqual(waiting["status"], "awaiting_source")
-                self.assertFalse(waiting["started"] or waiting["image_fallback"])
+                self.assertFalse(waiting["started"])
                 self.assertEqual(waiting["source_check"]["canonical_url"], CANONICAL)
                 lookup.assert_called_once_with(self.root, "mcp:admin", "yandex", CANONICAL)
-                receipt = submission_status.lookup_submission(args["request_id"], "source", "mcp:admin")
+                receipt = await self.call(client, "get_task", task_id=waiting["task_id"])
                 self.assertEqual(receipt["source_upload"], waiting["source_upload"])
                 key = waiting["source_upload"]["request_id"]
                 for owner, request_id in (("mcp:limited", key), ("mcp:admin", "other-upload")):
                     await project_imports.upload_project(self.root, owner, "game.zip", request_id, chunks(archive_bytes()))
-                self.assertEqual((await self.call(client, "create_project", **args))["status"], "awaiting_source")
+                self.assertEqual((await submit_and_wait(self, client, intent={"art_request": "换皮", "source_use": "project"}, **args))["status"], "awaiting_source")
                 # 和客户端一样走临时授权、HTTP 上传和回执找回，不直接构造成功的内部记录。
                 content = archive_bytes()
                 spec = dict(kind="project", temporary_upload=True, request_id=key, filename="game.zip",
@@ -100,45 +98,45 @@ class LinkSourceTests(unittest.IsolatedAsyncioTestCase):
                 response.raise_for_status()
                 package = response.json()
                 self.assertEqual((await self.call(client, "get_upload_info", **spec))["matched_upload"], package)
-                created = await self.call(client, "create_project", **args)
+                task = await submit_and_wait(self, client, intent={"art_request": "换皮", "source_use": "project"}, **args)
+                self.assertTrue(task.get("run_id"), task)
+                created = engine.get_project(task["project_id"])
                 self.assertEqual(created["source_import"]["sha256"], package["sha256"])
                 self.assertEqual(created["source_import"]["origin"]["method"], "user_upload")
-                self.assertEqual(created["link_brand"], dict(name=True, logo=True, reskin=True))
-                self.assertIsNone(created["publication"])
-                run = engine.load("runs", created["standalone_run"]["id"])
+                self.assertFalse(created.get("publication"))
+                run = engine.load("runs", task["run_id"])
                 self.assertEqual(run["stage"], "code")
                 self.assertTrue(run["skill_selection"]["context"]["include_art"])
-                self.assertEqual(run["link_brand"], created["link_brand"])
+                self.assertEqual(run["prompt"], BRIEF)
                 self.assertFalse(run["auto_publish"])
-                retry = await self.call(client, "create_project", **args)
-                self.assertEqual(retry["standalone_run"]["id"], run["id"])
+                retry = await submit_and_wait(self, client, intent={"art_request": "换皮", "source_use": "project"}, **args)
+                self.assertEqual(retry["run_id"], run["id"])
                 self.assertEqual(len(engine.project_runs(created["id"])), 1)
 
     async def test_registered_id_beats_online_lookup_and_same_project_accepts_alias(self):
-        from app.mcp.task_tools import require_linked_project
         from tests.test_game_sources import GameSourceTests
 
         self.url = CANONICAL
         GameSourceTests.register(self)
         with patch.object(auto_source, "acquire_source", side_effect=AssertionError("已有登记不能出网")):
             async with self.client() as client:
-                created = await self.call(client, "create_project", name="已登记原包", brief="仅取包",
-                                          source_url=URL, request_id="registered")
+                task = await submit_and_wait(self, client, name="已登记原包", prompt="仅取包", prepare_only=True,
+                                             source_url=URL, request_id="registered")
+                created = engine.get_project(task["project_id"])
                 self.assertEqual(created["source_import"]["origin"]["source_url"], CANONICAL)
                 self.assertFalse(engine.project_runs(created["id"]))
-                require_linked_project(BRIEF, created)
-                with self.assertRaisesRegex(ValueError, "create_project"):
-                    require_linked_project(BRIEF.replace("272037", "272038"), created)
-                require_linked_project("参考这个游戏设计一张海报 " + URL)
-                require_linked_project("只画一个Logo " + URL)
+                game_sources.require_linked_project(self.root, BRIEF, created)
+                with self.assertRaisesRegex(ValueError, "submit_task"):
+                    game_sources.require_linked_project(self.root, BRIEF.replace("272037", "272038"), created)
+                game_sources.require_linked_project(self.root, "参考这个游戏设计一张海报 " + URL)
+                game_sources.require_linked_project(self.root, "只画一个Logo " + URL)
 
     async def test_unrelated_project_and_image_fallback_are_blocked(self):
         async with self.client() as client:
-            with self.assertRaisesRegex(ToolError, "create_project"):
+            with self.assertRaisesRegex(ToolError, "submit_task"):
                 await self.call(client, "start_image_job", request_id="image-request", prompt=BRIEF)
-            with self.assertRaisesRegex(ToolError, "create_project"):
-                await self.call(client, "start_standalone_task", project_id=self.project["id"], stage="code",
-                                request_id="wrong-project", prompt=URL + " 修复按钮问题")
+            with self.assertRaisesRegex(ValueError, "submit_task"):
+                game_sources.require_linked_project(self.root, URL + " 修复按钮问题", self.project)
             self.assertFalse(engine.project_runs(self.project["id"]))
 
     async def test_authorized_release_and_source_only_request(self):
@@ -158,8 +156,9 @@ class LinkSourceTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ, GAME_IMPORT_OWNED_ROOTS="https://team.example.com/h5/"), \
                 patch.object(auto_source, "_capture", return_value=result) as lookup:
             async with self.client() as client:
-                project = await self.call(client, "create_project", name="取包", request_id="get-package",
-                                          brief="优化游戏启动速度", source_url=URL)
+                task = await submit_and_wait(self, client, name="取包", request_id="get-package",
+                                             prompt="仅取包", prepare_only=True, source_url=URL)
+                project = engine.get_project(task["project_id"])
                 self.assertEqual(project["source_import"]["origin"]["yandex"]["release_url"], ENTRY)
                 self.assertEqual(project["source_import"]["origin"]["source_url"], CANONICAL)
                 self.assertEqual(origin["source_url"], ENTRY)

@@ -52,8 +52,25 @@ def plain_path(workspace: Path, relative: str) -> Path:
     return cursor
 
 
+def npm_build(workspace: Path) -> bool:
+    """没有编译脚本的纯静态工程可能直接在 dist 内维护游戏文件。"""
+    package = plain_path(workspace, "package.json")
+    if not package.is_file():
+        return False
+    data = json.loads(package.read_text(encoding="utf-8-sig"))
+    return bool((data.get("scripts") or {}).get("build"))
+
+
+def static_root(workspace: Path) -> bool:
+    """新建的无编译网页既可以位于根目录，也可以直接位于 dist。"""
+    return (workspace.parent.name == "standalone" and plain_path(workspace, "index.html").is_file()
+            and not npm_build(workspace))
+
+
 def build_directory(workspace: Path) -> Path:
-    return plain_path(workspace, ".game-agent/build") if import_record(workspace) else workspace / "dist"
+    if import_record(workspace) or static_root(workspace):
+        return plain_path(workspace, ".game-agent/build")
+    return workspace / "dist"
 
 
 async def prepare_browser(workspace: Path) -> dict:

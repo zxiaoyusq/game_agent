@@ -59,6 +59,8 @@ def _inputs(root, case, model):
     folder = root / "store/inputs/bench/skills"
     run.update(skill_inputs.freeze_skill_inputs([SKILL], skill_inputs.list_skills(KNOWLEDGE),
                                                KNOWLEDGE, folder, progressive=True))
+    # 基准隔离执行器，固定模型意图层的结构化输出，不依赖提示词正则。
+    run["task_route"] = {"analysis": {"inventory": "inventory", "levels": "config"}.get(case, "")}
     run["interpreter_reason"] = skill_routing.analysis_reason(run, request, project)
     if run["interpreter_reason"] and not interpreter.available():
         raise RuntimeError("本轮需要 QuickJS，无法记录有效成绩")

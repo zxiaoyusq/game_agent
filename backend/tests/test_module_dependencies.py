@@ -15,7 +15,6 @@ KNOWN_PAIRS = {
     ("app.services.workflow.import_runtime", "app.services.workflow.standalone"),
     ("app.services.workflow.import_runtime", "app.services.workflow.unity_writeback"),
     ("app.services.workflow.import_runtime", "app.services.workflow.workspace"),
-    ("app.services.workflow.publishing", "app.services.workflow.validation"),
 }
 
 
@@ -53,4 +52,4 @@ class ModuleDependencyTests(unittest.TestCase):
         self.assertFalse(graph["app.services.game_deletion_receipts"] & orchestrators)
         self.assertNotIn("app.services.produced_game_deletion", graph[base + "engine"])
         self.assertNotIn(base + "pipeline", graph[base + "engine"])
-        self.assertNotIn(base + "task_controls", graph[base + "pipeline"])
+        self.assertNotIn(base + "pipeline", graph)

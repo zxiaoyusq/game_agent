@@ -2,37 +2,46 @@
 
 后端使用 FastAPI，本地开发通过 Conda `base` 运行 Python 3.13，正式站使用独立的 Python 3.14 容器。前端使用 Vue 3 和 Vite。参见[工作流框架版本和升级验证](docs/agent-production/framework-upgrade-20261215.md)。
 
-网站统一通过登录后的全流程工作台创建和执行游戏项目，首页提供「全流程工作台」、「知识库管理」、
-「产出游戏」和「数据看板」入口。旧版独立策划、美术、研发和运营页面及其专用接口已移除。
-全流程仍共用模型调用、图片生成和知识库服务，已有项目记录与游戏文件保持原样。
+首页提供「任务工作台」「知识库管理」「产出游戏」和「数据看板」。网页与远程 MCP 共用一套 DeepAgents 任务执行器、图片服务、工程版本和交付记录。
 
 ## 游戏生产工作流
 
-同事首次接入或需要刷新 MCP 工具时，可直接转发 [MCP 1 分钟接入速查](backend/MCP_MAC_CODEX.md#1-分钟接入速查)。
+同事首次接入或升级后，可直接转发 [MCP 通用接入说明](backend/MCP_MAC_CODEX.md)，并在客户端重新发现工具。
 
 Windows 同事遇到 MCP 断连时，转发 [Windows 接入与断连排查](docs/mcp-windows/README.md) 和同目录的匿名检测脚本，按网络分别回传检测结果。
 
-独立生成一张图时，MCP 客户端用 `start_image_job` 提交，再用 `get_image_job` 领取 PNG。针对已有项目单独换皮，用 `start_standalone_task` 在副本中选取美术阶段与 Skill。按运行 ID 调用 `query_artifacts` 即可下载已经生成的图片预览。[单图与美术预览](backend/MCP.md#单图与美术预览)
+网页在「任务工作台」点击「创建新项目」。MCP 调用 `submit_task`，必填 `request_id` 和本次原话 `prompt`。目标可以组合，例如「把主角换成熊猫，保留动画，再加一关并测试」。不需要指定阶段，也不用分多次派单。只有生成或编辑一张独立图片时，可用 `start_image_job` 和 `get_image_job` 直接调用图片服务。
 
-研发工作台使用四阶段：**原型定义 → 美术资源 → 代码与集成 → 测试验收**。
-项目、运行、事件、产物快照和确认状态保存在后端；任务由 DeepAgents 实际执行。网页在创建项目及运行阶段时都可以选择「API Key 网关」或「Codex CLI（服务器登录）」。两种来源的新项目都默认使用 `gpt-6.2-sol`。API 也可选模型列表中的 Claude、DeepSeek，Codex CLI 也支持 `gpt-6.1-sol`。已有项目沿用保存的模型。两种来源不自动回退。
-启动前按 [API Key 全流程说明](docs/agent-production/deepagents-api-workflow.md) 配置服务器网关和密钥。当前执行服务按可信本机、单后端进程运行，具体执行边界见后端说明。
+### 网页操作
 
-- [目标与验收依据](docs/agent-production/requirements.md)
-- [四阶段最终审计](docs/agent-production/acceptance.json)
-- [Skill 迭代记录](docs/agent-production/skill-evolution.md)
-- [Cocos 游戏工程](games/ball-sort-fusion/README.md)
-- [跨品类复用与知识组织](docs/agent-production/reuse.md)
+1. 填写本次目标和项目名，可选模板或导入导出的任务 JSON。新游戏直接写需求。已有游戏可填写链接，或点击「基于上传工程继续开发」后选择原工程 ZIP。只想取包或建档时，在「执行与交付」勾选「仅准备工程」。
+2. 在创意输入框选择「服务器 API Key」或「Codex CLI」，模型列表来自服务端。新项目默认使用服务器 API Key 的 `gpt-6.2-sol`，两种来源不会在失败时互相切换。参考资料、生图型号和调用预算在「美术与参考」设置。
+3. 在「执行与交付」按需设置验收范围、已复核清单、多个版本的目标与 Skill 偏好。核对后勾选确认，点击「确认并开始任务」。受理期间可查看任务编号、需求理解和准备进度，也可停止。信息不足时按提示补充。
+4. 工作台左侧显示所选运行的操作、实际用量与待答问题，右侧按同一个运行展示游戏预览和任务产物。游戏交付包含工程 ZIP 和 H5 运行 ZIP。免测交付标记为未验收。公开试玩需选择当前已通过运行检查的版本，点击「一键发布」并确认。
+5. 在「继续这个项目」输入下一条需求，默认承接项目当前工程版本。要从更早的工程包继续，在「任务设置」切换开发起点。需要恢复失败或中断的同一任务时使用「继续」，可保留检查点并选择其他模型。
 
-工作台选中的 Skill 来自知识库“Skill”分类；每个运行保留实际读取的版本哈希。只有真实产物及所需检查通过后，阶段才进入评审确认；重新运行上游会使下游确认失效。
+模板导出使用 `schema_version=2`，不包含工作区、原工程 ZIP、密钥或发布授权。网页导入旧模板时会保留简报、美术配置和 Skill 偏好，请把需要保留的旧阶段指令合并到本次目标。
 
-新运行默认由后端结合项目品类、技术框架、阶段与明确任务选择 Skill，工作台和 MCP 共用同一规则。界面显示原因和能力限制，可人工补充、排除或切为手动选择。运行开始时冻结入口及同包文本，Agent 按需读取，结束时核对完整正文与版本哈希；恢复继续使用原快照。品类差异由品类知识承接，Creator、采集、生图等文档不会自动安装或启用其外部工具。详见 [Skill 调用与自动选择](docs/agent-production/skill-routing.md)。
+服务端密钥与存储配置见 [后端说明](backend/README.md)，具体调用示例见 [MCP 客户端指南](backend/MCP_CLIENT_GUIDE.md)。
+
+### Skill 与参考资料
+
+工作台和 MCP 默认根据目标与工程推荐至多 3 个 Skill。推荐仅用于导航，Agent 可以按分类查找更多合适的 Skill，实际读取时使用冻结的版本。用户可手动指定或排除 Skill。知识库「Skill」页能按分类查询适用引擎、简版状态、入口与全文的 Token 估算，执行用量以任务回执为准。Creator 等工具能否执行取决于实际运行环境。
 
 知识库中的“Skill”与美术等模块同级，截至 2026-11-11 收录公司 6 包及工程 5 包，共 11 包、31 个技能入口、492 份文件。本次同步 H5 换皮 2.0、托管小游戏生命周期 1.4 及相关参考，并将平台适配规则更新到休闲生产 Skill 1.3。界面可搜索、阅读正文、查看图片和脚本源码；HTML 示例可静态预览本地配图。Skill 页提供“检查来源更新”和显式同步，更新前备份旧正文，保留自定义标题、摘要、标签与已删除状态；正常启动只补新文件。
 
 知识库的“公司游戏参考”独立读取 AHAgames，支持搜索、品类与本地包筛选、游戏详情和商店图查看；新建项目可直接选择其资料路径。当前目录为 74 款游戏、370 张商店图片，其中 2 款有本地原包、72 款缺包；页面以实际磁盘为准，并显示历史清单数量差异。“案例研究”还提供 OneConnectRe 等资料的单篇阅读与引用，远程 MCP 参考索引同步可见；案例工程不作为 Skill 整包导入。导入和浏览不执行包内脚本、不触发远程采集。
 
-另有“游戏品类”和“技术框架”两类知识：8 份品类指南、5 份技术指南。新建项目选择品类和技术方案，可查看基础资料并补选知识；实际运行冻结配置、正文与哈希，按所选品类制定验收。当前执行接口覆盖 Cocos Web、Canvas 2D Web 与原生 DOM/SVG/Canvas Web。《琥珀商路》已使用工程 API Key / `gpt-6.1-sol` 完成原生 Web 棋盘游戏四阶段生产、测试及发布：[直接试玩](https://pagent.ahagamecenter.com/games/amber-caravan-api/index.html)，[配置、网页操作和真实验证记录](docs/agent-production/deepagents-api-workflow.md)。其它引擎须先适配构建和运行能力，不能仅凭文档收录视为支持。
+「游戏品类」与「技术框架」资料可在创建时查看和补选。当前可用能力以服务端目录、导入工程检测与构建环境为准。
+
+### 历史案例和验收记录
+
+- 《琥珀商路》采用工程 API Key 和 `gpt-6.1-sol` 完成原生 Web 棋盘游戏的生产、测试与发布。[直接试玩](https://pagent.ahagamecenter.com/games/amber-caravan-api/index.html)，[当时的真实验证记录](docs/agent-production/deepagents-api-workflow.md)。
+- [目标与验收依据](docs/agent-production/requirements.md)
+- [四阶段最终审计](docs/agent-production/acceptance.json)
+- [Skill 迭代记录](docs/agent-production/skill-evolution.md)
+- [Cocos 游戏工程](games/ball-sort-fusion/README.md)
+- [跨品类复用与知识组织](docs/agent-production/reuse.md)
 
 当前 Ball Sort 项目提供 [本地游戏预览](http://127.0.0.1:8003/api/workflow/projects/0a850241a9fc4bee925af55617fead85/preview/index.html) 和 [Web 分发包](games/ball-sort-fusion/releases/ball-sort-fusion-web.zip)。游戏使用官方 Cocos Engine 3.8.8，共 132 关；四阶段已完成并确认，最终审计通过，后端 24 项、游戏规则／存档 9 项、浏览器 26 条检查通过。验证范围及未覆盖项见上方验收依据。预览地址依赖本机后端服务，独立运行及重新构建按游戏工程说明操作。
 

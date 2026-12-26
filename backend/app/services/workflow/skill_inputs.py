@@ -5,13 +5,16 @@
 """
 
 import hashlib
+import json
 import os
 import shutil
+import tempfile
 from collections.abc import Collection
 from pathlib import Path
 
 import yaml
 
+from app.services.workflow import skill_catalog
 from app.services.skill_library import SKILL_DESCRIPTIONS, is_ignored_skill_path
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -42,16 +45,22 @@ NON_TEXT_SUFFIXES = {
 }
 
 
-def list_skills(knowledge_dir: Path) -> list[dict]:
+def list_skills(knowledge_dir: Path, *, paths: Collection[str] | None = None) -> list[dict]:
     """动态发现知识库中的 Skill 元数据；新增包通过既有导入入口归档。"""
+    from app.services.workflow.skill_guides import GUIDES, entry_preview
+
     result = []
     base = knowledge_dir / "skill" / "docs"
-    for path in sorted(base.rglob("SKILL.md")):
+    candidates = (base / _relative_path(path) for path in paths) if paths is not None else base.rglob("SKILL.md")
+    for path in sorted(candidates):
         relative = path.relative_to(base)
-        if relative.is_relative_to(EXTERNAL_CLIENT) or is_ignored_skill_path(relative) or any(
+        if not path.is_file() or relative.is_relative_to(EXTERNAL_CLIENT) or is_ignored_skill_path(relative) or any(
                 parent.is_symlink() for parent in (path, *path.parents)):
             continue
-        content = path.read_text(encoding="utf-8", errors="replace")
+        payload = _text_bytes(path)
+        if payload is None or not payload[1].strip():
+            continue
+        raw, content = payload
         metadata = {}
         if content.startswith("---"):
             try:
@@ -61,12 +70,21 @@ def list_skills(knowledge_dir: Path) -> list[dict]:
                 pass
         display = metadata.get("metadata") if isinstance(metadata.get("metadata"), dict) else {}
         # 共用知识库中文名称；描述优先采用当前正文，避免沿用旧版本能力说明。
-        known_title = SKILL_DESCRIPTIONS.get(path.parent.name, (None, None))[0]
+        known_title, known_summary = SKILL_DESCRIPTIONS.get(path.parent.name, (None, None))
         name = display.get("display_name") or known_title or metadata.get("name") or path.parent.name
-        result.append({"path": relative.as_posix(), "name": str(name),
-                       "description": str(metadata.get("description") or "知识库技能说明"),
+        key = relative.as_posix()
+        digest = hashlib.sha256(raw).hexdigest()
+        description = str(metadata.get("description") or "知识库技能说明")
+        guide = GUIDES.get(key)
+        resources = {str(relative.parent / "references" / ref) for ref in guide.references
+                     if (path.parent / "references" / ref).is_file()} if guide else set()
+        entry, status = entry_preview(key, digest, content, resources)
+        # 管理页仅展示估算，服务启动与目录查询不下载词表。精确回归另用本地基准脚本。
+        result.append({"path": key, "name": str(name), "description": description,
                        "version": str(display.get("version") or metadata.get("version") or ""),
-                       "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+                       "sha256": digest, "full_tokens": max(1, round(len(raw) / 3.5)),
+                       "entry_tokens": max(1, round(len(entry.encode()) / 3.5)), "guide_status": status,
+                       **skill_catalog.tags(key, {**metadata, **display}, known_summary or description)})
     return result
 
 
@@ -125,15 +143,18 @@ def _text_bytes(path: Path, *, required: bool = False) -> tuple[bytes, str] | No
 
 
 def _freeze_guides(snapshots: list[dict], contents: dict[str, tuple[bytes, str]], resources: set[str],
-                   destination: Path, full_paths: Collection[str], total: int) -> None:
+                   destination: Path, full_paths: Collection[str], total: int, *, outlines: bool) -> None:
     """为已核对的内置版本另存简短入口。保留原文、原路径与原哈希，避免以后更新指引改变旧任务。"""
-    from app.services.workflow.skill_guides import build_guide
+    from app.services.workflow.skill_guides import build_guide, entry_preview
 
     for item in snapshots:
         path = item["path"]
         if path in full_paths:
             continue
-        guide = build_guide(path, item["sha256"], contents[path][1], resources)
+        if outlines:
+            guide, _ = entry_preview(path, item["sha256"], contents[path][1], resources)
+        else:
+            guide = build_guide(path, item["sha256"], contents[path][1], resources)
         if guide is None:
             continue
         data = guide.encode("utf-8")
@@ -150,7 +171,7 @@ def _freeze_guides(snapshots: list[dict], contents: dict[str, tuple[bytes, str]]
 
 def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
                         knowledge_dir: Path, destination: Path, *, progressive: bool = False,
-                        full_paths: Collection[str] = ()) -> dict:
+                        full_paths: Collection[str] = (), discover: bool = False, outlines: bool = False) -> dict:
     """按包去重冻结文本，核对发现时的哈希。渐进加载仅精简自动选中的入口，full_paths 保留全文。"""
     source_root = _no_links(knowledge_dir / "skill" / "docs")
     destination = _no_links(destination)
@@ -225,8 +246,18 @@ def freeze_skill_inputs(selected_paths: list[str], available_skills: list[dict],
         if set(selected) - resource_paths:
             raise ValueError("技能来源在冻结期间发生变化，请重新检查技能选择")
         if progressive:
-            _freeze_guides(snapshots, contents, resource_paths, destination, full_paths, total)
-        return {"skill_snapshot": snapshots, "skill_resources": resources}
+            _freeze_guides(snapshots, contents, resource_paths, destination, full_paths, total,
+                           outlines=outlines or discover)
+        frozen = {"skill_snapshot": snapshots, "skill_resources": resources}
+        if discover:
+            # 导航只存名称、版本、分类与指纹，不复制所有技能包或把详情写入任务响应。
+            cards = [{key: item.get(key) for key in ("path", "name", "version", "summary", "categories",
+                                                       "engines", "sha256") if key in item}
+                     for item in available_skills if item["path"] not in selected]
+            data = json.dumps(cards, ensure_ascii=False, separators=(",", ":")).encode()
+            (destination / ".index.json").write_bytes(data)
+            frozen["skill_index"] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        return frozen
     except Exception:
         if created:
             shutil.rmtree(destination)
@@ -248,13 +279,61 @@ def _verified_text(target: Path, metadata: dict) -> str:
         raise ValueError("运行技能快照不是 UTF-8 文本") from error
 
 
+def optional_skills(run: dict, input_dir: Path) -> list[dict]:
+    """从冻结目录查询可选项。排除项不参与推荐、查找或读取。"""
+    if not run.get("skill_index"):
+        return []
+    raw = _verified_text(_no_links(input_dir / ".index.json"), run["skill_index"])
+    excluded = set(run["skill_selection"]["excluded_paths"])
+    return [item for item in json.loads(raw) if item["path"] not in excluded]
+
+
+def _optional_package(run: dict, relative: str, input_dir: Path, knowledge_dir: Path) -> tuple[dict, Path]:
+    """第一次读取时按包冻结，不改动必读快照。并行调用只有最先原子落盘的完整版本生效。"""
+    package = _relative_path(relative).parts[0]
+    candidates = [item for item in optional_skills(run, input_dir) if _relative_path(item["path"]).parts[0] == package]
+    if not candidates:
+        raise ValueError("资料不在本次运行可用的技能中")
+    directory = _child(input_dir / ".optional", package)
+    if not directory.exists():
+        directory.parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=directory.parent) as temporary:
+            current = Path(temporary) / "package"
+            # 可查范围按提交时的目录锁定，只有实际阅读时才固定这批入口及配套资料的版本。
+            allowed = [item["path"] for item in candidates]
+            latest = list_skills(knowledge_dir, paths=allowed)
+            frozen = freeze_skill_inputs([item["path"] for item in latest], latest, knowledge_dir, current,
+                                         progressive=True, outlines=True)
+            (current / ".snapshot.json").write_text(json.dumps(frozen, ensure_ascii=False), encoding="utf-8")
+            try:
+                current.rename(directory)
+            except OSError:
+                if not directory.is_dir():
+                    raise
+    manifest = _no_links(directory / ".snapshot.json")
+    snapshot = json.loads(manifest.read_text(encoding="utf-8"))
+    return snapshot, directory
+
+
 def read_frozen_skill(run: dict, path: str, input_dir: Path, *, entry: bool = False,
-                      offset: int = 0, limit: int = 24000) -> tuple[str, dict]:
+                      offset: int = 0, limit: int = 24000, knowledge_dir: Path | None = None) -> tuple[str, dict]:
     """只读取本次归档文本，校验哈希后返回真实范围；禁止借配套入口绕过选择。"""
     relative = _relative_path(path).as_posix()
     input_dir = _no_links(input_dir)
     if not input_dir.is_dir():
         raise ValueError("运行技能快照目录缺失")
+    if run.get("skill_index"):
+        # 同一个包可能含多个子技能。取离资料最近的入口，避免从父技能绕过排除项。
+        excluded = set(run["skill_selection"]["excluded_paths"])
+        required = {item["path"] for item in run.get("skill_snapshot", [])}
+        candidates = {item["path"] for item in optional_skills(run, input_dir)}
+        known = required | excluded | candidates
+        owner = next((str(parent / "SKILL.md") for parent in [Path(relative), *Path(relative).parents]
+                      if str(parent / "SKILL.md") in known), None)
+        if owner in excluded:
+            raise ValueError("该 Skill 已被本次任务排除")
+        if owner in candidates and knowledge_dir is not None:
+            run, input_dir = _optional_package(run, relative, input_dir, knowledge_dir)
     target = _child(input_dir, relative)
     entries = {item["path"]: item for item in run.get("skill_snapshot", [])}
     resources = {item["path"]: item for item in run.get("skill_resources", [])}

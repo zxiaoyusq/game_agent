@@ -73,6 +73,13 @@ def task_status(
     client = getattr(request.state, "task_mcp_client", None)
     scope = _scope(request)
     try:
+        if task_id.startswith("task-") and len(task_id) == 69 and kind is None:
+            from app.services.workflow.task_intake import task_view
+            view = task_view(task_id, scope, client.project_ids if client else ("*",),
+                             download_base=request.app.state.task_mcp_url if client else None)
+            if project_id and view.get("project_id") != project_id:
+                raise PermissionError
+            return view
         result = query_task(
             task_id, kind=kind, allowed=client.project_ids if client else ("*",), scope=scope,
             download_base=request.app.state.task_mcp_url if client else None,

@@ -15,7 +15,7 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from tests.test_project_imports import archive_bytes
 from app.database import offline_test_mode
 from app.services import knowledge
-from app.services.workflow import engine, pipeline, project_imports, task_routing, templates
+from app.services.workflow import engine, project_imports, task_routing, templates
 from app.services.workflow.codex_model import CodexChatModel
 
 ENCODING = tiktoken.get_encoding("o200k_base")
@@ -39,8 +39,8 @@ async def measure_router():
 
     async def intercept(messages):
         result.update(system=count(messages[0][1]), user=count(messages[1][1]))
-        args = {"target": "code", "reason": "增加关卡和改图", "skill_ids": []}
-        return AIMessage(content="", tool_calls=[{"id": "route", "name": "StandaloneDecision", "args": args}])
+        args = {"target": "code", "reason": "增加关卡和改图", "categories": ["development", "art"]}
+        return AIMessage(content="", tool_calls=[{"id": "route", "name": "TaskIntent", "args": args}])
 
     model = Mock()
     model.bind_tools.return_value.ainvoke = intercept
@@ -73,13 +73,31 @@ async def sample(index, label, stage, prompt, imported):
         brief = dict(template["brief"], name="试算", idea="经营一家海边咖啡店")
         options = {key: template[key] for key in ("genre_id", "framework_id", "production_plan")}
     project = engine.create_project(label, brief, None if imported else f"games/demo{index}", [], **options)
-    run = engine.start_run(project["id"], stage, prompt or pipeline.stage_prompt(project, stage),
-                           execution_mode="standalone" if prompt else "workflow", runtime_only=imported and stage == "test")
+    if not prompt:
+        # 固定原型样本，避免模板升级后输入随文案漂移。
+        prompt = '先实际读取全部所选 Skill、品类与技术知识，以及已有上游产物。只执行当前阶段，保留可追溯证据。关键信息缺失或需求冲突时调用 request_user_input，不猜测用户偏好；常规实现细节自行处理。分析需求与真实参考资料，明确核心循环、规则、状态、界面与首版范围。输出 workflow/prototype.md，并为美术、代码阶段准备清晰交接。\n\n统一美术需求：\n明确主题、配色、参考风格、素材来源和动画要求；有原游戏参考时说明保留与修改范围。'
+    # 固定用户样本，按本轮实际交付决定执行目标，导入改图须回写游戏才算交付。
+    if imported and stage == "art":
+        stage = "code"
+    visual = "换皮" in prompt
+    categories = {"art": ["art"], "code": ["development", "art"], "test": ["testing"],
+                  "prototype": ["analysis"]}[stage]
+    intent = task_routing.TaskIntent(target=stage, reason=label, categories=categories,
+                                     art_request=prompt if visual else "", verification="none" if "不用测试" in prompt else "basic",
+                                     runtime_only=imported and stage == "test")
+    route = task_routing._route(intent, project, prompt, engine.list_skills())
+    run = engine.start_run(project["id"], stage, prompt, task_route=route, execution_mode="standalone",
+                           runtime_only=route["runtime_only"])
     run["capabilities"] = {"image_generation": True, "image_service": {"configured": True}}
     project = engine.load("projects", project["id"])
     reads = [("read_skill", path) for path in run["skill_paths"]]
     reads.extend(("read_game_knowledge", item["path"]) for item in run.get("knowledge_snapshot", []))
+    # 强制项全部读取。没有必读输入时模拟选读首项，仍然计入第二轮历史，避免少一轮造成假节省。
+    required = len(reads)
+    if not required and run["skill_selection"]["recommended_paths"]:
+        reads.append(("read_skill", run["skill_selection"]["recommended_paths"][0]))
     rounds = []
+    usage = {}
 
     async def intercept(model, messages):
         # 使用实际适配器已绑定的工具定义。只计输入分量，不含供应商私有封装、输出及缓存。
@@ -90,18 +108,24 @@ async def sample(index, label, stage, prompt, imported):
                                   if getattr(msg, "tool_calls", None) else 0) for msg in messages[2:])}
         rounds.append(dict(result, total=sum(result.values()), tool_count=len(tools)))
         if len(rounds) == 1:
+            recommended = json.loads(messages[1].text).get("recommended_skills")
+            usage["recommendation_tokens"] = count(json.dumps(recommended, ensure_ascii=False, separators=(",", ":"))) if recommended else 0
             calls = [{"id": f"read-{i}", "name": name, "args": {"path": path}} for i, (name, path) in enumerate(reads)]
             return AIMessage(content="", tool_calls=calls), []
         receipts = [m for m in messages if m.type == "tool"]
         if len(receipts) != len(reads) or any(m.status != "success" for m in receipts):
             raise RuntimeError("必读资料读取失败")
+        usage["required_tokens"] = sum(count(msg.text) for msg in receipts[:required])
+        usage["optional_tokens"] = sum(count(msg.text) for msg in receipts[required:])
         return AIMessage(content="测量完成"), []
 
     with patch.object(CodexChatModel, "_invoke_cli", intercept):
         await engine._execute_graph(run, project, engine.resolve_workspace(project["workspace"]), False)
     if len(rounds) != 2:
         raise RuntimeError("测量需要两次模型调用")
-    return {"case": label, "reads": len(reads), "rounds": rounds, "total": sum(r["total"] for r in rounds)}
+    return {"case": label, "reads": len(reads), "required_reads": required, "optional_reads": len(reads) - required,
+            "recommendations": len(run["skill_selection"]["recommended_paths"]), **usage,
+            "rounds": rounds, "total": sum(r["total"] for r in rounds)}
 
 
 async def main():

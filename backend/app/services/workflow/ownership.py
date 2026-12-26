@@ -49,7 +49,7 @@ def run_target(run: dict, project: dict | None = None) -> dict | None:
     status = run["status"]
     single = {"kind": "run", "run_id": run["id"], "attempt": run.get("attempt", 1)}
     if run.get("execution_mode") == "standalone":
-        return single if status in RUN_STATES or revision_source(run) else None
+        return single if status in RUN_STATES else None
     if project is None or status not in RUN_STATES | {"awaiting_confirmation"}:
         return None
     stage = next((item for item in project["stages"] if item["id"] == run["stage"]), None)

@@ -5,7 +5,7 @@ import StudioIcon from './StudioIcon.vue'
 
 const props = defineProps({
   preview: Object,
-  standaloneRun: Object,
+  run: Object,
   name: String,
   publication: Object,
 })
@@ -24,10 +24,9 @@ let checkingRevision = ''
 
 const candidate = computed(() => props.preview?.status === 'ready' ? props.preview : null)
 const revision = computed(() => candidate.value?.revision || candidate.value?.url)
-const skipsBuild = computed(() => props.standaloneRun?.verification === 'none')
-const unavailable = computed(() => !candidate.value && !!props.standaloneRun && (
-  skipsBuild.value || props.preview?.status === 'unavailable' ||
-  ['completed', 'failed', 'cancelled', 'interrupted', 'awaiting_confirmation'].includes(props.standaloneRun.status)
+const unavailable = computed(() => !candidate.value && !!props.run && (
+  props.preview?.status === 'unavailable' ||
+  ['completed', 'failed', 'cancelled', 'interrupted', 'awaiting_confirmation'].includes(props.run.status)
 ))
 const hasUpdate = computed(() => !!revision.value && revision.value !== loadedRevision.value)
 const publishedUrl = computed(() => {
@@ -126,7 +125,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="live-preview" aria-label="实时游戏预览">
     <header class="preview-toolbar">
-      <span v-if="frameSrc" class="preview-version">{{ standaloneRun ? '本次运行版本' : '开发版本' }}</span>
+      <span v-if="frameSrc" class="preview-version">本次运行版本 · {{ run?.id?.slice(0, 8) }}</span>
       <div class="preview-tools">
         <div class="device-switch" aria-label="预览尺寸">
           <button
@@ -223,8 +222,7 @@ onBeforeUnmount(() => {
           </span>
         </div>
         <h2>{{ unavailable ? '本次运行没有可试玩版本' : '你的游戏，正在这里诞生。' }}</h2>
-        <p v-if="skipsBuild">本次选择了跳过构建与测试，请在任务产物中查看未验收的交付文件。</p>
-        <p v-else>
+        <p>
           {{ preview?.reason || (unavailable ? '可在任务产物中查看这次运行的交付。' : 'Agent 生成可加载的游戏构建后，这里会自动打开。') }}
         </p>
         <button v-if="unavailable" type="button" class="preview-waiting" @click="emit('artifacts')">

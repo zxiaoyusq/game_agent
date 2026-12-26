@@ -1,7 +1,7 @@
 """远程项目操作的持久去重；复用工作流，不直接改写阶段完成或校验结果。"""
 
 from app.services import documents
-from app.services.workflow import engine, pipeline
+from app.services.workflow import engine
 from app.services.workflow.submissions import describe_submission
 from app.services.workflow.transitions import edit_project
 
@@ -42,16 +42,8 @@ def perform_project_action(project_id: str, operation: str, request_id: str, sco
         if find_operation(submission):
             return engine.get_project(project_id)
         receipt = {**submission, "operation": operation}
-        if operation == "start_pipeline":
-            return pipeline.start_pipeline(project_id, control_receipt=receipt, **parameters)
-        elif operation == "confirm_stage":
-            stage = next(item for item in project["stages"] if item["id"] == parameters["stage"])
-            if stage.get("run_id") != parameters["run_id"]:
-                raise ValueError("确认目标已被新的运行取代，请重新读取项目与产物")
-            return engine.confirm_stage(project_id, parameters["stage"], parameters.get("note", ""),
-                                        control_receipt=receipt)
-        elif operation == "publish_project":
-            engine.publish_project(project_id, parameters["slug"], control_receipt=receipt)
+        if operation == "publish_project":
+            engine.publish_project(project_id, parameters["slug"], run_id=parameters["run_id"], control_receipt=receipt)
         else:
             raise ValueError("未知的远程项目操作")
         return engine.get_project(project_id)

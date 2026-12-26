@@ -565,6 +565,9 @@ def _validate_skill(content: str, *, draft: bool = False) -> None:
         raise ValueError("Skill 的 YAML 元数据格式错误") from None
     if not isinstance(metadata, dict) or not metadata.get("name") or not metadata.get("description"):
         raise ValueError("Skill 的 name/description 校验失败")
+    if draft and isinstance(metadata.get("metadata"), dict):
+        from app.services.workflow.skill_catalog import validate_tags
+        validate_tags(metadata["metadata"])
     if draft and len(parts[2].strip()) < 40:
         raise ValueError("Skill 草稿需要至少 40 个字符的规范正文")
 

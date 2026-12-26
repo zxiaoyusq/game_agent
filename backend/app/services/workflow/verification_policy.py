@@ -9,6 +9,10 @@ def simple_delivery(run: dict) -> bool:
 
 def run_only(run: dict) -> bool:
     """兼容用户曾明确要求不生成构建的独立副本或中间版本。"""
+    if run.get("game_delivery"):
+        # 新版免测仍需交付可独立启动的文件。中间里程碑明确免测时只接力源码。
+        last_version = not run.get("milestones") or run["milestone_index"] == len(run["milestones"]) - 1
+        return last_version or run.get("verification") != "none"
     return simple_delivery(run) and run.get("verification") != "none"
 
 

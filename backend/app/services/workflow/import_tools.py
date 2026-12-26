@@ -124,11 +124,13 @@ def prepare_imported_texture(workspace: Path, settings: dict, record: dict | Non
     original = target.read_bytes()
     if hashlib.sha256(original).hexdigest() != expected_sha256:
         raise ValueError("原贴图已变化，请重新 inspect_assets 后再替换")
-    content = texture_replacement(original, source.read_bytes())
+    source_bytes = source.read_bytes()
+    content = texture_replacement(original, source_bytes)
     if len(content) > MAX_IMAGE_BYTES:
         raise ValueError("候选图按原格式编码后超过10MB")
     result = {"path": name, "sha256": hashlib.sha256(content).hexdigest(), "source_path": candidate,
-              "previous_sha256": expected_sha256, "size": len(content)}
+              "previous_sha256": expected_sha256, "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+              "size": len(content)}
     result["verification"] = "file_replaced"
     # 对源工程同时交接未被替换操作改动的导入元数据，方便沿同一 UUID/GUID 查找动画引用。
     profile = settings.get("engine_profile", {})
@@ -640,6 +642,8 @@ def delivers_source_archive(run: dict) -> bool:
     """独立换皮或编码直接交付可继续编辑的工程；正式流程在测试环节统一交付。"""
     if host_bound_source(run.get("source_import")):
         return False
+    if run.get("game_delivery"):
+        return True
     return bool(run.get("source_import")) and not run.get("runtime_only") and (run["stage"] == "test" or
         (run.get("execution_mode") == "standalone" and run["stage"] in {"art", "code"}))
 
@@ -798,7 +802,11 @@ def write_runtime_archive(workspace: Path, run: dict) -> dict:
         staging = stage_for_run(workspace, run)
     manifest = build_manifest(workspace, validate_links=False)
     check = attempt_validations(run).get("import:build" if build_only else "import:check", {})
-    if not preview and not checked_same_build(check, manifest["sha256"]):
+    delivery = run.get("delivery_check")
+    if run.get("game_delivery"):
+        if not delivery or delivery["build_sha256"] != manifest["sha256"]:
+            raise ValueError("运行包已偏离本版交付检查的构建")
+    elif not preview and not checked_same_build(check, manifest["sha256"]):
         if build_only:
             raise ValueError("运行包必须与本次构建一致，请重新执行 import:build")
         raise ValueError("运行包必须与双端试玩构建一致")
@@ -825,7 +833,9 @@ def write_runtime_archive(workspace: Path, run: dict) -> dict:
     receipt = {"run_id": run["id"], "build_sha256": manifest["sha256"], "archives": archives}
     if levels and (levels["declared"] or levels["dynamic_sources"] or levels["scan_truncated"]):
         receipt["level_assets"] = levels
-    if preview:
+    if delivery:
+        receipt["verification"] = delivery["verification"]
+    elif preview:
         receipt.update(verification="art-preview", optimization=staging["package"])
     elif build_only:
         receipt["verification"] = "build_only"
@@ -866,6 +876,11 @@ def write_import_archive(workspace: Path, changed: dict, *, store: Path, setting
                         continue
                     relative = path.relative_to(workspace).as_posix()
                     expected = pending.pop(relative, None)
+                    # 已知密钥文件、依赖和缓存不进工程归档。新建游戏的生成目录只随运行包交付。
+                    if project_imports.skip_import_path(relative):
+                        continue
+                    if not settings and verified_sources is not None and expected is None:
+                        continue
                     if retired.matches_file(relative, path):
                         if relative in protected:
                             raise ValueError("要求原样保留的文件含已退役的运行工件，请调整保留范围：" + relative)

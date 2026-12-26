@@ -12,18 +12,13 @@ from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.templates import ProductionPlan
 
 
-def plan(**fields):
-    """只提供必要的四阶段配置，旧调用不携带自主决策字段。"""
-    return {"stages": {stage: {"prompt": "完成本阶段"} for stage in ("prototype", "art", "code", "test")}, **fields}
-
-
 class WorkflowAutonomyTests(unittest.TestCase):
     def test_autonomous_defaults_off_and_requires_a_real_boolean(self):
-        self.assertIs(ProductionPlan.model_validate(plan()).autonomous, False)
-        self.assertIs(ProductionPlan.model_validate(plan(autonomous=True)).model_dump()["autonomous"], True)
+        self.assertIs(ProductionPlan().autonomous, False)
+        self.assertIs(ProductionPlan(autonomous=True).model_dump()["autonomous"], True)
         for value in ["true", "false", 1, 0, None, [], {}]:
             with self.subTest(value=value), self.assertRaises(ValidationError):
-                ProductionPlan.model_validate(plan(autonomous=value))
+                ProductionPlan(autonomous=value)
 
     def test_old_or_manual_tool_keeps_real_human_interrupt(self):
         for run in [{}, {"autonomous": False}]:

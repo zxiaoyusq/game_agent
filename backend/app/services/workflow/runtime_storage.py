@@ -96,8 +96,9 @@ def create_runtime_backend(store: Path, run: dict, workspace: Path) -> Composite
         if private.is_symlink():
             raise ValueError("版本私有存储不能使用符号链接")
         private.mkdir(mode=0o700, exist_ok=True)
-    if run.get("runtime_only"):
-        default = RuntimeReportBackend(workspace, import_record(workspace)["files"])
+    if run.get("runtime_only") or run.get("read_only"):
+        original = (import_record(workspace) or {}).get("files") or run.get("initial_snapshot") or {}
+        default = RuntimeReportBackend(workspace, original, allow_tests=run.get("stage") == "test" and not run.get("runtime_only"))
     else:
         default = WorkspaceBackend(workspace)
     aliases = set(_json(base / "deepagents-legacy.json", {}))

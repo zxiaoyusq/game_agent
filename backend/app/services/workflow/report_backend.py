@@ -86,17 +86,20 @@ class WorkspaceBackend(RuntimeFiles):
 
 
 class RuntimeReportBackend(WorkspaceBackend):
-    """原包试玩只可写报告，原包自带的同名文档也受保护。"""
+    """只读任务写报告，独立测试可补脚本。原包自带的同名文档和脚本均受保护。"""
 
-    def __init__(self, workspace: Path, original_files: dict):
+    def __init__(self, workspace: Path, original_files: dict, *, allow_tests: bool = False):
         super().__init__(workspace)
         self.original_files = original_files
+        self.allow_tests = allow_tests
 
     def _write_path(self, file_path: str) -> Path:
         target = super()._write_path(file_path)
         relative = target.relative_to(self.cwd)
-        if (len(relative.parts) < 2 or relative.parts[0] not in {"workflow", "docs"}
-                or any(part.startswith(".") for part in relative.parts)
-                or relative.suffix.lower() not in {".md", ".json"} or relative.as_posix() in self.original_files):
+        from app.services.workflow.validation import is_test_script
+        report = (len(relative.parts) >= 2 and relative.parts[0] in {"workflow", "docs"}
+                  and relative.suffix.lower() in {".md", ".json"})
+        if (any(part.startswith(".") for part in relative.parts) or relative.as_posix() in self.original_files
+                or not (report or self.allow_tests and is_test_script(relative))):
             raise ValueError("原包只读，只可在 workflow 或 docs 目录新建和编辑报告")
         return target

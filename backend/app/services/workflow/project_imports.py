@@ -167,20 +167,19 @@ async def upload_project(root: Path, owner: str, filename: str, request_id: str,
 
 
 def supplied_runtime(root: Path, owner: str, digest: str) -> Path | None:
-    """只认可客户端主动提交的文件。采集器签收或其他账号的同名文件不能代替上传。"""
+    """复用本身份已签收、同版、无排除文件的运行包。"""
     for path, record in _receipts(storage(root)):
-        if (record["owner"] == owner and record["sha256"] == digest and not record["skipped"]
-                and record.get("user_supplied") is True):
+        if record["owner"] == owner and record["sha256"] == digest and not record["skipped"]:
             return _verified_zip(path.with_name("source.zip"), digest)
     return None
 
 
 def unity_build(root: Path, owner: str, upload_id: str, *, supplied: bool) -> tuple[dict, dict, dict]:
-    """按指定回执复核单入口 Unity 发布包。已登记或采集的同名文件不能代替用户交来的工程。"""
+    """按指定回执复核单入口 Unity 发布包。同一身份的工程统一核验内容。"""
     from app.services.workflow.project_engines import unity_payload
     record = _read_record(root, upload_id, owner)
-    if record["skipped"] or (supplied and record.get("user_supplied") is not True):
-        raise ValueError("需要本客户端上传、无排除文件的 Unity WebGL ZIP")
+    if record["skipped"]:
+        raise ValueError("需要无排除文件的 Unity WebGL ZIP")
     _, archive = original_file(root, owner, upload_id)
     info = _inspect_record(root, record, None)
     profile = info.get("engine_profile", {})

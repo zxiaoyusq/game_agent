@@ -186,3 +186,24 @@ def build_guide(path: str, digest: str, source: str, resources: set[str]) -> str
         lines.append("相关手册按需用 read_skill_resource 读取，可传目录路径查看其他章节")
         lines.extend(available)
     return "\n".join(lines)
+
+
+def entry_preview(path: str, digest: str, source: str, resources: set[str]) -> tuple[str, str]:
+    """优先采用同版审核指引。长文只生成入口与章节坐标，不用旧版摘要解释新版内容。"""
+    guide = build_guide(path, digest, source, resources)
+    if guide and len(guide.encode()) < len(source.encode()):
+        return guide, "active"
+    stale = path in GUIDES and guide is None
+    if len(source.encode()) <= 2800:
+        return source, "stale" if stale else "none"
+    lines = [f'本入口为章节目录。按需读冻结原文 read_skill_resource(path="{path}", offset=0, limit=1600)。',
+             '下列位置按字符计算，完整原文与本次入口版本相同。']
+    chapters = list(re.finditer(r"^## (.+)$", source, re.MULTILINE))
+    if not chapters or chapters[0].start() > 0:
+        lines.append("开头节选：" + source[:420])
+    for index, chapter in enumerate(chapters[:18]):
+        end = chapters[index + 1].start() if index + 1 < len(chapters) else len(source)
+        lines.append(f"{chapter[1].strip()[:28]}　{chapter.start()}, {end - chapter.start()}")
+    if len(chapters) > 18:
+        lines.append(f"后续章节从 {chapters[18].start()} 开始。")
+    return "\n".join(lines), "stale" if stale else "outline"

@@ -13,7 +13,8 @@ HEADER_FIELDS = ("id", "project_id", "stage", "status", "created_at", "updated_a
                  "task_route", "checkpoint_store", "submission", "resumptions", "answer_submissions", "started_at", "ended_at",
                  "validation_policy", "validation_mode", "validation_summary", "h5_base", "package_policy",
                  "verification", "baseline_mode", "baseline_receipt", "milestones", "milestone_index",
-                 "interpreter_reason", "source_import", "revision_count")
+                 "interpreter_reason", "source_import", "revision_count", "game_delivery", "delivery_check", "base_version",
+                 "task_id", "visual_review", "asset_check", "image_budget", "image_attempts")
 INTERNAL_FIELDS = frozenset({"run_store_version", "_latest_text", "usage_summary", "_activity_state", "legacy_timing"})
 IDENTITY_FIELDS = ("id", "project_id", "submission")
 

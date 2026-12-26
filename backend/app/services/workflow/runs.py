@@ -10,7 +10,7 @@ from pathlib import Path
 
 from app.database import OwnershipLost, ownership_lost
 from app.services.workflow import run_store
-from app.services.workflow.ownership import ACTIVE, OWNED, check_target, current_run_id
+from app.services.workflow.ownership import ACTIVE, current_run_id
 from app.services.workflow.transitions import change_pipeline, change_status, edit_project
 from app.services.workflow.workspace import run_workspace_io
 
@@ -20,7 +20,6 @@ WORKERS: dict[str, asyncio.Task] = {}
 # 以协程对象为键，避免同一轮人工答复替换协程后混淆归属。
 # 主动停止时发起方取走轮次，接管完成回调的清理职责。
 ACTIVE_ATTEMPTS: dict[asyncio.Task, int] = {}
-PIPELINES: dict[str, asyncio.Task] = {}
 CONTROL_FIELDS = ("id", "project_id", "stage", "status", "attempt", "pipeline_id", "execution_mode")
 
 
@@ -176,18 +175,6 @@ def _release_worker(run_id: str, task: asyncio.Task) -> None:
         WORKERS.pop(run_id)
 
 
-async def wait_for_run(run_id: str) -> None:
-    """调度器退出不应打断阶段的检查点写入，停止运行由独立的取消逻辑处理。"""
-    worker = WORKERS.get(run_id)
-    if worker is not None:
-        try:
-            await asyncio.shield(worker)
-        except asyncio.CancelledError:
-            # 子任务自行中止时仍需同步运行终态。调度器本身被取消则由取消方负责收尾。
-            if asyncio.current_task().cancelling():
-                raise
-
-
 async def stop_run_attempt(store: Path, run: dict, *, event: Callable, set_status: Callable) -> None:
     """只终止快照指向的 worker；等待其清理期间，其他入口可能已经恢复同一 run_id。"""
     run_id, attempt = run["id"], run.get("attempt", 1)
@@ -224,59 +211,6 @@ async def stop_run_attempt(store: Path, run: dict, *, event: Callable, set_statu
                 _release_worker(run_id, task)
 
 
-def update_pipeline(store: Path, project_id: str, *, control_receipt: dict | None = None,
-                    ended_at: str | None = None, **fields) -> dict:
-    with LOCK, edit_project(store, project_id) as (project, _):
-        change_pipeline(project, now(), control_receipt=control_receipt, ended_at=ended_at, **fields)
-        return project
-
-
-async def cancel_pipeline(store: Path, project_id: str, *, load: Callable,
-                          stop_run: Callable, target_run: dict | None, expected_target: dict | None,
-                          control_receipt: dict | None) -> None:
-    """冻结当前流程拥有的运行与执行次数，等待旧调度器退出时不再发现新任务。"""
-    with LOCK:
-        project = load("projects", project_id)
-        state = project.get("pipeline", {})
-        if state.get("status") not in OWNED:
-            raise ValueError("当前全流程没有可取消的任务")
-        current_id = current_run_id(project)
-        try:
-            current = run_store.fields(run_key(store, current_id), CONTROL_FIELDS) if current_id else None
-        except FileNotFoundError:
-            # 历史计划可能缺失步骤记录，整个计划仍应能停止。
-            current = None
-        # 在发信号的锁内再次核对 MCP 的步骤与轮次。网页及调度器不持有 MCP 的异步锁。
-        if expected_target is not None:
-            check_target(expected_target, project, current if expected_target.get("run_id") else None)
-        if target_run is not None:
-            # 阶段入口只允许停止仍以此运行为当前步骤的流程，包括接管既有手动阶段的情况。
-            if current_id != target_run["id"] or target_run.get("pipeline_id") not in {None, state["id"]}:
-                raise ValueError("该运行已不是当前全流程的执行步骤，请用 get_project 读取最新流程")
-            if (current is None or current.get("attempt", 1) != target_run.get("attempt", 1)
-                    or current["status"] not in ACTIVE | {"awaiting_input"}):
-                return
-            runs = [current]
-        else:
-            # 取消只需运行归属和轮次，不在全局锁中回放整个项目的历史事件与产物。
-            records = run_store.project_fields(store / "runs", {project_id}, CONTROL_FIELDS, check_workspace=True)
-            runs = [run for run in records
-                    if run.get("execution_mode") != "standalone" and run["status"] in ACTIVE | {"awaiting_input"}
-                    and (run.get("pipeline_id") == state["id"]
-                         or (not run.get("pipeline_id") and run["id"] == current_id))]
-        receipt = {**control_receipt, "operation": "cancel_task"} if control_receipt is not None else None
-        update_pipeline(store, project_id, status="cancelled", error="用户取消了全流程", control_receipt=receipt,
-                        run_id=current_id, cancelled_run_attempt=current.get("attempt", 1) if current else None)
-        task = PIPELINES.pop(project_id, None)
-    if task:
-        task.cancel()
-    # 冻结后立即向原 worker 发信号，避免等待调度器退出期间遗漏实际取消。
-    for run in runs:
-        await stop_run(run)
-    if task:
-        await asyncio.gather(task, return_exceptions=True)
-
-
 def _paused_run(store: Path, run_id: str | None, db=None) -> dict:
     """只读取判断暂停点所需的字段。阶段切换中缺失运行时保留计划等待显式恢复。"""
     if not run_id:
@@ -287,29 +221,6 @@ def _paused_run(store: Path, run_id: str | None, db=None) -> dict:
         return {}
 
 
-def interrupt_pipeline(store: Path, project_id: str, reason: str) -> None:
-    """计划恢复已提交但调度器未能启动时，未派发的阶段也必须一起中断。"""
-    if ownership_lost():
-        return
-    with LOCK, edit_project(store, project_id) as (project, db):
-        plan = project["pipeline"]
-        if plan["status"] != "running":
-            return
-        run_id = current_run_id(project)
-        run = _paused_run(store, run_id, db)
-        if (run.get("project_id") != project_id or run.get("execution_mode") == "standalone"
-                or run.get("pipeline_id") not in {None, plan["id"]}):
-            run = {}
-        if run.get("status") == "awaiting_input":
-            change_pipeline(project, now(), status="awaiting_input", error=None)
-            return
-        stamp = now()
-        if run.get("status") in ACTIVE and run_id not in WORKERS:
-            entry = {"type": "interrupted", "time": stamp, "message": reason, "data": {}}
-            change_status(db, project, run_key(store, run_id), "interrupted", stamp, event_entry=entry, error=reason)
-        change_pipeline(project, stamp, status="interrupted", error=reason)
-
-
 def recover_pipelines(store: Path, projects: Iterable[dict]) -> None:
     """重启后保留人工问题；其他未完成计划显式等待继续，不重新计费启动。"""
     for project in projects:
@@ -318,27 +229,14 @@ def recover_pipelines(store: Path, projects: Iterable[dict]) -> None:
             status = "awaiting_input" if run.get("status") == "awaiting_input" else "interrupted"
             spans = run.get("active_spans") or [{}]
             last_active = spans[-1].get("end") or project["pipeline"].get("updated_at")
-            update_pipeline(store, project["id"], status=status, ended_at=last_active,
-                            error=None if status == "awaiting_input" else "服务重启，点击继续全流程恢复")
-
-
-async def shutdown_pipelines(store: Path, *, persist: bool = True) -> None:
-    """先停止调度，保留已取消的计划以及人工问题。实例失去所有权后仅做本地清理。"""
-    tasks = dict(PIPELINES)
-    PIPELINES.clear()
-    interrupted = set()
-    for project_id, task in tasks.items():
-        if not task.cancelling() and task.cancel():
-            interrupted.add(project_id)
-    await asyncio.gather(*tasks.values(), return_exceptions=True)
-    if persist:
-        for project_id in interrupted.difference(PIPELINES):
-            interrupt_pipeline(store, project_id, "服务关闭，等待继续全流程")
+            with edit_project(store, project["id"]) as (current, _):
+                change_pipeline(current, now(), status=status, ended_at=last_active,
+                                error=None if status == "awaiting_input" else "历史流程已中断，使用项目编号提交续做任务")
 
 
 async def shutdown_workers(store: Path, *, set_status: Callable, persist: bool = True) -> None:
     """只中断本次关停主动停止的执行。丢失数据库所有权后仅清理本地任务。"""
-    # 首次让出事件循环前，同时通知调度器与运行停止，避免失联后启动排队任务。
+    # 首次让出事件循环前，同时通知待派发和执行中的任务停止，避免失联后启动排队任务。
     for pending in _CONTROLS:
         pending.shutdown = persist
     tasks = dict(WORKERS)
@@ -347,11 +245,7 @@ async def shutdown_workers(store: Path, *, set_status: Callable, persist: bool =
         if not task.cancelling() and task.cancel():
             interrupted[run_id] = ACTIVE_ATTEMPTS.pop(task, 1)
     try:
-        try:
-            await shutdown_pipelines(store, persist=persist)
-        finally:
-            # 调度器收尾失败也须等所有运行退出，才能交还目录锁。
-            await asyncio.gather(*tasks.values(), return_exceptions=True)
+        await asyncio.gather(*tasks.values(), return_exceptions=True)
         if not persist:
             return
         for run_id, attempt in interrupted.items():

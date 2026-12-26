@@ -1,70 +1,40 @@
-// 四阶段只描述职责和界面文案；状态、产物与测试结论全部来自后端。
+// 任务类型只描述职责和界面文案，状态、产物与测试结论全部来自后端。
 export const workflowSteps = [
   { id: 'prototype', name: '原型定义', owner: '策划 Agent', desc: '结合项目需求与品类知识，明确核心循环、玩法规则和验收范围。', outputs: ['项目简报与参考依据', '玩法规则与内容配置', '原型验证与验收标准'] },
   { id: 'art', name: '美术资源', owner: '美术 Agent', desc: '依据原型定义制作真实资源，检查规格、风格和工程引用。', outputs: ['视觉规范', '可用资源与资源清单', '资源检查结果'] },
   { id: 'code', name: '代码与集成', owner: '研发 Agent', desc: '依据项目技术方案实现玩法、集成资源并生成可运行的网页包。', outputs: ['游戏工程', '可运行构建', '集成与构建记录'] },
   { id: 'test', name: '测试验收', owner: '测试 Agent', desc: '运行规则、构建和游戏验证，记录实际结果、缺陷及回归结论。', outputs: ['真实测试报告', '问题与回归记录', '可试玩游戏'] },
 ]
-// 自动交付复用 test 阶段 ID。手动测试和旧工单仍按原运行记录展示。
-export const pipelineSteps = [
-  ...workflowSteps.slice(0, -1),
-  { id: 'test', name: '构建交付', owner: '游戏工厂', desc: '核对网页入口，归档工程与可运行的游戏包。', outputs: ['工程与构建记录', '可试玩游戏'] },
-]
-
+// 只按历史运行记录展示归属，不据此推断任务顺序或开关工具。
 export function runStep(run) {
-  const steps = run.verification === 'basic' ? pipelineSteps : workflowSteps
-  return steps.find(step => step.id === run.stage)
+  const step = workflowSteps.find(item => item.id === run?.stage)
+  if (run?.stage === 'test' && run.verification === 'basic') return { ...step, name: '构建交付' }
+  return step
 }
 
-export function projectSteps(project, runs) {
-  if (!project?.production_plan) return workflowSteps
-  const lastId = project.stages?.find(stage => stage.id === 'test')?.run_id
-  const last = lastId && runs.find(run => run.id === lastId)
-  return last && last.verification !== 'basic' ? workflowSteps : pipelineSteps
-}
-
-export const stagePromptSuggestions = [
-  ['明确核心循环、输入方式、首版范围和验收标准', '检查胜负条件、内容组织、失败重试与进度规则'],
-  ['按照原型与技术方案准备可集成资源并核对规格', '检查交互对象和界面的辨识度，列出实际资源与使用位置'],
-  ['按照项目技术方案实现核心玩法，完成资源集成和真实构建', '实现状态切换、重复输入处理、异常处理和进度恢复'],
-  ['执行真实测试并记录命令、结果和可复现问题', '验证完整核心循环、目标平台布局和异常恢复'],
-]
 export const statusLabels = {
   pending: '待执行', locked: '待上游确认', queued: '排队中', running: '执行中',
   awaiting_confirmation: '待评审确认', completed: '已完成', failed: '执行失败',
   cancelled: '已取消', interrupted: '已中断', stale: '上游已更新',
   awaiting_input: '等待你的补充', draft: '待确认开始',
 }
-// full 只用于展示历史记录；新建任务默认只构建。
 export const verificationLabels = {
-  full: '完整验收', basic: '仅构建', none: '跳过构建',
+  full: '完整验收', basic: '构建与运行检查', none: '免测 · 未验收',
 }
 
-// 草稿保留清单换行与未填内容，导出和提交共用去空白后的同一份计划。
-export function deliveryPlan(plan, sourceOnly) {
-  if (!plan) return null
-  if (sourceOnly) {
-    const source = { ...plan, auto_publish: false, publish_slug: '' }
-    delete source.standalone_code
-    delete source.execution
-    return source
-  }
-  if (!plan.execution && !plan.standalone_code) return plan
+// 自动值保持为空，交给服务端结合本轮原话判断，模板也不携带发布授权。
+export const createPlan = () => ({
+  template_id: 'custom', art_requirements: '', prompt: '', autonomous: false,
+  skill_mode: 'auto', skill_paths: [], excluded_skill_paths: [],
+})
+
+// 导出和提交共用一份校正后的执行选项，保留表单草稿中的空行。
+export function deliveryPlan(plan) {
+  if (!plan?.execution) return plan
   const execution = { ...plan.execution }
-  const result = { ...plan, execution }
-  // 复用旧模板时只调整新请求，不覆盖存档。完整原包测试由用户另行发起。
-  if (execution.baseline_mode === 'full') delete execution.baseline_mode
-  if (plan.standalone_code) {
-    result.auto_publish = false
-    result.publish_slug = ''
-    if (execution.verification !== 'none') execution.verification = 'basic'
-    if (execution.intermediate_verification === 'full') execution.intermediate_verification = 'basic'
-    if (execution.verification === 'none') execution.intermediate_verification = 'none'
-  } else {
-    // 四阶段统一由服务端决定构建策略，禁止继承独立副本的免构建选项。
-    delete execution.verification
-    delete execution.intermediate_verification
-  }
+  if (!execution.verification) delete execution.verification
+  if (!execution.intermediate_verification) delete execution.intermediate_verification
+  if (execution.verification === 'none') delete execution.intermediate_verification
   if (execution.baseline_path) {
     execution.baseline_path = execution.baseline_path.trim()
     execution.baseline_mode = 'reuse'
@@ -77,7 +47,7 @@ export function deliveryPlan(plan, sourceOnly) {
       return row
     })
   }
-  return result
+  return { ...plan, execution }
 }
 
 // 只做能即时反馈的表单检查。清单存在性、文件指纹等由后端核验。
@@ -85,7 +55,7 @@ export function executionError(execution, imported) {
   if (!execution) return ''
   const { baseline_mode: baseline, baseline_path: path } = execution
   const milestones = execution.milestones || []
-  if (!imported && baseline && baseline !== 'auto') return '请先导入原工程 ZIP，或把基线改为自动判断。'
+  if (!imported && baseline && baseline !== 'auto') return '请先提供原工程，或把基线改为自动判断。'
   if (baseline === 'reuse' && (!path || path.length > 1024 || /[\\:]/.test(path) || path.split('/').some(part => ['', '.', '..'].includes(part))))
     return '请填写清单在工程内的相对路径，例如 docs/baseline.json。'
   const names = new Set()
@@ -101,9 +71,9 @@ export function executionError(execution, imported) {
   return ''
 }
 export const createBrief = () => ({
-  name: '', genre: '', platform: 'Web / H5',
-  engine: '', audience: '休闲游戏玩家',
-  cycle: '首版可玩', idea: '', scope: '完整核心循环、基础引导、必要的进度保存、可运行的网页包',
+  name: '', genre: '', platform: '',
+  engine: '', audience: '',
+  cycle: '', idea: '', scope: '',
 })
 // 这里只预填可编辑的项目输入，不生成任何阶段产物。
 export const ballSortBrief = () => ({
@@ -118,19 +88,30 @@ export const ballSortReferences = [
   'BallSort竞品拆解_2026-10-01/彩球分类头部产品拆解与融合设计报告.md',
 ]
 
-// 只使用项目已保存的方案快照；旧项目没有方案时继续提供通用建议。
-export function projectStageSuggestions(profile, index) {
-  const stage = workflowSteps[index].id
-  const guidance = profile?.genre?.stage_guidance?.[stage]
-  const framework = profile?.framework?.label
-  const suggestions = [...stagePromptSuggestions[index]]
-  if (guidance) suggestions[0] = guidance
-  if (framework && index === 2) suggestions[1] = `依据「${framework}」完成资源集成与构建，记录网页入口`
-  return suggestions
+// 首次提交与续做复用同一逻辑。任务目标以用户输入为准，未填写的配置不拼入提示词。
+export function taskOptions(idea, plan, scope = '') {
+  const { art_requirements: art, prompt, template_id, ...options } = deliveryPlan(plan)
+  return {
+    ...options,
+    prompt: [
+      idea.trim(), scope?.trim() && '制作范围\n' + scope.trim(),
+      art?.trim() && '美术需求\n' + art.trim(), prompt?.trim(),
+    ].filter(Boolean).join('\n\n'),
+  }
 }
 
-// 计划也可能停在归档或发布。只有首个未完成阶段已有运行时，才有可切换模型的检查点。
-export function pipelineCheckpointRun(project, runs) {
-  const stage = project.stages?.find(item => item.status !== 'completed')
-  return runs.find(item => item.id === stage?.run_id)
+// 只转换本地导入的旧模板数据，不发送旧派发参数。按阶段编写的指令可能相互冲突，
+// 由用户查看原 JSON 后决定哪些内容加入本次补充要求，绝不沿用旧发布授权。
+export function upgradeTemplate(template) {
+  if (template?.schema_version !== 1) return template
+  const { stages, auto_publish, publish_slug, standalone_code, ...options } = template.production_plan
+  const rows = standalone_code ? [stages.code] : Object.values(stages)
+  const skillPaths = rows.flatMap(row => row.skill_paths || [])
+  return {
+    ...template, schema_version: 2,
+    production_plan: {
+      ...options, skill_paths: [...new Set(skillPaths)],
+      skill_mode: rows.length && rows.every(item => item.skill_mode === 'manual') ? 'manual' : 'auto',
+    },
+  }
 }

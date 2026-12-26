@@ -127,6 +127,15 @@ def iter_uploaded_game_files(root: Path):
             yield client_id, item, _plain_child(root / "ref", relative)
 
 
+def uploaded_digests(root: Path, client_id: str, references: list[str]) -> dict[str, str]:
+    """只返回当前身份的指定文件签收摘要；消费方还须与实际字节或配套工具回执比较。"""
+    client_id = _client_id(client_id)
+    selected = set(references)
+    return {ref["reference_path"]: ref["sha256"] for record in _upload_records(root, client_id)
+            if (ref := record["reference"])["reference_path"] in selected
+            and _relative(ref["reference_path"]).parts == (UPLOAD_DIRECTORY, client_id, ref["sha256"], ref["name"])}
+
+
 def uploaded_zip_resolver(root: Path, client_id: str):
     """只接收本次调用身份实际签收的 ZIP，回写清单里的间接引用也逐份验证。"""
     client_id = _client_id(client_id)

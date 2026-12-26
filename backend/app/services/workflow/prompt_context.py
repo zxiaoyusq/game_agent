@@ -47,6 +47,18 @@ def user_context(run: dict, project: dict, resume: bool) -> str:
     if knowledge:
         background["knowledge_paths"] = knowledge
     payload = {"stage": run["stage"], "request": run["prompt"], "project": background}
+    if route := run.get("task_route"):
+        for key in ("goals", "constraints", "assets"):
+            if route.get(key) and route[key] != [run["prompt"]]:
+                payload[key] = route[key]
+    if run.get("discover_skills"):
+        from app.services.workflow import skill_catalog
+        selection = run["skill_selection"]
+        suggested = selection["recommended_items"][:skill_catalog.MAX_RECOMMENDATIONS]
+        if suggested:
+            # 推荐入口只带路径和短用途。完整名称与分类按需查，避免每轮重复携带卡片。
+            payload["recommended_skills"] = {item["path"]: (item.get("summary") or item.get("name", ""))[:24]
+                                             for item in suggested}
     if skills:
         payload["selected_skills"] = skills
         # 推荐和最终选择有大量重合。只交接选中项的可选起读章节，保留实际入口路径。

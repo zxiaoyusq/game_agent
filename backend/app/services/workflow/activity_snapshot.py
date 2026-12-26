@@ -103,7 +103,8 @@ def _snapshot(db, project_id: str, cursors: dict):
         FROM run_records r JOIN run_fields f ON f.run_id = r.id
         WHERE r.project_id = %s AND f.name = ANY(%s::text[])
         GROUP BY r.id ORDER BY r.id
-    """, (project_id, [*RUN_FIELDS, "active_spans", "pipeline_id", "source_import"]))
+    """, (project_id, [*RUN_FIELDS, "prompt", "task_route", "base_version", "delivery_check", "visual_review",
+                       "asset_check", "active_spans", "pipeline_id", "source_import"]))
     runs, cutoffs = {}, {}
     for run_id, last, raw, fields, latest in rows:
         analytics = json.loads(raw)

@@ -16,7 +16,7 @@ from deepagents import create_deep_agent
 from app.services.workflow import agent_runner, engine
 from app.services.workflow.runtime_storage import create_runtime_backend
 from app.services import knowledge, production_library
-from app.models.workflow import ProjectRequest
+from app.models.game_task import GameTask
 
 
 class WorkflowTests(unittest.IsolatedAsyncioTestCase):
@@ -79,24 +79,6 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         task.cancel()
         return artifacts
 
-    async def test_dependencies_concurrency_and_upstream_invalidation(self):
-        with self.assertRaisesRegex(ValueError, "前置"):
-            await self.start("art")
-        first = await self.start()
-        with self.assertRaisesRegex(ValueError, "运行中"):
-            await self.start()
-        self.finish_with_artifact(first)
-        engine.confirm_stage(self.project["id"], "prototype", "审核通过")
-        second = await self.start("art")
-        self.finish_with_artifact(second)
-        engine.confirm_stage(self.project["id"], "art")
-        await self.start("prototype")
-        project = engine.get_project(self.project["id"])
-        self.assertEqual(project["stages"][1]["status"], "pending")
-        self.assertIsNone(project["stages"][1]["confirmed_at"])
-        with self.assertRaisesRegex(ValueError, "取代"):
-            engine.set_status(first["id"], "failed")
-            engine.resume_run(first["id"])
 
     async def test_cancellation_and_restart_recovery(self):
         first = await self.start()
@@ -182,7 +164,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         snapshot = engine.artifact_file(first["id"], artifact["id"])
         snapshot.write_text("被篡改的内容", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "哈希"):
-            engine.confirm_stage(self.project["id"], "prototype")
+            engine.artifact_file(first["id"], artifact["id"])
         for value in ["../private", "/tmp/game", "games/../../private", "games"]:
             with self.assertRaises(ValueError):
                 engine.resolve_workspace(value)
@@ -194,107 +176,19 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         second = engine.create_project("独立乙", "", None, [])
         self.assertNotEqual(first["workspace"], second["workspace"])
 
-    async def test_resume_cannot_bypass_shared_workspace_lock(self):
+    async def test_shared_workspace_isolated_across_projects_and_resume(self):
+        """只读原件可以相同，每次执行必须有独立副本。"""
         first = await self.start()
         await engine.cancel_run(first["id"])
-        other = engine.create_project("同工作区项目", "", "games/demo", [])
-        with patch.object(engine, "execute_run", self.hold_execution):
-            engine.start_run(other["id"], "prototype")
-        with self.assertRaisesRegex(ValueError, "工作区"):
-            engine.resume_run(first["id"])
-
-    async def test_canonical_and_nested_workspaces_share_lock(self):
         alias = engine.create_project("同目录别名", "", "games//demo", [])
         nested = engine.create_project("嵌套目录", "", "games/demo/child", [])
         self.assertEqual(alias["workspace"], "games/demo")
-        first = await self.start()
         with patch.object(engine, "execute_run", self.hold_execution):
-            for project in [alias, nested]:
-                with self.assertRaisesRegex(ValueError, "父子目录"):
-                    engine.start_run(project["id"], "prototype")
-        await engine.cancel_run(first["id"])
-        with patch.object(engine, "execute_run", self.hold_execution):
-            engine.start_run(nested["id"], "prototype")
-        with self.assertRaisesRegex(ValueError, "父子目录"):
-            engine.resume_run(first["id"])
-
-    async def test_confirmed_report_change_blocks_downstream_start(self):
-        """确认快照后的上游正文变化，不能被下游当作已确认输入继续使用。"""
-        prototype = await self.start()
-        self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
-        workspace = engine.resolve_workspace(self.project["workspace"])
-        (workspace / "workflow" / "prototype.md").write_text("# 未经确认的新规格", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "原型定义.*重跑"):
-            await self.start("art")
-
-    async def test_confirmed_report_change_blocks_resume(self):
-        prototype = await self.start()
-        self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
-        art = await self.start("art")
-        await engine.cancel_run(art["id"])
-        workspace = engine.resolve_workspace(self.project["workspace"])
-        (workspace / "workflow" / "prototype.md").write_text("# 外部修改的规格", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "原型定义.*重跑"):
-            engine.resume_run(art["id"])
-
-    async def test_confirmed_art_inputs_are_checked_without_locking_unrelated_files(self):
-        prototype = await self.start()
-        self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
-        art = await self.start("art")
-        self.finish_with_artifact(art)
-        engine.confirm_stage(self.project["id"], "art")
-        workspace = engine.resolve_workspace(self.project["workspace"])
-        (workspace / "unrelated.txt").write_text("不属于阶段交接输入", encoding="utf-8")
-        code = await self.start("code")
-        await engine.cancel_run(code["id"])
-        resource = workspace / "public" / "assets" / "palette.svg"
-        resource.write_text("<svg>外部更改</svg>", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "美术资源.*重跑"):
-            engine.resume_run(code["id"])
-        with self.assertRaisesRegex(ValueError, "美术资源.*重跑"):
-            await self.start("code")
-
-    async def test_confirmed_art_manifest_change_blocks_downstream(self):
-        prototype = await self.start()
-        self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
-        art = await self.start("art")
-        self.finish_with_artifact(art)
-        engine.confirm_stage(self.project["id"], "art")
-        workspace = engine.resolve_workspace(self.project["workspace"])
-        (workspace / "workflow" / "art-manifest.json").write_text('{"assets":[]}', encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "美术资源.*重跑"):
-            await self.start("code")
-
-    async def test_confirmed_code_fingerprint_change_blocks_test_stage(self):
-        prototype = await self.start()
-        self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
-        art = await self.start("art")
-        self.finish_with_artifact(art)
-        engine.confirm_stage(self.project["id"], "art")
-        workspace = engine.resolve_workspace(self.project["workspace"])
-        source = workspace / "src" / "game.js"
-        source.parent.mkdir()
-        source.write_text("const state = 1;", encoding="utf-8")
-        code = await self.start("code")
-        fingerprint = engine.source_fingerprint(workspace)
-        from app.services.workflow.publishing import build_manifest
-        (workspace / "dist").mkdir()
-        (workspace / "dist/index.html").write_text("<main>已构建</main>")
-        engine.event(code["id"], "validation_completed", "记录本轮构建", {
-            "command": "npm run build", "exit_code": 0, "attempt": 1,
-            "source_before": fingerprint, "source_after": fingerprint,
-            "build_sha256": build_manifest(workspace)["sha256"],
-        })
-        self.finish_with_artifact(code)
-        engine.confirm_stage(self.project["id"], "code")
-        source.write_text("const state = ;", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "代码与集成.*重跑"):
-            await self.start("test")
+            work = [engine.start_run(project["id"], "prototype") for project in (alias, nested)]
+            work.append(engine.resume_run(first["id"]))
+        self.assertEqual(work[-1]["attempt"], 2)
+        self.assertEqual(len({item["id"] for item in work}), 3)
+        self.assertTrue(all(item["execution_mode"] == "standalone" for item in work))
 
     async def test_validation_fingerprint_and_resume_attempt(self):
         workspace = engine.resolve_workspace(self.project["workspace"])
@@ -355,7 +249,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
         captured = {}
-        workspace = engine.resolve_workspace(self.project["workspace"])
+        workspace = engine.STORE / "inputs" / run["id"] / "standalone/workspace"
 
         class KnowledgeGraph:
             async def astream(self, inputs, config, stream_mode, version, subgraphs):
@@ -382,8 +276,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
              patch.object(engine, "create_deep_agent", side_effect=build_graph):
             await engine.execute_run(run["id"])
         current = engine.load("runs", run["id"])
-        self.assertEqual(current["status"], "awaiting_confirmation")
-        self.assertEqual(ProjectRequest(name="新项目").references, [])
+        self.assertEqual(current["status"], "completed", current.get("error"))
+        self.assertEqual(GameTask(name="新项目", request_id="new", prompt="新游戏").references, [])
         self.assertEqual(self.project["references"], [])
         self.assertIn("合成与升级", captured["system_prompt"])
         self.assertIn("Canvas 2D", captured["system_prompt"])
@@ -394,7 +288,6 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("run_validation", captured["system_prompt"])
         self.assertIn("workflow/prototype.md", captured["system_prompt"])
         self.assertEqual(len([item for item in current["events"] if item["type"] == "knowledge_read"]), len(run["knowledge_snapshot"]))
-        engine.confirm_stage(self.project["id"], "prototype")
 
     async def test_profile_and_knowledge_are_frozen_during_resume(self):
         self.project = self.create_profile_project(extra_paths=["genre/docs/custom.md"])
@@ -547,7 +440,6 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
 
         prototype = await self.start()
         self.finish_with_artifact(prototype)
-        engine.confirm_stage(self.project["id"], "prototype")
         run = await self.start("art")
         workspace = engine.resolve_workspace(self.project["workspace"])
         source = workspace / "reference-assets" / "source.png"
@@ -583,7 +475,8 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
         run = engine.load("runs", run["id"])
         run["initial_snapshot"] = {}
         engine.save("runs", run)
-        workspace = engine.resolve_workspace(self.project["workspace"])
+        workspace = engine.STORE / "inputs" / run["id"] / "standalone/workspace"
+        workspace.mkdir(parents=True)
         (workspace / "game.js").write_text("const state = 1;", encoding="utf-8")
         first_artifacts = engine.collect_artifacts(run["id"], workspace, {})
         engine.set_status(run["id"], "failed", artifacts=first_artifacts, error="测试中的首轮中断")
@@ -612,7 +505,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
             engine.resume_run(run["id"])
             await engine.WORKERS[run["id"]]
         completed = engine.load("runs", run["id"])
-        self.assertEqual(completed["status"], "awaiting_confirmation")
+        self.assertEqual(completed["status"], "completed", completed.get("error"))
         self.assertEqual(completed["initial_snapshot"], {})
         self.assertEqual({item["path"] for item in completed["artifacts"]}, {"game.js", "workflow/prototype.md"})
         # 挂起工具继续用None输入，当前恢复轮次通过system提供，不插入Human破坏顺序。

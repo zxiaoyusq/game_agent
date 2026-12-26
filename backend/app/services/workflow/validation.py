@@ -4,6 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from app.services.workflow.import_archive import skip_import_path
 from app.services.workflow.validation_inputs import describe_source_changes
 from app.services.workflow.verification_policy import attempt_validations, relaxed_verification, required_validations, run_only
 from app.services.workflow.workspace import checked_child, fingerprint_snapshot, is_source_path, source_snapshot
@@ -15,10 +16,48 @@ ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".avif", ".b
 PROCEDURAL_SUFFIXES = {".md", ".json", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".py", ".glsl", ".wgsl", ".svg"}
 
 
+def existing_goal_tool(workspace: Path, load_run, emit):
+    """目标已满足时登记可重放的原文件片段，交付时重新核对本版全部目标。"""
+    from langchain_core.tools import tool
+    from app.services.workflow.import_runtime import plain_path
+
+    @tool
+    def record_existing_goal(goal: str, path: str, snippet: str) -> str:
+        """仅目标原本已满足、无需修改时使用。逐项目标传原文 goal、工程路径 path 和可直接核对的原代码片段 snippet。"""
+        run = load_run()
+        goals = _goals(run)
+        if goal not in goals:
+            raise ValueError("请逐条提供本版本的目标原文：" + "、".join(goals))
+        before = run.get("milestone_snapshot") or {}
+        if not (digest := before.get(path)) or not is_game_change(workspace, {}, path, digest):
+            raise ValueError("仅接受在本版开发前已存在的游戏文件")
+        target = plain_path(workspace, path)
+        if target.stat().st_size > 8_000_000 or not 8 <= len(snippet.strip()) <= 2048:
+            raise ValueError("请引用 8 MB 以内文本文件中的 8 至 2048 字符片段")
+        data = target.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest or snippet.encode() not in data:
+            raise ValueError("原文件已变更或未找到目标片段")
+        emit("existing_goal_checked", "已核对原件中的目标证据", {
+            "goal": goal, "path": path, "snippet": snippet, "sha256": digest,
+            "version": run.get("milestone_index", 0),
+        })
+        return "已核对目标原件。其他目标仍须逐项提供证据或完成实际改动。"
+
+    return record_existing_goal
+
+
+def _goals(run: dict) -> list[str]:
+    if run.get("milestones"):
+        item = run["milestones"][run["milestone_index"]]
+        return item.get("requirements") or [item["request"]]
+    return (run.get("task_route") or {}).get("goals") or [run["prompt"]]
+
+
 def is_game_change(workspace: Path, before: dict, name: str, digest: str) -> bool:
     """分版交付和免测交付对实际工程变更采用同一判断。"""
     path = Path(name)
-    if (before.get(name) == digest or path.parts[0] in {"test", "tests", "tools", "evidence", "workflow", "releases"}
+    if (before.get(name) == digest or skip_import_path(name)
+            or path.parts[0] in {"test", "tests", "tools", "evidence", "workflow", "releases"}
             or path.name in {"package-lock.json", "npm-shrinkwrap.json", "import-check.mjs", "motion-check.mjs"}
             or path.suffix.lower() in {".md", ".log"} or re.search(r"\.(test|spec)\.[cm]?[jt]sx?$", path.name)):
         return False
@@ -33,8 +72,17 @@ def verify_effective_changes(run: dict, workspace: Path, *, inputs: dict[str, st
     if before is None:
         before = run["initial_snapshot"]
     current = inputs if inputs is not None else source_snapshot(workspace)
-    if not any(is_game_change(workspace, before, name, digest) for name, digest in current.items()):
-        raise ValueError("当前版本未交付游戏文件改动，请完成实际素材或代码修改后再提交")
+    if any(is_game_change(workspace, before, name, digest) for name, digest in current.items()):
+        return
+    if run.get("game_delivery") and current == before:
+        # 可重放凭据仅限该里程碑原本已有的文件。普通文字总结不能绕过核验。
+        proven = {item["data"]["goal"] for item in run["events"]
+                  if item["type"] == "existing_goal_checked"
+                  and item["data"]["version"] == run.get("milestone_index", 0)
+                  and current.get(item["data"]["path"]) == item["data"]["sha256"]}
+        if proven and set(_goals(run)) <= proven:
+            return
+    raise ValueError("当前版本未交付游戏文件改动，请完成实际素材或代码修改；若目标已具备，逐项调用 record_existing_goal 核对原文件")
 
 
 def validation_failure(run: dict, command: str, receipt: dict) -> ValueError:

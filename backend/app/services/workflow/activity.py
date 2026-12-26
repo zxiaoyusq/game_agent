@@ -24,9 +24,35 @@ def public_text(content) -> str:
     return ""
 
 
+def asset_summary(report: dict) -> dict:
+    """高频轮询只传逐对象的结论，完整文件清单保留在运行详情里。"""
+    return {
+        "status": report.get("status"),
+        "items": [{key: item[key] for key in ("object", "source", "status", "reason") if key in item}
+                  for item in report.get("items", [])],
+    }
+
+
 def activity_run(run: dict, *, at: float | None = None) -> dict:
     """保留工具调用 ID 配对及中断问题；冻结输入、原始大结果仍在详情接口。"""
     result = {key: run[key] for key in RUN_FIELDS if key in run}
+    # 活动轮询只展示用户输入与简短理解，不传整个路由对象或冻结上下文。
+    result["prompt"] = (run.get("prompt") or "")[:2000]
+    result["task_message"] = ((run.get("task_route") or {}).get("reason") or "")[:1000]
+    if base := run.get("base_version"):
+        result["base_version"] = {"run_id": base.get("run_id")}
+    if check := run.get("delivery_check"):
+        result["delivery_check"] = {"verification": check.get("verification")}
+    if assets := run.get("asset_check"):
+        result["asset_check"] = asset_summary(assets)
+    if review := run.get("visual_review"):
+        # 仅回显逐项目标的独立复核结论，原始截图与模型响应不随轮询传输。
+        result["visual_review"] = {
+            "status": review.get("status"),
+            "message": (review.get("message") or "")[:1000],
+            "results": [{key: item.get(key) for key in ("goal", "status", "reason")}
+                        for item in review.get("results") or []],
+        }
     result.update(activity_fields(run))
     result["metrics"] = run_metrics(run, time.time() if at is None else at)
     result["events"] = []

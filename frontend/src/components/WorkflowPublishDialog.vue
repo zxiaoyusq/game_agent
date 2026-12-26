@@ -43,6 +43,7 @@ function close() {
     <form :aria-busy="publishing" @submit.prevent="canPublish && emit('confirm')">
       <strong>{{ project.name }}</strong>
       <p class="project-id">项目 ID · {{ project.id }}</p>
+      <p v-if="project.current_version" class="project-id">当前版本 · {{ project.current_version.run_id }}</p>
       <template v-if="!completed">
         <label>访问路径名称
           <input v-model.trim="slug" maxlength="64" :disabled="publishing" autocomplete="off" spellcheck="false" />

@@ -268,7 +268,7 @@ def resolve_recovery(root: Path, owner: str, url: str, digest: str | None = None
 
 
 def recover_uploaded(root: Path, owner: str, url: str, receipt: RecoveryRequired) -> tuple[tuple | None, str]:
-    """只接受用户主动上传的同一版本。自动采集回执和其他身份的包不满足该条件。"""
+    """按当前身份和冻结摘要复用同版运行包。"""
     path = project_imports.supplied_runtime(root, owner, receipt.runtime_sha256)
     if path is None:
         return None, "请上传同版且可用于修改的运行 ZIP 后原参数重试，或登记同版可编辑工程。"

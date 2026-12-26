@@ -34,7 +34,7 @@ class MCPProgressTests(unittest.IsolatedAsyncioTestCase):
         engine.save("projects", {"id": "demo"})
         server = FastMCP("进展测试")
         register_task_tools(server, lambda: SimpleNamespace(project_ids=["demo"]), public_url="",
-                            run_view=remote.run_view, standalone_tasks=None, image_jobs=None, tickets=None)
+                            run_view=remote.run_view, image_jobs=None, tickets=None)
         write = event(3, "file_written", path="src/game.ts", sha256="a" * 64, tool="edit_file", call_id="edit")
         run = sample(event(1, "skill_read", path="game/SKILL.md", content="私有正文"), write,
                      event(4, "model_completed", content="私有正文"),

@@ -37,7 +37,7 @@ def task_text(text: str) -> str:
     """已有工程的执行请求不能因只剩模板文案而误启动默认任务。"""
     cleaned = strip_notice(text)
     if cleaned != text and (not cleaned or _only_link(cleaned)):
-        raise ValueError("清理来源说明后缺少实际任务。仅取包请用 create_project 提交游戏链接。")
+        raise ValueError("清理来源说明后缺少实际任务。仅取包请用 submit_task 提交游戏链接。")
     return cleaned
 
 

@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 
 from app.services.workflow import game_sources, import_runtime, project_imports, reference_inputs, three_runtime
-from app.services.workflow.templates import ProductionPlan, StagePlan
 from app.services.workflow.workspace import run_workspace_io
 
 _CODE = {".html", ".htm", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx", ".css", ".map", ".wasm"}
@@ -79,21 +78,6 @@ def prepare(root: Path, request, prepared: project_imports.PreparedImport) -> No
         if record.get("user_supplied"):
             origin["method"] = "user_upload"
     source["origin"] = {**origin, "three_recovery": frozen}
-
-
-def production_plan() -> dict:
-    """创建草稿，不在探测或建项时启动任何模型。"""
-    return ProductionPlan(
-        template_id="three-web-recovery", autonomous=True, auto_publish=False,
-        art_requirements="按需求使用工程素材、指定素材与原创视觉，Logo 与游戏场景分别验收。",
-        stages={
-            "prototype": StagePlan(skill_mode="manual", prompt="核对工程包、代码与美术清单，标出未知项。"),
-            "art": StagePlan(skill_mode="manual", prompt="交接用户指定的局内贴图和品牌图。缺失时按需求制作，"
-                            "workflow/art-manifest.json 的局内新图标 role=gameplay，标志为 logo。"),
-            "code": StagePlan(skill_mode="manual", prompt="按原需求开发独立的 Three.js H5，接入交接的动画和美术，编写实操简测。"),
-            "test": StagePlan(skill_mode="manual", prompt="在最终构建进行断网双端实操，核验画面和成品摘要后归档。"),
-        },
-    ).model_dump(exclude_none=True)
 
 
 def inspect(workspace: Path, run: dict) -> dict:

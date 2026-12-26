@@ -358,7 +358,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(config, "LLM_OPENAI_API", "responses"):
             project = self.create_project()
             run = await self.finish_run(project)
-        self.assertEqual(run["status"], "awaiting_confirmation", run["error"])
+        self.assertEqual(run["status"], "completed", run["error"])
         self.assertEqual(run["summary"], "Responses工具验证完成")
         self.assertIn("workflow/prototype.md", written_file_evidence(run))
         original = [event["data"]["message"] for event in run["events"]
@@ -387,10 +387,11 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
         self.response_handler = scripted_response
         project = self.create_project()
-        queued = engine.start_run(project["id"], "prototype", prompt="批量分析素材清单", skill_mode="manual")
+        queued = engine.start_run(project["id"], "prototype", prompt="批量分析素材清单", skill_mode="manual",
+                                  task_route={"target": "prototype", "analysis": "inventory"})
         await engine.WORKERS[queued["id"]]
         run = engine.load("runs", queued["id"])
-        self.assertEqual(run["status"], "awaiting_confirmation", run["error"])
+        self.assertEqual(run["status"], "completed", run["error"])
         self.assertEqual(run["interpreter_reason"], "inventory")
         self.assertEqual(list(written_file_evidence(run)), ["workflow/prototype.md"])
         self.assertEqual([e["data"]["reads"] for e in run["events"] if e["type"] == "interpreter_completed"], [1])
@@ -415,7 +416,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.response_handler = scripted_response
         project = self.create_project()
         run = await self.finish_run(project)
-        self.assertEqual(run["status"], "awaiting_confirmation", run["error"])
+        self.assertEqual(run["status"], "completed", run["error"])
         self.assertEqual((run["provider"], run["model"]), ("api-key", MODEL_ID))
         self.assertEqual(run["summary"], "真实工具回归完成")
         self.assertEqual(len(self.requests), 3)
@@ -424,7 +425,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("eval", tool_names, "普通任务不加入批量分析上下文")
         self.assertIn("task", tool_names)
         self.assertTrue({"delete", "execute"}.isdisjoint(tool_names), "不得开放删除或任意命令")
-        report = engine.resolve_workspace(project["workspace"]) / "workflow/prototype.md"
+        report = engine.STORE / "inputs" / run["id"] / "standalone/workspace/workflow/prototype.md"
         self.assertEqual(report.read_text(), "# 原型报告\n\n已验证的更新内容")
         digest = hashlib.sha256(report.read_bytes()).hexdigest()
         self.assertEqual(written_file_evidence(run), {"workflow/prototype.md": digest})
@@ -513,7 +514,7 @@ class ApiModelWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
         self.response_handler = scripted_response
         run = await self.finish_run(project)
-        self.assertEqual(run["status"], "awaiting_confirmation", run["error"])
+        self.assertEqual(run["status"], "completed", run["error"])
         self.assertTrue(visual_inputs, "图片不能被降为文本说明或从请求中丢失")
         self.assertTrue(all(item == {"role": "user", "png": True, "bytes_match": True} for item in visual_inputs))
         read_messages = [event["data"]["message"] for event in run["events"]

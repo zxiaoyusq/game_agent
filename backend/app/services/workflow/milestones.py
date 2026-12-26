@@ -173,6 +173,8 @@ def public_progress(run: dict) -> dict:
     result = {key: run[key] for key in ("verification", "baseline_mode") if key in run}
     if run.get("verification") in {"none", "basic"}:
         result["acceptance"] = "unverified" if run["verification"] == "none" else "build_only"
+    if check := run.get("delivery_check"):
+        result["acceptance"] = "browser" if check["verification"] == "browser" else "unverified"
     if versions := run.get("milestones"):
         result["milestones"] = [{k: item[k] for k in ("name", "status", "verification", "artifact_id",
                                                        "source_sha256", "evidence_count") if k in item}

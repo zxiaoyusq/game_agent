@@ -1,5 +1,6 @@
 """通过真实 HTTP 校验任务轮询、阶段交接以及两种登录凭据的访问边界。"""
 
+import asyncio
 import hashlib
 import io
 import json
@@ -15,7 +16,7 @@ from PIL import Image
 
 from app import config
 from tests.offline_business import offline_auth
-from app.services.workflow import engine, pipeline
+from app.services.workflow import auto_source, engine, answers_service
 from app.services.workflow.artifact_snapshots import artifact_record
 from app.services.workflow.submissions import describe_submission
 
@@ -172,6 +173,12 @@ class TaskQueryTests(unittest.TestCase):
         self.assertEqual(result["status_url"], f"/api/tasks/{plan_id}")
         self.assertEqual(self.query(plan_id)["run_id"], run_id)
         self.assertFalse(list(self.store.glob("submission_status/h5/*.json")))
+        # 同项目继续修改后应直接定位新任务，原流水线编号仍可按旧记录单独查询。
+        revision = self.save_run("revision", stage="code")
+        updated = self.http.post("/api/tasks/prepare", headers={"X-Requested-With": "GameAgent"}, json={"url": url})
+        self.assertEqual(updated.status_code, 200, updated.text)
+        self.assertEqual((updated.json()["task_id"], updated.json()["kind"]), (revision, "run"))
+        self.assertEqual(self.query(plan_id)["run_id"], run_id)
         probe.assert_not_called()
 
     @patch("app.services.workflow.h5_prepare.probe_page", return_value="canvas")
@@ -276,33 +283,6 @@ class TaskQueryTests(unittest.TestCase):
         self.assertFalse(completed["metrics"]["running"])
         self.assertEqual(completed["output"]["summary"], "美术阶段已交付")
 
-    def test_pipeline_id_follows_stage_change_and_keeps_previous_artifact(self):
-        self.login()
-        project_id, plan_id = self.project["id"], "pipeline-plan"
-        self.project["pipeline"] = {"id": plan_id, "status": "draft", "run_id": None}
-        engine.save("projects", self.project)
-        pipeline.update_pipeline(project_id, status="running", approved_at=engine.now(), current_stage="prototype")
-        started = self.query(plan_id)
-        self.assertEqual((started["task_id"], started["kind"], started["status"], started["run_id"]),
-                         (plan_id, "pipeline", "running", None))
-        previous = self.save_run("prototype-run", mode="workflow", pipeline_id=plan_id)
-        engine.set_status(previous, "running")
-        engine.event(previous, "model_completed", "模型返回草案用量", {"usage": {"total_tokens": 75}})
-        artifact = self.publish_artifact(previous, "prototype.md")
-        engine.set_status(previous, "completed", summary="已确认玩法方案")
-        current = self.save_run("art-run", stage="art", mode="workflow", pipeline_id=plan_id)
-        project = engine.load("projects", project_id)
-        project["stages"][0].update(status="completed", run_id=previous, confirmed_by="pipeline")
-        project["stages"][1].update(status="queued", run_id=current)
-        engine.save("projects", project)
-        pipeline.update_pipeline(project_id, current_stage="art", run_id=current)
-        for alias in (plan_id, project_id):
-            with self.subTest(task_id=alias):
-                snapshot = self.query(alias)
-                self.assertEqual((snapshot["task_id"], snapshot["kind"], snapshot["project_id"], snapshot["run_id"],
-                                  snapshot["status"]), (alias, "pipeline", project_id, current, "running"))
-                self.assertEqual(snapshot["metrics"]["total_tokens"], 75)
-                self.assertIn(artifact["id"], [item["id"] for item in snapshot["output"]["artifacts"]])
 
     def test_token_preserves_mcp_project_permissions_and_login_covers_website(self):
         allowed_run = self.save_run("allowed-run")
@@ -329,11 +309,26 @@ class TaskQueryTests(unittest.TestCase):
 
     def test_web_source_receipt_is_pollable_before_a_project_exists(self):
         self.login()
-        response = self.http.post("/api/workflow/projects", headers={"X-Requested-With": "GameAgent"},
-                                  json={"name": "原工程测试", "brief": "对原游戏换皮",
-                                        "source_url": "https://games.example.test/original/index.html"})
+        # 先验证 HTTP 签收，再在独立循环中执行受理，避免 TestClient 请求结束时取消后台协程。
+        intake = self.http.app.state.task_intake
+        path = "/api/workflow/tasks"
+        body = {"name": "原工程测试", "request_id": "original", "prompt": "只取包", "prepare_only": True,
+                "source_url": "https://games.example.test/original/index.html"}
+        with patch.object(intake, "_schedule") as schedule:
+            response = self.http.post(path, headers={"X-Requested-With": "GameAgent"}, json=body)
         self.assertEqual(response.status_code, 202, response.text)
-        request_id = response.json()["request_id"]
+        self.assertEqual(response.json()["status"], "queued")
+        request_id = response.json()["task_id"]
+        with patch.object(auto_source, "acquire_source", return_value=(None, "请补充工程")):
+            asyncio.run(intake._process(schedule.call_args.args[0]))
+        receipt = self.http.get(f"{path}/{request_id}")
+        self.assertEqual(receipt.status_code, 200, receipt.text)
+        self.assertEqual(receipt.json()["status"], "awaiting_source", receipt.text)
+        self.assertFalse(receipt.json()["started"])
+        self.assertEqual(self.query(request_id), receipt.json())
+        denied = self.http.get(f"/api/tasks/{request_id}", headers={"Authorization": f"Bearer {self.creator_token}"})
+        self.assertEqual(denied.status_code, 404)
+        # 旧查询地址继续按内部取包回执查询，不用客户端提交的 request_id。
         snapshot = self.query(request_id, kind="source")
         self.assertEqual(snapshot["status"], "awaiting_source")
         self.assertIsNone(snapshot["project_id"])

@@ -17,7 +17,6 @@ from app.services.workflow.submissions import describe_submission, find_request_
 from app.services.workflow.auto_source import CaptureBusy, RecoveryRequired
 from app.services.workflow.level_assets import LevelAssetError, require_level_assets
 from app.services.workflow.recovery_sources import recover_uploaded, resolve_recovery
-from app.services.workflow.templates import linked_remake_plan, recovery_plan
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +56,7 @@ def _prepare_request(request: ProjectRequest, root: Path,
     if plan is not None:
         plan = validate_plan(plan)
         payload["production_plan"] = dict(plan)
-        # 保留自主模式上线前的摘要，默认关闭与未填写等价。
+        # 未选择自主执行时，保存默认行为。
         if not plan["autonomous"]:
             payload["production_plan"].pop("autonomous")
 
@@ -66,7 +65,7 @@ def _prepare_request(request: ProjectRequest, root: Path,
     if request.unity_upload:
         # 已有开发者构建的客户可直接把页面和上传件绑定，后续轮询不得悄悄换回采集来源。
         if not url or not request.link_action or plan or game_sources.excludes_recovery(request.brief):
-            raise ValueError("Unity 上传恢复需明确目标链接和改版要求，且允许重构和测试")
+            raise ValueError("Unity 上传恢复需明确目标链接和改版要求，且允许重构")
         payload["unity_upload"] = True
     if url is not None:
         if upload is not None or request.workspace:
@@ -77,7 +76,7 @@ def _prepare_request(request: ProjectRequest, root: Path,
             raise ValueError("按链接接收开发者 Unity 构建需要 MCP 提交的 Poki 游戏详情页")
         payload["source_url"] = url
     elif upload is not None:
-        if not project_imports.explicit_import_intent(request.brief):
+        if not project_imports.explicit_import_intent(request.brief) and not request.auto_capture:
             raise ValueError("导入工程需在需求中明确表达‘基于上传工程来开发’；仅上传附件或用作参考不会进入此模式")
         if request.workspace:
             raise ValueError("导入工程由服务器创建独立工作区，不能指定已有目录")
@@ -85,9 +84,10 @@ def _prepare_request(request: ProjectRequest, root: Path,
         if upload["target_engine"] is None:
             upload.pop("target_engine")  # 旧上传回执不包含未指定的目标引擎。
         payload["source_import"] = upload
-    elif project_imports.explicit_import_intent(request.brief):
+    elif project_imports.explicit_import_intent(request.brief) and not request.workspace:
         raise ValueError("需求要求基于上传工程开发，请先上传ZIP并提供source_import；不会自动创建空白工程")
-    elif not request.workspace:
+    elif not request.workspace and not request.auto_capture:
+        # 统一入口已依据原话判定链接用途，不再从简报二次推断并把参考链接变成工程。
         url, guidance = game_sources.infer_brief_source(root, request.brief)
         if url and request.web_source_owner:
             scope = request.web_source_owner
@@ -177,7 +177,7 @@ def _check_poki(root: Path, request: ProjectRequest, check: dict):
     if check["mode"] == "metadata_only":
         message = (f"已识别 Poki 游戏 {check['game_id']}。本次仅允许识别来源，未找到同版登记工程，"
                    "未下载运行包。请登记同版工程后原参重试。")
-        if request.production_plan and game_sources.poki_source_mode(request.brief, None) == "capture":
+        if request.production_plan and game_sources.source_mode(request.brief, None) == "capture":
             message += "若限制来自客户端自行添加的计划，请保留用户全部要求，省略 production_plan，用新 request_id 提交。"
         return None, message
     return None, ""
@@ -196,7 +196,7 @@ def _resolve_source(root: Path, request: ProjectRequest, pending: dict | None,
         check.update(mode="user_upload", source_engine="unity", recovery_route="unity-webgl")
         if pending and pending.get("source_check"):
             check.update(pending["source_check"])
-        elif game_sources.poki_source_mode(request.brief, None) != "registered_only":
+        elif game_sources.source_mode(request.brief, None) != "registered_only":
             from app.services.workflow.auto_source import poki_listing
             try:
                 listing = poki_listing(root, page[1])
@@ -219,10 +219,11 @@ def _resolve_source(root: Path, request: ProjectRequest, pending: dict | None,
         return resolved, "", False
     if not request.auto_capture:
         return None, "未找到该链接对应的团队工程，请登记可用的游戏 ZIP 后以原参数重试。", False
-    if poki:
-        check["mode"] = game_sources.poki_source_mode(request.brief, request.production_plan)
-        if check["mode"] == "registered_only":
-            return None, "本次限制为只查团队登记。未命中，未访问 Poki 或下载运行包。请登记工程后原参重试。", False
+    check["mode"] = game_sources.source_mode(request.brief, request.production_plan)
+    if check["mode"] == "registered_only":
+        return None, "本次只查登记，未命中且未联网。请登记工程后原参重试。", False
+    if check["mode"] == "metadata_only" and not poki:
+        return None, "本次只允许查询元数据，未下载工程。", False
     # 仅自动改版请求可以使用本身份已核实的恢复包；失败后补件须匹配首次签收的版本。
     if request.link_action and request.production_plan is None and check.get("mode") != "metadata_only":
         recovered = resolve_recovery(root, scope, url, (waiting or {}).get("runtime_sha256"))
@@ -231,15 +232,12 @@ def _resolve_source(root: Path, request: ProjectRequest, pending: dict | None,
     supplement = None
     if not waiting and pending and pending.get("capture_failure"):
         # 只在出现等待回执后查用户补件，避免常规新建项目扫描历史上传。
-        if (page and page[0] in {"yandex", "poki"} and scope.startswith("mcp:")
+        if (scope.startswith("mcp:")
                 and check.get("mode") != "metadata_only"):
             try:
-                supplement = _uploaded_source(root, request, page[1])
+                supplement = _uploaded_source(root, request, page[1] if page else url)
             except LevelAssetError as error:
                 return None, str(error), False
-        # 发布目录可原地修复，门户来源可补登或更新。旧链接仍保留原有等待策略。
-        if not page or page[0] not in {"owned", "yandex", "poki"}:
-            return None, pending["capture_failure"], False
     from app.services.workflow.auto_source import acquire_source
     try:
         if poki and waiting:
@@ -317,23 +315,6 @@ def _commit_project(request: ProjectRequest, submission: dict | None, selection:
                     prepared: project_imports.PreparedImport | None = None) -> str:
     """仅在项目锁内建立工作区、冻结导入来源并写入项目文档。"""
 
-    # 链接创建在首次取得原包后才设置阶段或生成自动计划，不把衍生值写回请求摘要。
-    linked = request.source_url is not None
-    recovery = prepared and prepared.metadata.get("origin", {}).get("recovery")
-    unity = prepared and prepared.metadata.get("origin", {}).get("unity_recovery")
-    three = prepared and prepared.metadata.get("origin", {}).get("three_recovery")
-    link_pipeline = bool(three) or (linked and (request.link_action == "pipeline" or bool(recovery or unity))
-                                    and request.production_plan is None)
-    plan = request.production_plan
-    if link_pipeline:
-        if three:
-            from app.services.workflow.three_recovery import production_plan
-            plan = production_plan()
-        elif unity:
-            from app.services.workflow.unity_recovery import production_plan
-            plan = production_plan(unity["brand"])
-        else:
-            plan = recovery_plan() if recovery else linked_remake_plan()
     profile = _profile(request)
     identifier = uuid4().hex
     directory = workspace.resolve_workspace(root, request.workspace or f"games/{identifier}")
@@ -350,20 +331,6 @@ def _commit_project(request: ProjectRequest, submission: dict | None, selection:
     }
     if submission:
         project["submission"] = submission
-    if linked and not link_pipeline and request.link_action in {"art", "code"}:
-        project["link_stage"] = request.link_action
-        name, logo = game_sources.brand_changes(request.brief)
-        if request.link_action == "code" and (name or logo):
-            # 原始范围随项目冻结，后续重试不能被新提示词或变更后的判断规则放宽。
-            project["link_brand"] = {"name": name, "logo": logo, "reskin": game_sources.requests_reskin(request.brief)}
-    if link_pipeline:
-        project["link_pipeline"] = True
-    if plan is not None:
-        next(stage for stage in project["stages"] if stage["id"] == "test")["label"] = "双端试玩与交付" if unity or three else "构建交付"
-        project.update(production_plan=plan, pipeline={"id": uuid4().hex, "status": "draft", "run_id": None})
-        if recovery and link_pipeline:
-            # 草稿的技能预览与实际启动采用同一路由。历史运行不会经过创建入口。
-            project["pipeline"]["validation_policy"] = "incremental-v1"
     if profile is not None:
         project.update(genre_id=profile["genre"]["id"], framework_id=profile["framework"]["id"],
                        knowledge_paths=profile["knowledge_paths"], production_profile=profile)
@@ -440,7 +407,7 @@ def create_project(request: ProjectRequest, *, root: Path, store: Path, lock: Ab
                 if game_sources.excludes_recovery(request.brief):
                     return {"status": "awaiting_source", "started": False, "source_url": request.source_url,
                             "name": request.name, "request_id": request.request_id, "recovery": recovery,
-                            "message": "该版本需要重构和测试，与本次限制冲突，未自动启动。可另提供可独立运行的工程。"}
+                            "message": "该版本需要重构，与本次限制冲突，未自动启动。可另提供可独立运行的工程。"}
                 # 同一版本的不同任务可有不同美术要求，不能覆写共用的登记项。
                 resolved = resolved[0], {**resolved[1], "recovery": {**recovery, "requested_stage": request.link_action}}
             if resolved is None:
@@ -448,10 +415,10 @@ def create_project(request: ProjectRequest, *, root: Path, store: Path, lock: Ab
                 if isinstance(message, RecoveryRequired):
                     extra["recovery"] = asdict(message)
                     if game_sources.excludes_recovery(request.brief):
-                        message = "已签收原包。当前需求排除重构或测试，请提供可直接修改的工程。"
+                        message = "已签收原包。当前需求排除重构，请提供可直接修改的工程。"
                     else:
                         message = ("可通过 runtime_package 下载原始运行包。当前包无法直接修改并验收。"
-                                   + message.detail + "补齐后使用相同参数重试四阶段，不自动发布。")
+                                   + message.detail + "补齐后使用相同参数重试原任务，不自动发布。")
                 page = game_sources.portal_page(request.source_url)
                 if page and page[0] == "yandex":
                     check.update(platform="yandex", app_id=page[1].rsplit("/", 1)[-1], canonical_url=page[1])
@@ -464,7 +431,7 @@ def create_project(request: ProjectRequest, *, root: Path, store: Path, lock: Ab
                                                   "temporary_upload": True,
                                                   "request_id": _upload_key(request, check.get("upload_revision", 0)),
                                                   "instructions": "有可修改的原包时补充 filename、sha256 和 size_bytes，"
-                                                                  "上传后按原参数重试 create_project。"}
+                                                                  "上传后按原参数重试 submit_task。"}
                 if request.auto_capture and not busy:
                     receipt = documents.read(pending_key)
                     updated = {**receipt, **extra, "capture_failure": message}
@@ -482,7 +449,7 @@ def create_project(request: ProjectRequest, *, root: Path, store: Path, lock: Ab
     with project_imports.stage_import(root, request.request_scope, request.source_import, origin) as prepared:
         # 链接请求未指定改版任务时，本次只导入工程，原包可供后续制作复用。
         # 已指定改版任务的链接与直接导入的工程共用 Three.js 重构判断。
-        if request.source_url is None or request.link_action:
+        if request.link_action == "code":
             from app.services.workflow.three_recovery import prepare
             prepare(root, request, prepared)
         with lock:

@@ -20,7 +20,7 @@ import httpx
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--project-id", help="已有三维恢复管线，默认只跟踪")
+    source.add_argument("--project-id", help="已有三维项目，默认只跟踪")
     source.add_argument("--upload-id", help="当前调用方已上传的静态 H5 ZIP 回执")
     source.add_argument("--zip", type=Path, help="本机静态 H5 工程 ZIP，检查摘要后上传或复用回执")
     parser.add_argument("--name", help="新项目名")
@@ -31,7 +31,7 @@ def arguments():
     parser.add_argument("--reference", action="append", default=[], help="已上传的参考资料路径，可重复")
     parser.add_argument("--preserve", action="append", default=[], help="必须原样保留的素材路径，可重复")
     parser.add_argument("--root", help="ZIP 内工程根相对路径，默认自动选择唯一入口")
-    parser.add_argument("--start", action="store_true", help="明确启动匹配的四阶段草稿，不自动发布")
+    parser.add_argument("--start", action="store_true", help="明确启动本次任务，不自动发布")
     parser.add_argument("--wait", action="store_true", help="跟踪至完成、暂停或失败")
     parser.add_argument("--output", type=Path, help="交付后将两个校验通过的 ZIP 存入目录")
     parser.add_argument("--evidence", action="store_true", help="同时下载验收报告与双端实操原图")
@@ -120,12 +120,23 @@ async def reuse_art(client, http, endpoint, run_id):
     return refs
 
 
-def validate_project(project):
-    plan = project.get("production_plan") or {}
-    if plan.get("template_id") != "three-web-recovery" or plan.get("auto_publish") is not False:
-        raise ValueError("未匹配独立 Three.js 恢复草稿，未启动。项目编号 " + project.get("id", "无"))
-    if (project.get("model_provider"), project.get("model_id")) != ("api-key", "gpt-6.2-sol"):
-        raise ValueError("项目模型不符，未启动")
+async def track(client, task, *, wait=False):
+    """使用一次提交的稳定编号，查询不重新派发。"""
+    last = None
+    while True:
+        state = (task["status"], task.get("phase"), task.get("run_id"))
+        if state != last:
+            print(task["task_id"], *state, flush=True)
+            last = state
+        if task["status"] not in {"queued", "running"}:
+            if task["status"] != "completed":
+                raise ValueError(task.get("message") or "工厂任务需要处理")
+            break
+        if task.get("run_id") and not wait:
+            break
+        await asyncio.sleep(task.get("poll_after_seconds", 3))
+        task = await call(client, "get_task", task_id=task["task_id"])
+    return task
 
 
 async def create(client, http, endpoint, args):
@@ -143,14 +154,12 @@ async def create(client, http, endpoint, args):
     refs = args.reference.copy()
     if args.art_run_id:
         refs.extend(await reuse_art(client, http, endpoint, args.art_run_id))
-    project = await call(client, "create_project", name=args.name, brief=args.brief, request_id=args.request_id,
-                         model_provider="api-key", model_id="gpt-6.2-sol", references=refs,
-                         source_import={"upload_id": upload_id, "project_root": source["project_root"],
-                                        "preserve_paths": args.preserve})
-    validate_project(project)
-    if args.start and project["pipeline"]["status"] == "draft":
-        await call(client, "start_pipeline", project_id=project["id"], request_id=args.request_id + "-start")
-    return project["id"]
+    task = await call(client, "submit_task", name=args.name, prompt=args.brief, request_id=args.request_id,
+                      prepare_only=not args.start, model_provider="api-key", model_id="gpt-6.2-sol", references=refs,
+                      source_import={"upload_id": upload_id, "project_root": source["project_root"],
+                                     "preserve_paths": args.preserve})
+    result = await track(client, task, wait=args.wait)
+    return result["project_id"]
 
 
 async def metrics(client, run_id):
@@ -182,29 +191,23 @@ def save_checked(target, data):
 async def save_evidence(client, http, endpoint, run_id, output):
     """按本轮通过的浏览器回执取图。旧重试的同名截图不进入交付。"""
     items = {item["path"]: item async for item in artifacts(client, run_id)}
-    report = items.get("evidence/import-browser.json")
-    if not report:
-        raise ValueError("缺少本次简测回执")
-    raw = await download(http, endpoint, run_id, report)
-    data = json.loads(raw)
-    views = data.get("views", [])
-    if data.get("passed") is not True or len(views) != 2 or {v.get("name") for v in views} != {"desktop", "mobile"}:
-        raise ValueError("未收到双端通过回执")
-    save_checked(output / "import-browser.json", raw)
-    for view in views:
-        name, shots = view["name"], view["screenshots"]
-        for i, path in enumerate(shots, 1):
-            if path not in items or not re.fullmatch(r"evidence/gameplay/[a-f0-9]{32}/step-[0-9]+\.png", path):
-                raise ValueError("本次实操截图缺失或路径异常")
-            image = await download(http, endpoint, run_id, items[path])
-            save_checked(output / f"{name}-{i}.png", image)
-        print(name, "已校验实操截图", len(shots))
+    for name in ("delivery-browser.json", "delivery-desktop.png", "delivery-mobile.png"):
+        item = items.get("evidence/" + name)
+        if not item:
+            raise ValueError("缺少本次双端验收证据 " + name)
+        raw = await download(http, endpoint, run_id, item)
+        if name.endswith(".json"):
+            views = json.loads(raw).get("views", [])
+            if ({v.get("name") for v in views} != {"desktop", "mobile"} or len(views) != 2
+                    or any(v.get("errors") or v.get("status") != 200 for v in views)):
+                raise ValueError("未收到双端通过回执")
+        save_checked(output / name, raw)
 
 
 async def deliver(client, http, endpoint, run_id, output, evidence=False):
     result = await call(client, "get_run", run_id=run_id)
     receipt = result.get("delivery", {})
-    if result["status"] != "completed" or receipt.get("verification") != "import:check" or not receipt.get("play_url"):
+    if result["status"] != "completed" or receipt.get("verification") != "browser" or not receipt.get("play_url"):
         raise ValueError("缺少本轮双端验收或登录预览回执，未交付")
     print("登录预览", receipt["play_url"])
     if not output:
@@ -256,30 +259,20 @@ async def main(args):
             httpx.AsyncClient(headers=headers, timeout=120, trust_env=False, follow_redirects=False) as http:
         pid = args.project_id or await create(client, http, endpoint, args)
         if args.revision_brief:
-            # 先核对模型与交付范围，实际授权、历史快照和幂等仍由工厂控制。
-            validate_project(await call(client, "get_project", project_id=pid))
-            await call(client, "start_pipeline", project_id=pid, request_id=args.request_id,
-                       revision_brief=args.revision_brief)
-        last = None
-        while True:
-            project = await call(client, "get_project", project_id=pid)
-            validate_project(project)
-            plan = project["pipeline"]
-            current = (plan["status"], plan["current_stage"], plan["run_id"])
-            if current != last:
-                print(pid, *current, flush=True)
-                last = current
-            if not args.wait or plan["status"] != "running":
-                break
-            await asyncio.sleep(12)
-        print("当前阶段各自的运行统计，历史返修与被替换的运行另计")
-        for stage in project["stages"]:
-            if stage.get("run_id"):
-                print(stage["id"], stage["status"], json.dumps(await metrics(client, stage["run_id"])))
-        if plan["status"] == "completed":
-            await deliver(client, http, endpoint, plan["run_id"], args.output, args.evidence)
-        elif plan["status"] not in {"draft", "running"}:
-            raise ValueError(plan.get("error") or "管线暂停，请查看工厂回执")
+            task = await call(client, "submit_task", project_id=pid, prompt=args.revision_brief,
+                              request_id=args.request_id, model_provider="api-key", model_id="gpt-6.2-sol")
+            task = await track(client, task, wait=args.wait)
+            if task["status"] != "completed":
+                return
+        if args.start and not args.wait:
+            return
+        project = await call(client, "get_project", project_id=pid)
+        version = project.get("current_version")
+        print("项目", pid)
+        if version and (args.project_id or args.start):
+            run_id = version["run_id"]
+            print("本次交付", run_id, json.dumps(await metrics(client, run_id)))
+            await deliver(client, http, endpoint, run_id, args.output, args.evidence)
 
 
 if __name__ == "__main__":

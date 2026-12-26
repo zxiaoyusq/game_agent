@@ -168,3 +168,37 @@ def prepare_h5_copy(root: Path, source: Path, directory: Path, run: dict) -> Pat
         (staging / "import.json").write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
         staging.rename(directory)
     return workspace
+
+
+def prepare_version(source: Path, directory: Path, run: dict, verified_source) -> Path:
+    """从指定运行已签收的源码包原子创建副本，恢复时永远沿用自己的副本。"""
+    from app.services.workflow import import_archive
+    from app.services.workflow.game_delivery import SOURCE_ZIP
+    from app.services.workflow.import_runtime import import_record
+
+    workspace = directory / "workspace"
+    if workspace.is_dir():
+        return workspace
+    version = run["base_version"]
+    receipt, archive = verified_source(run, version)
+    if receipt["path"] != SOURCE_ZIP or receipt["sha256"] != version["sha256"]:
+        raise ValueError("所选工程版本与签收的源码包不一致")
+    original = import_record(source) or {}
+    if version.get("check_original") and input_hashes(source) != original.get("files"):
+        raise ValueError("原工程已被修改，请用 base_run_id 明确选择历史版本，避免覆盖原工程更新")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory.parent) as temporary:
+        staging = Path(temporary) / "standalone"
+        target = staging / "workspace"
+        target.mkdir(parents=True)
+        files = {f["path"]: f["sha256"] for f in import_archive.archive_manifest(archive)["files"]}
+        import_archive.extract_files(archive, receipt["sha256"], target, "", files)
+        if imported := run.get("source_import"):
+            # 冻结本轮起点，沿用上传时保护范围。不能把已变更的保护文件重新登记成原件。
+            for name in imported.get("preserve_paths", []):
+                if name not in files or files[name] != original.get("files", {}).get(name):
+                    raise ValueError("续做版本的原工程保护文件已发生变化：" + name)
+            record = {"files": files, "source_import": imported}
+            (staging / "import.json").write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+        staging.rename(directory)
+    return workspace

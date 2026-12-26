@@ -88,7 +88,7 @@ def source_snapshot(workspace: Path) -> dict[str, str]:
 
     与产物快照不同，此处不设单文件大小限制，确保大型引擎与资源同样参与校验。
     """
-    from app.services.workflow.import_runtime import import_record
+    from app.services.workflow.import_runtime import import_record, npm_build
     imported = import_record(workspace)
     excluded = SOURCE_EXCLUDED_DIRECTORIES | {".game-agent"}
     output = None
@@ -96,6 +96,10 @@ def source_snapshot(workspace: Path) -> dict[str, str]:
         # 原工程的 docs、build 等目录可能就是源码；只排除真实构建输出与平台资料。
         excluded = {"node_modules", ".git", ".cache", ".game-agent", "workflow", "evidence", "releases"}
         output = imported["source_import"]["output_dir"]
+    # 对直接维护网页的任务，dist 是可编辑输入而非可丢弃的构建缓存。
+    static = not imported and workspace.parent.name == "standalone" and not npm_build(workspace)
+    if static:
+        excluded = excluded - {"dist"}
     entries = {}
     for directory, dirs, files in os.walk(workspace):
         for name in dirs:
@@ -105,7 +109,7 @@ def source_snapshot(workspace: Path) -> dict[str, str]:
         for name in files:
             path = Path(directory) / name
             relative = path.relative_to(workspace).as_posix()
-            if (output and relative.startswith(output + "/")) or (not imported and not is_source_path(relative)):
+            if (output and relative.startswith(output + "/")) or (not imported and path.suffix.lower() in {".md", ".log"}):
                 continue
             # 内部符号链接内容也影响运行；指向工作区外的链接拒绝参与可信验证。
             resolved = path.resolve()

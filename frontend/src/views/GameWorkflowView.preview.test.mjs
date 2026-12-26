@@ -28,7 +28,7 @@ test('美术预览随轻量活动更新，只能通过会话产物地址查看�
     await context.addCookies([{ name: 'test_session', value: 'offline', url: origin }])
     await context.route('**/*', async route => {
       const req = route.request(), url = new URL(req.url()), path = url.pathname
-      if (url.origin !== origin || (req.method() !== 'GET' && !path.endsWith('/skill-selection'))) {
+      if (url.origin !== origin || req.method() !== 'GET') {
         unexpected.push(req.method() + ' ' + req.url())
         return route.abort()
       }
@@ -52,7 +52,6 @@ test('美术预览随轻量活动更新，只能通过会话产物地址查看�
         '/api/workflow/projects': [project], [projectPath]: project,
         '/api/workflow/runtime': { ready: true }, '/api/workflow/catalog': { genres: [], frameworks: [], documents: [] },
         '/api/workflow/templates': [], '/api/workflow/skills': [],
-        [projectPath + '/skill-selection']: { items: [], recommended_items: [], selected_paths: [] },
       }
       if (path.startsWith('/api/workflow/') && !(path in fixtures)) unexpected.push(path)
       return route.fulfill({ json: fixtures[path] ?? {} })
@@ -96,28 +95,22 @@ test('美术预览随轻量活动更新，只能通过会话产物地址查看�
     assert.deepEqual([reads.history, reads.detail], [0, 0])
     assert(reads.activity >= 3)
 
-    // 人为组合“待确认 + 仅预览”，确保单有预览仍不能送审；正式文件出现后仍需人工勾选。
-    run.status = project.stages[1].status = 'awaiting_confirmation'
+    // 只读详情保留旧运行的状态，确认选项已移除。
+    run.status = 'completed'
     run.artifacts = [preview]
     run.events = [{ seq: 1, type: 'test_event', message: '已有证据', data: { output: '首次完整证据' } }]
     await page.getByRole('button', { name: '项目详情' }).click()
     await page.locator('.artifact-list button').click()
     await page.waitForFunction(() => document.querySelector('.artifact-preview img')?.naturalWidth > 0)
     assert.equal(await page.locator('.artifact-preview .preview-label').textContent(), '预览/未验收')
-    const check = page.locator('.review-panel input'), confirm = page.getByRole('button', { name: '确认本阶段' })
-    assert(await check.isDisabled())
-    assert(await confirm.isDisabled())
+    assert.equal(await page.getByRole('button', { name: '确认本阶段' }).count(), 0)
     const fullReads = [reads.history, reads.detail]
 
-    // 同一快照可以转为正式产物；一旦只剩未验收预览，旧的评审勾选必须撤销。
+    // 同一预览转为归档物后更新标记，撤下时也必须移除已打开的地址。
     run.artifacts = [{ ...preview, preview: false }]
     await page.locator('.artifact-preview .preview-label').waitFor({ state: 'detached' })
-    await check.check()
-    assert(await confirm.isEnabled())
     run.artifacts = [preview]
     await page.locator('.artifact-preview .preview-label').waitFor()
-    assert(!(await check.isChecked()))
-    assert(await confirm.isDisabled())
     run.artifacts = [report]
     run.events.push({ seq: 2, type: 'test_event', message: '新事件', data: { output: '后续完整证据' } })
     await page.getByText('新事件', { exact: true }).waitFor()
@@ -125,13 +118,9 @@ test('美术预览随轻量活动更新，只能通过会话产物地址查看�
     assert.match(await page.locator('.events').textContent(), /首次完整证据/)
     assert.doesNotMatch(await page.locator('.events').textContent(), /后续完整证据/)
     assert.deepEqual([reads.history, reads.detail], fullReads)
-    assert(await check.isEnabled())
-    assert(await confirm.isDisabled())
     await page.getByRole('button', { name: '刷新完整事件' }).click()
     await page.locator('.events pre').filter({ hasText: '后续完整证据' }).waitFor({ state: 'attached' })
     assert.equal(reads.detail, fullReads[1] + 1)
-    await check.check()
-    assert(await confirm.isEnabled())
     assert.deepEqual(unexpected, [])
   } finally { await browser.close() }
 })

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { build } from 'vite'
 
-test('执行页仅允许四阶段已确认的全流程项目发布，失败可重试', async () => {
+test('执行页仅允许当前已核验的交付版本发布，失败可重试', async () => {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const { output } = await build({ configLoader: 'native', build: { write: false, copyPublicDir: false } })
   const assets = new Map(output.map(file => ['/' + file.fileName, file]))
@@ -11,22 +11,16 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
   let count = 0
   const errors = []
   try {
-    for (const status of ['pending', 'completed', 'standalone']) {
-      const project = { id: 'publish-test', name: '发布验收', brief: {}, task_type: status === 'standalone' ? 'standalone' : 'pipeline',
-        stages: ['prototype', 'art', 'code', 'test'].map(id => ({
-          id, status: 'completed', confirmed_at: status === 'pending' && id === 'test' ? null : '2026-12-16',
-        })) }
-      // 旧版保留测试阶段，新版兼容同一阶段 ID，但显示自动构建交付。
-      const runs = []
-      if (status !== 'standalone') {
-        project.production_plan = {}
-        project.stages.at(-1).run_id = 'last'
-        runs.push({ id: 'last', stage: 'test', status: 'completed', created_at: '2026-12-16',
-          verification: status === 'pending' ? 'full' : 'basic', events: [] })
-      }
+    for (const status of ['pending', 'unverified', 'previous', 'completed']) {
+      const project = { id: 'publish-test', name: '发布验收', brief: {}, current_version: {
+        run_id: status === 'previous' ? 'different' : 'last', verification: status === 'unverified' ? 'none' : 'browser',
+      } }
+      const runs = [{ id: 'last', stage: 'code', status: status === 'pending' ? 'running' : 'completed',
+        created_at: '2026-12-16', delivery_check: { verification: project.current_version.verification },
+        preview: { status: 'ready', revision: 'v1', url: '/api/workflow/runs/last/preview/ticket/index.html' }, events: [] }]
       const origin = 'https://studio.test'
       const path = '/api/workflow/projects/' + project.id
-      const page = await browser.newPage({ serviceWorkers: 'block' })
+      const page = await browser.newPage()
       page.setDefaultTimeout(6000)
       page.on('pageerror', error => errors.push(error.message))
       await page.route('**/*', async route => {
@@ -36,11 +30,12 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
         const asset = assets.get(url.pathname === '/' ? '/index.html' : url.pathname)
         if (asset) return route.fulfill({ body: asset.code ?? asset.source,
           contentType: url.pathname.endsWith('.js') ? 'text/javascript' : url.pathname.endsWith('.css') ? 'text/css' : 'text/html' })
+        if (url.pathname === runs[0].preview.url) return route.fulfill({ contentType: 'text/html', body: '<h1>测试游戏</h1>' })
         if (url.pathname === path + '/publish') {
           count++
           assert.equal(request.method(), 'POST')
           assert.equal(await request.headerValue('x-requested-with'), 'GameAgent')
-          assert.deepEqual(request.postDataJSON(), { slug: 'light-star' })
+          assert.deepEqual(request.postDataJSON(), { slug: 'light-star', run_id: 'last' })
           if (count === 1) return route.fulfill({ status: 409, json: { detail: '该路径已被占用' } })
           project.publication = { project_id: project.id, slug: 'light-star', published_at: '2026-12-16',
             url: origin + '/games/light-star/index.html' }
@@ -59,30 +54,26 @@ test('执行页仅允许四阶段已确认的全流程项目发布，失败可�
       await page.locator('.project-open').click()
       await page.locator('.run-workspace').first().waitFor()
       const trigger = page.getByRole('button', { name: '一键发布' })
-      if (status === 'standalone') {
-        assert.equal(await trigger.count(), 0)
+      await page.locator('.live-preview iframe').waitFor()
+      await trigger.click()
+      const modal = page.getByRole('dialog')
+      const confirm = modal.getByRole('button', { name: '确认发布' })
+      if (status !== 'completed') {
+        assert(await confirm.isDisabled())
+        assert.equal(count, 0)
+        if (status === 'unverified') assert.match(await modal.innerText(), /未验收/)
+        if (status === 'previous') assert.match(await modal.innerText(), /当前交付版本/)
       } else {
-        const lastStage = page.locator('.run-stage-strip button strong').last()
-        assert.equal(await lastStage.innerText(), status === 'pending' ? '测试验收' : '构建交付')
-        assert.match(await page.locator('.current-activity').innerText(), status === 'pending' ? /完整验收/ : /仅构建/)
-        await trigger.click()
-        const modal = page.getByRole('dialog')
-        const confirm = modal.getByRole('button', { name: '确认发布' })
-        if (status === 'pending') {
-          assert(await confirm.isDisabled())
-          assert.equal(count, 0)
-        } else {
-          await modal.getByRole('textbox').fill('../bad')
-          assert(await confirm.isDisabled())
-          await modal.getByRole('textbox').fill('light-star')
-          await confirm.click()
-          await modal.getByRole('alert').waitFor()
-          assert.match(await modal.innerText(), /该路径已被占用/)
-          await confirm.click()
-          await modal.getByText('游戏已发布', { exact: true }).waitFor()
-          assert.equal(await modal.getByRole('link').getAttribute('href'), project.publication.url)
-          assert.equal(count, 2)
-        }
+        await modal.getByRole('textbox').fill('../bad')
+        assert(await confirm.isDisabled())
+        await modal.getByRole('textbox').fill('light-star')
+        await confirm.click()
+        await modal.getByRole('alert').waitFor()
+        assert.match(await modal.innerText(), /该路径已被占用/)
+        await confirm.click()
+        await modal.getByText('游戏已发布', { exact: true }).waitFor()
+        assert.equal(await modal.getByRole('link').getAttribute('href'), project.publication.url)
+        assert.equal(count, 2)
       }
       await page.close()
     }

@@ -5,7 +5,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from app import lifespan
 from app.services.workflow import engine
@@ -22,6 +23,20 @@ class WorkflowInstanceTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(engine, "STORE", self.store))
         self.skills = self.enterContext(patch.object(lifespan, "import_skill_library"))
         self.library = self.enterContext(patch.object(lifespan, "import_production_library"))
+
+    async def test_intake_recovery_and_shutdown_follow_workflow_ownership(self):
+        # 正式服务进入生命周期后才恢复排队任务，退出时先停止受理，避免并发派发新执行。
+        intake = AsyncMock()
+        verifier = object()
+        app = SimpleNamespace(state=SimpleNamespace(task_intake=intake, task_mcp_verifier=verifier))
+        async with lifespan.backend_lifespan(app):
+            intake.recover.assert_awaited_once_with(verifier)
+            intake.shutdown.assert_not_awaited()
+            with self.assertRaisesRegex(RuntimeError, "另一个后端实例"):
+                async with lifespan.backend_lifespan(app):
+                    self.fail("重复进程不得再次恢复同一任务")
+        intake.shutdown.assert_awaited_once()
+        intake.recover.assert_awaited_once()
 
     async def test_second_lifespan_cannot_interrupt_live_run(self):
         async with lifespan.backend_lifespan(None):

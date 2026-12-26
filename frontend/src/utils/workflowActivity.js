@@ -7,6 +7,7 @@ const toolNames = {
   glob: '查找文件',
   grep: '搜索代码',
   write_todos: '更新制作计划',
+  list_skills: '查找分类 Skill',
   read_skill: '阅读 Skill',
   read_skill_resource: '阅读技能资料',
   read_knowledge: '阅读项目知识',

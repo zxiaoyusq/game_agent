@@ -1,91 +1,96 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import StudioIcon from './StudioIcon.vue'
+import WorkflowPlanEditor from './WorkflowPlanEditor.vue'
+import WorkflowExecutionOptions from './WorkflowExecutionOptions.vue'
+import { deliveryPlan, executionError, taskOptions } from '../data/gameWorkflow.js'
 
-const props = defineProps({ projectId: { type: String, required: true } })
-const emit = defineEmits(['messages'])
-const draft = ref('')
-const messages = ref([])
-const storageAvailable = ref(true)
-const canSend = computed(() => !!draft.value.trim())
-const storageKey = computed(() => `workflow-revision-demo:${props.projectId}`)
-
-// 演示讨论按项目存入当前标签页，重新进入工作台时恢复；不写入真实执行记录。
-watch(() => props.projectId, () => {
-  draft.value = ''
-  messages.value = []
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey.value) || 'null')
-    if (typeof saved?.draft === 'string') draft.value = saved.draft.slice(0, 2000)
-    if (Array.isArray(saved?.messages)) {
-      messages.value = saved.messages.filter(item =>
-        ['user', 'assistant'].includes(item?.role) && typeof item.text === 'string',
-      )
-    }
-  } catch { storageAvailable.value = false }
-  emit('messages', messages.value)
-}, { immediate: true })
-
-watch([draft, messages], () => {
-  try {
-    sessionStorage.setItem(storageKey.value, JSON.stringify({
-      draft: draft.value, messages: messages.value,
-    }))
-    storageAvailable.value = true
-  } catch { storageAvailable.value = false }
+const props = defineProps({
+  skills: Array,
+  models: Array,
+  runtime: Object,
+  currentRunId: String,
+  runs: Array,
+  unavailable: Boolean,
+  busy: Boolean,
 })
+const emit = defineEmits(['submit', 'provider-change'])
+const draft = defineModel({ type: String, required: true })
+const plan = defineModel('plan', { type: Object, required: true })
+const model = defineModel('model', { type: String, required: true })
+const provider = defineModel('provider', { type: String, required: true })
+const base = defineModel('base', { type: String, required: true })
+const references = defineModel('references', { type: String, required: true })
 
-function sendSuggestion() {
-  if (!canSend.value) return
-  // 本地回执明确说明演示边界，避免让用户误以为已调用模型或修改游戏。
-  messages.value = [...messages.value,
-    { role: 'user', text: draft.value.trim() },
-    { role: 'assistant', text: '已记录这条修改建议。当前为前端演示，尚未执行游戏修改；你可以继续补充细节。' },
-  ]
-  draft.value = ''
-  emit('messages', messages.value)
-}
-
-function handleKeydown(event) {
-  // 中文输入法选词时不发送；Shift + Enter 保留多行输入。
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return
-  event.preventDefault()
-  sendSuggestion()
-}
+// 自动续做由服务端从当前交付版本取输入。用户显式指定的历史版本必须有可验证的工程 ZIP。
+const versions = computed(() => props.runs.filter(item => item.status === 'completed' &&
+  item.artifacts?.some(file => !file.preview && file.path === 'releases/modified-project.zip')))
+const validation = computed(() => {
+  if (base.value && !versions.value.some(item => item.id === base.value)) return '请选择可用的历史工程版本。'
+  if (taskOptions(draft.value, plan.value).prompt.length > 20000) return '需求合计最多 20000 字。'
+  return executionError(deliveryPlan(plan.value).execution, true)
+})
+const canSend = computed(() => !props.busy && !props.unavailable && !validation.value && !!draft.value.trim())
 </script>
 
 <template>
-  <form class="revision-composer" aria-label="游戏修改建议" @submit.prevent="sendSuggestion">
+  <form class="revision-composer" aria-label="继续项目" @submit.prevent="canSend && emit('submit')">
     <div class="revision-heading">
-      <label for="workflow-revision-input"><StudioIcon name="spark" :size="15" />继续打磨你的游戏</label>
-      <span>前端演示</span>
+      <label for="workflow-revision-input"><StudioIcon name="spark" :size="15" />继续这个项目</label>
+      <span>{{ model }}</span>
     </div>
+    <details>
+      <summary>任务设置 · {{ base ? '指定版本 ' + base.slice(0, 8) : currentRunId ? '当前版本 ' + currentRunId.slice(0, 8) : '自动选择工程' }}</summary>
+      <label v-if="versions.length">
+        开发起点
+        <select v-model="base">
+          <option value="">自动续做当前版本</option>
+          <option v-for="item in versions" :key="item.id" :value="item.id">
+            {{ item.id.slice(0, 8) }} · {{ item.id === currentRunId ? '当前版本' : item.created_at }}
+          </option>
+        </select>
+      </label>
+      <label>
+        模型来源
+        <select v-model="provider" @change="emit('provider-change')">
+          <option value="api-key">服务器 API Key</option>
+          <option value="codex-login">Codex CLI</option>
+        </select>
+      </label>
+      <label>
+        本次模型
+        <select v-model="model"><option v-for="item in models" :key="item.id" :value="item.id">{{ item.name }}</option></select>
+      </label>
+      <label>
+        参考资料路径（可选，每行一项）
+        <textarea v-model="references" rows="2" />
+      </label>
+      <label class="autonomy"><input v-model="plan.autonomous" type="checkbox" />AI 自主决策</label>
+      <WorkflowExecutionOptions v-model="plan" imported />
+      <WorkflowPlanEditor v-model="plan" :skills="skills" :image-service="runtime?.capabilities?.image_service" />
+    </details>
     <div class="revision-input-box">
-      <textarea
-        id="workflow-revision-input"
-        v-model="draft"
-        aria-label="修改建议"
-        aria-describedby="revision-demo-note"
-        placeholder="输入修改建议，比如：把开始按钮调大，增加掷骰子的动画…"
-        rows="3"
-        maxlength="2000"
-        @keydown="handleKeydown"
-      />
+      <textarea id="workflow-revision-input" v-model="draft" aria-label="修改建议"
+        placeholder="例如，保留现有动画，把主角换成熊猫，再加一个关卡…" rows="2" maxlength="20000" />
       <div class="revision-input-actions">
-        <span>Enter 发送 · Shift + Enter 换行</span>
-        <small>{{ draft.length }}/2000</small>
-        <button type="submit" :disabled="!canSend" aria-label="发送修改建议">
-          <StudioIcon name="arrow" :size="15" />发送
+        <span>{{ busy ? '任务结束后即可继续' : '确认后启动新任务，原版本保留' }}</span>
+        <small>{{ draft.length }}/20000</small>
+        <button type="submit" :disabled="!canSend" aria-label="提交续做任务">
+          <StudioIcon name="arrow" :size="15" />开始
         </button>
       </div>
     </div>
-    <p id="revision-demo-note">
-      {{ storageAvailable ? '建议仅保存在当前标签页，暂不执行游戏修改。' : '建议仅在当前页面可见，暂不执行游戏修改。' }}
-    </p>
+    <p v-if="validation || unavailable" role="alert">{{ validation || runtime?.error || '正在核对模型配置，请稍候或切换模型。' }}</p>
   </form>
 </template>
 
 <style scoped>
+details { margin: 8px 0; font-size: 12px; color: #aac2b6; }
+summary { cursor: pointer; color: #95b6ac; }
+details :deep(label) { display: grid; gap: 7px; margin: 12px 0; }
+details :deep(select), details :deep(textarea), details :deep(input:not([type="checkbox"])) { min-width: 0; width: 100%; background: #121a19; border: 1px solid #3d5149; border-radius: 6px; padding: 8px; font: inherit; color: inherit; }
+details :deep(.plan-editor p) { color: #94aca4; font-size: 11px; }
+details .autonomy { display: flex; gap: 8px; }
 .revision-composer { min-width: 0; }
 .revision-heading, .revision-heading label, .revision-input-actions, .revision-input-actions button {
   display: flex;

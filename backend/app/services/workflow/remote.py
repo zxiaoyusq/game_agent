@@ -6,14 +6,14 @@ from operator import itemgetter
 from pathlib import Path
 from typing import Collection
 
-from app.services.workflow import engine, model_runtime, pipeline, run_store, task_controls, writeback_store
+from app.services.workflow import engine, model_runtime, ownership, run_store, task_controls, writeback_store
 from app.services.workflow.project_list import run_project_id
 from app.services.workflow.stages import STAGE_IDS
 from app.services.workflow.run_activity import (
     FILE_WORK, READ_WORK, activity_fields, activity_state, diagnostic_fields, graph_stalled, tool_problem,
     validation_command, work_path, work_progress,
 )
-from app.services.workflow.activity import EXECUTION_FIELDS
+from app.services.workflow.activity import EXECUTION_FIELDS, asset_summary
 from app.services.workflow.milestones import public_progress
 
 
@@ -94,7 +94,7 @@ def project_view(project: dict) -> dict:
     result["source_import"] = project.get("source_import")
     if project.get("link_brand"):
         result["link_brand"] = project["link_brand"]
-    result["control_target"] = task_controls.pipeline_target(project)
+    result["current_version"] = project.get("current_version")
     result["stages"] = [{key: stage.get(key) for key in (
         "id", "label", "status", "run_id", "confirmed_at", "confirmed_by")}
         for stage in project.get("stages", []) if isinstance(stage, dict)]
@@ -228,7 +228,7 @@ def _run_ownership(run: dict) -> tuple[dict | None, str | None]:
     if pipeline_status == "running":
         return target, "pipeline"
     # 暂停或失败的流水线须先处理项目状态，不能把它的阶段转成客户端的人工待办。
-    if pipeline_status in pipeline.OWNED or run.get("pipeline_id"):
+    if pipeline_status in ownership.OWNED or run.get("pipeline_id"):
         return target, None
     return target, "user"
 
@@ -249,6 +249,15 @@ def run_view(run: dict, *, public_url: str | None = None, after_event: int | Non
     if result["work_progress"]["stalled"]:
         result["activity"]["error_kind"] = "graph_stalled"
     result.update(public_progress(run))
+    for key in ("visual_review", "image_budget", "image_attempts", "task_id"):
+        if run.get(key) is not None:
+            result[key] = run[key]
+    if assets := run.get("asset_check"):
+        result["asset_check"] = assets if include_details else asset_summary(assets)
+    if run.get("delivery_check"):
+        result["delivery_check"] = run["delivery_check"]
+    if run.get("base_version"):
+        result["base_run_id"] = run["base_version"]["run_id"]
     if run.get("interpreter_reason"):
         result["interpreter_reason"] = run["interpreter_reason"]
     result.update(
@@ -437,7 +446,7 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
 
     def priority(artifact: dict) -> int:
         path = artifact["path"]
-        if run.get("package_policy") == "h5-v1":
+        if run.get("game_delivery") or run.get("package_policy") == "h5-v1":
             if path == "releases/game-h5.zip":
                 return -1
             if path in {"releases/package-report.json", "releases/delivery.json"}:
@@ -456,12 +465,16 @@ def _standalone_delivery(run: dict, public_url: str) -> dict:
     items = sorted(deliverables, key=priority)[:8]
     result = {"method": "GET", "items": [artifact_view(run["id"], item, public_url) for item in items],
               "has_more": len(artifacts) > len(items)}
-    if run.get("package_policy") == "h5-v1" and any(item["path"] == "releases/game-h5.zip" for item in items):
+    if ((run.get("game_delivery") or run.get("package_policy") == "h5-v1")
+            and any(item["path"] == "releases/game-h5.zip" for item in items)):
         # 摘要不含执行器私有字段。按签收的来源和阶段还原归档方式，后续独立任务不继承。
         origin = (run.get("source_import") or {}).get("origin", {})
         browser_test = (run["stage"] == "test" and run.get("pipeline_id")
                         and (origin.get("unity_recovery") or origin.get("three_recovery")))
-        if run["stage"] == "art":
+        if check := run.get("delivery_check"):
+            result["verification"] = check["verification"]
+            result["build_sha256"] = check["build_sha256"]
+        elif run["stage"] == "art":
             result["verification"] = "art-preview"
         elif run.get("verification") == "basic" and not browser_test:
             result["verification"] = "build_only"

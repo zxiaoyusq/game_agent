@@ -1,5 +1,5 @@
 <script setup>
-import { workflowSteps } from '../data/gameWorkflow.js'
+import WorkflowSkillCatalog from './WorkflowSkillCatalog.vue'
 const props = defineProps({
   modelValue: Object,
   skills: { type: Array, default: () => [] },
@@ -9,12 +9,6 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 function change(key, value) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
-}
-function changeStage(id, key, value) {
-  change('stages', {
-    ...props.modelValue.stages,
-    [id]: { ...props.modelValue.stages[id], [key]: value },
-  })
 }
 </script>
 
@@ -36,6 +30,11 @@ function changeStage(id, key, value) {
         </select>
       </label>
       <label>
+        生图 API 调用预算
+        <input type="number" min="0" max="1000" step="1" placeholder="默认 20 次，填 0 禁用生图"
+          :value="modelValue.image_budget" @input="change('image_budget', $event.target.value === '' ? undefined : $event.target.valueAsNumber)" />
+      </label>
+      <label>
         美术需求与修改范围
         <textarea
           :value="modelValue.art_requirements"
@@ -46,88 +45,26 @@ function changeStage(id, key, value) {
         />
       </label>
       <p>
-        美术参考文件在下方「参考资料路径」或公司游戏参考中选择。以上要求会提供给{{ modelValue.standalone_code ? '独立编码任务' : '全部阶段' }}。
+        可在参考资料中选择美术文件，并说明哪些素材需要原样保留。
       </p>
     </template>
-    <details
-      v-if="section === 'all' || section === 'advanced'"
-      class="advanced-plan"
-    >
-      <summary>
-        高级配置 · {{ modelValue.standalone_code ? '编码' : '各阶段' }}提示词与 Skill（已预填）
-      </summary>
-      <div v-for="step in workflowSteps.filter(item => modelValue.standalone_code ? item.id === 'code' : item.id !== 'test')" :key="step.id" class="stage-plan">
-        <h4>{{ step.name }}</h4>
-        <label>
-          预置提示词
-          <textarea
-            :value="modelValue.stages[step.id].prompt"
-            rows="4"
-            maxlength="6000"
-            @input="changeStage(step.id, 'prompt', $event.target.value)"
-          />
-        </label>
-        <label>
-          Skill 选择方式
-          <select
-            :value="modelValue.stages[step.id].skill_mode"
-            @change="changeStage(step.id, 'skill_mode', $event.target.value)"
-          >
-            <option value="auto">自动选择，可补充指定 Skill</option>
-            <option value="manual">仅使用指定 Skill</option>
-          </select>
-        </label>
-        <details>
-          <summary>
-            指定 Skill · {{ modelValue.stages[step.id].skill_paths.length }} 项
-          </summary>
-          <label v-for="skill in skills" :key="skill.path" class="skill-option">
-            <input
-              type="checkbox"
-              :checked="
-                modelValue.stages[step.id].skill_paths.includes(skill.path)
-              "
-              @change="
-                changeStage(
-                  step.id,
-                  'skill_paths',
-                  $event.target.checked
-                    ? [...modelValue.stages[step.id].skill_paths, skill.path]
-                    : modelValue.stages[step.id].skill_paths.filter(
-                        (path) => path !== skill.path,
-                      ),
-                )
-              "
-            />
-            <span>
-              {{ skill.name }}
-              <small>{{ skill.path }}</small>
-            </span>
-          </label>
-        </details>
-      </div>
+    <details v-if="section === 'all' || section === 'advanced'" class="advanced-plan">
+      <summary>补充要求与 Skill · 指定 {{ modelValue.skill_paths.length }} 项，排除 {{ modelValue.excluded_skill_paths.length }} 项</summary>
+      <label>
+        补充要求
+        <textarea :value="modelValue.prompt" maxlength="6000" rows="3"
+          placeholder="希望保留哪些功能，如何验收本次改动？" @input="change('prompt', $event.target.value)" />
+      </label>
+      <label>
+        Skill 选择方式
+        <select :value="modelValue.skill_mode" @change="change('skill_mode', $event.target.value)">
+          <option value="auto">按需推荐，可补充指定 Skill</option>
+          <option value="manual">关闭自动推荐，手动指定</option>
+        </select>
+      </label>
+      <p>自动模式最多推荐 3 个 Skill，执行中可按分类继续查找。已有工程会保留迭代规范。</p>
+      <WorkflowSkillCatalog :skills="skills" :plan="modelValue" @update:plan="emit('update:modelValue', $event)" />
     </details>
-    <template v-if="section === 'all' || section === 'delivery'">
-      <h3>做好之后，分享给全世界</h3>
-      <label class="publish-choice">
-        <input
-          type="checkbox"
-          :checked="modelValue.auto_publish"
-          @change="change('auto_publish', $event.target.checked)"
-        />
-        构建交付后自动发布独立试玩链接
-      </label>
-      <label v-if="modelValue.auto_publish">
-        访问路径名称（留空自动生成唯一地址）
-        <input
-          :value="modelValue.publish_slug"
-          maxlength="64"
-          pattern="[a-z0-9][a-z0-9-]{1,62}[a-z0-9]"
-          placeholder="例如 ludo-classic-replay-02"
-          @input="change('publish_slug', $event.target.value.trim())"
-        />
-      </label>
-    </template>
   </section>
 </template>
 
@@ -164,23 +101,5 @@ function changeStage(id, key, value) {
 .advanced-plan summary {
   cursor: pointer;
   line-height: 1.6;
-}
-.stage-plan {
-  border-bottom: 1px solid #e0e5dc;
-  padding: 14px 0;
-}
-.plan-editor .publish-choice,
-.plan-editor .skill-option {
-  flex-direction: row;
-  align-items: flex-start;
-}
-.skill-option small {
-  display: block;
-  overflow-wrap: anywhere;
-  color: #687262;
-}
-.skill-option input {
-  flex-shrink: 0;
-  margin-top: 4px;
 }
 </style>

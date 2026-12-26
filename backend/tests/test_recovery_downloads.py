@@ -1,5 +1,6 @@
 """真实 HTTP 下载恢复基线。只在临时目录构建回执，禁用生产模型和原始游戏。"""
 
+import asyncio
 import hashlib
 import unittest
 from unittest.mock import patch
@@ -8,8 +9,9 @@ import httpx
 from fastapi import FastAPI
 
 from app.api.routes.workflow import router
-from app.services.workflow import engine, project_imports
+from app.services.workflow import engine, project_imports, task_intake
 from tests import test_mcp
+from tests.game_task_helpers import submit_and_wait
 from tests.test_project_imports import archive_bytes, chunks
 
 
@@ -26,7 +28,7 @@ class RecoveryDownloadTests(unittest.IsolatedAsyncioTestCase):
         raw = await project_imports.upload_project(self.root, owner, "runtime.zip", "raw", chunks(runtime))
         source = await project_imports.upload_project(self.root, owner, "editable.zip", "edit", chunks(editable))
         recovery = {"runtime_upload_id": raw["upload_id"], "runtime_sha256": raw["sha256"]}
-        pending = {"status": "awaiting_source", "started": False, "recovery": recovery}
+        pending = {"status": "awaiting_source", "started": False, "recovery": recovery, "message": "正在等待工程"}
         # 白名单客户端也能读取该项目详情，验证其无法代领提交者的两个归档。
         project = self.other_project
         project["submission"] = {"scope": owner, "request_id": "recover", "sha256": "0" * 64}
@@ -48,27 +50,23 @@ class RecoveryDownloadTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_mcp_pending_then_project_downloads_and_restricted_reader(self):
         pending, project, expected = await self.packages("mcp:admin")
-        args = {"name": "测试项目", "brief": "对游戏换皮", "request_id": "recover",
-                "source_url": "https://poki.com/zh/g/test"}
+        args = dict(name="测试项目", prompt="取包待确认", request_id="recover", prepare_only=True,
+                    source_url="https://poki.com/zh/g/test")
         headers = {"Authorization": "Bearer " + self.token}
-        task = "/api/tasks/recover?kind=source"
-        async with self.client() as client, httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=self.app), base_url="http://test") as http:
+        async with self.client() as client:
             with patch.object(engine, "create_project", side_effect=[pending, project]):
-                first = await self.call(client, "create_project", **args)
-                polled = await http.get(task, headers=headers)
-                self.assertEqual(polled.json()["runtime_package"], first["runtime_package"])
-                self.assertEqual((await http.get(task, headers={
-                    "Authorization": "Bearer " + self.restricted_token})).status_code, 404)
-                created = await self.call(client, "create_project", **args)
-                resumed = (await http.get(task, headers=headers)).json()
+                first = await submit_and_wait(self, client, **args)
+                polled = await self.call(client, "get_task", task_id=first["task_id"])
+                self.assertEqual(polled["runtime_package"], first["runtime_package"])
+                created = await submit_and_wait(self, client, **args)
+                self.assertEqual(created["task_id"], first["task_id"])
+                self.assertEqual(created["project_id"], project["id"])
             current = await self.call(client, "get_project", project_id=project["id"])
             self.assertEqual(first["runtime_package"], current["runtime_package"])
             self.assertNotIn("editable_package", first)
-            for key in expected:
-                self.assertEqual(created[key], current[key])
-                self.assertEqual(resumed[key], current[key])
         async with self.client(self.restricted_token) as client:
+            denied = await client.call_tool("get_task", {"task_id": first["task_id"]}, raise_on_error=False)
+            self.assertTrue(denied.is_error)
             restricted = await self.call(client, "get_project", project_id=project["id"])
             self.assertNotIn("runtime_package", restricted)
             self.assertNotIn("editable_package", restricted)
@@ -105,6 +103,8 @@ class RecoveryDownloadTests(unittest.IsolatedAsyncioTestCase):
         pending, project, expected = await self.packages("web:alice")
         app = FastAPI()
         app.include_router(router, prefix="/api")
+        app.state.task_intake = task_intake.TaskIntake()
+        self.addAsyncCleanup(app.state.task_intake.shutdown)
 
         @app.middleware("http")
         async def identify(request, next_handler):
@@ -115,10 +115,16 @@ class RecoveryDownloadTests(unittest.IsolatedAsyncioTestCase):
         other = {"x-test-user": "bob"}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as http:
             with patch.object(engine, "create_project", return_value=pending):
-                first = await http.post(base, json={"name": "测试项目", "source_url": "https://poki.com/g/test"})
-            self.assertEqual(first.status_code, 202)
+                first = await http.post("/api/workflow/tasks", json=dict(request_id="source-web", prompt="仅取包",
+                                        prepare_only=True, source_url="https://poki.com/g/test"))
+                self.assertEqual(first.status_code, 202)
+                task = first.json()
+                async with asyncio.timeout(8):
+                    while task["status"] in {"queued", "running"}:
+                        await asyncio.sleep(.02)
+                        task = (await http.get("/api/workflow/tasks/" + task["task_id"])).json()
             view = (await http.get(base + "/" + project["id"])).json()
-            self.assertEqual(first.json()["runtime_package"], view["runtime_package"])
+            self.assertEqual(task["runtime_package"], view["runtime_package"])
             restricted = (await http.get(base + "/" + project["id"], headers=other)).json()
             for key, data in expected.items():
                 self.assertNotIn(key, restricted)

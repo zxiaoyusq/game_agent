@@ -8,9 +8,10 @@ from tempfile import TemporaryDirectory
 from unittest import IsolatedAsyncioTestCase, skipUnless
 from unittest.mock import patch
 
-from app.services.workflow import import_runtime, import_tools, project_imports, templates, pipeline
+from app.services.workflow import import_runtime, import_tools, project_imports
 from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.recovery_validation import RecoveryRepairRequired
+from tests.game_task_helpers import offline_browser
 from tests.test_project_imports import archive_bytes, chunks
 
 
@@ -48,24 +49,12 @@ class RecoveryValidationTests(IsolatedAsyncioTestCase):
         self.emit("graph_update", "写入成功", {"message": {"type": "tool", "tool_call_id": "review",
                   "status": "success", "content": "Updated file " + path}})
 
-    async def test_repair_decision_blocks_delivery_and_returns_to_code_once(self):
+    async def test_repair_decision_blocks_delivery_and_invalidates_stale_pass(self):
         self.run.update(stage="test", id="test-run")
         self.stage()
         self.write_review("缺少局内反馈\n验收结论=REPAIR\n")
         with self.assertRaises(RecoveryRepairRequired):
             self.verify()
-        project = {"id": self.workspace.name, "production_plan": templates.recovery_plan(), "pipeline": {}}
-        self.emit("failed", "发现真实缺陷", {"error_type": RecoveryRepairRequired.__name__})
-        with (patch.object(pipeline.engine, "load", return_value=project),
-              patch.object(pipeline, "update_pipeline") as update, patch.object(pipeline, "_start_stage") as start,
-              patch.object(pipeline.engine, "resume_run") as retry):
-            self.assertTrue(pipeline._retry_or_repair(project, "test", self.run))
-            update.assert_called_once_with(self.workspace.name, repair_cycles=1)
-            self.assertEqual(start.call_args.args[1], "code")
-            project["pipeline"]["repair_cycles"] = 1
-            self.assertFalse(pipeline._retry_or_repair(project, "test", self.run))
-            retry.assert_not_called()
-            start.assert_called_once()
         self.write_review("验收结论=PASS\n验收结论=REPAIR")
         with self.assertRaisesRegex(ValueError, "重复"):
             self.verify()
@@ -80,12 +69,7 @@ class RecoveryValidationTests(IsolatedAsyncioTestCase):
         row = {"usage": "游戏局内", "source": "测试", "path": name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         (self.workspace / "workflow/art-manifest.json").write_text(json.dumps({"assets": [row]}))
 
-    async def test_static_baseline_and_plan(self):
-        plan = templates.recovery_plan()
-        self.assertFalse(plan["auto_publish"])
-        self.assertTrue(plan["autonomous"])
-        self.assertEqual(set(plan["stages"]), {"prototype", "art", "code", "test"})
-        self.assertNotIn("新增关卡", json.dumps(plan, ensure_ascii=False))
+    async def test_static_baseline_is_bound_to_input(self):
         system, _ = build_run_prompts(self.run, {})
         self.assertIn("get_project_changes", system)
         self.assertNotIn("prepare_project_environment", system)
@@ -168,7 +152,8 @@ class RecoveryValidationTests(IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ValueError, "desktop"):
                 self.verify()
 
-    @skipUnless(os.getenv("GAME_TEST_RECOVERY_BROWSER"), "需要本地沙箱 Chromium 和 npm 安装环境")
+    @skipUnless(os.getenv("GAME_TEST_RECOVERY_BROWSER") or os.getenv("GAME_TEST_PLAYWRIGHT_MODULES"),
+                "需要本地沙箱 Chromium 及 Playwright 安装环境")
     async def test_isolated_chromium_tracks_rendered_images(self):
         self.run["stage"] = "code"
         self.add_art()
@@ -187,7 +172,8 @@ class RecoveryValidationTests(IsolatedAsyncioTestCase):
         import_runtime.stage_build(self.workspace, self.run["source_import"])
         self.emit("validation_completed", "验收", {"attempt": 1, "command": "import:check", "exit_code": 0,
                   "build_sha256": import_tools.build_manifest(self.workspace)["sha256"]})
-        browser = await import_runtime.prepare_browser(self.workspace)
+        prepare = offline_browser if os.getenv("GAME_TEST_PLAYWRIGHT_MODULES") else import_runtime.prepare_browser
+        browser = await prepare(self.workspace)
         self.assertEqual(browser["exit_code"], 0, browser)
         probe = self.tools()["probe_import_gameplay"]
         preview = json.loads(await probe.ainvoke({"actions": [{"action": "observe"}]}))

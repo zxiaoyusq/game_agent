@@ -37,8 +37,8 @@ class MCPRegistrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(first.state.image_jobs, jobs)
         self.assertIs(first.state.fastmcp_server.auth, first.state.token_verifier)
         self.assertIsNot(first.state.token_verifier, other.state.token_verifier)
-        self.assertIsNot(first.state.standalone_tasks, other.state.standalone_tasks)
-        self.assertIsNot(first.state.link_requests, other.state.link_requests)
+        self.assertIsNot(first.state.task_intake, other.state.task_intake)
+        self.assertIsNot(first.state.task_intake.pending, other.state.task_intake.pending)
 
         # 只替换持久化层，工具查询及下载都通过第一套应用的真实 HTTP 入口。
         image = Path(self.enterContext(tempfile.TemporaryDirectory())) / "sample.png"

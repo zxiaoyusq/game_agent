@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, patch
 from PIL import Image
 
 from app.services.workflow import (
-    artifact_snapshots, import_runtime, import_tools, pipeline, recovery_checks, recovery_motion, recovery_reports, recovery_scope,
+    artifact_snapshots, import_runtime, import_tools, recovery_checks, recovery_motion, recovery_reports, recovery_scope,
     recovery_validation, tools as workflow_tools, validation, workspace,
 )
 
@@ -260,7 +260,7 @@ class IncrementalTests(IsolatedAsyncioTestCase):
         review = self.make_tools()["submit_recovery_review"]
         await review.ainvoke({"summary": "手势仍然缺失", "verdict": "REPAIR", "defects": ["hand"]})
         recovery_validation.verify_repair_report(self.game, self.run)
-        self.assertEqual(pipeline._review_defects(self.run), ["hand"])
+        self.assertEqual(recovery_scope.last_event(self.run, "recovery_review_saved")["defects"], ["hand"])
         self.assertEqual(validation.attempt_validations(self.run), {})
         artifacts = artifact_snapshots.collect_artifacts(
             self.root / "store", self.run["id"], self.run, self.game,

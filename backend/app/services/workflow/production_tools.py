@@ -12,7 +12,7 @@ from langchain_core.tools import tool
 from pydantic import StrictInt
 
 from app.services.art_image import ImageQuality, ImageSize
-from app.services.workflow import import_runtime
+from app.services.workflow import image_budget, import_runtime
 from app.services.workflow.model_runtime import safe_error
 from app.services.workflow.recovery_validation import recovery_input
 from app.services.workflow.skill_routing import STORE
@@ -102,9 +102,11 @@ def _save_generated(workspace: Path, destination: str, raw_image: bytes, run_id:
 
 
 def has_art_work(run: dict) -> bool:
-    """生成、加工和原位替换保持同一边界。只改功能的恢复工程在美术阶段核对原图。"""
-    if run.get("runtime_only"):
+    """制作任务默认可加工图片。实际生图另受服务可用性、预算和用户限制约束。"""
+    if run.get("runtime_only") or run.get("read_only"):
         return False
+    if run.get("task_route") and run.get("stage") in {"art", "code"}:
+        return True
     if run.get("stage") == "art":
         return run.get("context_version") != 2 or recovery_input(run).get("requested_stage") != "code"
     return run.get("stage") == "code" and run.get("execution_mode") == "standalone" and bool(run.get("include_art"))
@@ -113,7 +115,7 @@ def has_art_work(run: dict) -> bool:
 def _can_check_store(run: dict) -> bool:
     """上架检查仅供新版美术任务选用，不改变普通换皮、代码合并任务或旧检查点。"""
     return (run.get("context_version") == 2 and run.get("stage") == "art" and has_art_work(run)
-            and STORE in (run.get("skill_paths") or []))
+            and (bool(run.get("task_route")) or STORE in (run.get("skill_paths") or [])))
 
 
 def _image_generation_block(run: dict) -> str:
@@ -121,7 +123,7 @@ def _image_generation_block(run: dict) -> str:
     if run.get("context_version") != 2:
         return ""
     context = (run.get("skill_selection") or {}).get("context", {})
-    if context.get("image_generation") is False:
+    if run.get("image_budget") == 0 or context.get("image_generation") is False:
         return "本次任务明确不使用生图服务，请沿用已有素材"
     if run.get("capabilities", {}).get("image_generation") is False:
         return "当前运行没有可用的图片生成服务"
@@ -170,7 +172,7 @@ def create_production_tools(workspace: Path, run: dict, emit):
         from app.services import art_image
 
         if not can_process_images():
-            raise ValueError("AI图片生产属于美术阶段；修改已确认美术须重跑对应阶段")
+            raise ValueError("本次任务不允许生成图片")
         if blocked := _image_generation_block(run):
             raise ValueError(blocked)
         # 制作计划中用户显式选择的型号优先，自动模式不冻结当前默认值。
@@ -193,10 +195,16 @@ def create_production_tools(workspace: Path, run: dict, emit):
         for candidate in candidates:
             route = art_image.provider_info(candidate)
             call_id = uuid4().hex
-            await run_workspace_io(emit, "image_generation_started", "开始通过工程图片API生产美术", {
+            if not await image_budget.begin(emit, {
                 "destination": destination, "size": size, "quality": quality, "prompt": prompt,
                 "references": reference_paths or [], "reference_images": reference_details, "call_id": call_id, **route,
-            })
+            }):
+                return json.dumps({"status": "blocked", "message": "用户未追加生图预算，请使用现有素材。"}, ensure_ascii=False)
+
+            def count_retry(attempt: int) -> None:
+                # 网关重试也占一次。余额不足时停止自动重试，避免重放此前的网络请求。
+                emit("image_generation_retry", "图片服务准备重试", {"call_id": call_id, "attempt": attempt})
+
             # 回传真实数值时立即落盘，产物编码或保存失败不撤销已经发生的上游用量。
             def record_usage(usage: dict) -> None:
                 emit("image_usage_reported", "图片服务已返回用量", {"usage": usage, "call_id": call_id})
@@ -206,6 +214,8 @@ def create_production_tools(workspace: Path, run: dict, emit):
             try:
                 options = {"prompt": prompt, "size": size, "quality": quality, "model": candidate,
                            "on_usage": record_usage}
+                if "image_budget" in run:
+                    options["on_retry"] = count_retry
                 if references:
                     raw_image = await art_image.edit(references=references, **options)
                 else:
@@ -255,7 +265,8 @@ def create_production_tools(workspace: Path, run: dict, emit):
     if run.get("context_version") != 2:
         return [prepare_web_runtime, generate_art_image, process_art_image]
     tools = []
-    if run["stage"] in {"code", "test"} and not run.get("source_import") and not relaxed_verification(run):
+    if (run["stage"] in {"code", "test"} and not run.get("read_only")
+            and not run.get("source_import") and not relaxed_verification(run)):
         tools.append(prepare_web_runtime)
     if has_art_work(run):
         if not _image_generation_block(run):

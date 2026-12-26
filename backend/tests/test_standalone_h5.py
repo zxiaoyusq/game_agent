@@ -10,6 +10,7 @@ from app.services.workflow import agent_runner, engine, import_runtime, project_
 from app.services.workflow.execution_budget import GraphStalled
 from app.services.workflow.prompts import build_run_prompts
 from tests import test_mcp, test_mcp_project_import
+from tests.game_task_helpers import submit_and_wait
 
 
 def export_zip(*, npm=False):
@@ -49,16 +50,16 @@ class StandaloneH5Tests(unittest.IsolatedAsyncioTestCase):
         # 阻止调度真实 worker，随后在当前测试中显式跑同一个 execute_run。
         with patch.object(engine, "start_worker"), patch.object(engine, "_check_runtime", side_effect=lambda run: run):
             async with self.client() as client:
-                started = await self.call(client, "start_standalone_task", **args)
-                run_id = started["id"]
-                self.assertEqual((await self.call(client, "start_standalone_task", **args))["id"], run_id)
+                started = await submit_and_wait(self, client, **args)
+                run_id = started["run_id"]
+                self.assertEqual((await submit_and_wait(self, client, **args))["run_id"], run_id)
                 run = engine.load("runs", run_id)
                 self.assertEqual(run["source_import"]["engine_profile"]["source_engine"], "cocos")
                 self.assertEqual(run["source_import"]["engine_profile"]["package_form"], "web-export")
                 self.assertNotIn("source_import", engine.load("projects", self.project["id"]))
                 instructions, _ = build_run_prompts(run, self.project)
                 self.assertIn("静态 H5", instructions)
-                self.assertIn("validate_imported_project(action='build')", instructions)
+                self.assertIn("工厂自动构建", instructions)
                 self.assertNotIn("npm run build", instructions)
                 self.assertNotIn("prepare_import_browser", instructions)
                 directory = engine.STORE / "inputs" / run_id / "standalone"
@@ -109,9 +110,15 @@ class StandaloneH5Tests(unittest.IsolatedAsyncioTestCase):
         export = {"project_root": "site", "reference_path": reference}
         async with self.client() as client:
             args = dict(project_id=self.project["id"], request_id="invalid", h5_export=export)
-            for extra in ({}, {"stage": "test"}, {"stage": "code", "h5_export": {**export, "project_root": "../site"}}):
-                denied = await client.call_tool("start_standalone_task", {**args, **extra}, raise_on_error=False)
+            for extra in ({}, {"prompt": "测试工程", "stage": "test"}):
+                denied = await client.call_tool("submit_task", {**args, **extra}, raise_on_error=False)
                 self.assertTrue(denied.is_error)
+            # 先建档再准备工程。路径越界在准备阶段失败，不能启动任何工作区。
+            failed = await submit_and_wait(
+                self, client, request_id="invalid-path", project_id=self.project["id"],
+                prompt="修改工程", stage="code", h5_export={**export, "project_root": "../site"},
+            )
+            self.assertEqual(failed["status"], "failed")
         with self.assertRaises(PermissionError):
             project_imports.standalone_h5_source(self.root, "limited", project_imports.H5Export(**export))
         receipt = (await self.upload(content=export_zip(npm=True))).json()

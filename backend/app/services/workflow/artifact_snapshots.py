@@ -11,6 +11,7 @@ from typing import BinaryIO
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from app.services.workflow.artifact_privacy import RetiredArtifacts
+from app.services.workflow.import_archive import skip_import_path
 from app.services.workflow.validation import written_file_evidence
 from app.services.workflow.verification_policy import run_only
 from app.services.workflow.workspace import checked_child
@@ -140,7 +141,9 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
     elif current.get("validation_policy") == "incremental-v1" or run_only(current):
         # npm 导入工程也会生成运行包。和工程包一起单独归档，避免大于 5 MB 时被普通快照忽略。
         deliveries.update(runtime)
-    if current.get("source_import") and not deliver_source_archive:
+    if current.get("game_delivery"):
+        deliveries.update(runtime | {"releases/package-report.json"})
+    if (current.get("source_import") or current.get("game_delivery")) and not deliver_source_archive:
         paths = [path for path in paths if path not in deliveries]
     # 经最终验收的工程及运行包不受普通文本快照的 5 MB 限制。
     for name in sorted(deliveries) if deliver_source_archive else ():
@@ -218,7 +221,7 @@ def collect_artifacts(store: Path, run_id: str, current: dict, workspace: Path, 
     retired = RetiredArtifacts.load(store)
     result = []
     for name in paths:
-        if retired.matches(name, after[name]):
+        if skip_import_path(name) or retired.matches(name, after[name]):
             continue
         source = checked_child(workspace, name)
         provenance = "workspace_observation"

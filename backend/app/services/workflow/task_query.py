@@ -8,7 +8,7 @@ from typing import Collection
 from app import database
 from app.services import documents
 from app.services.image_jobs import ImageJobs
-from app.services.workflow import engine, model_runtime, pipeline, project_imports, remote
+from app.services.workflow import engine, model_runtime, ownership, project_imports, remote
 from app.services.workflow.activity import public_text
 from app.services.workflow.task_metrics import manual_project_metrics, pipeline_metrics, run_metrics
 
@@ -127,7 +127,7 @@ def _pipeline_result(project: dict, download_base: str | None, limit: int, after
     stages = [{key: step.get(key) for key in ("id", "label", "status", "run_id")}
               for step in project.get("stages", [])]
     stage_ids = {step["run_id"] for step in stages if step["run_id"]}
-    run_id = pipeline.current_run_id(project)
+    run_id = ownership.current_run_id(project)
     # 历史手动项目没有计划记录，使用各正式阶段中最新的运行。
     candidates = ({run_id} if run_id else set()) if plan else stage_ids
     latest = None

@@ -11,7 +11,7 @@ import httpx2
 
 from app import config
 from app.providers import llm
-from app.services.workflow import engine, pipeline
+from app.services.workflow import engine, answers_service
 from tests import test_model_runtime
 from tests.offline_checkpoints import checkpoint_path
 
@@ -188,7 +188,7 @@ class ResumeModelCheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((waiting["status"], waiting["interrupts"]), ("awaiting_input", questions))
         self.assertFalse(any(req["model"] == CLAUDE for req in self.requests))
         self.queue_report(CLAUDE)
-        pipeline.answer_run(run_id, {questions[0]["id"]: "保留原集市贴图"})
+        answers_service.answer_run(run_id, {questions[0]["id"]: "保留原集市贴图"})
         await engine.WORKERS[run_id]
         self.assert_finished(engine.load("runs", run_id), CLAUDE, checkpoints)
         first_claude = next(req for req in self.requests if req["model"] == CLAUDE)

@@ -12,30 +12,33 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.api.routes.workflow import router
-from app.services.workflow import engine, execution_plan, game_sources, pipeline, project_imports, task_routing
+from app.services.workflow import engine, execution_plan, project_imports, task_routing
 from app.services.workflow.execution_budget import GraphStalled
-from app.services.workflow.execution_plan import ExecutionOptions, requested_milestones, requested_verification
+from app.services.workflow.execution_plan import ExecutionOptions
 from app.services.workflow.skill_routing import ITERATION
-from tests import test_mcp, test_workflow_pipeline
+from tests import test_mcp
 from tests.test_project_imports import archive_bytes, chunks
-from tests.test_workflow_pipeline import simple_plan
+from tests.game_task_helpers import route_to, submit_and_wait
 
 
 class ScopeTests(unittest.TestCase):
-    def test_language_keeps_explicit_boundaries(self):
-        for value in ["请开发 R1.1–R6 不做测试", "先做 R1.1，再按计划推进到 R6。"]:
-            self.assertEqual([v["name"] for v in requested_milestones(value)], ["R1.1", "R2", "R3", "R4", "R5", "R6"])
-        for value in ["只做 R1，R2-R6 以后再开发", "评估开发 R1-R6", "开发 R1 到 R3 是否可行？"]:
-            self.assertEqual(requested_milestones(value), [])
-        for value in ["不测试", "不用验证测试", "跳过测试", "不用测试并打包", "no tests", "No tests needed.",
-                      "Skip all tests and deliver the ZIP"]:
-            self.assertEqual(requested_verification(value), "none")
-        for value in ["不要跳过测试", "可以不测试吗？", "不用测试广告，必须测试游戏", "不用测试 广告模块", "don't skip tests",
-                      "skip tests for ads", "without testing the ads", "we must not skip tests", "Can we skip tests"]:
-            self.assertEqual(requested_verification(value), "full")
-        self.assertEqual(game_sources.link_work("改玩法并换皮，不用验证测试"), "code")
-        self.assertEqual(game_sources.link_work("改玩法并换皮，不用测试 https://games.example/game/demo"), "code")
-        self.assertIsNone(game_sources.link_work("改玩法并换皮，不用验证测试吗？"))
+    def test_semantic_versions_and_explicit_scope(self):
+        # 版本范围由意图模型解析，计划层只消费结构化结果，不能被历史简报里的关键词影响。
+        labels = ["R1.1", "R2", "R3", "R4", "R5", "R6"]
+        for request, route, expected in [
+            ("请开发 R1.1–R6，不做测试", {"verification":"none", "versions":labels}, ["none"] * 6),
+            ("先做 R1.1，再按计划推进到 R6，只测试最终版", {"final_tests_only":True, "versions":labels},
+             ["none"] * 5 + ["basic"]),
+            ("只做 R1，R2-R6 以后再开发", {"versions":[]}, []),
+        ]:
+            run = {"stage":"code", "prompt":request, "task_route":route, "execution_mode":"standalone"}
+            execution_plan.configure(run, {"brief":"以前的简报：不验证，不测试"}, None)
+            self.assertEqual([item["verification"] for item in run.get("milestones", [])], expected)
+            self.assertEqual([item["name"] for item in run.get("milestones", [])], route["versions"])
+        run = {"stage":"code", "task_route":{"verification":"none", "versions":labels}, "execution_mode":"standalone"}
+        execution_plan.configure(run, {}, {"verification":"basic", "milestones":[]})
+        self.assertNotIn("milestones", run)
+        self.assertEqual(run["verification"], "basic")
 
     def test_invalid_scope_cannot_weaken_release(self):
         with self.assertRaises(ValueError):
@@ -45,7 +48,7 @@ class ScopeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ExecutionOptions(baseline_path="../旧基线.md")
         with self.assertRaises(ValueError):
-            requested_milestones("开发R1至R13")
+            task_routing.TaskIntent(target="code", reason="逐版", versions=[f"R{i}" for i in range(1, 14)])
 
 
 class MilestoneTests(unittest.IsolatedAsyncioTestCase):
@@ -58,29 +61,36 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
     async def test_web_form_starts_once_and_keeps_the_plan(self):
         app = FastAPI()
         app.include_router(router, prefix="/api")
-        plan = simple_plan(standalone_code=True, execution={
-            "milestones": [{"name": "R1", "request": "换皮"}, {"name": "R2", "request": "新增奖励关"}],
-            "verification": "none",
-        })
-        payload = {"name": "网页副本", "brief": {"idea": "改玩法"}, "request_id": "web-milestones",
-                   "production_plan": plan, "start_immediately": True, "framework_id": "canvas-web"}
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            response = await client.post("/api/workflow/projects", json=payload)
-            self.assertEqual(response.status_code, 201, response.text[:500])
-            project = response.json()
-            repeated = await client.post("/api/workflow/projects", json=payload)
-            self.assertEqual(project["standalone_run"]["id"], repeated.json()["standalone_run"]["id"])
-            run = engine.load("runs", project["standalone_run"]["id"])
-            self.assertEqual(run["execution_mode"], "standalone")
-            self.assertIn(plan["art_requirements"], run["prompt"])
-            self.assertIn(plan["stages"]["code"]["prompt"], run["prompt"])
-            self.assertTrue(run["include_art"])
-            self.assertEqual([v["verification"] for v in run["milestones"]], ["none", "none"])
-            self.assertEqual(len(engine.project_runs(project["id"])), 1)
-            with self.assertRaisesRegex(ValueError, "独立编码"):
-                pipeline.start_pipeline(project["id"])
-            activity = (await client.get(f"/api/workflow/projects/{project['id']}/activity")).json()
-            self.assertIn("milestones", json.dumps(activity))
+        app.state.task_intake = self.app.state.task_intake
+
+        @app.middleware("http")
+        async def fixture_identity(request, call_next):
+            request.state.user = {"username":"demo"}
+            return await call_next(request)
+
+        payload = {"prompt":"改玩法并换皮", "request_id":"web-milestones", "framework_id":"canvas-web",
+                   "project_id":self.project["id"], "execution":{
+                       "milestones":[{"name":"R1", "request":"换皮"}, {"name":"R2", "request":"新增奖励关"}],
+                       "verification":"none"}}
+        with route_to("code", art_request="换皮") as classifier:
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                response = await client.post("/api/workflow/tasks", json=payload)
+                self.assertEqual(response.status_code, 202, response.text[:500])
+                task = response.json()
+                repeated = await client.post("/api/workflow/tasks", json=payload)
+                self.assertEqual(task["task_id"], repeated.json()["task_id"])
+                async with asyncio.timeout(10):
+                    while not task.get("run_id") and task["status"] in {"queued", "running"}:
+                        await asyncio.sleep(0.02)
+                        task = (await client.get("/api/workflow/tasks/" + task["task_id"])).json()
+                self.assertIn("run_id", task, task)
+                run = engine.load("runs", task["run_id"])
+                self.assertEqual(run["task_id"], task["task_id"])
+                self.assertEqual(run["prompt"], payload["prompt"])
+                self.assertTrue(run["include_art"])
+                self.assertEqual([v["verification"] for v in run["milestones"]], ["none", "none"])
+                self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
+                self.assertEqual(classifier.await_count, 1)
 
     async def test_imported_baseline_and_untested_zip_are_bound_to_original(self):
         skill = engine.KNOWLEDGE_DIR / "skill/docs" / ITERATION
@@ -105,7 +115,7 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
         with (patch.object(engine, "execute_run", self.real_execute),
               patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})),
               patch.object(engine.CodexChatModel, "_agenerate", scripted)):
-            for changed in (False, True):
+            for changed in (True, False):
                 if changed:
                     (original / "index.html").write_text("<title>Unreviewed</title>")
                 started = engine.start_run(project["id"], "code", "修改标题", execution_mode="standalone",
@@ -115,11 +125,12 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 if changed:
                     self.assertEqual(run["status"], "failed")
                     self.assertIn("指纹不一致", run["error"])
-                    self.assertEqual(len(prompts), 2)
+                    self.assertEqual(len(prompts), 0)
+                    (original / "index.html").write_text("<title>Original</title>")
                     continue
                 self.assertEqual(run["status"], "completed", run["error"])
                 self.assertIn(options["baseline_path"], prompts[0])
-                self.assertFalse(any(e["type"] == "validation_started" for e in run["events"]))
+                self.assertEqual(run["verification"], "none")
                 item = next(it for it in run["artifacts"] if it["path"] == "releases/modified-project.zip")
                 with ZipFile(engine.artifact_file(run["id"], item["id"])) as archive:
                     self.assertIn(b"New", archive.read("index.html"))
@@ -129,17 +140,22 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
     async def test_mcp_automatic_code_and_scope_replay(self):
         arguments = dict(project_id=self.project["id"], request_id="solo-natural",
                          prompt="改游戏玩法并换皮，不用验证测试")
-        with patch.object(task_routing, "classify_task", AsyncMock(side_effect=AssertionError("不应重复分派"))):
+        with route_to("code", art_request="换皮", verification="none") as classifier:
             async with self.client() as client:
-                result = await self.call(client, "start_standalone_task", **arguments)
+                from tests.game_task_helpers import wait_for_dispatch
+                start = await self.call(client, "submit_task", **arguments)
+                task = await wait_for_dispatch(self, client, start)
+                self.assertIn("run_id", task, task)
+                result = await self.call(client, "get_run", run_id=task["run_id"])
                 self.assertEqual((result["stage"], result["verification"], result["acceptance"]),
                                  ("code", "none", "unverified"))
                 self.assertTrue(engine.load("runs", result["id"])["include_art"])
-                found = await self.call(client, "start_standalone_task", **arguments)
-                self.assertEqual(found["id"], result["id"])
-                error = await client.call_tool("start_standalone_task", {**arguments, "execution": {
-                    "verification": "basic"}}, raise_on_error=False)
+                found = await self.call(client, "submit_task", **arguments)
+                self.assertEqual(found["run_id"], result["id"])
+                error = await client.call_tool("submit_task", {**arguments, "execution":{
+                    "verification":"basic"}}, raise_on_error=False)
                 self.assertTrue(error.is_error)
+                self.assertEqual(classifier.await_count, 1)
 
     async def test_real_graph_preserves_first_delivery_across_interruption(self):
         # 第一版只写实际代码。第二版修改后打断，恢复时模拟旧检查点仍提交一条非必需的证据。
@@ -151,7 +167,9 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
             index = len(calls)
             calls.append(messages)
             if index == 0:
-                operations = [("write_file", {"file_path": "/game.js", "content": "let level=1;"})]
+                operations = [("write_file", {"file_path":"/game.js", "content":"let level=1;"}),
+                              ("write_file", {"file_path":"/index.html",
+                                              "content":"<h1>Level</h1><script src='game.js'></script>"})]
             elif index == 2:
                 operations = [("edit_file", {"file_path": "/game.js", "old_string": "let level=1;",
                                              "new_string": "let level=2,score=0;"})]
@@ -172,8 +190,9 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
               patch.object(engine, "inspect_runtime", AsyncMock(return_value={"available": True})),
               patch.object(engine.CodexChatModel, "_agenerate", scripted)):
             async with self.client() as client:
-                started = await self.call(client, "start_standalone_task", **args)
-                run_id = started["id"]
+                started = await submit_and_wait(self, client, model_provider="codex-login", **args)
+                self.assertIn("run_id", started, started)
+                run_id = started["run_id"]
                 if worker := engine.WORKERS.get(run_id):
                     await asyncio.wait_for(asyncio.shield(worker), timeout=40)
                 actual = engine.load("runs", run_id)
@@ -194,10 +213,9 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(final["milestones"][0]["artifact_id"], first)
                 self.assertEqual(final["acceptance"], "unverified")
                 self.assertEqual([(r["name"], len(r["evidence"])) for r in final["milestone_receipts"]], [("R2", 1)])
-                self.assertFalse(any(e["type"] == "validation_started" for e in engine.load("runs", run_id)["events"]))
                 for number, version in enumerate(final["milestones"], 1):
                     with ZipFile(engine.artifact_file(run_id, version["artifact_id"])) as archive:
-                        self.assertEqual(archive.namelist(), ["game.js"])
+                        self.assertEqual(set(archive.namelist()), {"game.js", "index.html"})
                         self.assertIn(f"level={number}", archive.read("game.js").decode())
                     receipt = await self.call(client, "query_artifacts", run_id=run_id, artifact_id=version["artifact_id"])
                     self.assertIn("download_url", json.dumps(receipt))
@@ -205,62 +223,3 @@ class MilestoneTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(calls), 5, "旧提交工具成功后直接完成，恢复不重做第一版")
                 self.assertNotIn("let level=1;", str(calls[2]))
                 self.assertEqual(len(engine.project_runs(self.project["id"])), 1)
-
-
-class PipelineMilestoneTests(unittest.IsolatedAsyncioTestCase):
-    """模型替身只负责发出工具调用，四阶段调度、文件、构建与验收均沿用真实实现。"""
-    asyncSetUp = test_workflow_pipeline.PipelineTests.asyncSetUp
-    asyncTearDown = test_workflow_pipeline.PipelineTests.asyncTearDown
-    wait_pipeline = test_workflow_pipeline.PipelineTests.wait_pipeline
-    prepare_fixture = test_workflow_pipeline.PipelineTests.prepare_fixture
-
-    async def test_old_full_versions_build_without_required_qa_or_evidence(self):
-        await self._run_versions("full", ["basic", "basic"])
-
-    async def test_explicit_intermediate_waiver_only_builds_the_final_version(self):
-        await self._run_versions("none", ["none", "basic"])
-
-    async def _run_versions(self, intermediate, expected):
-        versions = [{"name": "R1", "request": "第一版地图"}, {"name": "R2", "request": "增加关卡"}]
-        plan = simple_plan(execution={"milestones": versions, "verification": "full",
-                                      "intermediate_verification": intermediate})
-        self.project = engine.create_project("正式版本", "完成计划", None, [], production_plan=plan)
-        self.prepare_fixture()
-        other_stages = test_workflow_pipeline.PipelineTests.scripted_model(self, ask=False)
-
-        async def scripted(model, messages, **kwargs):
-            context = next(json.loads(item.content) for item in messages if item.type == "human")
-            self.assertNotEqual(context["stage"], "test")
-            if context["stage"] != "code":
-                return await other_stages(model, messages, **kwargs)
-            first = '"本次版本": "R1"' in context["request"]
-            version = 1 if first else 2
-            count = sum(item.type == "tool" for item in messages)
-            if not count:
-                actions = [("write_file", {"file_path": f"/map-{version}.js", "content": f"export default {version};"})]
-            elif count == 1 and not first:
-                # 最后一版显式构建。第一版不发命令，用于核对工厂只补做必要的构建。
-                actions = [("run_validation", {"command": "npm run build"})]
-            else:
-                actions = []
-            result = AIMessage(content="" if actions else "结束", tool_calls=[
-                {"id": f"map-{version}-{count}-{i}", "name": op, "args": args}
-                for i, (op, args) in enumerate(actions)])
-            return ChatResult(generations=[ChatGeneration(message=result)])
-
-        with patch.object(engine.CodexChatModel, "_agenerate", scripted):
-            pipeline.start_pipeline(self.project["id"])
-            project = await self.wait_pipeline()
-        self.assertEqual(project["pipeline"]["status"], "completed", project["pipeline"].get("error"))
-        code = engine.load("runs", project["stages"][2]["run_id"])
-        self.assertEqual(code["milestone_index"], 2)
-        self.assertEqual([v["verification"] for v in code["milestones"]], expected)
-        self.assertTrue(all(v["status"] == "completed" and v["evidence_count"] == 0 for v in code["milestones"]))
-        self.assertFalse(any(e["type"] == "milestone_submitted" for e in code["events"]))
-        delivery = engine.load("runs", project["stages"][3]["run_id"])
-        test_workflow_pipeline.assert_automatic_delivery(self, code, delivery, expected.count("basic"))
-        validations = [e for e in code["events"] if e["type"] == "validation_completed"]
-        self.assertEqual(sum(e["seq"] > code["milestone_start_seq"] for e in validations), 1)
-        self.assertEqual(project["stages"][3]["status"], "completed")
-        self.assertNotIn("publication", project)
-

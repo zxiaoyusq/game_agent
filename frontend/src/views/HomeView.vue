@@ -5,7 +5,7 @@ import { loadProducedGames, producedGames } from '../data/producedGames.js'
 import UserMenu from '../components/UserMenu.vue'
 import StudioIcon from '../components/StudioIcon.vue'
 import { auth } from '../data/auth.js'
-import { pipelineSteps } from '../data/gameWorkflow.js'
+import { workflowSteps } from '../data/gameWorkflow.js'
 
 const emit = defineEmits(['navigate'])
 
@@ -52,8 +52,8 @@ function openKnowledge() {
       <div class="hero-pixel-dots"></div>
       <div class="hero-stats">
         <div class="stat">
-          <div class="stat-num">{{ pipelineSteps.length }}</div>
-          <div class="stat-label">研发阶段</div>
+          <div class="stat-num">{{ workflowSteps.length }}</div>
+          <div class="stat-label">任务类型</div>
         </div>
         <div class="stat">
           <div class="stat-num">{{ KB_MODULES.length }}</div>
@@ -70,17 +70,17 @@ function openKnowledge() {
       </div>
     </section>
 
-    <!-- 项目统一从全流程工作台创建并执行。 -->
+    <!-- 项目统一从任务工作台创建并执行。 -->
     <section class="section production-section">
       <button class="production-entry" @click="emit('navigate', 'workflow')">
         <div class="production-copy">
-          <span class="production-label">GAME STUDIO / 全流程工作台</span>
+          <span class="production-label">GAME STUDIO / 任务工作台</span>
           <h1>从一个想法，到一款游戏。</h1>
-          <p>选择品类与技术方案，让 Agent 执行原型定义、美术、编码与构建交付。</p>
-          <div class="production-stages"><span>原型定义</span><b>→</b><span>美术资源</span><b>→</b><span>代码与集成</span><b>→</b><span>构建交付</span></div>
+          <p>告诉 Agent 你想做什么，从头开发或接着原工程迭代。</p>
+          <div class="production-stages"><span>原型定义</span><b>·</b><span>美术资源</span><b>·</b><span>代码与集成</span><b>·</b><span>测试验收</span></div>
           <span class="production-cta">进入游戏研发工作台 <span>↗</span></span>
         </div>
-        <div class="production-visual" aria-hidden="true"><span class="visual-caption">YOUR NEXT GAME</span><div class="pixel-controller">✣ <i>● ●</i></div><span class="visual-caption">4 个阶段 · 真实执行与产物</span></div>
+        <div class="production-visual" aria-hidden="true"><span class="visual-caption">YOUR NEXT GAME</span><div class="pixel-controller">✣ <i>● ●</i></div><span class="visual-caption">按需执行 · 交付可追溯</span></div>
       </button>
     </section>
 
@@ -131,14 +131,13 @@ function openKnowledge() {
     <section class="section">
       <div class="section-head">
         <div>
-          <h2 class="section-title"><span class="title-mark">◆</span> 典型协作流</h2>
-          <p class="section-desc">原型、资源、工程和构建交付按阶段衔接，运行记录与产物统一归档</p>
+          <h2 class="section-title"><span class="title-mark">◆</span> 可组合的任务类型</h2>
+          <p class="section-desc">描述目标，按需组合分析、美术、工程和测试，所有记录与产物统一归档</p>
         </div>
       </div>
 
       <div class="workflow">
-        <template v-for="(step, index) in pipelineSteps" :key="step.id">
-          <div v-if="index" class="flow-line"></div>
+        <template v-for="(step, index) in workflowSteps" :key="step.id">
           <div class="flow-node" :class="`accent-${['blue', 'pink', 'green', 'purple'][index]}`">
             <div class="flow-icon">{{ ['📋', '🎨', '⚙️', '✅'][index] }}</div>
             <div class="flow-name">{{ step.name }}</div>

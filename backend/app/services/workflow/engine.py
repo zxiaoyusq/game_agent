@@ -8,7 +8,6 @@ import asyncio
 import hashlib
 import io
 import json
-import shutil
 from collections import Counter
 from functools import partial
 from pathlib import Path
@@ -35,14 +34,13 @@ from app.services.workflow.prompts import build_run_prompts
 from app.services.workflow.execution_budget import GraphStalled
 from app.services.workflow.run_requests import RunRequest, prepare_run
 from app.services.workflow.runs import ACTIVE_ATTEMPTS as _ACTIVE_ATTEMPTS, LOCK, WORKERS, now, run_control
-from app.services.workflow.skill_routing import plan_skill_selection
 from app.services.workflow.skill_inputs import freeze_skill_inputs
 from app.services.workflow.stages import STAGE_IDS, STAGES
 from app.services.workflow.submissions import describe_submission, find_submission
 from app.services.workflow.templates import ProductionPlan
-from app.services.workflow.transitions import change_pipeline, change_status, edit_project
+from app.services.workflow.transitions import change_status, edit_project
 from app.services.workflow.tools import create_tool_guard, create_workflow_tools
-from app.services.workflow import runnable
+from app.services.workflow import game_delivery, runnable
 from app.services.workflow.verification_policy import attempt_validations, delivery_fields, run_only, simple_delivery, recovery_smoke
 # 兼容原有路由及调用方；校验与文件实现已迁移到独立模块。
 from app.services.workflow.validation import (
@@ -113,6 +111,12 @@ def event(run_id: str, kind: str, message: str, data: dict | None = None) -> Non
     with LOCK:
         entry = event_entry(kind, message, data)
         fields = {"updated_at": entry["time"]}
+        if kind in {"image_generation_started", "image_generation_retry"}:
+            from app.services.workflow.image_budget import charge
+            current = run_store.fields(run_key(run_id), ("image_attempts", "image_budget", "image_budget_declined"))
+            fields.update(charge(current, data or {}))
+        if kind == "image_budget_declined":
+            fields["image_budget_declined"] = True
         if kind == "package_plan_saved" and data:
             # 增量续做隔离历史事件，只沿用工具已登记的摘要，构建时仍核对清单全文及资源哈希。
             fields["package_plan_sha256"] = data["sha256"]
@@ -161,13 +165,16 @@ def project_activity_snapshot(identifier: str, cursors: dict):
 def _with_preview(identifier: str, project: dict, receipts: dict[str, dict] | None = None) -> dict:
     from app.services.workflow.preview import describe_preview
     base, entry = preview_location(project, receipts=receipts)
-    project["preview"] = describe_preview(identifier, base, entry)
+    project["preview"] = describe_preview(identifier, base, entry,
+                                          frozen_revision=(project.get("current_version") or {}).get("build_sha256"))
     project["preview_url"] = project["preview"]["url"]
     return project
 
 
 def preview_location(project: dict, *, receipts: dict[str, dict] | None = None) -> tuple[Path, str]:
     """新项目按冻结的框架入口定位 Web 构建；旧项目维持原有目录回退。"""
+    if version := project.get("current_version"):
+        return game_delivery.version_build(STORE, version), version["entry"]
     workspace = resolve_workspace(project["workspace"])
     profile = project.get("production_profile")
     if profile:
@@ -192,15 +199,10 @@ def normalize_reference(path: str) -> str:
 
 
 def validate_plan(value: dict) -> dict:
-    """提交时发现失效 Skill，避免执行到美术阶段才发现配置无法使用。"""
-    # 省略自动选型的字段，保留旧模板及相同 request_id 的原始提交摘要。
-    plan = ProductionPlan.model_validate(value).model_dump(exclude_none=True)
-    available = {item["path"] for item in list_skills()}
-    for stage in plan["stages"].values():
-        missing = set(stage["skill_paths"]) - available
-        if missing:
-            raise ValueError("模板中的 Skill 不存在：" + "、".join(sorted(missing)))
-    return plan
+    """只核对任务模板中显式选择的技能。"""
+    plan = ProductionPlan.model_validate(value)
+    plan.validate_skills(list_skills())
+    return plan.model_dump(exclude_none=True)
 
 
 def create_project(name: str, brief: str | dict, workspace: str | None, references: list[str],
@@ -280,30 +282,20 @@ def verify_confirmed_dependencies(project: dict, stage_id: str) -> dict[str, str
                                        store=STORE, load_run=partial(load, "runs"), verify_snapshot=_verify_snapshot)
 
 
-def preview_skill_selection(project_id: str, stage_id: str, prompt: str = "", skill_paths: list[str] | None = None,
-                            *, skill_mode: str = "auto", excluded_skill_paths: list[str] | None = None,
-                            execution_mode: str = "workflow") -> dict:
-    """页面和远程工具共用只读路由，不能通过预览修改运行或阶段状态。"""
-    return plan_skill_selection(load("projects", project_id), stage_id, prompt, list_skills(),
-                                mode=skill_mode, include_paths=skill_paths, exclude_paths=excluded_skill_paths,
-                                execution_mode=execution_mode)
-
-
 def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: list[str] | None = None,
               *, skill_mode: str = "auto", excluded_skill_paths: list[str] | None = None,
               request_id: str | None = None, request_scope: str = "rest",
               model_provider: str | None = None, model_id: str | None = None,
-              pipeline_id: str | None = None, execution_mode: str = "workflow", task_route: dict | None = None,
+              execution_mode: str = "standalone", task_route: dict | None = None,
               runtime_only: bool = False, execution: dict | None = None, standalone_source: dict | None = None) -> dict:
     """提交阶段并立即返回；请求标识随运行落盘，客户端重试只取回原运行。"""
     request = RunRequest(
         project_id=project_id, stage_id=stage_id, prompt=prompt, skill_paths=skill_paths, skill_mode=skill_mode,
         excluded_skill_paths=excluded_skill_paths, request_id=request_id, request_scope=request_scope,
-        model_provider=model_provider, model_id=model_id, pipeline_id=pipeline_id, execution_mode=execution_mode,
+        model_provider=model_provider, model_id=model_id, execution_mode=execution_mode,
         task_route=task_route, runtime_only=runtime_only, execution=execution, standalone_source=standalone_source,
     )
     submission = request.submission()
-    standalone = request.standalone
     with LOCK:
         project = load("projects", project_id)
         if runtime_only and (project.get("source_import") or {}).get("engine") != "static-web":
@@ -311,38 +303,38 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
         previous = find_submission(STORE / "runs", submission)
         if previous:
             return load("runs", previous["id"])
-        if standalone:
-            ensure_workspace_not_deleting(ROOT, STORE, resolve_workspace(project["workspace"]))
-        else:
-            require_owner(project, pipeline_id)
+        base = None
+        ensure_workspace_not_deleting(ROOT, STORE, resolve_workspace(project["workspace"]))
+        if not standalone_source:
+            base = game_delivery.select_version(STORE, project, (task_route or {}).get("base_run_id"))
+            # 旧版单独提交的 H5 导出包在父项目上没有工程信息，只为本次任务补全。
+            if base and not project.get("source_import"):
+                old = run_store.fields(run_key(base["run_id"]), ("source_import",))
+                if old.get("source_import"):
+                    project = {**project, "source_import": old["source_import"]}
         if stage_id not in STAGE_IDS:
             raise ValueError("未知研发阶段")
         from app.services.workflow.project_engines import restrict_stage
-        restrict_stage(project.get("source_import"), stage_id, standalone=standalone)
+        restrict_stage(project.get("source_import"), stage_id, standalone=True)
         model_selection = model_runtime.validate_selection(model_provider or project.get("model_provider", "codex-login"),
                                                             model_id or project.get("model_id", model_runtime.LEGACY_CODEX_MODEL))
-        index = STAGE_IDS.index(stage_id)
-        inherited_art = {}
-        if not standalone:
-            ensure_workspace_available(project)
-            inherited_art = verify_confirmed_dependencies(project, stage_id)
         # 运行时重新选择并冻结，不能信任浏览器缓存的建议或把历史选择套给新阶段。
         available_skills = list_skills()
-        run = prepare_run(request, project, model=model_selection, skills=available_skills, submission=submission,
-                          inherited_art=inherited_art, load_run=partial(load, "runs"))
+        run = prepare_run(request, project, model=model_selection, skills=available_skills, submission=submission)
+        if base:
+            run["base_version"] = base
+        if stage_id == "code":
+            run.update(game_delivery=True, expected_version=(project.get("current_version") or {}).get("artifact_id"))
         # 只在创建运行时启用新上下文。已有检查点继续保留当时的工具和冻结输入。
-        references = project.get("references", [])
-        if run.get("three_recovery") and stage_id == "code":
-            # 已验签并交接到工程的图片可直接按短路径读取，不再重复枚举远端参考目录。
-            copied = {item["reference"] for item in run["three_recovery"]["assets"]}
-            references = [path for path in references if path not in copied]
+        references = run.get("references", project.get("references", []))
         run.update(context_version=2, references=list(references))
         # 技能与配套文本归档到输入目录，模型按需读取；不把整个技能库注入上下文。
         run.update(freeze_skill_inputs(run["skill_paths"], available_skills, KNOWLEDGE_DIR,
                                        STORE / "inputs" / run["id"] / "skills",
-                                       progressive=True, full_paths=skill_paths or ()))
-        # 初始事件与运行、正式阶段一并提交，事务失败不留下无法继续的排队任务。
-        message = "独立任务已入队，将在当前工程副本中执行" if standalone else "阶段任务已入队，所有下游确认已失效"
+                                       progressive=True, full_paths=skill_paths or (),
+                                       discover=run.get("discover_skills", False)))
+        # 初始事件和运行一起提交，确保排队前就能看到真实的执行选择。
+        message = "任务已入队，将在隔离的工程副本中执行"
         run["events"] = [
             event_entry("queued", message),
             event_entry("skills_selected", "已按品类、技术框架与当前阶段确定 Skill 并冻结版本",
@@ -350,16 +342,8 @@ def start_run(project_id: str, stage_id: str, prompt: str = "", skill_paths: lis
         ]
         run["updated_at"] = run["events"][-1]["time"]
         with edit_project(STORE, project_id, expected=project) as (current, db):
-            if not standalone:
-                for stage in current["stages"][index:]:
-                    stage.update(status="pending", run_id=None, confirmed_at=None)
-                current["stages"][index].update(status="queued", run_id=run["id"])
-                if stage_id == "test":
-                    current["stages"][index]["label"] = ("双端试玩与交付" if recovery_smoke(run) else
-                                                        "构建交付" if run_only(run) else dict(STAGES)["test"])
-                if pipeline_id:
-                    # 计划与阶段同时指向新运行，取消和派发失败时都不会再指向上一阶段。
-                    change_pipeline(current, now(), current_stage=stage_id, run_id=run["id"])
+            if current.get("current_version") != project.get("current_version"):
+                raise ValueError("提交期间项目版本已变化，请刷新后重试")
             run_store.save(run_key(run["id"]), run, transaction=db)
         runs.dispatch_worker(STORE, run["id"], 1, partial(start_worker, run["id"]))
         return load("runs", run["id"])
@@ -375,78 +359,6 @@ def _skill_directory(run: dict) -> Path:
     return STORE / "inputs" / run["id"] / folder
 
 
-def revise_standalone(run: dict, project: dict, last: int, submission: dict, *, revision_brief: str,
-                      model_provider: str | None = None, model_id: str | None = None,
-                      routed_receipt: dict | None = None, execution: dict | None = None) -> dict:
-    """在控制锁内将签收的 H5 副本交给同一运行的下一轮编码，保留旧交付及原提交身份。"""
-    from app.services.workflow import ownership, runtime_storage, standalone
-    from app.services.workflow.project_engines import restrict_stage
-
-    archive = ownership.revision_source(run)
-    if not archive or not revision_brief.strip():
-        raise ValueError("仅已完成且有工程交付的静态 H5 独立任务可提交增量需求")
-    run_id = run["id"]
-    source = run["source_import"]
-    restrict_stage(source, "code", standalone=True)
-    ensure_workspace_not_deleting(ROOT, STORE, resolve_workspace(project["workspace"]))
-    verified_artifact(run, archive["id"])
-    workspace = standalone.revision_workspace(runtime_storage.run_storage(STORE, run_id), source)
-    provider = model_provider or run.get("provider", "codex-login")
-    model = model_id or run.get("model", model_runtime.LEGACY_CODEX_MODEL)
-    model_runtime.validate_selection(provider, model)
-    skills = list_skills()
-    selection = plan_skill_selection({**project, "source_import": source, "link_pipeline": False},
-                                     "code", revision_brief, skills, execution_mode="standalone")
-    history = list(run.get("revision_history", []))
-    history.append({k: run.get(k) for k in ("stage", "prompt", "summary", "model", "provider", "updated_at",
-                                           "artifacts", "skill_paths", "skill_snapshot", "initial_snapshot")}
-                   | {"attempt": run.get("attempt", 1)})
-    attempt, version = run.get("attempt", 1) + 1, len(history)
-    # 仅本轮调用新线程，旧检查点和会话记录不变。失败后的普通恢复继续使用这个线程。
-    fields = dict(stage="code", attempt=attempt, revision_count=version, revision_history=history,
-                  revision_start_seq=last, checkpoint_thread_id=f"{run_id}:revision:{version}",
-                  provider=provider, model=model, prompt=revision_brief, revision_brief=revision_brief,
-                  package_policy="h5-v1", auto_publish=False,
-                  execution_mode="standalone", source_import=source,
-                  initial_snapshot=snapshot(workspace), context_version=2,
-                  skill_paths=selection["selected_paths"], skill_selection=selection,
-                  task_route=None, include_art=bool(selection["context"].get("include_art")),
-                  interpreter_reason=None, baseline_path=None, baseline_receipt=None, link_brand=None,
-                  last_error=None, milestone_snapshot=None,
-                  milestones=[], milestone_index=0, milestone_start_seq=last,
-                  progress=0, summary="", error=None, artifacts=[], interrupts=[], pending_answers={},
-                  resumptions=[*run.get("resumptions", []), submission])
-    # 增量续做复用旧记录。旧工厂自动写入的广告占位策略不属于本轮用户需求。
-    if "ad_policy" in run:
-        fields["ad_policy"] = None
-    # 续做使用本轮需求的验证范围，签收及工具清单仍与原任务关联。
-    execution_plan.configure(fields, project, execution)
-    entry = event_entry("resumed", "在原独立任务上继续开发，保留上版交付", {
-        "attempt": attempt, "revision_count": version, "previous_stage": run["stage"],
-        "source_archive_sha256": archive["sha256"], "model_provider": provider, "model_id": model})
-    directory = _skill_directory({**fields, "id": run_id})
-    fields.update(freeze_skill_inputs(fields["skill_paths"], skills, KNOWLEDGE_DIR, directory, progressive=True))
-    try:
-        with edit_project(STORE, project["id"], expected=project) as (current, db):
-            change_status(db, current, run_key(run_id), "queued", entry["time"], expected=run,
-                          event_entry=entry, **fields)
-            current.setdefault("remote_operations", []).append(routed_receipt or {**submission, "operation": "resume_task"})
-    except Exception:
-        shutil.rmtree(directory, ignore_errors=True)
-        raise
-    runs.dispatch_worker(STORE, run_id, attempt, partial(start_worker, run_id, attempt=attempt))
-    return run_store.execution_run(run_key(run_id))
-
-
-async def cancel_pipeline(project_id: str, *, target_run: dict | None = None, expected_target: dict | None = None,
-                          control_receipt: dict | None = None) -> dict:
-    """网页、MCP 和运行入口使用相同的计划停止逻辑，停止后返回最新项目。"""
-    stop = partial(runs.stop_run_attempt, STORE, event=event, set_status=set_status)
-    await runs.cancel_pipeline(STORE, project_id, load=load, stop_run=stop,
-                               target_run=target_run, expected_target=expected_target, control_receipt=control_receipt)
-    return await asyncio.to_thread(get_project, project_id)
-
-
 async def cancel_run(run_id: str, *, expected_attempt: int | None = None) -> dict:
     """按执行次数取消；远程重试允许读取终态，过期请求不能跟随检查点恢复。"""
     run = run_store.fields(run_key(run_id), runs.CONTROL_FIELDS)
@@ -458,11 +370,6 @@ async def cancel_run(run_id: str, *, expected_attempt: int | None = None) -> dic
         if expected_attempt is not None:
             return await asyncio.to_thread(load, "runs", run_id)
         raise ValueError("只有排队或运行中的任务可以取消")
-    if run.get("execution_mode") != "standalone":
-        owner = load("projects", run["project_id"]).get("pipeline", {})
-        if owner.get("status") in OWNED and (run.get("pipeline_id") or owner.get("run_id") == run_id):
-            await cancel_pipeline(run["project_id"], target_run=run)
-            return await asyncio.to_thread(load, "runs", run_id)
     return await stop_run_attempt(run)
 
 
@@ -473,16 +380,13 @@ async def stop_run_attempt(run: dict) -> dict:
 
 
 def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str = "rest",
-               pipeline_id: str | None = None, control_receipt: dict | None = None,
-               resume_plan: bool = False, model_provider: str | None = None, model_id: str | None = None,
-               motion_samples: list[str] | None = None) -> dict:
+               control_receipt: dict | None = None, model_provider: str | None = None,
+               model_id: str | None = None) -> dict:
     """在原线程和工作区开启下一轮，可以显式选择模型；省略的字段沿用上一轮。"""
     # 只用请求中给出的选择计算摘要，确保旧请求和换模后的网络重试均可重放。
     overrides = {key: value for key, value in (("model_provider", model_provider), ("model_id", model_id))
                  if value is not None}
-    # 全流程控制回执属于计划，不能误当成单运行的恢复请求。
-    submission = None if resume_plan else (
-        control_receipt or describe_submission(request_id, request_scope, {"run_id": run_id, **overrides}))
+    submission = control_receipt or describe_submission(request_id, request_scope, {"run_id": run_id, **overrides})
     with LOCK:
         # 恢复预检只取身份、轮次和收据，返回结果时才回放一次历史。
         run = run_store.fields(run_key(run_id), (*runs.CONTROL_FIELDS, "active_spans", "resumptions",
@@ -502,14 +406,9 @@ def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str
         if overrides:
             model_runtime.validate_selection(provider, model)
         project = load("projects", run["project_id"])
-        if resume_plan:
-            plan = project.get("pipeline") or {}
-            if (not pipeline_id or plan.get("id") != pipeline_id or run.get("execution_mode") == "standalone"
-                    or plan.get("status") not in {"cancelled", "failed", "interrupted"}):
-                raise ValueError("全流程已变化，不能恢复旧阶段")
         if run.get("execution_mode") != "standalone":
-            if not resume_plan:
-                require_owner(project, pipeline_id)
+            # 仅旧的手动运行可能持有共享工作区，不能越过其原有的占用检查。
+            require_owner(project, None)
             index = STAGE_IDS.index(run["stage"])
             if project["stages"][index]["run_id"] != run_id:
                 raise ValueError("该任务已被新运行取代，不能恢复过期检查点")
@@ -518,74 +417,32 @@ def resume_run(run_id: str, *, request_id: str | None = None, request_scope: str
         resumptions = run.get("resumptions", []) + ([submission] if submission else [])
         attempt = run.get("attempt", 1) + 1
         changed = (provider, model) != (previous_provider, previous_model)
-        motion = {"motion_samples": motion_samples, "inherited_samples": False} if motion_samples and resume_plan else {}
         entry = event_entry("resumed", "从原检查点恢复，沿用工作区及此前产物", {
             "attempt": attempt, "previous_model_provider": previous_provider, "previous_model_id": previous_model,
-            "model_provider": provider, "model_id": model, "model_changed": changed, **motion,
+            "model_provider": provider, "model_id": model, "model_changed": changed,
         })
         # 在启动 worker 前一次保存轮次、实际身份、切换记录及去重收据，供进程重启后追溯。
         with edit_project(STORE, project["id"], expected=project) as (current, db):
             change_status(db, current, run_key(run_id), "queued", now(), expected=run, progress=0,
                           error=None, last_error=run.get("error"), attempt=attempt, provider=provider,
-                          model=model, event_entry=entry, resumptions=resumptions, pipeline_id=pipeline_id,
-                          **motion, **delivery_fields(run))
-            if resume_plan:
-                change_pipeline(current, now(), status="running", attempt=current["pipeline"].get("attempt", 1) + 1,
-                                current_stage=run["stage"], run_id=run_id,
-                                error=None, control_receipt=control_receipt, **({"motion_review": "sample", **motion} if motion else {}))
-            elif control_receipt is not None:
+                          model=model, event_entry=entry, resumptions=resumptions, **delivery_fields(run))
+            if control_receipt is not None:
                 current.setdefault("remote_operations", []).append({**control_receipt, "operation": "resume_task"})
         runs.dispatch_worker(STORE, run_id, attempt, partial(start_worker, run_id, resume=True, attempt=attempt))
         return load("runs", run_id)
 
 
-def confirm_stage(project_id: str, stage_id: str, note: str = "", *, pipeline_id: str | None = None,
-                  control_receipt: dict | None = None) -> dict:
-    with LOCK:
-        project = load("projects", project_id)
-        require_owner(project, pipeline_id)
-        stage = next((item for item in project["stages"] if item["id"] == stage_id), None)
-        if not stage or stage["status"] != "awaiting_confirmation":
-            raise ValueError("该阶段尚无可确认的真实运行结果")
-        run = load("runs", stage["run_id"])
-        final_artifacts = [item for item in run["artifacts"] if not item.get("preview")]
-        if not final_artifacts or run["status"] != "awaiting_confirmation":
-            raise ValueError("阶段产物不完整，不能确认")
-        if not simple_delivery(run):
-            verify_knowledge_reads(run)
-            if "skill_snapshot" in run:
-                verify_skill_reads(run, STORE / "inputs" / run["id"] / "skills")
-        if run["stage"] == "test":
-            verify_confirmed_dependencies(project, "test")
-        confirmed_inputs = {}
-        if run["stage"] in {"code", "test"}:
-            workspace = resolve_workspace(project["workspace"])
-            inputs = workspace_files.source_snapshot(workspace)
-            verify_validation_evidence(run, workspace, inputs=inputs,
-                                       manifest_dir=STORE / "inputs" / run["id"] / "validation-sources")
-            if run["stage"] == "code":
-                # 保存通过实际验证的完整输入，后续不把补测脚本混入上游确认范围。
-                confirmed_inputs["confirmed_source_snapshot"] = inputs
-        retired = RetiredArtifacts.load(STORE)
-        for artifact in final_artifacts:
-            _verify_snapshot(run["id"], artifact, retired)
-        reviewer = "pipeline" if pipeline_id else "user"
-        entry = event_entry("confirmed", "按用户确认的全流程计划通过阶段校验" if pipeline_id else "用户确认了阶段产物",
-                             {"note": note, "confirmed_by": reviewer})
-        with edit_project(STORE, project_id, expected=project) as (current, db):
-            stamp = now()
-            change_status(db, current, run_key(run["id"]), "completed", stamp, expected=run,
-                          event_entry=entry, progress=100, **confirmed_inputs)
-            stage = next(item for item in current["stages"] if item["id"] == stage_id)
-            stage.update(confirmed_at=stamp, confirmed_by=reviewer)
-            if control_receipt is not None:
-                current.setdefault("remote_operations", []).append(control_receipt)
-        return get_project(project_id)
-
-
 def _artifact_directory(run_id: str) -> Path:
     """使用当前工作流数据目录定位运行快照。"""
     return artifact_snapshots.artifact_directory(STORE, run_id)
+
+
+def _verified_source(run: dict, version: dict) -> tuple[dict, Path]:
+    """续做只能读取同一项目中已校验的冻结源码。"""
+    base = run_store.fields(run_key(version["run_id"]), ("id", "project_id", "artifacts", "revision_history"))
+    if base["project_id"] != run["project_id"]:
+        raise ValueError("所选工程版本不属于当前项目")
+    return verified_artifact(base, version["artifact_id"])
 
 
 def verified_artifact(run: dict, artifact_id: str) -> tuple[dict, Path]:
@@ -631,24 +488,24 @@ def publish_generated_preview(run_id: str, name: str, content: bytes) -> None:
         run_store.update(run_key(run_id), {"artifacts": run["artifacts"], "updated_at": now()})
 
 
-def publish_project(project_id: str, slug: str, *, control_receipt: dict | None = None) -> dict:
+def publish_project(project_id: str, slug: str, *, run_id: str | None = None, control_receipt: dict | None = None) -> dict:
     """发布已确认的测试构建，发布与同工作区任务启动共用一把锁。"""
     from app.services.workflow.publishing import publish_game
 
     with LOCK:
         project = load("projects", project_id)
         ensure_workspace_available(project)
-        stage = next(item for item in project["stages"] if item["id"] == "test")
-        if not stage.get("run_id"):
-            raise ValueError("请先完成并确认测试阶段，再发布游戏")
-        run = load("runs", stage["run_id"])
+        from app.services.workflow import game_delivery
+        version = project.get("current_version")
+        if not version or version.get("run_id") != run_id:
+            raise ValueError("发布必须绑定当前已交付的运行版本")
+        run = load("runs", run_id)
         # 同时检查归档副本，不能仅依赖工作区内可修改的报告。
         retired = RetiredArtifacts.load(STORE)
         for artifact in run.get("artifacts", []):
             _verify_snapshot(run["id"], artifact, retired)
         publication = publish_game(ROOT, resolve_workspace(project["workspace"]), project, run, slug,
-                                   verify_dependencies=verify_confirmed_dependencies,
-                                   manifest_dir=STORE / "inputs" / run["id"] / "validation-sources")
+                                   frozen_build=game_delivery.version_build(STORE, version))
         # 文件发布由 publish_game 自行核对。成功后一次登记发布信息、事件及远程操作回执。
         entry = event_entry("game_published", "已发布通过验收的网页构建", publication)
         with edit_project(STORE, project_id, expected=project) as (current, db):
@@ -739,6 +596,8 @@ def _execution_tools(run: dict, workspace: Path):
         emit=emit, load_run=load_run,
         skill_input_dir=_skill_directory(run),
     )
+    if run.get("game_delivery"):
+        tools.append(validation.existing_goal_tool(workspace, load_run, emit))
     return tools, emit, load_run
 
 
@@ -764,11 +623,12 @@ def _verify_inputs(run_id: str, project: dict, workspace: Path) -> dict:
     event(run_id, "phase_started", "正在核对构建与双端试玩" if recovery_smoke(current) else
           "正在准备运行目录" if run_only(current) else "正在核验最终交付",
           {"phase": "final_verification"})
-    if not simple_delivery(current):
+    if current.get("task_route") or not simple_delivery(current):
         verify_skill_reads(current, _skill_directory(current))
+    if not simple_delivery(current):
         verify_knowledge_reads(current)
-        if current.get("baseline_path"):
-            execution_plan.verify_baseline(workspace, current)
+    if current.get("baseline_path"):
+        execution_plan.verify_baseline(workspace, current)
     if current["stage"] == "art":
         manifest = json.loads((workspace / "workflow" / "art-manifest.json").read_text(encoding="utf-8"))
         verify_art_manifest(workspace, manifest)
@@ -782,10 +642,10 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
     run_id = run["id"]
     manifest_dir = STORE / "inputs" / run_id / "validation-sources"
     current = await run_workspace_io(_verify_inputs, run_id, project, workspace)
+    changes = {}
+    from app.services.workflow.import_tools import delivers_source_archive, write_import_archive
     if run.get("source_import"):
-        from app.services.workflow.import_tools import (
-            complete_import_validations, delivers_source_archive, verify_import_result, write_import_archive,
-        )
+        from app.services.workflow.import_tools import complete_import_validations, verify_import_result
         if (not run_only(current) and current.get("validation_policy") == "incremental-v1"
                 and current["stage"] in {"code", "test"}):
             from app.services.workflow.recovery_reports import verify_review
@@ -805,20 +665,40 @@ async def _verify_delivery(run: dict, project: dict, workspace: Path, tools: lis
         current = await run_workspace_io(run_store.execution_run, run_key(run_id))
     verified_sources = None
     if run["stage"] in {"code", "test"} or validation.relaxed_verification(current):
-        if run.get("source_import") and not run.get("runtime_only"):
+        if (run.get("source_import") or current.get("game_delivery")) and not run.get("runtime_only"):
             # 归档直接复用门禁正在核对的逐文件清单，避免验收和实际复制间混入新版本。
             verified_sources = await run_workspace_io(workspace_files.source_snapshot, workspace)
-        if not simple_delivery(current):
+        if current.get("game_delivery") or not simple_delivery(current):
             await run_workspace_io(validation.verify_effective_changes, current, workspace, inputs=verified_sources)
         await run_workspace_io(verify_validation_evidence, current, workspace, inputs=verified_sources,
                                manifest_dir=manifest_dir)
-    await run_workspace_io(event, run_id, "phase_started", "正在归档交付文件", {"phase": "archiving"})
-    # 中间版另有只读源码快照，避免每版重复压缩并覆盖最终交付包。
+    # 只在末版核对对象级约束，避免把前一里程碑尚未处理的图片误判为本版失败。
     last_version = not run.get("milestones") or run["milestone_index"] == len(run["milestones"]) - 1
-    if last_version and run.get("source_import") and delivers_source_archive(current):
+    if last_version and (current.get("task_route") or {}).get("assets") and not current.get("read_only"):
+        from app.services.workflow.asset_rules import verify_assets
+        report = await run_workspace_io(verify_assets, ROOT, workspace, current)
+        current = await run_workspace_io(_record_execution, run_id, {"asset_check": report},
+                                         "asset_check", "已复核素材来源及保留范围", report)
+        if report.get("status") == "failed":
+            failed = "、".join(item["object"] for item in report["items"] if item["status"] == "failed")
+            raise ValueError("以下对象的实际文件与保留要求或来源回执不符：" + failed)
+    # 每版先核对约定范围，只有最终版才生成两份 ZIP。中间版仍单独保留源码。
+    if current.get("game_delivery") and run_only(current):
+        from app.services.workflow.delivery_check import inspect_delivery
+        message = "正在准备免测预览" if current["verification"] == "none" else "正在检查桌面和手机首屏"
+        await run_workspace_io(event, run_id, "phase_started", message, {"phase": "final_verification"})
+        check = await inspect_delivery(STORE, ROOT, workspace, current)
+        fields = {"delivery_check": check}
+        if check["verification"] == "browser":
+            from app.services.workflow.visual_review import review
+            fields["visual_review"] = await review(current, workspace, partial(event, run_id), store=STORE)
+        current = await run_workspace_io(_record_execution, run_id, fields, "delivery_checked", "已绑定本版试玩文件", check)
+    await run_workspace_io(event, run_id, "phase_started", "正在归档交付文件", {"phase": "archiving"})
+    if last_version and delivers_source_archive(current):
         await run_workspace_io(write_import_archive, workspace, changes, store=STORE,
-                               settings=run["source_import"], verified_sources=verified_sources)
-        package = current.get("package_policy") == "h5-v1" and (run_only(current) or not validation.relaxed_verification(current))
+                               settings=run.get("source_import") or {}, verified_sources=verified_sources)
+        package = current.get("game_delivery") or (current.get("package_policy") == "h5-v1"
+                                                 and (run_only(current) or not validation.relaxed_verification(current)))
         if run_only(current) or current.get("validation_policy") == "incremental-v1" or package:
             from app.services.workflow.import_tools import write_runtime_archive
             receipt = await run_workspace_io(write_runtime_archive, workspace, current)
@@ -844,12 +724,12 @@ def _record_execution(run_id: str, fields: dict, kind: str, message: str, data: 
 async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool):
     """未设置里程碑时执行一次。多版本任务在服务端顺序交接，用户暂停或验证失败立即停止。"""
     run_id = run["id"]
-    if run.get("baseline_path") and not run_only(run):
+    if run.get("baseline_path"):
         receipt = await run_workspace_io(execution_plan.verify_baseline, workspace, run, resolve_workspace(project["workspace"]))
         if not run.get("baseline_receipt"):
             run = await run_workspace_io(_record_execution, run_id, {"baseline_receipt": receipt},
                                          "baseline_reused", "已核对并接受用户提供的基线清单", receipt)
-    if (not simple_delivery(run) and not run.get("milestones") and validation.relaxed_verification(run)
+    if ((run.get("game_delivery") or not simple_delivery(run)) and not run.get("milestones") and validation.relaxed_verification(run)
             and run.get("milestone_snapshot") is None):
         inputs = await run_workspace_io(workspace_files.source_snapshot, workspace)
         await run_workspace_io(run_store.update, run_key(run_id), {"milestone_snapshot": inputs})
@@ -887,8 +767,11 @@ async def _run_versions(run: dict, project: dict, workspace: Path, resume: bool)
             if not runtime_checked:
                 run = await _check_runtime(run)
                 runtime_checked = True
-            if three and run["stage"] == "code":
-                from app.services.workflow.three_recovery import prepare_code
+            if three and run["stage"] == "code" and not run.get("base_version"):
+                from app.services.workflow.three_recovery import prepare_code, run_script
+                # 直接在统一任务副本交接已验真的引用，避免额外启动前置工单。
+                if three["assets"] and not resume and not run.get("milestone_index"):
+                    await run_script(ROOT, workspace, {**run, "stage": "art"}, [], partial(event, run_id))
                 receipt = await run_workspace_io(prepare_code, workspace, run)
                 await run_workspace_io(event, run_id, "three_runtime_ready", "已隔离旧入口并核对本地 Three.js", receipt)
             summary, tools = await _execute_graph(run, project, workspace, resume)
@@ -934,7 +817,7 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         policy = delivery_fields(run) if not run.get("run_only") else {}
         # 早期 npm 工单没有冻结发布标记。只在继续执行时从原计划补齐，已交付的历史记录不改。
         if run.get("source_import") and "auto_publish" not in run and run.get("pipeline_id"):
-            policy["auto_publish"] = bool(project.get("production_plan", {}).get("auto_publish", True))
+            policy["auto_publish"] = bool(project.get("production_plan", {}).get("auto_publish", False))
         run.update(policy)
         set_status(run_id, "running", progress=None, error=None, event_entry=preparing, **policy)
         if standalone:
@@ -942,7 +825,10 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
             directory = STORE / "inputs" / run_id / "standalone"
             if before is not None and not (directory / "workspace").is_dir():
                 raise ValueError("独立工作副本已丢失，请新建一次独立任务")
-            if (run.get("source_import") or {}).get("standalone_export"):
+            if run.get("base_version"):
+                from app.services.workflow.standalone import prepare_version
+                workspace = await run_workspace_io(prepare_version, workspace, directory, run, _verified_source)
+            elif (run.get("source_import") or {}).get("standalone_export"):
                 from app.services.workflow.standalone import prepare_h5_copy
                 workspace = await run_workspace_io(prepare_h5_copy, ROOT, workspace, directory, run)
             else:
@@ -976,7 +862,13 @@ async def execute_run(run_id: str, resume: bool = False) -> None:
         if versions:
             artifacts.append(versions.pop("artifacts")[-1])
             summary = f"已交付全部 {len(versions['milestones'])} 个版本。\n{summary}"
-        if run_only(run) and not recovery_smoke(run):
+        if run.get("game_delivery"):
+            check = run["delivery_check"]
+            versions["delivery_check"] = check
+            message = ("已通过桌面与手机视口启动和首屏检查，未覆盖全部玩法。" if check["verification"] == "browser"
+                       else "已按要求跳过运行测试，当前版本尚未实测。")
+            summary = message + "\n" + summary
+        elif run_only(run) and not recovery_smoke(run):
             summary = "网页入口已就绪，未执行额外测试。\n" + summary
         elif not run_only(run) and validation.relaxed_verification(run):
             scope = "仅构建，未完成测试验收" if run["verification"] == "basic" else "未执行验证测试"

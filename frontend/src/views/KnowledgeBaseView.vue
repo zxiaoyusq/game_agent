@@ -1,6 +1,6 @@
 <script setup>
 import { apiFetch } from '../api/http.js'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   KB_MODULES,
   ensureKbLoaded,
@@ -19,6 +19,8 @@ import {
 } from '../api/knowledge.js'
 import { renderMarkdown } from '../utils/markdown.js'
 import { fetchSkillSourceSync, syncSkillSources } from '../api/workflow.js'
+import WorkflowSkillCatalog from '../components/WorkflowSkillCatalog.vue'
+import { getWorkflowLibrary } from '../data/workflowLibrary.js'
 import ReferenceGameLibrary from '../components/ReferenceGameLibrary.vue'
 
 defineEmits(['navigate'])
@@ -33,6 +35,11 @@ const isSkillModule = computed(() => activeModule.value === 'skill')
 // 公司游戏参考是原位读取的资料目录，不使用知识库的上传、删除操作。
 const isReferenceModule = computed(() => activeModule.value === 'reference-games')
 const maxFolderDepth = computed(() => isSkillModule.value ? 8 : 4)
+// 与任务工作台共享目录缓存，资料发生变更后刷新分类、短版状态和估算值。
+const skillDirectory = getWorkflowLibrary()?.skills
+watch([isSkillModule, () => kbStore.loading], ([active, loading]) => {
+  if (active && !loading) skillDirectory?.load(true)
+})
 const syncPlan = ref(null)
 const syncChecking = ref(false)
 const syncApplying = ref(false)
@@ -841,6 +848,12 @@ onBeforeUnmount(() => {
               <input v-model="fileQuery" class="text-input" type="search" placeholder="技能名称、用途、文件名或路径" />
             </label>
           </div>
+          <details v-if="skillDirectory && !activeFolder" class="skill-source-sync">
+            <summary>任务可用 Skill · 分类、引擎与 Token 估算</summary>
+            <p v-if="skillDirectory.state.error" role="alert">{{ skillDirectory.state.error }}</p>
+            <p v-else-if="skillDirectory.state.loading">正在加载目录…</p>
+            <WorkflowSkillCatalog v-else :skills="skillDirectory.state.data || []" />
+          </details>
           <section class="skill-source-sync" aria-label="Skill 来源同步">
             <div class="skill-sync-heading">
               <div><strong>来源资料同步</strong><p class="card-sub">检查工程与公司 Skill 的新增、更新，核对后同步到知识库。</p></div>

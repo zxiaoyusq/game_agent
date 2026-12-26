@@ -1,4 +1,4 @@
-"""链接改名和 Logo 默认只构建，原有双端验收仍可回看。只使用临时按钮页。"""
+"""验证改名、图标与换皮的任务范围和历史交付证据。只使用临时按钮页。"""
 
 import json
 import os
@@ -15,44 +15,36 @@ from app.services.workflow.skill_routing import ITERATION
 BRAND = {"name": True, "logo": True, "reskin": True}
 
 
-def make_run(settings, brand, prompt, scope="link-standalone"):
+def make_run(settings, brand, prompt, *, visual="", generation=True, verification="basic"):
     project_id = "a" * 32
     project = {"id": project_id, "stages": [], "source_import": settings, "link_stage": "code", "link_brand": brand}
     request = run_requests.RunRequest(
         project_id=project_id, stage_id="code", prompt=prompt, skill_paths=None, skill_mode="auto",
-        excluded_skill_paths=None, request_id=project_id, request_scope=scope, model_provider=None, model_id=None,
-        pipeline_id=None, execution_mode="standalone", task_route=None, runtime_only=False,
+        excluded_skill_paths=None, request_id=project_id, request_scope="mcp:demo", model_provider=None, model_id=None,
+        execution_mode="standalone", runtime_only=False,
+        task_route={"target": "code", "art_request": visual, "image_generation": generation, "verification": verification},
     )
-    return run_requests.prepare_run(request, project, model={"model_id": "test", "model_provider": "api-key"},
-                                    skills=[{"path": ITERATION}], submission=None, inherited_art={}, load_run=lambda _: None)
+    run = run_requests.prepare_run(request, project, model={"model_id": "test", "model_provider": "api-key"},
+                                    skills=[{"path": ITERATION}], submission=None)
+    return {**run, "context_version": 2}
 
 
 class LinkBrandTests(unittest.IsolatedAsyncioTestCase):
-    def test_only_initial_request_inherits_brand_and_art(self):
+    def test_brand_context_uses_current_intent_and_respects_image_restrictions(self):
         settings = {"engine": "static-web", "entry": "index.html", "output_dir": ""}
-        logo = make_run(settings, {**BRAND, "name": False, "reskin": False}, "LOGO改下")
+        logo = make_run(settings, BRAND, "LOGO改下", visual="LOGO")
         self.assertTrue(production_tools.has_art_work(logo))
-        self.assertIn("Logo", prompts._stage_goal(logo))
-        self.assertNotIn("玩法与美术", prompts._stage_goal(logo))
-        self.assertIn("validate_imported_project(action='build')", prompts._verification(logo, False))
-        self.assertNotIn("tests/smoke.mjs", prompts._verification(logo, False))
-        self.assertNotIn("data-game-logo", prompts._stage_goal(logo))
         self.assertFalse(logo["auto_publish"])
-        logo["context_version"] = 2
         tools = production_tools.create_production_tools(self.game, logo, lambda *_: None)
         self.assertIn("generate_art_image", {tool.name for tool in tools})
-        restricted = make_run(settings, BRAND, "换皮并改名字和Logo，但禁止生图")
-        restricted["context_version"] = 2
+        restricted = make_run(settings, BRAND, "换皮并改名字和Logo，但禁止生图", visual="Logo", generation=False)
         tools = production_tools.create_production_tools(self.game, restricted, lambda *_: None)
         self.assertNotIn("generate_art_image", {tool.name for tool in tools})
-        name = make_run(settings, {**BRAND, "logo": False, "reskin": False}, "游戏改名")
-        self.assertFalse(production_tools.has_art_work(name))
-        self.assertIn("<title>", prompts._stage_goal(name))
-        for run in (make_run(settings, BRAND, "调整计分", "mcp:other"), make_run(settings, None, "加两个关卡")):
-            self.assertNotIn("link_brand", run)
-            self.assertFalse(production_tools.has_art_work(run))
-            self.assertIn("validate_imported_project(action='build')", prompts._verification(run, False))
-            self.assertNotIn("scripts/import-check.mjs", prompts._verification(run, False))
+        # 上一版要求不能挤占这次独立改分数的范围，也不应限制按需使用的工具。
+        scope = make_run(settings, BRAND, "调整计分")
+        self.assertNotIn("link_brand", scope)
+        self.assertFalse(scope.get("include_art"))
+        self.assertEqual(scope["goals"], ["调整计分"])
 
     def test_preload_or_logo_alone_cannot_count_as_reskin(self):
         view = {"name": "mobile", "received": ["logo.svg", "tile.png", "style.css", "play.js"], "drawn": ["logo.svg"]}
@@ -83,7 +75,7 @@ class LinkBrandTests(unittest.IsolatedAsyncioTestCase):
         receipt = await project_imports.upload_project(self.root, "mcp:alice", "sample.zip", "one", upload())
         self.settings = project_imports.materialize(self.root, "mcp:alice",
             {"upload_id": receipt["upload_id"], "project_root": ""}, self.game, self.game.name)
-        self.run_state = make_run(self.settings, BRAND, "换皮，名字和 LOGO 都改下")
+        self.run_state = {**make_run(self.settings, BRAND, "换皮，名字和 LOGO 都改下"), "link_brand": BRAND}
 
     def test_old_brand_review_keeps_its_contract_without_blocking_new_builds(self):
         (self.game / "logo.svg").write_text("<svg/>")
@@ -98,7 +90,8 @@ class LinkBrandTests(unittest.IsolatedAsyncioTestCase):
             import_tools.verify_import_result(self.root, self.game, legacy)
 
     def test_explicit_no_test_still_requires_integration(self):
-        run = make_run(self.settings, {**BRAND, "name": False, "reskin": False}, "只改Logo，不用测试")
+        brand = {**BRAND, "name": False, "reskin": False}
+        run = {**make_run(self.settings, brand, "只改Logo，不用测试", verification="none"), "link_brand": brand}
         self.assertEqual(run["verification"], "none")
         (self.game / "logo.svg").write_text("<svg/>")
         with self.assertRaisesRegex(ValueError, "孤立素材"):

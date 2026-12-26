@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, Mock
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from app.services.workflow import pipeline, prompts, run_requests, skill_inputs, skill_routing, templates, validation, visual_context
+from app.services.workflow import prompts, run_requests, skill_inputs, skill_routing, validation, visual_context
 
 ROOT = Path(__file__).resolve().parents[2]
 ENTRY = skill_routing.H5_RECOVERY
@@ -46,13 +46,11 @@ class RecoverySkillTests(TestCase):
         self.project = recovery_project()
 
     def test_short_entry_and_references_are_frozen_without_reading_all(self):
-        plans = []
         for stage in ("prototype", "art", "code", "test"):
             with self.subTest(stage=stage):
                 plan = skill_routing.plan_skill_selection(self.project, stage, "生成图片、换肤", self.skills)
                 self.assertEqual(plan["selected_paths"], [ENTRY])
                 self.assertEqual(plan["warnings"], [])
-                plans.extend(plan["items"][0]["resource_paths"])
         dest = self.root / "frozen"
         run = skill_inputs.freeze_skill_inputs([ENTRY], self.skills, self.root, dest)
         run.update(skill_paths=[ENTRY], events=[])
@@ -65,47 +63,35 @@ class RecoverySkillTests(TestCase):
         run["events"].append({"type": "skill_read", "data": evidence})
         validation.verify_skill_reads(run, dest)
         # 配套资料无需全部读完，选中后仍能从本次归档逐份校验。
-        self.assertEqual(len(set(plans)), 4)
-        self.assertEqual(len([item for item in run["skill_resources"] if "/references/" in item["path"]]), 7)
+        plans = [item["path"] for item in run["skill_resources"] if "/references/" in item["path"]]
+        self.assertEqual(len(plans), 7)
         for path in plans:
             text, digest = skill_inputs.read_frozen_skill(run, path, dest)
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), digest["sha256"])
 
-    def test_route_requires_verified_recovery_and_frozen_policy(self):
-        legacy = skill_routing.ITERATION
-        library = self.skills + [{"path": skill_routing.SKINNING}]
+    def test_route_uses_the_actual_project_and_limits_suggestions(self):
         plan = skill_routing.plan_skill_selection
-        for project, execution in [
-            ({**self.project, "pipeline": {}}, "workflow"),
-            ({**self.project, "link_pipeline": False}, "workflow"),
-            ({**self.project, "runtime_only": True}, "workflow"),
-            (self.project, "standalone"),
-        ]:
-            selected = plan(project, "test", "", library, execution_mode=execution)["selected_paths"]
-            self.assertIn(legacy, selected)
-            # 回到原工程迭代时仍按真实的 Defold 来源处理，不能套用 Unity / Cocos 图集手册。
-            self.assertNotIn(skill_routing.SKINNING, selected)
-            self.assertNotIn(ENTRY, selected)
-        added = plan(self.project, "test", "", library, mode="manual", include_paths=[skill_routing.SKINNING])
-        self.assertEqual(added["selected_paths"], [ENTRY, skill_routing.SKINNING])
-        unrelated = plan({}, "art", "换肤", library, task_skill_paths=[ENTRY], execution_mode="standalone")
-        self.assertNotIn(ENTRY, unrelated["selected_paths"])
-        missing = plan(self.project, "test", "", [{"path": legacy}])
-        self.assertEqual(missing["selected_paths"], [legacy])
-        self.assertIn(ENTRY, str(missing["warnings"]))
+        # 恢复依据为已核验的交接记录，不能依靠已删除的流水线字段。
+        source = self.project["source_import"]
+        recovered = plan({"source_import": source}, "code", "换皮", self.skills)
+        self.assertEqual(recovered["selected_paths"], [ENTRY])
+        ordinary = plan({"source_import": {**source, "origin": {}}}, "code", "换皮", self.skills)
+        self.assertEqual(ordinary["selected_paths"], [skill_routing.ITERATION])
+        fallback = plan(self.project, "test", "", [item for item in self.skills if item["path"] != ENTRY])
+        self.assertEqual(fallback["selected_paths"], [skill_routing.ITERATION])
+        with self.assertRaisesRegex(ValueError, "规范不能排除"):
+            plan(self.project, "code", "换皮", self.skills, exclude_paths=[ENTRY])
 
-    def test_recovery_uses_art_guidance_only_for_actual_reskin(self):
+    def test_recovery_recommends_art_guidance_but_does_not_force_it(self):
         library = self.skills + [{"path": p} for p in (skill_routing.ART, skill_routing.ART_STYLE,
-                                                       skill_routing.IMAGE, skill_routing.SKINNING)]
-        def route():
-            return skill_routing.plan_skill_selection(
-                self.project, "art", "按本阶段交接制作", library,
-                task_skill_paths=[skill_routing.ITERATION, skill_routing.SKINNING, skill_routing.IMAGE])
-
-        self.assertEqual(route()["selected_paths"],
-                         [ENTRY, skill_routing.ART, skill_routing.ART_STYLE, skill_routing.IMAGE])
-        self.project["source_import"]["origin"]["recovery"]["requested_stage"] = "code"
-        self.assertEqual(route()["selected_paths"], [ENTRY])
+                                                      skill_routing.IMAGE, skill_routing.SKINNING)]
+        plan = skill_routing.plan_skill_selection(
+            self.project, "code", "换肤", library,
+            task_route={"art_request": "换肤", "categories": ["art"], "skill_paths": [skill_routing.IMAGE]})
+        self.assertEqual(plan["selected_paths"], [ENTRY])
+        self.assertTrue(plan["context"]["include_art"])
+        self.assertTrue(0 < len(plan["recommended_paths"]) <= 3)
+        self.assertNotIn(ENTRY, plan["recommended_paths"])
 
     def test_short_prompts_do_not_echo_history_or_discard_failures(self):
         history = "过期的全量报告" * 10000
@@ -158,52 +144,20 @@ class RecoverySkillTests(TestCase):
         self.assertIn("probe_original_motion", old)
         self.assertNotIn("submit_recovery_review", old)
 
-    def test_revision_and_delivery_keep_defects_without_requiring_old_tests(self):
-        self.project.update(
-            id="demo", production_plan=templates.recovery_plan(),
-            stages=[{"id": stage, "run_id": stage} for stage in ("prototype", "art", "code", "test")],
-            pipeline_history=[{"stages": [{"id": "code", "run_id": "legacy"}]}],
-        )
-        self.project["pipeline"].update(id="revision", previous_pipeline_id="old", revision_brief="修复教学",
-                                        validation_mode="full", defects=["guide"])
-        scope = {"risk": True, "focus": ["guide"], "cases": ["tests/guide.test.mjs"], "paths": ["src/guide.mjs"]}
-
-        def load_run(run_id):
-            if run_id == "code":
-                return {"events": [{"type": "recovery_review_saved", "data": {"scope": scope}}]}
-            return {"events": []}
-
-        for stage in ("code", "test"):
-            prompt = pipeline.stage_prompt(self.project, stage)
-            request = run_requests.RunRequest(
-                project_id="demo", stage_id=stage, prompt=prompt, skill_paths=[], skill_mode="auto",
-                excluded_skill_paths=None, request_id=None, request_scope="test", model_provider=None,
-                model_id=None, pipeline_id="revision", execution_mode="workflow", task_route=None, runtime_only=False,
-            )
-            run = run_requests.prepare_run(request, self.project, model={"model_id": "test", "model_provider": "test"},
-                                           skills=self.skills, submission=None, inherited_art={}, load_run=load_run)
-            system, raw = prompts.build_run_prompts(run, self.project)
-            payload = json.loads(raw)
-            self.assertEqual(payload["selected_skills"], [ENTRY])
-            self.assertEqual(run["verification"], "basic")
-            self.assertNotIn("validation_mode", payload)
-            self.assertNotIn("motion_samples", payload)
-            self.assertEqual(run["revision_brief"], "修复教学")
-            self.assertNotIn(self.project["brief"], raw)
-            if stage == "code":
-                self.assertIn('本轮待修复项 ["guide"]', system)
-                self.assertEqual(raw.count("修复教学"), 1)
-                self.assertIn("validate_imported_project(action='build')", system)
-            else:
-                self.assertIn("直接归档", system)
-                self.assertNotIn("本轮待修复项", system)
-                self.assertNotIn("change_scope", payload)
-            self.assertNotIn("scripts/import-check.mjs", system)
-            self.assertNotIn("submit_recovery_review", system)
-            run.update(motion_samples=["replay"], attempt=2)
-            resumed, _ = prompts.build_run_prompts(run, self.project, resume=True)
-            self.assertNotIn("replay", resumed)
-            self.assertEqual(run["motion_samples"], ["replay"])
+    def test_renewal_uses_delivered_game_without_installing_another_base(self):
+        self.project.update(id="demo", stages=[], current_version={"run_id": "prior"})
+        request = run_requests.RunRequest(
+            project_id="demo", stage_id="code", prompt="修复教学", skill_paths=[], skill_mode="auto",
+            excluded_skill_paths=None, request_id=None, request_scope="test", model_provider=None,
+            model_id=None, execution_mode="standalone",
+            task_route={"target": "code", "base_run_id": "prior"}, runtime_only=False)
+        run = run_requests.prepare_run(request, self.project, model={"model_id": "test", "model_provider": "test"},
+                                       skills=self.skills, submission=None)
+        self.assertEqual(run["skill_paths"], [ENTRY])
+        self.assertNotIn("h5_base", run)
+        self.assertEqual(run["prompt"], "修复教学")
+        self.assertEqual(run["task_route"]["base_run_id"], "prior")
+        self.assertFalse(run["auto_publish"])
 
 
 class RecoveryContextTests(IsolatedAsyncioTestCase):

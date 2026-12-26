@@ -18,10 +18,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.services import documents, unity_web
-from app.services.workflow.stages import STAGE_IDS
-from app.services.workflow.validation import require_checked_build, verify_validation_evidence
 from app.services.workflow.web_resources import verify_resource_links
-from app.services.workflow.workspace import resolve_workspace, source_fingerprint
+from app.services.workflow.workspace import resolve_workspace
 
 MAX_BUILD_BYTES = 10_000_000
 STATIC_SUFFIXES = {
@@ -56,11 +54,16 @@ def is_private_unity_asset(record: dict | None, relative: Path) -> bool:
     return profile.get("source_engine") == "unity" and unity_web.is_build_asset(relative)
 
 
+def is_h5_bundle(path: Path) -> bool:
+    """静态导出中可核对的两类特殊资源，不允许任意压缩包。"""
+    return path.suffix.lower() == ".plist" or re.fullmatch(r"game-assets\.[a-f0-9]{6,64}\.zip", path.name) is not None
+
+
 def is_frozen_h5_asset(record: dict | None, base: Path, path: Path) -> bool:
     """只供隔离 H5 副本本地验收。校验原始游戏分包和图集，不扩大公开站的资源类型。"""
     if not record or not (record.get("source_import") or {}).get("standalone_export"):
         return False
-    if path.suffix.lower() != ".plist" and not re.fullmatch(r"game-assets\.[a-f0-9]{6,64}\.zip", path.name):
+    if not is_h5_bundle(path):
         return False
     expected = record["files"].get(path.relative_to(base).as_posix())
     if not expected:
@@ -77,15 +80,18 @@ def _digest(value: object) -> str:
 
 
 def build_manifest(workspace: Path, *, validate_links: bool = True, include_companions: bool = False,
-                   for_publication: bool = False,
+                   for_publication: bool = False, frozen_build: Path | None = None,
                    original_scripts: Callable[[str], set[str]] | None = None,
                    package_resources: list[dict] | None = None, allow_optional_assets: bool = False) -> dict:
     """读取完整 dist 清单；校验与发布共用同一字节指纹，不只比较源码。"""
     from app.services.workflow.import_runtime import build_directory, import_record
-    dist = build_directory(workspace)
+    # 正式发布只接受服务端定位的已交付版本。构建时仍以当前工作区为准。
+    dist = frozen_build if frozen_build is not None else build_directory(workspace)
     record = import_record(workspace)
     imported = record is not None
-    max_bytes = 500_000_000 if imported else MAX_BUILD_BYTES
+    # 所有私有开发副本使用相同容量，只有对外发布新建游戏时采用站点的发布上限。
+    private = workspace.parent.name == "standalone" and not for_publication
+    max_bytes = 500_000_000 if imported or private else MAX_BUILD_BYTES
     if dist.is_symlink() or not (dist / "index.html").is_file():
         raise ValueError("发布需要实际的 index.html 构建入口")
     files = []
@@ -175,29 +181,6 @@ def _require_plain_directory(root: Path, directory: Path) -> None:
             raise ValueError("静态发布路径已被文件占用")
 
 
-def _verify_ready(project: dict, test_run: dict, workspace: Path,
-                  verify_dependencies: Callable[[dict, str], None], manifest_dir: Path | None) -> dict:
-    """先验证阶段交接，再同时验证当前源码与真正测试过的构建文件。"""
-    stages = {stage["id"]: stage for stage in project.get("stages", [])}
-    if any(stages.get(name, {}).get("status") != "completed" or not stages.get(name, {}).get("confirmed_at")
-           for name in STAGE_IDS):
-        raise ValueError("必须先确认全部四个阶段，才能发布游戏")
-    if (test_run.get("execution_mode") == "standalone" or test_run.get("stage") != "test" or test_run.get("status") != "completed"
-            or test_run.get("project_id") != project.get("id")
-            or stages["test"].get("run_id") != test_run.get("id")):
-        raise ValueError("只能发布本项目当前已确认的测试运行")
-    verify_dependencies(project, "test")
-    verify_validation_evidence(test_run, workspace, manifest_dir=manifest_dir, check_build=False)
-    report = next((item for item in test_run.get("artifacts", []) if item.get("path") == "workflow/test.md"), None)
-    report_file = workspace / "workflow" / "test.md"
-    if (not report or not report_file.is_file() or report_file.is_symlink()
-            or hashlib.sha256(report_file.read_bytes()).hexdigest() != report.get("sha256")):
-        raise ValueError("测试报告已变化或缺少已确认快照，请重新验收")
-    manifest = build_manifest(workspace, for_publication=True)
-    require_checked_build(test_run, manifest["sha256"], for_publication=True)
-    return manifest
-
-
 def _retain_previous(target: Path, backup: Path) -> Path:
     """保存私有备份，返回能在原挂载点直接改名回滚的旧目录。"""
     try:
@@ -217,7 +200,7 @@ def _retain_previous(target: Path, backup: Path) -> Path:
 
 
 def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slug: str,
-                 *, verify_dependencies: Callable[[dict, str], None], manifest_dir: Path | None = None) -> dict:
+                 *, frozen_build: Path) -> dict:
     """发布一个经确认的项目；调用方负责互斥、记录返回值和发布事件。"""
     if not isinstance(slug, str) or not SLUG_PATTERN.fullmatch(slug):
         raise ValueError("发布路径须为 3 至 64 位小写字母、数字或连字符，首尾不能是连字符")
@@ -225,9 +208,17 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
     workspace = workspace.resolve()
     if workspace != resolve_workspace(root, project["workspace"]):
         raise ValueError("发布工作区与项目登记路径不一致")
-    from app.services.workflow.import_runtime import build_directory
-    manifest = _verify_ready(project, test_run, workspace, verify_dependencies, manifest_dir)
-    source_hash = source_fingerprint(workspace)
+    # 发布绑定用户指定、双端核验通过的不可变版本。归档后再修改工作区不会污染发布。
+    version = project.get("current_version") or {}
+    check = test_run.get("delivery_check") or {}
+    if (test_run.get("status") != "completed" or test_run.get("project_id") != project["id"]
+            or version.get("run_id") != test_run.get("id") or check.get("verification") != "browser"
+            or version.get("verification") != "browser"):
+        raise ValueError("只能发布本项目当前通过双端验证的交付")
+    manifest = build_manifest(workspace, for_publication=True, frozen_build=frozen_build)
+    if manifest["sha256"] != check.get("build_sha256") or version.get("build_sha256") != manifest["sha256"]:
+        raise ValueError("发布构建已变化，请重新验收")
+    source_hash = version["sha256"]
     public_url = f"{_public_base_url()}/games/{slug}/index.html"
     public_root = root / "frontend" / "public" / "games"
     target = public_root / slug
@@ -250,7 +241,7 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
     rollback = None
     try:
         # 复制后逐文件对照已验证哈希，防止验证与复制之间原文件被外部修改。
-        dist = build_directory(workspace)
+        dist = frozen_build
         for entry in manifest["files"]:
             destination = staging / entry["path"]
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -258,8 +249,7 @@ def publish_game(root: Path, workspace: Path, project: dict, test_run: dict, slu
             with destination.open("rb") as stream:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != entry["sha256"]:
                     raise ValueError("构建文件在发布期间改变，请重新验收")
-        if (source_fingerprint(workspace) != source_hash
-                or build_manifest(workspace, for_publication=True)["sha256"] != manifest["sha256"]):
+        if build_manifest(workspace, for_publication=True, frozen_build=frozen_build)["sha256"] != manifest["sha256"]:
             raise ValueError("项目在发布期间改变，请重新验收")
         publication = {"project_id": project["id"], "run_id": test_run["id"], "slug": slug,
                        "url": public_url, "bytes": manifest["bytes"], "file_count": manifest["file_count"],
